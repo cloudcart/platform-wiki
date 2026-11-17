@@ -7,7 +7,7 @@ aliases: ["Image Health checks", "Image Health settings", "Too small for Google 
 tags: [apps, products, images, ai, google-shopping, meta]
 plan_gates: ["image_health"]
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -34,7 +34,7 @@ What Image Health looks for on every image and product, how serious each problem
 
 | Label | Key | Default | Rule |
 |---|---|---|---|
-| **Check images with AI** | `ai_enabled` | On | *"A check uses one credit either way, so turn this off only if you do not want your images sent to the AI service."* |
+| **Check images with AI** | `ai_enabled` | On | *"Finds watermarks, blurry photos, placeholders, busy backgrounds and images that do not match the product. Each image uses one credit. Turned off, no images are sent to the AI service and the technical checks keep working."* |
 | **Check new and changed images automatically** | `auto_scan` | On | See [[apps-image-health]]. |
 | **Channels you sell on** | `channels` | Google, Meta | A channel left out has its checks skipped. |
 | **Images a product should have** | `min_images` | 3 | 1 to 10. |
@@ -80,9 +80,9 @@ An unchanged image is not sent to the AI again. Severity labels: Critical / Кр
 
 ### The Issues tab
 
-*"Products with image problems"*, *"Products rejected by Google or Meta come first, then the ones that sell the most. Open a product to see what to fix on each image. Locked products are listed last."*
+*"Products with image problems"*, *"Products rejected by Google or Meta come first, then the ones that sell the most. Open a product to see what to fix on each image."*
 
-Columns **Product**, **Problems**, **Score**, **Images**, **Revenue, 90 days**. Filters **Most serious problem**, **Problem**, **Channel**, plus a name search. A product opens a side panel with its score, revenue, product-level problems and each image with problem, recommendation, dismiss / restore and the fixes ([[apps-image-health-fixes]]), plus **Edit product**. What credits do not cover is locked: [[apps-image-health-credits]].
+Columns **Product**, **Problems**, **Score**, **Images**, **Revenue, 90 days**. Filters **Most serious problem**, **Problem**, **Channel**, plus a name search. A product opens a side panel with its score, revenue, product-level problems and each image with problem, recommendation, dismiss / restore and the fixes ([[apps-image-health-fixes]]), plus **Edit product**. Without a plan, products whose images are all outside the free 50 are still listed last and marked **Locked**; an image not yet checked by the AI shows *"{count} images without AI check"* in the list and *"Waiting for an AI check."* in the panel: [[apps-image-health-credits]].
 
 ## Related
 

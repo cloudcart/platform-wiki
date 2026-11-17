@@ -7,7 +7,7 @@ aliases: ["Customer payments", "Customer transactions", "Payment history", "Пл
 tags: [customers, payments, transactions]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 8
 ---
 # Customer payments

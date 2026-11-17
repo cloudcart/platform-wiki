@@ -3,12 +3,12 @@ type: feature
 nav_path: "Products → Product statuses"
 route_name: product-statuses-index
 route_path: /admin/products/statuses
-aliases: ["Product status evaluation", "Which status applies", "Status priority", "Manual status override", "out_of_stock_id", "Bundle status bypass"]
+aliases: ["Product status evaluation", "Which status applies", "Status priority", "Manual status override", "out_of_stock_id", "Bundle status bypass", "Continue selling status", "Sold out but orderable status", "Статус при Продължи продажбата"]
 tags: [products, statuses, stock, customer-facing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
-source_count: 9
+updated: 2026-11-17
+source_count: 10
 ---
 # Product statuses — how a status is chosen
 
@@ -53,6 +53,17 @@ When the merchant has manually set a status on the product (the Non-conditional 
 
 If the variant is below minimum AND tracking is on AND continue-selling is off, the manual `status_id` is OVERRIDDEN by either `out_of_stock_id` (the separate manual out-of-stock pick on the product) or the first Conditional rule that matches as an out-of-stock type. The full ranked precedence chain is documented in [[product-status-evaluation-precedence]].
 
+### A sold-out variant that keeps selling never gets an out-of-stock status
+
+When the product tracks quantity, has **"Continue selling when out of stock"** (*Продължи продажбата*) on, and the variant's quantity is below its minimum selling quantity, the variant can still be ordered, so its status is taken from in-stock statuses only (since 11.11.2026):
+
+1. The manual **"Status when in stock"** on the product, if one is set (as above).
+2. Otherwise the first status whose condition is **Continue selling** (see [[products-statuses-operators-actions]]): the merchant's own label for this case, such as *"Available to order, ships in 7 days"*. It wins over every quantity rule.
+3. Otherwise the first in-stock Conditional rule that matches the quantity.
+4. Otherwise the store's default in-stock status.
+
+A quantity rule such as *"Lower than 1 → Out of stock"*, or one that shows **Request** or **Notify me**, no longer applies to such a variant. Before this change it could win, which hid the Buy button and kept the variant from being pre-selected on the product page although it could be ordered. A merchant who wants shoppers to see that the item is sold out but still orderable creates a status with the **Continue selling** condition.
+
 ### Priority order matters among Conditional rules
 
 Two Conditional statuses can both match the same product (e.g., "Lower than 5" AND "Lower than or equal to 5" both match a product with 3 in stock). The platform picks the **first matching rule by sort order**. The merchant should put the most specific rules first; the Sorting conflict indicator on the list flags overlaps — see [[products-statuses-list-tables]].
@@ -74,7 +85,7 @@ Per [[bundles-list]], bundle products do NOT evaluate the Conditional status rul
 - [[products-statuses]] — hub.
 - [[products-statuses-list-tables]] — priority ordering + conflict indicator for Conditional rules.
 - [[products-statuses-operators-actions]] — the operators matched here against variant stock.
-- [[product-status-evaluation-precedence]] — the data-model 5-level precedence chain.
+- [[product-status-evaluation-precedence]] — the data-model 6-level precedence chain.
 - [[products-products]] — the product editor with the two manual status pickers.
 - [[bundles-list]] — bundle products that bypass the status system.
 - [[settings-cart]] — `order_status_for_quantity_decrease` controls when stock decrements and statuses flip.

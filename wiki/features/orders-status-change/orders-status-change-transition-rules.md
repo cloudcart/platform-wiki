@@ -7,7 +7,7 @@ aliases: ["Order transition rules", "Status transition gates", "Allowed status t
 tags: [orders, status, validation, rules]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -22,6 +22,10 @@ The platform enforces **hard transition gates** for the most operationally conse
 ## Where to find it
 
 The gates are surfaced as errors when the merchant attempts a blocked transition — either as a toast on the order-details page, in the bulk-action error banner on [[orders]], or as a JSON-API v2 422 error response. There is no dedicated "allowed transitions" UI; the rules apply silently and only surface on rejection.
+
+## Aspect pages
+
+- [[orders-status-change-bypass-and-authorisation]] — which statuses bypass the target-specific gates, and the authorised-amount check that blocks every transition.
 
 ## What the merchant can do here
 
@@ -47,32 +51,9 @@ So the merchant CAN go `Pending → Paid → Completed → Pending` (legal — e
 - Re-open a cancelled / refunded order that already carries a return or a credit note — only a `Cancelled` ↔ `Refunded` toggle is accepted.
 
 **`Abandoned` is not a status at all.** It is a separate flag on the order, not a value the status field can hold and not an option in the pill. Asking any status endpoint for `abandoned` is rejected up front as *"Invalid status"*, before any transition rule is even considered. The same applies to the five gateway-driven statuses.
+### Custom-status bypass and the authorised-amount check
 
-### Authorised-amount check — blocks EVERY transition, not just paying ones
-
-If the order carries a payment authorisation, the platform compares the **authorised amount against the order total** before doing anything else. There is exactly one failure reason: the authorisation does not cover the total. The error names both figures — *"The order amount is `<total>` and cannot exceed the authorized payment `<amount>`."*
-
-Two things about this check matter in practice:
-
-- **It runs before the target status is looked at.** So an under-authorised order cannot be moved to `Cancelled` either — the check fires first and refuses everything. The merchant has to edit the order down to the authorised amount (or remove the line they added after the authorisation) before any status change goes through.
-- **It is one check, not a family of gateway reasons.** There is no separate "authorisation expired", "card on file unavailable", "chargeback hold" or "fraud review" rejection at this layer; those, if they happen, surface from the gateway during the capture itself — see [[orders-payment-capture]].
-
-The check runs identically from the admin pill, the bulk action, and JSON-API v2.
-
-### Custom statuses and the remaining canonical statuses — bypass the target-specific gates
-
-Custom statuses (merchant-defined in [[settings-statuses]]) and these canonical statuses bypass the `Completed` / `Cancelled` gates:
-
-- `Paid`
-- `Refunded`
-- `Failed` (settable only via gateway / API; not in the admin dropdown — see [[orders-status-change-pill]])
-- `Voided` (same)
-- `Disputed` (same)
-- `Chargebacked` (same)
-- `Timeouted` (same)
-- `Authorized`
-
-So the merchant CAN freely move an order between Paid / Refunded / Authorized / Pending / custom statuses without hitting a target-specific gate — but the archived block, the reversal lock and the authorised-amount check still apply. Note that `Failed` / `Voided` / `Disputed` / `Chargebacked` / `Timeouted` are not reachable from the pill, the bulk action, or JSON-API v2: those endpoints validate the requested status against the merchant-pickable set and reject anything outside it.
+Custom statuses and the canonical Paid / Refunded / Authorized / Pending (plus the gateway-only statuses) bypass the `Completed` / `Cancelled` gates but not the archived block, the reversal lock or the authorised-amount check. That check — an authorisation smaller than the order total — refuses **every** transition, including `Cancelled`. Detail on [[orders-status-change-bypass-and-authorisation]].
 
 ## Settings & fields
 

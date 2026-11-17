@@ -3,12 +3,12 @@ type: feature
 nav_path: "Apps → FanCourier"
 route_name: apps.fancourier.overview
 route_path: /admin/shipping/fancourier, /admin/shipping/fancourier/settings, /admin/shipping/fancourier/shipments, /admin/shipping/fancourier/shipments-return
-aliases: ["FanCourier", "Fan Courier", "Fan Courier Romania"]
+aliases: ["FanCourier", "Fan Courier", "Fan Courier Romania", "FanCourier post code", "cod poștal FanCourier"]
 tags: [apps, shipping, courier, romania, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-28
-source_count: 4
+updated: 2026-11-17
+source_count: 5
 ---
 # FanCourier (Romania)
 
@@ -117,7 +117,11 @@ When the merchant switches the customer's payment method on an order with FanCou
 
 ### Three pickup-point types — office + locker + address
 
-FanCourier covers door delivery, pickup from FanCourier offices, and locker pickup. Available offices and lockers come from FanCourier's API after the merchant saves credentials; the merchant enables the channels their contract includes via the "Allowed methods" picker.
+FanCourier covers door delivery, pickup from FanCourier offices, and locker pickup; the merchant enables the channels their contract includes via the "Allowed methods" picker.
+
+### Place data and post codes
+
+A scheduled background task refreshes FanCourier's cities, streets, offices and lockers. A Romanian map address without a post code gets one from this data: the street's (its first, if several), else the city's.
 
 ### Service tier list comes from FanCourier's API
 

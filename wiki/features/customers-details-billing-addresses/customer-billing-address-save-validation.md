@@ -7,7 +7,7 @@ aliases: ["Billing address save hooks", "Billing address validation", "checkout_
 tags: [customers, addresses, billing, validation, save-hooks]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 

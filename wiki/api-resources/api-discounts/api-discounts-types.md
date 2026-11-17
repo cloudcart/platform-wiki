@@ -6,9 +6,9 @@ related_entity: discount
 related_features: [marketing-discounts, marketing-discounts-flat, marketing-discounts-percent, marketing-discounts-shipping, marketing-discounts-fixed, marketing-discounts-code-pro]
 aliases: ["Discounts API types", "discount_type validation", "discounts plan-feature gating", "discounts 422 errors"]
 tags: [api, json-api-v2, discounts]
-plan_gates: ["discount_global", "discount_coupon", "discount_fixed"]
+plan_gates: ["discount_global", "discount_coupon", "discount_fixed", "discount-code-pro", "discount_multi_coupon", "urgency_timers", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 8
 ---
 # Discounts API — types, validation & plan gating
@@ -22,7 +22,7 @@ This aspect covers the **five accepted `discount_type` values**, the type-specif
 ## Endpoint
 
 - **URL base:** `<store-host>/api/v2/discounts/`
-- **Methods covered here:** `POST` (create-time validation + gating), `PATCH /{id}` (PATCH is NOT plan-gated, and the type and target rules below do not run).
+- **Methods covered here:** `POST` (create-time validation + gating), `PATCH /{id}` (the type and target rules below do not run; the plan gate runs only for what the PATCH changes, see below).
 
 Base URL, auth, headers: see [[json-api-v2]].
 
@@ -62,18 +62,22 @@ Not applicable to this aspect (validation / gating only). For the filter / sort 
 
 The code-on-non-allowed-type rule rejects ONLY `fixed` / `code-pro`; `flat` / `percent` / `shipping` accept a `code`.
 
-### Plan-feature gating (CREATE time only)
+### Plan-feature gating (create, and a PATCH that changes the kind)
 
-The adapter runs a plan-feature gate at CREATE time only (PATCH is not gated). The selected counter depends on the type and whether a `code` is set:
+The same rule as the admin form and the Admin GraphQL API ([[marketing-discounts]] → Plan gates). The feature checked depends on the kind of discount:
 
-| `discount_type` + `code` | Counter consumed |
+| Discount | Feature checked |
 |---|---|
-| `fixed` | `discount_fixed` |
-| `code-pro` | `discount_coupon` (and the `discount-code-pro` plan-feature must be ON for the type to be reachable from the admin UI) |
+| `code-pro` | `discount-code-pro` (on/off) |
+| A Container (`is_container`) | `discount_multi_coupon` |
 | Any other type WITH a non-null `code` | `discount_coupon` |
-| Any other type WITH no `code` | `discount_global` |
+| `fixed` | `discount_fixed` |
+| `flat` / `percent` / `shipping` with no `code` | `discount_global` |
 
-When the counter is over cap, the api2 exception handler returns **HTTP 402 Payment Required** with a `detail` echoing the plan-feature mapping string — **not** HTTP 403 (402 is the same status used for plan-expired). HTTP 403 is not emitted by this resource at all.
+- On **POST** the feature of the new discount is checked; switching a countdown timer on (`timer_list` / `timer_details`) also needs `urgency_timers`. Every new discount also counts toward the overall `total_discounts` limit.
+- On **PATCH** the check runs only when the change turns the discount into another kind (adds a `code`, makes it a Container, …) or switches a timer on. A PATCH that keeps the kind is never refused, so discounts kept after a downgrade stay editable.
+
+A refused write answers **HTTP 402 Payment Required**, detail *"The store's plan does not include the "{feature}" feature, or its limit is reached. Upgrade the plan or buy the feature."* — **not** HTTP 403 (402 is the same status used for plan-expired). HTTP 403 is not emitted by this resource at all.
 
 ## Equivalent UI
 

@@ -5,7 +5,7 @@ aliases: ["Cart to order handoff", "Place order snapshot", "Order creation pipel
 tags: [cart, order, lifecycle, state-machine, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -28,7 +28,6 @@ Not covered here: cart data shape + cart states ([[cart-state-machine]]); order 
 ## Contrasts
 
 - **Cart conversion vs Cart recovery**: Conversion = customer placed an order from their cart (normal flow). Recovery = customer clicked a restore link from an abandoned-cart email, then placed an order — flagged `abandoned = 1` with `restore_source` set. Recovery is a special case of conversion. See [[cart-restore]].
-- **Currency on Cart vs Currency on Order**: the cart inherits the store's CURRENT currency and changes if the setting changes; the order's `currency` is snapshotted at creation and is immutable.
 - **Storefront submit vs Draft commit**: both run the same post-creation pipeline. Storefront submit transitions a real cart → order with `cart_id` populated; draft commit clears the `is_draft` flag on an admin-created order that has no cart (see [[order-state-machine]]).
 - **`order.created` vs `cart.created` webhook**: both fire, but `cart.*` is high-volume — most merchants subscribe only to `order.*` events.
 
@@ -50,32 +49,17 @@ Not covered here: cart data shape + cart states ([[cart-state-machine]]); order 
 
 **Banned-IP auto-cancel — offline payments only, IP-only.** The auto-cancel rule on [[settings-banned-ip]] runs after order creation, gated by `is_online_payment`: only OFFLINE providers (cash-on-delivery, bank transfer, ePay-style methods) hit the banned-IP check. Online providers (Stripe, PayPal, Borica, etc.) skip it, on the assumption the gateway is the fraud filter. The match is by request IP — there is no banned-email / banned-customer table; IP is the only banned dimension in the admin.
 
-**Cart → Order data-shape diff.** Similar but NOT identical:
-
-| Aspect | Cart | Order |
-|--------|------|-------|
-| Mutability | Fully mutable by customer anytime | Gated by status; many fields immutable after creation |
-| Currency | Inherits store's CURRENT setting; changes with store | Snapshotted at creation; immutable forever |
-| Locale | Inherits storefront's active language | Snapshotted; immutable |
-| Customer | Optional — guests have no customer record | Snapshot of name + email + group at submit |
-| Line item prices | Dynamic — re-evaluated vs current prices on load | Frozen — what the customer saw at checkout |
-| Discounts | Live — attached / detached by current conditions | Frozen at submit; later changes don't affect existing |
-| Cart Rules | Live | Frozen |
-| Tax | Live — recomputed on every cart change | Frozen at submit; later rate changes don't affect existing |
-| Shipping | Live — recomputed on address / cart changes | Frozen — the cost paid |
-| Status | Active / Abandoned / Recovered / Converted (cart-internal) | 11 canonical statuses + fulfillment status |
-| Audit log | None | Full history on [[orders-history]] |
-| Invoice / receipt | Cannot issue | Can issue ([[orders-invoice]]) |
-| Visible in [[orders]] | NO | YES |
-
-**Address snapshot — not propagated back.** The order's addresses are a SNAPSHOT taken at checkout, independent of the customer's saved profile addresses. Editing via [[orders-address-edit]] does NOT update the saved profile, and editing the saved profile does NOT change existing orders.
-
-**Currency and locale lock — historical integrity.** A locked `currency` and `locale` keep the confirmation email in the language the customer saw, the invoice in the agreed currency, and historical totals consistent — a 2024 BGN order is still 100 BGN after the store moves to EUR. The one exception is the BGN → EUR transition: the **"Convert prices to EUR"** button in the [[orders-details]] sidebar **permanently rewrites** the order's amounts at the fixed rate and sets its currency to EUR. It cannot be undone, and it is **refused once the order has an invoice number**. See [[orders-details-actions]].
+**What gets frozen at the handoff.** Prices, discounts, Cart Rules, tax, shipping, the addresses, currency and locale are snapshotted onto the order; the full cart-vs-order diff, the address snapshot and the currency / locale lock (with its one-way BGN → EUR exception) are on [[cart-to-order-handoff-data-snapshot]].
 
 **The `abandoned = 1` flag is set only by the restore-link handler.** An abandoned cart the customer revisits and submits directly (no link click) produces `abandoned = 0`; the flag is NOT set retroactively. Direct-revisit submits are normal orders with no recovery attribution, excluded from the [[orders]] *Recovered source* filter. See [[cart-restore]].
 
+## Aspect pages
+
+- [[cart-to-order-handoff-data-snapshot]] — what the handoff freezes: the cart-vs-order data-shape diff, the address snapshot, and the currency / locale lock.
+
 ## Related
 
+- [[cart-to-order-handoff-data-snapshot]] — what gets frozen at the handoff.
 - [[cart-vs-order-lifecycle]] — hub.
 - [[cart-state-machine]] — pre-handoff cart states.
 - [[order-state-machine]] — post-handoff order states.

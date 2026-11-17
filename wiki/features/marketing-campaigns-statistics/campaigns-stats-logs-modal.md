@@ -7,7 +7,7 @@ aliases: ["Statistics Logs Modal", "Per-step logs modal", "Campaign log modal", 
 tags: [marketing, campaigns, statistics, logs, modal]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -56,6 +56,8 @@ From the Campaign statistics page, click a step row in the per-step table ([[cam
 - **The parent modal shrinks to fit when the subscriber sub-modal opens.** When the subscriber-details sub-modal opens on top, the parent Logs modal resizes to full-screen (`size === '100'`), giving the merchant a layered view of the per-recipient log + the per-subscriber profile simultaneously.
 - **The log is read-only.** Rows are immutable delivery records; the modal has no save action, only Close. The full status vocabulary and the storage model are on the [[marketing-campaigns-statistics-log]] hub.
 - **Loaded on demand.** The log data is fetched only when the modal opens (the `statisticsLogs` query), not pre-loaded with the rest of the statistics page — see the hub's How-it-works.
+- **Pages through every row of the step.** The pager shows the total and page numbers (25 rows a page by default, at most 100). Until 12.11.2026 the modal showed only the first page. For a step whose log is too large to count within about 3 seconds, the list still loads but pages without a total.
+- **A step that was not carried out shows why.** When a send could not go out for a recipient (an over-long message, a missing phone number, no marketing consent, an unsubscribed or spam-marked channel, a provider error), the row shows the reason in red under **Destination**, and the recipient left the campaign. See [[channels-logs-row-lifecycle]].
 
 ## How it works
 

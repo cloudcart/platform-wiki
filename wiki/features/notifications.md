@@ -7,7 +7,7 @@ aliases: ["Notifications inbox", "Alerts", "Известия", "Уведомле
 tags: [base, notifications, alerts, inbox]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-11-17
 source_count: 6
 ---
 # Notifications
@@ -28,6 +28,10 @@ The page has TWO interlocking jobs:
 - URL `/admin/notifications/:type?` where `:type` is one of `success`, `error`, `warning`, `alert`, `info` or empty (defaults to **Important** — the catch-all "everything unread" tab).
 
 The legacy `important` slug is rewritten to the empty-type route on entry (it's the default tab).
+
+## Aspect pages
+
+- [[notifications-toaster-settings]] — the Settings modal's seven toaster switches, its Save / Cancel behaviour, and why the switches never affect the inbox.
 
 ## What the merchant can do here
 
@@ -80,38 +84,13 @@ The most-asked case is a webhook failure (see [[settings-hooks-auto-disable]] fo
 - **Bulk** — select rows via the table's checkbox column; the **Mark as read** action appears at the bottom; click → `POST /admin/api/core/notifications/read` with the selected IDs. Toast confirms *"Marked as read successfully"*.
 - The Mark-as-read action is the ONLY bulk action — no bulk delete, no bulk archive (notifications are immutable).
 
+### Configure real-time toaster pop-ups
+
+The **Settings** button (gear icon, top-right) opens *"Configure your real-time notifications"*: seven on/off switches, one per severity bucket plus new orders. Full detail on [[notifications-toaster-settings]].
+
 ### Open the Plan-feature side panel (when needed)
 
 Some notifications are about features the merchant's plan doesn't include. Clicking them opens the **PlanFeature side panel** (the same panel used when buying feature packs) — the merchant can purchase the missing feature inline; on success, the page calls `handleAfterPay(result)` which closes the panel.
-
-### Configure real-time toaster pop-ups (Settings modal)
-
-Top-right of the page header is the **Settings** button (gear icon). Clicking it opens a **right-side modal** titled *"Settings"*:
-
-#### Modal: "Configure your real-time notifications"
-
-Body: 7 toggle switches (ActiveSwitch), one per severity bucket.
-
-| Toggle | Default | What it controls |
-|---|---|---|
-| **Alert notifications** | ON | Toaster pop-ups for `alert` severity (critical platform issues — security, payment-gateway downtime). |
-| **Error notifications** | ON | Toaster for `error` (failed jobs, integration errors). |
-| **Important notifications** | ON | Toaster for `important` (catch-all for anything tagged high-priority). |
-| **Warning notifications** | ON | Toaster for `warning` (low stock, expiring SSL, etc.). |
-| **Success notifications** | ON | Toaster for `success` (import completed, backup done). |
-| **Info notifications** | ON | Toaster for `info` (general updates). |
-| **Orders notifications** | ON | Toaster for new orders specifically. |
-
-Footer of the modal:
-
-- **Cancel** button → discards changes (resets to current `allowedNotifications`) and closes.
-- **Save** button → `POST /admin/api/core/settings/notifications` with the seven flags. On success, updates `allowedNotifications` (so the next pop-up obeys the new rules) and toasts *"Successfully updated"*.
-
-The modal cannot be closed by clicking the backdrop (`no-close-on-backdrop: true`) — the merchant must explicitly Cancel or Save.
-
-#### What does this NOT do?
-
-The toaster toggles ONLY affect the real-time pop-up that appears in the bottom-right of every admin page when a fresh notification arrives. The Notifications inbox itself ALWAYS receives every notification regardless of the toggles — the merchant can read suppressed types later from the tabs.
 
 ## Settings & fields
 
@@ -121,13 +100,13 @@ The page has no per-row settings — the only inputs are the tab selector, app f
 
 - **Tabs + counts.** Each severity tab sets `:type` in the URL and refetches; the per-tab unread count and the topbar bell badge come from the same per-bucket count and update after each read.
 - **Mark-as-read is opportunistic.** Clicking a row's Action (or opening its Plan-feature panel) marks that one notification read; pure reading without a click does not.
-- **Toaster settings are per-store, not per-admin.** Toggling a severity off in the Settings modal stops the real-time pop-ups for **every** admin, not just the one who changed it.
-- **Real-time routing.** Live notifications arrive in real time; only the severities enabled in the Settings modal surface as toaster pop-ups — the rest go to the inbox silently. The inbox always keeps everything, regardless of the toggles.
+- **Toaster pop-ups** are set per store (for every admin) in the Settings modal and never affect what the inbox keeps — see [[notifications-toaster-settings]].
 - **Append-only.** Notifications aren't deleted from the inbox here; the platform prunes old read ones on a schedule (verify retention window).
 - **App filter is single-select** — one installed app at a time, or "All notifications".
 
 ## Related
 
+- [[notifications-toaster-settings]] — real-time toaster pop-up settings.
 - [[settings-admin-notifications]] — admin-level notification *delivery* preferences (email / SMS routing rules).
 - [[apps]] — the apps catalog (filter dropdown source).
 - [[dashboard]] — quick stats counters; the bell icon lives in the topbar adjacent to it.

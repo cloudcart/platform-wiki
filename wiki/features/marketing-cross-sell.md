@@ -7,7 +7,7 @@ aliases: ["Cross Sell", "Cross-Sell", "UpSell", "Cross Sell & UpSell", "Cross se
 tags: [marketing, cross-sell, upsell, recommendations, offers]
 plan_gates: ["cross_sells"]
 created: 2026-05-22
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 8
 ---
 # Cross-Sell & UpSell
@@ -109,7 +109,7 @@ This feature is gated by these plan-features (see [[plan-gates]], [[plan-vs-feat
 
 | Mapping | Shape | What it controls |
 |---|---|---|
-| `cross_sells` | Numeric | Per-plan cap on the number of Cross-Sell offers (counted against the platform code). Also listed in `restrict.creating` — when the cap is hit, the platform's standard plan-limit error blocks new creates. Extendable via feature pack. UpSell offers count against the **separate** `upsells` counter (see [[marketing-up-sell-list]]). |
+| `cross_sells` | Numeric | Per-plan cap on the number of Cross-Sell offers (counted against the platform code). Also listed in `restrict.creating` — when the cap is hit, the platform's standard plan-limit error blocks new creates. Extendable via feature pack. |
 
 When over the cap, the merchant is redirected to the per-feature upsell at [[plan-features]]. The whole [[apps-up-cross-sell]] gateway app must also be installed — the middleware `cc_apps_purchase:up_cross_sell` is a separate non-plan gate. See [[cross-sell-vs-cart-rules]] for the full gate stack.
 

@@ -7,7 +7,7 @@ aliases: ["Review moderation", "Approve review", "Verified buyer", "Reviews tab"
 tags: [apps, others, reviews, qa, moderation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 7
 ---
 
@@ -27,8 +27,10 @@ Sidebar → Apps → **Product Reviews** → **Reviews** tab (`apps.product_revi
 
 ### Reviews tab
 
-- List of all reviews across products.
-- Filter / search / moderate — Approve / Hide / Delete bulk actions (same workflow as [[customers-details-reviews]]).
+- List of all reviews across products, newest first by default.
+- **Sort by Rating** — the Rating column header sorts the list by stars. (Before 12.11.2026 the list stayed newest first whatever column was chosen.)
+- **Filter** by **Rating**, **Is approved** and **Customer** from the filter menu. A list filtered to **one product** shows the product's name as a filter chip; it is opened from the dashboard's low-rating suggestion, which lists that product's reviews lowest rating first ([[dashboard-smart-actions]]). The filter menu itself has no product filter.
+- Moderate — Approve / Hide / Delete bulk actions (same workflow as [[customers-details-reviews]]). Deleting a review or question from its own row failed until 16.11.2026 with an *"ids required"*-type error and nothing was deleted; fixed since then.
 - **Add new review** — a form with **Select product**, **Client** (any name, typed freely), date, rating, title and **Comment**; the review is published at once. Marked *Paid feature*: it needs the same plan feature as reviews in general (see the plan cap below). This is how a merchant adds a review on someone's behalf, under any name.
 - **Answers** — a review's answers open in a window where each can be approved (**Approve answer**) or deleted. There is no reply box there.
 

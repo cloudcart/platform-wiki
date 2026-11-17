@@ -7,7 +7,7 @@ aliases: ["Customer custom fields", "Custom fields", "Custom customer fields", "
 tags: [customers, custom-fields, checkout, fields]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 13
 ---
 

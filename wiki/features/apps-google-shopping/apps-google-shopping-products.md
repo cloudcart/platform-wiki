@@ -7,12 +7,16 @@ aliases: ["Google Shopping Products", "GMC products", "Google Shopping product l
 tags: [apps, google, shopping, products, sync-status]
 plan_gates: ["google_shopping"]
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-11-17
 source_count: 2
 ---
 # Google Shopping → Products
 
 > Part of [[apps-google-shopping]]. See the hub for the other aspects (settings, attributes, status, auto-sync, feed formatter, batch upload).
+
+Aspect pages:
+
+- [[apps-google-shopping-products-disapprovals]] — reading why Google rejected a product (**Show details**), the common reasons and fixes, and the approval cycle.
 
 ## Purpose
 
@@ -39,7 +43,7 @@ When an upload task is running, an additional warning appears: *"You currently h
 | Column | Notes |
 |---|---|
 | **Product name** | The CloudCart product name + thumbnail, plus the variant sub-name. |
-| **GMC status** | Approved / Pending / Disapproved / Item disapproved. |
+| **GMC status** | Approved / Pending / Disapproved / Item disapproved, and **Not in Google** when Google no longer holds the product (deleted, expired or never processed). |
 | **Validity / error message** | Whether the product passes pre-push validation; Google's errors surfaced inline with a **Show details** drill-down link. |
 | **Last sync** | Timestamp of the most recent push attempt. |
 | **Actions** | **Update product** (re-sync one variant — icon spins while in flight), Edit (jumps to the [[products-products]] editor), Delete (with confirmation). |
@@ -79,21 +83,9 @@ On submit, a *"The task has been successfully started"* toast appears and the me
 
 Each row carries the GMC status, the last sync timestamp, the pre-push validity result, and the disapproval/error reasons. Only the **current** state is kept — there is no disapproval history; once a product passes re-sync, the previous error is cleared.
 
-### Show details — disapproval drill-down
+### Show details and disapproval reasons
 
-When a row has an error, the error column shows a clickable **Show details** link opening a modal (header = product name) with one card per error. Each card shows **Destination** (which Google surface rejected the item), **Description** (short reason), **Detail** (extended text), and a **Show documentation** link to Google's policy page. This is the primary way the merchant reads WHY a product was rejected.
-
-### Common disapproval reasons
-
-| Reason | Fix |
-|---|---|
-| **Missing required attribute** | Add it in [[apps-google-shopping-attributes]] or fill in the product field. |
-| **Restricted product category** | Google policy — may be permanent. |
-| **Image quality issues** | Use larger / cleaner product images. |
-| **Price mismatch (Merchant Center vs landing page)** | Make the storefront price match GMC. |
-| **Landing page errors (404, broken redirect)** | Fix the storefront URL / product visibility. |
-| **GTIN / MPN missing where required** | Add the GTIN / MPN. |
-| **Wrong language for target country** | Translate via [[apps-multilang]]. |
+A row with an error has a **Show details** link that opens Google's reasons, one card per error. The drill-down and the common reasons with their fixes are on [[apps-google-shopping-products-disapprovals]].
 
 ## Business rules
 
@@ -107,9 +99,11 @@ Bulk uploads run as background tasks: the merchant queues the upload and can nav
 
 ### Per-product approval cycle
 
-After upload, Google checks each product against its policies and approves or disapproves it with a specific reason; the status updates on the next sync (which can take hours). Disapproval reasons come **straight from Google, verbatim** — CloudCart does not suggest or apply fixes. The merchant sees Google's exact text (e.g., "Missing required attribute [gtin]"), fixes the product, and re-syncs. There is **no CSV/Excel export** of the disapproval report; errors are reviewed row by row via **Show details**.
+Google checks each uploaded product and approves or disapproves it with its own verbatim reason; the merchant fixes the product and re-syncs. The cycle, and the lack of a disapproval export, are on [[apps-google-shopping-products-disapprovals]].
 
 ### Refresh status is merchant-triggered
+
+Since 16.11.2026: a product Google answers "not found" for shows **Not in Google** instead of staying on the *Under review* written at upload; on stores using the **Merchant API** ([[apps-google-shopping-settings]]) **Refresh status** actually changes the row (it used to read nothing, so the status never moved) and the status is collapsed from Google's per-country lists: approved anywhere = **Approved**, else disapproved = **Disapproved**, else pending = **Pending**, none = **Not Showing**. **Remove destination** now really leaves that destination out (it used to stay included).
 
 The screen does not auto-poll Google. The merchant requests fresh statuses via the **Refresh status** bulk action. On WebSocket-enabled plans the rows update in place as each result returns (status flips from "Under review" to "Approved" / "Disapproved" without a reload); otherwise refresh manually.
 
@@ -126,6 +120,7 @@ Standard apps permission scope.
 - [[apps-google-shopping-settings]] — OAuth + config.
 - [[apps-google-shopping-attributes]] — attribute mapping (required for approval).
 - [[apps-google-shopping-status]] — overall feed status.
+- [[apps-google-shopping-products-disapprovals]] — disapproval drill-down and reasons.
 - [[products-products]] — source product editor.
 
 ## Open questions

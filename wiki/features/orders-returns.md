@@ -7,7 +7,7 @@ aliases: ["Order return", "Order returns", "Issue return", "Return goods", "Full
 tags: [orders, returns, refund, credit-note, restock, compliance]
 plan_gates: []
 created: 2026-07-24
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -19,7 +19,7 @@ An **order return** is the merchant-side record of goods (or value) coming back 
 
 > Do **not** confuse this with [[checkout-return]] — that is the *payment-gateway* return (the page a customer lands on after an off-site payment), an unrelated mechanism that happens to share the word "return".
 
-Returns are created three ways: the merchant clicks **Issue return** on an order; the [[apps-aftercare|Withdraw-from-contract]] app mirrors a customer withdrawal into a return (see [[aftercare-order-return-sync]]); or the return is raised as part of a refund. This is a navigation hub; each aspect is on its own page.
+Returns are created three ways: the merchant clicks **Issue return** on an order; the [[apps-aftercare|Withdraw-from-contract]] app mirrors a customer withdrawal into a return (see [[aftercare-order-return-sync]]); or the return is raised as part of a refund. A withdrawal that is not mirrored (the free tier, or an order not yet committed, e.g. unpaid and unshipped) has no return; the order page still shows it in its own **Отказ от договора** box above **Returns & exchanges** ([[aftercare-withdrawals-admin]]). This is a navigation hub; each aspect is on its own page.
 
 ## Where to find it
 
@@ -54,6 +54,7 @@ There are no return-specific settings — a return is created and worked **per o
 
 ## Related
 
+- [[csv-exports]] — the returns export: **Orders** or **Returns** allows it; cells that look like a formula get a tab in front.
 - [[orders-details]] — the order the return is issued against; the Returns panel lives here.
 - [[orders-returns-lifecycle]] / [[orders-returns-refunds]] — this cluster's aspects.
 - [[orders]] — the Orders hub / list.

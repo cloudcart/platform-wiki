@@ -7,8 +7,8 @@ aliases: ["Address save side effects", "Tax recalculation on address change", "S
 tags: [orders, address, side-effects, tax, shipping, history, webhook]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
-source_count: 5
+updated: 2026-11-17
+source_count: 6
 ---
 
 > Part of [[orders-address-edit]]. See the hub for related aspects (flows, form fields, office/locker, propagation).
@@ -25,8 +25,12 @@ Side effects happen on the POST submission of any of the address routes — see 
 
 - Updated values in the [[orders-details]] sidebar address card.
 - A potentially different shipping cost in the order summary.
-- A new entry in [[orders-history]].
+- A new entry in [[orders-history]] (shipping address only, see below).
 - A real-time `order.updated` webhook firing to any subscribed receiver per [[settings-hooks]].
+
+## Aspect pages
+
+- [[orders-address-edit-history-webhook]] — the shipping-address history entry (and what is not logged), the AJAX panel reloads, the `order.updated` webhook, read-only API access.
 
 ## What the merchant can do here
 
@@ -71,40 +75,13 @@ Recommended workflow when changing an address after waybill generation: void the
 
 If the shipping address is saved with no courier integration assigned, the platform defaults the integration field to `internal`. This is the catch-all for orders without a real courier. The Country name is also auto-filled from the country ISO code (using the locale-localised country name) when the field was empty.
 
-### History entries — action codes per change
+### History entry, panel reloads, webhook, API
 
-Every Save records an entry in [[orders-history]]. The action code identifies which type of address change happened:
+A **shipping** address change writes an **Order address edited** / **Редактиран адрес** entry (code 10) in [[orders-history]]; billing edits, **Change** and adding a first address are not logged. On success the side panel closes and the address card, summary and history reload in place, and the `order.updated` webhook fires. Address mutation is admin-only — the API exposes addresses read-only. Full detail on [[orders-address-edit-history-webhook]].
 
-| Action code | Action name | What changed |
-|-------------|-------------|--------------|
-| 9 | `order_address_change` | Shipping address swapped via Change. |
-| 10 | `order_address_edit` | Shipping address edited in place via Edit. |
-| 11 | `order_address_reposition_billing` | Billing address coordinates moved (e.g. Google Maps reposition). |
-| 12 | `order_address_change_billing` | Billing address swapped via Change. |
-| 13 | `order_address_edit_billing` | Billing address edited in place. |
-| 14 | `order_address_reposition_shipping` | Shipping address coordinates moved. |
-| 15 | `order_address_add_shipping` | New shipping address added (Add operation). |
+### Paid amount stays as paid
 
-So the merchant can see exactly which type of address change happened, and when, on the order's history page. There is also a corresponding `order_address_add_billing` (`(verify)` exact action code — the same pattern as code 15 for shipping).
-
-### AJAX panel reloads after save
-
-The platform triggers a chain of `cc.ajax.reload` calls on success:
-
-- `#order_preview` — the side-panel preview.
-- `#order_{shipping|billing}_address` — the address card itself.
-- `#order_summary` — the products + totals table (in case taxes / shipping cost changed).
-- `#order_history` — the timeline picks up the new entry.
-
-The merchant sees the side panel close and the underlying sidebar / summary refresh in place, without a full-page reload.
-
-### `order.updated` webhook fires
-
-Every address save fires the `order.updated` webhook to any subscribed receiver per [[settings-hooks]]. The webhook payload is the full updated order resource — receivers should be idempotent because address edits can fire multiple updates in quick succession (Edit → Office → Edit again, etc.). Receivers integrating with ERP / WMS should match on the order's ID and overwrite, not append.
-
-### Programmatic access — read-only API, admin-only mutation
-
-Order addresses are exposed as the **read-only** [[api-order-shipping-address]] and [[api-order-billing-address]] resources on JSON-API v2. Address mutation (Add / Edit / Change / Office / Locker) is admin-panel-only — the API does NOT expose endpoints to edit addresses, swap saved addresses, or pick courier offices / lockers. All the rich side-effect behaviour above (tax + shipping re-quote, courier validation, propagation, history entry, webhook fire) lives in admin code only. The platform requires these flows to run through validated admin paths so that tax, shipping, courier-mapping, and customer-profile invariants hold. See [[json-api-v2]] for the read-vs-mutate principle.
+When the edit changes the total of an order whose payment is already **completed** or **refunded**, the payment keeps the amount actually paid; only the order total moves, and the difference shows as total vs paid. An open payment (cash on delivery not yet collected, bank transfer, an unpaid online attempt, an authorization hold) follows the new total. See [[order-pipeline-recalculation]].
 
 ## Related
 
@@ -125,5 +102,4 @@ Order addresses are exposed as the **read-only** [[api-order-shipping-address]] 
 
 ## Open questions
 
-- **Verify** the exact action code for `order_address_add_billing` — likely a code between 11 and 15 paired with action 15 for shipping.
-- **Verify** — does the `order.updated` webhook fire on a Change operation where no underlying field changed (customer picked the same saved address)? Likely yes (the platform fires unconditionally), but worth confirming.
+- The open questions on the billing-address action code and on webhook firing for a no-change **Change** moved with their sections to [[orders-address-edit-history-webhook]].

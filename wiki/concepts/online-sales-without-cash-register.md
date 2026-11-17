@@ -7,7 +7,7 @@ aliases: ["Online sales without cash register", "Онлайн продажби �
 tags: [bulgaria, fiscal, n18, cash-register, cod, econt, shipping, concepts]
 plan_gates: []
 created: 2026-06-11
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 # Online sales without a cash register
@@ -50,7 +50,7 @@ How the Econt service works (the model the courier setting documents):
 3. On delivery, **Econt issues the cash receipt** to the end customer and reports it back; the merchant tracks issued receipts in the **Наложени платежи** menu in e-Econt + a monthly email report.
 4. Collected COD money is paid to the merchant by bank transfer (or cash). On COD parcels the service is **free**.
 
-In CloudCart the merchant enables the опис and the agreement on the Econt app: the **Inventory Enable** (`packing_list`) and **`department_agreement`** switches — see [[econt-settings-tab]] and [[econt-cod-insurance]]. The опис is built automatically from the order's line items when the waybill is generated.
+In CloudCart the merchant enables the опис and the agreement on the Econt app: the **Inventory Enable** (`packing_list`) and **`department_agreement`** switches — see [[econt-settings-tab]] and [[econt-cod-insurance]]. The опис is built automatically from the order's line items when the waybill is generated. What its lines say is what the customer reads on the receipt: the product names by default; the app's fixed shipment-content text instead, only if the merchant switches on **Use the fixed text in the inventory too** (off by default for this reason); or whatever the merchant types in a row's description box on the waybill form ([[econt-waybill-form]]).
 
 Eligible: legal entities and physical persons obliged to issue a fiscal receipt — including sole traders (ЕТ), freelancers, craftsmen, and agricultural producers.
 

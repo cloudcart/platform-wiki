@@ -7,7 +7,7 @@ aliases: ["Custom fields API", "Custom fields plan gates", "Custom fields permis
 tags: [customers, custom-fields, json-api, plan-gates, permissions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 

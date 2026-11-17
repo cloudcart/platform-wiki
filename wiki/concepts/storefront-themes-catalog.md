@@ -4,7 +4,7 @@ nav_path: "Concept → Storefront themes catalog"
 aliases: ["Storefront themes catalog", "Theme catalog", "Theme list", "Templates list", "Каталог теми", "Шаблони catalog"]
 tags: [storefront, themes, catalog, reference]
 created: 2026-06-08
-updated: 2026-11-05
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -16,7 +16,7 @@ The **storefront themes catalog** is the merchant-visible library of installable
 
 The catalog draws from the theme catalogue table. The page shows every template where `in_dev = 0` AND (`active = 'yes'` OR `coming_soon = 1`), grouped into **Free** and **Paid** tabs. A template's *Free vs Paid* status is computed at render time: a template with `price` null/0 behaves as **free** for any merchant; a template with `price > 0` is **paid** and requires an active subscription (`site_subscriptions` row keyed by `mapping`) — without one, the card shows **Buy** with the price, which opens the checkout panel.
 
-The catalog is **not** the same as the set of all themes that exist on disk or in the DB. It is a curated subset filtered by three flags (`in_dev`, `active`, `coming_soon`), shadowed by the merchant's plan gates, and shaped by the inheritance fallback to the theme templates. The pages in this cluster decompose those mechanics aspect by aspect.
+The catalog is **not** the same as the set of all themes that exist on disk or in the DB. It is a curated subset filtered by three flags (`in_dev`, `active`, `coming_soon`), shadowed by the merchant's plan gates, and shaped by the inheritance fallback to the theme templates.
 
 ## Sub-pages (in this cluster)
 

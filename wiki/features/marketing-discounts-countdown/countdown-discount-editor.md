@@ -5,9 +5,9 @@ route_name: discounts-create
 route_path: /admin/marketing/discounts/create/countdown
 aliases: ["Countdown discount editor", "Countdown form", "Countdown create form"]
 tags: [marketing, discounts, countdown, editor]
-plan_gates: ["discount-countdown", "discount_global"]
+plan_gates: ["discount_global", "urgency_timers", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -117,7 +117,7 @@ The save payload includes: `is_countdown: 1`, `countdown_discount: 1`, `type` (`
 ## Business rules
 
 - Saving a second Countdown is allowed — see [[countdown-discount-single-instance]].
-- On create the form checks whether this kind of discount is enabled on the plan (`discount-countdown`). If not: HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* The Countdown type-picker card is not greyed out (only the **Discount code** (PRO) card is plan-gated). See [[marketing-discounts]] → Plan gates.
+- On create the plan is checked (`discount_global`, `total_discounts`, and `urgency_timers` when a timer is switched on), the same on every path. If refused: HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* with the plans that include it. The Countdown type-picker card is not greyed out (only the **Discount code** (PRO) card is plan-gated). See [[marketing-discounts]] → Plan gates.
 
 ## Related
 

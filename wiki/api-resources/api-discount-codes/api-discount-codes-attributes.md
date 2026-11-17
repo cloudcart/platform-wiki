@@ -6,9 +6,9 @@ related_entity: discount-code
 related_features: [marketing-discounts-codes, marketing-discounts]
 aliases: ["Discount Codes API attributes", "Container codes API attributes", "discount-codes generate", "discount-codes bulk-generator"]
 tags: [api, json-api-v2, discounts, container-codes]
-plan_gates: ["discount_global"]
+plan_gates: ["discount_multi_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 6
 ---
 # Discount Codes API — attributes, generator & gating
@@ -78,9 +78,9 @@ This aspect documents attributes only. For the filter / sort reference and worke
 
 ## Plan-feature gating
 
-This endpoint does NOT run a plan-feature check, and there is no total cap on the number of codes; the only limit is 1,000 per `POST /generate` call. A Container without a `code` consumes the `discount_global` counter when it is created on [[api-discounts]].
+Creating a code (POST) or generating codes (`POST /generate`) needs `discount_multi_coupon` on the plan, the same feature that gates creating a Container on [[api-discounts]], in the admin and in the Admin GraphQL API. There is no total cap on the number of codes; one `POST /generate` call makes at most 1,000.
 
-A failed plan gate on that create returns **HTTP 402 Payment Required**, not HTTP 403.
+A failed plan gate returns **HTTP 402 Payment Required**, not HTTP 403.
 
 ## Equivalent UI
 

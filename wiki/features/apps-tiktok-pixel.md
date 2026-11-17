@@ -7,7 +7,7 @@ aliases: ["TikTok Dynamic Ads", "TikTok Pixel", "TikTok tracking pixel", "TikTok
 tags: [apps, social, tiktok, tracking, pixel, capi, feed, dynamic-ads, analytics]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 # TikTok Dynamic Ads (Pixel + CAPI + Catalog feed)
@@ -20,6 +20,10 @@ source_count: 4
 - **Product catalog feed** — an XML product feed TikTok pulls for catalog / dynamic-showcase ads — see [[apps-tiktok-catalog-feed]].
 
 It **replaces the former standalone TikTok Pixel app**: existing installs were migrated into this unified app (pixel ID, access token, CAPI toggle, test-event code carried over) and the old `tiktok_pixel` app was retired from the App Store. It is the TikTok equivalent of [[apps-facebook-pixel|Facebook's Pixel + Catalog]] Dynamic Ads bundle. Used by merchants who run TikTok ads ([[apps-tiktok-ads]]) and need conversion measurement, retargeting / lookalike audiences, and a product catalog for dynamic ads.
+
+### Aspect pages
+
+- [[apps-tiktok-pixel-events-api]] — what each server-side event carries: hashing, click IDs, payload, timeout, CSRF, name mapping.
 
 ## Where to find it
 
@@ -72,6 +76,7 @@ Standard apps permission scope.
 - [[apps]] — App Store.
 - [[apps-tiktok-pixel-settings]] — settings sub-page (Pixel/CAPI + feed config).
 - [[apps-tiktok-catalog-feed]] — the product catalog feed half of this app.
+- [[apps-tiktok-pixel-events-api]] — what each server-side event sends.
 - [[apps-tiktok-ads]] — paired advertising platform (uses pixel data for conversion optimization).
 - [[apps-tiktok-shop]] — sister marketplace app.
 - [[apps-google-analytics]] / [[apps-facebook-comments]] — sister tracking pixels.
@@ -86,7 +91,7 @@ CloudCart supports TikTok's server-side **Events API** in addition to the browse
 
 ### Cookie consent gates both browser pixel and CAPI
 
-Both the browser pixel and the server-side event firing check the visitor's `targeting` answer. Before any answer it counts as accepted; after a refusal neither path sends data to TikTok. So GDPR/consent compliance is enforced before any event leaves the store.
+Both the browser pixel and the server-side event firing check the visitor's `targeting` answer. Before any answer it counts as the group's saved Default state (accepted as shipped — [[apps-gdpr-cookies-groups]]); after a refusal neither path sends data to TikTok. So GDPR/consent compliance is enforced before any event leaves the store.
 
 ### Test events route — TikTok Test Event Code field
 
@@ -104,28 +109,8 @@ Per the `pixel_code` setting (singular): the integration accepts one TikTok Pixe
 
 The pixel data is exposed only via the storefront JS bundle. The admin panel does not include the pixel — there's no risk of admin previews firing events. The pixel also requires the app to be active AND a non-empty `pixel_code` before being included in the storefront bundle.
 
-### Server-side events hash all PII before sending
+### What each server-side event carries
 
-When the storefront fires an event and CAPI is enabled, the customer's email, phone, and external identifier are all hashed with SHA-256 before being included in the payload to TikTok. The email is lowercased and trimmed before hashing; the phone number is stripped of everything except digits and `+`. So TikTok receives only hashes, not raw email or phone numbers — this is the standard practice for Events API attribution.
-
-### TikTok click-ID cookies captured for attribution — `ttclid` and `_ttp`
-
-When TikTok's ad-click landing redirect sets the `ttclid` cookie (TikTok Click ID) or the JS pixel sets the `_ttp` cookie (TikTok browser ID), CloudCart reads those cookies directly from the browser and forwards them with every server-side event. This closes the attribution loop between TikTok-side ad clicks and CloudCart-side conversions. Without these cookies, TikTok can still ingest the event but cannot tie it back to the specific ad-click.
-
-### CAPI requests have a 5-second timeout
-
-Each server-side event POST to TikTok has a hard 5-second timeout (3 seconds connect, 5 seconds total). If TikTok's API does not respond within that window, the event is dropped without affecting the storefront request. Slow CAPI responses do not block checkout or any other storefront page.
-
-### Event payload includes content_id, contents array, currency, value, and search query
-
-For each event, the payload sent to TikTok carries `pixel_code`, the standard event name, an `event_id` (idempotency key), a Carbon-formatted timestamp, the visitor's `ip` + `user_agent`, the current `page.url`, and the user object (hashed email / phone / external_id + ttclid + ttp). Properties include `currency` (defaults to the store currency), `value` (cart / order amount when relevant), `content_type`, a flat `content_id` string (comma-joined when multiple), and a `contents` array per item (`content_id`, `content_type=product`, `content_name`, `quantity`, `price`). The Search event additionally sends `query` from `search_string`.
-
-### CSRF token required on every storefront pixel call
-
-The storefront-to-CloudCart leg (browser → `apps.site.tiktok.pixel`) requires a `_token` (CSRF) in the request body — anonymous requests without a token receive an empty JSON response. So the pixel can only fire from authenticated storefront sessions; embedded iframes or external sites cannot trigger CloudCart's CAPI relay.
-
-### Event name remapping — frontend names normalised to TikTok's standard
-
-The storefront fires events with CloudCart-internal names (e.g. `Purchase`, `FastPurchase`, `InitiateFastCheckout`). The controller maps those to TikTok's standard event vocabulary before sending: `Purchase` and `FastPurchase` both become `CompletePayment`, `InitiateFastCheckout` becomes `InitiateCheckout`, `PageView` becomes `Pageview`. Unknown event names are silently dropped.
+With CAPI on, each event sends hashed (SHA-256) email, phone and external ID, the `ttclid` / `_ttp` cookies, and the event's currency, value and contents; each call has a 5-second limit, the storefront leg needs a CSRF token, and storefront event names are mapped to TikTok's standard ones. Details: [[apps-tiktok-pixel-events-api]].
 
 ## Open questions

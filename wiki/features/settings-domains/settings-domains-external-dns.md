@@ -7,7 +7,7 @@ aliases: ["Manage with CNAME", "Custom hostname", "CNAME record for my domain", 
 tags: [settings, domains, dns, cname, custom-hostname, nameservers]
 plan_gates: ["custom_hostname"]
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -18,6 +18,10 @@ source_count: 1
 ## Purpose
 
 How a domain reaches the store when its DNS is **not** on CloudCart's nameservers (**Manage with CNAME**), why there is no A-record or IP method, what CloudCart copies when nameservers move to CloudCart, and what happens when they move away again (another DNS host or the merchant's own Cloudflare).
+
+### Aspect pages
+
+- [[settings-domains-dns-move-away]] — what stays and what breaks when nameservers leave CloudCart, and the zone after plan expiry.
 
 ## Where to find it
 
@@ -65,33 +69,26 @@ The zone is created when the merchant clicks **Enable DNS Record management**, n
 
 **Not copied:** anything on a subdomain (DKIM at `<selector>._domainkey`, DMARC at `_dmarc`, `mail`, `autodiscover` and other hosts, SRV) and the root's A, AAAA and CNAME records. Re-create them in **Manage DNS** before switching the nameservers, or mail authentication and those services stop when the switch takes effect. Later changes at the old DNS host are not copied either. Re-adding a domain whose zone still exists reuses that zone.
 
-### Moving DNS away from CloudCart
+### Moving DNS away, and after the plan expires
 
-- **Nothing is exported or deleted.** The CloudCart zone stays in CloudCart's account with its records; CloudCart's code never deletes such a zone, not when the domain is removed, not at plan expiry, not when the store is deleted. **Manage DNS** then edits only that unused zone.
-- The row's DNS badge no longer reads **Active**, and **Set as primary** asks to fix the DNS first unless the store has CNAME slots.
-- To keep the store reachable, attach the domain with **Manage with CNAME** and create the CNAME at the new DNS host. Without it CloudCart's edge has no active entry for the domain (verify).
-- On the merchant's own Cloudflare account, whether that CNAME may be proxied and which SSL mode it needs are Cloudflare's rules for traffic between accounts, not CloudCart's.
-- The certificate and primary checks request `http://<domain>/.well-known/acme-challenge/_selftest` (Let's Encrypt also tries the `www` form), follow no redirect and expect CloudCart's `x-powered-by: cloudcart.com` header. A proxy in front that redirects plain http to https, or drops that header, makes Let's Encrypt renewal and **Set as primary** fail.
-- **Mail:** store notifications need no record, because they are sent From `noreply@cloudcart.com` ([[omnichannel-mails-customisation-limits]]). The Email channel's four records, tracking CNAME included, are added by hand ([[email-channel-dns-records]]). An outside mailbox's or the [[apps-smtp|SMTP app]]'s records go wherever the domain's DNS is hosted.
-
-### After the plan expires
-
-The zone keeps resolving: nothing in the platform removes or pauses it at plan expiry, and **Manage DNS** keeps saving, because the settings pages and their API stay reachable in the expired lock ([[expired-subscription-redirect]]). Let's Encrypt renewals stop for an expired store, and a staff-run command can deactivate its custom domains ([[settings-domains-ssl]]).
+Nothing is deleted when DNS moves away: the CloudCart zone stays with its records, and the store stays reachable through **Manage with CNAME** and a CNAME at the new host. At plan expiry the zone keeps resolving. What an outside proxy can break, where mail records go, and the expiry rules: [[settings-domains-dns-move-away]].
 
 ### CloudCart-purchased domains
 
-Their nameservers are set to CloudCart's zone at purchase. The admin has no control to change them, unlock the domain or show its transfer (EPP) code, and **Manage with CNAME** is not offered for them. There is no inbound transfer either ([[settings-domains-add-flow]]).
+Their nameservers are set to CloudCart's zone at purchase. The admin has no control to change them, and **Manage with CNAME** is not offered for them. The store owner can move such a domain to another registrar with its transfer (EPP) code ([[settings-domains-transfer-out]]); it keeps CloudCart's nameservers until the owner changes them at the new registrar, using the steps on [[settings-domains-dns-move-away]]. There is no inbound transfer ([[settings-domains-add-flow]]).
 
 ## Related
 
 - [[settings-domains]] — hub.
+- [[settings-domains-dns-move-away]] — moving DNS away and the zone after plan expiry.
 - [[settings-domains-dns-cloudflare]] — the two methods, Manage DNS, proxy rules.
 - [[settings-domains-plan-gates]] — CNAME slots.
 - [[settings-domains-primary]] — the header check.
 - [[settings-domains-ssl]] — certificates and their renewal.
 - [[email-channel-dns-records]] — the Email channel's records.
+- [[settings-domains-transfer-out]] — moving a CloudCart-bought domain to another registrar.
 
 ## Open questions
 
 - Whether the edge serves the other form (www or root) of a CNAME-mode domain that was not added itself.
-- Whether the edge serves a domain whose zone is no longer active and that has no custom hostname (the code offers no such path).
+- The question on a domain whose zone is no longer active moved to [[settings-domains-dns-move-away]].

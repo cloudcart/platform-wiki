@@ -6,9 +6,9 @@ related_entity: seo-redirect
 related_features: [marketing-seo-301-redirects, apps-domain-redirect]
 aliases: ["Redirects API", "301 Redirects API", "JSON-API v2 redirects", "API 301 пренасочвания", "/redirects"]
 tags: [api, json-api-v2, content, seo]
-plan_gates: []
+plan_gates: ["301_redirect"]
 created: 2026-05-26
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 # Redirects (JSON-API v2)

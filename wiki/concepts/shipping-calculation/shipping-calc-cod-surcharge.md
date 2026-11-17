@@ -5,7 +5,7 @@ aliases: ["COD surcharge on shipping", "Cash on delivery shipping fee", "COD cap
 tags: [shipping, cod, payment, checkout, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -22,7 +22,7 @@ CloudCart applies COD surcharges at **Step 5 of the cascade** ([[shipping-calc-c
 - **Custom methods** ([[shipping-calc-rate-models]]) — the merchant sets a **flat COD fee** per method (often configured in [[settings-cart]] under the COD options, or in the method's per-method settings). The fee is added on top of the rate-row amount when payment = COD.
 - **Carrier integrations** ([[shipping-calc-carrier-integrations]]) — the carrier's API includes the COD surcharge **directly in the quoted shipping price**. Speedy / Econt / Cargus add their COD margin to the base shipping rate. There is no separate "+ COD fee" line — the carrier-quoted number already contains it.
 
-Switching payment from COD to online (card, bank transfer, etc.) triggers a **re-quote** on carrier integrations — the surcharge disappears because the next `getQuotes` call omits the COD amount. Custom methods recompute the same way: the flat fee is dropped from the quote.
+Switching payment from COD to online (card, bank transfer, etc.) triggers a **re-quote** that drops the surcharge on both paths — see *Re-quote on payment-method switch* and the Contrasts below.
 
 ## Scope
 
@@ -37,8 +37,7 @@ Covered:
 
 Not covered here:
 
-- The list of supported payment methods generally — see [[settings-payment-providers]].
-- The COD payment-method configuration itself — see [[settings-payment-providers]].
+- The list of supported payment methods generally, and the COD payment-method configuration itself — see [[settings-payment-providers]].
 - The rate-model arithmetic that runs BEFORE the surcharge — see [[shipping-calc-rate-models]] / [[shipping-calc-carrier-integrations]].
 - The allowed-payment-method filter that runs AFTER — see [[shipping-calc-cascade]].
 

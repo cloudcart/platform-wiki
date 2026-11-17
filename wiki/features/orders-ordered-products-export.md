@@ -7,7 +7,7 @@ aliases: ["Ordered Products export", "Products by orders export", "Order product
 tags: [orders, products, export, csv, 2fa, async]
 plan_gates: ["export_orders"]
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 9
 ---
 # Ordered Products export
@@ -74,7 +74,8 @@ The Export action has no merchant-facing settings on this surface — it consume
 - **Suppliers app changes the schema.** 10 columns without the app, 13 with it. See [[ordered-products-export-csv-schema]].
 - **Status filter strongly recommended.** The pivot includes all statuses by default — cancelled / refunded inflate demand if not filtered out. See [[ordered-products-export-filter-scope]].
 - **Result delivered by email for async.** Plus an in-app alert that always fires. See [[ordered-products-export-delivery]].
-- **Staff permission required.** `orders` + `products_by_orders.all` + `products_by_orders.export`. See [[ordered-products-export-permissions-plan]].
+- **Staff permission required.** Any one of **Orders**, the **Ordered Products** group, or **Ordered Products Export**. See [[ordered-products-export-permissions-plan]].
+- **Cells that look like a formula get a tab in front**; plain numbers stay as they are. See [[csv-exports]].
 
 ## Plan gates
 

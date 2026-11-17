@@ -7,7 +7,7 @@ aliases: ["Code PRO generator", "Bulk code generator", "Codes generation", "Ге
 tags: [marketing, discounts, coupons, code-pro, bulk-generation]
 plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-05-23
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -22,7 +22,7 @@ The generator produces strings in one of **two modes**:
 - **Range** — sequential numeric range (e.g., `1000` to `1999` → 1,000 codes named `1000`, `1001`, ..., `1999`). Predictable, easy-to-track codes.
 - **Random** — randomly composed alphanumeric / numeric strings of a chosen length (or random length 6-18 if not specified). Unpredictable codes that can't be guessed.
 
-The generator is **plan-gated** on the `discount-code-pro-generator` feature value, which caps the batch size (default 5,000 codes per request on plans that enable it).
+The generator is **plan-gated** on the `discount-code-pro-generator` feature value, which caps the batch size: the plan's `discount-code-pro-generator` value (5,000 when the plan sets none), never more than **10,000** per call. The same cap applies in the admin, the Admin GraphQL API and the JSON-API v2.
 
 ## Where to find it
 
@@ -39,7 +39,7 @@ This feature is split into 6 aspect pages, each covering one well-scoped slice. 
 - [[code-pro-generator-fields]] — full field reference: generator-type / code-shape fields (`code.generator_type`, `code.from`, `code.to`, `code.limit`, `code.length`, `code.structure[]`) + shared per-code fields applied to every row.
 - [[code-pro-generator-validation]] — client-side date gate; server-side validators; verbatim error messages including *"Number of codes may not be greater than:max"*, *"You can generate maximum:max promo codes"*, *"Some of the codes have already been created"*.
 - [[code-pro-generator-business-rules]] — plan-gate cascade; cap derivation from `discount-code-pro-generator` feature value; all-or-nothing transactional save; identical-terms guarantee; no audit log.
-- [[code-pro-generator-api]] — JSON-API v2 generate: its own route and fields, **capped at 5,000 codes per request in random mode regardless of plan feature value**, no count limit in range mode.
+- [[code-pro-generator-api]] — JSON-API v2 generate: its own route and fields, capped at the same plan value as the admin in both random and range mode.
 
 ## What the merchant can do here
 
@@ -67,7 +67,7 @@ The most-common rejection cases (see [[code-pro-generator-validation]] for the f
 
 ## Business rules (one-line summaries — full detail in aspects)
 
-- **Plan-gate cascade**: `discount-code-pro` (boolean parent) must be on; `discount-code-pro-generator` (numeric) caps per-request size — default 5,000 — see [[code-pro-generator-business-rules]].
+- **Plan-gate cascade**: `discount-code-pro` (boolean parent) must be on; `discount-code-pro-generator` (numeric) caps per-request size — default 5,000, at most 10,000 — see [[code-pro-generator-business-rules]].
 - **Identical terms across the batch**: every code shares conditions, customer groups, region, dates, limits, stacking flags — only the `code` string differs — see [[code-pro-generator-business-rules]].
 - **All-or-nothing transaction**: the merchant gets a full batch or no batch — never a partial one — see [[code-pro-generator-business-rules]].
 - **No audit log** for batch generation — see [[code-pro-generator-business-rules]].
@@ -79,9 +79,9 @@ The most-common rejection cases (see [[code-pro-generator-validation]] for the f
 | Mapping | Shape | What it controls |
 |---|---|---|
 | `discount-code-pro` | Boolean (parent on/off) | The parent Code PRO discount type must be unlocked — otherwise the generator route is unreachable. |
-| `discount-code-pro-generator` | Numeric (max codes per single batch) | Caps `code.limit` (random) or `(to - from + 1)` (range). Default cap **5000 per request**. |
+| `discount-code-pro-generator` | Numeric (max codes per single batch) | Caps `code.limit` (random) or `(to - from + 1)` (range). Default cap **5000 per request**, never above 10,000. |
 
-The admin-panel generator honours the higher plan-feature value; in random mode the JSON-API v2 endpoint is **hard-capped at 5,000** regardless, and its range mode has no count limit — see [[code-pro-generator-api]].
+Every path (admin, Admin GraphQL API, JSON-API v2) honours the same plan value, up to 10,000 per call, in both random and range mode — see [[code-pro-generator-api]].
 
 ## Programmatic access
 

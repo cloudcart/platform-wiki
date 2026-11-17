@@ -7,7 +7,7 @@ aliases: ["Add domain", "Buy a domain", "Add existing domain", "Purchase new dom
 tags: [settings, domains, namecom, whois, idn, registrar]
 plan_gates: ["domains", "custom_hostname"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -18,6 +18,10 @@ source_count: 5
 ## Purpose
 
 The Add New Domain modal lets the merchant attach a new domain to their store in one of two mutually-exclusive ways: **Add existing** (keep the registration at the merchant's original registrar, point nameservers at CloudCart) or **Buy new** (register a fresh domain via CloudCart's Name.com reseller integration). This page covers the modal itself, the WHOIS / ICANN checkout panel, the IDN (internationalised domain name) handling, the renewal warning, and the deliberate absence of an "inbound transfer" flow.
+
+### Aspect pages
+
+- [[settings-domains-renewal]] — renewing a CloudCart-purchased domain, the expiry alert, WHOIS contacts, a lapsed registration.
 
 ## Where to find it
 
@@ -47,8 +51,7 @@ A side-panel (the same checkout used for plan packs). The merchant sees the doma
 
 ### Per-domain row — renewal + WHOIS edit (CloudCart-purchased only)
 
-- **Renew** link: under **Expires on** on every CloudCart-purchased domain, whatever the date. It opens the checkout with the renewal price; paying charges the plan's card at once (an invoice for the domain service) and extends the registration by one year at the registrar.
-- **WHOIS contacts edit**: lets the merchant update the registrant contact info that ICANN requires on file.
+A CloudCart-purchased domain has a **Registered through CloudCart** strip with **Renew** (any date; charges the plan's card and extends the registration by one year), **WHOIS contacts** and **Transfer to another registrar** (owner only). See [[settings-domains-renewal]].
 
 ## Settings & fields
 
@@ -80,10 +83,7 @@ On success the new row appears with DNS status **Pending** — the merchant must
 
 ### Renewal and expiry
 
-- **Only Renew renews.** No CloudCart job renews or charges a registration by itself. A daily job posts an Important admin alert for each CloudCart-purchased domain from one month before to one month after its expiry date: *"Domain {domain} is paid to {date}. You can renew it from HERE"* (*"Домейн {domain} е платен до {date}. Можете да го подновите от ТУК"*).
-- The renewal price is the registrar's current price plus CloudCart's margin, so it can differ from the first year. It is independent of the SSL sweep at 25 days ([[settings-domains-ssl]]).
-- Whether the registrar still accepts a renewal after the expiry date, and at what price, is the registrar's rule; whether the registrar account renews on its own is not set in CloudCart's code (verify).
-- A lapsed registration stops resolving. The store stays on its `*.cloudcart.net` address, but a lapsed **primary** keeps the other addresses redirecting to it — see [[settings-domains-primary]].
+**Only Renew renews**: no job renews or charges by itself, and a daily alert warns from one month before to one month after expiry. Price, lapse and the alert's text: [[settings-domains-renewal]].
 
 ### Internationalised domain names (IDN) — Punycode under the hood
 
@@ -96,7 +96,7 @@ CloudCart does NOT expose a "transfer a domain into Name.com from another regist
 1. **Add existing** — keep the domain at the original registrar, change its nameservers to point at CloudCart-managed Cloudflare.
 2. **Buy new** — purchase a fresh registration through CloudCart's reseller.
 
-The registrar integration has no transfer call, and the admin shows no unlock or transfer (EPP) code for a domain bought here. Pointing a domain's nameservers at CloudCart is not a transfer; what it copies is on [[settings-domains-external-dns]]. A merchant who wants CloudCart to hold the registration buys it with *Buy new* or asks CloudCart support about a manual transfer (verify the procedure and price).
+Transfers go only the other way: the store owner can move a domain bought here **out** to another registrar, with its transfer (EPP) code ([[settings-domains-transfer-out]]). Pointing a domain's nameservers at CloudCart is not a transfer; what it copies is on [[settings-domains-external-dns]]. CloudCart's link to the registrar only registers new domains (and renews and transfers them out); there is no inbound transfer anywhere in the platform. A domain registered elsewhere stays with its registrar and is connected with *Add existing*; a merchant who wants CloudCart to hold a registration can only buy a domain with *Buy new*.
 
 ### Domain purchase failed — what to tell the merchant
 
@@ -109,6 +109,7 @@ The registrar integration has no transfer call, and the admin shows no unlock or
 ## Related
 
 - [[settings-domains]] — hub.
+- [[settings-domains-renewal]] — renewal, expiry alert, WHOIS contacts.
 - [[settings-domains-dns-cloudflare]] — what happens after a domain is added: Cloudflare zone activation, nameserver change.
 - [[settings-domains-plan-gates]] — `domains` + `custom_hostname` quotas and the upsell flow when Add is blocked.
 - [[settings-domains-deletion]] — platform-wide `hosts` uniqueness check that drives the "already exists" error.

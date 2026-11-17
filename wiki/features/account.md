@@ -7,7 +7,7 @@ aliases: ["Admin profile", "Account", "Профил на администрат�
 tags: [account, hub]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 6
 ---
 # Admin profile
@@ -24,6 +24,8 @@ Hub for everything tied to **the currently signed-in admin's personal account**.
 - For the **store owner** editing another admin: assign the moderator's `type` (predefined role) and tweak per-area `permissions[]` checkboxes — this is where staff RBAC is wired.
 
 It is the entry point the profile dropdown lands on (top-right user menu) and the `Admin profile` sidebar group.
+
+The same profile menu also holds **Appearance** (**Външен вид**): the light / dark / system colour theme of the admin, chosen per browser by every Owner and Moderator. See [[admin-appearance]].
 
 ## Where to find it
 
@@ -152,6 +154,7 @@ The address fields (country, city, street, postal_code, phone, first_name, last_
 - [[services]] — Hire an expert link.
 - [[merchant]] — platform-level account-holder / billing identity that owns the store(s).
 - [[offers]] — offers from CloudCart and its partners, in the profile menu.
+- [[admin-appearance]] — the Appearance (light / dark) switch in the profile menu.
 
 ## Open questions
 

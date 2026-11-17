@@ -7,7 +7,7 @@ aliases: ["Nitrogen storefront page", "Storefront detail", "Storefront settings"
 tags: [nitrogen, storefronts, headless, domains, tokens, staff-permission]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-05
+updated: 2026-11-17
 source_count: 4
 ---
 # Nitrogen storefront page
@@ -31,6 +31,11 @@ The header shows the storefront's name, its address, an **Active** or **Paused**
 - Copy the public token and generate a new private one (**Storefront API**).
 - Route a store domain to the storefront, or send it back to the theme (**Domains**).
 
+## Aspect pages
+
+- [[nitrogen-storefront-overview-tab]] — the **Overview** tab: the AI-agent setup instruction, the develop-locally and deploy commands, and the Production card's states.
+- [[nitrogen-storefront-domains-tab]] — the **Domains** tab and routing a store domain to the storefront or back to the theme.
+
 ## Sub-screens
 
 | Tab | Route name | Path |
@@ -48,24 +53,7 @@ The old `/admin/nitrogen/:storefrontId/customer-account` address opens **General
 
 ### Overview
 
-- After creation, a notice reads *"Storefront created and connected to GitHub."* or *"Storefront created."*
-- **Copy this and give it to your AI agent** — *"It sets itself up, runs the commands and designs your storefront with you."* The button **Copy the setup instruction** copies a text the page does not show, then reads *"✓ Copied — now paste it into your agent"*. It can offer backups first, as described on [[ai-agent-connect]].
-  - The text tells the agent to follow `design_prompt.md` from the toolkit ([[ai-agent-toolkit]]), lists this storefront's commands, and says how it deploys.
-  - On GitHub, it starts from the storefront's own repository and says no deployment token is needed.
-  - From the command line, the agent asks the merchant for a deployment token when asked to deploy. The merchant makes one on the **Deployments** tab.
-- **Advanced** slides open what a person does by hand: the two cards below.
-- **Develop locally** — the commands: `npm install -g @cloudcart/cli`; for a GitHub storefront `git clone` and `npm install`, for a command-line one `cloudcart nitrogen init`; then `cloudcart nitrogen link --storefront "<name>"`, `cloudcart nitrogen env pull`, `npm run dev`.
-- **Deploy** — on GitHub: *"Every push to the {branch} branch of {repository} deploys to production."* with **View the runs on GitHub**. From the command line: *"Deploy from the command line with a deployment token, set as CLOUDCART_NOVA_TOKEN in.env."* and `cloudcart nitrogen deploy`. The card's button, **Deployment settings** or **Deployment tokens**, opens the **Deployments** tab.
-- **Production** (aside) — the current deployment, with **View all**:
-
-| State | What it says |
-|---|---|
-| Building | *"GitHub Actions is building and deploying your project."* with **View build logs** |
-| Uploaded, first deploy | *"The storefront is uploaded. Its address can take a few minutes to answer the first time."* |
-| Failed, GitHub | *"The build or deployment encountered an error. Push a new commit to try again."* with **View build logs** |
-| Failed, command line | *"The upload was refused. Run the deploy again."* |
-| Nothing deployed | *"No production deployments yet"*, then *"Push to the {branch} branch to deploy."* or *"Deploy from the command line to get started."* |
-| Live | The badges **Live** and **Current**, a screenshot linking to the storefront, the commit message, the branch, the short commit and the address. |
+The **Overview** tab gives one instruction to copy for an AI agent (**Copy the setup instruction**), the **Advanced** commands to develop locally and deploy, and the **Production** card with the current deployment's state. Full text and states on [[nitrogen-storefront-overview-tab]].
 
 ### General
 
@@ -97,24 +85,11 @@ Key rules, the names and the limits are on [[headless-environment-variables]].
 
 The headers and token rules are on [[headless-storefront-api]].
 
-### Domains
-
-*"Route a store domain to this storefront. The admin panel, images, checkout and payment callbacks keep working — they stay on the platform."* Columns **Domain**, with a **Primary** badge on the store's primary domain, and **Serves**. Empty: *"No domains found for this store."*
-
-| Serves | Meaning | Action |
-|---|---|---|
-| **Routed to this storefront** | Visitors of the domain see this storefront. | **Back to the store theme** |
-| **Store theme** | The theme serves it, and it can be routed. | **Route to this storefront** |
-| **DNS not managed by CloudCart** | *"Move this domain's DNS to CloudCart (Cloudflare) before it can serve the storefront."* | None |
-| **CloudCart service domain** | *"This is your CloudCart platform address. The storefront already has its own address on cloudcart.dev."* | None |
-
 ## Business rules
 
-### Routing a domain
+### Domains and routing
 
-**Route to this storefront** opens a confirmation listing what keeps working on the same domain, and warns: *"Make sure the storefront covers your store URLs (products, categories, pages) before switching, and deploy it again after switching so it picks up the new domain."* It also warns about links in the store's e-mails ([[headless-legacy-vs-nitrogen]]). The refusals, `www.` handling and the variables that change are on [[headless-nova-platform]]. The paths the platform keeps are on [[headless-legacy-vs-nitrogen]].
-
-**Back to the store theme**: *"will be served by the store's theme again. The Nitrogen storefront stays reachable on its own address."*
+The **Domains** tab lists the store's domains and what each serves; **Route to this storefront** and **Back to the store theme** switch a domain between this storefront and the theme. Table, confirmations and warnings on [[nitrogen-storefront-domains-tab]].
 
 ### A variable change waits for a deploy
 
@@ -127,6 +102,8 @@ Every tab needs the **Nitrogen Storefronts** permission. The store owner always 
 ## Related
 
 - [[nitrogen]] — Nitrogen hub.
+- [[nitrogen-storefront-overview-tab]] — Overview tab.
+- [[nitrogen-storefront-domains-tab]] — Domains tab and domain routing.
 - [[headless-starter]] — the starter the commands on **Overview** work from.
 - [[nitrogen-storefronts]] — the list of storefronts.
 - [[nitrogen-deployments]] — deployment history.

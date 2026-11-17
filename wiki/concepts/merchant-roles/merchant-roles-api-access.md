@@ -5,7 +5,7 @@ aliases: ["API access", "API Keys vs PAT Tokens", "Programmatic credentials", "I
 tags: [access, api, integrations, admin, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -73,7 +73,7 @@ Only the owner creates them, and changes made with one are recorded as the owner
 ### Authentication mechanism
 
 - **API Key:** JSON-API v2 checks only that the key exists and is active (HTTP 401 otherwise).
-- **PAT:** the token is checked (owner, active, dates, IP list), then its scopes against the operation; a missing scope is refused with `ACCESS_DENIED` naming it ([[admin-graphql-api]]).
+- **PAT:** the token is checked (owner, active, dates, IP list), then its scopes against the operation; a missing scope is refused with `ACCESS_DENIED` naming it ([[admin-graphql-api]]). Owner-only work on tokens and deleting the account take only a **Full Access** token.
 
 No 2FA challenge, no session cookie — pure stateless credential check.
 

@@ -5,7 +5,7 @@ aliases: ["Headless analytics", "Server-side tracking Nitrogen", "analyticsEvent
 tags: [nitrogen, headless, storefront-api, analytics, pixels, gdpr, consent, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -72,7 +72,7 @@ Vendors are sent the event right after the response. `reportsTo` lists them. Emp
 `consentedGroups` and `refusedGroups` state the buyer's choice for this event.
 
 - A refusal wins, and stops Meta, TikTok and Google Analytics for that event.
-- A group in neither list counts as its default (`acceptedByDefault`).
+- A group in neither list counts as its default (`acceptedByDefault`): the **Default state** the merchant saved for the group ([[apps-gdpr-cookies-groups]]), `system` always accepted, as on the platform's own storefront. Until 10.11.2026 it was the platform's built-in state (every group accepted but Consent Mode's), so a group saved off still let its pixels fire before an answer.
 - `AnalyticsPixel.consentGroup` says which group each pixel waits for. A browser client must not fire a pixel until its group is accepted.
 
 | Vendor | Group |
@@ -80,7 +80,7 @@ Vendors are sent the event right after the response. `reportsTo` lists them. Emp
 | Meta, TikTok | `targeting` |
 | Google Analytics | `performance` |
 | Google Ads | `targeting` |
-| Google Analytics and Ads while the GDPR app's Google Consent Mode group runs | `consent_mode_for_traffic`, default no |
+| Google Analytics and Ads while the GDPR app's Google Consent Mode group runs | `consent_mode_for_traffic`, default as saved (ships off) |
 
 Without the GDPR app, `consentGroups` is empty and nothing gates the pixels.
 
@@ -88,10 +88,19 @@ Without the GDPR app, `consentGroups` is empty and nothing gates the pixels.
 
 `cookieConsent.active` false means no GDPR app and no banner. Otherwise:
 
-- Build the banner from `cookieConsent.groups`, in that order.
+- Build the banner from `cookieConsent.groups`, in that order. Each group's `acceptedByDefault` is its saved Default state; gate its pixels on that until the visitor answers.
 - `cookieConsent.mode` is `BAR` or `WALL`, or null when the merchant shows neither.
-- The choice is stored in `cookieName` as `key:yes` or `key:no`, joined with `+`, on path `/`, for 365 days. The platform's storefront and checkout read the same cookie.
-- A group the merchant switched off is never on a visitor's cookie, so it counts as its default: accepted, but for Consent Mode's group, whose switching off turns Consent Mode off instead. `cookieConsent.inactiveGroups` lists them.
+- The choice is stored in `cookieName` as `key:yes` or `key:no`, joined with `+`, on path `/`. The platform's storefront and checkout read the same cookie, so a choice made on one counts on the other until it expires.
+- A group the merchant switched off is never on a visitor's cookie, so it counts as the platform's built-in state (its saved Default state is ignored): accepted, but for Consent Mode's group, whose switching off turns Consent Mode off instead. `cookieConsent.inactiveGroups` lists them.
+
+How long the choice is kept depends on which storefront wrote it:
+
+| Written by | Kept |
+|---|---|
+| A Nitrogen storefront, with Nitrogen's own consent helpers (package 2.4.4, the release current on 2026-11-17) | **365 days** |
+| The platform's own storefront, for every answer: Accept, Save settings or Reject ([[apps-gdpr-cookies-consent-state]]) | **180 days** (since 06.11.2026; 365 days before) |
+
+The API's own description of `cookieName` still says 365 days. A storefront that writes the cookie with its own code sets its own lifetime.
 
 ### Requirements per vendor
 

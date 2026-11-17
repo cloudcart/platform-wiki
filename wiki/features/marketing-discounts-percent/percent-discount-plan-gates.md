@@ -7,7 +7,7 @@ aliases: ["Percent discount plan gates", "discount_global quota", "discount_coup
 tags: [marketing, discounts, percent, plan-gates]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -17,15 +17,15 @@ source_count: 2
 
 ## Purpose
 
-This page documents what each path checks when a Percent discount is created: the admin form's plan check, the JSON-API v2 quotas (`discount_global` for no-code, `discount_coupon` for code-based), and GraphQL.
+This page documents the plan check for a Percent discount: the quotas `discount_global` (no code) and `discount_coupon` (with a code), checked the same way in the admin form, the Admin GraphQL API and JSON-API v2.
 
 ## Where to find it
 
-The plan-feature configuration is administered via [[plan-features]] + [[plan-vs-feature-pack]]. The checks run on create only, on the admin form save and on JSON-API v2 writes ([[percent-discount-programmatic-access]]). Neither the type-picker cards on [[marketing-discounts]] nor its list show these quotas; only the Code PRO card checks the plan.
+The plan-feature configuration is administered via [[plan-features]] + [[plan-vs-feature-pack]]. The checks run on create, and on an edit that adds or removes the code, on every path ([[percent-discount-programmatic-access]]). Neither the type-picker cards on [[marketing-discounts]] nor its list show these quotas; only the Code PRO card checks the plan.
 
 ## What the merchant can do here
 
-- Through JSON-API v2, pick between adding a code (`discount_coupon` quota) or staying no-code (`discount_global` quota) when one quota has more headroom than the other.
+- Pick between adding a code (`discount_coupon` quota) or staying no-code (`discount_global` quota) when one quota has more headroom than the other.
 - Extend either quota via a [[plan-vs-feature-pack|feature pack]] when the plan limit is reached.
 
 ## Settings & fields
@@ -34,9 +34,11 @@ The plan-feature keys checked when a Percent discount is created:
 
 | Path | Key | Behaviour |
 |---|---|---|
-| Admin form | `discount-global` (no code), `discount-code` (code) | Checks whether that kind is enabled on the plan. If not, HTTP 403 with *"This feature is not enabled for your plan. To access it, please upgrade your plan."* No numeric limit. |
-| JSON-API v2 | `discount_global` (no code), `discount_coupon` (code) | Compares usage with the plan's quota. At the limit, **HTTP 402 Payment Required**. |
-| GraphQL `createDiscount` | — | These quotas are not checked for a Percent discount. |
+| Admin form | `discount_global` (no code), `discount_coupon` (code) | Compares usage with the plan's quota. At the limit, HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* with the plans that include it. |
+| JSON-API v2 | `discount_global` (no code), `discount_coupon` (code) | The same comparison. At the limit, **HTTP 402 Payment Required**. |
+| Admin GraphQL API | `discount_global` (no code), `discount_coupon` (code) | The same comparison, a plan error. |
+
+Switching a countdown timer on also needs `urgency_timers`, and every new discount counts toward `total_discounts`.
 
 ## Counters
 
@@ -53,8 +55,8 @@ When the create attempt is rejected for plan reasons:
 
 ## Business rules
 
-- On JSON-API v2, the `discount_global` quota is **shared** across no-code Percent / Flat / Shipping.
-- On JSON-API v2, the `discount_coupon` quota is **shared** across discounts holding their own code: Percent, Flat and Shipping codes.
+- The `discount_global` quota is **shared** across no-code Percent / Flat / Shipping.
+- The `discount_coupon` quota is **shared** across discounts holding their own code: Percent, Flat and Shipping codes.
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Code PRO endpoints", "Code PRO JSON-API v2", "Code PRO programmatic a
 tags: [marketing, discounts, code-pro, api, endpoints, json-api-v2]
 plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -71,20 +71,20 @@ A POST / PATCH through JSON-API v2 writes the same codes and conditions as the a
 
 ### Plan-gating
 
-In the admin, the `discount-code-pro` plan feature gates creating a campaign (403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."*). JSON-API v2 does not read it: creating a campaign compares usage with `discount_coupon` and returns **402 Payment Required**. Adding, editing or generating codes has no plan check on the API.
+The `discount-code-pro` plan feature gates creating a campaign, adding a code and generating codes on every path: the admin answers 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."*, JSON-API v2 **402 Payment Required**, the Admin GraphQL API a plan error. Editing an existing code is not plan-checked.
 
 A duplicate `code` returns **HTTP 422**.
 
-### Bulk-generate cap — 5,000 per request in random mode on the API
+### Bulk-generate cap — the same plan value on every path
 
-In random mode the JSON-API v2 generate endpoint is **hard-capped at 5,000 codes per request regardless of the merchant's `discount-code-pro-generator` plan-feature value**. Its range mode has no count limit.
+The JSON-API v2 generate endpoint uses the same cap as the admin: the plan's `discount-code-pro-generator` value (5,000 when the plan sets none), never more than **10,000** per call. In random mode a larger `limit` fails validation; in range mode a span above the cap answers 422 *"The range may contain at most N codes on this plan."* Without Code Pro on the plan (or with a generator value of zero) it answers **402**.
 
 | Path | Cap |
 |---|---|
-| Admin-panel generator (`POST /admin/api/core/discounts/code-pro/{id}/generate`) | Reads `discount-code-pro-generator` plan-feature value (default 5,000; plan-specific). |
-| JSON-API v2 bulk-generate | Random: hard-coded ceiling of **5,000 codes per request**, plan-feature value ignored. Range: no count limit. |
+| Admin-panel generator (`POST /admin/api/core/discounts/code-pro/{id}/generate`) | Reads `discount-code-pro-generator` plan-feature value (default 5,000; plan-specific; at most 10,000). |
+| JSON-API v2 bulk-generate | The same plan value as the admin, at most 10,000, in random and range mode. |
 
-So a plan with `discount-code-pro-generator = 10000` will still be capped at 5,000 codes per random-mode call through the API. To generate more, the integrator must issue multiple sequential calls. See [[marketing-discounts-code-pro-generator]] for the admin-panel generator behaviour.
+So a plan with `discount-code-pro-generator = 10000` can generate 10,000 codes per call on either path; more than that needs several calls. See [[marketing-discounts-code-pro-generator]] for the admin-panel generator behaviour.
 
 ### Listing filters via JSON-API v2
 
@@ -100,7 +100,7 @@ The admin endpoints and the JSON-API v2 endpoints write the same codes and condi
 
 - **Auth**: admin session vs API key.
 - **Response format**: admin returns JSON for the Vue pages; JSON-API v2 returns the canonical resource document.
-- **Validation**: each path has its own rules and field names, including the 5,000-codes cap on random-mode API generate.
+- **Validation**: each path has its own rules and field names, while the per-call generate cap is the same plan value on every path.
 
 Changes to Code PRO codes send no webhook, whether created, edited, toggled, deleted or generated. `discount.created` / `discount.updated` fire when the campaign itself is saved through the form or JSON-API (see [[settings-hooks]]).
 

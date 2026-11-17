@@ -5,7 +5,7 @@ aliases: ["Storefront API", "/api/sf", "Storefront GraphQL", "Public storefront 
 tags: [nitrogen, headless, graphql, api, tokens, scopes, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -35,7 +35,7 @@ Not covered:
 
 ## Contrasts
 
-- **Public access token vs private access token** — public is client-side-safe (embedded in browser code, always visible in admin). Private is server-side only (its own header, `X-Storefront-Private-Token`) and shown ONCE in the admin when generated, with a *"Copy this value now. You won't be able to see it again."* warning; the Admin GraphQL API can return it (see below).
+- **Public access token vs private access token** — public is client-side-safe (embedded in browser code, always visible in admin). Private is server-side only (its own header, `X-Storefront-Private-Token`) and shown ONCE in the admin when generated (warning below); the Admin GraphQL API can return it (see below).
 - **Storefront API tokens vs deployment tokens** — Storefront tokens authenticate the deployed app's calls TO CloudCart. Deployment tokens authenticate the deploy command's calls to Nova itself. Different tabs, different rotation rules. See [[headless-deployment-methods]].
 - **Storefront GraphQL vs admin GraphQL** — `/api/sf` exposes customer-facing types (cart-lines, checkout-redirect URL, public product fields). `/api/gql` (admin) exposes back-office operations (`productsBulkCreate`, analytics reports, settings mutations). Different schemas, different middleware, different tokens.
 
@@ -67,9 +67,7 @@ The admin has no button to replace the public token: replacing it would stop eve
 
 The private access token starts with the prefix **`cc_nit_`**. The admin shows it masked (e.g., `cc_nit_xxxxxxxx********************`). It is also the storefront's `PRIVATE_STOREFRONT_API_TOKEN` variable, so the next deploy binds it.
 
-The Storefront API tab shows only the masked token. **Generate new token** first asks for confirmation (the new token replaces the current one at once, and a storefront deployed with the old one is refused until it is deployed again), then shows the new raw token ONCE with the warning *"Copy this value now. You won't be able to see it again."* The variables page masks it too. The admin screens never show it again, but it can be recovered: through the Admin GraphQL API (its tokens are made in [[settings-pat-tokens]]), `nitrogenStorefrontPrivateToken` returns it to an admin with the Nitrogen permission (with a personal access token, one that has the "full-access" or "settings" scope), and each disclosure is logged; `cloudcart nitrogen env pull` gets it this way. Only for a storefront created before the platform kept the token does it return nothing; there the only recovery is a new token (**Generate new token**, or that API's `nitrogenStorefrontPrivateTokenRotate`).
-
-Both tokens authenticate the same operations. The private token is sent in its own header, `X-Storefront-Private-Token`, and only from the storefront's server; a wrong one is refused. What it adds is that the server may state the shopper's IP address (`X-Storefront-Buyer-IP`).
+**Generate new token** first asks for confirmation (the new token replaces the current one at once, and a storefront deployed with the old one is refused until it is deployed again), then shows the new raw token ONCE with the warning *"Copy this value now. You won't be able to see it again."* The variables page masks it too. The admin screens never show it again, but it can be recovered: through the Admin GraphQL API (its tokens are made in [[settings-pat-tokens]]), `nitrogenStorefrontPrivateToken` returns it to an admin with the Nitrogen permission (with a personal access token, one that has the "full-access" or "settings" scope), and each disclosure is logged; `cloudcart nitrogen env pull` gets it this way. Only for a storefront created before the platform kept the token does it return nothing; there the only recovery is a new token (**Generate new token**, or that API's `nitrogenStorefrontPrivateTokenRotate`).
 
 ### Default scope set at creation
 

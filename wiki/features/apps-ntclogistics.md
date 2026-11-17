@@ -7,7 +7,7 @@ aliases: ["NTC Logistics", "NTC courier", "Ntclogistics"]
 tags: [apps, shipping, courier, montenegro, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-26
+updated: 2026-11-17
 source_count: 4
 ---
 # NTC Logistics (Montenegrin courier)
@@ -36,23 +36,11 @@ Sidebar → Apps → install → **NTC Logistics** OR direct routes. Standard Om
 
 ### Credentials
 
-| Field | Notes |
-|-------|-------|
-| **Username** | NTC API username. |
-| **Password** | NTC API password. |
+The NTC API **Username** and **Password** (see the Credentials card under "Settings page — full layout" below).
 
 ### Sender address (required at install)
 
-The merchant configures a default sender address that NTC will use as the dispatch point:
-
-| Field | Notes |
-|-------|-------|
-| **Sender's name** (`sender_name`) | Sender / company name — required. |
-| **Sender's phone number** (`sender_phone`) | Sender phone number — required. |
-| **Country code** (`country_code`) | Sender country (typically ME) — required. |
-| **City** (`city`) | Sender city — required. |
-| **Post code** (`post_code`) | Sender post code — required. |
-| **Address** (`address`) | Street address text — required. |
+The merchant configures a default sender address that NTC will use as the dispatch point. All six fields are required; the field table is under the Sender data card below.
 
 ### Pricing modes (storefront) — 3 only, NO live calculator
 
@@ -65,7 +53,7 @@ NTC Logistics supports only 3 pricing types (`PRICING_TYPES`): `fixed_price`, `f
 ### Payer side (parent + per-order)
 
 - **Default payer** (at parent level) — `Sender` (merchant pays) by default. The merchant can flip to `Recipient` (customer pays).
-- **Per-order override** via the waybill form — the merchant picks Sender vs. Recipient on each shipment.
+- **Per-order override** via the waybill form — the merchant picks Sender vs. Recipient on each shipment (a per-order `price_list` setting: 1 = sender pays, 2 = receiver pays).
 
 ### Additional waybill fields
 
@@ -90,19 +78,9 @@ The integration checks the receiver address's country and matches against NTC's 
 
 Customers outside Montenegro, or in Montenegrin post codes not in NTC's registry, won't see NTC at checkout. NTC's `fallback_allowed_countries` is empty — there is no hardcoded country whitelist; the city/post-code lookup is the gate.
 
-### Address-only delivery channel
-
-Supported channel is **address only** (door delivery). No locker / office channels exposed.
-
-### Default SENDER pays, per-order price-list override
-
-The default payer is `SENDER` (merchant pays courier). The merchant can switch payer per order via a `price_list` setting (1 = sender pays, 2 = receiver pays).
-
 ### COD supported with cap
 
 COD is enabled when the merchant's COD setting is on AND the order is within the COD cap (10000 BGN for BGN stores; no platform cap for non-BGN — NTC's own server-side limits apply).
-
-### COD + recalculate-on-payment-change
 
 Switching payment method on an order recalculates shipping when COD is supported — same OmniShip family behavior.
 
@@ -132,18 +110,18 @@ The merchant configures a default sender via `SenderDataSection.vue`. Fields (al
 
 | Field | Input | Notes |
 |-------|-------|-------|
-| Sender's name (`sender_name`) | Text | Error key: `ntclogistics.sender_name` |
+| Sender's name (`sender_name`) | Text | Sender / company name. Error key: `ntclogistics.sender_name` |
 | Sender's phone number (`sender_phone`) | Phone input | Error key: `ntclogistics.sender_phone` |
-| Country code (`country_code`) | Text | "Country code is required" |
+| Country code (`country_code`) | Text | Sender country (typically ME). "Country code is required" |
 | City (`city`) | Text | "City is required" |
 | Post code (`post_code`) | Text | "Post code is required" |
-| Address (`address`) | Text | "Sender address is required" |
+| Address (`address`) | Text | Street address text. "Sender address is required" |
 
 Sender Data is exposed via the standard `SettingRow` (preview + pencil-to-edit). The pencil opens an inline panel; Save persists via the sticky submit bar.
 
 ### Remaining shared sections
 - **Visualization** — courier display name + logo upload.
-- **Service-type cards** — `address` only. Pencil opens the **Service-type calculator modal** with the 3 NTC pricing modes (fixed price, fixed weight, price+weight — no calculator mode) + rate rows + countries + categories.
+- **Service-type cards** — `address` only. Pencil opens the **Service-type calculator modal** with the 3 NTC pricing modes (no calculator mode) + rate rows + countries + categories.
 - **Ships to (Geo Zones)** — geo-zone allow-list (in practice ME-only is meaningful).
 - **Payment providers** — payment method multi-select.
 - **Additional Settings box** (`general_settings`) — actual fields:
@@ -157,7 +135,7 @@ Sender Data is exposed via the standard `SettingRow` (preview + pencil-to-edit).
 
 ## Per-channel delivery pricing
 
-NTC Logistics delivers to **address** — the single **address** channel is a separate rate card with its own enable toggle (`to_address`) and a **Delivery price calculation** type. When the merchant picks a type, the rate card reveals these fields:
+NTC Logistics delivers to **address** only (door delivery; no locker / office channels are exposed) — the single **address** channel is a separate rate card with its own enable toggle (`to_address`) and a **Delivery price calculation** type. When the merchant picks a type, the rate card reveals these fields:
 
 - `fixed_price` — a **Fixed value by price** rate table: rows keyed by **cart subtotal** (`from` / `to` / `amount`); the courier quote is ignored.
 - `fixed_weight` — a **Fixed value by weight** rate table: rows keyed by **total weight**.

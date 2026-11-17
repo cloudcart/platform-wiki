@@ -7,7 +7,7 @@ aliases: ["Segments", "Customer segments", "Subscriber segments", "Сегмен�
 tags: [marketing, segments, subscribers, targeting]
 plan_gates: ["segments", "subscribers", "subscribers-rfm"]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 16
 ---
 
@@ -27,8 +27,6 @@ Route `/admin/marketing/segments`. The page lists every segment with its subscri
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 7 aspect pages. Drill into the one matching the question.
-
 - [[segments-list-page]] — the list view: columns, per-row actions, status/type icons, live auto-refresh, the Rename modal.
 - [[segments-create-popup]] — the **Create new segment** popup: from scratch / Generate with AI / predefined template (6 templates).
 - [[segments-types]] — `regular` (One-time, snapshot) vs `automated` (continuously synced); choice immutable after create.
@@ -45,7 +43,7 @@ The editor lives on [[marketing-segments-editor]]; the per-segment subscriber li
 - Edit a segment's **Segmentation conditions** in [[marketing-segments-editor]].
 - Click the subscriber count to open the per-segment subscriber list ([[marketing-segments-subscribers]]) — see who qualifies, manually add a subscriber, or manually remove only the manually-added entries.
 - Click the **Log** link to open the segment change log ([[marketing-segments-log]]) — an audit trail of attach/detach over time.
-- Toggle a segment **Active**/Inactive. Inactive segments stop being recalculated and can't be selected as a campaign target.
+- Toggle a segment **Active**/Inactive (see the **Active** field below).
 - Delete one or many segments — blocked if a campaign is attached (see Business rules).
 - (Cannot) export a segment's subscribers: rows offer only **Log** and delete, no CSV.
 - **Rename** a segment via a dedicated modal (the editor itself doesn't expose a name field).
@@ -59,7 +57,7 @@ The editor lives on [[marketing-segments-editor]]; the per-segment subscriber li
 | **Segment name** | Merchant-facing label shown in campaign pickers and reports. | Required ("The segment must have a name"). |
 | **Type** | `regular` (One-time) or `automated` — chosen at create, immutable after. See [[segments-types]]. | Required ("You must choose a segment type"). |
 | **Segmentation conditions** | AND-list of rules that define the segment. At least one required. See [[segments-conditions]]. | "You must choose at least one condition". Tooltip: *"You can add up to 4 conditions"*. |
-| **Active** | Whether the segment is currently being evaluated. | Inactive segments are excluded from sweeps and can't be targeted by campaigns. |
+| **Active** | Whether the segment is currently being evaluated. | Inactive segments stop being recalculated (excluded from sweeps) and can't be selected as a campaign target. |
 
 List-view columns, the Rename modal rules, and the template list live on [[segments-list-page]] and [[segments-create-popup]].
 
@@ -72,11 +70,11 @@ Defaults work for most catalogs — only tune when adjusting RFM cohorts. Full v
 
 ## Business rules
 
-These rules apply across the cluster — aspect-specific rules live on each sub-page.
+Cluster-wide rules; aspect-specific rules live on each sub-page.
 
 ### Type is immutable after create
 
-The merchant picks `regular` or `automated` on [[segments-create-popup]]; that choice is set in stone. To change, the merchant must duplicate-and-recreate. The difference is whether membership refreshes automatically as subscribers change (Automated) or only on manual regenerate / save (One-time). See [[segments-types]].
+Picked on [[segments-create-popup]]; to change it, the merchant must duplicate-and-recreate. The difference is whether membership refreshes automatically as subscribers change (Automated) or only on manual regenerate / save (One-time). See [[segments-types]].
 
 ### AND-only composition
 
@@ -100,7 +98,7 @@ Three plan features control segments: `segments` (Automated-segment cap), `subsc
 
 ### Read-only via JSON-API v2
 
-Segments are exposed at [[api-segments]] but are **read-only** — POST / PATCH / DELETE are not supported. Integrations can enumerate, monitor, and poll, but cannot create or edit segments (the `conditions` rule tree can only be authored in the visual builder). See [[segments-api-and-plan-gates]].
+Segments are exposed at [[api-segments]] but are **read-only** — POST / PATCH / DELETE are not supported, so integrations can enumerate, monitor and poll but not create or edit (the `conditions` rule tree can only be authored in the visual builder). See [[segments-api-and-plan-gates]].
 
 ## Related
 

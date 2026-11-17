@@ -3,11 +3,11 @@ type: feature
 nav_path: "Design → Modules → Products → Product details info"
 route_name: admin.storefront.widget
 route_path: /admin/storefront/widgets/productsDetails
-aliases: ["Product details module", "Product detail page module", "productsDetails module", "product.productsDetails", "Detail information for product", "Модул детайли на продукта", "Product page fields module"]
+aliases: ["Product details module", "Product detail page module", "productsDetails module", "product.productsDetails", "Detail information for product", "Модул детайли на продукта", "Product page fields module", "Default variant is selected", "Варианта по подразбиране да бъде преизбран", "Pre-selected variant"]
 tags: [design, modules, products, product-detail]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -27,6 +27,10 @@ Edit-panel URL: `/admin/storefront/widgets/productsDetails`.
 
 The module controls every product detail page on the storefront.
 
+## Aspect pages
+
+- [[design-module-product-details-info-variants]] — which variant **Default variant is selected** picks on page load (the five-step order, the out-of-stock case since 11.11.2026), and appending the variant to the product name.
+
 ## What the merchant can do here
 
 - Toggle visibility for every field on the product page (price, status, SKU, vendor, category, characteristics, gallery, tags, descriptions, social-share) — see Settings & fields for the full list of toggles.
@@ -34,12 +38,11 @@ The module controls every product detail page on the storefront.
 - Show or hide the BUY button, QUANTITY selector, COMPARE and WISHLIST actions.
 - Link to a static page (e.g., "Delivery info") from the product page; optionally render the link as a side-panel popup.
 - Include characteristic images (e.g., colour swatches) in the category-characteristics table.
-- Append the selected variant value to the product H1, and pre-select the first variant on page load.
+- Append the selected variant value to the product H1, and pre-select an orderable variant on page load.
 
 ## What the merchant cannot do here
 
-- Cannot pick WHERE each field renders on the page — slot placement is theme-controlled.
-- Cannot show the exact stock quantity (`show_product_quantity_in_status`) without first turning on `show_product_status`.
+- Cannot show the exact stock quantity without `show_product_status` (see Business rules), or pick WHERE each field renders (see Settings & fields).
 - Cannot link to multiple static pages — `details_page_id` is a single page ID.
 - Cannot disable the H1 product name — only fields BESIDES the name are toggleable.
 - Cannot hide the product images entirely (only the GALLERY toggle — the main image still renders).
@@ -64,11 +67,11 @@ The module controls every product detail page on the storefront.
 | `show_product_description` | toggle | `true` | on / off | — | freeform | Full description block |
 | `short_product_description` | toggle | `true` | on / off | — | freeform | Short description block |
 | `social_media_share` | toggle | `true` | on / off | — | freeform | Social-share buttons |
-| `choose_display_pages` | toggle | `true` | on / off | — | freeform | Per-page settings (theme-specific) |
+| `choose_display_pages` | toggle | `true` | on / off | — | freeform | Saved, but no theme reads it: it changes nothing on the storefront |
 | `show_page` | toggle | `false` | on / off | — | freeform | Show a link to a static page |
 | `details_page_id` | int | `0` | any existing CMS page ID | 1-2 000 000 | `int:1,2000000` | Page to link to when `show_page=on`; page from [[marketing-landing-pages]] |
 | `show_link_as_popup` | toggle | `true` | on / off | — | freeform | Render the page link as a side-panel popup instead of nav-away |
-| `pre_selected_variant` | toggle | `true` | on / off | — | freeform | Pre-select the first variant on load |
+| `pre_selected_variant` | toggle | `true` | on / off | — | freeform | **Default variant is selected** (*Варианта по подразбиране да бъде преизбран*): pre-select a variant on load (which one: see [[design-module-product-details-info-variants]]) |
 | `hide_tags` | toggle | `false` | on / off | — | freeform | Hide tag chips |
 | `variant_in_name` | toggle | `false` | on / off | — | freeform | Append selected variant to the H1 product name |
 
@@ -96,10 +99,6 @@ The exact-quantity hint renders INSIDE the status badge. Turning `show_product_s
 
 When `show_page=on`, the merchant picks a static / dynamic page from [[marketing-landing-pages]]. `show_link_as_popup=on` renders that page as a side panel instead of navigating away — useful for "Delivery info" or "Returns policy" snippets.
 
-### Variant handling
-
-`pre_selected_variant=on` pre-selects the first variant on page load instead of requiring the shopper to pick; turn it off when each variant materially changes price / availability. `variant_in_name=on` appends the chosen variant to the H1 (e.g., "T-Shirt — Red, M"); off keeps the H1 as the product name. Useful for SEO when each variant is a meaningfully distinct product.
-
 ### Save rebuilds the storefront
 
 Saving stores every toggle and rebuilds the storefront apps. Allow up to a few minutes for the product page to fully reflect the new settings. Save / reset also clear the per-site cache.
@@ -107,6 +106,7 @@ Saving stores every toggle and rebuilds the storefront apps. Allow up to a few m
 ## Related
 
 - [[design-modules-products]] — hub.
+- [[design-module-product-details-info-variants]] — variant pre-selection and variant in name.
 - [[products-products]] — product editor where field VALUES are entered.
 - [[products-categories]] — category record that supplies characteristics.
 - [[marketing-landing-pages]] — pages that `details_page_id` can link to.
@@ -117,4 +117,4 @@ Saving stores every toggle and rebuilds the storefront apps. Allow up to a few m
 ## Open questions
 
 - 📡 **Per-theme slot overrides.** Themes can re-order or re-style each visibility region; a per-theme audit could map slot positions if needed.
-- 📡 **`choose_display_pages` behaviour.** Its visible effect is theme-specific. Verify which themes consume it.
+- ✅ Resolved (2026-11-17): `choose_display_pages` is saved with the module, but no theme template or storefront script reads it, so it has no visible effect.

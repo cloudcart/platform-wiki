@@ -7,7 +7,7 @@ aliases: ["Orders", "Order list", "Order management", "Поръчки", "Спи�
 tags: [orders, list, core, smarty, hub]
 plan_gates: ["orders_amount", "orders_revenue", "users_traffic", "abandoned_orders_info", "new_orders"]
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 13
 ---
 
@@ -25,7 +25,7 @@ Sidebar → **Orders**. Breadcrumb reads "Orders". Route `/admin/orders` (or `/a
 
 ## Sub-pages (in this cluster)
 
-The Orders list is split into seven aspect pages. Each covers one well-scoped slice; drill into the aspect matching the question rather than reading every page.
+The Orders list is split into ten aspect pages. Each covers one well-scoped slice; drill into the aspect matching the question rather than reading every page.
 
 - [[orders-list-columns]] — the 8 (+1 conditional) list columns, which five are sortable, the comment icon, and the header actions (**+ Add order**, **Export**, **Enable Bulk print**).
 - [[orders-list-filters]] — the free-text search box, the 22+ filter types, saved filter presets, session persistence, the numeric operator encoding, and the two filter combinations that silently return the wrong rows.
@@ -34,6 +34,9 @@ The Orders list is split into seven aspect pages. Each covers one well-scoped sl
 - [[orders-list-default-visibility]] — the silent default exclusion (cancelled / voided / archived hidden until ANY filter is applied), the default sort by order ID descending, and the implication for "count of orders" tickets.
 - [[orders-list-export]] — the 2FA-gated export, its two outcomes (inline download vs queued + emailed), what it contains, and why it does NOT hide the same rows the list hides.
 - [[orders-list-locking]] — the **Lock orders** moderator-collision protection (7-minute window, owner bypass), the auto-promotion to `completed` on save side-effect, and the "any save fires the full pipeline" caveat.
+- [[orders-list-search]] — the free-text search box (what each input matches) and saved filter presets.
+- [[orders-list-archive-permissions]] — the list as the daily working surface, archive as the only (status-gated) cleanup, the older UI, the orders permission.
+- [[orders-list-api-plan-gates]] — JSON-API v2 access (no create / delete) and the five plan gates, including what `orders_amount` really counts.
 
 ## What the merchant can do here
 
@@ -48,14 +51,7 @@ Printing order slips, generating waybills and printing waybill labels for **many
 
 ### Free-text search
 
-Above the filter bar sits a single keyword box that most merchants never notice. It matches, depending on what is typed:
-
-- **A number** → order number, invoice number, receipt number, product SKU, product barcode, and the shipping / billing **phone** (matched from the end, so leading zeros and country prefixes can be omitted).
-- **Text** → customer email, customer first / last name, the customer's checkout note, and product name / category / vendor.
-- **Anything with `@`** → customer email.
-- **Anything else** → courier **waybill number**, payment hash / provider reference, and the order's checkout hash.
-
-It is the fastest way to answer *"the customer says they ordered but I can't find it"* — searching their phone number or the waybill usually lands it immediately. Note that using it counts as applying a filter, so it also reveals archived / cancelled / voided orders (see [[orders-list-default-visibility]]).
+A single keyword box above the filter bar matches order / invoice / receipt numbers, SKUs, barcodes, phones, customer names and emails, product names and waybill numbers — the fastest way to find one order. Using it reveals archived / cancelled / voided orders too. Detail: [[orders-list-search]].
 
 ## Settings & fields
 
@@ -67,43 +63,8 @@ Per-aspect configuration (column toggles, available filters, alert thresholds) l
 
 ## Business rules
 
-### List is the canonical merchant working surface
-
-The list is where merchants spend most of their daily time — checking new orders, dispatching them, tracking payment status, archiving completed work. Typical filter workflows: "Show me orders to fulfill today" → Status = Paid + Fulfillment = Not fulfilled + Date added = Today. See [[orders-list-filters]] for the full filter catalogue.
-
-### Archive is the only cleanup path — and it is NOT unconditional
-
-There is **no delete**. Archiving hides an order from the default list while keeping all its data; it stays queryable via **Archived = Yes** ([[orders-list-default-visibility]]).
-
-But archiving is **status-gated**: an order can only be archived when its status is `completed` or `cancelled`. Anything else — `pending`, `paid`, `refunded`, … — is refused with *"Only completed orders can be archived."* (Drafts are the one exception: a draft can be archived in any state.) Unarchiving has no restriction at all.
-
-This matters most in **bulk**: the whole selection runs as a single transaction, so **one ineligible order aborts the entire batch** — nothing is archived, and the merchant only sees the error. The fix is to filter to `completed` / `cancelled` first, then select. See [[orders-archive]] and [[orders-list-bulk-actions]].
-
-### Older list UI
-
-This page is an older revision of the admin UI than the modern screens in [[settings]] / [[customers]] / [[products-products]]. Merchants should expect full-page reloads on most interactions and classic browser confirmation dialogs. When the replacement ships, the route will likely move to `/admin/orders-new/...` while merchant-facing behaviour is preserved.
-
-### Permission
-
-Requires the **orders** permission section. Per [[settings-staff]] restrictions, moderators may be restricted to seeing only orders matching certain criteria — the list auto-applies those restrictions. Concurrent-edit protection: [[orders-list-locking]] (configured on **Settings → General**, see [[settings-general-operational-toggles]]).
-
-## Programmatic access
-
-Orders can be read and (in limited ways) updated via **JSON-API v2** — see [[api-orders]] for endpoint, filters, attributes, and validation. Sub-resources (`order-products`, `order-payment`, `order-shipping`, `order-discount`) are read-only; only `order-fulfillment` is writable. **Orders cannot be created or deleted via the API** — creation is through the storefront checkout or the manual-order flow ([[orders-add]]), and orders are archived rather than deleted ([[orders-archive]]).
-
-API `status` changes run the SAME pipeline as the bulk-action / status-pill flow (status gates, auto-promotion to `completed`, negative-status payment-authorization cancellation, stock decrement/restore, discount-uses recompute, customer email, `order.updated` webhook). The audit log shows "API" as the actor in [[orders-history]]. See [[orders-status-change]], [[order-processing-pipeline]], [[json-api-v2]].
-
-## Plan gates
-
-Gated by plan-features (see [[plan-gates]] / [[plan-vs-feature-pack]] / [[plan-features]]):
-
-- `orders_amount` — **not an order count.** It is the **total money value of every order the store has ever taken**, expressed in the store's currency: the sum of all orders' totals, with no date window and no status filter (cancelled and refunded orders count too). So a plan whose `orders_amount` allowance is, say, 50 000 is capping *cumulative turnover recorded in the platform*, not orders per month — and because nothing ages out, a long-running store creeps toward the cap even in a quiet month. When it fires, both the list and the detail pages redirect to upsell. Sandbox stores are exempt.
-- `orders_revenue` — **has no active calculator**: usage always reads 0, so this cap never fires in practice, whatever the plan says. It remains registered on the paths.
-- `users_traffic` — numeric (storefront sessions / month). List and details redirect to upsell when the cap is hit.
-- `abandoned_orders_info` — boolean. Populates the dashboard abandoned-orders badge only; does NOT block this list.
-- `new_orders` — boolean. Drives the dashboard pending-new-orders tile only; does NOT gate this list.
-
-The gates are registered against the paths `orders` and `orders/details/%`. When one fires the merchant lands on [[plan-features]] for the per-feature upsell. The numeric gates extend via feature packs ([[plan-vs-feature-pack]]); permanent lift needs a plan upgrade. The boolean dashboard counters are plan-upgrade only.
+- **Archive is the only cleanup path** — there is no delete, and archiving accepts only `completed` / `cancelled` orders (drafts excepted); one ineligible order aborts a bulk archive. Permissions, moderator restrictions and the older-UI note are on [[orders-list-archive-permissions]].
+- API access and the plan gates (`orders_amount` is cumulative turnover, not an order count) are on [[orders-list-api-plan-gates]].
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Channel template variables", "Magic links in campaigns", "Unsubscribe
 tags: [marketing, channels, template-variables, subscriber-feedback, unsubscribe]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -100,6 +100,15 @@ Every send (regardless of channel) checks consent in two layers:
 If either layer fails, the send is skipped. The subscriber-removal cascade above writes the per-channel layer's flags; the customer-level layer is written through subscriber-list management ([[marketing-subscribers]]).
 
 Notifications ([[marketing-omnichannel-mails-list]]) are not gated by these flags; the one consent-gated exception is the abandoned-cart reminder for a guest cart ([[abandoned-cart-eligibility]]).
+
+### Links are shortened and tagged at send
+
+At send time every web address in a campaign message, placeholders such as `{$cart_url}` included once resolved, is replaced by a short tracking link that carries the campaign and the recipient plus `utm_source=cloudcart`, the channel as `utm_medium` and the campaign title as `utm_campaign`. Opening it records the click and lets an order be attributed to the campaign ([[campaigns-stats-attribution]]). A click counts once in **Clicks** and never adds to *Successfully sent* (since 11.11.2026, see [[campaigns-stats-full-dashboard]]).
+
+A link that is not recognised stays long, with its full tracking address, which can push a Viber or SMS message over its length cap ([[viber-channel-dlr-status]]). Two causes are fixed:
+
+- **A link glued to an emoji or symbol** (`{$cart_url}❤️`): since 04.11.2026 the address ends at the emoji and is shortened.
+- **A campaign title with characters a web address cannot hold** (`|`, `<`, `"` and the like): since 10.11.2026 they become spaces in `utm_campaign`, so the link passes the shortener's check.
 
 ### Programmatic mirror (JSON-API v2)
 

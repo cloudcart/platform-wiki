@@ -7,7 +7,7 @@ aliases: ["Generator business rules", "Generator plan cap", "Generator shared te
 tags: [marketing, discounts, coupons, code-pro, bulk-generation, plan-gates]
 plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -43,7 +43,7 @@ The bulk generator is gated transitively (see [[plan-gates]], [[plan-vs-feature-
 | Mapping | Shape | What it controls on this screen |
 |---|---|---|
 | `discount-code-pro` | Boolean (parent on/off) | The parent Code PRO discount type must be unlocked — otherwise no Code PRO discount can exist and the generator route is unreachable (no `discount_id` to attach to). Lower plans see the parent paywall on [[marketing-discounts-code-pro]] instead. |
-| `discount-code-pro-generator` | Numeric (max codes per single batch) | Caps `code.limit` (random mode) or `(to - from + 1)` (range mode) per single Save. Default cap is **5000 codes per request**. Plans where the feature value is non-numeric fall back to the same 5000 default. |
+| `discount-code-pro-generator` | Numeric (max codes per single batch) | Caps `code.limit` (random mode) or `(to - from + 1)` (range mode) per single Save. Default cap is **5000 codes per request** when the plan sets no value; never more than **10,000** per request whatever the plan says. A plan that includes Code Pro but sets a non-numeric generator value allows no generation (the paywall opens). |
 
 When a batch exceeds the cap, the validator returns *"Number of codes may not be greater than:max"* (random mode) or *"You can generate maximum:max promo codes"* (range mode) — the merchant is routed to the per-feature upsell on [[plan-features]] or splits the campaign into multiple Save runs. **Feature packs** extend the numeric cap per [[plan-vs-feature-pack]]; the parent `discount-code-pro` boolean requires a plan upgrade.
 
@@ -51,7 +51,7 @@ The JSON-API v2 generate endpoint has its own limits — see [[code-pro-generato
 
 ### Cap derivation
 
-The cap is read from the plan feature value, falling back to 5,000 if not set. On plans where `discount-code-pro-generator` is set to e.g. `1000` the cap is `1000`; on plans where it's set to `10000` the cap is `10000`; on plans where it's missing, fallback `5000` applies. The platform default is `5000`.
+The cap is read from the plan feature value, falling back to 5,000 if not set, and is never above 10,000. On plans where `discount-code-pro-generator` is set to e.g. `1000` the cap is `1000`; on plans where it's set to `10000` the cap is `10000`; a higher value still allows 10,000 per Save; on plans where it's missing, fallback `5000` applies. The same cap applies to the Admin GraphQL API and the JSON-API v2.
 
 To generate more than the plan cap, the merchant must run the generator multiple times.
 

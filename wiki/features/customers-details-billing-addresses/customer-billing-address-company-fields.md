@@ -7,7 +7,7 @@ aliases: ["B2B fields", "Company details", "Company name", "MOL", "BULSTAT", "Co
 tags: [customers, addresses, billing, b2b]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 

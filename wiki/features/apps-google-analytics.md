@@ -7,7 +7,7 @@ aliases: ["Google Analytics", "GA", "GA4", "Universal Analytics", "Google Analyt
 tags: [apps, google, analytics, tracking, measurement]
 plan_gates: ["google_analytics"]
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 9
 ---
 # Google Analytics
@@ -82,7 +82,7 @@ On the classic storefront the integration is client-side. Storefront API clients
 
 ### Cookie consent (Google Consent Mode v2)
 
-When [[apps-gdpr-overview]] is active with its "Google Consent Mode" cookie group, the storefront emits **Google Consent Mode v2** signals (all `denied` on load, `granted` once the visitor accepts that group), and the Google tag and its events wait for that group, which counts as "no" until accepted. With the GDPR app active but that group inactive, no consent signals are sent and GA waits for the Performance group, which counts as "yes" until the visitor refuses it. Without the GDPR app GA always fires.
+When [[apps-gdpr-overview]] is active with its "Google Consent Mode" cookie group, the storefront emits **Google Consent Mode v2** signals (all `denied` on load, `granted` once the visitor accepts that group), and the Google tag and its events wait for that group. With the GDPR app active but that group inactive, no consent signals are sent and GA waits for the Performance group. Until the visitor answers, each group counts as its saved Default state: Consent Mode "no" and Performance "yes" as shipped ([[apps-gdpr-cookies-groups]]). Without the GDPR app GA always fires.
 
 ### Crawler and admin-preview traffic is excluded
 

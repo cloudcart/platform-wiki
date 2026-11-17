@@ -3,12 +3,12 @@ type: feature
 nav_path: "Settings → Payment methods → CloudCart Pay → Settings → Express checkout"
 route_name: apps.cloudcart_pay.settings
 route_path: /admin/payment-providers/cloudcart_pay/settings
-aliases: ["CloudCart Pay express checkout", "Express checkout", "Express checkout on product pages", "Apple Pay button on product page", "Google Pay button on product page", "Apple Pay button in the cart", "Google Pay button in the cart", "Buy now with Apple Pay", "One tap checkout", "Експресно плащане", "Експресно плащане в продуктовите страници", "Експресно плащане в количката", "Плащане с един клик", "Бутон Apple Pay в продукта", "Бутон Google Pay в количката"]
+aliases: ["CloudCart Pay express checkout", "Express checkout", "Express checkout on product pages", "Apple Pay button on product page", "Google Pay button on product page", "Apple Pay button in the cart", "Google Pay button in the cart", "Buy now with Apple Pay", "One tap checkout", "Експресно плащане", "Експресно плащане в продуктовите страници", "Експресно плащане в количката", "Плащане с един клик", "Бутон Apple Pay в продукта", "Бутон Google Pay в количката", "We don't deliver to", "Не доставяме до", "Express checkout terms and conditions", "Please accept the terms below", "Общи условия при експресно плащане"]
 tags: [paymentproviders, payment-providers, cloudcart-pay, express-checkout, apple-pay, google-pay]
 plan_gates: []
 created: 2026-10-06
-updated: 2026-11-03
-source_count: 3
+updated: 2026-11-17
+source_count: 4
 ---
 
 > Part of [[payment-providers-cloudcart-pay]]. See the hub for the other aspects (account model, activation gate, checkout flow, Apple Pay domain, refunds, saved card) and the six tabs.
@@ -19,6 +19,10 @@ source_count: 3
 
 Express checkout puts **Apple Pay and Google Pay buttons** on the product page, in the cart, on the checkout page, and in the gift card and wallet top-up forms, so a shopper pays in one tap from the wallet sheet without filling in the checkout. This page covers when the buttons appear, who can buy, what the wallet sheet asks, and how the order and the payment are made. What each placement pays for is on [[cloudcart-pay-express-placements]]; the switches and the look of the buttons are on [[cloudcart-pay-express-button-settings]].
 
+### Aspect pages
+
+- [[cloudcart-pay-express-wallet-sheet]] — what the wallet sheet asks, how couriers and the total are set, which addresses are refused.
+
 ## Where to find it
 
 - The settings: Settings → Payment methods → CloudCart Pay → **Settings** tab → **Express checkout** box (Експресно плащане). Address: `/admin/payment-providers/cloudcart_pay/settings`.
@@ -28,7 +32,9 @@ Express checkout puts **Apple Pay and Google Pay buttons** on the product page, 
 
 - **Turn express checkout on or off** for product pages, the cart and the checkout.
 - **Set the look of the buttons**: wallet order, layout, height, corner radius, theme.
-- **Choose which wallets appear** with the **Apple Pay** and **Google Pay** switches in **Digital wallets**.
+- **Choose which wallets appear** with **Google Pay express button** and **Apple Pay express button**, apart from the card form's wallets.
+- **Limit the delivery countries** of the wallet sheet.
+- **Ask for the checkout's agreements** before the buttons pay.
 
 ## Settings & fields
 
@@ -38,7 +44,7 @@ Express checkout puts **Apple Pay and Google Pay buttons** on the product page, 
 | **Express checkout in the cart** | On | Cart page and cart side panel. |
 | **Express checkout in the checkout** | Off | Checkout page. |
 
-The full box, with its look settings, is on [[cloudcart-pay-express-button-settings]].
+The wallet switches, **Delivery countries**, **Ask for the checkout agreements before paying** and the look settings are on [[cloudcart-pay-express-button-settings]].
 
 ## Business rules
 
@@ -48,7 +54,7 @@ All of these must hold:
 
 - the CloudCart Pay method is **Active** and a connected account is linked;
 - the placement's switch is on;
-- at least one wallet is usable: **Google Pay** switched on, or **Apple Pay** switched on and usable on the store's domain ([[cloudcart-pay-apple-pay-domain]]).
+- at least one wallet is usable: **Google Pay express button** switched on, or **Apple Pay express button** switched on and usable on the store's domain ([[cloudcart-pay-apple-pay-domain]]). The card form's own wallet switches do not count; with no usable wallet the settings show a **Not shown** notice.
 
 On the page, the buttons hide themselves when the shopper's device or browser offers no wallet.
 
@@ -58,21 +64,15 @@ On the page, the buttons hide themselves when the shopper's device or browser of
 - **A buyer who is not signed in, whose wallet e-mail belongs to an account:** the order is placed on that account. With a new e-mail it is a guest order, with the name from the wallet.
 - **Selling plans:** the buttons show for a signed-in customer with a plan selected, and stay hidden from guests. Renewals are charged to the card that paid ([[cloudcart-pay-save-card]]).
 
-### What the wallet sheet asks
+### The wallet sheet, couriers and refused addresses
 
-The sheet always asks for an **e-mail** and a **phone number**.
+The sheet always asks for an e-mail and a phone number, and a shipping address when something ships. Couriers that deliver to an address are quoted live, cheapest first (no office or locker delivery), and the store works out the final amount. Addresses outside **Delivery countries**, with no courier, or with no city or postcode are refused before anything is charged. Details and messages: [[cloudcart-pay-express-wallet-sheet]].
 
-- **Something ships:** it asks for a **shipping address**, and a billing address as well, because Google Pay hands over the phone number only with it. The sheet sets no country limit: any address gets the couriers that quote it.
-- **Nothing ships (digital):** no shipping address and no rates. The wallet's billing address becomes the order's only address, unless the store hides the billing address for digital carts (`checkout_hide_billing_address`). `checkout_digital_shipping` makes digital products shippable.
-- **Gift card and wallet top-up:** no address at all. See [[wallet-gift-instrument-checkout]].
+### The checkout's agreements
 
-### Couriers and the total
+With **Ask for the checkout agreements before paying** on, and the store having terms or policies the checkout asks for, the buttons take no payment until the shopper accepts them. A wallet sheet opens on the tap itself, so it cannot wait for a box to be ticked: the first tap shows, under the buttons, the checkout's own boxes (the terms pages, or the GDPR app's **Completing an order** policies, and the marketing opt-in) with *"Please accept the terms below, then tap Apple Pay or Google Pay again to pay."* (Моля, приемете условията по-долу и натиснете отново Apple Pay или Google Pay, за да платите.), and scrolls them into view. Ticking the required boxes unlocks the buttons; unticking one locks them again. The order step refuses an order without them, before anything is created or charged. What the shopper accepted is recorded with the paid order, as at checkout: the GDPR app's acceptance log, or the marketing opt-in on the customer ([[apps-gdpr-policy-forms]], [[settings-cart-marketing-consent]]).
 
-For the address entered, the store quotes every active courier that **delivers to an address**, live, and lists them cheapest first, labelled "Courier (Service)". Delivery to a courier office or locker is not offered in express checkout. The sheet shows **Subtotal** (Междинна сума) and **Shipping** (Доставка), and the total updates when the shopper picks another option. The final amount is always worked out by the store, never taken from the shopper's device.
-
-### Refused addresses
-
-A wallet address with no courier is treated as not deliverable. A wallet address with no city, or no postcode unless `post_code_not_required` is on, is refused in the sheet and again at the order step, before anything is saved or charged. The shopper sees: *"The address in your wallet has no city or postcode. Please complete it or choose another address."* (В адреса във вашия портфейл липсва град или пощенски код. Моля, допълнете го или изберете друг адрес.)
+With the switch off (the default), or a store with no agreements, the buttons pay at once and nothing is recorded.
 
 ### The order and the payment
 
@@ -91,6 +91,7 @@ Headless storefronts show the same buttons through the Storefront API, with some
 ## Related
 
 - [[payment-providers-cloudcart-pay]] — hub.
+- [[cloudcart-pay-express-wallet-sheet]] — the wallet sheet, couriers, refused addresses.
 - [[cloudcart-pay-express-placements]] — where the buttons show and what each pays for.
 - [[cloudcart-pay-express-button-settings]] — the switches and the look of the buttons.
 - [[payment-providers-cloudcart-pay-settings]] — the Settings tab.

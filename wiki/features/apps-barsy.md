@@ -7,7 +7,7 @@ aliases: ["Barsy", "Barsy ERP", "Barsy retail", "enable disable button", "app ac
 tags: [apps, erp, retail]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 3
 ---
 # Barsy (retail ERP)
@@ -31,7 +31,7 @@ The app opens with a tab bar:
 - **Settings** — credentials + all behaviour configuration (see below).
 - **Processed products** — paginated list of products that came in via Barsy; each row shows the Barsy ID, a link to the CloudCart product, a status badge, and a **View change log** action.
 - **Orders** — a Barsy-specific orders tab (unique to Barsy among the ERP apps).
-- **Link modificators** — only shown when the **Product Options** app is installed and active; maps Barsy modifier groups/values (extras, add-ons) to CloudCart product-option groups/values.
+- **Link modificators** — only shown when the **Product Options** app is installed and active; maps Barsy modifier groups/values (extras, add-ons) to CloudCart product-option groups/values, so a pushed order carries the right modifier selections ([[apps-barsy-order-push]]).
 - **Import history** — list of import runs with timestamps + change counts; drill into a run for field-by-field change rows.
 
 ### What the merchant CANNOT do here
@@ -74,49 +74,40 @@ Bad credentials show *"Invalid Barsy login details."* / *"Invalid credentials."*
 
 ### Delivery method
 
-- **All suppliers without Glovo** — non-Glovo delivery options.
-- **Delivery with Glovo** — orders are forwarded to Glovo for last-mile delivery. Requires the **Glovo** app with locations configured; otherwise *"You have no locations added in the Glovo app"* shows.
+**All suppliers without Glovo** or **Delivery with Glovo** (orders forwarded to Glovo, needs the **Glovo** app with locations): see [[apps-barsy-order-push]].
 
 ### Order export
 
-- **Order export trigger** — when CloudCart pushes an order to Barsy: **New Order** (on creation), **Order complete** (at "Complete" status), or **Paid or Sent** (when paid or marked as sent).
-- **Allow send order** — toggle to pause all order pushes without uninstalling.
-- **Cancel reason** — pre-pick a reason sent to Barsy when an order is cancelled.
-- **Close order** — when enabled, a paid/completed order with a Barsy order ID is finalised on Barsy's side with payment details (only paid orders with payment details are closed).
+**Order export trigger**, **Allow send order**, **Cancel reason** and **Close order** decide when and how storefront orders are pushed to Barsy. Each field, with its options, is on [[apps-barsy-order-push]].
 
 ## Behaviour modes
 
-Barsy's settings are not a single switch — they form **independent axes** (inbound catalogue/stock/price via **Action mode**, outbound order export via the **Order export trigger**, plus location and delivery), and a store's behaviour is the *combination* of those choices. Inbound (**Import and Sync** vs **Sync only**) and outbound (when orders push) are set, and behave, independently. The full behavioural model — each axis, its modifiers, and worked combinations — is on [[barsy-sync-modes]].
+Barsy's settings are not a single switch — they form **independent axes** (inbound catalogue/stock/price via **Action mode**, outbound order export via the **Order export trigger**, plus location and delivery), and a store's behaviour is the *combination* of those choices. The full behavioural model — each axis, its modifiers, and worked combinations — is on [[barsy-sync-modes]].
 
 ## Business rules
 
 - **Catalogue / stock pull runs every 8 hours.** Order pushes are not scheduled — they fire on the order event (creation, payment, fulfilment, cancellation) with a short delay of a few seconds.
-- **Order export timing follows the chosen trigger:** New Order fires on order creation; Paid fires when payment is reported as `completed`; Sent fires when a fulfilment is added.
-- **No duplicate pushes.** Once an order has been sent to Barsy (or a push is already in flight), clicking Send again or repeated status changes will not create a second Barsy order.
-- **Cancellation** — when a CloudCart order that was already sent to Barsy becomes `cancelled`, the cancellation (with the chosen cancel reason) is pushed to Barsy automatically.
-- **Sync results in order history** — successful syncs log `send_erp_success`; failures log `send_erp_error` with the upstream error message, visible in [[orders-history]].
+- **Order-push rules** — trigger timing, no duplicate pushes, automatic cancellation and the success / error events in order history are on [[apps-barsy-order-push]].
 - **Import limit** — a plan-based product import cap applies; the Status tab shows current usage against the limit.
 - **Reset import — re-sync, not unlink.** The Status tab's **Reset import** clears Barsy's **`last_sync` watermark** only (`removeSettings(['last_sync'])`). The next catalogue pull then re-fetches **everything** from the beginning instead of only the recent delta. It does **NOT** drop the product mapping (the `ExternalMetaData` rows / `app_import` tags) and does **NOT** delete products — so this is a full re-sync with the links intact (like [[apps-gensoft-reset-import|Gensoft]], the opposite of [[apps-microinvest-reset-import|Microinvest]]'s unlink-style reset).
 
-## Modificators (restaurant modifier mapping)
+## Aspect pages
 
-Barsy is a POS / restaurant system, so its products carry **modificators** — modifier groups (e.g. *"Size"*, *"Extras"*, *"Sauce"*) attached to an item. Gensoft-style catalogue fields aren't enough for this, so Barsy has a dedicated **Modificators** area:
-
-- A **Get modificators** sweep pulls Barsy's modifier groups into a local table (`modificator_id` keyed), kept fresh by a **Sync** action.
-- The merchant then **links** each Barsy modificator to a CloudCart **product option** (the *Link modificators* tab) — mapping Barsy modifier groups → CloudCart option values. This tab is gated by the **Product Options** app ([[products-options-overview]]); without it the linking UI isn't available.
-- Linked modificators let an order placed on the storefront (with its chosen options) translate into the right Barsy modifier selections when the order is pushed.
+- [[barsy-sync-modes]] — how the settings combine into independent inbound and outbound behaviour modes.
+- [[apps-barsy-order-push]] — the order-export fields, the delivery method, the order-push rules, and the modificators mapping.
 
 ## Related
 
-- [[barsy-sync-modes]] — how the settings combine into independent inbound (Import and Sync / Sync only) and outbound (order-export trigger) behaviour modes.
+- [[apps-barsy-order-push]] — order export, delivery method, modificators.
+- [[barsy-sync-modes]] — the behaviour modes.
 - [[erp-integrations]] — ERP & accounting integrations hub.
 - [[external-record-mapping]] — the shared `ExternalMetaData` mapping (`integration = barsy`) the matches write to + the internal read queries.
 - [[apps]] — App Store.
-- [[apps-store-locations]] — **hard prerequisite**: each Barsy object links to a CloudCart store location; Barsy refuses to configure without it.
-- [[apps-glovo]] — required when "Delivery with Glovo" is chosen (orders forwarded to Glovo for last-mile).
-- [[products-options-overview]] — the Product Options app; gates the "Link modificators" tab (mapping Barsy modifier groups → CloudCart options).
-- [[orders-history]] — Barsy sync `send_erp_success` / `send_erp_error` events appear here.
-- [[order-processing-pipeline]] — the order events (create / paid / fulfilled / cancelled) that trigger the order push to Barsy.
+- [[apps-store-locations]] — **hard prerequisite** (see above).
+- [[apps-glovo]] — required for "Delivery with Glovo".
+- [[products-options-overview]] — gates the "Link modificators" tab.
+- [[orders-history]] — where Barsy sync events appear.
+- [[order-processing-pipeline]] — the order events that trigger the push.
 
 ## Open questions
 

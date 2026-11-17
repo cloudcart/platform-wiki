@@ -7,7 +7,7 @@ aliases: ["Marketing dashboard freshness", "Marketing dashboard cache TTL", "6-h
 tags: [marketing, dashboard, caching, scheduled-job, freshness, permissions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -35,7 +35,7 @@ Nothing directly — this page documents the **timing** and **gating** of the mo
 |--------------|-------------|---------------------|
 | Welcome & steps | Live `steps-statuses` | Real-time |
 | Overview KPIs (general) | Live + cached | **5 min** per (site, range, compare) tuple |
-| Marketing-results KPIs | Live + cached | **1 h** per tuple |
+| Marketing-results KPIs | Live + cached | **1 h** per tuple; the visitor count inside Conversion rate up to **12 h** per date range ([[marketing-dashboard-overview-kpis]]) |
 | Channel performance | Live + cached | **10 min** per tuple |
 | Campaigns (Top / Recent) | Snapshot table | **Up to 6 h** stale |
 | Products (Favorite / Expected) | Snapshot table | **Up to 6 h** stale |

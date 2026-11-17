@@ -7,7 +7,7 @@ aliases: ["Campaign log filter bar", "Per-send log columns", "Status filter mult
 tags: [marketing, campaigns, statistics, logs, ui]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -80,11 +80,11 @@ If there are zero log entries for this step (e.g., the campaign just launched an
 - **Default sort: `updated_at` desc.** Most-recently-updated rows surface at the top — useful when investigating a current incident.
 - **Multiple-campaign log dedup.** A subscriber enrolled in multiple campaigns gets one log row PER (campaign, step, send). The per-step filter (`campaign_action_id = X`) ensures only rows for the specific step are shown.
 - **No bulk export.** No built-in CSV export. For analytics-grade extracts the merchant uses [[marketing-channels|channel logs]] (cross-campaign view) or an API extract.
-- **View-message icon is the channel icon, not a separate column.** Clicking the channel icon opens the side-panel / nested modal. If the row's `execute_message` flag is true (the message hit an exception), the icon is tinted red.
+- **View-message icon is the channel icon, not a separate column.** Clicking the channel icon opens the side-panel / nested modal. On a row whose step was not carried out for the recipient (over-long message, missing phone number, no consent, provider error…), the modern modal prints the reason in red under **Destination** (since 04.11.2026); the legacy side-panel tints the channel icon red and shows the reason there.
 
 ## How it works
 
-The grid query is paginated (typical 25 rows / page). The filter object is built from the request and applied before the slim list view is read (see [[campaigns-statistics-log-storage]] for the field set). The Status filter passes through an expansion step (BOUNCED → BOUNCED + HARD_BOUNCED) before being added to the `WHERE`.
+The grid query is paginated (25 rows / page by default, at most 100) and returns the total, so the modern modal pages through every row of the step (until 12.11.2026 it showed only the first page); a log too large to count within about 3 seconds falls back to paging without a total. The filter object is built from the request and applied before the slim list view is read (see [[campaigns-statistics-log-storage]] for the field set). The Status filter passes through an expansion step (BOUNCED → BOUNCED + HARD_BOUNCED) before being added to the `WHERE`.
 
 The Search filter splits input on whitespace; each word becomes an AND-clause that OR-matches across the 5 fields. (verify "AND across words" vs "OR across words" against the latest implementation.) Each row is then mapped through the per-row formatter (channel icon, subscriber link, destination identifier, segment name, colour-coded status pill with the archive timeline as tooltip data, formatted `updated_at`). The `messages_send` cell defaults to 1 for non-SMS rows; for SMS it reads `data.smsCount`.
 

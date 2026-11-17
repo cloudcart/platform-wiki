@@ -7,7 +7,7 @@ aliases: ["Customer default address card", "Default address preview", "Default a
 tags: [customers, profile, detail, address, maps]
 plan_gates: ["customers"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 

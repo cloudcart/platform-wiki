@@ -7,7 +7,7 @@ aliases: ["Subscribe form GDPR", "cookies_consent semantic", "Marketing policy g
 tags: [marketing, subscribers, forms, gdpr, consent, cookies, audit, storefront]
 plan_gates: ["subscriber_forms"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -23,8 +23,6 @@ Subscribe forms intersect GDPR in three distinct ways:
 2. **Marketing-consent capture** — ticking the marketing-policy terms page on submission propagates marketing consent to both the Subscriber and any matched Customer.
 3. **Audit log** — every successful submission writes a `PolicyAcceptanceLog` row per ticked policy page, capturing IP / UA / time / content snapshot for compliance.
 
-This page documents the inverted `cookies_consent` semantic — the most-misread setting on the form record.
-
 ## Where to find it
 
 - **`cookies_consent` flag** — in [[subscribe-forms-builder]] (top-level form settings).
@@ -35,7 +33,7 @@ This page documents the inverted `cookies_consent` semantic — the most-misread
 ## What the merchant can do here
 
 - Decide whether the form is allowed to render before the visitor accepts the GDPR targeting-cookie group.
-- Designate which legal Page is the **marketing-policy page** (via the GDPR app's `marketing_policy` setting, or the legacy `checkout_terms_page` fallback).
+- Designate which legal Page is the **marketing-policy page** (see *Where to find it*).
 - Attach terms checkboxes (any Page) to the form's `terms` array, marking each as required or optional with custom label styling.
 - Rely on automatic `PolicyAcceptanceLog` writes for GDPR compliance — every ticked policy gets its own log row at submit.
 
@@ -51,7 +49,7 @@ This is the single most-misread setting on the form record (builder checkbox *"�
 | **`false`** | "The form needs the platform's targeting consent first." | Form is **suppressed** until the visitor accepts the `targeting` cookie group via the GDPR consent banner. |
 | **`null`** (never saved since the field existed; every builder save writes `true` / `false`) | Same as `true`. | Shown before consent. |
 
-When the visitor has not accepted the `targeting` cookie group, only forms with `cookies_consent = true` OR `cookies_consent = null` are served. Critical takeaway: `cookies_consent = true` is the **bypass**, not the gate.
+Critical takeaway: `cookies_consent = true` is the **bypass**, not the gate.
 
 ### Marketing-policy gate — precedence at submit
 
@@ -64,7 +62,7 @@ The submission flow's marketing-consent logic checks for a designated **marketin
 At submit:
 
 - If the visitor ticked the marketing-policy checkbox → the subscriber is created with marketing consent forced on. This is the **forced override** that bypasses per-channel default behaviour.
-- If not → the subscriber row is created but excluded from marketing campaigns (marketing off).
+- If not → the subscriber row is created (`marketing = 0`; it is in the audience pool) but excluded from marketing campaigns (marketing off).
 
 **Customer propagation**: if the visitor's email matches an existing Customer AND marketing was forced on, the Customer's marketing flag is also updated to "yes" — same email, two records, propagated together.
 
@@ -77,8 +75,6 @@ When a submission succeeds and the request carries a `terms` array, the system w
 - `content_id` — stable hash of the policy's name + content (re-used when content changes so the audit log preserves history).
 - `ip`, `user_agent`.
 - `form = 'segment_subscription_popup'` — the constant identifying the subscribe-form context, distinct from `'mailchimp_newsletter'`, `'submit_payment'`, `'contacts'`, etc.
-
-This makes the subscribe form an **audit-grade GDPR consent capture point** — the merchant has per-acceptance log row with IP / UA / time / content snapshot for compliance audits.
 
 ## Business rules
 
@@ -102,7 +98,7 @@ When a storefront page renders, the available subscribe forms are filtered by:
 
 ### GDPR-active vs GDPR-off — different gating
 
-For stores with GDPR active (or the legacy `setting('hide_marketing')` flag), marketing acceptance must be captured **explicitly** via the marketing-policy terms checkbox. Without that tick, the subscriber row exists but `marketing = 0` and the subscriber is in the audience pool but cannot be sent marketing campaigns.
+For stores with GDPR active (or the legacy `setting('hide_marketing')` flag), marketing acceptance must be captured **explicitly** via the marketing-policy terms checkbox. Without that tick, see *Marketing-policy gate* above.
 
 For stores with GDPR off AND `hide_marketing = false`, there's no marketing-policy page enforced — the checkbox is not required, and consent is implicit via the act of submitting (legacy behaviour).
 
@@ -110,7 +106,7 @@ For stores with GDPR off AND `hide_marketing = false`, there's no marketing-poli
 
 The subscribe form still works without the GDPR app, but the merchant gives up the consent guarantees the module provides:
 
-- **No explicit opt-in.** With no marketing-policy page to attach, there is no marketing-consent checkbox on the form — consent is treated as *implicit* from the act of submitting. That is legally weaker than an explicit ticked opt-in and harder to defend under GDPR / ePrivacy.
+- **No explicit opt-in.** With no marketing-policy page to attach, there is no marketing-consent checkbox on the form — consent is *implicit* (see above). That is legally weaker than an explicit ticked opt-in and harder to defend under GDPR / ePrivacy.
 - **No audit-grade consent log.** `PolicyAcceptanceLog` rows are written **only** when the submission carries ticked policy pages (the `terms` array). With no GDPR marketing-policy page there is nothing to tick, so **no per-acceptance record** (email, IP, user-agent, timestamp, content snapshot) is stored — the merchant later cannot prove *who* consented to *what* and *when*.
 - **Weaker legal-page wiring.** The only fallback is the legacy `checkout_terms_page` setting — no per-purpose policy management, no versioned content hashing, no data-request handling that the GDPR app adds.
 - **Still subject to the cookie gate.** The `cookies_consent` targeting gate can still suppress the form at render, but without the module the merchant has less control over the cookie-group banner that drives it.

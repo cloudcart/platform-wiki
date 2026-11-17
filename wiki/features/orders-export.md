@@ -7,7 +7,7 @@ aliases: ["Orders export", "Export orders", "Export to CSV", "Bulk order export"
 tags: [orders, export, csv, 2fa, async, smarty]
 plan_gates: ["export_orders"]
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 10
 ---
 
@@ -72,7 +72,8 @@ The Export action itself has no merchant-facing settings on this surface — it 
 - **2FA is per-admin.** Modal appears based on the admin's configured 2FA, not the store's. See [[orders-export-trigger-2fa]].
 - **Single format — CSV only.** No XLSX / XML / JSON option. See [[orders-export-csv-schema]].
 - **Not effectively plan-gated.** The `export_orders` plan-feature mapping is registered but its URL pattern does not match the live route. See [[orders-export-permissions-plan]].
-- **Staff permission required.** `orders` + `orders.all` + `orders.export` grants. See [[orders-export-permissions-plan]].
+- **Staff permission required.** Any one of **Orders**, the **Orders** group, or **Orders Export**. See [[orders-export-permissions-plan]] and [[csv-exports]].
+- **Cells that look like a formula get a tab in front** (`=`, `+`, `-`, `@`); plain numbers stay as they are. See [[csv-exports]].
 
 ## Related
 

@@ -5,9 +5,9 @@ route_name: discounts-codes_list
 route_path: /admin/marketing/discounts/codes
 aliases: ["Container codes vs Code PRO", "Which coupon engine", "Shared pool vs per-code terms", "Контейнерни кодове или Code PRO", "Избор на купон механизъм"]
 tags: [marketing, discounts, coupons, container, code-pro, comparison]
-plan_gates: ["discount-container", "discount_global", "discount-code-pro", "discount-code-pro-generator"]
+plan_gates: ["discount_multi_coupon", "discount-code-pro", "discount-code-pro-generator"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -43,7 +43,7 @@ This is a comparison aspect; the concrete fields are on each engine's own pages.
 
 ## Business rules
 
-- **Different plan checks.** Creating a Container checks `discount-container` in the admin and `discount_global` through JSON-API v2 (see [[discounts-codes-parent-terms]]). Creating a Code PRO campaign checks `discount-code-pro` in the admin and `discount_coupon` through JSON-API v2, and the admin generator's volume is capped by `discount-code-pro-generator`.
+- **Different plan checks.** A Container and its codes need `discount_multi_coupon` (see [[discounts-codes-parent-terms]]); a Code PRO campaign and its codes need `discount-code-pro`, and its generator's volume is capped by `discount-code-pro-generator`. Each check is the same in the admin, the Admin GraphQL API and JSON-API v2.
 - **Mutually exclusive in the cart.** A cart holds either Container codes or one stand-alone (Promo / Code PRO) code — never both at once. See [[discounts-codes-redemption]] for the array-vs-single mechanics.
 - **Rule of thumb.** Only a percent per code, click-to-apply mailout → Container codes. Different targets or discount types per recipient, usage limits per code, or custom code shapes → Code PRO.
 

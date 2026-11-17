@@ -7,7 +7,7 @@ aliases: ["Bundles Overview (modern)", "Bundles new", "no enable disable button"
 tags: [apps, administration, bundles, overview, modern-vue]
 plan_gates: ["bundles", "hidden_products"]
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 # Bundles → Overview (modern Vue)
@@ -59,9 +59,9 @@ This overview hub inherits the same plan gates as the rest of the Bundles app (s
 | Mapping | Shape | What it controls |
 |---|---|---|
 | `bundles` | App-install URL gate + Numeric (max bundles) | App install at `/admin/apps/bundles/install` is access-gated. After install, the same mapping ALSO caps how many bundles the merchant can create. The modern Vue overview reads the `bundles` plan-feature meta — its `current` (allowed cap) vs `used` (count of `type = bundle` products) drives the `isAllowedCreateNewBundle` check. When `current > used`, the **+ Create bundle** CTA is enabled; when the cap is hit, the CTA is disabled and the merchant is funnelled to [[plan-features]] for a pack. Editing existing bundles always bypasses the cap. Per-plan add-on packs are available. |
-| `hidden_products` | Boolean | Whether bundles can be marked Hidden via `PATCH /api/bundles/hidden/<id>`. Without the feature, the request returns HTTP 402 with the per-feature upsell payload — the same gating as regular products. |
+| `hidden_products` | Numeric (or off) | how many products (bundles included) may be hidden at once; a plan may also leave hiding out entirely. Only a product that **becomes** hidden takes a slot, so re-saving or showing an already hidden product never trips it (a store over the limit after a downgrade can still edit and un-hide). The same check runs on every path: the product form, bulk status changes, bundles, the Admin GraphQL API and JSON-API v2. Hiding a bundle over the limit (`PATCH /api/bundles/hidden/<id>`) returns HTTP 402 with the per-feature upsell payload. |
 
-Behaviour: numeric `bundles` cap → per-feature upsell modal at [[plan-features]] when exhausted; `hidden_products` boolean → plan-upgrade panel when the merchant tries to flip a bundle's hidden flag. See [[plan-vs-feature-pack]] for the pack-vs-upgrade decision.
+Behaviour: numeric `bundles` cap → per-feature upsell modal at [[plan-features]] when exhausted; `hidden_products` limit (shared with products) → plan-upgrade panel when hiding a bundle would exceed it. See [[plan-vs-feature-pack]] for the pack-vs-upgrade decision.
 
 ## Related
 
@@ -90,7 +90,7 @@ So **there is a hard plan-cap on the number of bundles the merchant can create**
 
 ### Hidden bundles depend on `hidden_products` plan feature
 
-When the merchant tries to toggle a bundle's hidden status to ON via `PATCH /api/bundles/hidden/1`, the platform checks the platform code. If the merchant's plan doesn't include the hidden_products feature, the request returns HTTP 402 (Payment Required) with the feature details. **Lower plans cannot make bundles hidden** — they can only have visible bundles. This matches the gating on regular products (where hidden_products is also a plan feature).
+When the merchant toggles a bundle's hidden status to ON via `PATCH /api/bundles/hidden/1`, the platform counts how many products and bundles are already hidden against the plan's `hidden_products` limit; only the bundles that become hidden count. Over the limit, or on a plan without hiding, the request returns HTTP 402 (Payment Required) with the feature details. The limit is shared with regular products. Switching a countdown timer on for a bundle also needs `urgency_timers`.
 
 ### Linked products and product-reviews relationships are loaded on view
 

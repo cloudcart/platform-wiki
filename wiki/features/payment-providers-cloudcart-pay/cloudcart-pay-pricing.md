@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay fees", "CloudCart Pay pricing", "CloudCart Pay commissi
 tags: [paymentproviders, payment-providers, cloudcart-pay, pricing, fees]
 plan_gates: []
 created: 2026-10-06
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -26,7 +26,7 @@ From **1 January 2027** the standard prices apply. They are set out in the **Fee
 ## Where to find it
 
 - The fees are in the **Fee Schedule** linked in step 5 of the onboarding (**Споразумения и верификация на самоличността**) — Payment Providers → CloudCart Pay → **Onboarding**. See [[payment-providers-cloudcart-pay-onboarding]].
-- The fee taken on each payment shows in the **Fee** column of the **Transactions** tab ([[payment-providers-cloudcart-pay-transactions]]).
+- The fee taken on each payment shows as **Fee** in the opened payment on the **Transactions** tab, summed in **Total Fees**, and in the **Fee** column of its CSV export ([[payment-providers-cloudcart-pay-transactions]], [[cloudcart-pay-transactions-export]]). The fees of each payout are in the [[cloudcart-pay-payouts-history|payout history]].
 
 ## What the merchant can do here
 

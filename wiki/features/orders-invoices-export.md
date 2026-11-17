@@ -7,7 +7,7 @@ aliases: ["Invoices export", "Export invoices", "Invoice CSV export", "Invoice m
 tags: [orders, invoices, export, csv, 2fa, async, accounting]
 plan_gates: ["invoices"]
 created: 2026-05-23
-updated: 2026-07-29
+updated: 2026-11-17
 source_count: 7
 ---
 # Invoices export (CSV)
@@ -81,6 +81,7 @@ When the gate is hit, the merchant is redirected to [[plan-features]] for the pe
 
 ## Related
 
+- [[csv-exports]] — who may export (**Orders**, the **Invoices** group, or **Invoices Export**) and the tab put in front of cells that look like a formula.
 - [[orders-invoices]] — parent invoices list (Export is a top-right header button).
 - [[orders-invoices-list-bulk]] — the Download + Export header actions overview.
 - [[orders-invoices-list-filters]] — the filters the Export button consumes (and where to set the period).

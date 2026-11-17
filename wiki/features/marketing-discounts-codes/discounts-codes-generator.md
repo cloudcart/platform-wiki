@@ -7,7 +7,7 @@ aliases: ["Container codes generator", "Generate codes modal", "Bulk code genera
 tags: [marketing, discounts, coupons, container, generated-codes, generator]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-The generator is how the merchant mass-creates Container codes. It produces a batch of unique percent codes — the engine behind campaigns like "1,000 unique 10%-off codes for newsletter subscribers". The 10-character code shape is fixed platform behaviour. The modal validates only that the count is at least 1, with **no upper limit**.
+The generator is how the merchant mass-creates Container codes. It produces a batch of unique percent codes — the engine behind campaigns like "1,000 unique 10%-off codes for newsletter subscribers". The 10-character code shape is fixed platform behaviour. The modal accepts a count from 1 to **1,000** per generation, and the plan must include Container discounts (`discount_multi_coupon`).
 
 ## Where to find it
 
@@ -43,7 +43,7 @@ The modal generates percent codes only; there is no flat-amount option.
 | Field / Control | Backend key | What it does | Validation |
 |-----------------|-------------|--------------|------------|
 | **Amount of the discount** | `value` | The percent, sent as percent × 100. | Required (*"Value is required"*). Not compared with any Container. |
-| **Amount of codes** | `amount` | How many codes to generate in this batch. | Integer ≥ 1 (*"Amount is required"*, *"Amount must be at least 1"*). No upper limit. |
+| **Amount of codes** | `amount` | How many codes to generate in this batch. | Integer from 1 to 1,000 (*"Amount is required"*, *"Amount must be at least 1"*, *"Amount may not be greater than 1000"*). |
 
 ## Business rules
 
@@ -65,9 +65,9 @@ The save endpoint runs:
 
 On a heavily-populated codes table where collisions are more likely, the loop runs slightly longer than `amount` iterations but always produces exactly `amount` final rows.
 
-### No upper limit on the count
+### At most 1,000 codes per generation
 
-The modal accepts any count of 1 or more, and Container codes have no plan limit — unlike [[marketing-discounts-code-pro-generator]], which caps at the `discount-code-pro-generator` plan-feature value (default 5,000 per request). JSON-API v2 generate takes up to 1,000 per call — see [[discounts-codes-api]].
+One generation makes at most 1,000 codes, in the admin, the Admin GraphQL API and JSON-API v2 alike ([[discounts-codes-api]]); run it again for more, as there is no total cap on codes. Generating needs `discount_multi_coupon` on the plan (otherwise the paywall / HTTP 402). Compare [[marketing-discounts-code-pro-generator]], capped by the `discount-code-pro-generator` plan value (default 5,000, at most 10,000 per request).
 
 ## Related
 

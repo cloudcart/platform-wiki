@@ -7,8 +7,8 @@ aliases: ["Bulk print", "Bulk Print app", "bulk printing", "batch printing", "pr
 tags: [apps, administration, orders, printing, waybills, labels, pdf, shipping, background-jobs]
 plan_gates: ["bulk_print_daily_orders"]
 created: 2026-10-05
-updated: 2026-11-03
-source_count: 34
+updated: 2026-11-17
+source_count: 40
 ---
 
 # Bulk print
@@ -51,6 +51,7 @@ The app is **free to install**. What is paid for is the number of orders a day t
 
 - **Install** the app and open the Bulk print screen with **Open**.
 - **Choose or change a daily pack** (**Choose a plan** / **Change plan**).
+- **Filter** the lists, among others by the **products** the orders contain ([[apps-bulk-print-mode]]).
 - **Print order slips** for up to 1000 selected orders at a time.
 - **Generate waybills** for many orders at once, and **cancel** them in bulk.
 - **Print waybill labels** for orders that already have a waybill, in A6 or A4.

@@ -5,7 +5,7 @@ aliases: ["Admin sidebar", "Sidebar navigation", "Left navigation", "Main menu",
 tags: [admin, navigation, sidebar, ui, structure]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -80,6 +80,10 @@ Nitrogen shows only with the **Nitrogen Storefronts** permission. **Началн
 
 **Nav_path convention for pages under Дизайн → Модули:** use `"Design → Modules → <Category> → <Module>"`. The **НАСТРОЙКИ** divider inside Дизайн is a typographic section header, not a clickable nav level, so it does **not** appear in the `nav_path` breadcrumb.
 
+### Profile menu (bottom of the sidebar)
+
+The signed-in person's name and picture sit at the bottom of the left menu (in a narrow window, in the top bar). Clicking them opens the profile menu: the current plan; for the Owner only, the plan, subscription, billing, invoice, offer, store and merchant-profile items; Staff management; PAT Tokens; **Appearance** (**Външен вид**: the light / dark / system theme, [[admin-appearance]]) and Logout. See [[account]].
+
 ### Permission gating
 
 Each sidebar item is wrapped in a permission check. Staff with restricted roles see only items where they hold at least one matching permission. See [[settings-staff]] for the role-permission matrix.
@@ -97,6 +101,8 @@ Each sidebar item is wrapped in a permission check. Staff with restricted roles 
 - [[design-custom-assets]] — Custom CSS / JS injection.
 - [[marketing-landing-pages]] — Landing-page family inside Дизайн → СТРАНИЦИ.
 - [[apps]] — Apps catalogue.
+- [[admin-appearance]] — the light / dark theme switch in the profile menu.
+- [[account]] — Admin profile, reached from the profile menu.
 
 ## Open Questions
 

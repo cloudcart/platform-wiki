@@ -7,7 +7,7 @@ aliases: ["Staff permissions", "Permissions tree", "Moderator permissions", "Acc
 tags: [settings, staff, permissions, access-control, plan-gate]
 plan_gates: ["administrators"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -103,6 +103,10 @@ Downloading credit notes in bulk is a two-factor-verified action that **Orders**
 
 Without the needed boxes the menu item is hidden. Opening the address directly shows the admin's 403 page, *"You don't have permissions to visit this page"*, as soon as the list is refused. Because unticking any row directly under Orders clears **Orders**, such a moderator can see **Returns** in the menu and still land on the 403 page. Returns and Credit notes open only with the **Orders** box itself ticked.
 
+### Exports and imports have their own rows
+
+An export or import that asks for a code checks its own rows, any one of which allows it: for customers **Customers**, the **Customers** → **Customers** group, or **Customers Export** / **Customers Import**; for orders **Orders**, the **Orders** → **Orders** group, or **Orders Export**. The row that opens a list does not allow its export. The table of every export is on [[csv-exports]].
+
 ### Saved as a flat list
 
 The tree is saved as a flat list of the ticked rows. A row the platform adds later is not given to existing moderators; the owner ticks it.
@@ -110,6 +114,7 @@ The tree is saved as a flat list of the ticked rows. A row the platform adds lat
 ## Related
 
 - [[settings-staff]] — hub.
+- [[csv-exports]] — which rows allow each export and import.
 - [[settings-staff-create-moderator]] — where the permissions tree first appears for new moderators.
 - [[settings-staff-edit-profile]] — where the permissions tree appears for existing moderators.
 - [[settings-backups]] — the `backups` plan-feature that gates the `backups` permission node.

@@ -7,7 +7,7 @@ aliases: ["Cart rule stacking", "Cart-level stacking", "Product-level stacking",
 tags: [apps, cart-rules, marketing, promotions, stacking, evaluation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -31,11 +31,16 @@ Cart Rules also stack with the simpler [[marketing-discounts]] system: product d
 
 Stacking is **not configurable** — no per-rule "stack with others" toggle, no "exclusive" flag, no global `combine_rules` setting. The merchant controls it indirectly via `sort_order` and cart-level vs product-level scope ([[cart-rules-scoping]]).
 
+## Aspect pages
+
+- [[cart-rules-stacking-rows-messages]] — why only one row of a multi-row rule fires (bottom row first), and which row's message shows as the dashed box in the cart.
+- [[cart-rules-stacking-between-rules]] — how rules compete with each other: products consumed by the first rule that matches them, and only the highest-`value` cart-level match applying.
+
 ## What the merchant can do here
 
 Stacking is an engine behaviour, not a configured setting. The merchant influences which rules apply, and in which order, through three indirect levers (detailed in *Settings & fields*): distinct `sort_order` priorities; cart-level vs product-level scope via the action-triggers (see [[cart-rules-scoping]]); and deliberate sequencing — put narrow / specific rules first, broad / catch-all rules last, so broad rules don't starve narrow ones.
 
-If the merchant needs *"these two rules must both apply on the same product"*, the answer is **not possible**: a line taken by one rule is out of the pool for every later rule (see *Products consumed across rules*).
+If the merchant needs *"these two rules must both apply on the same product"*, the answer is **not possible**: a line taken by one rule is out of the pool for every later rule (see *Products consumed across rules* on [[cart-rules-stacking-between-rules]]).
 
 ## Settings & fields
 
@@ -54,48 +59,9 @@ No user-editable settings on this aspect. The merchant influences it via:
 Every time the cart's product list is read, active rules evaluate in **descending `sort_order`** (highest priority first). Two basis facts:
 
 - **Matching sees the post-discount price** — a rule matches the price per line **after** product discounts and line-level codes from [[marketing-discounts]] have applied (or the regular price if none). "Orders over", Countdown and payment-method discounts come after the rules, so a rule does not see them, and their thresholds are checked after the rule's product-level reductions. See [[discount-stacking-evaluation-order]].
-- A matching rule contributes a **discount action** (cart-level or per line). Messages come from rows **not** reached — see *Message-row precedence*.
+- A matching rule contributes a **discount action** (cart-level or per line). Messages come from rows **not** reached — see *Message-row precedence* on [[cart-rules-stacking-rows-messages]].
 
-### Rows are an OR-fallback chain — highest-`sorting` row fires FIRST
-
-Multi-row rules are an **OR-fallback ladder**, **NOT** accumulating deals on the same cart. The row with the **highest `sorting` value evaluates first** (`sorting=2` before `1` before `0`); the engine stops at the first row whose triggers all match, attaches that row's action, and **skips every other row of the rule**. So **only ONE row per rule fires**. Use this for tiered fallbacks (*"cart > 100 EUR → 10%; else cart > 50 EUR → 5%; else nothing"*).
-
-**Which row is "first" — bottom-to-top:** the editor lists rows by `sorting` ascending, so Row 0 is at the **top** and each added row goes **below** it. The matcher tests the highest `sorting` first, so the **bottom (last-added) row is tested first** and the top row is the last-resort fallback. **Put the most generous tier on the bottom row.**
-
-**Common merchant mistake** — putting the more generous tier on the **top** row thinking it fires "first". It fires **last**; the top row wins only when no other row matched.
-
-> **Rules and rows run in opposite directions.** In the rules list the **top** rule is evaluated first; inside one rule the **top** row is evaluated last. Dragging a *rule* to the top makes it win first; dragging a *row* to the top makes it the fallback.
-
-### Message-row precedence — the upsell pattern
-
-A row's message is a nudge toward a row **not yet reached**; the matched row's own message never shows. Each message is a dashed box in the cart drawer, the cart page and the checkout summary; several are joined by `Or` / `Или`. No other feature writes these boxes.
-
-- **When a rule matched**, it shows at most one message: from the first row below the matched one in the editor. Example: Row 0 cart > 25 EUR → 5%, Row 1 > 50 EUR → 10%, Row 2 > 100 EUR → free shipping. At 40 EUR Row 0 applies and Row 1's message shows; at the top tier none shows.
-- **When no rule matched the cart**, every active rule shows its topmost message, to every shopper with items in the cart, including those its conditions exclude (another customer group, another category).
-- **Once any rule matches**, rules that did not match show no message.
-- A row whose conditions hold but whose action's target or gate fails counts as **not matched** ([[cart-rules-actions]]).
-
-To remove a box, clear that row's message ([[apps-cart-rules-rules-editor]]) or set the rule Inactive.
-
-### Products consumed across rules
-
-When a rule matches (any one row fires), its matched products are **removed from the pool** before the next rule evaluates: Rule A consumes its matches, so Rule B sees only the remainder, and so on. Consequences:
-
-- A product line cannot be discounted by 2 rules — **first rule to match it wins it**.
-- Rule priority (`sort_order` descending) decides first pick of overlapping products; a broad, high-priority rule starves later, more-specific rules.
-
-**Merchant impact:** "5% off Brand X" at priority 10 and "10% off Brand X RED variants" at priority 5 → every Brand X item (including RED) gets the 5% first; the RED rule never sees them. Fix: **raise the more specific rule above the broad one** so it claims the RED items first.
-
-### Cart-level stacking — only the HIGHEST-`value` cart match wins
-
-When multiple rules produce a cart-level (whole-cart) match, the engine keeps **only the one with the highest stored `value`** — it does NOT sum them and does NOT split by `value_type`. Only ONE cart-level match applies even if 3 matched, **regardless of percent / amount / free_shipping**:
-
-- **Two percent-off cart rules** (e.g. 50% and 30%): only the higher % wins; the lower silently doesn't fire.
-- **Cart-level percent + cart-level amount**: the winner is the highest **raw stored `value`** (`matches->sortByDesc('value')->first`). Both are stored ×100 but in **different units** — amount in cents (10 EUR → `1000`), percent ×100 (50% → `5000`). The comparison is therefore cross-unit and arbitrary: a percent rule's raw value is usually the larger number, so **a 50% rule (`5000`) outranks a 10 EUR amount-off (`1000`)** — even on a small cart where 50% is only a couple of EUR and the 10 EUR rule would take off more. Avoid mixing the two on overlapping triggers.
-- **Cart-level `free_shipping` vs another cart-level rule**: a free-shipping rule's stored `value` is null/zero, so any matching cart-level percent or amount rule outranks it — **free shipping is silently dropped** whenever another cart-level match exists. It survives only as the ONLY cart-level match. A *"free shipping over 50 EUR"* rule can quietly stop firing once any other cart-level percent / amount rule starts matching.
-- **Product-level percent-off + product-level amount-off on the same line**: both apply (line matches accumulate, subject to the negative-price guard on amount-off — see [[cart-rules-actions]]).
-
-There is **NO merchant-toggleable setting** for this.
+Within one rule only one row fires, the bottom (last-added) row being tested first; row messages nudge toward rows not yet reached — see [[cart-rules-stacking-rows-messages]]. Across rules, a product line taken by one rule is out of the pool for later rules, and only the highest-stored-`value` cart-level match applies — see [[cart-rules-stacking-between-rules]].
 
 ### Identical `sort_order` ties are non-deterministic
 
@@ -116,6 +82,8 @@ Drag-dropping in the rules list reassigns `sort_order` to `1, 2, 3, …` (highes
 - [[marketing-discounts]] — product discounts and line-level codes evaluate before Cart Rules, order-level discounts after them.
 - [[discount-stacking]] — cross-system stacking matrix.
 - [[cart-rules-known-issues]] — sort_order non-determinism; empty-row-trigger bug; A/B testing not supported.
+- [[cart-rules-stacking-rows-messages]] — row OR-fallback ladder and message-row precedence.
+- [[cart-rules-stacking-between-rules]] — products consumed across rules; cart-level winner-takes-all.
 
 ## Open questions
 

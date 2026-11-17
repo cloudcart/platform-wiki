@@ -5,7 +5,7 @@ aliases: ["Waybill generation", "Bill of Lading", "AWB", "Shipping label", "Trac
 tags: [shipping, couriers, providers, waybill, fulfillment, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -24,7 +24,7 @@ This is the moment the order transitions from "I owe a package" to "the carrier 
 Covered:
 
 - The 5-step waybill flow.
-- What data is sent in the API request.
+- What data is sent in the API request (on [[shipping-provider-mech-waybill-request]]).
 - What's returned and how it surfaces.
 - Return waybills for customer-initiated returns.
 - Label print formats (PDF / ZPL).
@@ -51,37 +51,10 @@ Not covered:
 After the order is paid, the merchant generates a waybill via [[orders-shipping-waybill]] to dispatch the package. The flow:
 
 1. **Merchant opens the order** in [[orders-details]] and clicks the waybill action.
-2. **The platform calls the carrier's `createBillOfLading` / `createAWB` / equivalent API** with the order data — see "What data is sent" below.
+2. **The platform calls the carrier's `createBillOfLading` / `createAWB` / equivalent API** with the order data — see [[shipping-provider-mech-waybill-request]].
 3. **The carrier returns a tracking number** + a printable label, which the platform stores on the order and surfaces in the order details + the customer's order-confirmation page.
 4. **The order's [[shipping-status]] becomes `fulfilled`**, unless it already was ([[shipping-status-lifecycle]]).
 5. **The merchant prints the label** (returned as a PDF / ZPL file by some carriers) and attaches it to the package; the carrier picks up the package per the configured pickup schedule.
-
-### What data is sent in the API request
-
-The merchant's saved configuration ([[shipping-provider-mech-configuration]]) plus the order-specific data ride along in the request:
-
-- **Sender address** — from the merchant's sender address book; for multi-warehouse setups, the warehouse picked on this order.
-- **Recipient address** — the customer's delivery address (for "to address" channel) OR the pickup-point identifier (for "to office" / "to locker" channels, per [[shipping-provider-mech-pickup-points]]).
-- **Package dimensions + weight** — from [[settings-boxes]] and the line items' physical weights. Carriers use this for tariff calculation and locker-size validation.
-- **Delivery channel** — to address / to office / to locker.
-- **COD amount + currency** — when the order is COD ([[shipping-provider-mech-cod]]).
-- **Insurance amount** — when the merchant flagged the package for insurance.
-- **Additional services** — fragile, signature required, hazardous goods, etc.
-
-**These values are editable in the waybill form at generation.** The merchant can adjust the COD amount, insurance amount, weight, contents, package type and payer side before issuing the label — the values entered there are what gets transmitted to the carrier, not necessarily the order's stored figures. The **COD amount** entered is stored back on the order as `cod_manual` and re-used on later waybills (so it can diverge from the live order total — see [[shipping-provider-mech-cod]] → *How the collected COD amount is determined*). The **insurance amount** defaults to the order total excluding shipping.
-
-For multi-currency stores, the COD / insurance / subtotal amounts may be converted to the carrier's billing currency at API-call time — see [[shipping-provider-mech-geo-routing]].
-
-### Parcel contents & content description (`order_content`)
-
-The waybill carries two editable text fields, and it is easy to confuse them:
-
-- **Contents (съдържание)** — defaults to the **order number**: `Поръчка: <order number>`. On the printed label this is what prints as **съдържание** (e.g. "ПОРЪЧКА # 178476").
-- **Content description / note (заб.)** — the **product-level** description. Its text is chosen by the courier's **"Choose a content description"** setting (`order_content`), a dropdown of **Product name / Product SKU / Product barcode**. This lands in the note (**заб.**) field, **separate** from the order-number contents field — so `order_content` does **not** change the "съдържание"; it changes the product note.
-
-**Per-product fallback:** when `order_content` is set to **SKU** or **barcode** but a given product has none, that product's **name** is used for that line instead; identical descriptions are de-duplicated and comma-joined. So a product missing its SKU / barcode still shows a readable name.
-
-This is **shared behaviour across every OmniShip courier that issues waybills and exposes `order_content`** — [[apps-econt|Econt]], [[apps-dpdbulgaria-speedy|DPD Bulgaria / Speedy]], [[apps-sameday|Sameday]], [[apps-cargus|Cargus]], and others (each courier page just notes the setting and links here). One nuance: some couriers' waybill forms merge the two into a single prefilled `Поръчка: <order number>, <product description>` textarea, but the printed label still separates order-number-as-съдържание from product-description-as-note.
 
 ### What's returned + how it surfaces
 
@@ -96,6 +69,10 @@ If the carrier API rejects the request (invalid pickup point, oversized package,
 ### Return waybills
 
 Some carriers also offer **return waybills** for customer-initiated returns — managed under each carrier's app sub-page (e.g., Econt's Shipments Return tab). The flow is analogous but the sender / receiver are swapped: the customer becomes the sender, the merchant the receiver. Often used in conjunction with the order-credit / refund flow ([[orders-credit]]).
+
+## Aspect pages
+
+- [[shipping-provider-mech-waybill-request]] — what the waybill API request carries (sender, recipient / pickup point, package, channel, COD, insurance, services), which values are editable at generation, and the contents vs. content-description (`order_content`) fields.
 
 ## Related
 

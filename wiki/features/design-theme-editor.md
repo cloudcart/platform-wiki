@@ -7,7 +7,7 @@ aliases: ["Theme editor", "Design edit", "CSS Builder", "Customize theme", "Chan
 tags: [design, theme, customization, colors, fonts, scss]
 plan_gates: ["change_theme"]
 created: 2026-05-23
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -52,8 +52,6 @@ This feature is split into 6 aspect pages, each covering one well-scoped slice. 
 
 ## What the merchant can do here
 
-This hub lists the high-level capabilities; each aspect documents the field-level mechanics.
-
 - **Change colours** across 80-130 named variables organised by accordion group → [[design-theme-editor-colors]].
 - **Change typography** by picking from ~88 Google Fonts + filtered weight / style / size dropdowns → [[design-theme-editor-typography]].
 - **Change product-image aspect-ratio** (PORTRAIT / LANDSCAPE / SQUARE / CUSTOM) when the theme exposes the variable → [[design-theme-editor-images]].
@@ -69,7 +67,7 @@ This hub lists the high-level capabilities; each aspect documents the field-leve
 - Cannot **upload a custom font** — only the curated Google Fonts catalogue is selectable; self-hosted webfonts require [[design-custom-assets]]. See [[design-theme-editor-typography]].
 - Cannot **save partial changes** or **preview before saving** — every save submits the entire form and the iframe shows the LIVE storefront, not a draft. See [[design-theme-editor-save-reset]] and [[design-theme-editor-preview-deeplinks]].
 - Cannot **revert just one variable** — Reset wipes every customisation in one shot. See [[design-theme-editor-save-reset]].
-- Cannot **carry customisations to a different theme** — variables are stored per active theme (the `template` slug partitions storage). Switching themes hides; switching back reveals. See [[design-theme-editor-variables]].
+- Cannot **carry customisations to a different theme** — variables are stored per active theme (the `template` slug partitions storage; see Business rules). See [[design-theme-editor-variables]].
 
 ## Settings & fields
 

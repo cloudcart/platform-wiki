@@ -7,7 +7,7 @@ aliases: ["Quantity tier matching", "Quantity discount tier algorithm", "Buy mor
 tags: [marketing, discounts, quantity, cart, evaluation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -17,7 +17,7 @@ source_count: 3
 
 ## Purpose
 
-This aspect documents **how the platform picks a tier** when a customer's cart contains a product with a Quantity discount. It covers the "≥ quantity wins" matching rule, the 12-tier cap, the `0`-is-empty validator edge case, and why the admin order-edit screen does not re-evaluate tiers. Whether several cart lines of the product add up is on [[quantity-discount-line-counting]].
+This aspect documents **how the platform picks a tier** when a customer's cart contains a product with a Quantity discount. It covers the "≥ quantity wins" matching rule and the edge cases below (12-tier cap, `0` as empty, no re-evaluation on admin order-edit). Whether several cart lines of the product add up is on [[quantity-discount-line-counting]].
 
 ## Where to find it
 
@@ -39,8 +39,8 @@ The cart-time evaluator reads these stored values:
 |-------|--------|----------------|
 | `conditions[].quantity` | parent Discount's `quantity_discounts` rows | The tier's minimum number of pieces on the cart line (integer pieces). |
 | `conditions[].discount_value` | same | The per-piece replacement price at this tier (integer cents) — one for all variants, or one per variant. |
-| `customer_groups[]` | parent Discount | Cart customer's `group_id` must match (or list empty) for any tier in the ladder to apply. Guests use the store's default guest-group ID. |
-| `date_start` / `date_end` | parent Discount | Cart-engine compares against the **store's local time** at evaluation. |
+| `customer_groups[]` | parent Discount | Allow-list gating the whole ladder — see *Customer-group filter at cart-time* below. |
+| `date_start` / `date_end` | parent Discount | Evaluation window — see *Date range* below. |
 | `active` | parent Discount | Inactive discounts are skipped entirely. |
 
 ## Business rules
@@ -69,7 +69,7 @@ Every tier row must have BOTH a `quantity` AND a `discount_value` filled in. A r
 
 **Important edge: `0` is treated as empty.** The save validator treats both `quantity = 0` (e.g., "free starting from 0 units") and `discount_value = 0` (e.g., "free at this tier") as missing, so the row **fails with the empty-fields error**.
 
-To express "free at quantity N", use a small positive value like `0.01` (stored as 1 cent). The number input allows a minimum of `0`, but submitting exactly 0 still fails the save — a subtle inconsistency between the input's minimum and the actual save check.
+To express "free at quantity N", use a small positive value like `0.01` (stored as 1 cent). The number input allows a minimum of `0` — a subtle inconsistency between the input's minimum and the actual save check.
 
 ### Customer-group filter at cart-time
 
@@ -85,7 +85,7 @@ Details and examples: [[quantity-discount-line-counting]].
 
 ### Cart-side application is storefront-only — admin order-edit does not re-evaluate
 
-Tier evaluation runs only on the storefront cart flow, not in the admin panel. When the merchant views or edits an existing order in the admin order-edit screen, the Quantity tier is **not re-evaluated**; the order's saved tier price persists. Adjusting the quantity there does NOT bump the line into a different tier — the saved unit price is what shows. See also [[quantity-discount-storefront-display]], which notes the same behaviour from the storefront-display angle.
+Tier evaluation runs only on the storefront cart flow, not in the admin panel. When the merchant views or edits an existing order in the admin order-edit screen, the Quantity tier is **not re-evaluated**; the order's saved tier price persists. Adjusting the quantity there does NOT bump the line into a different tier — the saved unit price is what shows (the same behaviour is noted on [[quantity-discount-storefront-display]]).
 
 ### Date range — store timezone at evaluation, UTC at auto-disable
 

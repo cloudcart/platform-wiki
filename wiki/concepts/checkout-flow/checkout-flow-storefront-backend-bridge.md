@@ -5,7 +5,7 @@ aliases: ["Checkout DOM-to-endpoint map", "Checkout AJAX pipeline", "Checkout re
 tags: [concepts, checkout, storefront, backend, ajax, reload, cart-attributes]
 plan_gates: []
 created: 2026-06-12
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -28,8 +28,8 @@ This page maps each storefront affordance to its (endpoint, cart attribute, relo
 Covered:
 
 - The DOM → route → cart-attribute → reload-fragment mapping for every step.
-- What `js-form-submit-ajax-new` and `js-checkout-hash-reload` do at the JS level (high level).
-- The structure of the JSON response shape every checkout endpoint returns.
+- What `js-form-submit-ajax-new` and `js-checkout-hash-reload` do at the JS level (high level) — on [[checkout-flow-bridge-reload-mechanics]].
+- The structure of the JSON response shape every checkout endpoint returns — on [[checkout-flow-bridge-reload-mechanics]].
 
 Not covered here:
 
@@ -44,25 +44,6 @@ Not covered here:
 - **Full-page reload vs scoped fragment reload.** Step submits refresh only the containers the `reload` array names. The page loads in full only on a `redirect`: a payment hand-off, or a shipping re-quote after a payment-method change that cannot price the chosen service, which sends the customer back to `/checkout` at the address step. The current step lives on the cart's `step` attribute, not the URL.
 - **Per-sub-section sidebar routes vs one big summary route.** The sidebar's 4 sub-sections each have their own `data-ajax-box` URL, so step submits can declare granular reload arrays.
 - **Discount-code submit vs all other step submits.** Apply / remove discount is the ONLY submit that resets the step machine BACKWARDS (to `shippingAddress`). Every other submit advances forward.
-
-## The fixed JSON shape
-
-Every checkout endpoint returns:
-
-```json
-{
-  "status": "success" | "error",
-  "reload": [".js-…", ".js-…", …],
-  "events": ["cc.checkout.step", …],
-  "step": "shippingAddress" | "shipping" | "payment" | null
-}
-```
-
-- **`reload`** — list of jQuery selectors. The page's JS GETs each selector's `data-ajax-box` URL and replaces its DOM.
-- **`events`** — custom events fired on `document` after reload completes. `cc.checkout.step` is the universal one — the step machine listens on it.
-- **`step`** — the new active step name; the step machine opens that accordion section.
-
-Sometimes the response also includes `replaces` (full HTML replacements when the section can't refetch itself), `cart` (a fresh cart snapshot), and `redirect` (Place-Order gateway-redirect URLs — see [[checkout-page-submit]]).
 
 ## DOM → endpoint → cart attribute → reload fragments
 
@@ -86,6 +67,14 @@ The verified mapping for every storefront submit (verified 2026-06-12 against th
 | Refresh summary on demand | `GET /checkout/summary` + per-section variants | (no write) | (target fragment only) |
 | Place order | `POST /checkout/submit` (`checkout.submit`) | Creates `Order`; flow ends | (redirect or replaces — see [[checkout-page-submit]]) |
 
+## Response shape and reload mechanics
+
+Every checkout endpoint returns a fixed JSON shape (`status`, `reload`, `events`, `step`); the storefront re-fetches each fragment the `reload` array names from the same cart row, and `cart.step` decides which section opens.
+
+Aspect pages:
+
+- [[checkout-flow-bridge-reload-mechanics]] — the fixed JSON shape, the cart as single source of truth, the per-sub-section sidebar reload routes, the universal JS hooks and where `cart.step` is used.
+
 ## Where it applies
 
 This bridge logic applies anywhere the customer interacts with `/checkout/*` on the storefront. It does NOT apply to:
@@ -96,42 +85,11 @@ This bridge logic applies anywhere the customer interacts with `/checkout/*` on 
 
 Within `/checkout/*`, every per-step form documented in the per-step storefront pages ([[checkout-step-customer]] through [[checkout-step-discount]]) maps to one of the controller methods catalogued below.
 
-## Cart entity is the single source of truth
-
-Every endpoint above writes to the same cart row (`carts` table) via the [[cart-entity-model|Cart entity model]]. The storefront does NOT hold derived state in JS — the cart row IS the state. This is why every step-submit can trigger a sidebar reload: the sidebar's `data-ajax-box` URLs re-read the same cart row and re-render. No client-side caching, no optimistic UI, no merge-conflicts.
-
-See [[checkout-flow-cart-entity]] for the cart's attribute catalogue + state-transition rules.
-
-## Independent reload routes per sidebar sub-section
-
-The sidebar's 4 sub-sections each have their own GET route ([[checkout-step-sidebar]]). Why? So the step-submit endpoints can declare granular reload arrays. A payment-change response only reloads `.js-checkout-summary-totals` (not the whole `.js-checkout-summary` parent) → less DOM churn → no flicker on the products list that didn't change.
-
-The granular routes:
-
-- `GET /checkout/summary-products` → `.js-checkout-summary-products`
-- `GET /checkout/summary-discount-code` → `.js-checkout-summary-discount-code`
-- `GET /checkout/summary-totals` → `.js-checkout-summary-totals`
-- `GET /checkout/summary` (parent) → `.js-checkout-summary` (all 4 sub-sections)
-
-## Universal JS hooks
-
-- **`js-form-submit-ajax-new`** — class on every checkout form. The bound submit handler intercepts the submit, POSTs to the form's action, and handles the JSON response (reload array + events + step).
-- **`js-checkout-hash-reload`** — class on every accordion step container. Lets the URL hash (`/checkout#payment`) auto-reload that step on page load.
-- **`js-checkout-summary-*`** — the four sidebar sub-section ajax-boxes.
-- **`js-cc-cart-panel`** — the cart drawer (mobile slide-over + desktop cart icon dropdown). Reloaded by every checkout submit so the drawer stays in sync.
-
-Full catalogue: [[checkout-page-javascript]].
-
-## Where the cart's `step` attribute is used
-
-`cart.step` (one of `authorize` / `shippingAddress` / `shipping` / `payment`) governs which accordion section is "active" on initial page render. Most submits advance the step forward; the **discount-code submit (apply + remove) is the only one that resets it backwards** to `shippingAddress` — see [[checkout-step-discount]] for why.
-
-When the customer returns to `/checkout` after navigating away, the URL hash (or `cart.step` falls back) decides which section opens automatically. See [[checkout-page-routing]] for the routing rules.
-
 ## Related
 
 - [[checkout-flow]] — hub.
 - [[checkout-flow-cart-entity]] — the cart entity that all endpoints write to.
+- [[checkout-flow-bridge-reload-mechanics]] — JSON shape, reload routes, JS hooks, `cart.step`.
 - [[checkout-page-routing]] — step-machine + URL hash routing.
 - [[checkout-page-javascript]] — JS hook catalogue.
 - [[checkout-page-submit]] — Place Order (terminal endpoint).

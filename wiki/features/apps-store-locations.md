@@ -7,7 +7,7 @@ aliases: ["Store Locations", "Warehouses", "Multi-warehouse", "Geo-based invento
 tags: [apps, administration, inventory, multi-warehouse, geo]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 1
 ---
 # Store Locations (multi-warehouse inventory)
@@ -24,6 +24,10 @@ Used by merchants who:
 When installed, order quantity calculations check stock for the location driven by the customer's geo zone (stored in a cookie).
 
 > **No on/off control — this app has no "active / inactive" state.** Once it is installed it simply works; there is no Enable / Disable button and no "Activate application" switch on its screen. So *"the app is disabled"* is never the explanation for it not working — check its own settings, credentials, or plan access instead, and use **Uninstall** if the merchant genuinely wants it off.
+
+### Aspect pages
+
+- [[apps-store-locations-storefront]] — the location cookie, the address picker's two modes, and the catalog filtered by zone.
 
 ## Where to find it
 
@@ -47,7 +51,7 @@ Sidebar → Apps → install → **Store Locations**. See [[apps-store-locations
 The settings page exposes:
 
 - **Cookie validity** (days) — how long the customer's selected location persists. Help text: *"Choose how many days the users cookie is valid when selecting an address. After the period you selected expires, the user will need to re-enter a delivery address."* Set to 30 → the picker re-prompts on day 31.
-- **Access to site without an address** (toggle) — see Business rules below. When ON, these two fields are required:
+- **Access to site without an address** (toggle) — see [[apps-store-locations-storefront]]. When ON, these two fields are required:
   - **Text for buy button in product listing** (`text_buy_listing`) — replaces the *Buy* button on category cards.
   - **Text for buy button on detail page** (`text_buy_details`) — replaces the *Buy* button on the product detail page.
   - Fallback text for both: *"You have not entered an address!"* (`no_exist_address` translation).
@@ -59,11 +63,9 @@ The settings page exposes:
 
 ## Business rules
 
-### Cookie-driven storefront stock
+### Storefront: cookie, address picker and zone filter
 
-On first visit the customer picks a delivery address; the platform writes a `store_location` cookie holding their geo zone, and later visits show stock only for that location. The cookie is read **only on the storefront** — admin and theme-builder browsing never trigger zone-based filtering. With no cookie, the customer must select a location (toggle OFF) or sees the **Main store** catalog (toggle ON).
-
-The `store_location` cookie stores the full structured address, not just a zone ID: `country_name`, `city_name`, `quarter_name`, `street_name`, `street_number`, `geo_zone_id`, and a `no_address_exist` boolean. A storefront navigation module renders these under a map-marker icon (e.g. "Bulgaria, Sofia, Lozenets, Vitosha 100"), exposing the zone as a `zone_id` HTML attribute for theme styling. Clicking the marker re-opens the picker; a different address overwrites the cookie and refreshes the catalog filter on the next page load.
+The customer's delivery address is held in a `store_location` cookie (storefront only); the picker is manual, with no IP detection. With **Access to site without an address** OFF the customer is sent to the picker first; ON, they browse with replaced *Buy* buttons. The catalog shows only products stocked in shops linked to the customer's zone. Details: [[apps-store-locations-storefront]].
 
 ### Zone-to-location mapping
 
@@ -76,19 +78,6 @@ Each variant has separate quantity per location — adding stock to "Sofia" does
 ### Order assignment
 
 A placed order is attributed to the location serving the customer's zone, so fulfillment workflows know which warehouse picks and packs.
-
-### Catalog filters strictly by zone — no cross-zone shipping
-
-With a `store_location` cookie set, the catalog is limited to products stocked in shops linked to the customer's zone. Admin warns: *"Attention! Only products that have been added to the selected stores will be visible in the selected area"*. Products stocked only in another zone do not appear — there is no built-in cross-zone "longer delivery time" mode. To sell cross-zone, the merchant must add the product to a shop in that zone too.
-
-### Address-picker UX (the "Access to site without address" toggle)
-
-Two storefront modes:
-
-- **OFF (default)** — until the customer picks an address, the platform redirects them to the address-picker page (the **Select a page** setting). They cannot browse the catalog first.
-- **ON** — the customer can browse, but the *Buy* button on every card and detail page is replaced with the configured text (`text_buy_listing` / `text_buy_details`) linking to the picker pop-up (route `apps.store_locations.location_popup`). This is the "tell us your location first" upsell. The merchant must also pick a **Main store** (above). Once the customer selects an address the cookie populates and normal *Buy* buttons return.
-
-The picker is **manual** — there is no automatic IP-geo zone detection. If the entered address matches no defined zone, the cookie stores `no_address_exist = true` and the buy buttons show the alt text (`no_exist_address`). When no address can be resolved, storefront templates fall back to the same localised string, typically *"You have not entered an address!"*.
 
 ### Click-and-Collect / BOPIS
 
@@ -106,6 +95,7 @@ Standard apps permission scope.
 
 - [[apps]] — App Store.
 - [[apps-store-locations-settings]] — settings sub-page.
+- [[apps-store-locations-storefront]] — the cookie, the address picker and the zone filter on the storefront.
 - [[settings-geo-zones]] — zone definitions that map to locations.
 - [[products-inventory]] — per-location stock view (when this app is installed).
 - [[products-variants-options]] — per-variant stock tracked here.

@@ -7,7 +7,7 @@ aliases: ["Min order amount", "Max order amount", "checkout_min_price", "checkou
 tags: [settings, cart, checkout, orders, inventory, limits]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -22,6 +22,10 @@ The box on the Cart and checkout page that controls **hard caps on cart contents
 ## Where to find it
 
 Sidebar → Settings → **Cart and checkout** → box **Order and product quantities** (`order_quantity`).
+
+## Aspect pages
+
+- [[settings-cart-limits-enforcement]] — when the min/max order amount and the two cart caps are enforced, what the customer sees, blank-as-0 defaults, and the uneven non-negative validation.
 
 ## What the merchant can do here
 
@@ -58,6 +62,10 @@ The `order_status_for_quantity_decrease` setting is one of the highest-impact to
 
 New stores are created with `pending`. A store that never saved the setting places orders with `paid` while the screen shows `pending` (verify). Carts reserve nothing. See [[inventory-decrement-timing]] for the matrix and the last-unit case.
 
+### Order and cart caps — enforcement
+
+The min/max order amount is checked when the customer opens checkout (the page then shows only the error message); `cart_max_products` and `cart_max_quantity` are refused at add-to-cart. Blank = 0 = no limit; only `product_threshold` is validated non-negative. Full detail on [[settings-cart-limits-enforcement]].
+
 ### Stock auto-restore on cancel / refund / void
 
 When an order moves OUT of a "decrementing state" (cancelled, refunded, voided, failed, etc.), stock is **automatically returned to the variant** — a per-line tracking flag prevents double-counting. Full catalogue of triggers and edge cases: [[inventory-restock]].
@@ -70,28 +78,6 @@ The `product_threshold` field on this page is the **store-wide default**. Each i
 
 The `product_threshold` field defines WHEN the `product_quantity_low` admin notification fires. The recipient (the store's `site_email` from [[settings-general]]) and the master gating (`mail_product_quantity_low` + `administrator_email_notifications`) both live in [[settings-admin-notifications]] — either toggle OFF suppresses the alert at dispatch.
 
-### Min/Max order value is checked when the customer OPENS checkout
-
-The `checkout_min_price` / `checkout_max_price` checks run when the customer **arrives at the checkout page** — not while they build the cart, and not when they submit the order.
-
-The cart itself does not enforce them. The customer can fill a cart that violates the limit, and the **Proceed to checkout** button stays active and works. What happens next is the part that surprises merchants: instead of the checkout form, the page shows **only the error message** — the entire step sequence is replaced by it, so there is no form to fill in and nothing to submit.
-
-- Below `checkout_min_price` → *"…allowed checkout"* (`sf.checkout.err.checkout_min_price_%1$s_allowed_checkout`), with the minimum formatted in the store currency.
-- Above `checkout_max_price` → *"…allowed in cart"* (`sf.store.err.max_price_%1$s_allowed_in_cart`).
-
-The customer's way out is to go back to the cart and change the quantities. A merchant reporting *"customers reach checkout and see nothing but a message"* is describing this working as designed — the fix is to lower the minimum, not to chase a broken checkout.
-
-### `cart_max_products` and `cart_max_quantity` cap different things, both at add-to-cart
-
-Neither is a per-customer cap, and neither waits for submit — both are enforced the moment an item is added or its quantity changed:
-
-| Setting | What it caps |
-|---|---|
-| `cart_max_products` | the quantity of a **single variant** on one cart line |
-| `cart_max_quantity` | the **total quantity across the whole cart** |
-
-Exceeding either is refused at that moment with *"no more than N allowed in cart"* (`sf.store.err.variant_no_more_than_%1$s_allowed_in_cart`), so a cart that breaks a cap cannot be built in the first place. Blank = 0 = no cap.
-
 ### `order_id_display` affects every customer-visible surface
 
 Switching from `id` to `increment_hash` (or back) changes the order identifier shown to customers in: storefront order tracking, order-confirmation emails, status-change emails, invoices, and any place the merchant references the order from the customer's perspective. The internal numeric `id` is still used everywhere in the admin and in webhook payloads regardless of this setting — so the merchant and API integrations see the system ID; only the customer sees the alphanumeric hash.
@@ -100,19 +86,10 @@ Switching from `id` to `increment_hash` (or back) changes the order identifier s
 
 `order_complete = ON` causes orders to skip the manual "mark as complete" step in the admin. Useful for fully-automated stores (digital goods, pre-fulfilled inventory, drop-ship). For stores with manual fulfillment processes, leaving this OFF keeps the order in a state where the merchant explicitly marks it complete after shipping.
 
-### Numeric defaults on save
-
-The save handler explicitly defaults `checkout_min_price`, `checkout_max_price`, `cart_max_products`, `cart_max_quantity`, and `product_threshold` to `0` if empty on submit. Clearing a field is equivalent to setting it to 0 (i.e., "no limit" for the first four; "no low-stock email" for the threshold). See the hub [[settings-cart]] for the cross-cutting save-handler rules.
-
-### Non-negative validation is inconsistent (only `product_threshold` is guarded)
-
-Only **`product_threshold`** is validated non-negative server-side (`nullable|sometimes|numeric|int|min:0`). The four order/cart caps have **no server-side non-negative validation** — the save handler only casts them (`checkout_min_price` / `checkout_max_price` via `floatval`, `cart_max_products` / `cart_max_quantity` via `intval`), which **preserve negatives**. So a value below 0 sent to those four (e.g. via the JSON-API / a crafted request) is stored as-is.
-
-Client-side the admin form floors **`checkout_max_price`, `cart_max_products`, and `cart_max_quantity`** at 0 (input `min: 0`), so a merchant cannot type a negative there. But **`checkout_min_price` has no client `min` either** — so a **negative minimum-order amount can be entered directly in the form and saved**. Worth fixing at both layers (form `min: 0` on `checkout_min_price` + backend `min:0` validation on all four). `(verify the storefront checkout effect of a negative minimum-order amount.)`
-
 ## Related
 
 - [[settings-cart]] — hub.
+- [[settings-cart-limits-enforcement]] — enforcement of the order amount and cart caps.
 - [[inventory-tracking]] — overall stock-tracking concept.
 - [[inventory-decrement-timing]] — the canonical reference for the `paid` vs `pending` decrement rule.
 - [[inventory-restock]] — automatic stock return on cancel / refund / void.

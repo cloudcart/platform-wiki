@@ -7,8 +7,8 @@ aliases: ["CloudCart Pay", "CC Pay", "CloudCart Connect", "Cloudcart Pay Connect
 tags: [paymentproviders, payment-providers, cloudcart-pay]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
-source_count: 4
+updated: 2026-11-17
+source_count: 5
 ---
 # CloudCart Pay
 
@@ -16,11 +16,9 @@ source_count: 4
 
 > **⭐ RECOMMENDED payment method.** CloudCart Pay is CloudCart's **built-in payment system** and the **default / preferred choice** for merchants on the platform. When a merchant asks "which payment method should I use?", CloudCart Pay is the answer unless they have a specific reason to use a third-party provider (existing bank acquiring contract, niche local-only requirement, BNPL-specific flow, etc.).
 
-> **Live for all merchants since 6 October 2026, with a 0% transaction fee until 31 December 2026.** No fee is charged on transactions until the end of 2026; the standard prices apply from 1 January 2027. See [[cloudcart-pay-pricing]].
+> **Live for all merchants since 6 October 2026, with a 0% transaction fee (no fee on transactions) until 31 December 2026**; the standard prices apply from 1 January 2027. See [[cloudcart-pay-pricing]].
 
 **CloudCart Pay** is CloudCart's own card-acceptance product. The store takes Visa and Mastercard cards, Apple Pay and Google Pay at checkout, and the money is paid out to the merchant's own bank account. There is no separate negotiation with a bank: the merchant signs up in this section of the admin panel, completes the onboarding, and accepts the agreement with ticks in step 5 of the onboarding ([[cloudcart-pay-merchant-terms]]). Once the account is approved, the **CloudCart Pay** payment method can be switched on for the store's checkout.
-
-A new account is approved from a few hours to 2 business days after it is submitted; a complicated company structure can take longer (see [[ccpay-onboarding-review-alerts]]).
 
 This page is the **hub**: the landing screen, its six tabs and the aspect pages.
 
@@ -28,7 +26,7 @@ This page is the **hub**: the landing screen, its six tabs and the aspect pages.
 
 Settings → **Payment methods** (Настройки → Методи на плащане) → **CloudCart Pay**. The address is `/admin/payment-providers/cloudcart_pay`.
 
-The Overview tab also shows a marketing block (what you get, features, steps, benefits). The page header holds the **Active** switch and a read-only test/live badge that shows the environment the store charges in. Below it are six tabs, in this order:
+The Overview tab also shows a marketing block (what you get, features, steps, benefits). The page header holds the **Active** switch and the test/live badge (see *Settings & fields*). Below it are six tabs, in this order:
 
 | Tab | Address | Page |
 |---|---|---|
@@ -42,12 +40,13 @@ The Overview tab also shows a marketing block (what you get, features, steps, be
 ## What the merchant can do here
 
 - **Install or uninstall** the payment method with the standard buttons shared by every payment method.
-- **Switch the method on** once the account can take card payments — see [[cloudcart-pay-activation-gate]].
+- **Switch the method on** (see the **Active** row below) — [[cloudcart-pay-activation-gate]].
 - **Onboard the business** in seven steps, or link an account that already exists — [[payment-providers-cloudcart-pay-onboarding]].
-- **Set up checkout**: saved cards, card form display, Apple Pay and Google Pay, express buttons, the Apple Pay domain — [[payment-providers-cloudcart-pay-settings]].
-- **Review every card payment** with totals for payments, refunds, fees and net — [[payment-providers-cloudcart-pay-transactions]].
+- **Set up checkout**: saved cards, card form display, Apple Pay and Google Pay (separately for the card form and for the express buttons), express buttons with their delivery countries and checkout agreements, the Apple Pay domain — [[payment-providers-cloudcart-pay-settings]].
+- **Review every card payment and refund** with totals for payments, refunds, fees and net, see when each payment was paid out, and **export** the list to CSV — [[payment-providers-cloudcart-pay-transactions]], [[cloudcart-pay-transactions-payouts]], [[cloudcart-pay-transactions-export]].
 - **Download the tax invoices** issued for the CloudCart Pay fees — [[payment-providers-cloudcart-pay-tax-invoices]].
-- **Check payouts and manage payout bank accounts** — [[payment-providers-cloudcart-pay-payouts]].
+- **See every payout** with the payments and refunds in it, to match a bank transfer to orders — [[cloudcart-pay-payouts-history]].
+- **Check payout status and manage payout bank accounts** — [[payment-providers-cloudcart-pay-payouts]].
 
 ## Settings & fields
 
@@ -62,32 +61,28 @@ The fields live on the tabs. The overview itself has only the controls every pay
 
 ## Business rules
 
-- **Installing.** Until CloudCart Pay is installed, every CloudCart Pay address shows only an install screen with **Install**: the overview, and the Settings address that the **+ Add payment method** card opens ([[settings-payment-providers-add-modal]]). **Install** installs it at once; the tabs then appear. Saving settings never installs it, and closing the modal or leaving the page installs nothing.
-- **Activation is checked by the server.** The method cannot be switched on until a connected account exists and its card payments are active. A broken configuration switches it off on its own, and **Disconnect** switches it off too. See [[cloudcart-pay-activation-gate]].
-- **Approval time.** From a few hours to 2 business days after submission; longer when the company's structure is complicated (operator statement). While waiting, uploaded documents show as "waiting for review" — see [[ccpay-onboarding-review-alerts]].
-- **Checkout.** Inline card fields are the default; a popup and a separate payment page are the alternatives. Payments are captured at once. See [[cloudcart-pay-checkout-flow]].
-- **Express checkout**: Apple Pay and Google Pay buttons on product pages and in the cart, on by default. See [[cloudcart-pay-express-checkout]].
-- **Apple Pay stays hidden until Apple verifies the store domain.** See [[cloudcart-pay-apple-pay-domain]].
-- **Refunds.** A full refund runs from the order's **Refund payment** button; a partial refund runs through an order return refunded to the card. See [[cloudcart-pay-refunds-webhooks]].
+- **Installing.** Until CloudCart Pay is installed, every CloudCart Pay address shows only an install screen with **Install**: the overview, and the Settings address that the **+ Add payment method** card opens ([[settings-payment-providers-add-modal]]). Once installed, the tabs appear. Saving settings never installs it, and closing the modal or leaving the page installs nothing.
+- **Activation is checked by the server** (see the **Active** row above); a broken configuration switches the method off on its own, and **Disconnect** switches it off too. See [[cloudcart-pay-activation-gate]].
+- **Approval time.** A few hours to 2 business days after submission; longer for a complicated company structure (operator statement). Meanwhile uploaded documents show as "waiting for review" — see [[ccpay-onboarding-review-alerts]].
+- **Refunds.** A full refund runs from the order's **Refund payment** button; a partial refund runs through an order return refunded to the card. Each refund shows on the Transactions tab as a minus line, with the payout it was taken from. See [[cloudcart-pay-refunds-webhooks]].
 - **Orders do not stay "requested".** Payment notifications update the order, and a background check closes an abandoned card payment after 3 hours. See [[cloudcart-pay-refunds-webhooks]].
 - **Account alerts.** Changes to the account and to its card-payment and payout status arrive as admin notifications and as an email to the store owner. See [[ccpay-onboarding-review-alerts]].
-- **Saved cards** are on by default for signed-in customers. See [[cloudcart-pay-save-card]].
 - **No plan gate** is declared for CloudCart Pay.
 
 ## Sub-pages (in this cluster)
 
-The six tabs are sibling feature pages, listed under [[#Where to find it]]. The aspects of the integration itself:
+The six tabs are sibling feature pages (see *Where to find it*). The integration's own aspects:
 
 - [[cloudcart-pay-account-model]] — the connected account, why there are no API keys, sharing one account between stores, the storefront label.
 - [[cloudcart-pay-activation-gate]] — why the **Active** switch is refused, the exact messages, automatic deactivation, Disconnect.
-- [[cloudcart-pay-checkout-flow]] — inline and popup card forms, wallets, automatic capture, currency, resumed checkouts.
+- [[cloudcart-pay-checkout-flow]] — inline card fields (the default) and popup card forms, wallets, automatic capture (every payment is captured at once), currency, resumed checkouts.
 - [[cloudcart-pay-hosted-page]] — the separate CloudCart Pay payment page.
-- [[cloudcart-pay-express-checkout]] — the express buttons: when they appear, who can buy, the wallet sheet, the order.
+- [[cloudcart-pay-express-checkout]] — the express buttons (Apple Pay and Google Pay on product pages and in the cart, on by default; their wallets, delivery countries and optional agreements request set apart from the card form): when they appear, who can buy, the wallet sheet, the order.
 - [[cloudcart-pay-express-placements]] — product page, cart, checkout, gift card and top-up: what each pays for.
-- [[cloudcart-pay-express-button-settings]] — the switches and the look of the buttons.
-- [[cloudcart-pay-apple-pay-domain]] — registering the store domain for Apple Pay, the status card, conflicts with other providers.
-- [[cloudcart-pay-refunds-webhooks]] — full and partial refunds, payment notifications, the background check that closes abandoned payments.
-- [[cloudcart-pay-save-card]] — the *Save customer card* setting, managing saved cards, subscriptions.
+- [[cloudcart-pay-express-button-settings]] — the switches, the express wallets, delivery countries, the checkout agreements and the look of the buttons.
+- [[cloudcart-pay-apple-pay-domain]] — registering the store domain for Apple Pay (Apple Pay stays hidden until Apple verifies it), the status card, conflicts with other providers.
+- [[cloudcart-pay-refunds-webhooks]] — full and partial refunds, how they are taken from payouts, payment notifications, the background check that closes abandoned payments.
+- [[cloudcart-pay-save-card]] — the *Save customer card* setting (on by default for signed-in customers), managing saved cards, subscriptions.
 - [[cloudcart-pay-pricing]] — 0% transaction fee until 31 December 2026, then the standard Fee Schedule.
 - [[cloudcart-pay-merchant-terms]] — the agreement accepted in onboarding: chargebacks, prohibited activities, changes and termination.
 

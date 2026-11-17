@@ -4,7 +4,7 @@ nav_path: "Entity → Product Status → Actions & Buy button"
 aliases: ["Product Status actions", "Show buy button", "Hide buy button", "Show as request", "Show as subscribe", "Back-in-stock subscribe", "Request Offer", "Product request form", "Запитване относно продукт"]
 tags: [entity, catalog, products, statuses, buy-button, customer-facing]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -66,7 +66,7 @@ Visual styling (colour, icon, position on the card, font) is fully theme-control
 
 The *"Continue selling"* quantity operator (one of the 8 listed in [[product-status-attributes]]) is the canonical pairing for the *"Show 'Buy' Button"* action on a Status meant for oversell scenarios. Together they let merchants who allow oversell (per [[products-inventory]]'s *"Continue selling when sold out"* flag) display a customer-facing message — typically *"Available on backorder"* or *"Ships in 7 days"* — while keeping the Buy button live so the order still places.
 
-Without a Status that uses this operator + action combination, customers see no indication that the product is technically oversold; the Buy button just remains live silently. See [[inventory-oversell]] for the underlying oversell mechanics.
+Without a Status that uses this operator, an oversold variant shows an in-stock status (the first in-stock rule that matches, or the store's default), so customers see no indication that the product is technically oversold; the Buy button just remains live. Since 11.11.2026 an out-of-stock, Request or Notify-me quantity rule can no longer hide the Buy button of such a variant ([[products-statuses-evaluation]]). See [[inventory-oversell]] for the underlying oversell mechanics.
 
 ## Where it appears
 

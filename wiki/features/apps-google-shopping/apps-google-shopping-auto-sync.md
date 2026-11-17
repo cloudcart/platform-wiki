@@ -7,12 +7,16 @@ aliases: ["Google Shopping auto-sync", "Automatic product updates", "GMC real-ti
 tags: [apps, google, shopping, sync, events, plan-gated]
 plan_gates: ["google_shopping", "google_shopping_update_products"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 2
 ---
 # Google Shopping → Auto-sync (real-time product events)
 
 > Part of [[apps-google-shopping]]. See the hub for the other aspects (settings, attributes, products, status, feed formatter, batch upload).
+
+Aspect pages:
+
+- [[apps-google-shopping-auto-sync-fields]] — which fields an update re-sends (the `update_columns` allowlist, Content API vs Merchant API) and the brand re-evaluation a vendor change triggers.
 
 ## Purpose
 
@@ -32,18 +36,7 @@ The `update_products` setting on [[apps-google-shopping-settings]] is the master
 
 ### Pick which fields auto-resync
 
-The `update_columns` multi-select (visible only when `update_products = 1`) lets the merchant choose which 8 fields re-push on every save:
-
-- `name` (product name / title)
-- `description`
-- `images`
-- `price`
-- `promo_price` (discount / sale price)
-- `availability`
-- `vendor` (brand)
-- `category`
-
-Fields NOT in this list (Google product category mapping, `item_group_id`, `gtin`, `condition`, `adult` flag, custom attributes, dimensions, weight) are set only at initial INSERT and never re-pushed — to change those on an already-uploaded product, the merchant deletes the item from Google via [[apps-google-shopping-products]] and re-uploads it.
+The `update_columns` multi-select (visible only when `update_products = 1`) picks which of 8 fields re-push on every save; other fields are set only at the first insert. The list is on [[apps-google-shopping-auto-sync-fields]].
 
 ### What the merchant CANNOT do here
 
@@ -64,7 +57,7 @@ Fields NOT in this list (Google product category mapping, `item_group_id`, `gtin
 
 ### `update_columns` allowlist
 
-When the merchant flags a column in `update_columns`, the integration re-sends ONLY that field on each save. Saving a product with `update_columns = [price, availability]` re-pushes only the price and availability to Google; the description, images, and brand stay as they were at insert time even if the merchant changes them in CloudCart.
+On the Content API for Shopping only the flagged fields are re-sent; on the Merchant API every update sends the full product. How each API behaves, and the 16.11.2026 fix, are on [[apps-google-shopping-auto-sync-fields]].
 
 ### Plan-feature gate
 
@@ -92,10 +85,6 @@ When Google returns a transient error (rate-limit, server error) during auto-syn
 
 A newly-created product is auto-inserted into Google only if it matches the **Settings filter** (`filter_group` / `filter_group_value`), which is re-checked on every create. If the filter is *"by category = Apparel"*, new products outside Apparel are NOT pushed automatically — even with `update_products = 1`. Change the filter to *"by collection = Featured"* and the next Apparel product stops auto-inserting; only Featured products do. The merchant adds the rest via the next manual batch from [[apps-google-shopping-products]].
 
-### `vendor` re-push triggers Google's "brand" re-evaluation
-
-When the merchant flags `vendor` in `update_columns` and changes a product's vendor / brand, Google re-evaluates the product against brand-restricted policies. This can flip a previously-approved product into Disapproved if the new brand is on Google's restricted list — surfaced as a disapproval reason on [[apps-google-shopping-products]].
-
 ### WebSocket broadcast updates the Products tab in place
 
 After a sync refreshes a product's Google approval status, the platform broadcasts the change on the private `google_shopping` channel. The [[apps-google-shopping-products]] tab subscribes to it; the row's status / error message updates **in place** with no reload. WebSocket-disabled plans see the change only after a manual page refresh.
@@ -111,6 +100,7 @@ Standard apps permission scope. Auto-sync runs under the system identity (no adm
 - [[apps-google-shopping-products]] — manual re-sync path + WebSocket consumer.
 - [[apps-google-shopping-batch-upload]] — initial bulk push (precondition for auto-update to do anything).
 - [[apps-google-shopping-feed-formatter]] — which fields of the payload are re-sent during auto-update.
+- [[apps-google-shopping-auto-sync-fields]] — the field allowlist and per-API update behaviour.
 - [[products-products]] — product editor; saves here trigger the auto-sync event.
 - [[plan]] — `google_shopping_update_products` plan-gate.
 - [[settings-hooks]] — `product.updated` webhook also fires per product save.

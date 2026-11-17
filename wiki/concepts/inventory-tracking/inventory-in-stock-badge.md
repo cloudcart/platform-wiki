@@ -5,7 +5,7 @@ aliases: ["In-stock badge logic", "Out-of-stock badge logic", "Notify me when in
 tags: [catalog, inventory, stock, storefront, notifications, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -56,7 +56,7 @@ The storefront decides what to render for each Variant per these three rules:
 2. **If `tracking = yes` AND (`quantity > 0` OR `continue_selling = yes` OR `quantity IS NULL`)** → **in stock**. Storefront uses the in-stock label.
 3. **If `tracking = yes` AND `quantity <= 0` AND `continue_selling = no`** → **out of stock**. Storefront uses the out-of-stock label (defaults to "Out of stock", customisable per Variant via `out_of_stock_id` to [[product-status]]). The "Notify me when in stock" button appears here if the product's status enables it — see [[products-missing-product]].
 
-So a Variant with `quantity = 0` and `continue_selling = yes` shows in-stock. A Variant with `quantity = 5` and `tracking = no` also shows in-stock (the count is ignored). The `quantity` field itself never goes negative — the platform clamps on every decrement per [[inventory-oversell]].
+So a Variant with `quantity = 0` and `continue_selling = yes` shows in-stock: the store's **Continue selling** status if it has one, otherwise an in-stock rule that matches or the default in-stock label. Since 11.11.2026 an out-of-stock, Request or Notify-me quantity rule (e.g. *"Lower than 1"*) can no longer take over such a Variant and hide its Buy button — see [[products-statuses-evaluation]]. A Variant with `quantity = 5` and `tracking = no` also shows in-stock (the count is ignored). The `quantity` field itself never goes negative — the platform clamps on every decrement per [[inventory-oversell]].
 
 ### Multi-Variant card aggregation
 

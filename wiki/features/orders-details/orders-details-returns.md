@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Details → Returns"
 route_name: admin.orders.details
 route_path: /admin/orders/details/:order_id
-aliases: ["Issue return", "Returns box", "Returns and exchanges", "Return tag on order line", "Mark received", "Issue credit note", "Open return blocks waybill", "Издай връщане", "Връщания и замени"]
+aliases: ["Withdrawal box on order", "Issue return", "Returns box", "Returns and exchanges", "Return tag on order line", "Mark received", "Issue credit note", "Open return blocks waybill", "Издай връщане", "Връщания и замени"]
 tags: [orders, order-details, returns, credit-note, refund, exchange]
 plan_gates: []
 created: 2026-08-06
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -27,6 +27,7 @@ All on `/admin/orders/details/<order_id>`:
 
 - **Issue return** — header toolbar, in the slot where the old **Credit note** dropdown used to be.
 - **Returns & exchanges** box — top of the right-hand sidebar, above the Customer card. It appears only once at least one non-cancelled return exists.
+- **Отказ от договора** box — directly above it, listing the customer's withdrawal requests that are not cancelled (app installed). The only sign on the order of a withdrawal with no return, e.g. on an unpaid, unshipped order. See [[aftercare-withdrawals-admin]].
 - **Return tags** — inline on the affected rows of the products table.
 
 ## What the merchant can do here
@@ -38,8 +39,6 @@ Opens a modal with two tabs — **Full return** and **Partial return** (the part
 The action is shown only when the order is **returnable** — see Business rules.
 
 ### Returns & exchanges box
-
-Directly above it, a withdrawal request has its own box: [[aftercare-withdrawals-admin]].
 
 One row per return that is not cancelled (**cancelled returns disappear from this box entirely** — a merchant who cancelled one will not find it here; open the return itself from the returns list). Each row shows:
 

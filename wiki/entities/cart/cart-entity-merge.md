@@ -1,10 +1,10 @@
 ---
 type: entity
 nav_path: "Entity → Cart → Merge, bots & step reset"
-aliases: ["Cart merge on login", "merge_cart", "Cart merged message", "Bot cart sentinel", "Crawler cart key", "Cart step reset", "Bounced to shipping step", "Сливане на количка при вход"]
+aliases: ["Cart merge on login", "merge_cart", "Cart merged message", "Bot cart sentinel", "Crawler cart key", "Cart step reset", "Bounced to shipping step", "Сливане на количка при вход", "Cart empty after login", "Add to cart refused after login"]
 tags: [entity, orders, cart, checkout, login, bots]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -30,6 +30,8 @@ This page covers three operational behaviours of the Cart entity that produce vi
 When a logged-out customer with an anonymous cart logs in, the platform can merge that anonymous cart into the customer's existing logged-in cart (if any). Same-variant duplicates are merged by **summing quantities** (the existing line's quantity is incremented by the guest-cart item's quantity) — NOT replaced. Discount codes from the guest cart are preserved; the platform shows the message *"Your cart has been merged."* on the next page render.
 
 Merge behaviour is governed by the `merge_cart` setting on [[settings-cart]] (default ON). Without the merge, the customer's anonymous cart is discarded on login and only the saved cart survives.
+
+**Wallet top-up and gift-card carts never merge.** A customer's unpaid [[virtual-wallet|wallet top-up]] or [[apps-gift-card|gift card]] cart is a separate cart ([[wallet-gift-instrument-checkout]]); the login merge takes only normal carts and never makes such a cart the customer's main cart. Until 2026-11-09 it could: after signing in, the customer's cart looked empty and every add to cart was refused with *"This product is purchased on its own…"* / *„Този продукт се купува самостоятелно…"*. A browser session still pointing at such a cart now falls back to the customer's normal cart by itself.
 
 ### Bot / crawler carts get a sentinel key
 

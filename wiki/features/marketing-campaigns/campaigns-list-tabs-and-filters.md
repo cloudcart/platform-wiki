@@ -7,7 +7,7 @@ aliases: ["Campaigns list tabs", "Campaigns channel filter", "Campaigns table co
 tags: [marketing, campaigns, list, filters]
 plan_gates: ["campaigns"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -75,7 +75,7 @@ A horizontal tab row across the bottom of the table — controls the `filters[ch
 | `actions_count` | Steps | Number of campaign actions (steps) |
 | `reached` | Reached subscribers | Successfully-sent unique subscribers; *"Statistical information is updated every hour."* tooltip |
 | `orders` | Orders | Orders attributed to this campaign |
-| `turnover` | Turnover | Revenue from attributed orders (money-formatted) |
+| `turnover` | Turnover | Revenue from attributed orders, shown in the store's money format with its currency, on one line; until 12.11.2026 a bare number without currency |
 | `subscribers_count` | Subscribers | Count of subscribers currently linked to the campaign |
 | `statistics` | Logs | Link to the per-action logs |
 | `status` | Status | On/off switch for **Automated** campaigns only; **Regular** campaigns show a read-only progress badge on the Active and Inactive tabs (no pause control); drafts show a *"Draft"* badge. Hidden on Archived tab |

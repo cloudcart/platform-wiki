@@ -7,7 +7,7 @@ aliases: ["Billing address storage", "default_billing_address_id", "vies JSON co
 tags: [customers, addresses, billing, storage]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 

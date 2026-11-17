@@ -7,7 +7,7 @@ aliases: ["Campaign action step", "Action type", "Execute after", "Set message",
 tags: [marketing, campaigns, edit, action-step, step-3]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -28,7 +28,7 @@ Third box on the **Edit campaign** screen ([[marketing-campaigns-edit]]). The bi
 ## What the merchant can do here
 
 - **Add an action step** via the **Next action** dropdown (`step` option) at the bottom of the funnel.
-- **Pick the action type** from the channel dropdown — fed by `apiMarketingChannels.configured` so only **configured** channels appear.
+- **Pick the action type** from the channel dropdown — fed by `apiMarketingChannels.configured` so only **configured** channels appear. A new campaign opened through a link with `?action_type=email` / `sms_nth_message` / `viber_message` / `web_push` (e.g. `/admin/marketing/campaigns/create/regular?action_type=viber_message`) starts with the first step's channel already chosen (since 13.11.2026); an existing campaign ignores it.
 - **Set the execute-after delay** — *Immediately* or *After N hours/days/weeks/months*. Regular campaigns are always immediate (picker disabled).
 - **Attach a message template** via **Set message** — opens the per-channel editor ([[campaigns-edit-message-modals]]) or the Email template picker ([[marketing-campaigns-message-template]]).
 - **Edit / delete** a saved message via the links on the saved-template card.

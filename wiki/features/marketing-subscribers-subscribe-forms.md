@@ -7,7 +7,7 @@ aliases: ["Subscribe Forms", "Subscription forms", "Newsletter popup", "Lead-cap
 tags: [marketing, subscribers, forms, popup, storefront]
 plan_gates: ["subscriber_forms"]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 10
 ---
 
@@ -32,7 +32,7 @@ Both gated by the plan's `subscriber_forms` feature key.
 
 ## What the merchant can do here
 
-This page is the cluster hub — the merchant's actions are documented in detail on the aspect pages:
+Actions, in detail on the aspect pages:
 
 - See / toggle / bulk-delete forms + view embed code — see [[subscribe-forms-list]].
 - Compose forms in the iframe-sandboxed visual editor — see [[subscribe-forms-builder]].
@@ -42,7 +42,7 @@ This page is the cluster hub — the merchant's actions are documented in detail
 
 ## Settings & fields
 
-This page is the cluster hub — full setting / field tables live on the aspect pages:
+Full setting / field tables on the aspect pages:
 
 - List columns + Embed-code modal — see [[subscribe-forms-list]].
 - Top-level builder fields + per-page settings + button action types + styling primitives — see [[subscribe-forms-builder]].
@@ -52,7 +52,7 @@ This page is the cluster hub — full setting / field tables live on the aspect 
 
 ## Business rules
 
-This page is the cluster hub — full business rules live on the aspect pages. The headline rules:
+Headline rules (full rules on the aspect pages):
 
 - **Popup mode vs Embedded mode** — `embedded = false` (fetched in bulk via `GET /subscribers/forms/`, limit 5) vs `embedded = true` (fetched per-page via `GET /subscribers/forms/embed/<id>` JSONP). See [[subscribe-forms-builder]].
 - **Storefront eligibility query** — `site_id` + `active` + `draft` + `type` + `embedded` + `displayForAll` + `cookies_consent` + dismissal-cookie filter. See [[subscribe-forms-gdpr-consent]].
@@ -81,21 +81,21 @@ Drill into the aspect page that matches the question:
 
 Subscribe forms are the platform's primary **pre-conversion lead-capture surface** — they turn anonymous storefront visitors into addressable Subscribers before the visitor commits to a purchase. Three high-impact properties unique to this surface:
 
-- **Audit-grade GDPR consent + inverted `cookies_consent`.** Every ticked policy writes an audit row (IP / UA / time / content hash), making the form a compliance-grade audit point. Note the `cookies_consent` flag is **inverted**: `true` is the BYPASS ("form handles consent itself"), not the gate — misreading it misconfigures GDPR. See [[subscribe-forms-gdpr-consent]].
+- **Audit-grade GDPR consent + inverted `cookies_consent`.** Every ticked policy writes an audit row (IP / UA / time / content hash), making the form a compliance-grade audit point. Misreading the inverted `cookies_consent` flag (`true` = "form handles consent itself"; see Business rules) misconfigures GDPR. See [[subscribe-forms-gdpr-consent]].
 - **Channel-identifier merge.** A submission whose email matches an existing Customer or Subscriber merges into that row instead of duplicating, so a visitor can submit many forms without bloating the audience. See [[subscribe-forms-submission-flow]].
 - **Form-attribution segmentation.** The `subscriber.from_form = <form-id>` segment condition slices downstream orders by capture source — the closest thing to per-form revenue attribution. See [[marketing-segments]].
 
-This page does NOT cover where captured subscribers live ([[marketing-subscribers]], [[marketing-segments]]), the legal Page entities attached as terms ([[apps-gdpr-policy]]), the targeting-cookie group ([[apps-gdpr-cookies]]), the campaign-send pipeline ([[marketing-campaigns]]), or subscriber custom-field definitions ([[marketing-subscribers-custom-fields]]).
+Out of scope here (see Related): where captured subscribers live, the legal terms pages, the targeting-cookie group, the campaign-send pipeline, and custom-field definitions.
 
 ## Where it applies
 
-Storefront-wide. Visibility is filtered at render time per the eligibility query in [[subscribe-forms-gdpr-consent]] (site_id, active, draft, type, embedded mode, already-subscribed, targeting-cookie gate, per-form dismissal cookie, limit 5). Once dismissed, the per-form cookie `popup-subscription-displayed_<form-id> = false` suppresses re-display on that browser; the encrypted-cookies middleware whitelists this prefix so the module JS can read it cleartext.
+Storefront-wide. Visibility is filtered at render time per the eligibility query (see Business rules; limit 5). Once dismissed, the per-form cookie `popup-subscription-displayed_<form-id> = false` suppresses re-display on that browser; the encrypted-cookies middleware whitelists this prefix so the module JS can read it cleartext.
 
 The form **definition** is admin-panel-only (no JSON-API v2 resource for its multi-page layout JSON), but the **subscribers it captures** are readable/writable via [[api-subscribers]]. API-created subscribers get `subscribed_from = 'API'` and `form_id = NULL`, so they won't match the `subscriber.from_form` segment — tag them and segment on tag to attribute external captures.
 
 ## Related concepts
 
-The features above are the **screens**; these concepts are the cross-cutting **behaviour** behind the form — the "how does it actually work" models a merchant reasons with:
+The cross-cutting **behaviour** behind the form's screens:
 
 - [[subscribe-form-display-engine]] — **when / where / to whom** a form shows: the render-time eligibility cascade (mode, URL scope, triggers, consent, already-subscribed, position) + the ≤ 5-forms startup rotation.
 - [[subscriber-double-optin]] — single vs **double opt-in**: how a captured lead becomes `verified`, and why `verified` gates every campaign send.

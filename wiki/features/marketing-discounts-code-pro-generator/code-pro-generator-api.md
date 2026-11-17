@@ -7,7 +7,7 @@ aliases: ["Generator API", "POST /generate", "Code PRO generator JSON-API", "API
 tags: [marketing, discounts, coupons, code-pro, bulk-generation, api, json-api-v2]
 plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -44,13 +44,13 @@ A POST through JSON-API v2 saves codes the same way as the admin-panel generator
 - `customer_groups` and `targets` cascade-save per generated code.
 - Per-code, per-target, per-customer-group model events.
 
-### JSON-API v2 cap is 5,000 in random mode
+### JSON-API v2 uses the plan's cap
 
-In **random** mode the JSON-API v2 `POST /generate` endpoint is **hard-capped at 5,000 codes per request regardless of the merchant's `discount-code-pro-generator` plan-feature value** (the `limit` field is validated `max:5000`).
+The JSON-API v2 `POST /generate` endpoint caps a request at the plan's `discount-code-pro-generator` value (5,000 when the plan sets none), never more than **10,000** per call, exactly like the admin generator. Without Code Pro on the plan, or with a generator value that allows nothing, it answers **402 Payment Required** before any field is validated.
 
-**Only the admin-panel generator honours the higher plan-feature cap.** A merchant on a plan with `discount-code-pro-generator = 10000` can generate 10,000 codes in one batch from the admin panel but only **5,000 in a single random-mode API call**. To exceed 5,000 via random API calls, the integrator must issue multiple sequential calls.
+A merchant on a plan with `discount-code-pro-generator = 10000` can generate 10,000 codes in one call from the admin panel or the API; more needs several calls.
 
-> **Range mode is the exception.** The API's `range_from` / `range_to` (range mode) is **not** count-capped — it is bounded only by the field magnitude (`max:999999999999999`) and `range_to > range_from`, so a range spanning millions of codes is not rejected. (The admin generator, by contrast, caps the range *span* at the plan value too.)
+> **Range mode is capped too.** The span from `range_from` to `range_to` counts against the same cap; a larger span answers 422 *"The range may contain at most N codes on this plan."* (on `range_to`).
 
 **Over-cap random-mode API requests** return HTTP 422 with the validation error pointing at the `limit` field.
 
@@ -58,7 +58,7 @@ In **random** mode the JSON-API v2 `POST /generate` endpoint is **hard-capped at
 
 Both paths require a range `from` below `to`, a length of 6-18, and a structure in random mode. The API differs in these ways:
 
-- No numbers-only check: `limit` is limited only by the 5,000 cap.
+- No numbers-only check: `limit` is limited only by the plan's cap.
 - A range clash returns *"Some of the codes in the specified range already exist."*
 - Other validation errors use the API's standard messages, not the admin form's.
 
@@ -77,7 +77,7 @@ Use the standard JSON:API resource POST instead. See [[json-api-v2]] for authent
 - [[marketing-discounts-code-pro-generator]] — hub.
 - [[api-discount-codes-pro]] — JSON-API v2 resource (Schema, Attributes, Relationships, the `POST /generate` action).
 - [[code-pro-endpoints-api]] — endpoint catalogue including this action.
-- [[code-pro-generator-business-rules]] — admin-panel cap derivation (which the API does NOT honour for `> 5000`).
+- [[code-pro-generator-business-rules]] — cap derivation, shared by the admin and the API.
 - [[code-pro-generator-validation]] — admin message reference.
 - [[json-api-v2]] — auth, rate-limit.
 - [[settings-api-keys]] — auth credentials for API callers.

@@ -7,11 +7,15 @@ aliases: ["Aura Search settings", "Advanced Search settings", "search engine set
 tags: [apps, search, settings, autocomplete, ranking]
 plan_gates: ["advanced_search"]
 created: 2026-06-10
-updated: 2026-11-09
-source_count: 6
+updated: 2026-11-17
+source_count: 7
 ---
 
 > Part of [[apps-advanced-search]]. See the hub for the other aspects (plans, overview, searches, pins, vocabulary, AI, indexing).
+
+Aspect pages:
+
+- [[apps-advanced-search-settings-matching]] — the Matching & AI pane: "all words", semantic search, searchable fields and weights, and why a new install finds only product names.
 
 # Aura Search — the Settings tab
 
@@ -34,7 +38,7 @@ Change any field below and save with the bar at the top of the page. The panes a
 A short summary of the most-used controls, plus a live **Preview**:
 
 - **Search engine** (`searchBarEngine`) — **CloudCart**, or Algolia when that app is installed and active; with a *Connected* / *Not active* badge.
-- **Word matching** — the two "all words" switches below.
+- **Word matching** — the two "all words" switches ([[apps-advanced-search-settings-matching]]).
 - **AI semantic search** (`aiSemanticSearch`).
 - **Product features** — the property-filters switch below.
 - **Search results** — a read-only summary with **Edit**, which opens Results & filters.
@@ -42,16 +46,7 @@ A short summary of the most-used controls, plus a live **Preview**:
 
 ### Matching & AI
 
-| Field | Default | Notes |
-|---|---|---|
-| **Require all search words to match** (`search.match_all_words`) | off | Only products containing **every** word of a multi-word search. *"red office chair"* then stops returning red things and chairs in general. Codes, SKUs and barcodes are unaffected. |
-| **Fall back to broad search when nothing matches all words** (`search.match_all_words_fallback`) | off | Shown only when the above is on. If no product has every word, the search broadens to any word instead of showing nothing. |
-| **AI Semantic Search** (`aiSemanticSearch`) | off | Matching by meaning as well as words ([[apps-advanced-search-ai]]). |
-| **Search Relevance & Weights** — a switch per field (`filter.*`) and a weight (`weight.*`) | only **name** on | Fields: product name (always on), description, category name, vendor name, variants, properties, tags, and brand & model when [[brand-model]] is installed. |
-
-**Weights are saved in the range 1–100** (defaults: name 10, description 2, the rest 5), although the pane's help text describes them as 0 to 10. With AI semantic search on, the field switches still govern the word-matching part. Matching by meaning looks at the product as a whole and cannot be limited to fields.
-
-**What "properties" searches.** Each variant carries its product's property pairs as text, *"Material: Cotton"*: the property's name and the value's name, for active properties attached to the product's main category. A value's **Description**, **SEO title** and **SEO description** ([[products-property-values]]) are not in the index, so no search finds words that appear only there. **Description** searches the product's own short description and description (the first 1,000 characters each, without formatting).
+The "all words" switches, **AI Semantic Search**, and which product fields are searched with what weight. A new install searches the product name only. Fields, defaults and what "properties" and "description" search are on [[apps-advanced-search-settings-matching]].
 
 ### Results & filters
 
@@ -76,17 +71,16 @@ A limit of **0** hides that block from the dropdown. The instant-results setting
 ### Sorting
 
 - **Show sort dropdown on the search results page** (`search.sort_ui.enabled`, off) — lets shoppers re-order `/search` themselves. A shopper's choice replaces the weights below for that page.
-- Weights **0–100**, all **0** by default: **Best-selling**, **Most-viewed**, **In-stock quantity**, **Discount amount**, **Discount %**, **Sale price** (more expensive first), **Featured**, **New products**, **Category relevance**. All at 0 = pure relevance order. How they apply, and when they are skipped, is on [[apps-advanced-search-ai]].
+- Weights **0–100**, all **0** by default, the same list in the same order as the AI & relevance tab: **Best-selling**, **Most-viewed**, **In-stock quantity**, **In-stock** (hidden when the store already lists sold-out products last), **New products**, **Recently added**, **Discount amount**, **Discount %**, **Product label**, **Sale price** (more expensive first), **Featured**, **Category relevance**. All at 0 = pure relevance order. All are kept on save. How they apply, and when they are skipped, is on [[apps-advanced-search-ai]].
+- **Discounts that count for the discount weights** (under **Discount %**, empty = **Any discount**) — limits both discount weights to the chosen discounts. Only product discounts can be picked: no code, container, countdown or order-total condition, and not one for chosen customers only.
+- **Labels that count for the label weight** (under **Product label**, empty = **Any label**) — limits the label weight to the chosen labels.
+- In both pickers the order is the priority: the first gets the full weight, each next one less. Discounts and labels lift only products whose name matches the search.
 
 ### Plan & usage
 
 The plan, packs and monthly count — see [[apps-advanced-search-plans]].
 
 ## Business rules
-
-### A new install searches the product name only
-
-Out of the box only `filter.name` is on. Description, category, vendor, variants, properties and tags are **not searched** until switched on. That is the usual answer to *"a word from my product description finds nothing"*.
 
 ### The rail: System status, Recommended settings, Plan & usage
 
@@ -98,10 +92,15 @@ Out of the box only `filter.name` is on. Description, category, vendor, variants
 
 Typo tolerance is automatic and not adjustable ([[apps-advanced-search-vocabulary]]). Click tracking is on whenever analytics is on ([[apps-advanced-search-analytics]]).
 
+### A Nitrogen storefront reads the same settings
+
+A headless (Nitrogen) storefront can read **Highlight matched terms in suggestions**, **Show products prices**, **Show strikethrough (old) price**, **Show sort dropdown on the search results page** and whether clicks are tracked, and follow them as the classic storefront does. Whether it does is up to the storefront's code. See [[headless-search]].
+
 ## Related
 
 - [[apps-advanced-search]] — hub.
 - [[apps-advanced-search-ai]] — semantic search and the ranking sliders in detail.
+- [[apps-advanced-search-settings-matching]] — the Matching & AI pane.
 - [[apps-advanced-search-vocabulary]] — synonyms, stopwords, typo tolerance.
 - [[apps-advanced-search-indexing]] — the engine choice and the rebuild button.
 - [[apps-advanced-search-plans]] — the Plan & usage pane.

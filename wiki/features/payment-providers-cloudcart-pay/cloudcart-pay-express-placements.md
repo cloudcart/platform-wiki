@@ -3,12 +3,12 @@ type: feature
 nav_path: "Settings → Payment methods → CloudCart Pay → Settings → Express checkout → Placements"
 route_name: apps.cloudcart_pay.settings
 route_path: /admin/payment-providers/cloudcart_pay/settings
-aliases: ["Express checkout placements", "Express checkout in the cart", "Express checkout in the checkout", "Express checkout gift card", "Express checkout wallet top-up", "Apple Pay on gift card", "Express buttons dimmed", "Express buttons missing on product", "Експресно плащане в количката", "Експресно плащане при поръчка", "Бутоните Apple Pay и Google Pay липсват", "Бутоните са сиви"]
+aliases: ["Express checkout placements", "Express checkout in the cart", "Express checkout in the checkout", "Express checkout gift card", "Express checkout wallet top-up", "Apple Pay on gift card", "Express buttons dimmed", "Express buttons missing on product", "Express buttons on request product", "Express buttons notify me product", "Експресно плащане в количката", "Експресно плащане при поръчка", "Бутоните Apple Pay и Google Pay липсват", "Бутоните са сиви"]
 tags: [paymentproviders, payment-providers, cloudcart-pay, express-checkout, apple-pay, google-pay, storefront]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
-source_count: 1
+updated: 2026-11-17
+source_count: 2
 ---
 
 > Part of [[payment-providers-cloudcart-pay]]. See the hub for the other aspects; the general rules of the buttons are on [[cloudcart-pay-express-checkout]].
@@ -44,7 +44,7 @@ The placements are on the storefront. Their switches are in Settings → Payment
 
 The buttons sit under the add-to-cart block, after Fast Order. A product with variants shows them once a variant is chosen, and hides them while a choice the add-to-cart needs is missing from the form, such as an option combination that sold out. A product with no variants works from the first tap, also while the page is still loading. A bundle's buttons wait until every component is filled in. The shopper's own cart is not touched: the form becomes a single-use cart, through the same checks as the add-to-cart button (stock, cart limits, options, plan).
 
-They are not offered for a product with a file option, as a wallet sheet cannot carry a file, or for a bundle without components. Cross-sell and up-sell popups have no buttons, because an offer joins the cart the shopper is building.
+They are not offered for a product with a file option, as a wallet sheet cannot carry a file, or for a bundle without components. Nor are they offered where the product page shows a stock status with **Show as request** or **Show as subscribe for quantity** in place of the add-to-cart button ([[products-statuses-operators-actions]]): no buttons for a product or bundle with such a status, or when every variant has one, and the buttons hide while a variant with such a status is chosen. A tap from a page cached before the status changed is refused. Cross-sell and up-sell popups have no buttons, because an offer joins the cart the shopper is building.
 
 ### Cart page and side panel
 
@@ -84,6 +84,7 @@ While the form cannot be paid (a refused amount, a missing required option), the
 - [[cloudcart-pay-express-button-settings]] — the switches.
 - [[product-detail]] — the product page.
 - [[wallet-gift-instrument-checkout]] — gift card and top-up checkouts.
+- [[products-statuses-operators-actions]] — the stock statuses that replace the add-to-cart button.
 
 ## Open questions
 

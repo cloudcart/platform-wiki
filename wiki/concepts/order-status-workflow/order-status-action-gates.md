@@ -5,7 +5,7 @@ aliases: ["Order action gates", "What can I do per status", "Edit gate", "Refund
 tags: [orders, statuses, gates, actions, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -54,7 +54,7 @@ Action gates apply on every order-management surface — the per-order action bu
 | **Edit line items / customer / address** | `pending`, `paid`, `authorized` |
 | **Mark as Paid** | Any non-paid status (typically `pending` / `authorized`); subject to payment-gateway readiness |
 | **Capture authorisation** | `authorized` |
-| **Refund** | `paid` (or any status where a payment record is in `completed` state — see "Refund gate" below) |
+| **Refund** | `paid` (or any status where a payment record is in `completed` state — see [[order-status-action-gates-refund-credit-note]]) |
 | **Mark as Completed** | `paid` **OR** `status_fulfillment = fulfilled` — either one is enough. Only an order that is *neither* is refused (auto-promotion handles the `paid` + `fulfilled` case if `order_complete = 1` — see [[order-status-auto-transitions]]) |
 | **Cancel order** | Status pill: any status except `paid` / `completed`, never stock-gated. One-click menu item: `pending` with enough stock only — see [[order-status-transitions]] |
 | **Issue invoice** | Any status with payment captured (varies by store invoicing settings on [[settings-invoicing]]) |
@@ -65,46 +65,10 @@ Action gates apply on every order-management surface — the per-order action bu
 
 Once the order is `completed` or in a negative status ([[order-status-negative-semantics]]), much of the merchant's editing surface locks down.
 
-### Refund gate — driven by payment status, not order status
+### Aspect pages
 
-The **refund button** is gated by the **payment** status (see [[payment-status]]), not the order status. So an order can technically be refunded from any status where a payment record exists in `completed` state — including `pending` if a payment has been captured separately, or `completed` if the merchant paid out before completing the order.
-
-After a successful refund:
-
-- Order's `status` is set to `refunded`.
-- Order's discount uses decrement (if the discount was counted at `paid`).
-- Stock is restored (if it was decremented at `paid`) — see [[inventory-restock]].
-- Customer notification fires (if enabled per [[settings-statuses]]).
-- `order.updated` webhook fires ([[settings-hooks]]).
-- The merchant can then issue a credit note via [[orders-credit]] — the credit-note gate (status in `cancelled` / `refunded` + invoice number populated) is now satisfied.
-
-### Credit-note gate
-
-Credit notes ([[orders-credit]]) can only be issued when:
-
-1. The order's `status` is `cancelled` OR `refunded`, **AND**
-2. The order has an `invoice_number` already populated (i.e., an invoice was issued earlier).
-
-Typical flow: issue the invoice while `paid` (populates `invoice_number`) → refund the order (status moves to `refunded`) → issue the credit note (gate now open). The credit note re-uses the order's invoice number as its credit-number reference per the [[settings-invoicing]] credit-note numbering scheme.
-
-Once the credit note is issued, the order can no longer be re-marked `paid` at all — the reversal lock closes it to everything except a `cancelled` ↔ `refunded` toggle. See [[order-status-negative-semantics]].
-
-### Cancel order — not gated by stock
-
-No endpoint checks stock before cancelling. Stock only hides the one-click **Cancel order** menu item, shown for a `pending` order whose lines not yet taken from stock are in stock ([[orders-details-header]]); the status pill still cancels.
-
-What can happen silently is the restock: if the product on the order has been DELETED since the order was placed, or its `tracking` flag has been toggled to `no`, the stock-reverse step is skipped — the cancel succeeds but no stock is added back. See [[inventory-restock]].
-
-The real refusals on Cancel are elsewhere: a `paid` or `completed` order cannot be cancelled (*"Only open orders can be canceled."* — refund it instead), an archived order cannot change status, and an order whose authorised payment is smaller than its total cannot change status at all, cancel included.
-
-### Bulk-action UI vs underlying endpoint
-
-The [[orders]] list's bulk action ribbon prominently shows **Mark as completed**. The bulk-status endpoint behind it validates against the **same merchant-pickable set the dropdown offers** — the 5 gateway-driven statuses (`chargebacked`, `disputed`, `timeouted`, `failed`, `voided`) are rejected with *"Invalid status"*, as is `abandoned` (not a status at all). So:
-
-- Default merchant UI flow → only `completed` is reachable in bulk.
-- Scripts / [[api-orders]] integrations → can drive the other merchant-pickable statuses, but not the gateway-owned ones.
-
-Per-order changes for all other statuses currently require [[orders-details]] (the per-order pill) or [[orders-status-change]] (the dedicated flow).
+- [[order-status-action-gates-refund-credit-note]] — the refund gate (driven by payment status, not order status) and what a refund changes; the compound credit-note gate (`cancelled` / `refunded` + invoice number) and the reversal lock it arms.
+- [[order-status-action-gates-cancel-bulk]] — why Cancel is never stock-gated (and when it silently restocks nothing), the real refusals on Cancel, and the bulk-action ribbon vs the endpoint behind it.
 
 ### Useful examples
 
@@ -114,6 +78,7 @@ Per-order changes for all other statuses currently require [[orders-details]] (t
 
 ## Related
 
+- [[order-status-action-gates-refund-credit-note]] / [[order-status-action-gates-cancel-bulk]] — the refund, credit-note, cancel and bulk gates in detail.
 - [[order-status-workflow]] — hub.
 - [[order-status-transitions]] — how the status changes that drive gate availability.
 - [[order-status-negative-semantics]] — the reversal lock that closes a committed cancellation / refund.

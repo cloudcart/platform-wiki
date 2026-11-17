@@ -7,7 +7,7 @@ aliases: ["System customer groups", "Default group", "Guests group", "Protected 
 tags: [customers, groups, protection, delete, system]
 plan_gates: ["customer_groups"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 # Customer groups — system groups & delete protection

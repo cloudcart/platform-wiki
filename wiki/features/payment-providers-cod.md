@@ -7,7 +7,7 @@ aliases: ["Cash on delivery", "COD", "Pay on delivery", "Cash on delivery to cou
 tags: [paymentproviders, payment-providers, cod, cash, offline, bulgaria]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 1
 ---
 # Cash on delivery
@@ -17,6 +17,10 @@ source_count: 1
 A configuration screen for the **Cash on delivery (COD)** payment method — the customer pays the courier in cash (or by card on the courier's POS) when the package is handed over. This is **the dominant payment method on the Bulgarian e-commerce market** and the simplest provider to enable: no API credentials, no merchant account, no test mode.
 
 COD is an **offline payment** in CloudCart terminology — no money flows through the platform during checkout. The order is created with order status `pending` (its payment record `requested`) and the merchant marks it Paid manually after receiving the cash payout from the courier (see [[orders-payment-mark-paid]], and [[orders-sync-cod]] for courier-driven automatic sync from BoxNow, Speedy, Econt, etc.).
+
+### Aspect pages
+
+- [[payment-providers-cod-order-flow]] — COD's order and payment statuses, the no-op purchase, who pays shipping, no refund flow.
 
 ## Where to find it
 
@@ -47,18 +51,9 @@ There are **no API credentials, no test mode, no webhook URL, no certificate upl
 
 ## Business rules
 
-### COD is an "offline" payment type
+### Order, payment and refund flow
 
-COD is tagged `offline` in the provider's `type` field:
-
-- After checkout the **order** status is **`pending`** and the **payment record** is **`requested`** (shown as „Заявена“ / *Requested*); there is no separate COD `pending` payment state.
-- The merchant clicks **Mark as paid** when the courier remits the cash: the payment becomes `completed` and the order `paid` (or `completed` if already fulfilled and *Automatic completion of the order* is on).
-- With a courier's [[orders-sync-cod]] sync, a collected COD sets the payment `completed` and the order straight to **`completed`**, never `paid` ([[orders-sync-cod-status-flip]]).
-- COD is **excluded** from [[settings-cart]]'s "online payment" group — e.g., "Reserve stock only after successful online payment" doesn't apply to COD orders.
-
-### Purchase is a no-op
-
-On checkout submission with COD selected, the payment record is set to `requested`, with no redirect, popup or external call; the order commits at once and the customer sees the success page. No external API, webhook or signature can fail.
+COD is an **offline** payment: the order is created `pending` with its payment `requested`, with no redirect or external call, and the payment becomes `completed` on **Mark as paid** or a courier's COD sync. The customer pays shipping, and there is no refund flow. Details: [[payment-providers-cod-order-flow]].
 
 ### The customer-facing description appears AFTER the order is placed
 
@@ -74,14 +69,6 @@ The `discount` row attached to the provider (see [[discount]]) is the standard m
 
 COD is the highest-share payment method in BG e-commerce. It is preselected by default in many themes, and the courier integrations (BoxNow, Speedy, Econt, Rapido, ACS) all support COD as a first-class shipping option. Some couriers (Speedy, Econt) also offer **"card payment at delivery"** via a POS terminal. This is STILL the same COD provider; the payment goes through the courier's POS, not CloudCart, so no separate setup is needed.
 
-### Seller pays shipping is FALSE for COD
-
-The seller-pays-shipping flag (`is_seller_payer_shipping`) is FALSE for COD: the *customer* pays shipping (added to the cart total), not the seller. Compare online card payments, where the merchant can elect to absorb shipping.
-
-### No refund flow
-
-There is no refund flow. To refund a COD order, the merchant cancels the courier delivery, marks the order Cancelled, and physically refunds the cash if the goods were already received — CloudCart never received money to "pull back".
-
 ### COD can be withheld from individual buyers by the Nekorekten app
 
 With the **Nekorekten** app enabled, Cash on delivery can disappear at checkout for one buyer while staying on offer for everyone else. That happens when the buyer's phone or email is on the app's blocked list, or has a report on nekorekten.com, depending on the app's **Cash on delivery at checkout** option. See [[apps-nekorekten-checkout]].
@@ -94,6 +81,7 @@ Configuring COD requires the `store.payment_providers` permission section (see [
 
 - [[payment-providers]] — parent hub / entity page; the `payments` row is created with `status=requested`, then advances to `completed` after Mark Paid.
 - [[settings-payment-providers]] — install/uninstall and the Active toggle.
+- [[payment-providers-cod-order-flow]] — order and payment statuses, shipping payer, no refund flow.
 - [[orders-payment-mark-paid]] — manual "Mark as paid" for COD orders.
 - [[orders-sync-cod]] — automatic "paid by recipient" sync from courier APIs (BoxNow, Speedy, Econt, etc.).
 - [[orders-payment-manual]] — manually adding a payment row to a COD order.

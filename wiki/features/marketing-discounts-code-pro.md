@@ -7,7 +7,7 @@ aliases: ["Discount code PRO", "Code PRO codes", "Code PRO management", "Multi-c
 tags: [marketing, discounts, coupons, code-pro, multi-code-campaigns]
 plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 7
 ---
 
@@ -19,7 +19,7 @@ The **Code PRO codes** page is the management surface for codes that belong to a
 
 Use Code PRO for an influencer / partner campaign: `INFLUENCER1` gives 15% off, `INFLUENCER2` gives 20% off, `STAFF2026` gives 25% off — each with its own cap and date window — all rolled up under one parent for reporting.
 
-This hub is the navigation pivot; the detail lives on the six aspect pages below.
+This hub is the navigation pivot; the detail lives on the seven aspect pages below.
 
 ## Where to find it
 
@@ -38,14 +38,15 @@ The generator and exporter are sibling pages: [[marketing-discounts-code-pro-gen
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 6 aspect pages. Drill into the aspect that matches the question.
+This feature is split into 7 aspect pages. Drill into the aspect that matches the question.
 
 - [[code-pro-overview]] — what makes Code PRO different from Promo / Container, store-wide code uniqueness, the `discount-code-pro` plan-gate, and the type-picker entry surface.
 - [[code-pro-form]] — the six form blocks, conditions array row builder, per-target sliding sub-forms (`all`, `order_over`, `product`, `category`, `vendor`, `selection`, `category_vendor`), Allow-price sub-form.
 - [[code-pro-fields]] — citation-level field reference: backend keys, defaults, validation strings, listing columns, and what each target does with a flat or percent value.
 - [[code-pro-business-rules]] — non-obvious admin behaviours: per-code active flag independence, deletes-and-recreates save transaction, save-flow sequence, barcode mode, stacking flags, bulk operations.
 - [[code-pro-checkout]] — runtime active-scope filter, case-insensitive lookup, single-Code-PRO-per-cart replacement semantics, and the `uses` counter recompute that runs as a background task about 10 seconds after a counted status change.
-- [[code-pro-endpoints-api]] — admin-panel endpoints under `/admin/api/core/discounts/code-pro/`, JSON-API v2 surface, the 5,000-codes limit on random-mode API generate.
+- [[code-pro-endpoints-api]] — admin-panel endpoints under `/admin/api/core/discounts/code-pro/`, JSON-API v2 surface, the per-call generate cap (the plan value, at most 10,000) shared by every path.
+- [[marketing-discounts-code-pro-runtime-rules]] — the cluster-wide runtime rules in one place: `uses` recompute on counted statuses, the checkout active-scope, one Code PRO code per cart, JSON-API v2 validation and the generate cap, plan-gating, and the permission.
 
 ## What the merchant can do here
 
@@ -67,7 +68,7 @@ The merchant **cannot** create a new code with a string already in `discounts_co
 
 Each per-code form carries: **Active** (`active`), **Code** (`code`, required, max 20 chars, `alpha_num`, unique on `discounts_code_pro.code`), **Barcode mode** (`code_prefix` + `code_format` ∈ {`ean13`, `ean8`, null} + `barcode_prefix`), **Stacking flags** (`code_apply`, `apply_regular_price`), **Guest restriction** (`only_customer`), **Date window** (`date_start` required + `date_end`, nullable if `no_expire` ON), **Usage limits** (`max_uses` and `maxused_user`, each 1–100,000 or unlimited), **Customer groups** (`customer_groups[]` + `customer_groups_target` toggle), **Region** (`geo_zone_id` + `all_regions` toggle), **Name** (`name`, optional, falls back to `code`), and a **Conditions array** (`condition[]`, up to 5 rows of `type` / `value` / `setting` + per-target records + `allow_price`). The citation-level reference — defaults, validation strings, listing columns — is on [[code-pro-fields]]; the form-block layout and per-target sub-forms are on [[code-pro-form]].
 
-Plan-feature keys: **`discount-code-pro`** (gates creating the parent campaign) and **`discount-code-pro-generator`** (the admin-panel bulk-generate batch-size cap). See [[code-pro-overview]] + [[code-pro-endpoints-api]].
+Plan-feature keys: **`discount-code-pro`** (gates creating the parent campaign) and **`discount-code-pro-generator`** (the bulk-generate batch-size cap on every path). See [[code-pro-overview]] + [[code-pro-endpoints-api]].
 
 ## Business rules
 
@@ -77,12 +78,7 @@ Cluster-wide rules that span multiple aspects:
 - **Store-wide code uniqueness.** A new code's string must not already be in `discounts_code_pro.code` anywhere in the store. It is a form check on new codes, so an edit in the admin can create a duplicate. See [[code-pro-overview]].
 - **Per-code active flag is independent.** A child code is redeemable only when BOTH parent and child are `active = 1`. See [[code-pro-business-rules]].
 - **Conditions deleted-and-recreated on save.** Every save drops all `targets` and `customer_groups` join rows then re-inserts from the payload — external integrations must re-look-up by `code_id`. See [[code-pro-business-rules]].
-- **Uses counter recomputes async on counted statuses.** Orders contribute to `uses` only on the store's `discounts_used_statuses` (default `paid` / `completed` / `fulfilled` — see [[settings-statuses]]); cancels / refunds free the code back up. See [[code-pro-checkout]].
-- **Checkout active-scope** combines the campaign's active flag, dates and usage limit with the code's active flag, date window, `max_uses > uses`, customer-group match, and `geo_zone_id` match. Any failure yields *"Invalid discount code"*. See [[code-pro-checkout]].
-- **One Code PRO code per cart.** Typing a second replaces the first; combining codes requires Container codes ([[marketing-discounts-codes]]). Lookup is **case-insensitive** (`summer25` / `SUMMER25` match). See [[code-pro-checkout]].
-- **JSON-API v2 has its own validation.** It writes the same codes and conditions as the admin save; neither path writes an audit-log entry. Generate is capped at **5,000 codes per request** in random mode regardless of `discount-code-pro-generator`, and range mode has no count limit; the admin generator caps both modes at the plan value. See [[code-pro-endpoints-api]].
-- **Plan-gating.** In the admin, creating a campaign requires the `discount-code-pro` feature; without it the type-picker opens the upgrade modal (*"To create a discount code, you need to upgrade your plan."*). Through JSON-API v2 it compares usage with `discount_coupon` (402 Payment Required). Once a campaign exists, adding or editing its codes has no plan check.
-- **Permission.** All admin endpoints are protected by the `marketing.discounts` permission.
+- **At checkout and through the API**, a code must pass both the campaign's and its own checks, a cart holds one Code PRO code, `uses` is recomputed on counted statuses, and creating a campaign needs the `discount-code-pro` plan feature. The full rules are on [[marketing-discounts-code-pro-runtime-rules]].
 
 ## Related
 
@@ -104,6 +100,7 @@ Cluster-wide rules that span multiple aspects:
 - [[api-discounts]] — JSON-API v2 resource for the parent campaign (with `type=code-pro`).
 - [[cart-vs-order-lifecycle]] — where the checkout active-scope evaluation runs.
 - [[json-api-v2]] — authentication and rate-limit.
+- [[marketing-discounts-code-pro-runtime-rules]] — checkout, counter, API, plan and permission rules.
 
 ## Open questions
 

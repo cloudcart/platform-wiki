@@ -7,7 +7,7 @@ aliases: ["Variant types", "Variant display types", "Variant visualisation types
 tags: [products, variants, option-types, validation, storefront-rendering]
 plan_gates: ["multi_variants"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -35,8 +35,6 @@ The type radio sits on **Products → Variants → + Add variant → Step 1 → 
 
 ### The 6 types — full reference table
 
-Each row lists the type key (chosen once in Step 1), the per-Value form fields, the storefront picker the customer sees, and the best use case.
-
 | # | Type label (BG (verify) / EN) | Type key | Admin Value form fields | Storefront picker | Best use case |
 |---|---|---|---|---|---|
 | 1 | **Селект меню** / **Select option** | `select` | Name only (max 150 chars) | Dropdown; customer picks one | Many values (10+) — country, language, voltage |
@@ -46,13 +44,13 @@ Each row lists the type key (chosen once in Step 1), the per-Value form fields, 
 | 5 | **2D схема** / **2D schema** | `2d` | Name + 2D coordinate data (X axis + Y axis) | 2D table — X axis as columns, Y axis as rows; each cell a clickable radio | Clothing measurements, anything 2-axis |
 | 6 | **Цифрово-буквена** / **Numeric alpha** | `numeric_alpha` | Name only — **must match `<digits><letters>` pattern** (e.g., `36A`, `40B`, `5XL`). Pure-digit (`36`) or pure-letter (`XL`) rejected at save with *"Размерът трябва да съдържа цифра и буква"* | 2D table identical to `2d`; each cell is one concatenated size (cell X=`A`, Y=`36` submits `36A`) | Sizes with width-and-length axes (`36A`, `36B`, `40A`, `40B`); enables the smart numeric-then-alpha sort |
 
-Both the per-Value form (**+ Add variant value** on the [[products-variants-values|Values]] sub-page) and the storefront picker are driven by the parent Parameter's type — the merchant never configures them separately. The same modal serves Create + Edit, so a `select`-type Parameter simply has no image or colour field. On the storefront, every picker shares the same JS hook `js-parameter-choose` (class `parameter-value-js`), so one script listens to all six shapes; only the clickable shape inside differs.
+The per-Value form opens from **+ Add variant value** on the [[products-variants-values|Values]] sub-page. The same modal serves Create + Edit, so a `select`-type Parameter simply has no image or colour field. On the storefront, every picker shares the same JS hook `js-parameter-choose` (class `parameter-value-js`), so one script listens to all six shapes; only the clickable shape inside differs.
 
 ## Business rules
 
 ### Type is locked once products use the Parameter
 
-The Parameter's type cannot be changed after any Variant references it. The Edit modal ([[products-variants-wizard]]) still shows the Type radio, but the change is rejected on save. To switch types, the merchant must delete the Parameter and recreate it — which is blocked while products still use it (see [[variants-parameter]]). So **pick the type carefully on first creation**: switching later means recreating the Parameter, its Values and every product's variants.
+The Parameter's type cannot be changed after any Variant references it (the Edit modal in [[products-variants-wizard]] rejects the change on save). To switch types, the merchant must delete the Parameter and recreate it — which is blocked while products still use it (see [[variants-parameter]]). So **pick the type carefully on first creation**: switching later means recreating the Parameter, its Values and every product's variants.
 
 ### Cross-Parameter limits on the same product
 
@@ -62,7 +60,7 @@ Within a single product's Variant matrix (max 3 Parameters per product — see [
 - **At most 2 `2d` Parameters per product.** A third is rejected.
 - **If `numeric_alpha` is present, at most 1 `2d` Parameter** on the same product.
 
-These limits do **not** restrict store-wide Parameter creation — the merchant can have many numeric-alpha Parameters in their catalogue, but only one can be applied per product. The 3-Parameter-per-product hard cap still applies on top.
+These limits do **not** restrict store-wide Parameter creation — the merchant can have many numeric-alpha Parameters in their catalogue, but only one can be applied per product, on top of the 3-Parameter cap.
 
 ### Numeric-alpha smart sort
 

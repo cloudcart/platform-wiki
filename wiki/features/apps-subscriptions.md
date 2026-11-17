@@ -7,7 +7,7 @@ aliases: ["Subscriptions app", "Subscription products", "Recurring orders", "Rep
 tags: [apps, subscriptions, recurring, billing, retention]
 plan_gates: ["subscriptions"]
 created: 2026-08-28
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 6
 ---
 
@@ -60,7 +60,7 @@ Sidebar → **Apps → Subscriptions** (`/admin/apps/subscriptions`). The screen
 
 ### The customer buys a contract, not just an order
 
-The first purchase creates a **subscription** that outlives the order it came from. It carries its own status, its own schedule of upcoming deliveries, and its own history. Every renewal raises a **new, ordinary order** in [[orders]] — so fulfilment, invoicing, stock and reporting all behave exactly as they do for any other order.
+The first purchase creates a **subscription** that outlives the order it came from. It carries its own status, its own schedule of upcoming deliveries, and its own history. Every renewal raises a **new, ordinary order** in [[orders]] — so fulfilment, invoicing, stock and reporting all behave exactly as they do for any other order. It is announced like a checkout order: the `order.created` webhook, the merchant's new-order notification and the ERP / invoicing apps fire when it is created, before the charge ([[apps-subscriptions-billing-cycle]]).
 
 A subscription is therefore never "an order that repeats". It is the agreement that keeps producing orders.
 

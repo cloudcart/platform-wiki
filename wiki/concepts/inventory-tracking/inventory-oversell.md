@@ -5,7 +5,7 @@ aliases: ["Inventory oversell", "Continue selling when sold out", "continue_sell
 tags: [catalog, inventory, stock, oversell, backorders, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -55,7 +55,8 @@ Not covered here:
 - **Storefront** — Add-to-cart stays open at `quantity = 0` for every Variant of the product.
 - **Order-decrement code path** — when an order moves to a decrementing status against a 0-stock Variant, the resulting `quantity` is **clamped to 0** rather than going negative.
 - **Inventory screen** — the per-row "Continue selling when sold out" toggle on [[products-inventory]] mirrors the same flag.
-- **In-stock badge** — the storefront treats `continue_selling = yes AND quantity = 0` as "in stock" (see [[inventory-in-stock-badge]]).
+- **In-stock badge** — the storefront treats `continue_selling = yes AND quantity = 0` as "in stock": it shows the store's **Continue selling** status if one exists, otherwise an in-stock status, never an out-of-stock, Request or Notify-me one (see [[inventory-in-stock-badge]], [[products-statuses-evaluation]]).
+- **Variant pre-selection** — when no variant of the product is in stock, the product page still pre-selects one that can be ordered under this flag (see [[design-module-product-details-info]]).
 - **Back-in-stock eligibility** — the segment query marks a Variant restocked the moment `continue_selling = yes` flips — every queued [[products-missing-product]] subscriber for that Variant becomes ready-to-notify on the next campaign send.
 
 ### How the merchant tracks "owed" units when clamping is active

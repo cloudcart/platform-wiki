@@ -7,7 +7,7 @@ aliases: ["Marketing Suite", "Marketing Suite Dashboard", "Marketing dashboard",
 tags: [marketing, dashboard, kpi, analytics]
 plan_gates: ["rfm_analysis"]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 7
 ---
 
@@ -36,7 +36,7 @@ The dashboard is a top-to-bottom stack of module rows: welcome + setup checklist
 - [[marketing-dashboard-channel-performance]] — per-channel cards (Sent / Delivered / Revenue) for Email / Viber / SMS / Web push, own range-picker independent of the Overview, channel-activation CTA when inactive.
 - [[marketing-dashboard-quick-launch]] — the 5 "Marketing activities" tiles (New Campaign, New Segment, New Popup, New Discount, Cross-Sell) and their modal-or-redirect targets.
 - [[marketing-dashboard-campaigns-products]] — Campaigns row tabs (Top / Recent), Favorite & Expected products tabs, the restock modal that lets the merchant lift `total_quantity = 0` rows in-place.
-- [[marketing-dashboard-rfm-discounts]] — RFM 90-day heatmap (plan-gated), BumpCart performance tab, Cart Rules performance tab, recent Product Reviews summary.
+- [[marketing-dashboard-rfm-discounts]] — RFM heatmap over the store's RFM interval (default 90 days; plan-gated), BumpCart performance tab, Cart Rules performance tab, recent Product Reviews summary.
 - [[marketing-dashboard-data-freshness]] — what's live vs scheduled (the 6-hour collector job, the `dashboard` table, the disabled-site skip rules), the cache TTLs per module, the "All time" → "last year" backend cap, plan gating, moderator permissions.
 
 ## Settings & fields
@@ -55,10 +55,10 @@ These three rules cut across multiple rows and belong on the hub. The row-specif
 
 The dashboard surfaces TWO money figures across the Overview and per-channel rows:
 
-- **Revenue** — total store revenue in the period (all orders, regardless of acquisition source).
-- **Marketing sales** — revenue from orders attributed to marketing campaigns (via UTM parameters / campaign tracking IDs / abandoned-cart recovery / subscriber-to-campaign joins).
+- **Revenue** — the period's orders attributed to a campaign (a campaign link led to them), in the statuses the store counts as revenue. On a channel card, the campaign orders that came through that channel.
+- **Marketing sales** — the period's orders that came through a campaign or a cross-sell offer, or that carry any discount, in any status.
 
-Marketing sales is the more important number for campaign ROI calculations. Revenue is shown for context (so the merchant can see what share of total revenue is marketing-driven).
+Revenue is the campaign-ROI number; Marketing sales is wider and never below it. Neither is the store's total revenue (see the Orders / AOV tiles and [[analytics-total-sales]]). Formulas: [[marketing-dashboard-overview-kpis]].
 
 ### Quick-launch tiles bypass list pages
 

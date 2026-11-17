@@ -7,7 +7,7 @@ aliases: ["Inventory save side effects", "Inventory webhooks", "Inventory search
 tags: [products, inventory, webhooks, search, plan-gates, api]
 plan_gates: ["products", "multi_variants", "digital_products", "hidden_products"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 > Part of [[products-inventory]]. See the hub for the other aspects (table, quantity editing, price editing, oversell toggle).
@@ -70,7 +70,7 @@ The Inventory grid lists SKUs governed by the platform's product-level plan gate
 | `products` | Numeric (max products) | Per-plan product cap. Hitting the cap blocks new product creation from [[products-products]] and from CSV / XML imports. Top-up packs via [[plan-features]]. |
 | `multi_variants` | Boolean | Whether variants are available at all. Without it the merchant cannot turn ON variant rows, so the per-Variant rows the table shows can only come from a plan that allows variants. |
 | `digital_products` | Boolean | Whether a product can be marked digital (file delivery). Inventory rows for digital products only exist on plans that allow them. |
-| `hidden_products` | Boolean | Whether a product can be marked Hidden (B2B / catalog-only). Setting status to `hidden` returns HTTP 402 with the feature payload on plans that don't allow it. |
+| `hidden_products` | Numeric (or off) | The limit on hidden (B2B / catalog-only) products: how many products (bundles included) may be hidden at once; a plan may also leave hiding out entirely. Only a product that **becomes** hidden takes a slot, so re-saving or showing an already hidden product never trips it (a store over the limit after a downgrade can still edit and un-hide). The same check runs on every path: the product form, bulk status changes, bundles, the Admin GraphQL API and JSON-API v2. Over it, setting status to `hidden` returns HTTP 402 with the feature payload. |
 
 Hitting the `products` numeric cap surfaces the per-feature upsell modal at [[plan-features]] on new-product creation. The three boolean gates redirect to plan-upgrade panels when the merchant tries to flip the corresponding toggle on the product editor. See [[plan-vs-feature-pack]] for the pack-vs-upgrade decision.
 

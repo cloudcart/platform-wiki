@@ -8,7 +8,7 @@ aliases: ["Discounts API attributes", "discounts target object", "discounts attr
 tags: [api, json-api-v2, discounts]
 plan_gates: ["discount_global", "discount_coupon", "discount_fixed"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 8
 ---
 # Discounts API — attributes & target object
@@ -18,6 +18,10 @@ source_count: 8
 ## Purpose
 
 This aspect is the **attribute reference** for the `discounts` resource: every writable / read-only field on the parent promotion record, plus the polymorphic `target` object that scopes a discount to specific products / categories / vendors / collections. For which fields are required per discount type and the mutually-exclusive validation rules, see [[api-discounts-types]]. For worked request / response shapes, see [[api-discounts-examples]].
+
+## Aspect pages
+
+- [[api-discounts-attributes-target]] — the seven `target.type` values, the keys each requires, what each targets, and why `fixed` ignores `target`.
 
 ## Endpoint
 
@@ -44,26 +48,12 @@ Base URL, auth, headers: see [[json-api-v2]].
 | `timer_details` | enum `1` / `0` | yes | yes (`sometimes`) | no | Render the countdown timer on product-detail pages. |
 | `is_container` | enum `1` / `0` | yes | yes (`sometimes`) | no | Only valid with `discount_type = percent`. Marks the discount as a Container, which accepts codes from the store's Container code pool (see [[marketing-discounts-codes]] and [[api-discount-codes]]). |
 | `discount_amount_type_in_label` | enum | yes | yes (`sometimes`) | no | One of `dont_change`, `in_flat`, `in_percent`. How the discount amount renders in storefront price labels. |
-| `target` | object | yes | yes | required when `discount_type` is `flat`, `percent`, OR `shipping` | Polymorphic target descriptor — see Target object below. Ignored for `fixed` and `code-pro`. |
+| `target` | object | yes | yes | required when `discount_type` is `flat`, `percent`, OR `shipping` | Polymorphic target descriptor — see [[api-discounts-attributes-target]]. Ignored for `fixed` and `code-pro`. |
 | `uses` | int | **read-only** | **read-only** | — | Running redemption counter. **Recomputed (not incremented)** on every related order's status change via a 10-second-delayed job. Cancelled / refunded orders automatically free the slot back up — see [[api-discounts-side-effects]]. |
 | `settings` | string | **read-only** | **read-only** | — | Internal target-type column written by the adapter from the `target.type` you sent. Returned on GET; not directly writable. |
 | `created_at`, `updated_at` | timestamp | **read-only** | **read-only** | — | Standard timestamps. |
 
-### Target object
-
-The `target` object is required for `flat`, `percent`, and `shipping` discounts. Each target type validates the referenced IDs exist BEFORE the discount is created — invalid IDs return 422 with the corresponding `target.products` / `target.categories` / etc. pointer (see [[api-discounts-types]]).
-
-| `target.type` | Additional required keys | Effect |
-|---|---|---|
-| `all` | — | Every product (*For every product in the cart*). With a code, a flat amount comes off each line once. Without a code, it comes off each unit of every product priced at or above the amount. See [[discount-stacking-amount-by-target]]. |
-| `product` | `target.products[]` (product IDs) | These specific products. |
-| `category` | `target.categories[]` (category IDs) | Products in these categories. |
-| `vendor` | `target.vendors[]` (vendor IDs) | Products from these vendors. |
-| `category_vendor` | `target.categories[]` + `target.vendors[]` | Products matching BOTH a category AND a vendor. |
-| `selection` | `target.selections[]` (Smart Collection IDs — see [[products-smart-collections]]) | Products in these merchant-curated selections. |
-| `order_over` | (uses top-level `order_over`) | One amount off the order (*Orders over*), when the subtotal is strictly above the threshold. Free shipping without a code applies at or above it. |
-
-A `fixed` discount IGNORES `target` entirely (per-variant overrides live on [[api-product-to-discount]]), so sending a `target` block on a `fixed` parent does not error — it is silently dropped at save time.
+The `target` object (required for `flat`, `percent` and `shipping`; ignored for `fixed` and `code-pro`) is documented on [[api-discounts-attributes-target]].
 
 ## Relationships
 
@@ -98,8 +88,8 @@ Writing attributes here triggers webhooks, attachment regeneration, listing-engi
 - [[discount]] — full Discount entity reference.
 - [[discount-stacking]] — `code_apply` stacking rule + `uses` recompute.
 - [[products-smart-collections]] — target type `selection`.
+- [[api-discounts-attributes-target]] — the polymorphic `target` object.
 
 ## Open questions
 
-- Verify whether the `target` polymorphic descriptor is reflected verbatim in the GET response or whether reads only expose the internal `settings` column (forcing integrators to reconstruct the target shape from `settings` + the related products / categories tables).
 - Confirm whether the `force_save` and `apply_regular_price` columns are writable through this endpoint — neither appears in the validator rules block, so they would silently be ignored on POST/PATCH today. `(verify)`

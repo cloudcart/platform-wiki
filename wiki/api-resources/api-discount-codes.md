@@ -6,9 +6,9 @@ related_entity: discount-code
 related_features: [marketing-discounts-codes, marketing-discounts]
 aliases: ["Discount Codes API", "Container codes API", "JSON-API v2 discount-codes", "API кодове за отстъпка", "/discount-codes"]
 tags: [api, json-api-v2, discounts, container-codes]
-plan_gates: ["discount_global"]
+plan_gates: ["discount_multi_coupon"]
 created: 2026-05-26
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 6
 ---
 # Discount Codes (JSON-API v2)
@@ -36,7 +36,7 @@ This resource is split into 3 aspect pages. Drill into the one that matches the 
 - **Custom route:** `POST /api/v2/discount-codes/generate` — bulk-generate `count` random codes in one transaction. See [[api-discount-codes-attributes]].
 - **Content negotiation relaxation:** the route is registered with `contentNegotiator('json')`, so it **accepts plain `application/json`** on POST / PATCH bodies, not only `application/vnd.api+json`. This is the only discount resource with this relaxation; [[api-discount-codes-pro]] still requires `application/vnd.api+json`.
 - **Read-only:** no.
-- **App-installation requirement:** none, and no plan check per code. A Container without a code consumes `discount_global` when created on [[api-discounts]]. See [[api-discount-codes-attributes]].
+- **App-installation requirement:** none. Creating or generating Container codes needs `discount_multi_coupon` on the plan (402 otherwise), as does creating the Container itself on [[api-discounts]]. See [[api-discount-codes-attributes]].
 
 Base URL, auth, headers, and rate limits: see [[json-api-v2]].
 

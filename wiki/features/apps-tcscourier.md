@@ -7,7 +7,7 @@ aliases: ["TCS Courier", "Tcscourier"]
 tags: [apps, shipping, courier, greece, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-26
+updated: 2026-11-17
 source_count: 4
 ---
 # TCS Courier
@@ -49,11 +49,7 @@ Four sub-pages:
 
 ### Credentials card
 
-| Field | Notes |
-|-------|-------|
-| **Username** (`username`) | TCS API username — required. |
-| **Password** (`password`) | TCS API password (masked) — required. |
-| **Account Type** (`test_mode`) | Test Account / Real Account dropdown. Both modes currently point to `tcs.evresis.gr/rest3/`; the flag controls credential routing only. |
+**Username**, **Password** (masked) and **Account Type** (Test Account / Real Account) — all TCS API credentials; full table under *Settings page — full layout* below.
 
 ### Additional Settings box (`general_settings`)
 
@@ -120,7 +116,7 @@ TCS Courier uses `SettingsFormShippings` with a custom **`#credentials` slot**:
 |-------|-------|----------|-------|
 | TCS courier's username (`username`) | Text | Yes | Error: "Invalid credentials". |
 | TCS courier's password (`password`) | PasswordInput (masked, eye toggle) | Yes | Error: "Invalid credentials". |
-| Account type (`test_mode`) | Select | — | Options: `Test Account` (1) / `Real Account` (0). Both currently route to `tcs.evresis.gr/rest3/`; flag is a forward-compatibility toggle. |
+| Account type (`test_mode`) | Select | — | Options: `Test Account` (1) / `Real Account` (0). Both currently route to `tcs.evresis.gr/rest3/`; the flag controls credential routing only and is a forward-compatibility toggle. |
 
 `Connect` button → POSTs to validate; the rest of the form slides in on success.
 

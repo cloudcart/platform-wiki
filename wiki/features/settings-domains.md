@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Domains"
 route_name: domains.settings
 route_path: /admin/settings/domains
-aliases: ["Domains", "Custom domains", "Domain management", "SSL", "DNS", "Домейни", "Custom URL", "ДНС"]
+aliases: ["Domains", "Custom domains", "Domain management", "SSL", "DNS", "Домейни", "Custom URL", "ДНС", "Transfer domain to another registrar", "Трансфер на домейн"]
 tags: [settings, domains, ssl, dns, cloudflare, namecom]
 plan_gates: ["domains", "custom_hostname"]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 11
 ---
 
@@ -43,8 +43,10 @@ Sidebar → Settings → **Domains**. Breadcrumb: "Settings → Domains". Route:
 - **Set as primary** — confirmation modal + hard redirect on success. See [[settings-domains-primary]].
 - **SSL** — opens the SSL Modal. See [[settings-domains-ssl]] + [[settings-ssl]].
 - **Manage DNS** — nameserver instructions while pending, records table once active. See [[settings-domains-dns-cloudflare]].
-- **Renew** — on every CloudCart-purchased domain, at any date. See [[settings-domains-add-flow]].
-- **WHOIS contacts edit** — for CloudCart-purchased domains. See [[settings-domains-add-flow]].
+- **Registered through CloudCart** strip (CloudCart-purchased domains only, at the bottom of the domain's card on desktop and mobile) holds the registrar actions:
+  - **Renew** — at any date. See [[settings-domains-add-flow]].
+  - **WHOIS contacts** — edit the registrant contacts. See [[settings-domains-add-flow]].
+  - **Transfer to another registrar** — store owner only, confirmed with the owner's two-factor authentication: unlocks the domain and gives its transfer (EPP) code; a **Transfer pending** badge shows in the strip until it completes. See [[settings-domains-transfer-out]].
 - **Remove** — see [[settings-domains-deletion]] (asymmetric for external vs CloudCart-purchased).
 
 ### Empty state
@@ -52,9 +54,11 @@ No custom domains beyond the CloudCart subdomain: centered "Add domain" CTA.
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 8 aspect pages, each covering one slice. The Assistant should drill into the matching aspect rather than read every page.
+This feature is split into 10 aspect pages, each covering one slice. The Assistant should drill into the matching aspect rather than read every page.
 
 - [[settings-domains-add-flow]] — Add New Domain modal: "Add existing" + "Buy new" sub-flows, WHOIS / ICANN, IDN domains, renewal warning, no inbound-transfer path.
+- [[settings-domains-domain-types]] — external vs CloudCart-purchased domains, and the fixed `*.cloudcart.net` subdomain.
+- [[settings-domains-transfer-out]] — the owner moves a CloudCart-bought domain to another registrar: two-factor confirmation, transfer code, what blocks it (unpaid invoices, first 60 days, expiry), the 30-day re-lock, DNS download, the e-mails.
 - [[settings-domains-dns-cloudflare]] — the two connection methods; the Manage DNS modal (pending vs active); the Proxy setting and which records get force-overridden; the legacy hosted-mailbox records.
 - [[settings-domains-external-dns]] — Manage with CNAME, no A-record / IP method, what is copied on a nameserver change, moving DNS away.
 - [[settings-domains-edge-security]] — edge blocks and country rules, request logs, outside safety filters (ISP, antivirus, Safe Browsing).
@@ -75,21 +79,14 @@ This feature is split into 8 aspect pages, each covering one slice. The Assistan
 | **Source badge** | "External" (merchant brought it) or "CloudCart" (purchased here). |
 | **DNS status** | Pending (nameservers not yet pointing) / Active (Cloudflare zone live, DNS editable). |
 | **SSL badge** | Free (Let's Encrypt, auto-renewing) / External (manual renewal required). |
-| **Expiry date** | Registration expiry; a **Renew** link on CloudCart-purchased domains. |
-| **Row actions** | Set as primary, Manage DNS, Manage SSL, Activate / Deactivate, Remove. |
+| **Expiry date** | Registration expiry (CloudCart-purchased domains). **Renew** is in the **Registered through CloudCart** strip below. |
+| **Row actions** | As listed under *Per-domain row actions* above. |
 
 ## Business rules
 
-### "External" vs "CloudCart-purchased" domains
+### Domain types and the CloudCart subdomain
 
-- **External** (`external=yes`): merchant brought the domain from another registrar (GoDaddy, Namecheap, etc.). They change nameservers to point at CloudCart's Cloudflare nameservers. CloudCart does NOT manage renewal — the merchant keeps paying their original registrar.
-- **CloudCart-purchased** (`cloudcart=1`, `purchase_namecome=1` after transform): bought through the Buy a domain flow via Name.com. The registration is renewed when the merchant clicks **Renew** (charged to the plan's card); a daily alert warns from one month before to one month after expiry — see [[settings-domains-add-flow]].
-
-This distinction drives downstream rules — see [[settings-domains-deletion]] (asymmetric delete) and [[settings-domains-add-flow]] (renewal + WHOIS edit only for CloudCart-purchased).
-
-### CloudCart subdomain is fixed at signup
-
-The store's `*.cloudcart.net` subdomain is assigned at store creation and is NOT editable anywhere in the admin panel. Renaming requires CloudCart support intervention. Workaround for merchants wanting a different storefront URL: buy or attach a custom domain and set it as primary — the CloudCart subdomain stays as a permanent fallback URL.
+An **external** domain stays registered (and renewed) with the merchant's own registrar; a **CloudCart-purchased** domain is renewed with **Renew**, can have its WHOIS contacts edited and can be transferred out by the owner. The store's `*.cloudcart.net` subdomain is fixed at signup and cannot be renamed in the admin. Details: [[settings-domains-domain-types]].
 
 ### Side effects on save
 
@@ -121,6 +118,7 @@ Requires the Domains permission section. Moderators without the `settings.domain
 - [[plan-vs-feature-pack]] — pack-checkout flow used to buy additional CNAME slots.
 - [[settings-staff]] — `settings.domains` permission grant.
 - [[settings-admin-notifications]] — gates the SSL-expiry alerts emitted by the daily sweep.
+- [[settings-domains-domain-types]] — domain types and the CloudCart subdomain.
 - [[domain]] — entity page.
 
 ## Open questions

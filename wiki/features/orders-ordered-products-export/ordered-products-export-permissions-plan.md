@@ -7,7 +7,7 @@ aliases: ["Ordered Products export permission", "Products by orders export plan 
 tags: [orders, products, export, permissions, plan-gates, staff]
 plan_gates: ["export_orders"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -26,22 +26,24 @@ Documents **who can use the export and on which plans** — the staff-permission
 
 ## What the merchant can do here
 
-- Grant or revoke the `products_by_orders.export` permission to staff via [[settings-staff]].
+- Grant or revoke **Ordered Products Export** (or the **Ordered Products** group, or the whole **Orders** box) to staff via [[settings-staff]].
 - Upgrade the plan to gain `export_orders` (which unlocks BOTH this export and [[orders-export]]).
 
-The merchant CANNOT enable this export without the `export_orders` plan feature, and a staff member CANNOT trigger it without the `products_by_orders.export` grant even on a qualifying plan.
+The merchant CANNOT enable this export without the `export_orders` plan feature, and a staff member CANNOT trigger it without one of the boxes below even on a qualifying plan.
 
 ## Settings & fields
 
 ### Staff permission mapping
 
-The export action `export_orders_products` requires all three grants:
+The export is allowed by **any one** of these boxes ([[settings-staff-permissions-tree]]):
 
-| Grant | Level |
+| Box | Level |
 |-------|-------|
-| `orders` | permission section |
-| `products_by_orders.all` | permission group |
-| `products_by_orders.export` | permission grant |
+| **Orders** | section |
+| **Orders** → **Ordered Products** | group |
+| **Orders** → **Ordered Products** → **Ordered Products Export** | the export alone |
+
+Without one of them the code window answers *"Not enough permissions granted"*. Since 3 November 2026 these are the boxes checked; before, the check looked at the **Customers** rights and the group box was never matched. See [[csv-exports]].
 
 ### Plan-feature mapping
 

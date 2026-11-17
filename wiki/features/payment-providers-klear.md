@@ -7,7 +7,7 @@ aliases: ["Klear", "Klear Lending", "Klear installment", "Klear BNPL", "Klear Pa
 tags: [paymentproviders, payment-providers, klear, bnpl, installments, bulgaria]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-11-17
 source_count: 1
 ---
 # Klear
@@ -48,7 +48,7 @@ This is a hub page — the actual fields live on the Settings sub-tab. The overv
 | **Install** button | Creates the provider configuration for `klear`. | Not installed | One-click. |
 | **Active** switch (header) | Turns Klear ON / OFF for storefront checkout. | OFF | Standard activation. |
 | **Test mode switch** | Switches between test (`_test`) and live credentials. | test | Both sets saved at once. |
-| **Min / Max amount** | Order-total range. **The minimum cannot be set below 75 BGN**. | None | Required. The minimum order amount must be 75 BGN or more (server error: `"Amount from must be greater than 75"`). |
+| **Min / Max amount** | Order-total range. | None | Required. The minimum cannot be set below **75 BGN** (server error and default: see *Minimum order amount* below). |
 | **Logo / Title / Description** | Customer-facing label on checkout. | Provider defaults | Standard. |
 | **Discount** | Optional discount when customer picks Klear. | None | Standard. |
 
@@ -75,10 +75,7 @@ Klear runs special partnership financing programs (typically 0% interest for spe
 2. Pick a **checkout_rule** ("inclusive" / "exclusive") — this controls how the merchant's product filter is enforced (see [[#checkout-rules-explained]] below).
 3. Configure a product filter (e.g., "category = X") via the Helpers component on Settings.
 
-When the storefront pricing module runs, the platform checks each product in the cart against the financing program rules:
-
-- **Inclusive rule**: if ANY cart product matches the filter, the financing program applies — Klear's API is called with `financing_program=<id>` instead of the default catalog.
-- **Exclusive rule**: if ANY cart product does NOT match the filter, the financing program is SKIPPED — fall back to default catalog.
+When the storefront pricing module runs, the platform checks each product in the cart against the financing program rules (inclusive / exclusive, explained below). When the program applies, Klear's API is called with `financing_program=<id>` instead of the default catalog; when it is skipped, the default catalog is used.
 
 ### Checkout rules explained
 
@@ -95,7 +92,7 @@ Klear refunds are handled via email — CloudCart sends refund requests to a fix
 
 ### Promo button on product page
 
-When the **promo button** is enabled (Settings), CloudCart renders a Klear-branded "pay with Klear" button on each product page, with a preview helper that lets the merchant pick the button style. The merchant doesn't write any HTML themselves.
+When the **promo button** is enabled (Settings), CloudCart renders a Klear-branded "pay with Klear" button on each product page, with a preview helper that lets the merchant pick the button style. The merchant doesn't write any HTML themselves. When the button opens the credit calculator with a term, the calculator starts on that term even if the shopper's cart already holds a credit plan from another product.
 
 ### Plan-gating
 

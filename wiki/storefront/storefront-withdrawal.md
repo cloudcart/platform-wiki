@@ -5,7 +5,7 @@ route_path: /withdrawal
 themes_using: [all]
 tags: [storefront, withdrawal, aftercare, compliance, eu, returns]
 created: 2026-06-24
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -45,7 +45,7 @@ On **[[aftercare-free-vs-pro|Aftercare Pro]]** the same items screen also carrie
 - **The code email** is the store's customer two-factor code email, carrying a withdrawal message — see [[aftercare-withdrawals-admin]] for when it does not go out.
 - **Email-code ownership check.** The item picker is reached only after the emailed 6-digit code is verified, proving the requester controls the order's email.
 - **Eligible-item rules (Pro picker).** Lines already fully withdrawn are shown as **"already withdrawn"** and can't be re-selected; a line that can only be withdrawn whole shows its remaining quantity with no quantity input; partially-withdrawable lines expose a quantity field capped at the remaining amount. The picker is **bundle-aware** (bundle lines are grouped).
-- **Confirmation creates the request.** Confirming builds the withdrawal request (status `pending`), freezes the per-line refund total, stores the **immutable terms snapshot** the customer accepted, **emails the acknowledgement** (durable medium), and **notifies the merchant**. The lifecycle then continues in the admin inbox — see [[aftercare-withdrawals-admin]].
+- **Confirmation creates the request.** Confirming builds the withdrawal request (status `pending`), freezes the per-line refund total, stores the **immutable terms snapshot** the customer accepted, **emails the acknowledgement** (durable medium), and **notifies the merchant**. The lifecycle then continues in the admin inbox — see [[aftercare-withdrawals-admin]]. The merchant also sees the request on the order itself, in the **Отказ от договора** box of the order page's sidebar ([[orders-details-returns]]).
 - **Cancel / back.** The customer can abandon the flow (the session step is cleared); the "back" control on the code / item steps swaps the statement step back in place.
 
 ## JavaScript behaviour

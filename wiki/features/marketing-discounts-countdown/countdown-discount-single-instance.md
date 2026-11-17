@@ -5,9 +5,9 @@ route_name: discounts-create
 route_path: /admin/marketing/discounts/create/countdown
 aliases: ["Second Countdown", "Two Countdown discounts", "One Countdown per store", "Which Countdown applies", "Countdown plan gating", "Countdown expiry"]
 tags: [marketing, discounts, countdown, plan-gates]
-plan_gates: ["discount-countdown", "discount_global"]
+plan_gates: ["discount_global", "urgency_timers", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -71,10 +71,11 @@ Run one Countdown at a time. Three ways to switch:
 
 | Mapping | Shape | What it controls |
 |---------|-------|------------------|
-| `discount-countdown` | On / off | The admin form checks it on create. If this kind is not enabled: HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* There is no numeric limit on this path, and the card never greys out. |
-| `discount_global` | Numeric | Usage figure for no-code discounts. A Countdown counts in it, active or not; only deleting lowers it. Extendable via [[plan-vs-feature-pack|feature pack]]. |
+| `discount_global` | Numeric | Checked on create in the admin and the Admin GraphQL API: refused once usage reaches the limit. A Countdown counts in it, active or not; only deleting lowers it. Extendable via [[plan-vs-feature-pack|feature pack]]. The card never greys out. |
+| `urgency_timers` | On / off | Needed to switch the timer on. |
+| `total_discounts` | Numeric | The overall count of all discounts, checked on create. |
 
-`total_discounts` is a displayed figure, not enforced. GraphQL `createDiscount` checks no quota for a Countdown, and JSON-API v2 cannot create one. See [[plan-gates]].
+JSON-API v2 cannot create a Countdown. See [[marketing-discounts]] → Plan gates and [[plan-gates]].
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Export 2FA modal", "Orders export 2FA", "Export OTP", "Export authent
 tags: [orders, export, 2fa, otp, modal]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -79,7 +79,7 @@ The form inside the modal submits POST to the same route with the OTP code. The 
 - [[orders-export-sync-vs-async]] — what runs after verification (sync browser CSV vs queued async).
 - [[orders-export-delivery]] — how the result reaches the merchant.
 - [[orders-export-filter-scope]] — the `extra` query payload that preserves the filter through the modal.
-- [[orders-export-permissions-plan]] — staff permission required to see the Export button at all.
+- [[orders-export-permissions-plan]] — the staff permission the export needs (the button itself shows to everyone who can open the list).
 - [[settings-staff]] — admin 2FA configuration surface.
 
 ## Open questions

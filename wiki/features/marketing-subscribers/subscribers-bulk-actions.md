@@ -7,7 +7,7 @@ aliases: ["Subscribers bulk actions", "Bulk-tag subscribers", "Bulk-accept marke
 tags: [marketing, subscribers, bulk, actions]
 plan_gates: ["subscribers"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -47,7 +47,7 @@ The table's bulk-action menu (visible once 1+ rows are checked) exposes 3 explic
 
 ### Per-row actions
 
-- **Log button** (`fa-chart-bar`, ghost-button) — opens the per-subscriber activity-log side modal (size `xll`), a marketing-log viewer with 5 columns: Action, Subscriber, Info, Created at, Updated at. The query state (page, perpage) resets to `{page: 1, perpage: 25}` each time the modal opens.
+- **Log button** (`fa-chart-bar`, ghost-button) — opens the per-subscriber activity-log side modal (size `xll`), a marketing-log viewer with 5 columns: Action, Subscriber, Info, Created at, Updated at. It includes the subscriber's campaign events; on a *"Step #N from campaign … failed"* row the Info column shows, in red, why the step did not go out for them (e.g. the message too long, no marketing consent, a provider error; since 04.11.2026). The query state (page, perpage) resets to `{page: 1, perpage: 25}` each time the modal opens.
 - **Delete trash icon** — confirm prompt: *"Remove subscriber?"* → on accept, `DELETE /admin/api/core/marketing/subscribers` with the single id, then refetch.
 - **Accepts-marketing toggle** — inline on/off switch (true=1, false=0). Optimistic flip via the bulk-marketing endpoint with a single-id payload; reverts on error. **No-op when `row.deleted_customer` is truthy** (prevents flips on orphan-customer rows).
 

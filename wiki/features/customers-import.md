@@ -7,7 +7,7 @@ aliases: ["Import customers", "Customer import", "CSV import", "Bulk add custome
 tags: [customers, import, csv, 2fa, plan-gated, bulk]
 plan_gates: ["customer_import", "customers"]
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 11
 ---
 
@@ -29,7 +29,7 @@ This page is the hub for the seven aspect pages below. Drill into the aspect tha
 
 Sidebar → **Customers** → click **Import** in the page header (top-right, next to **Export customers** and **+ Add customer**).
 
-The action is exposed through the Customer hub's header — it is NOT a dedicated route. The permission id is `customers.import` (under the `customers.all` permission group).
+The action is exposed through the Customer hub's header — it is NOT a dedicated route. A moderator needs **Customers**, the **Customers** → **Customers** group, or **Customers Import** ([[customers-import-plan-gates]]). The same import runs through the [[admin-graphql-api]], which the CloudCart Admin app uses ([[customers-import-api-alternative]], [[mobile-admin-app-customers]]).
 
 ## Sub-pages (in this cluster)
 
@@ -38,7 +38,7 @@ The action is exposed through the Customer hub's header — it is NOT a dedicate
 - [[customers-import-concurrency]] — the cross-import-type lock (one running import per store across customers / products / redirects / blog / subscribers), the **409** retry path, the 3-trigger self-healing for stuck imports (30-minute progress staleness, etc.), and the cancel endpoint.
 - [[customers-import-processing]] — the background-job pipeline: batches of 500, ERP import buffer in chunks of 50, temp-table `csv_import_<unix-timestamp>`, email-dedup logic, group auto-creation, `csv_tasks` tracking record, per-task progress doc + failed-records sample.
 - [[customers-import-side-effects]] — what happens to imported customer records: `customer.created` / `customer.updated` webhooks per row, `imported = yes` flag (NOT a per-import tag — contrasts with product imports), password-email behaviour, and the existing-customer update-on-email-match rule.
-- [[customers-import-plan-gates]] — the `customer_import` access gate + the `customers` numeric cap (over-cap rows silently rejected mid-import), the `customers` / `customers.all` / `customers.import` permission grants, and the 2FA requirement.
+- [[customers-import-plan-gates]] — the `customer_import` access gate + the `customers` numeric cap (over-cap rows silently rejected mid-import), the permission boxes that allow it (**Customers**, the **Customers** group, or **Customers Import**, any one), and the 2FA step.
 - [[customers-import-api-alternative]] — when to use JSON-API v2 ([[api-customers]]) instead, why there is no bulk-import endpoint in the API, and same-side-effects-per-call semantics.
 
 ## What the merchant can do here
@@ -102,7 +102,7 @@ This feature is gated by these plan-features (see [[plan-gates]], [[plan-vs-feat
 - [[customers-export]] — the inverse operation (download customer list as CSV).
 - [[customers-custom-fields]] — defined custom fields are NOT importable via the standard customer CSV — only built-in customer fields plus group name.
 - [[customers-custom-groups]] — where the merchant manages the groups the import assigns customers to (auto-created groups appear here).
-- [[account-cc2fa]] / [[account-cc2fa-email]] — 2FA setup required before the import can run.
+- [[account-cc2fa]] / [[account-cc2fa-email]] — the authenticator app; without one the import code is e-mailed to the admin.
 - [[settings-queue-view]] — track import-job progress and view past imports.
 - [[settings-import-history]] — historical record of import runs (chronology).
 - [[settings-hooks]] — `customer.created` / `customer.updated` webhooks fire for each row imported.

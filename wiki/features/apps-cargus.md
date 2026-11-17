@@ -7,7 +7,7 @@ aliases: ["Cargus", "Urgent Cargus", "Cargus courier", "Cargus Romania"]
 tags: [apps, shipping, courier, romania, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-28
+updated: 2026-11-17
 source_count: 3
 ---
 # Cargus (Romanian courier)
@@ -30,6 +30,10 @@ Cargus exposes only TWO sub-pages (the LEANEST router among the Romanian courier
 | Settings | `apps.cargus.settings` | `/admin/shipping/cargus/settings` |
 
 Generated waybills appear in the global [[orders]] list filtered by shipping provider — not under the Cargus app.
+
+## Aspect pages
+
+- [[apps-cargus-settings-tab]] — the Settings tab box by box, and how each delivery channel's rate card is priced.
 
 ## What the merchant can do here
 
@@ -93,19 +97,6 @@ Standard OmniShip side effects on save / waybill / etc.
 
 Standard apps permission scope.
 
-## Per-channel delivery pricing
-
-Cargus delivers to **address** and to **office** — each of its **2** delivery channels (to **address** and to **office**) is a separate rate card with its own enable toggle (`to_address` / `to_office`) and a **Delivery price calculation** type. When the merchant picks a type, the rate card reveals these fields:
-
-- `calculator` — the real-time Cargus quote; **no extra field** of its own.
-- `calculator_fixed` — the Cargus quote **plus a fixed fee** you enter in the **Parcel processing Fee** field (`fixed_price_<channel>`).
-- `free` — the Cargus quote, but **free above a threshold** you set in **Minimum Order Value for Free Delivery** (`free_shipping_total_<channel>`); below it the customer pays the quote.
-- `fixed_price` — a **Fixed value by price** rate table: rows keyed by **cart subtotal** (`from` / `to` / `amount`); the courier quote is ignored.
-- `fixed_weight` — a **Fixed value by weight** rate table: rows keyed by **total weight**.
-- `price_and_weight` — a combined table keyed by **both cart subtotal and weight**.
-
-The calculator-based types also expose an optional **Fallback price** rate table, used only when the live quote can't return a price; the `fixed_*` types need no fallback (their table **is** the price). **Every** type also adds a **per-category** sub-table ("Set different pricing conditions for products in category/ies") for charging chosen categories differently. Full field mechanics + rate-row semantics: [[shipping-calc-rate-card-fields]] and [[shipping-calc-rate-models]].
-
 ## Related
 
 - [[shipping-calc-rate-models]] — rate-table semantics: when a method uses a from/to rate table (по тегло / по цена), an **empty upper bound (`до` / `to`) means no upper limit — the bracket runs to infinity** (both bounds inclusive). A blank top row is intended, not invalid, and never hides the method at checkout.
@@ -117,6 +108,7 @@ The calculator-based types also expose an optional **Fallback price** rate table
 - [[orders-shipping-waybill]] — waybill flow.
 - [[orders-sync-cod]] — COD sync.
 - [[settings-payment-providers]] — COD configuration.
+- [[apps-cargus-settings-tab]] — Settings tab layout and per-channel rate cards.
 
 ## How it works (verified against backend)
 
@@ -158,38 +150,9 @@ The Cargus integration doesn't hardcode a list of service tiers (Standard / Expr
 
 Insurance follows the OmniShip pattern: available only when (a) the merchant turned on the insurance toggle in Settings, and (b) the order amount is within the COD cap. Insurance value is converted to BGN before being sent to Cargus's API.
 
-## Settings tab — full layout (deep audit 2026-05-27)
+## Settings tab and per-channel pricing
 
-Cargus has the SIMPLEST shipping provider Vue: just two routes (Overview + Settings) and NO custom Sender / Credentials components — uses the shared defaults.
-
-### 1. Credentials box
-- **Username** + **Password** (`UsernamePasswordCredentials` — shared default).
-
-### 2. Name & logo (Visualization)
-
-### 3. Sender data box
-- No custom `SenderDataSection` — the shared `PickupData` placeholder is used; sender data is configured via the additional-settings boxes (not via a slide-down editor). Cargus's Vue intentionally omits this slot.
-
-### 4. Services / 5. Per-channel rate cards
-Standard per-channel modals. Cargus exposes `address` only (door-to-door); no office/locker channel cards.
-
-### 6. Geo zones / 7. Payment providers — standard.
-
-### 8. Additional settings — two boxes (backend-driven `SettingsBox`)
-
-#### Box 1 — `general_settings`
-- **Who pay the shipping cost** (`side`) — radio (sender / receiver / other).
-- **Default weight for one item** (`default_weight`).
-- **Default width / length / height** (mm).
-- **Choose a content description** (`order_content`) — Product name / SKU / barcode.
-
-#### Box 2 — `parcel_and_waybill_settings`
-- **Enable cash on delivery** (`cd`) — switch.
-- **Declared value of the shipment** (`declared`) — switch.
-- **Delivery on Saturday** (`saturday`) — switch.
-- **Shipment inspection** (`open_package`) — switch (allows recipient to open before paying, contract-permitting).
-
-### 9. Submit-changes sticky footer
+The Settings tab uses the shared defaults (no custom Sender / Credentials components) plus two backend-driven additional-settings boxes, and each delivery channel is its own rate card with six price-calculation types. Box-by-box layout and the rate-card fields: [[apps-cargus-settings-tab]].
 
 ## No Shipments / Shipments-return / Payments tabs
 Cargus's Vue router does NOT mount Shipments, Shipments-return, or Payments sub-pages. Generated waybills appear in the global Orders list (filtered by shipping provider), not under the Cargus app.

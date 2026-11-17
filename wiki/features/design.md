@@ -7,7 +7,7 @@ aliases: ["Design", "Дизайн", "Storefront pillar", "Магазин", "Мо
 tags: [design, storefront, hub]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 # Design
@@ -18,19 +18,17 @@ source_count: 4
 
 Top-level sidebar pillar that groups every **storefront design** surface in one place. Clicking it opens a page that asks how the store should be designed: with **Nitrogen** or with **ready-made templates**. Its sub-menu starts with **Nitrogen**. After it, the merchant picks the store's **theme** (free or paid), edits the **navigation menus**, edits the theme's **modules** on the homepage, category and product pages, opens the **Theme Editor** to tweak colours / fonts / CSS, opens the **Page Builder** to compose drag-and-drop landing pages, and reaches the **Static Pages** CMS. The actual editing happens inside each sub-screen; this pillar is the navigation hub for everything that controls how the storefront LOOKS and how visitors NAVIGATE through it.
 
-The sidebar icon is the pen-paintbrush (`fa-light fa-pen-paintbrush`). The label is **Дизайн** (BG) / **Design** (EN).
+The sidebar icon is the pen-paintbrush (`fa-light fa-pen-paintbrush`).
+
+## Aspect pages
+
+- [[design-menu-access-rules]] — what clicking **Design** opens per permission, the permission keys behind the pillar and each child, the theme's control over modules, the unpaid-theme redirect, and label / route internals.
 
 ## Where to find it
 
 Top-level sidebar pillar **Дизайн** (BG) / **Design** (EN). Position depends on enabled apps but it typically sits below Marketing and above Apps / Settings.
 
-What clicking the pillar opens depends on the staff member's permissions. The store owner gets the choice page.
-
-| Permissions | Clicking **Design** opens |
-|---|---|
-| **Nitrogen Storefronts**, and `store` or `store.templates` | The choice page, `/admin/design` |
-| **Nitrogen Storefronts**, without `store` or `store.templates` | Nitrogen, `/admin/nitrogen` |
-| No **Nitrogen Storefronts** | **Choose Design**, `/admin/design/templates` |
+What clicking the pillar opens depends on the staff member's permissions; the store owner gets the choice page. The permission table is on [[design-menu-access-rules]].
 
 The sub-menu is open on the choice page, on Nitrogen's pages, where **Nitrogen** is lit, and on the theme screens. Clicking a child opens that child's screen directly.
 
@@ -78,11 +76,11 @@ These sub-screens appear in this order, grouped by the three sub-headers in the 
 
 ## What the merchant cannot do here
 
-This is a navigation hub with no editable fields of its own — every operation happens inside a child screen. The merchant cannot:
+Every operation happens inside a child screen. The merchant cannot:
 
 - Build a theme from scratch — only pick from CloudCart's catalogue (the Theme Editor tweaks the active theme; it does not create a new one). A design of the store's own is made with Nitrogen ([[nitrogen-vs-themes]]).
 - Create module types, or add, remove or re-order the theme's modules.
-- Edit the theme's underlying Smarty templates. A different design is made with Nitrogen, not by changing a theme ([[nitrogen-vs-themes]]).
+- Edit the theme's underlying Smarty templates; a different design is made with Nitrogen.
 
 ## Settings & fields
 
@@ -90,23 +88,7 @@ Not applicable — neither the pillar nor the choice page has form fields.
 
 ## Business rules
 
-### Visibility — driven by AdminPermissions
-
-The Design pillar is shown to a staff member if their role grants any of these permission keys: `nitrogen`, `store`, `store.templates`, `store.pages`, `store.navigation`, `store.widgets`, `store.builder`, `store.blog_articles`, `store.blog_categories`, `store.blog_comments`, `store.static_pages`, `marketing.static_pages`. A staff member with none of these never sees the pillar in their sidebar.
-
-### Per-sub-screen visibility cascades down
-
-Each child has its own permission gate — e.g. **Nitrogen** requires `nitrogen` (the **Nitrogen Storefronts** permission); **Choose Design** requires `store` or `store.templates`; **Navigation** requires `store` or `store.navigation`; **Modules** requires `store` or `store.widgets`; **Theme Editor** and **Page Builder** require `store` or `store.builder`. So a "design only" role can be narrowed to "Themes only" or "Navigation only" via the deeper keys.
-
-**Homepage**, **Thank you page** and **Error 404 page** also need a theme with the page builder.
-
-### Theme decides what modules and page-builder blocks are available
-
-Many modules and page-builder block types are theme-shipped — the active theme determines which modules the merchant can drop on the homepage / category / product pages, and which block types the page builder offers. Changing the theme can hide modules configured under the previous theme. See [[design-themes]] for what is preserved across a theme switch.
-
-### Unpaid theme blocks the rest of the admin
-
-If the merchant is on a **paid theme that hasn't been paid for yet** (`unpaid_template` flag on the site), every admin route — except the choice page, Themes, Checkout, Billing and Login — redirects to the checkout for that theme. Nitrogen's pages redirect too. The merchant must complete payment or switch to a free theme before the rest of the admin panel becomes usable. See [[design-themes-unpaid-middleware]] for the full flow.
+Who sees the pillar and each child (permission keys), the theme deciding which modules and page-builder blocks exist, and the unpaid-theme redirect that blocks the rest of the admin are on [[design-menu-access-rules]].
 
 ## Related
 
@@ -117,11 +99,12 @@ If the merchant is on a **paid theme that hasn't been paid for yet** (`unpaid_te
 - [[metafields-metaobjects]] — the store's own fields and content types; shown on Nitrogen storefronts, not on standard themes.
 
 ### Children of this pillar
+- [[design-menu-access-rules]] — permissions, plan gate and redirects for this menu.
 - [[design-themes]] — theme picker (free + paid catalogue, install, change, purchase flow).
 - [[settings-brand]] — where **Logo** leads.
-- [[design-theme-editor]] — color / font / SCSS-variable editor for the active theme (opens at `/admin/builder`).
+- [[design-theme-editor]] — Theme Editor (opens at `/admin/builder`).
 - [[design-navigation]] — storefront menus.
-- [[design-modules]] — homepage / category / product-page modules (BG "Модули", EN "Widgets").
+- [[design-modules]] — the theme's modules (BG "Модули", EN "Widgets").
 - [[marketing-landing-pages]] — Static Pages CMS (Homepage, Thank You, 404, FAQ, Landing Pages); also under Marketing.
 - [[design-custom-assets]] — custom CSS/JS injection (advanced).
 - [[admin-sidebar-navigation]] — full Дизайн sub-menu table with addresses.
@@ -137,13 +120,6 @@ If the merchant is on a **paid theme that hasn't been paid for yet** (`unpaid_te
 
 ### Plan / billing context
 - [[plan-gates]] — plan-tier caps affecting Design (e.g., static-pages count, page-builder usage).
-
-## How it works (verified against backend, 2026-11-05)
-
-- The label comes from translation key `sidebar.storefront` (**"Дизайн"** in `lang/bg/sidebar.php`, **"Design"** in `lang/en/sidebar.php`). The choice page and the themes, navigation and Custom CSS/JS screens are all pages of the modern admin, at `/admin/design` and under it; **Modules** stays at `/admin/storefront/widgets`. Each sub-item has its own narrower permission gate (e.g., `store.builder` for Colors & typography; `store.modules` for Модули / Widgets).
-- The **Theme Editor** (Colors and Fonts) and **Page Builder** open separate full-screen builder apps at `/admin/builder` and `/admin/marketing/pages/builder` respectively (NOT embedded admin views). The Page Builder is the same surface as the builder-type Landing Pages editor in [[marketing-landing-pages]].
-- The Page Builder URL is gated by the `storefront_builder` plan feature ([[design-modules-page-builder]]); which plans carry it is set in the billing catalog (verify).
-- BG↔EN label asymmetry: the Bulgarian `sidebar.widgets` translation reads "Модули"; the English value is still "Widgets". The merchant sees different sub-item labels depending on UI locale. See [[admin-sidebar-navigation]] for the full BG / EN label table.
 
 ## Open questions
 

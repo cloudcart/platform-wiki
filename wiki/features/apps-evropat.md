@@ -7,7 +7,7 @@ aliases: ["Evropat", "Evropat courier"]
 tags: [apps, shipping, courier, bulgaria, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-28
+updated: 2026-11-17
 source_count: 5
 ---
 # Evropat
@@ -98,82 +98,6 @@ The calculator-based types also expose an optional **Fallback price** rate table
 
 Like Econt, Evropat exposes an **Addresses** tab — sender address book. Only visible when credentials are validated.
 
-## Settings tab — full layout (deep audit 2026-05-27)
-
-### 1. Credentials box (custom `CourierCredentialsSection.vue`)
-Single field:
-- **API key** (`api_key`) — required. Placeholder: "Enter your API key".
-
-On invalid: shows "API key is not valid" inline. Connect button until validated.
-
-### 2. Name & logo (Visualization)
-
-### 3. Sender data box — slide-down editor (`SenderDataSection.vue`)
-- **Main address** (`address_id`) — async-search select against `/admin/api/evropat/addresses`. Required. Lists the addresses configured in the Addresses tab.
-
-The merchant picks the PRIMARY sender address here; per-order overrides happen at waybill time.
-
-Pickup keys: `address_id`.
-
-### 4. Services / 5. Per-channel rate cards
-Standard per-channel rate cards (address + office channels).
-
-### 6. Geo zones / 7. Payment providers — standard.
-
-### 8. Additional settings — two boxes (backend-driven)
-
-#### Box 1 — `general_settings`
-- **Payer of the courier service upon return** (`return_shipment`) — radio (sender / receiver / other).
-- **Default weight for one item** (`default_weight`).
-- **Default width / length / height** (mm).
-- **Choose a content description** (`order_content`).
-
-#### Box 2 — `parcel_and_waybill_settings`
-- **Who pay the shipping cost** (`side`) — radio.
-- **Enable cash on delivery** (`cd`) — switch.
-- **Enable pos terminal payment for cash on delivery** (`allowPosTerminalPayment`) — switch; depends on `cd = 1`.
-- **Payment of cash on delivery** (`cod_pay`) — select: `cash` (Cash) | `client_number` (By client number). Depends on `cd = 1`.
-- **Client number** (`client_number`) — string; depends on `cod_pay = client_number`.
-- **Insurance** (`insurance`) — switch.
-- **Select a document that declares the value shipment value** (`insurance_document`) — select; depends on `insurance = 1`. Options: Invoice (only when store has invoicing enabled) / Receipt.
-- **Money transfer** (`money_transfer`) — switch.
-- **Verification with ID card** (`verification`) — switch.
-- **View** (`allowShipmentCheck`) — switch (allow recipient to inspect package).
-- **Notify the recipient via SMS / VIBER** (`notification`) — switch.
-- **Fragile shipment** (`breakable`) — switch.
-- **Back documents** (`returnReceipt`) — switch.
-- **Accompanying documents** (`accompanyingDocuments`) — switch.
-
-### 9. Submit-changes sticky footer.
-
-## Addresses tab — full layout (`Addresses.vue` + `AddAddress.vue`)
-
-Manages saved sender addresses (multi-warehouse / multi-pickup-point).
-
-### List table
-Columns: **Address name** (clickable, opens edit modal via `AddressName.vue`), **Primary Address** (Yes/No), **Actions** (trash).
-
-The empty state (`#noResult` slot) renders the same **+ Add address** button.
-
-### Add address modal (`AddAddress.vue`)
-Triggered by **+ Add address** button. Right-side slide-in modal (size lg). Header: title + Cancel + Save.
-
-Fields:
-- **Address name** (`address.name`) — required.
-- **Pickup** radio (`address.address.type`):
-  - **Send from office**
-  - **Send from address**
-- **First and last name** (`address.address.name`) — required.
-- **Company name** (`address.address.company`) — optional.
-- **Phone number** (`address.address.phone`) — phone input, required.
-- When pickup = office:
-  - **Office** (`address.address.office`) — async-search select against `/admin/api/evropat/offices`. Required.
-- When pickup = address:
-  - **Select city** (`address.address.city`) — async-search select against `/admin/api/evropat/cities`. Required.
-  - **Enter an address** (`address.address.address`) — text input. Required.
-
-POST to Evropat's address endpoint on Save; success toast "Saved successfully".
-
 ## Shipments / Shipments return tabs
 Shared `Shipments.vue` shipping table. Bulk-print → `PrintFormatSelectModal` (A4 / A6).
 
@@ -181,6 +105,10 @@ Shared `Shipments.vue` shipping table. Bulk-print → `PrintFormatSelectModal` (
 
 ## No Payments tab
 Evropat's Vue router does NOT mount a Payments sub-page. The five mounted sub-pages are Overview, Settings, Addresses, Shipments, Shipments-return.
+
+## Aspect pages
+
+- [[apps-evropat-settings-addresses]] — the Settings tab box by box (API key, sender main address, rate cards, general and parcel & waybill boxes) and the Addresses tab (list and Add address modal).
 
 ## Open questions
 

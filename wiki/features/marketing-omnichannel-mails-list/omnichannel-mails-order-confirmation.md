@@ -7,7 +7,7 @@ aliases: ["Order confirmation email", "New order email", "Order confirmation per
 tags: [marketing, omnichannel, email, notifications, orders, vat, product-list]
 plan_gates: ["change_email_notifications"]
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -77,7 +77,7 @@ The block is built by the platform at send time; the editor only holds the varia
 
 ### Which language is sent
 
-Each template keeps one version per language. The email is built in the **store's language** (the storefront language in [[settings-general]]): that language's version of the template, or the English version when there is none. The product-list captions follow the same language. Neither the shopper's language nor the admin panel's language is used, and the editor opens the same store-language version. A store run in another language through [[apps-multilang]] is a separate store with its own templates.
+Each template keeps one version per language. The email is built in the **store's language** (the storefront language in [[settings-general]]): that language's version of the template, or the English version when there is none. Hungarian stores have a Hungarian version of every customer email since 13.11.2026 ([[omnichannel-mails-customisation-limits]]). The product-list captions follow the same language. Neither the shopper's language nor the admin panel's language is used, and the editor opens the same store-language version. A store run in another language through [[apps-multilang]] is a separate store with its own templates.
 
 ### When it is not sent
 

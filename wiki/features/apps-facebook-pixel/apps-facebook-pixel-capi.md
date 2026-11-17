@@ -7,7 +7,7 @@ aliases: ["Facebook CAPI", "Meta Conversions API", "Facebook CAPI gating", "Face
 tags: [apps, facebook, meta, capi, conversions-api, tracking, gdpr, pii]
 plan_gates: ["facebook.capi"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -54,7 +54,7 @@ If any gate fails, only the browser pixel fires.
 
 ### Targeting cookie group gates BOTH legs
 
-Both legs check the visitor's `targeting` answer. Before any answer it counts as accepted, so both fire from the first page. After a refusal the pixel is not loaded; the browser still posts events to the store's `/pixel/v2/…` address, but the store sends nothing to Meta. See [[apps-gdpr-overview-script-gating]].
+Both legs check the visitor's `targeting` answer. Before any answer it counts as the group's saved Default state: accepted as shipped, so both fire from the first page; saved off, neither fires until the visitor accepts ([[apps-gdpr-cookies-groups]]; until 09.11.2026 a group saved off still fired). After a refusal the pixel is not loaded; the browser still posts events to the store's `/pixel/v2/…` address, but the store sends nothing to Meta. See [[apps-gdpr-overview-script-gating]].
 
 ### PII matching parameters
 

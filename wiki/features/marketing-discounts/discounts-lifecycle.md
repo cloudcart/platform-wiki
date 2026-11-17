@@ -7,7 +7,7 @@ aliases: ["Discount lifecycle", "Discount scheduling", "Discount start date", "D
 tags: [marketing, discounts, promotions, lifecycle, scheduling]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -87,7 +87,7 @@ The `uses` counter only counts orders in one of the **counted statuses**, config
 
 ### Bulk operations + delete
 
-Bulk status change applies to every selected row immediately. A discount used in a smart collection or an XML import / sync task cannot be deleted: *"This discount cannot be deleted because it is still used in: ..."*. Otherwise bulk-delete removes the discount; its targets, customer_groups, customers, per-variant fixed rows and Code PRO codes go with it (verify). Historical order-discount rows survive for analytics — [[analytics-top-order-discounts]] / [[analytics-top-order-product-discounts]]. A list delete sends no `discount.deleted` webhook; see [[discounts-audit-trail]].
+Bulk status change applies to every selected row immediately. A discount used in a smart collection or an XML import / sync task cannot be deleted: *"This discount cannot be deleted because it is still used in: ..."*. Otherwise bulk-delete removes the discount; its targets, customer_groups, customers, per-variant fixed rows and Code PRO codes go with it (verify). Historical order-discount rows survive for analytics — [[analytics-top-order-discounts]] / [[analytics-top-order-product-discounts]]. A list delete sends no `discount.deleted` webhook; see [[discounts-audit-trail]]. Deleting one discount with the row's **X** failed until 16.11.2026 with an *"ids required"*-type error (nothing was deleted). Fixed since then.
 
 ## Related
 

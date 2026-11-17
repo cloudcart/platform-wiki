@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Order processing pipeline → Recalculation & freeze"
-aliases: ["Order recalculation", "Order totals recalculation", "recalculate_locked", "Order freeze model", "What recalculates on order edit", "Frozen vs live order totals", "Payment method change recalculation", "COD fee on payment change", "payer side", "is_seller_payer_shipping", "Преизчисляване на поръчка", "Заключване на преизчислението", "Смяна на метод на плащане преизчисление"]
+aliases: ["Order recalculation", "Paid amount after order edit", "Payment amount after edit", "Order totals recalculation", "recalculate_locked", "Order freeze model", "What recalculates on order edit", "Frozen vs live order totals", "Payment method change recalculation", "COD fee on payment change", "payer side", "is_seller_payer_shipping", "Преизчисляване на поръчка", "Заключване на преизчислението", "Смяна на метод на плащане преизчисление"]
 tags: [orders, lifecycle, recalculation, totals, payment, shipping, freeze, concepts]
 plan_gates: []
 created: 2026-06-13
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 7
 ---
 
@@ -61,27 +61,22 @@ Not covered here:
 
 ### What the payment method carries into the recalculation
 
-Switching the payment method re-derives **all** of these from the *new* provider:
-
-1. **Payment-linked fee (COD surcharge).** Fees tied to the *old* provider are removed; fees configured for the *new* provider (matched to the order's geo-zone) are re-added. So a COD surcharge re-appears **only if** a COD fee is configured for that zone + payment. See [[shipping-provider-mech-cod]] / [[tax-fees-vs-vat]].
-2. **Per-provider automatic discount.** A provider can carry its **own discount** — `flat`, `percent`, or `shipping` with a value — applied as an order discount in the `payment` group (type `payment-{type}-{provider}`). It applies only for those three types; `flat`/`percent` need a value ≥ 0; a `flat` discount is **skipped** when its value exceeds the order total.
-3. **Payment-tied free shipping.** A method can carry free shipping (an order discount of type `payment-shipping-{provider}`); when present it both affects the shipping line and forces the payer side to **sender**.
-4. **Payer side — who pays shipping.** Driven by the provider's `is_seller_payer_shipping` flag. The side is forced to **sender (seller pays)** when *any* hold: the provider is seller-payer, the order is `paid`/`completed`, the order has free shipping, or the method uses a fixed-price shipping model (`fixed_price` / `fixed_weight` / `calculator_fixed` / `price_and_weight`). The side sets the **cash collected at the door** and the **waybill payer side** — see [[shipping-provider-mech-waybill]].
-5. **Payment-targeted Cart Rules / discounts.** A [[apps-cart-rules|Cart Rule]] or discount conditioned on the payment method activates or deactivates when the provider changes.
-6. **Cash-on-delivery mode.** `provider == cod` flips the order into COD mode — the COD amount on the waybill and eligibility for the automatic COD paid-sync ([[orders-sync-cod]]).
+Switching the payment method re-derives six payment-inherited conditions from the *new* provider (fee, per-provider discount, payment-tied free shipping, payer side, payment-targeted Cart Rules, COD mode) — the full list, and why the visible effect varies, is on [[order-pipeline-recalculation-payment-method]].
 
 ### What does NOT recalculate (frozen)
 
 - **The tax rate** — snapshotted at placement; later tax-setting changes don't move historical orders ([[tax-order-snapshot]]).
 - **Shipping price on a paid order** — frozen by the lock until force-unlocked.
+- **The amount of a settled payment.** After a recalculation the platform moves the order's latest payment to the new amount due, but only while that payment is still open: cash on delivery not yet collected, a bank transfer, an unpaid online attempt, an authorization hold. A payment already **completed** or **refunded** keeps the amount that was actually paid, so an edit that raises or lowers the total (for example a shipping address moved into a VAT zone after payment) shows as a gap between the order total and the paid amount, not as a paid amount nobody paid. Until 2026-11-09 such an edit rewrote the paid amount to the new total.
 - This keeps historical orders accurate after later rate, fee or shipping changes.
 
-### Why the visible effect of a payment-method change varies
+## Aspect pages
 
-What actually moves when the merchant switches the payment method depends on what the *new* provider carries: whether a COD fee is configured for the zone, whether the provider has its own discount or payment-tied free shipping, its `is_seller_payer_shipping` flag, and whether the order is already paid (locked). When the new provider carries none of these, the change is limited to the provider name and a reset payment status — the totals look unchanged even though the recalculation did run.
+- [[order-pipeline-recalculation-payment-method]] — the six conditions a payment-method change re-derives from the new provider, and why the visible effect varies.
 
 ## Related
 
+- [[order-pipeline-recalculation-payment-method]] — what a payment-method change re-derives.
 - [[order-processing-pipeline]] — hub.
 - [[order-pipeline-stage-5-edit]] — the per-edit side-effect matrix (line / discount / shipping / note / archive).
 - [[order-pipeline-stage-2-status]] — status change engages the lock + forces the payer side.
@@ -97,4 +92,4 @@ What actually moves when the merchant switches the payment method depends on wha
 
 ## Open Questions
 
-- The **stage** the payment discount lands in is settled — the before-shipping discount stage, before shipping & VAT (see [[order-totals-pipeline]]). Its exact priority *among the other discounts in that stage* follows [[discount-stacking-evaluation-order]]; the payment group's precise position in that chain is not yet pinned down. (verify)
+- The open question on the payment discount's position in the discount chain lives on [[order-pipeline-recalculation-payment-method]].

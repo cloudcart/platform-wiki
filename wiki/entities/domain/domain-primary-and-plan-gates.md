@@ -3,7 +3,7 @@ type: entity
 aliases: ["Primary domain", "Set as primary", "Set as primary verification", "Hard redirect on primary change", "External vs CloudCart-purchased", "External domain quota", "cname plan feature", "custom_hostname plan feature", "Add domain quota", "IDN support", "Punycode storage"]
 tags: [settings, apps, domains, ssl, plan-gates, entity]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -48,7 +48,7 @@ All three gates must pass before the primary marker moves.
 Domains carry one of two `source` values that drive entirely different billing behaviour:
 
 - **External** (`source = external`): the merchant brought the Domain from another registrar (GoDaddy, Namecheap, etc.). They change the nameservers to point at CloudCart's Cloudflare nameservers (or add a CNAME for Custom Hostname mode). **CloudCart does NOT manage renewal or pay for these** — the merchant continues to pay their original registrar. The renewal warning chip on [[settings-domains]] does not appear for external Domains.
-- **CloudCart-purchased** (`source = cloudcart`): bought through the in-admin Buy a Domain flow via the integrated reseller. **CloudCart pays the registrar on the merchant's behalf** at registration; the registration is renewed only when the merchant clicks **Renew** (charged to the plan's card). WHOIS Privacy is automatically enabled (the public WHOIS lookup shows the registrar's privacy proxy, not the merchant's real address). A daily admin alert warns from one month before to one month after expiry ([[settings-domains-add-flow]]). Renewal price may differ from the initial purchase price (reflects current registrar pricing).
+- **CloudCart-purchased** (`source = cloudcart`): bought through the in-admin Buy a Domain flow via the integrated reseller. **CloudCart pays the registrar on the merchant's behalf** at registration; the registration is renewed only when the merchant clicks **Renew** (charged to the plan's card). WHOIS Privacy is automatically enabled (the public WHOIS lookup shows the registrar's privacy proxy, not the merchant's real address). A daily admin alert warns from one month before to one month after expiry ([[settings-domains-add-flow]]). Renewal price may differ from the initial purchase price (reflects current registrar pricing). The store owner can move it to another registrar at any time after its first 60 days; once that completes it is billed by the new registrar and becomes an External Domain on the store ([[settings-domains-transfer-out]]).
 
 ### Plan-gated external-domain quota
 
@@ -63,12 +63,12 @@ After payment, the slot is unlocked and the Domain can be attached. The current 
 
 Removing a Domain from [[settings-domains]] triggers:
 
-- Cloudflare DNS records removal (failures swallowed silently).
-- Cloudflare Custom Hostname binding removal (when applicable).
+- No zone removal: the Domain's Cloudflare zone and its records stay in CloudCart's account.
+- Cloudflare Custom Hostname binding removal (when applicable; failures swallowed silently).
 - SSL certificate record deletion.
 - Domain row deletion.
 
-Re-adding the same Domain later starts from scratch — no DNS history preserved. If the merchant has custom DNS records they want to keep, they should export / record them before removing the Domain. Removing the Domain does NOT auto-cancel the underlying registrar registration for CloudCart-purchased Domains — full cancellation / transfer requires CloudCart support. See [[domain-lifecycle]] for the full removal phase.
+Re-adding the same Domain later reuses its zone, so its records come back ([[settings-domains-deletion]]). Removing the Domain does NOT auto-cancel the underlying registrar registration for CloudCart-purchased Domains. To move such a Domain to another registrar, the store owner uses **Transfer to another registrar** on its row ([[settings-domains-transfer-out]]). There is no way to cancel a registration early, in the admin or behind it: CloudCart's link to the registrar only registers, renews, locks and unlocks domains and hands out transfer codes. A registration that is not renewed simply runs out on its expiry date; nothing renews it unless **Renew** is clicked. See [[domain-lifecycle]] for the full removal phase.
 
 ### IDN (internationalised domain names) are supported
 
@@ -91,4 +91,4 @@ Non-ASCII domains (Cyrillic / Greek / Arabic, etc.) are accepted by the Add Doma
 
 ## Open Questions
 
-- ⏸️ Whether the CloudCart-purchased domain renewal price is shown to the merchant BEFORE renewal (so they can pre-empt the charge) or only AFTER as an invoice line. `(verify)`
+- ✅ Resolved: the renewal price is shown before any charge, in the checkout the **Renew** link opens ([[settings-domains-add-flow]]).

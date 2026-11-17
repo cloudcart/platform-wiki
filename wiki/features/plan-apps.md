@@ -7,7 +7,7 @@ aliases: ["Plan apps", "Paid apps", "Apps catalog (plan)", "Apps tab", "Плат
 tags: [plans, plan-apps, apps, subscription-billing]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 6
 ---
 # Plan Apps
@@ -98,14 +98,15 @@ The **Cancel** action does NOT open an in-screen modal — it routes to [[subscr
 
 ### No trial flow on this screen
 
-Even though many paid apps support trial periods (`trial_days > 0`), the trial decision happens on the destination app overview / settings page, not on this card grid. The merchant clicks *Get app*, lands on the app's own page, and chooses *Start trial* there. See [[apps]].
+Even though many paid apps support trial periods (`trial_days > 0`), the trial decision happens on the destination app overview / settings page, not on this card grid. The merchant clicks *Get app*, lands on the app's own page, and chooses *Start trial* there. See [[apps]]. A trial is offered once per store and app: a store that ever subscribed to the app buys it instead. What happens when an app's subscription lapses (hidden from the storefront at once, uninstalled within about 12 hours with an alert) is on [[plan-gates-paid-apps]].
 
 ### Description fallback
 
-Each card shows the short description when set, falling back to the full description. The fallback is purely cosmetic — only one of the two strings is ever shown, with *Show more* applied if it overflows.
+The short / full description fallback (see Settings & fields) is purely cosmetic — only one of the two strings is ever shown.
 
 ## Related
 
+- [[plan-gates-paid-apps]] — paid app entitlement: install, trial, unpaid.
 - [[apps]] — the main marketplace catalog (free + paid + ecosystem); the plan-apps tab is a filtered subset.
 - [[plans]] — pick-a-plan catalog.
 - [[plan-features]] — buy additional quota on individual features.

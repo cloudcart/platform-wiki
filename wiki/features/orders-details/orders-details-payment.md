@@ -7,7 +7,7 @@ aliases: ["Order payment row", "Payment action row", "Change payment provider", 
 tags: [orders, order-details, payment, refund, capture, mark-paid, payment-log]
 plan_gates: ["authorize_payment"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 6
 ---
 
@@ -22,6 +22,11 @@ The **Payment action row** in the main column of the order details page surfaces
 ## Where to find it
 
 Main column of `/admin/orders/details/<order_id>`, below the products table, alongside the **Shipping** + **Fulfillment** rows. Rendered whenever the order has a payment record.
+
+## Aspect pages
+
+- [[orders-details-payment-rules]] — what narrows or locks the **Change provider** dropdown, the Refund permission and its two behaviours, authorisation auto-cancel, the capture plan gate.
+- [[orders-details-payment-log]] — the **View more** payment-details panel and the **Full LOG** request / response history (provider allowlist).
 
 ## What the merchant can do here
 
@@ -59,18 +64,9 @@ Triggered by **Mark as paid**. POSTs to `admin.orders.payment.mark_paid`. One fi
 ### Mokka / Klear manual-confirmation modal
 
 Triggered by **Confirm** in the Mokka / Klear sub-row. POSTs to `admin.orders.payment.manual`. One field: **Document number** (`document_number`, text input, autofocused, prefilled with the next invoice number when available). Full flow: [[orders-payment-manual]].
+### View more panel and Full LOG
 
-### Payment details inline panel (View more)
-
-An inline expansion (not a modal) showing a read-only payment table: payment number (`site_reference_id`), `provider_reference_id`, last-update date / time, payment status badge, and formatted amount. The payment-actions cog (same secondary-action list as above) is nested inside this panel. For pending payments (`is_not_paid`), the panel auto-opens on load.
-
-When the gateway has rich `provider_data` (transactions, auth codes), a **Full LOG** link is surfaced top-right of the panel — opens the per-payment request/response log (route `admin.orders.payment.log`) in a new tab.
-
-### Payment Log (Full LOG link)
-
-The single place to read the **full request/response history** the platform exchanged with the provider for one order — covers both **card-gateway exchanges** (authorize / capture / refund / sync / 3DS callbacks to the bank) and **BNPL request exchanges** (loan-application / status-poll / confirm / refund calls to the lender), in one unified timeline. To reach it: open the order, scroll to the **Payment** row, click **View more**, then **Full LOG**. Each entry shows **Date**, **Action**, **Sender**, **Receiver**, **REQUEST** body, **RESPONSE** body, separated by `=========================`.
-
-**Supported provider allowlist** — the Full LOG link renders only for these 17 provider keys (verified 2026-11-09): card gateways `borica_way4`, `raiffeisen`, `dsk_bank`, `nestpay`, `euplatesc`, `cardlink`, `cib_bank`, `btepos`, `icard`, `cloudcart_pay`, `revolut`, `simple_pay`; BNPL `iute`, `payapp`, `dsk_bnpl`, `fibank_bnpl`, `plati_posle`. Other providers (Fibank, myPOS, Stripe, Braintree, EveryPay, Mokka, Klear, TBI Bank, Mollie, PayPal, etc.) write to the same log, but no Full LOG link shows: only CloudCart staff read those entries.
+**View more** expands a read-only payment table inline (auto-open for unpaid payments); its **Full LOG** link opens the full request / response history with the provider, shown only for an allowlist of 17 providers. Detail on [[orders-details-payment-log]].
 
 ## Settings & fields
 
@@ -83,48 +79,9 @@ The selectable providers in **Change provider** are gated by:
 
 ## Business rules
 
-### Payment provider dropdown — gated by `manual_order_payments`
+### Provider dropdown, Refund and authorization rules
 
-The provider select omits providers by order type:
-
-- **Storefront-created orders**: all installed providers (except `tbi`). A payment link sent for such an order also keeps every method.
-- **Orders created in the admin**: only providers whose codes are in `manual_order_payments` (on [[settings-cart]]), also after the draft is confirmed and on the payment link; if the setting is null, all are listed.
-
-The dropdown is also auto-DISABLED when the order has no products yet, or no shipping configured (for non-digital orders).
-
-### Payment provider dropdown — filtered by digital + shipping type
-
-On top of the gating above, the offered providers are filtered by the order's **contents** and **shipping type** — so the merchant can't always switch to every installed method:
-
-- **Digital-only order** → only **online** payment providers are listed; offline methods (Cash on delivery, bank transfer) are hidden, since a digital order has nothing to collect on delivery.
-- **Local-pickup (marketplace) shipping** → **Cash on delivery is hidden**, and the pay-on-pickup provider (`pop`) appears **only** for marketplace shipping (it's hidden for normal courier shipping).
-
-This is why a method that exists on the store can still be missing from a specific order's Change-provider dropdown — the order's digital-ness and shipping type narrow the list.
-
-### Payment provider dropdown — locked after certain statuses
-
-The dropdown is HIDDEN once the order reaches any of `authorized`, `completed`, `paid`, `refunded` — or once fulfillment is done. The provider is then locked.
-
-### Refund permission
-
-**Refund** requires the `orders.refund` permission on the admin's role AND a gateway that supports refund. Without either, the button is hidden even on a `completed` payment. See [[settings-staff]].
-
-### The Refund button does TWO different things
-
-Same red **Refund** label, two behaviours, decided by whether the order is **returnable** (invoiced or ready to be, not already fully returned, not in a negative status):
-
-- **Returnable** → clicking **Refund** opens the **full return modal**, pre-set to the *By card* refund method. The merchant ends up creating a return record — which is what drives the restock and the credit note. See [[orders-details-returns]].
-- **Not returnable** → clicking **Refund** fires the direct gateway refund behind a plain confirmation dialog. See [[orders-payment-refund]].
-
-Merchants who expect "one click = money back at the gateway" are surprised by the modal. It is the intended path: refunding an invoiced order without a return would leave the fiscal documents inconsistent.
-
-### Authorization auto-cancel on negative status
-
-When the merchant moves an order to ANY negative status (cancelled / refunded / voided / failed / chargebacked / disputed / timeouted) AND there's an outstanding authorisation hold, the platform automatically cancels the authorisation with the provider. No need to click **Cancel authorization** first.
-
-### Capture authorization is plan-gated
-
-The capture flow requires the `authorize_payment` plan-feature — see [[orders-payment-capture]].
+**Change provider** is narrowed by `manual_order_payments` (admin-created orders), by digital-only contents and shipping type, and is hidden once the order is `authorized` / `paid` / `completed` / `refunded` or fulfilled. **Refund** needs the `orders.refund` permission and opens the return modal on a returnable order. A negative status auto-cancels an authorisation hold; capture is plan-gated. Detail on [[orders-details-payment-rules]].
 
 ### Mokka / Klear confirmation is a separate flow
 
@@ -133,6 +90,10 @@ Mokka and Klear BNPL providers route through a manual-confirmation modal distinc
 ### Lease action is one-click
 
 The **Lease** action (cog dropdown, credit-type providers) re-sends the leasing-application email to the customer. No modal — just a toast *"Leasing request sent successfully"*. Used for consumer-credit providers.
+
+### The paid amount does not follow a later edit
+
+The amount in the payment row is the amount of the order's latest payment. An edit that changes the order total (products, discounts, shipping, a shipping address that changes VAT) moves that amount only while the payment is open: cash on delivery not yet collected, bank transfer, an unpaid online attempt, an authorization hold. A **completed** or **refunded** payment keeps what was actually paid, so the order total and the paid amount can differ after the edit. See [[order-pipeline-recalculation]].
 
 ### `order.updated` webhook fires on every payment action
 

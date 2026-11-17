@@ -7,7 +7,7 @@ aliases: ["Customer import concurrent lock", "Customer import 409", "Reset stuck
 tags: [customers, import, concurrency, lock, cancel, self-healing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 

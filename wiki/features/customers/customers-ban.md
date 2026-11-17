@@ -7,7 +7,7 @@ aliases: ["Ban customer", "Unban customer", "Customer ban", "Banned customers", 
 tags: [customers, ban, moderation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 

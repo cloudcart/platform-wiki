@@ -7,7 +7,7 @@ aliases: ["Customer billing address API", "api-customer-billing-address", "Billi
 tags: [customers, addresses, billing, api, json-api-v2]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 

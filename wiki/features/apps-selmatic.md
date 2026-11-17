@@ -7,7 +7,7 @@ aliases: ["Selmatic", "Selmatic ERP", "Selmatic Bulgaria", "enable disable butto
 tags: [apps, erp, accounting, bulgaria]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 4
 ---
 # Selmatic (Bulgarian ERP)
@@ -48,6 +48,7 @@ Standard apps scope.
 - [[apps]] — App Store.
 - [[apps-microinvest]] / [[apps-posmaster]] — alternative BG ERPs.
 - [[orders-details]] — Selmatic order module may appear in the sidebar.
+- [[apps-selmatic-tabs]] — the screen tab by tab.
 
 ## How it works (verified against backend)
 
@@ -122,38 +123,11 @@ The integration supports comparison by SKU (default), EAN, or barcode — chosen
 
 ## UI structure — tabs + sub-flows
 
-ErpMain shell. Visible tabs (in order): **Overview**, **Status**, **Settings**, **Categories mapping**, **Processed products**, **Import history** (+ drilldown).
+ErpMain shell. Visible tabs (in order): **Overview**, **Status**, **Settings**, **Categories mapping**, **Processed products**, **Import history** (+ drilldown). The Settings tab's four credential fields and image-source modal, the categories-mapping modal, the missing Tasks tab and the order-details module are on [[apps-selmatic-tabs]].
 
-### Settings tab — credentials + DatabaseStructure modal
+## Aspect pages
 
-The `Credentials.vue` exposes **four required fields** (Selmatic exposes a local MS-SQL-style endpoint):
-- **Host** (string, required) — error "Invalid credentials" surfaces on failure.
-- **Port** (string, required) — validated as integer-parseable ("Port must be an integer", "Port is required").
-- **Username** (string, required).
-- **Password** (`PasswordInputComponent`, required).
-
-The Settings tab also exposes a custom **DatabaseStructure** sub-modal (`Selmatic/components/Tabs/Helpers/DatabaseStructure.vue`) — visible as a separate `SettingModalRow` with a Preview/Edit pattern:
-
-- **Preview**: shows the saved **Images base url** and **Id of the folder containing the images in Google Drive** (label-and-value rows).
-- **Edit** (clicking the row opens a side-sheet modal, size `lg`): two inputs:
-  - **Images base url** (string, error surfaces if `images_base_url` field returns a validation message).
-  - **Id of the folder containing the images in Google Drive** (string).
-
-These two fields are required because Selmatic does not embed images; CloudCart fetches them from a merchant-controlled Google Drive folder. The merchant configures the base URL pattern + the Drive folder ID.
-
-Below the database-structure block, the rest of the Settings tab renders the merchant-controlled flags (`compare_by`, `updates` multi-select of 9 fields, `publish_as_active` / `publish_as_featured` / `publish_as_new`, `require_shipping`, `quantity_tracking`, `continue_sell`, `delete_missing_products` default ON, `show_selmatic_id` toggle, etc.) plus the 15 named **database view ID** fields the Selmatic admin must supply (ITEMS_VIEW_ID, PRICES_VIEW_ID, etc.).
-
-### Categories mapping tab + modal
-
-Standard CategoryMap table + side-sheet MappingModal (Selmatic-category select, CloudCart-category select, Percent 0–500). Required before Status / Products / Tasks unlock when `categoryMapping` is required.
-
-### No Tasks tab
-
-Unlike Microinvest, Selmatic does not expose a Tasks tab — its sync runs purely via the recurring queue mappings (`selmatic_load_quantities_and_prices` every 4 hours, `selmatic_categories` every 8 hours) without per-task drill-down.
-
-### Order-details module
-
-Per the Manager's `orderDetails` method, Selmatic renders a per-order sidebar module on the order details page showing Selmatic-side data (typically the Selmatic order status). See [[orders-details]].
+- [[apps-selmatic-tabs]] — the screen tab by tab: credentials, the DatabaseStructure (images) modal, flags and view IDs, category mapping, no Tasks tab.
 
 ## Open questions
 

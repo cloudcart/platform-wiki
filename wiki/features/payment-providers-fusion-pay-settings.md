@@ -7,7 +7,7 @@ aliases: ["Fusion Pay Settings", "TBI Pay settings", "TBI tiers settings", "На
 tags: [paymentproviders, payment-providers, fusion-pay, tbi-bank, bnpl, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-11-17
 source_count: 1
 ---
 # Settings
@@ -15,6 +15,10 @@ source_count: 1
 ## Purpose
 
 The Settings tab for Fusion Pay is the deepest configuration surface among CloudCart's BNPL integrations — the merchant manages **two parallel credential sets** (test + live), an **installment period range** (min/max/step), a **promotional product-page button** with up to three custom-period tiers, and free-leasing display options. The reseller credentials come from TBI Bank at reseller sign-up; the period and button settings shape what customers see on product pages and in checkout.
+
+### Aspect pages
+
+- [[fusion-pay-settings-tiers]] — the product-page promo button: tier periods, button styles, the no-tiers warning, re-fetch on save.
 
 ## Where to find it
 
@@ -55,6 +59,8 @@ See the field tables below for defaults and validation.
 | Field / Control | What it does | Default | Validation / notes |
 |-----------------|--------------|---------|--------------------|
 | **TBI Calculator** | When ON, TBI's iframe module handles period selection and the three fields below are hidden. | OFF | Switch. Hides `min_period` / `max_period` / `step_period`. |
+
+With **TBI Calculator** on, a headless storefront (the Storefront API, e.g. a Nitrogen store) still lists Fusion Pay among the product's credit offers: the plans are TBI's schemes for the amount and the calculator's category, within each scheme's amount range, and the min / max / step periods are not applied since they are hidden in this mode. Until 10 November 2026 Fusion Pay was left out of a headless product's credit offers in this mode. The classic storefront keeps showing TBI's own calculator. See [[headless-catalogue-reads]].
 | **Min period** | Lower bound (months) of the period range. | Empty | Required when calculator is OFF. Min 3, max 60. |
 | **Max period** | Upper bound (months) of the period range. | Empty | Required when calculator is OFF. Min 3, max 60. |
 | **Step period** | Increment between selectable periods; only periods where `(period − min_period) mod step_period = 0` are offered. | Empty | Required when calculator is OFF. Min 3, max 60. |
@@ -68,24 +74,13 @@ See the field tables below for defaults and validation.
 
 ### TBI tiers (promo button on product page)
 
-The tier section is a **mini-wizard inside the Settings tab**. Flipping the `promo_button` switch ON makes CloudCart fetch TBI's tier multipliers and add one number-input per returned tier (`tier_1`, `tier_2`, `tier_3`), each labelled with the live TBI data.
-
-| Field / Control | What it does | Default | Validation / notes |
-|-----------------|--------------|---------|--------------------|
-| **TBI tiers** (`promo_button`) | Master switch — when ON, fetches TBI's tier multipliers and renders tier inputs; OFF hides them. | OFF | Switch (`trueValue: 1`, `falseValue: 0`). |
-| **"No predefined leasing schemes" warning** | If `promo_button` is ON but TBI returns zero tiers, a slide-up panel renders: *"There are no predefined leasing schemes added to the account."* with an **Update leasing schemes** button to retry. | Hidden | Usually means TBI hasn't activated the tier feature on the merchant's reseller account; the merchant contacts TBI. |
-| **Period for button (tier N)** (one per returned tier) | Months that tier's button uses. Label: *"Period for button (to {amount_format}) — Monthly interest rate: {percent}"*, where `{amount_format}` is the TBI max order amount for the tier and `{percent}` its monthly multiplier. | TBI's recommended period (typically 12 / 48 / 60 for tiers 1 / 2 / 3) | Number input. Range 3-60. Visible only when `promo_button` = 1; auto-populated from TBI. |
-| **Select button for product page** (`promo_button_id`) | Picks one of four button visual styles, shown as a radio group with mock-up previews ("Buy with [Fusion Pay logo] / 3 installments of BGN 123.40"): orange background (white logo), black background (white logo), white background (black logo), and a tinted variant. | None | Radio. Visible only when `promo_button` = 1. Saved as `configuration.promo_button_id`. |
+With **TBI tiers** (`promo_button`) on, CloudCart fetches TBI's tier multipliers and shows one **Period for button** input per returned tier, plus **Select button for product page** (four styles); with no tiers returned, a *"There are no predefined leasing schemes added to the account."* warning appears. Fields and the re-fetch on save: [[fusion-pay-settings-tiers]].
 
 ## Business rules
 
 ### Two parallel credential sets
 
 The merchant maintains both test and live credentials simultaneously. The **mode** switch picks which set is active for the storefront. Switching modes does NOT erase the inactive set — the merchant can flip back. This is the same pattern as Revolut / Stripe in CloudCart.
-
-### Tier multipliers are re-fetched on save
-
-On save, CloudCart re-fetches the tier data (saved as `tierSettings`) whenever **any** of the three tier periods (`tier_1`, `tier_2`, `tier_3`) is present in the submitted configuration — not only when `promo_button` is on, so changing a period value alone triggers a fresh fetch. The `promo_button` flag only controls whether the storefront button renders. TBI returns per-tier max order amounts and monthly-rate multipliers (as percentages), cached so the button shows amount/rate labels without re-calling TBI on every page load. _(verified)_
 
 ### Period filtering at checkout
 
@@ -106,6 +101,7 @@ Both `live` and `test` endpoints share the same TBI base URL — the mode switch
 
 - [[payment-providers-fusion-pay]] — parent hub for Fusion Pay.
 - [[payment-providers-fusion-pay-schemes]] — per-product TBI free-leasing scheme mapping.
+- [[fusion-pay-settings-tiers]] — the TBI tiers box and its re-fetch on save.
 - [[payment-providers-tbi]] — the legacy TBI integration (no API, local rate calculation only).
 - [[payment-providers]] — top-level Payment Providers area.
 

@@ -3,14 +3,15 @@ type: entity
 aliases: ["Personal Access Token", "PAT", "PAT Token", "CLI Token", "GraphQL token", "Personal API token", "Личен достъп", "PAT токен"]
 tags: [settings, security, tokens, cli, graphql, developer, entity]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 1
 ---
+
 # Personal Access Token
 
 ## Identity
 
-A **Personal Access Token (PAT)** is a per-admin, scope-aware credential the merchant generates so the **CloudCart CLI** and the **GraphQL API** can authenticate as a specific admin user. It is bound to **one admin account**, carries **fine-grained scopes** (e.g., `orders:read`, `products`, `inventory`), supports an optional **expiration date** and **IP allowlist** (including CIDR ranges), and is **revealed exactly once** at creation — only a SHA-256 hash is stored, so the value is gone once the create modal closes. The merchant manages PATs from [[settings-pat-tokens]] (Sidebar → Settings → Account → PAT Tokens).
+A **Personal Access Token (PAT)** is a per-admin, scope-aware credential the merchant generates so the **CloudCart CLI** and the **GraphQL API** can authenticate as a specific admin user. It is bound to **one admin account**, carries **fine-grained scopes** (e.g., `orders:read`, `products`, `inventory`), supports an optional **expiration date** and **IP allowlist** (including CIDR ranges), and is **revealed exactly once** at creation. The merchant manages PATs from [[settings-pat-tokens]] (Sidebar → Settings → Account → PAT Tokens).
 
 A PAT is intentionally **distinct from an [[api-key|API Key]]** — the screen contrasts the two so the merchant picks the right credential. API Keys are coarser (store-wide, used for webhook auth via the `X-CloudCart-ApiKey` header); PATs are finer (tied to the owner, with chosen scopes, shown once). Reach for a PAT for least-privilege automation — a CI build that only reads orders gets `orders:read`.
 
@@ -40,17 +41,17 @@ A PAT is intentionally **distinct from an [[api-key|API Key]]** — the screen c
 | **Revoked at** | n/a — auto, set on delete | Distinguishes "never used" from "used and then revoked". |
 | **Owning admin** (`admin_id`) | n/a — set to the creator | Tied to one admin account. When that admin is removed from [[settings-staff]], all their PATs are deleted. |
 
-The per-admin maximum is **100 tokens** (fixed, NOT plan-based). Since only the store **owner** can create PATs, this is effectively a **100-tokens-per-store** ceiling. Reaching the cap disables Create until a token is deleted.
+The per-admin maximum is **100 tokens** (fixed, NOT plan-based). A token can itself manage tokens through the [[admin-graphql-api]] only when it is **Full Access** ([[settings-pat-tokens-scopes]]). Since only the store **owner** can create PATs, this is effectively a **100-tokens-per-store** ceiling. Reaching the cap disables Create until a token is deleted.
 
 ### Scope catalog (NOT plan-dependent)
 
-The scope list is fixed: 2 primary scopes (`full-access`, `read-only`) plus 16 granular scopes (`products`, `products:read`, `orders`, `orders:read`, `customers`, `customers:read`, `settings`, `settings:read`, `metaobjects`, `metaobjects:read`, `inventory`, `discounts`, `blog`, `blog:read`, `webhooks`, `webhooks:read`), fetched at `/admin/api/core/account/cli-tokens/scopes`. Scopes and the 100-token cap are the same on every plan.
+The scope list is fixed: 2 primary scopes (`full-access`, `read-only`) plus 16 granular scopes (`products`, `products:read`, `orders`, `orders:read`, `customers`, `customers:read`, `settings`, `settings:read`, `metaobjects`, `metaobjects:read`, `inventory`, `discounts`, `blog`, `blog:read`, `webhooks`, `webhooks:read`), fetched at `/admin/api/core/account/cli-tokens/scopes`.
 
 **Permission-tree downgrade does NOT auto-revoke tokens.** A token keeps working for its declared scopes after the issuing admin's permission tree is narrowed — scopes are validated against the static catalog at runtime, not the current permission tree. To revoke a downgraded admin's tokens, delete or deactivate them manually.
 
 ### Deactivate (Active OFF) vs delete
 
-Deactivation flips the `active` flag and the token is immediately rejected — for request validation, identical to deletion. Differences: the audit row stays (re-enable later), and the slot still **counts against the 10-token cap**.
+Deactivation flips the `active` flag and the token is immediately rejected — for request validation, identical to deletion. Differences: the audit row stays (re-enable later), and the slot still **counts against the 100-token cap**.
 
 **Store-owner transfer deletes ALL PATs.** PATs are bound to the owner's admin record. If the owner is removed or owner-change moves to a new admin record, that admin's PATs are deleted — they do **NOT** migrate; the new owner must regenerate them.
 
@@ -65,7 +66,7 @@ The validation endpoint returns `{valid: false, error: "<message>"}` with HTTP *
 
 ## Where it appears
 
-- [[settings-pat-tokens]] — the master management screen (Sidebar → Settings → Account → PAT Tokens): create, edit, toggle Active, delete, bulk-delete. Shows the count chip *"`<N>` of `<max>` tokens"* and the scope / IP / expiration controls in the modal.
+- [[settings-pat-tokens]] — the master management screen: create, edit, toggle Active, delete, bulk-delete. Shows the count chip *"`<N>` of `<max>` tokens"* and the scope / IP / expiration controls in the modal.
 - [[settings-api-keys]] — the sibling credential screen; merchants compare API Key vs PAT here. The two screens mirror each other in layout.
 - [[account-cc2fa]] — 2FA on the admin's account; recommended for any admin holding PATs, since a compromised password with no 2FA compromises every PAT they own.
 - CloudCart CLI — uses the PAT as its bearer credential when calling the admin API.
@@ -84,7 +85,7 @@ The validation endpoint returns `{valid: false, error: "<message>"}` with HTTP *
 ### Cross-cutting concepts
 
 - [[merchant-roles]] — only the store **owner** can create PATs; Moderators and Administrators are rejected with *"Only store owners can create CLI tokens"*. Permission-tree grants restrict which scopes the owner can grant.
-- [[plan-gates]] — the 100-token cap is fixed, not plan-based. Admin GraphQL allows 300 requests a minute per store address; the JSON-API v2 budget depends on the plan (see [[settings-api-keys-rate-limits]]).
+- [[plan-gates]] — Admin GraphQL allows 300 requests a minute per store address; the JSON-API v2 budget depends on the plan (see [[settings-api-keys-rate-limits]]).
 
 ### Settings & feature pages
 

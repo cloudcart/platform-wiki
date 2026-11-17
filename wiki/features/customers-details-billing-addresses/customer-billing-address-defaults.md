@@ -7,7 +7,7 @@ aliases: ["Default billing address", "Set as default billing", "default_billing_
 tags: [customers, addresses, billing, defaults]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 

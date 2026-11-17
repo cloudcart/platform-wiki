@@ -7,7 +7,7 @@ aliases: ["Shipping", "Shipping methods", "Shipping providers", "Shipping settin
 tags: [settings, shipping, providers, geo-zones, integrations]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 7
 ---
 # Shipping
@@ -60,22 +60,11 @@ Top-level fields surfaced on this hub. Per-method edit fields with verbatim sett
 
 ### List columns
 
-| Column | What it shows |
-|--------|---------------|
-| **Name** | Logo + name. **Recommended** badge if tagged. Parameters line: type + scope (e.g., *"Price based to address"*, *"Weight based to office"*, *"Local Pickup"*). |
-| **Delivery time** | Only when the [[apps-shipping-hours-settings|Shipping Hours]] app is installed. |
-| **Deliver to** | *"Global"* / *"Regions are determined by the provider"* / a specific [[settings-geo-zones]] name. When the zone has multiple conditions, shows `<first condition> and {N} other conditions`. |
-| **Show in store** | Per-row active toggle. Maps to the method's `active` boolean; reflects on the storefront immediately, no cache delay (see [[settings-shipping-lifecycle]]). |
-| _(actions)_ | Trash-can icon (delete). |
+**Name** (logo, name, **Recommended** badge, parameters line of type + scope), **Delivery time** (only with the [[apps-shipping-hours-settings|Shipping Hours]] app), **Deliver to** (*"Global"* / *"Regions are determined by the provider"* / a [[settings-geo-zones]] name), **Show in store** (maps to the method's `active` boolean; live on the storefront immediately, no cache delay — [[settings-shipping-lifecycle]]) and a trash-can delete icon. Cell by cell: [[settings-shipping-list-and-add]].
 
 ### Add modal Custom type keys
 
-| Card | `type` key |
-|------|-----------|
-| Based on price | `price` |
-| Based on weight | `weight` |
-| Based on price and weight | `price_and_weight` |
-| Local Pickup | `marketplace` |
+Based on price → `price`, Based on weight → `weight`, Based on price and weight → `price_and_weight`, Local Pickup → `marketplace` (cards in full: [[settings-shipping-custom-rates]]).
 
 ## Business rules
 
@@ -109,9 +98,9 @@ For integrations that support cash-on-delivery (Econt, Speedy, etc.), the *"Auto
 - [[checkout-step-shipping]] — storefront-side shipping channel picker (address / office / locker / marketplace).
 - [[checkout-step-shipping-method]] — storefront-side method picker (provider × service).
 
-- [[shipping-calc-rate-models]] — rate-table semantics: when a method uses a from/to rate table (по тегло / по цена), an **empty upper bound (`до` / `to`) means no upper limit — the bracket runs to infinity** (both bounds inclusive). A blank top row is intended, not invalid, and never hides the method at checkout.
+- [[shipping-calc-rate-models]] — rate-table semantics (по тегло / по цена): an **empty upper bound (`до` / `to`) means no upper limit** (both bounds inclusive); a blank top row is intended and never hides the method at checkout.
 - [[settings]] — parent hub.
-- [[settings-cart]] — DEFAULT shipping type / provider / "auto-select if only one" toggles live here.
+- [[settings-cart]] — shipping defaults (see Business rules).
 - [[settings-geo-zones]] — region definitions used by the **Deliver to** column for Custom methods.
 - [[settings-geo-distances]] / [[geo-polygons-settings-main-new]] — advanced geo-zone configs.
 - [[settings-payment-providers]] — payment methods paired with each shipping method via the allowed-payments multi-select.

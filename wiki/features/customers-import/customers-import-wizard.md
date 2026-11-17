@@ -7,7 +7,7 @@ aliases: ["Import customers wizard", "Customer import wizard", "Import customers
 tags: [customers, import, csv, wizard, ui]
 plan_gates: ["customer_import"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -30,8 +30,8 @@ Sidebar → **Customers** → click **Import** in the page header (top-right, ne
 ### Step 0: 2FA authorisation
 
 - Click the **Import** button in the Customers list header.
-- A **Two-factor authentication** modal opens (the `CC2FaAction` component with `action="import_customers"`) with the standard authenticator-app or email code prompt (see [[account-cc2fa]], [[account-cc2fa-email]]).
-- On valid code, the wizard modal opens and the 2FA hash is passed as a `v-model:hash` prop to scope subsequent API calls to this verified session.
+- A **Two-factor authentication** window opens with the standard authenticator-app or e-mailed code prompt (see [[account-cc2fa]], [[account-cc2fa-email]]). When CloudCart's code step is switched off, the wizard opens at once.
+- On a valid code, the wizard opens tied to this verified session.
 
 Full 2FA + permission mechanics live on [[customers-import-plan-gates]].
 
@@ -83,6 +83,7 @@ The Step 1 / Step 2 field map + validation strings live on [[customers-import-fi
 
 - **Modal-only — no dedicated route.** Closing the X at any stage does NOT cancel a queued job (jobs queued at Step 2 Submit run regardless).
 - **Back from STEP 2 preserves Step 1 state** (the file and the `has_header_line` / `customer_group_id` settings are kept in component state, NOT re-uploaded).
+- **Choosing another file starts over.** After going Back, picking a different file drops the uploaded one and its mapping; **Next** uploads the new file.
 - **The 2FA hash threads through every API call.** If the 2FA session expires mid-wizard, subsequent calls return 401 and the wizard surfaces the error inline.
 - **Session storage.** Step 1 settings (`has_header_line`, `customer_group_id`, mapped binds) are stored under the session key `customers_csv_import_settings`. Restarting Step 1 overwrites the stored config; the merchant doesn't need to clean session state manually.
 
@@ -94,7 +95,7 @@ The Step 1 / Step 2 field map + validation strings live on [[customers-import-fi
 - [[customers-import-processing]] — what happens after Submit (background batch pipeline).
 - [[customers-import-plan-gates]] — the 2FA + plan-feature gates upstream of Step 0.
 - [[customers]] — the parent list page that hosts the **Import** button.
-- [[account-cc2fa]] / [[account-cc2fa-email]] — 2FA setup required.
+- [[account-cc2fa]] / [[account-cc2fa-email]] — the authenticator app; without one the code is e-mailed.
 - [[settings-queue-view]] — the page opened by **Track importing progress**.
 
 ## Open questions

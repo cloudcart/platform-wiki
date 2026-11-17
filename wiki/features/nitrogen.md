@@ -7,8 +7,8 @@ aliases: ["Nitrogen", "Headless storefronts", "Nitrogen admin", "Nitrogen page",
 tags: [nitrogen, hub, staff-permission]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-05
-source_count: 4
+updated: 2026-11-17
+source_count: 5
 ---
 # Nitrogen (Headless storefronts)
 
@@ -16,7 +16,7 @@ source_count: 4
 
 The **Nitrogen** area of the admin is where a store's own storefront is created, connected, deployed and put on the store's domain. This is where a design of the store's own begins: see [[nitrogen-vs-themes]] for how it compares with a standard theme, and [[headless-starter]] for the starter it is made from and the `cloudcart-nitrogen` skill an agent must use.
 
-The area manages storefronts. It has no design tools: the storefront itself is code, written outside the admin by an AI agent or a developer. Its content comes from the rest of the admin, including metafields and metaobjects ([[metafields-metaobjects]]).
+The area manages storefronts. It has no design tools: the storefront itself is code, written outside the admin by an AI agent or a developer. Its content comes from the rest of the admin, including metafields and metaobjects ([[metafields-metaobjects]]). The merchant's product labels, banners, discount campaigns and tags reach it as filters, so a storefront can build an "Offers" page from them ([[headless-listing-filters]]). With Aura Search on, its search answers through the app, with the merchant's synonyms, pins and reports ([[headless-search]]).
 
 ## Where to find it
 
@@ -111,6 +111,8 @@ The Admin GraphQL API lists storefronts, replaces the private token and sets var
 - [[nitrogen-storefront-overview]] — one storefront's page and tabs.
 - [[nitrogen-deployments]] — deployment history.
 - [[headless-storefront]] — the Nitrogen model, Nova and the Storefront API.
+- [[headless-listing-filters]] — filters by label, banner, campaign and tag, and categories with products.
+- [[headless-search]] — search and Aura Search on a storefront.
 
 ## Open questions
 

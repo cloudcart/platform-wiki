@@ -7,7 +7,7 @@ aliases: ["Flat discount stacking", "code_apply flat", "apply_regular_price flat
 tags: [marketing, discounts, flat, stacking, code_apply, apply_regular_price]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -27,8 +27,7 @@ The two stacking toggles live in the **Generate a discount code** block on the c
 
 ## What the merchant can do here
 
-- Enable **`code_apply`** to let a code-based Flat discount stack on cart lines that already carry a per-product discount (see Settings below).
-- Enable **`apply_regular_price`** (needs `code_apply = 1`) so the code is worked out on the regular price and compared with the current discounted price (see below).
+- Enable **`code_apply`** (stacking on lines that already carry a per-product discount) and **`apply_regular_price`** (the price basis) on a code-based Flat discount — see Settings below.
 
 ### What the merchant CANNOT do here
 
@@ -40,7 +39,7 @@ The two stacking toggles live in the **Generate a discount code** block on the c
 | Field | Backend key | What it does | Validation |
 |-------|-------------|--------------|------------|
 | **The discount is applied even when the cart contains discounted products** | `code_apply` | Allows stacking on already-discounted lines. | 1 / 0. Defaults OFF. |
-| **Apply to the regular price of products, if this discount is greater** | `apply_regular_price` | When ON, the code is worked out on the regular price and replaces the product discount if that price is lower; otherwise the line keeps the product discount and no code. | 1 / 0. Only shown when `code_apply = 1`. |
+| **Apply to the regular price of products, if this discount is greater** | `apply_regular_price` | When ON, the code is compared against the regular price — see *Apply-regular-price comparison* below. | 1 / 0. Only shown when `code_apply = 1`. |
 
 ## Business rules
 
@@ -50,8 +49,6 @@ With the default `code_apply = 0`, a code-based Flat discount does not stack on 
 
 - **Target `order_over`** — refused at entry when ANY line holds a product discount, with *"This discount code can not be applied because you already have a discounted products at your cart"*. A code already in the cart is removed without a message if such a product is added later.
 - **Target `all` / `product` / `product_category` / `product_vendor` / `selection` / `category_vendor`** — accepted; lines with a product discount are skipped. If all are discounted, nothing comes off and no message shows. On a specific target the full amount still comes off: the first line that took the code absorbs the skipped lines' share, so it can go below zero. With matching lines of 60 EUR (discounted) and 40 EUR and 20 EUR off, the 40 EUR line takes all 20 EUR.
-
-To stack on a previously-discounted cart, enable **`code_apply = 1`**; `apply_regular_price` then decides the price basis (below).
 
 **No-code Flat discounts** have no such switch. A no-code `order_over` applies on the subtotal after product discounts. A no-code Flat on `all` or a specific target is itself a product discount (see the end of *Several no-code `order_over` discounts* below).
 
@@ -72,8 +69,6 @@ When several no-code `order_over` discounts qualify, flat or percent, **they do 
 - Global Flat (`order_over`) + a **Code-based** Percent → both apply (different slots).
 - Global Flat (`order_over`) + a per-product **Fixed** → both apply (Fixed is per-line, before the cart-level engine).
 - Global Flat (`order_over`) + a [[marketing-discounts-quantity|Quantity tier]], a [[marketing-discounts-countdown|Countdown]], or a [[marketing-discounts-shipping|Free-shipping]] discount → both apply.
-
-For code-based stacking, the `code_apply` toggle on the code-based discount still gates whether it accepts a cart that already has a discounted line (see *Default-off stacking* above).
 
 Product-level discounts on one line never add up. Among Fixed and no-code Flat or Percent on `all` or a specific target, the lowest final price wins; a Quantity tier is used instead of them.
 

@@ -7,7 +7,7 @@ aliases: ["Customer address courier office", "Customer address locker", "Deliver
 tags: [customers, addresses, shipping, couriers]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 1
 ---
 

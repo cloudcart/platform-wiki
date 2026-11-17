@@ -7,7 +7,7 @@ aliases: ["Change customer password", "Set customer password", "Reset password",
 tags: [customers, password, security, modal]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 6
 ---
 # Change customer password

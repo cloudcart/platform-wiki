@@ -4,7 +4,7 @@ nav_path: "Entity → Credit Note"
 aliases: ["Credit Note", "Credit memo", "Refund document", "Order credit note", "Кредитно известие", "Кредит нота"]
 tags: [entity, finance, settings, invoicing, refund, credit-note]
 created: 2026-05-24
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 0
 ---
 
@@ -23,8 +23,6 @@ An Invoice is therefore **not** limited to one Credit Note — but the sum of al
 
 A Credit Note is distinct from an **Invoice** ([[invoice]]): an Invoice records a sale, a Credit Note records its reversal. It is also distinct from a **payment refund** ([[orders-payment-refund]]): the payment refund is the money movement at the payment provider; the Credit Note is the accounting document proving the refund happened. The two often pair but are independent actions.
 
-This page is the **hub** for the Credit Note entity. The substantive content lives in 5 aspect pages — drill into the one that matches the question.
-
 ## Aliases
 
 - **Credit Note** — the canonical merchant-facing term in the admin UI ([[orders-credit]] action title), sidebar, and customer emails.
@@ -36,7 +34,7 @@ This page is the **hub** for the Credit Note entity. The substantive content liv
 
 ## Sub-pages (in this cluster)
 
-This entity is split into 5 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
+This hub is split into 6 aspect pages, each covering one well-scoped slice; drill into the one that matches the question, not every page.
 
 - [[credit-note-attributes]] — the data model: `credit_number`, `credit_date`, `credit_payment`, header rows, template fields; where a partial note's number lives instead; the relationship to [[orders-payment-refund]] as separate-but-paired.
 - [[credit-note-lifecycle]] — eligibility (provider-gated, typically `cancelled`/`refunded` Order with paid Invoice) → issued (3-check sequence) → downloaded → sent → permanent in audit trail; the over-credit ceiling; the status lock issuing puts on the Order; cancel-Credit-Note may not have merchant UI.
@@ -47,9 +45,7 @@ This entity is split into 5 aspect pages, each covering one well-scoped slice. T
 
 ## Key Attributes
 
-The six aspect pages above own the substantive detail. The storage shape in one paragraph:
-
-A **whole-order** Credit Note has no record of its own — it is the rendered PDF plus the `credit_number` + `credit_date` fields on the parent Order. A **partial** Credit Note lives on the **return** record that produced it (`credit_note_number` + `credit_note_date`), which is why an Order can carry more than one. Either way, re-downloading always re-renders fresh from the current Order data, with only the number / date frozen — see [[credit-note-template-rendering]].
+The six aspect pages above own the substantive detail. Storage shape: a **whole-order** Credit Note has no record of its own — it is the rendered PDF plus the `credit_number` + `credit_date` fields on the parent Order; a **partial** one lives on the **return** record that produced it (see *Identity*).
 
 ## Where it appears
 
@@ -67,9 +63,6 @@ A **whole-order** Credit Note has no record of its own — it is the rendered PD
 
 - [[order]] — every Credit Note belongs to exactly one Order; an Order holds at most one **whole-order** Credit Note, plus one per credited **return**.
 - [[invoice]] — the Credit Note reverses all or part of the parent Invoice; the total credited can never exceed the Order total.
-- [[settings-invoicing]] — template + number formatting + `credit_payment` printed-method override + header rows + HTML editor.
-- [[orders-payment-refund]] — the payment-refund flow that typically pairs with the Credit Note issuance.
-- [[orders-credit]] — the per-order Credit Note action.
 - [[tax]] — the Credit Note reverses the tax line from the Order's tax snapshot.
 - [[settings-payment-providers]] — the `credit_payment` dropdown lists the store's payment providers; the choice only changes the method printed on the document.
 - [[settings-statuses]] — Credit Note eligibility typically requires the Order to be `cancelled` or `refunded`.

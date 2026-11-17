@@ -5,7 +5,7 @@ aliases: ["Shipping geographic gating", "Shipping geo zones", "Shipping polygon"
 tags: [shipping, geo, zones, polygons, distances, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-26
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -22,7 +22,7 @@ source_count: 1
 | `restofworld` | Whole-world scope. The method always passes geographic filtering, regardless of the customer's address. |
 | `geo_zone` | Single-zone scope. The method passes only if the customer's address matches at least one rule in the linked `geo_zone_id` (the zone from [[settings-geo-zones]]). |
 
-A method that fails the geographic gate is **silently dropped** from the candidate list. The customer doesn't see it; the merchant doesn't see a log entry. This is the most common cause of "why don't I see X at checkout?" support tickets — see [[shipping-calc-cascade]] for the debug procedure.
+A method that fails the geographic gate is **silently dropped** from the candidate list. The customer doesn't see it; the merchant doesn't see a log entry. This is the most common cause of "why don't I see X at checkout?" support tickets — see [[shipping-calc-cascade-zero-match-debug]] for the debug procedure.
 
 There is no per-zone rate split inside a single method. To offer the same carrier at different prices in different regions, the merchant creates **multiple methods**, each scoped to its own zone — see [[shipping-calc-rate-models]] for the price differentiation.
 
@@ -38,7 +38,7 @@ Covered:
 - Distance match using spherical-law-of-cosines great-circle distance (radius in METERS).
 - Google Maps Places vs. bundled coordinate dataset as the geocoding source.
 - Why per-method scope is a single value, not multi-zone.
-- The storefront country restriction at checkout (the "we don't deliver to this country" message) and its two enforcement paths — Google autocomplete vs. a pre-filtered country dropdown.
+- The storefront country restriction at checkout (the "we don't deliver to this country" message) and its two enforcement paths — Google autocomplete vs. a pre-filtered country dropdown — detailed on [[shipping-calc-geo-gating-country-restriction]].
 
 Not covered here:
 
@@ -98,28 +98,15 @@ Polygon and distance lookups need the customer's address as `(lat, lng)`. The ge
 
 The merchant cannot select per-method which source is used — it's a global decision based on the API-key presence.
 
-### Storefront country restriction at checkout (the "we don't deliver to this country" message)
-
-Geo gating also drives a **storefront-facing restriction**: at checkout the customer can only choose a shipping-address country the store actually serves. The **served-country set** is the union of the countries covered by the **active shipping methods' geo-zones**:
-
-- If **any** active method is `restofworld` (no geo-zone), the set is **empty = no restriction** — every country is allowed.
-- Otherwise it is the included countries across the active methods' zones (an exclusion zone means "all countries except …").
-- The restriction also collapses to "no restriction" when active methods carry **conflicting include/exclude rules**, or when **more than 5 countries** are served **and** a Google Maps API key is set (above that count the shipping cascade enforces availability instead of a hard up-front list).
-
-How the restriction is enforced depends on whether a **Google Maps API key** is set on [[settings-cart]]:
-
-- **With a Google Maps key** — the checkout shipping-address field is a **Google Places autocomplete**. Suggestions are limited to the served countries, and the chosen address is re-checked on selection; picking an address in an unserved country shows the error **"Към момента не извършваме доставки до тази държава"** (EN: *"At the moment we do not make deliveries to this country"*; key `checkout.err.shipping.country`) under the field and **clears the entered address**. (If the autocomplete stops suggesting / selecting **entirely**, that is a different problem — the key is likely on the deprecated **legacy Places API**; see [[settings-cart-google-maps-troubleshooting]].)
-- **Without a Google Maps key** — there is no autocomplete; the checkout shows a manual address form whose **country dropdown is pre-filtered to only the served countries**. The customer simply cannot pick an unserved country, so the message never appears — the restriction is the **limited list of options**, not an error.
-
-So the **same source** (the active methods' geo-zones) drives both paths; only the surface differs — an autocomplete error vs. a pre-filtered dropdown. The **billing** address has a parallel restriction driven by the store's **VAT country settings** (not shipping), surfacing the same way via the key `checkout.err.billing.country`.
-
-For the merchant the takeaway: this message (or a missing country in the dropdown) means **the customer's country is not in any active shipping method's geo-zone**. To serve it, widen a method's [[settings-geo-zones|geo zone]] (or add a `restofworld` method).
-
 ### Why per-method scope is a single value
 
 The platform deliberately does not support "this method ships to Zone A at price X and Zone B at price Y" inside a single method definition. The merchant creates MULTIPLE method rows, each with its own `target` + rate table. This keeps the cascade deterministic and the rate-row lookup unambiguous — see [[shipping-calc-rate-models]].
 
 A consequence: a merchant offering DPD Bulgaria at different prices for "Sofia" vs. "rest of Bulgaria" creates two [[apps-dpdbulgaria-speedy|DPD Bulgaria]]-backed methods, one per zone. Both appear at checkout if the cart's address matches BOTH zones (e.g., the "rest of Bulgaria" zone is configured as `country = BG`, NOT `country = BG AND city ≠ Sofia`). Properly mutually-exclusive zones require the exclusion variants — see [[settings-geo-zones]].
+
+## Aspect pages
+
+- [[shipping-calc-geo-gating-country-restriction]] — the "we don't deliver to this country" checkout restriction: how the served-country set is built from the active methods' geo-zones, and the autocomplete-error vs. pre-filtered-dropdown paths.
 
 ## Related
 

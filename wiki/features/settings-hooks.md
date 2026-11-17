@@ -7,7 +7,7 @@ aliases: ["Webhooks", "Hooks", "HTTP callbacks", "Event hooks", "Уебхуко�
 tags: [settings, webhooks, integrations, events, developer]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 8
 ---
 
@@ -37,12 +37,11 @@ Drill into the aspect that matches the question, not every page.
 
 ## What the merchant can do here
 
-- See the store's **Site ID** as a chip in the page header.
 - Click **+ Add webhook** to open the create modal (see [[settings-hooks-modal]]).
 - See the table of all defined webhooks with destination URL, event, API key reference, active status, last-used count, and per-row edit/delete actions.
 - Click any row's Event or Destination URL cell to open the Edit modal.
 - Toggle a webhook's **Active** flag inline. Inactive webhooks stay configured but are skipped entirely when their event fires.
-- Delete a row per-row, or bulk-delete via the table's checkbox column.
+- Delete a row per-row (with a confirm), or bulk-delete via the table's checkbox column.
 - Filter, search, sort, paginate the webhooks table.
 
 ## Settings & fields
@@ -54,9 +53,6 @@ Table-level controls only — field-level detail (modal layout, validation, endp
 - **Event** — one of the 20 events. See [[settings-hooks-events]] for the catalogue.
 - **API key** — name of the linked key; its VALUE is auto-injected as `X-CloudCart-ApiKey` on every delivery. See [[settings-hooks-auth-headers]].
 - **Last-used count** — increments on every attempt (success AND failure). See [[settings-hooks-activity-log]].
-- **Row actions** — Edit (click), Delete (confirm), bulk-Delete (checkbox column).
-
-Header: **Site ID chip** + **+ Add webhook** button (opens [[settings-hooks-modal]]).
 
 ## Business rules
 
@@ -69,7 +65,7 @@ Cross-cutting rules; each aspect page holds the full detail.
 - **Auto-delete on the literal substring `please unsubscribe me`** inside an ERROR-response (4xx / 5xx / connection-error) exception message. **A 200 OK with the phrase in the body does NOT trigger auto-delete** — the catch block isn't entered on success. Receivers must not echo merchant payloads verbatim in error responses. See [[settings-hooks-auto-disable]].
 - **`X-CloudCart-ApiKey` is auto-injected** from the linked API key on every delivery. Custom headers (Card 2 of the modal) layer alongside; update replaces all custom headers atomically. See [[settings-hooks-auth-headers]].
 - **Last-used count increments on every attempt (success AND failure)**, not just success. A high counter on a webhook the receiver claims never saw is consistent — those are failed attempts. See [[settings-hooks-activity-log]].
-- **Activity log is OFF by default for production stores.** The backend log is gated by an `allowed_logging` list that contains only an internal CloudCart test site; enabling it for a merchant requires CloudCart support. This is the biggest webhook UX gap today. See [[settings-hooks-activity-log]].
+- **Activity log is OFF by default for production stores.** The backend log is gated by an `allowed_logging` list that contains only an internal CloudCart test site; enabling it for a merchant requires CloudCart support. See [[settings-hooks-activity-log]].
 - **Permission gate.** A moderator needs the Settings or Webhooks permission, configured under [[settings-staff]].
 - **The OTHER webhook system.** A separate, internal-use webhook system handles internal platform events outside merchant control. This is NOT what Settings → Webhooks configures.
 

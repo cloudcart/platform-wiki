@@ -7,7 +7,7 @@ aliases: ["Merge tags", "Campaign variables", "Personalisation variables", "{$sh
 tags: [marketing, campaigns, message, template, variables, personalisation]
 plan_gates: ["campaigns"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -119,7 +119,7 @@ The variable names (`{$shop_name}`, `{$subscriber_first_name}`, `{$unsubscribe_u
 
 ### Tracking URL shortening + UTM stamping applies to Email
 
-For Email demos AND real sends, the body's URLs are rewritten via `shortenUrls(text, {cc_campaign: {...}, cc_subscriber: {...}, utm_source: 'cloudcart', utm_medium: getUtmMedium, utm_campaign: campaign.title})`. The `cc_campaign` and `cc_subscriber` query params drive the platform's click-tracking; UTM stamping identifies CloudCart as source, the channel as medium, and the campaign title as the UTM campaign — automatic, no manual setup needed.
+For Email demos AND real sends, the body's links become short tracking links: their campaign and subscriber parameters drive click-tracking, and UTM tags name CloudCart as source, the channel as medium and the campaign title as campaign. Details and the fixed edge cases (emoji, odd title characters): [[marketing-channels-cross-magic-vars]].
 
 ### Customer data is never touched by the editor
 

@@ -7,7 +7,7 @@ aliases: ["Wallet reserved", "Wallet refund on cancel", "Money refunded to walle
 tags: [wallet, store-credit, orders, order-status, refunds]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 1
 ---
 # Virtual Wallet — reserved, spent, returned
@@ -26,7 +26,7 @@ There is no screen of its own. The effects show on the order page ([[orders-deta
 
 - Change the order's status. A negative status returns the wallet money.
 - Edit the order. A total below the wallet amount returns the excess.
-- Read the movement in the order history, under `Money refunded to wallet` / `Възстановена сума в портфейл`.
+- See the movement in the order history, under `Money refunded to wallet` / `Възстановена сума в портфейл`. The entry does not show the amount: its expanded panel is the payment-change one ([[orders-history-action-codes]]).
 
 To refund a return into the wallet as a new credit, see [[orders-returns-refunds]].
 

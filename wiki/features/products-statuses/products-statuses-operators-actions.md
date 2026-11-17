@@ -7,7 +7,7 @@ aliases: ["Quantity operators", "If the quantity is dropdown", "Buy button actio
 tags: [products, statuses, stock, customer-facing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 9
 ---
 # Product statuses — operators & action types
@@ -61,7 +61,7 @@ For the **Show as request** and **Show as subscribe for quantity** actions, a **
 
 ### "Continue selling" pairs with the oversell flag
 
-The **Continue selling** operator is the way merchants who allow oversell (per the [[products-inventory]] "Continue selling when sold out" flag) display a special status when a product goes below its minimum selling quantity. Without a rule using this operator, customers see no indication that the product is technically oversold.
+The **Continue selling** operator is the way merchants who allow oversell (per the [[products-inventory]] "Continue selling when sold out" flag) display a special status when a product goes below its minimum selling quantity. For such a variant a **Continue selling** status wins over every quantity rule (since 11.11.2026). Without one, the variant shows the first in-stock rule that matches or the store's default in-stock status; quantity rules that would hide the Buy button (out of stock, Request, Notify me) never apply to it. So customers see no sign that the item is sold out unless the merchant creates a **Continue selling** status, typically with **Show "Buy" Button** and a text like *"Ships in 7 days"*. See [[products-statuses-evaluation]].
 
 ### "Show as subscribe" connects to back-in-stock email
 

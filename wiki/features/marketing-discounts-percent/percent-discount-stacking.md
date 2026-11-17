@@ -7,7 +7,7 @@ aliases: ["Percent discount stacking", "code_apply", "apply_regular_price"]
 tags: [marketing, discounts, percent, stacking]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -25,8 +25,7 @@ Stacking behaviour runs in the storefront cart engine on every cart-totals compu
 
 ## What the merchant can do here
 
-- Toggle `code_apply` (default OFF) on a code-based Percent to allow it on carts that already have a per-product discount.
-- Toggle `apply_regular_price` (visible only when `code_apply = 1`) so the code is worked out on the regular price and replaces the product discount when its price is lower.
+- Toggle `code_apply` (default OFF; allows the code on carts that already have a per-product discount) and `apply_regular_price` (visible only when `code_apply = 1`) on a code-based Percent — see Settings below.
 - Plan several no-code `order_over` discounts knowing only the highest threshold the subtotal passes applies.
 - Layer Percent with Cart Rules knowing their conditions see the total after product discounts and line-level codes, before order-level discounts.
 
@@ -37,7 +36,7 @@ Stacking behaviour runs in the storefront cart engine on every cart-totals compu
 | Field | Backend key | What it does |
 |---|---|---|
 | **The discount is applied even when the cart contains discounted products** | `code_apply` | Defaults OFF. When ON, the code is not refused on `order_over` carts with already-discounted lines, and does not skip those lines. |
-| **Apply to the regular price of products, if this discount is greater** | `apply_regular_price` | Visible only when `code_apply = 1`. The code is worked out on the regular price; if that price is lower than the current discounted price it replaces the product discount, otherwise the line keeps the product discount and no code. |
+| **Apply to the regular price of products, if this discount is greater** | `apply_regular_price` | Visible only when `code_apply = 1`. Regular-price comparison — see *Apply-regular-price comparison* below. |
 
 Full validation strings + the other code-only fields live on [[percent-discount-fields]].
 
@@ -93,7 +92,6 @@ Merchant-visible outcome: both savings show inside the product line's price, wit
 ## Business rules
 
 - **Per-customer cap auto-clears the code** — if a logged-in customer hits the `maxused_user` cap for this Percent code, the platform doesn't merely fail to apply — it **wipes the code off the cart** and returns: *"You have used this discount code the maximum number of times"*. They'd need to enter a different code.
-- **Cart Rule conditions run before order-level discounts** — a Percent on `order_over` is not yet taken off when a rule's condition is checked; a Percent on `all` or a specific target is.
 
 ## Related
 

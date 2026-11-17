@@ -7,7 +7,7 @@ aliases: ["TikTok Pixel Settings", "TikTok tracking pixel config", "TikTok Dynam
 tags: [apps, social, tiktok, pixel, capi, feed, tracking, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 # TikTok Dynamic Ads → Settings
@@ -87,7 +87,7 @@ An optional Test Event Code field forwards events tagged for the TikTok Events M
 
 ### Consent enforcement — Targeting cookie group
 
-Both the browser-pixel and server-side paths check the visitor's `targeting` answer: before any answer it counts as accepted; after a refusal neither path sends any data. A Nitrogen storefront's server-side reports follow the same gates ([[headless-analytics-consent]]). The merchant doesn't configure granular per-event consent — it's a single all-or-nothing gate tied to the Targeting consent group.
+Both the browser-pixel and server-side paths check the visitor's `targeting` answer: before any answer it counts as the group's saved **Default state** (accepted as shipped; saved off, nothing is sent until the visitor accepts — [[apps-gdpr-cookies-groups]]); after a refusal neither path sends any data. A Nitrogen storefront's server-side reports follow the same gates ([[headless-analytics-consent]]). The merchant doesn't configure granular per-event consent — it's a single all-or-nothing gate tied to the Targeting consent group.
 
 ### Standard events only — no custom event editor
 

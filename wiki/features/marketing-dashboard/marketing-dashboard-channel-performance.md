@@ -7,7 +7,7 @@ aliases: ["Channel performance row", "Email Viber SMS Webpush stats", "Per-chann
 tags: [marketing, dashboard, channels, email, sms, viber, webpush]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -37,7 +37,7 @@ Sidebar → **Marketing** → **Marketing suite** — third row of the dashboard
 | Field | Source |
 |-------|--------|
 | `sent` | Channel send statistics totalled for the channel + range |
-| `delivered` | Delivered count from the same statistics |
+| `delivered` | Delivered (successfully sent) count from the same statistics; never shown above Sent (see Business rules) |
 | `revenue` | Money-formatted revenue from campaign-attributed orders |
 | `status` | `active` / inactive — if not active, shows "Activate" CTA |
 
@@ -69,6 +69,10 @@ The channel row's range picker is disabled while any of the four per-channel que
 ### "Channel performance" only counts merchant's campaigns
 
 The per-channel Sent / Delivered / Revenue numbers count messages sent FROM the merchant's campaigns (regular + automated), **not** transactional emails like order confirmations, shipping notifications, or welcome emails. For transactional volume, the merchant looks at the per-channel logs from the Channels page or [[marketing-omnichannel-mails-list]].
+
+### Delivered never exceeds Sent
+
+Until 11.11.2026 every click on a link in a campaign message also added to the message's successfully-sent count ([[campaigns-stats-full-dashboard]]), and the stored daily totals still carry those clicks. The card therefore never shows Delivered above Sent: for **SMS**, Delivered is capped at Sent (since 11.11.2026; before, Sent was raised to the inflated Delivered, so an SMS card could show far more "sent" than actually went out); for the other channels, Sent is shown as at least Delivered. The SMS figures now match the channel's own counts on the Channels page.
 
 ### Inactive channels show "Activate" — no fake zero
 

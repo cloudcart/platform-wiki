@@ -7,8 +7,8 @@ aliases: ["Order history action codes", "History action types", "Order audit act
 tags: [orders, history, audit, action-codes, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
-source_count: 4
+updated: 2026-11-17
+source_count: 5
 ---
 
 > Part of [[orders-history]]. See the hub for the other aspects (timeline UI, record model, synthetic entries, enrichment, acting party, API & triggers).
@@ -23,18 +23,22 @@ The catalogue of **action types** the audit log records — both the numeric `ac
 
 These codes / templates surface inside the History panel on [[orders-details]] — see [[orders-history-timeline-ui]] for the rendering. There is no separate screen; this page documents the underlying taxonomy.
 
+## Aspect pages
+
+- [[orders-history-action-sub-templates]] — the 34 expandable sub-templates and what each one details.
+
 ## What the merchant can do here
 
 The merchant reads and (for `action_string` rows) expands entries. They cannot add, edit, or remap action codes — the taxonomy is platform-defined. Apps can register **new** action types (the pick_and_pack app does), which is the only way the catalogue grows; see Business rules.
 
 ## Settings & fields
 
-### Action code map (verified — 64 codes, numbered up to 65)
+### Action code map (verified — numbered up to 66)
 
-The platform defines **64 numbered action codes** covering the full order lifecycle. The highest number in use is **65**; **code 23 is not assigned to anything** (it is the one gap in the sequence). Notable ranges (verbatim):
+The platform defines numbered action codes covering the full order lifecycle. The highest number in use is **66**; **code 23 is not assigned to anything** (it is the one gap in the sequence), and **code 64 is shared by two actions** (below). Notable ranges (verbatim):
 
 - **1–8:** order add / close / cancel / reopen / open / fulfilled / archive / unarchive
-- **9–15:** shipping address changes (change / edit / reposition / add)
+- **9–15:** address changes (change / edit / reposition / add, shipping and billing). Only **10, Order address edited / Редактиран адрес** (a shipping address edit) is written today; billing edits, **Change** and **Add** write nothing. See [[orders-address-edit-side-effects]].
 - **12–17:** billing address + customer changes
 - **18–22:** confirmation email + payment events (paid / refunded / partial refund / voided)
 - **24–29:** product CRUD + note edits + fulfillment events
@@ -42,8 +46,9 @@ The platform defines **64 numbered action codes** covering the full order lifecy
 - **34–49:** order status transitions (new / cancelled / abandoned / completed / shipping / pending / voided / timeouted / failed / refunded / chargebacked / paid / disputed / fulfillment-remove / receipt-sent / authorized)
 - **50–57:** app + order-level events (ERP send success / error, pick-and-pack, custom status, lock / unlock, modification remove, currency convert)
 - **58–63:** the **returns** block, added with the returns feature — return issued (58), return received (59), return credit note (60), return cancelled (61), exchange created (62), return refunded (63). See [[orders-details-returns]] and [[orders-returns]].
-- **64:** the order's payment method changed (`order_payment_change`).
+- **64:** the order's payment method changed (`order_payment_change`). The same number is also given to **Money refunded to wallet** / **Възстановена сума в портфейл** (`wallet_refunded`, see [[virtual-wallet-order-lifecycle]]). The number is mapped back to the first action that has it, so an expanded **Money refunded to wallet** row opens the payment-change panel: **Payment method change** (Промени метод за плащане) **N/A** (Не е налично), **Changed to** (Променено на) empty. The row's title is only the label, so the refunded amount does not show in the history; the panel made for it (the label with the amount) is never used. The Admin GraphQL API likewise names such an entry's action `order_payment_change`.
 - **65:** on a DPD Bulgaria waybill with a COD, the courier's price differs from the charged shipping (`order_shipping_courier_price`): shows both amounts and the waybill number. See [[apps-dpdbulgaria-speedy-waybill-price]].
+- **66:** Sameday's return waybill made with the outbound one (`order_return_waybill`): **Създадена товарителница за връщане** / **Return waybill created**, or **Неуспешна товарителница за връщане** / **Return waybill failed** with the courier's answer.
 
 ### What is NOT logged
 
@@ -53,33 +58,9 @@ Several things a merchant might look for have **no action code at all**, so they
 - **Waybill generation** on its own — the fulfillment-add entry (code 27) is the closest proxy.
 - **Invoice-number generation** and standalone **credit-note creation** — visible only indirectly, via the return entries.
 
-### Expandable sub-templates (30)
+### Expandable sub-templates (34)
 
-When a row has an `action_string`, the expanded body renders the matching sub-template (`history/<action_string>.tpl`):
-
-| Action sub-template | What it details |
-|---|---|
-| `order_add` | Initial order creation. |
-| `order_address_add` / `order_address_add_shipping` | New address added. |
-| `order_address_change` / `order_address_edit` | Address swap or in-place edit. |
-| `order_address_reposition` | Address geo-coordinate change. |
-| `order_currency_convert` | Currency conversion event (BGN→EUR, etc.). |
-| `order_customer_edit` | Customer info changed on the order. |
-| `order_discount_add` / `order_discount_remove` | Order-level discount changes. |
-| `order_fulfillment_add` | A fulfillment was generated. |
-| `order_notes_edit` | Note text changed. |
-| `order_payment_paid` | Payment marked as paid (amount, status, date). |
-| `order_product_added` / `order_product_edit` / `order_product_removed` | Product line changes. |
-| `order_product_discount_add` / `order_product_discount_remove` | Line-level discount changes. |
-| `order_product_modification_remove` | Line modification removed. |
-| `order_receipt_sent` | Receipt sent to customer. |
-| `order_shipping_change` | Shipping provider changed. |
-| `pick_and_pack` | Pick-and-pack app event. |
-| `return_issued` / `return_received` / `return_credit_note` / `return_cancelled` / `return_refunded` | The stages of an order return — see [[orders-details-returns]]. |
-| `exchange_created` | A return was settled as an exchange; links to the replacement order. |
-| `send_erp_error` / `send_erp_success` | ERP integration dispatch result. |
-
-Note that the lock / unlock codes (54 / 55) have **no** sub-template — they render as a plain line with no expandable detail.
+A row with an `action_string` expands into the matching sub-template (34 of them — order, address, payment, discount, product-line, fulfilment, return, ERP and app events). The full table, and the note that the lock / unlock codes (54 / 55) have no sub-template, are on [[orders-history-action-sub-templates]].
 
 ## Business rules
 
@@ -112,7 +93,8 @@ None — reading codes is a pure read.
 - [[orders-details-returns]] — the returns surface behind codes 58–63.
 - [[orders-notify-customer-toggle]] — an action deliberately NOT logged.
 - [[apps]] — apps that register custom action types.
+- [[orders-address-edit-side-effects]] — the shipping-address entry (code 10) and what address changes are not logged.
 
 ## Open questions
 
-None.
+- None.

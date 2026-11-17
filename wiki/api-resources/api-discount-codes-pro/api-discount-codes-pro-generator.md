@@ -6,9 +6,9 @@ related_entity: discount-code
 related_features: [marketing-discounts-code-pro-generator, marketing-discounts-code-pro]
 aliases: ["Discount Codes PRO generate", "Code PRO bulk generator API", "discount-codes-pro generate endpoint", "POST /discount-codes-pro/generate"]
 tags: [api, json-api-v2, discounts, code-pro]
-plan_gates: ["discount_coupon"]
+plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 7
 ---
 # Discount Codes PRO API — bulk generator (`POST /generate`)
@@ -73,11 +73,11 @@ Base URL, auth, headers: see [[json-api-v2]].
 |---|---|---|
 | `discount_id` | required, `int`, `exists:discounts,id` | Parent. It must be of type `code-pro` — any other parent returns 404. |
 | `generator_type` | required; `in:random,range` | Pick the mode. |
-| `limit` | required when `generator_type = random`; `int, min:1, max:5000` | **Hard cap of 5,000 codes per request on this API endpoint — independent of the merchant's `discount-code-pro-generator` plan-feature value.** The admin-panel generator DOES read the plan-feature value (so it can exceed 5,000 on higher plans), but the JSON-API v2 endpoint is fixed at 5,000 regardless. For batches larger than 5,000, issue multiple sequential calls. |
+| `limit` | required when `generator_type = random`; `int, min:1`, max = the plan's cap | The cap is the plan's `discount-code-pro-generator` value (5,000 when the plan sets none), never more than 10,000 per call, the same as the admin generator. For larger batches, issue several calls. Without Code Pro on the plan, or with a generator value that allows nothing, the request answers **402** first. |
 | `length` | optional; `int, min:6, max:18` | Length of each random code. Default platform-defined when omitted. |
 | `structure[]` | required when `generator_type = random`; each entry `in:alpha,numeric` | Character set. `["alpha","numeric"]` = alphanumeric; `["alpha"]` = letters only; `["numeric"]` = digits only. |
 | `range_from` | required when `generator_type = range`; `int, min:1, max:999999999999999` | Start of the numeric range. |
-| `range_to` | required when `generator_type = range`; `int, min:1, max:999999999999999`, `gt:range_from` | End of the range (inclusive). |
+| `range_to` | required when `generator_type = range`; `int, min:1, max:999999999999999`, `gt:range_from` | End of the range (inclusive). The span counts against the same cap: a larger one answers 422 *"The range may contain at most N codes on this plan."* |
 | `date_start` | required; `date_format:Y-m-d` | Date window opens for all generated codes. |
 | `date_end` | nullable; `date_format:Y-m-d` | Date window closes. NULL = no expiration. |
 | `max_uses`, `maxused_user` | nullable; `int, min:1, max:100000` | Same as individual-code attributes; applied to every generated code. |
@@ -110,7 +110,7 @@ The bulk `generate` writes its codes inside a DB transaction and fires no `disco
 
 ## Equivalent UI
 
-- [[marketing-discounts-code-pro-generator]] — admin-panel bulk-generator form. Note the admin generator respects the `discount-code-pro-generator` plan-feature cap, while this API endpoint is fixed at 5,000 codes per request.
+- [[marketing-discounts-code-pro-generator]] — admin-panel bulk-generator form. Both respect the same `discount-code-pro-generator` cap.
 - [[marketing-discounts-code-pro]] — list of the generated codes.
 
 ## Related

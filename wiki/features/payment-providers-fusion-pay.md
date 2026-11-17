@@ -7,7 +7,7 @@ aliases: ["Fusion Pay", "TBI Pay", "TBI Bank installment", "TBI BNPL", "TBI ли
 tags: [paymentproviders, payment-providers, fusion-pay, tbi-bank, bnpl, installments, bulgaria]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 1
 ---
 # Fusion Pay
@@ -69,7 +69,7 @@ Three period parameters in Settings:
 - **Max period** (`max_period`) — maximum months (TBI default 60).
 - **Step period** (`step_period`) — increments; e.g. `step_period = 3` filters TBI's variants to multiples of 3 months above `min_period`.
 
-When the **TBI Calculator** module is ON, these period fields are hidden — the calculator handles period selection in its own iframe.
+When the **TBI Calculator** module is ON, these period fields are hidden — the calculator handles period selection in its own iframe. A headless storefront still gets Fusion Pay's plans in this mode (see [[payment-providers-fusion-pay-settings]]).
 
 ### Promo buttons — three tiers on the product page
 
@@ -79,7 +79,7 @@ Fusion Pay offers a per-product-page promo button with up to three price tiers. 
 - Tier 2 (default 48 months) — applies between `tier1` and `tier2` amounts.
 - Tier 3 (default 60 months) — applies between `tier2` and `tier3` amounts.
 
-Each tier shows its maximum order amount and monthly interest rate. The merchant also picks one of four product-page **button styles** (orange, black, white, etc.).
+Each tier shows its maximum order amount and monthly interest rate. The merchant also picks one of four product-page **button styles** (orange, black, white, etc.). The product-page button opens the credit calculator on the term it shows, even when the shopper's cart already holds a credit plan from another product.
 
 ### Free leasing (0% interest)
 

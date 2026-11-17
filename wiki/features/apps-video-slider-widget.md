@@ -7,7 +7,7 @@ aliases: ["Video Slider", "Video Slider Module", "Video carousel", "Video block"
 tags: [apps, marketing, content, landing-pages, plan-gated]
 plan_gates: ["video_slider_widget"]
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 2
 ---
 # Video Slider Module
@@ -78,7 +78,7 @@ Each page can have its own video slider with different videos. So the merchant c
 
 ### Plan-gated
 
-The module requires a paid plan-feature subscription (`video_slider_widget`). Without it, the app may install but the module block in the page builder is locked / shows an upgrade prompt.
+The module requires a paid subscription (`video_slider_widget`), or a running trial. Without it the block cannot be added to a page or theme, a page-builder design containing it cannot be saved (the paywall opens instead), and the storefront does not render a block already placed while the subscription is unpaid. See [[plan-gates-paid-apps]].
 
 ### Permission
 
@@ -115,6 +115,7 @@ The Manager implements `MoreRecordsSubscription` — after the merchant purchase
 
 ## Related
 
+- [[plan-gates-paid-apps]] — paid apps when the subscription lapses.
 - [[apps]] — App Store.
 - [[design-module-video-slider]] — the block's fields, video fit and formats.
 - [[plan-gates]] — concept page on plan-based feature gating.

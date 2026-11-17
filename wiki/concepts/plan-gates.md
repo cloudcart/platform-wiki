@@ -7,7 +7,7 @@ aliases: ["Plan gates", "Plan limits", "Plan restrictions", "Plan feature gates"
 tags: [billing, plans, gating, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -21,32 +21,30 @@ Plan gates are how CloudCart monetises the platform: a Starter plan merchant can
 
 ## Sub-pages (in this cluster)
 
-This concept is split into 5 aspect pages. Drill into the one that matches the question rather than reading every page.
+This concept is split into 7 aspect pages. Drill into the one that matches the question rather than reading every page.
 
 - [[plan-gates-restriction-shapes]] — the three shapes a restriction can take (*unrestricted* / *boolean* / *numeric*); the 1-week-cached `<feature, plan>` lookup; how feature-pack add-ons sum on top of the plan's base value.
-- [[plan-gates-enforcement-points]] — the three places a gate runs (create-endpoint HTTP 402, path-access redirect, boolean inline lock); the 402 payload shape; the `/admin/plan/feature/<mapping>` paywall screen.
+- [[plan-gates-enforcement-points]] — the three places a gate runs (create-endpoint HTTP 402, path-access redirect, boolean inline lock); the 402 payload shape; the `/admin/plan/feature/<mapping>` paywall screen; the same check on every path (admin, admin GraphQL API, JSON-API v2, storefronts).
 - [[plan-gates-lta-contracts]] — what gates read for a store on a Long-Term Agreement contract; why LTA merchants can't shop for a different plan.
 - [[plan-gates-trial-and-catalogs]] — the free `startup` plan auto-expiry conditions by issuer country; the `cc-demo` evaluation plan mapped to enterprise limits; per-issuer-country plan catalogs.
+- [[plan-gates-paid-apps]] — paid apps: install only with a paid or trial subscription, the trial once per store, and what happens when an app's subscription lapses (hidden on the storefront at once, 402 in the admin and API, uninstalled within about 12 hours with an alert).
 - [[plan-gates-feature-naming]] — the plan-feature mapping naming conventions (entity counters, app prefixes, `discount_*`, `cart_rules_*`, `*_report`); where the merchant configures gates (they don't — catalog-defined by CloudCart staff).
+- [[plan-gates-vs-other-restrictions]] — how a plan gate differs from role permissions, app installation, trial / sandbox restrictions, cart rules and validation errors.
 
 ## Scope
 
-What this concept covers (across the 5 sub-pages): restriction shapes and the cached lookup, the enforcement points and the **`/admin/plan/feature/<mapping>`** paywall screen ([[plan-features]]), LTA-contract overrides, trial-plan expiry / catalogs, and the feature-key naming scheme. See the **Sub-pages** list above for the one-line summary of each.
+What this concept covers (across the sub-pages): restriction shapes and the cached lookup, the enforcement points and the **`/admin/plan/feature/<mapping>`** paywall screen ([[plan-features]]), paid apps and their subscriptions ([[plan-gates-paid-apps]]), LTA-contract overrides, trial-plan expiry / catalogs, and the feature-key naming scheme. See the **Sub-pages** list above for the one-line summary of each.
 
 What it does NOT cover:
 
 - The pricing of each plan or the exact numeric values per plan — those live in the catalog on [[plans]] and the per-plan detail pages ([[plan-details]]).
 - The feature-pack catalog (which packs exist for which features) — that lives on [[plan-features]]; the plan-vs-pack decision lives on [[plan-vs-feature-pack]].
 - LTA-contract creation / billing flow — see [[plans-purchase]].
-- Storefront-side gating (what features are available on the customer-facing site) — this concept is admin-panel only.
+- Storefront-side gating in detail. The same plan checks guard writes from the admin, the admin GraphQL API and the JSON-API v2, and a few reach the storefront (an unpaid paid app is hidden there, Nitrogen storefronts follow the plan's cart-and-checkout feature and the "Powered by CloudCart" rule like classic themes); see [[plan-gates-enforcement-points]] and [[plan-gates-paid-apps]].
 
 ## Contrasts
 
-- **Plan gates vs. role permissions**: plan gates restrict what the *store* can do (based on what was paid for). Role permissions ([[merchant-roles]]) restrict what an individual *staff member* can do (based on their assigned role). A Pro-plan store with a "Stock manager" staff role: the plan allows discounts, the role does not allow that staff member to edit them. Both gates must pass for the action to succeed.
-- **Plan gates vs. feature flags / app installation**: plan gates are paywalls (paid services), while feature flags / apps are install-toggles. A feature can be both — e.g., the Multi-warehouse app must be installed *and* the plan must have `multi-warehouse: true`. Apps without plan gates work on every plan; gated apps redirect to the paywall when installed on a non-supporting plan.
-- **Plan gates vs. trial / sandbox restrictions**: a plan-gate failure says "this isn't included in your plan, upgrade or buy a pack." A trial / sandbox restriction says "your free Start Up plan is about to expire because you haven't logged in for 30 days" — a different message, a different recovery path. See [[plan-gates-trial-and-catalogs]].
-- **Plan gates vs. cart-rule restrictions / discount stacking**: those are storefront-side promotion rules (see [[discount-stacking]]). Plan gates are admin-side paywalls — they decide whether the merchant can even *create* a Code-PRO discount, not whether one will stack at checkout.
-- **Plan gates vs. validation errors**: a plan-gate response is HTTP 402 (Payment Required) with a paywall payload — the frontend renders the "Upgrade your quota from here" link. A validation error is HTTP 422 with field-level messages. The merchant sees a different modal for each. See [[plan-gates-enforcement-points]].
+A plan gate restricts what the *store* can do, based on what was paid for. It is not a staff role permission ([[merchant-roles]]), an app install-toggle, a trial / sandbox restriction, a storefront cart rule ([[discount-stacking]]) or a validation error (HTTP 422 rather than the gate's 402). Each one, with its message and recovery path: [[plan-gates-vs-other-restrictions]].
 
 ## Where it applies
 

@@ -3,12 +3,12 @@ type: feature
 nav_path: "Orders → Order details → Draft alert → Send notification URL"
 route_name: admin.orders.notification.new
 route_path: /admin/orders/action/other/:order_id/notification/new
-aliases: ["Send notification URL", "Send as email", "Create order and send to client", "Checkout-resume link", "Изпрати известие на клиента"]
+aliases: ["Send notification URL", "Payment link", "Order payment link", "Payment link opens empty cart", "Линк за плащане", "Send as email", "Create order and send to client", "Checkout-resume link", "Изпрати известие на клиента"]
 tags: [orders, notification, customer, email, draft, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
-source_count: 3
+updated: 2026-11-17
+source_count: 4
 ---
 
 > Part of [[orders-notify-customer]]. See the hub for the other aspects (the toggle, suppression scope, manual re-send).
@@ -60,6 +60,15 @@ A draft with no products AND no payment provider triggers TWO error lines in one
 | **Online** | The platform leaves the draft as-is and only emails the customer a checkout-resume URL. The customer must complete payment for the order to become live. |
 
 So "Send notification URL" on an offline-payment draft is not just a notification — it COMMITS the draft.
+
+### What the customer sees on the link
+
+The link (`/checkout/order/...`, also the **Copy checkout link** in the header, [[orders-details-header]]) opens the order's **own payment page** on the storefront. It is built from the order, not from a shopping cart, so it works in any browser, with or without a cart or a login. The customer picks a payment method there and pays; the order's shipping is already fixed and choosing a method does not re-quote it.
+
+- An order that is already paid, completed or refunded redirects to the payment result page.
+- A wrong link, or an order that is fulfilled (unless it holds digital products), shows *"Order no longer exists"* / *„Поръчката вече не съществува"*.
+
+Until 2026-11-13, a customer who opened the link in a browser with no cart of the store could be sent to an empty cart page instead of the payment page.
 
 ### Flips notify_customer ON
 

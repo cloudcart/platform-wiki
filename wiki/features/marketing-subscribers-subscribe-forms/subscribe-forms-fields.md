@@ -7,7 +7,7 @@ aliases: ["Subscribe form fields", "Form input slots", "Custom fields on subscri
 tags: [marketing, subscribers, forms, fields, custom-fields, validation, storefront]
 plan_gates: ["subscriber_forms"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -83,7 +83,7 @@ For anything beyond the four built-in slots, the merchant must define a **subscr
 - `radio`
 - `checkbox`
 
-The custom field picker on the form selects from the merchant-defined SubscriberFormFields catalogue. Each picked field has its own visibility / required / label / placeholder / styling controls — identical shape to the built-in slots.
+The custom field picker on the form selects from the merchant-defined SubscriberFormFields catalogue (per-field controls: see *What the merchant can do here*).
 
 ### Custom-field type coercion at submit
 
@@ -99,7 +99,7 @@ Invalid or unknown field ids are **silently skipped** — no error returned to t
 
 ### At least one of email or phone must be collected
 
-The submission flow extracts email and/or phone only for the channels configured at the store level. A form with neither email nor phone visible has nothing to save and the subscriber row creation would silently no-op (verify).
+A form with neither email nor phone visible has nothing to save and the subscriber row creation would silently no-op (verify).
 
 ### Channel filtering — a disabled store channel removes the email / phone field (top cause of "the email field isn't showing")
 
@@ -107,8 +107,6 @@ The store-level communication channels gate **only the email and phone** built-i
 
 - **Email** requires `email.is_visible` **AND** the store's **email channel** being active (`email.is_visible && channels.has('email')`); **phone** requires `phone.is_visible` **AND** an active **phone channel**. So if the merchant switched the email channel OFF (Marketing → Channels), the email input is **removed from the working form** — no matter what the form's own `is_visible` / label settings say. This is the #1 reason a merchant reports "the email field is not showing": check the store's channels first, not the form. Same for phone.
 - **Submit save:** the submission flow extracts email / phone only for the store's configured channels, so even a submitted value for a switched-off channel is dropped from the saved subscriber. A form built while a channel was active and then disabled later stops collecting that channel. See [[subscribe-forms-submission-flow]].
-
-The store channels **override** the form's per-field `is_visible` for email / phone — the form cannot force-show an input for a channel the store has switched off. **First name / last name are never channel-gated** — their appearance depends on `is_visible` alone.
 
 ### Showing, hiding and ordering the slots — the "Полета" (Fields) list
 

@@ -7,7 +7,7 @@ aliases: ["Product editor", "Edit product", "Product edit form", "Edit page", "P
 tags: [catalog, products, editor, form, details]
 plan_gates: ["products"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -24,6 +24,11 @@ The single-product **Edit view** is a two-column form — the structural data th
 - From [[products-list-view]] — click a product's name.
 - From the create-product popup — after Create, auto-navigated here with `?new=true`.
 - From other admin screens that link to a product.
+
+## Aspect pages
+
+- [[products-editor-aside-and-actions]] — the aside cards (dates, Product Statuses, vendors, tags, smart collections, sort number, applied discounts), the header actions, the checkout-link and Publish later windows.
+- [[products-editor-save-and-validation]] — the save bar and what Published does, validation messages, URL handle and storefront URL rules, image upload limits, the automatic default variant.
 
 ## What the merchant can do here
 
@@ -42,29 +47,9 @@ The single-product **Edit view** is a two-column form — the structural data th
 - **Linked products** — manual cross-sell list of published products (see Business rules).
 - **Extend functionality by:** — apps not yet installed (see Business rules).
 
-### Aside (right column)
+### Aside, header actions and windows
 
-- **Active and publish dates** (visible when set) — **Publish date** / **Active until** (set via the Publish later window).
-- **Product Statuses** — **Published** switch (while on, **Postponed publishing** with a **Publish later** button), **Mark as new**, **Mark as featured**, **Hide from store**. When the plan's `hidden_products` limit is reached, **Hide from store** opens the plan-upgrade window and the switch goes back off.
-- **Vendors** — pick a manufacturer; typing a new name offers to create it, as does **Add new vendor**.
-- **Tags** — tag autocomplete; new tags are accepted, and a comma-separated paste adds several.
-- **Smart Collections** — [[products-smart-collections]]: search to add the product to a collection, or **Create new collection**. Collections it joined by their rules carry a **By criteria** badge linking to the collections screen; the ones added by hand can be removed here.
-- **Sort number** — counts only under **Ръчно сортиране**, in the saved direction ([[design-module-product-filters-sorting]]).
-- **Applied discounts** (visible when any apply) — read-only — see Business rules.
-
-### Header action menu
-
-- **Duplicate** button — duplicates the product, shows *"Product duplicated successfully"* and opens the copy in a new tab. See [[products-known-issues]].
-- **Preview** button (only when Published + not Draft) — opens the storefront `/product/<url_handle>` URL.
-- Options dropdown (kebab): **Duplicate** (mobile only), **Embed on a website** (`/admin/buy-button/builder/<id>`, only when Published + not Draft), **Change log** (see [[products-change-log-link]]), **Create checkout link**.
-
-### Checkout link modal
-
-**Create checkout link** opens the **Create a checkout link** side window, listing every variant with its own `<host>/checkout-link/<variant_id>` deep link (clicking copies it); a product without variants shows one link. A variant not saved yet shows *"To generate a checkout link, you need to save your product first"*.
-
-### Postponed publishing window — "Save and publish later"
-
-While **Published** is on, the **Publish later** button opens a popup with two toggle + date-picker rows: **Publish on specific date** (saved as Draft, published automatically then) and **Active till** (auto-unpublishes then). Its **Save** saves the whole product straight away, and the dates then show on the **Active and publish dates** card. A date the server refuses reopens the popup with the error on the field.
+The right column holds **Active and publish dates**, **Product Statuses** (Published, Mark as new, Mark as featured, Hide from store), **Vendors**, **Tags**, **Smart Collections**, **Sort number** and the read-only **Applied discounts**; the header carries **Duplicate**, **Preview** and the options menu (**Embed on a website**, **Change log**, **Create checkout link**). Full detail on [[products-editor-aside-and-actions]].
 
 ### What the merchant CANNOT do here
 
@@ -72,42 +57,9 @@ Edit several products at once (use [[products-bulk-actions]]); drag-reorder a ca
 
 ## Settings & fields
 
-### Save and publish behaviour
-
-The bottom bar (*"You have unsaved changes"*) carries **Save and publish**, which commits in one action — no separate "Save as draft" — and **Discard changes**. Leaving unsaved asks *"Do you want to save your changes first?"* with **Stay on page**, **Leave without saving** and **Save changes**.
-
-The product's state follows the **Published** switch: with it on, the save publishes the product and clears Draft; with it off, the save leaves the product unpublished, and a draft stays a draft. A product opened from the create popup starts with the switch on, so turn it off before the first save to keep it unpublished.
-
-### Validation on save — what's enforced
-
-- **Mandatory:** every save needs a main category, otherwise *"You have not selected a main category for the product. Please select a main category for the product"* and the page scrolls to the Categories card; products with variants need at least one parameter and one combination, with duplicate (`v1`, `v2`, `v3`) combinations rejected; shipping-required physical products need a positive weight (max 10,000,000 units).
-- **Stock-tracking guards:** *"Continue selling when sold out"* and the low-stock threshold can be set only with stock tracking on; the threshold must be a positive integer.
-- **Length / pricing limits:** `sku`, `barcode`, and variant parameter name max 191 chars each (parameter name min 1 char); per-variant price is a currency amount up to 10 decimal places, and an empty price falls back to the base price.
-- **Digital products:** cannot have variants — blocked at save with a *"digital file cannot have multiple variants"* error; **Downloadable files** ones need at least one file on every save, otherwise *"The type digital field is required for digital products"*.
-
-### URL handle generation rules
-
-With no URL handle supplied, it is slugified from the product name, trimmed to 180 characters, and suffixed `-1`, `-2`, ... on duplicates (a 6-digit random number for very large catalogs). The **old URL handle is automatically saved to the redirect history** — editing a slug on a published product 301-redirects the old slug for **30 days**, with no row on [[marketing-seo-301-redirects]].
-
-### Product image upload
-
-An uploaded image appears immediately in the admin; the first becomes the primary thumbnail. Renditions are generated on demand at `/image/product/{product_id}/{size}` when the storefront first requests each size (not at upload), then CDN-cached; the dimensions cap is platform-managed.
-
-- **Maximum upload size**: 1024 MB per file (`files_max_size = 1024 MB`).
-- **Allowed image formats**: `gif`, `png`, `jpg`, `jpe`, `jpeg`, `svg`, `webp`. Another file shows *"Only images are allowed"*.
-- **Storage full**: the Media card shows *"Storage space at 100%, you cannot upload any more files"* with **Upgrade storage space**.
-
-**Bulk-upload from URL** — images added by URL (ERP imports, migrations) download in the background, so they appear a little after the save.
-
-### Storefront URL pattern
-
-The storefront URL is `/product/{slug}/{cart_key?}`. The `/product/` prefix is **fixed** — no URL-prefix setting, so the merchant CANNOT change it to `/p/`. The plural address `/products/{id}` (numeric ID) 301-redirects to `/product/{slug}`, even for inactive products.
+The bottom bar's **Save and publish** commits in one action, and the **Published** switch decides whether the save publishes. Validation messages, URL handle and storefront URL rules, image upload limits and the automatic default variant are on [[products-editor-save-and-validation]].
 
 ## Business rules
-
-### Applied discounts card is read-only
-
-The **Applied discounts** card lists the discounts applying now, each with a link, an **Amount** or **Percent** badge, its dates and *Visible to*. Discounts are created in the Discounts feature.
 
 ### Linked products are NOT auto-derived
 
@@ -117,13 +69,11 @@ The Linked products list is picked by hand from published products; nothing is s
 
 This card lists the apps from this set that the store doesn't have yet: Product Reviews, Suppliers, Brand-Model, Imos3d, Grocery store and Membership. **Install app** installs one, after checkout if it is paid, and the page scrolls to the card it adds. Installed apps add their cards to the page, marked **Extended**. See [[apps]].
 
-### Default-variant auto-assignment and Price From / Price To
-
-For a multi-variant product every save makes the **cheapest variant** the *"default"*; there is no picker. When all variants share one price and at least two have different sale prices, the one with the lowest sale price wins instead. **Price From** (cheapest) and **Price To** (most expensive) are recalculated with it.
-
 ## Related
 
 - [[products-products]] — hub.
+- [[products-editor-aside-and-actions]] — aside cards, header actions, checkout-link and Publish later windows.
+- [[products-editor-save-and-validation]] — save, validation, URL and image rules.
 - [[products-variants-matrix]] — **Product type settings**, the per-SKU window and the Inventory card (with the **Not for parcel lockers** switch, [[shipping-provider-mech-locker-fit]]).
 - [[products-ai-content]] — the AI bar and its side panel.
 - [[products-change-log-link]] — Change log modal.

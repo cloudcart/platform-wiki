@@ -7,8 +7,8 @@ aliases: ["Documents tab", "bulk print progress", "bulk print history", "Stop bu
 tags: [apps, bulk-print, background-jobs, pdf, downloads, troubleshooting]
 plan_gates: []
 created: 2026-10-05
-updated: 2026-10-05
-source_count: 10
+updated: 2026-11-17
+source_count: 12
 ---
 
 # Bulk print — runs, progress, Stop and the Documents tab
@@ -21,7 +21,7 @@ Every Bulk print action except **Cancel waybill** is a **run** the system prepar
 
 ## Where to find it
 
-- The **Bulk print** progress panel, above the tabs on **Orders → Enable Bulk print** ([[apps-bulk-print-mode]]).
+- The **Bulk print** progress panel on **Orders → Enable Bulk print**: under the filters on **Orders print** and **Waybills print**, above the tabs on **Documents** ([[apps-bulk-print-mode]]).
 - **Orders → Enable Bulk print → Documents** (Документи), at `/admin/orders/bulk-print?tab=documents`.
 
 ## What the merchant can do here
@@ -53,7 +53,7 @@ Every Bulk print action except **Cancel waybill** is a **run** the system prepar
 | Line | Date and time, *"{processed} of {total} processed"*, *"{count} order(s) failed"*. |
 | Status | **Queued** (В опашка), **Running** (Работи), **Done** (Готово), **Done with {count} error(s)** (Готово с {count} грешка(и)), **Failed** (Неуспешна), **Stopped** (Спряна). |
 | Files | A button per file, or *"— no documents"* (няма документи) on a print run that produced none. |
-| Buttons | **Print in another size** (finished label run), **Print waybill labels** (finished generation run). |
+| Buttons | **Print in another size** (finished label run), **Print waybill labels** (finished generation run, also a stopped one, while at least one of its orders has a waybill). |
 | Errors | The per-order reasons. |
 
 Runs are listed newest first, 25 per page. The tab text reads *"The documents produced by the last runs. They stay available here after you leave the page."* With no runs: *"Nothing has been printed yet."*

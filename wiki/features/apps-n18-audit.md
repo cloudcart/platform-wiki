@@ -7,7 +7,7 @@ aliases: ["N18 Audit", "N18 fiscal audit", "Naredba N18", "Регистър На
 tags: [apps, administration, fiscal, audit, compliance, bulgaria]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 3
 ---
 # N18 Audit (Bulgarian fiscal-compliance register)
@@ -33,6 +33,11 @@ The merchant must first register their e-shop with NAP per Annex 33; NAP issues 
 
 Sidebar → Apps → install → **N18 Audit**. See [[apps-n18-audit-settings]] for configuration.
 
+### Aspect pages
+
+- [[apps-n18-audit-report-contents]] — which orders a month's file holds (sales, reversals, partial returns), where the document number comes from, which month an order lands in, and how amounts, currency and payment type are written.
+- [[apps-n18-audit-generation]] — generating a month, the file list, downloading, backfilling and regenerating.
+
 ## What the merchant can do here
 
 - Add a reporting period (single month) and generate its XML audit file.
@@ -47,58 +52,19 @@ Sidebar → Apps → install → **N18 Audit**. See [[apps-n18-audit-settings]] 
 
 ## Settings & fields
 
-App key: `n18_audit`. The only required setting is the NAP-assigned `uin`; the domain, the refund method for reversals and the per-provider **Terminal ID** boxes are optional — see [[apps-n18-audit-settings]].
+App key: `n18_audit`. The only required setting is the NAP-assigned `uin`; the domain, the refund method for reversals and the per-provider **Virtual POS terminal number** and **Payment service provider ID** boxes (the `pos_n` and `proc_id` of the file; myPOS has a built-in provider ID, 700880) are optional — see [[apps-n18-audit-settings]].
 
 Audit data is per `site_id`: each store has its own UIN and its own list of generated XML files.
 
 ## Business rules
 
-### What enters the report — orders, by their status history
+### What enters the report, and in which month
 
-The audit file is generated from the store's **orders**, selected by their **order-status history** (not from invoices). Each period's file has two kinds of rows:
-
-- **Sales** (`<order>`) — every order that reached status **`paid`**, **`completed`**, or **`fulfilled`** during the month (by the date that status was set).
-- **Reversals** (`<rorder>`) — orders that had **already been sold** (previously reached paid / completed / fulfilled) and then moved to a reversing status — **`voided`**, **`timeouted`**, **`cancelled`**, **`failed`**, **`refunded`**, **`chargebacked`**, **`disputed`**, or **`not_fulfilled`** — during the month, and were **not** re-sold afterwards.
-- `fulfilled` / `not_fulfilled` are not order statuses: they are the order's [[shipping-status]] being set (shipment created / Fulfil) or removed, read from the same history.
-- **Partial returns** are read separately from the order's return records (by the return date), because a partial return does not change the order status and would otherwise be invisible; each appears as a reversal row.
-
-Wallet top-up and gift card orders stay out of `<order>`; a fully wallet-paid order has `paym` = 5 ([[virtual-wallet-vat-documents]]).
-
-**Each order is reported once.** When an order is included in a month's file it is marked internally (an `n18` = `YYYY-MM` stamp) so it can't also be pulled into a different month's report.
-
-### The document number comes from invoicing — invoicing should have been active for the period
-
-Each sale must carry the **document number** Наредба Н-18 requires (чл. 52о) — the **cash-receipt number** (касова бележка), or the **invoice number** when only an invoice was issued. CloudCart takes that number from the store's **invoicing** (receipts / invoices):
-
-- **Orders are selected by their status regardless of invoicing** — a sale is picked up even without invoicing.
-- **But its document number is filled only from active invoicing.** If invoicing (receipts / invoices) was **not** active during a past period, those sales appear with an **empty document number**, which makes the file non-compliant. So in practice invoicing must have been active during any period you report — see [[settings-invoicing]].
-
-### Which reporting month an order lands in — by status-change date
-
-An order is attributed to the month in which its **status changed**, not the month it was placed:
-
-- A **sale** lands in the month its order reached **`paid` / `completed` / `fulfilled`**.
-- A **reversal** lands in the month its order moved to a reversing status; a **partial return** lands in the month it was returned.
-
-| Scenario | Reported in | As |
-|---|---|---|
-| Ordered in April, reached `paid` / `completed` / `fulfilled` in April | April | `<order>` (sale) |
-| Ordered in April, reached `paid` / `completed` / `fulfilled` only in May | **May** | `<order>` (sale) |
-| Sold in May, refunded / cancelled in June | **June** | `<rorder>` (reversal) |
-| Sold in May, a **partial** return processed in June | **June** | `<rorder>` (partial return) |
-
-A sale and its later reversal therefore commonly fall in **different monthly files** — the sale in the month it was paid, the reversal in the month it was refunded / returned.
-
-### How sales appear — currency, amounts and payment type
-
-- **Currency.** Amounts are reported in **BGN for order dates before January 2026** and in **EUR from January 2026 onward** (matching Bulgaria's euro adoption — see [[apps-bgn2eur]]). An order in the other currency is converted at the fixed **1.95583** rate.
-- **Amounts per sale**: goods value **without VAT**, **discount**, **VAT**, and **total with VAT**; each line item carries its name (trimmed to ~200 characters), quantity, unit price and VAT rate. Reversals are written as **negative** amounts and summed into `<r_total>` (a negative total).
-- **Payment type.** Each sale's payment maps to a NAP payment-type code, fixed by CloudCart **per payment provider** (its `n18_type`; no screen changes it — see [[apps-n18-audit-settings]]). **Cash on delivery (наложен платеж)** has its own codes, and is **not** merged into "bank transfer": on a shipping method with **Use postal money order** on, code 3; through a courier integration with **Money transfer** (`money_transfer`) on when the order was placed, the provider's own type; through a courier integration without it, code 5; on a method with no courier integration, the provider's own type.
-- **Text values.** `&` becomes " and ", `<` and `>` become a space, and repeated spaces collapse, because the tax authority's validator rejects XML entities.
+Sales are orders that reached **paid / completed / fulfilled** in the month; reversals are already-sold orders that moved to a reversing status in the month, plus partial returns. Each order is reported once, in the month its status changed, not the month it was placed. Each sale's document number comes from the store's invoicing, so invoicing should have been active for the period ([[settings-invoicing]]). Amounts are in BGN before January 2026 and in EUR from then on. The full selection rules, the month attribution table, amounts, payment-type codes and text clean-up are on [[apps-n18-audit-report-contents]].
 
 ### Regenerating a period creates a new file
 
-Each generation of a month produces a **new, separate file** (its name carries the generation timestamp) — it does **not** overwrite the previous one. If the merchant regenerates a month, **both** files exist; the merchant downloads the correct one and deletes the obsolete file manually. (Starting a new generation for a period cancels any generation of that period still in progress.) The new file takes the sales already stamped with that month again, plus any that qualified since; sales stamped with another month stay out.
+Each generation of a month is a new, separate file; the previous one stays until the merchant deletes it. See [[apps-n18-audit-generation]].
 
 ### Monthly XML export, not real-time
 
@@ -124,6 +90,8 @@ Standard apps permission scope.
 
 - [[apps]] — App Store.
 - [[apps-n18-audit-settings]] — settings sub-page.
+- [[apps-n18-audit-report-contents]] — what the monthly file contains.
+- [[apps-n18-audit-generation]] — generating and downloading the file.
 - [[ccpay-onboarding-nra-declaration]] — CloudCart Pay's payment details for the separate Electronic Store Declaration (Appendix №33).
 - [[apps-fgo]] — Bulgarian invoicing (sister compliance integration).
 - [[settings-invoicing]] — invoicing provider configuration.
@@ -137,23 +105,9 @@ Standard apps permission scope.
 
 ## How it works (verified against backend)
 
-### Generate-and-download flow
+### Generating, downloading and backfilling
 
-1. The merchant picks a reporting month (e.g., `2026-04`) via the **Add new period** modal and saves.
-2. CloudCart queues a background task that gathers all paid + refunded orders for that month and emits the Annex 38 XML (`dec_audit.xsd` schema, Windows-1251 encoding).
-3. The file is stored in CloudCart; the merchant is notified by in-app alert (`"A task to generate an XML file has started. When task done, you'll be notified."`).
-4. The merchant downloads the XML from the list view and uploads it to the NAP portal manually.
-
-The list view shows one entry per period, each with `period`, `name` (e.g., "N18 Audit 2026-04 - 2026-05-22 14:23:11.xml"), `size`, `created_at`, `downloadUrl`.
-
-### "Add new period" modal (single-month picker)
-
-A right-side slide-out modal with one month-picker input (`MM-YYYY`) and a static notice that the XML cannot be generated in real-time and may take "several hours under load." Buttons: **Cancel** (closes), **Save** (POSTs `period` to `/admin/api/n18_audit/create`). On the API response:
-- `status === 'error'` shows the returned `msg` as a toast and keeps the modal open.
-- Success shows a confirmation toast and closes the modal.
-- Validation errors on `period` render under the picker (e.g., missing or wrongly formatted month).
-
-Each save creates one period entry. To backfill, the merchant repeats the flow per month. The N18 Audit **install** date does not matter — the file is built from **orders whose status changed in that month**, so a past period still has its sales / reversals. The only invoicing caveat is that each sale's **document number** is drawn from invoicing, so invoicing should have been active back then for a fully compliant file (see "The document number comes from invoicing" under Business rules).
+The merchant adds a month in **Add new period**, a background task builds the XML, and the file is downloaded from the list and uploaded to the NAP portal by hand. One month per save; any past month can be generated. The steps, the list columns and the modal are on [[apps-n18-audit-generation]].
 
 ### Regulatory context: Annex 38 of Ordinance H-18/2006
 

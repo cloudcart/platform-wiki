@@ -3,12 +3,12 @@ type: feature
 nav_path: "Apps → N18 Audit → Settings"
 route_name: apps.n18_audit.settings
 route_path: /admin/apps/n18_audit/settings
-aliases: ["N18 Audit Settings", "Naredba N-18 settings", "NAP fiscal config"]
+aliases: ["N18 Audit Settings", "Naredba N-18 settings", "NAP fiscal config", "Virtual POS terminal number", "Payment service provider ID", "proc_id", "pos_n", "Идентификатор на доставчика на платежни услуги", "Номер на виртуален ПОС терминал"]
 tags: [apps, administration, n18-audit, fiscal, compliance, bulgaria, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
-source_count: 3
+updated: 2026-11-17
+source_count: 4
 ---
 # N18 Audit → Settings
 
@@ -16,22 +16,21 @@ source_count: 3
 
 The **Settings** tab is where the merchant configures their **N-18 Annex 38 (Bulgarian monthly audit XML)** integration — enters the NAP-assigned UIN (unique e-shop number), configures the store domain that appears in the XML, and maps payment providers to NAP payment-service-provider identifier types. See [[apps-n18-audit]] for the full feature set.
 
-This integration generates monthly XML files for manual submission to NAP — it does NOT do real-time reporting.
-
 ## Where to find it
 
 Sidebar → Apps → N18 Audit → **Settings tab**. Route: `/admin/apps/n18_audit/settings`.
 
 ## What the merchant can do here
 
-The **Settings** tab has two boxes (English labels as in the admin's code; the Bulgarian ones come from the admin's translations and are not quoted here):
+The **Settings** tab has three boxes (English labels as in the admin's code; the Bulgarian ones come from the admin's translations and are not quoted here):
 
 | Box / field | What it does |
 |---|---|
 | **N18 audit settings** → **Internet address of the store according to what you submitted to the NRA** | The `domain_name` of the file. Defaults to the store's primary address. |
 | **N18 audit settings** → **UIN** | The NAP-issued e-shop number (`e_shop_n`). Required. |
 | **N18 audit settings** → **How to return the amount** | **By bank** / **By credit/debit card** / **Cash** / **Other**: the `r_paym` written on every reversal. |
-| **Terminal ID** | One field per active payment provider whose NAP type (`n18_type`) is 2 or 4, labelled with the provider's name. A type-2 provider whose own settings hold a terminal ID shows it pre-filled and locked. The value feeds `pos_n` and `proc_id` (see below). |
+| **Virtual POS terminal number** (until 2026-11-13 titled **Terminal ID**) | One field per active payment provider whose NAP type (`n18_type`) is 2 or 4, labelled with the provider's name. A type-2 provider whose own settings hold a terminal ID shows it pre-filled and locked. The value feeds `pos_n` (see below). |
+| **Payment service provider ID** | One field per the same providers: the identifier of the payment service provider, written to `proc_id`. Left empty, the field shows as a hint the value the file will use instead (see below). |
 
 ### What the merchant CANNOT do here
 - Choose a payment provider's NAP payment type: `n18_type` is set by CloudCart on each provider and is not editable.
@@ -50,7 +49,7 @@ Anyone with the admin's **apps** permission can open the app, its settings and i
 
 ### Through the Admin GraphQL API
 
-An agent can list, download, create and delete audit files (`n18AuditFiles`, `n18AuditFileDownload`, `createN18AuditFile`, `deleteN18AuditFile`). The settings cannot be read there: the shared app-settings query answers *"Administration app not found: n18_audit"*. The UIN, the return method and the Terminal ID values are seen only on this tab.
+An agent can list, download, create and delete audit files (`n18AuditFiles`, `n18AuditFileDownload`, `createN18AuditFile`, `deleteN18AuditFile`). The settings cannot be read there: the shared app-settings query answers *"Administration app not found: n18_audit"*. The UIN, the return method, the terminal numbers and the provider IDs are seen only on this tab.
 
 ### No fiscal-device settings
 
@@ -58,10 +57,11 @@ There are no fiscal-device, operator or real-time reporting fields. Each sale's 
 
 ### Where `pos_n`, `trans_n` and `proc_id` come from
 
-- **`pos_n`** (every sale except a wallet-only one): the terminal ID the gateway returned with the payment, if any, otherwise the provider's **Terminal ID** box.
+- **`pos_n`** (every sale except a wallet-only one): the terminal ID the gateway returned with the payment, if any, otherwise the provider's **Virtual POS terminal number** box.
 - **`trans_n`**: CloudCart's own payment number, not the gateway's transaction ID.
-- **`proc_id`**: an older separate type-4 value when one is stored, otherwise the same **Terminal ID** box, so a type-4 provider normally gets the same value in `pos_n` and `proc_id`. That is how the code works, not a fault of one store.
-- Which `n18_type` each provider has (myPOS, CloudCart Pay, Stripe, Borica Way4, Paypercut, …) is held on CloudCart's provider records, not in the code (verify with CloudCart).
+- **`proc_id`** (every sale except a wallet-only one), in this order: the provider's **Payment service provider ID** box when filled; otherwise CloudCart's built-in identifier for providers that have one (**myPOS: 700880**, the identifier of myPOS Limited); otherwise the provider's **Virtual POS terminal number**, as before.
+- A store that fills nothing keeps the old `proc_id` (the terminal number, repeated from `pos_n`), except myPOS, which now gets 700880; NAP had rejected such a myPOS file. To stop the repeat for another provider, enter its ID. The box was added on 2026-11-13.
+- Each provider's `n18_type` is a field of CloudCart's payment-provider catalogue. The code sets it only where a provider's registration ships with it: **4** for Revolut, iCard, PayPal credit & debit cards and SimplePay, **2** for Fusion Pay RO. For the others (CloudCart Pay, myPOS, Stripe, Borica Way4, …) the value is held only in the production catalogue; the `paym` of that provider's sales in a generated file shows it.
 
 ## Related
 
@@ -83,16 +83,15 @@ ONLY `uin` is required (and only when `active = 1`). Everything else is optional
 - `uin` — NAP-assigned unique e-shop number (required).
 - `domain` — defaults to the store's primary host URL. Placeholder hints `https://example.com`.
 - `return_pay_type` — dropdown: how to return the amount (1 = By bank / 2 = By credit/debit card / 3 = Cash / 4 = Other). Selected value goes into the refund entries of the generated XML.
-- `payment` (with the older `payment_two` / `payment_four`) — the **Terminal ID** values per provider; see the table above.
-- **Where the payment type comes from.** A provider's `n18_type` (the NAP payment-type code its sales get in the XML) is part of CloudCart's catalogue entry for that provider, set when CloudCart adds the provider. No screen, here or in the provider's settings, changes it; for these providers the merchant only fills the Terminal ID box. The value for a given provider, e.g. CloudCart Pay, is not in the code (verify with CloudCart).
+- `payment` / `payment_four` — the terminal numbers and the provider IDs, per provider (table above).
 
 ### Two-tab UI: Settings + List
 
 The N18 Audit Settings view extends the standard app-settings layout with one extra tab — **List** — pointing at the generated-XML list (route `apps.n18_audit.list`). Save behaviour: after the merchant saves the Settings form, the platform pushes them straight to the List tab. The active-switch is hidden (`:show-active-button="false"`) — activation happens implicitly when `uin` is set and the merchant saves.
 
-### Adaptive Terminal-ID box layout
+### Adaptive box layout
 
-With 3 or fewer providers the Terminal ID box opens as an inline slide panel; with 4 or more, as a separate full-width panel.
+With 3 or fewer providers the **Virtual POS terminal number** and **Payment service provider ID** boxes open as an inline slide panel; with 4 or more, as a separate full-width panel.
 
 ### NAP registration is prerequisite, not in-app
 
@@ -108,8 +107,8 @@ The merchant can generate XML for any past month after installing — see [[apps
 
 ### B2B-only stores
 
-Annex 38 of Ordinance H-18/2006 applies to merchants using the **alternative regime for absentee payments**. Whether a B2B-only merchant falls under this regime depends on their NAP registration. Merchants should consult their accountant — installing the app is optional based on the merchant's regulatory status.
+Whether a B2B-only merchant falls under the **alternative regime for absentee payments** depends on their NAP registration; see B2B-only stores on [[apps-n18-audit]].
 
 ## Open questions
 
-(none — questions about merchant-facing behaviour have been resolved against backend)
+- The `n18_type` of CloudCart Pay, myPOS, Stripe, Borica Way4 and the other providers without a registration file: held only in the production payment-provider catalogue. A development copy of the catalogue has CloudCart Pay 2, Borica Way4 2, myPOS 4 and Stripe 4; production is not confirmed.

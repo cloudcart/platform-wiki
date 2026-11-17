@@ -5,7 +5,7 @@ aliases: ["Moderator role", "Moderator account", "Customer Service role", "Order
 tags: [access, staff, moderator, admin, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -60,7 +60,7 @@ After saving, the new Moderator gets a login on the admin panel (the `/admin` UR
 
 **CAN**: log in with email + password; configure 2FA on themselves (email is always-on after first login; authenticator-app TOTP is opt-in); see only the sidebar entries their permissions allow, with the same rights on the [[admin-graphql-api]]; edit their own non-permission fields (name, avatar, password — gated by their own 2FA if configured); open the Staff page IF they hold the Settings → Staff permissions (see [[merchant-roles-permissions-tree]]).
 
-**CANNOT**: see Owner-only Profile dropdown items (Plan, Billing, Invoices, My subscriptions); see the **Force sign out** or **Add moderator** buttons, or the delete icon on any row; edit the Owner (see [[merchant-roles-owner]]); save another Moderator's record (*"This is a restricted area!"*); change their own access (the "my profile" modal has no permissions box); change a Moderator's `type` to `owner` (no UI control).
+**CANNOT**: see Owner-only Profile dropdown items (Plan, Billing, Invoices, My subscriptions); see the **Force sign out** or **Add moderator** buttons, or the delete icon on any row; transfer a CloudCart-bought domain to another registrar ([[settings-domains-transfer-out]]); edit the Owner (see [[merchant-roles-owner]]); save another Moderator's record (*"This is a restricted area!"*); change their own access (the "my profile" modal has no permissions box); change a Moderator's `type` to `owner` (no UI control).
 
 ### Edit modal — 2FA gate decided dynamically
 

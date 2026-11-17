@@ -7,7 +7,7 @@ aliases: ["Marketing Overview KPIs", "Marketing-results KPIs", "Open rate dashbo
 tags: [marketing, dashboard, kpi, overview, results, date-range]
 plan_gates: ["allow_period_compare"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -66,11 +66,11 @@ The picker is a 2-handle date-picker (`type="date"`, `range`). The placeholder s
 
 | Key | Label | Definition |
 |-----|-------|-----------|
-| `open_rate` | Open rate | Opened messages / total successfully-sent messages |
-| `click_rate` | Click rate | Clicked links / opened messages |
-| `conversion_rate` | Conversion rate | Orders attributed to campaigns / total successfully-sent messages |
-| `marketing_sales` | Marketing sales | Revenue from orders attributed to campaigns (in store currency) |
-| `revenue` | Revenue | Total store revenue in the period (for context) |
+| `open_rate` | Open rate | Opened campaign messages / (sent − bounced) |
+| `click_rate` | Click rate | Clicked campaign messages / (sent − bounced) |
+| `conversion_rate` | Conversion rate | Distinct customer accounts that ordered in the period / distinct storefront visitors in the period (store-wide, not limited to campaigns) |
+| `marketing_sales` | Marketing sales | Total of the period's orders that came through a campaign or a cross-sell offer, or carry any discount (in store currency) |
+| `revenue` | Revenue | Total of the period's campaign-attributed orders in the statuses counted as revenue |
 
 Comparison deltas are direction-coded (`up`, `down`, `no_change`) and rendered with green / red / grey badges. Each marketing-results tile shows an up/down arrow + percentage change vs the comparison period plus a "was X" footnote.
 
@@ -89,7 +89,11 @@ Date ranges are converted from the merchant's site timezone to UTC and snapped t
 - **General overview tiles** (Orders, AOV, Customers, Accepting marketing, Customer value) — cached **5 minutes** per (site, range, comparison-range) tuple.
 - **Marketing-results tiles** (Open rate, Click rate, Conversion rate, Marketing sales, Revenue) — cached **1 hour** per tuple.
 
-A freshly placed order will appear in Orders / AOV / Revenue within 5 minutes; the same order's attribution into Marketing sales / Conversion rate can take up to one hour. The full freshness table sits on [[marketing-dashboard-data-freshness]].
+A freshly placed order will appear in Orders / AOV within 5 minutes and in the marketing-results tiles within one hour. The full freshness table sits on [[marketing-dashboard-data-freshness]].
+
+### The visitor count behind Conversion rate is kept 12 hours
+
+Since 11.11.2026 each date range's visitor count is kept **12 hours** and pre-counted every 6 hours for the default view (last month and the month before), so the row loads at once even on large stores. Today's new visitors can therefore take up to 12 hours to move Conversion rate; its customer count follows the 1-hour cache.
 
 ### Compare-period requires a plan feature
 
@@ -97,7 +101,7 @@ The compare selector's `period` and `year` modes require the `cc_analytics.allow
 
 ### Marketing sales vs Revenue distinction
 
-Both money tiles answer different questions: **Revenue** = total store revenue in the period (all orders); **Marketing sales** = revenue from orders attributed to marketing campaigns via UTM / campaign tracking / abandoned-cart recovery / subscriber-to-campaign joins. Marketing sales is the campaign-ROI number; Revenue is context. A common confusion: Marketing sales well below Revenue is expected — the bulk of orders come from non-marketing acquisition (direct, SEO, repeat customers without UTM tags).
+Both money tiles answer different questions: **Revenue** = the period's orders attributed to a campaign (a campaign link led to them), in the statuses the store counts as revenue; **Marketing sales** = the period's orders that came through a campaign or a cross-sell offer, or that carry any discount, whatever their status. Marketing sales is therefore never below Revenue: it adds discounted and cross-sell orders, and campaign orders in any status. Neither is the store's total revenue — that is the Orders / AOV row and [[analytics-total-sales]].
 
 ## How it works
 

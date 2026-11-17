@@ -4,7 +4,7 @@ nav_path: "Entity → Order Status → Side-effects"
 aliases: ["Order Status side-effects", "Status change side-effects", "Status change order of operations", "Bulk status change", "Auto-promotion"]
 tags: [entity, orders, statuses, side-effects, auto-transitions]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -39,47 +39,10 @@ When the merchant changes a status (single or bulk), the platform fires in this 
 
 Auto-promotion to `completed` is not a step in this list — it is applied to the order **before** the change event fires, so the whole cascade above simply runs once with `completed` as the new status.
 
-### Auto-promotion to `completed` — the most common merchant question
+### Aspect pages
 
-Setup: [[settings-cart]] → "Mark order as completed" toggle is ON (the `order_complete` setting). The merchant marks an order `paid` AND marks its fulfillment `fulfilled`. **Result**: the platform auto-promotes the order to `completed` in the same save.
-
-To disable: turn OFF the "Mark order as completed" setting. Orders stop at `paid` even after fulfillment.
-
-### Auto-completion writes ONE history row, not two
-
-The promotion is applied **before** the change event fires, so there is no intermediate `paid` state for anything to observe. The merchant sees **one** history row, reading `completed`; subscribers get **one** `order.updated`, carrying `completed`; the customer gets **one** email.
-
-**And when the promotion comes from adding a fulfilment to an already-`paid` order, it is completely silent** — the status is rewritten as the order saves, with no status-change event at all. No history row, no email, no webhook from the status side. This is the usual answer to *"who changed my order to Completed and why is there nothing in the History tab?"*
-
-### Auto-transitions the platform performs
-
-| Trigger | Action |
-|---------|--------|
-| `status = paid` AND `status_fulfillment = fulfilled` AND store setting `order_complete = 1` | Auto-promote to `completed` in the same save. Fires another history row and another webhook. |
-| Order's source IP / email matches a [[settings-banned-ip]] rule | Auto-cancel to `cancelled`. The `notify_customer` flag is set OFF automatically so the customer is not emailed. |
-| Payment gateway reports successful capture | Move to `paid`. |
-| Payment declined, cancelled or timed out | Move to `cancelled`; the payment keeps its own status. An order already closed as unpaid stays as it is. See [[order-status-auto-transitions]]. |
-| Payment provider event reports chargeback / refund | Move to `chargebacked` / `refunded`. |
-
-### Hard gates the platform enforces
-
-| Rule | Effect |
-|------|--------|
-| **Archived order's status cannot change.** | Error: *"Статусът на архивирана поръчка не може да бъде променен. Първо разархивирай."* / *"The status of an archived order cannot be changed. Unarchive first."* The merchant must unarchive via [[orders-archive]] first. |
-| **Some shipping integrations lock fulfillment status.** | Error: *"Моля, генерирайте товарителница за тази поръчка. Смяната на статуса от тук, не е възможен."* — the merchant must trigger the courier's waybill flow ([[orders-shipping-waybill]]) instead of editing fulfillment directly. |
-| **`completed` needs `paid` OR `fulfilled`.** | Refused only when the order is neither. Error: *"Only paid and/or fulfilled orders can be marked as Completed"*. A `paid` but unshipped order completes fine. |
-| **`cancelled` refused from `paid` / `completed`.** | Error: *"Only open orders can be canceled."* Refund the order instead. |
-| **Reversal lock.** | A cancelled / refunded order carrying a return record or an issued credit number can only toggle between `cancelled` and `refunded`. Error: *"The order is locked after a cancellation/refund — its status can no longer be changed."* |
-| **Under-authorised order: no status change at all.** | When the payment authorisation is smaller than the order total, every status change is refused with *"The order amount is `<total>` and cannot exceed the authorized payment `<amount>`."* The check runs BEFORE the target status is looked at, so such an order cannot even be cancelled from the pill. |
-| **Draft orders can ONLY transition to Cancelled** via the dropdown — other statuses require the merchant to "Create order" first. | |
-
-### Bulk status change is currently `completed` only
-
-The [[orders]] list bulk action only exposes **Mark as completed** as a bulk status change. For other bulk transitions (bulk-cancel, bulk-refund, bulk-mark-paid), the merchant must per-order each one via [[orders-details]]. The endpoint behind the bulk action validates the requested status against the same merchant-pickable set the dropdown offers — the 5 gateway-driven statuses are rejected as invalid. Bulk operations process inside a DB transaction with fail-fast behavior: if ANY order fails, the whole transaction aborts and NONE are updated.
-
-### Bulk-completing N orders fires N customer emails
-
-A common gotcha: bulk-completing 100 orders may send 100 emails. There is no per-status notification toggle to switch off — the mitigations are to flip `notify_customer = no` on the selected orders first, or to deactivate the status-change email template in [[marketing-omnichannel-mails-list]] for the duration.
+- [[order-status-entity-auto-transitions]] — auto-promotion to `completed` (`order_complete` setting), why it writes one history row (or none, when a fulfilment completes a `paid` order), and the other automatic transitions (banned-IP cancel, gateway capture / decline / chargeback / refund).
+- [[order-status-entity-gates-and-bulk]] — the hard gates that refuse a transition (archived, shipping-integration lock, `completed` / `cancelled` gates, reversal lock, under-authorised order, drafts), bulk status change (`completed` only, all-or-nothing), and the N-emails-for-N-orders gotcha.
 
 ### Customer notification can be suppressed per-order
 
@@ -107,6 +70,7 @@ Changing status from the [[orders]] list status pill, or through JSON-API v2, ma
 
 ## Related
 
+- [[order-status-entity-auto-transitions]] / [[order-status-entity-gates-and-bulk]] — auto-transitions, hard gates and bulk changes in detail.
 - [[order-status]] — hub.
 - [[order-status-entity-canonical-values]] — values the cascade transitions between.
 - [[order-status-entity-edge-cases]] — additional negative-status side-effects (fulfillment reset, auth release).

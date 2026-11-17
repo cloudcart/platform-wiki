@@ -7,7 +7,7 @@ aliases: ["Customer details tab strip", "Customer details sub-tabs", "Customer d
 tags: [customers, profile, detail, navigation, wallet]
 plan_gates: ["customers"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 

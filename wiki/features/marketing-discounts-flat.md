@@ -7,7 +7,7 @@ aliases: ["Flat discount", "Fixed amount discount", "Amount-off discount", "Cart
 tags: [marketing, discounts, flat]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-05-23
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 4
 ---
 # Flat-amount discount (`-X EUR off`)
@@ -29,7 +29,7 @@ In both cases, the same backend `flat` type is created — the difference is whe
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 6 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
+This feature is split into 7 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
 
 - [[flat-discount-form-entry]] — entry surfaces (Global discount vs Discount with promo code), form blocks, sliding sub-forms, code generator, row toggle / delete.
 - [[flat-discount-targeting]] — the `settings` enum (`all`, `order_over`, `product`, `product_category`, `product_vendor`, `selection`, `category_vendor`), what the amount comes off, multi-line distribution + cent-fix, `force_save`.
@@ -37,6 +37,7 @@ This feature is split into 6 aspect pages, each covering one well-scoped slice. 
 - [[flat-discount-eligibility]] — date window, customer groups, geo zone, `only_customer`, `max_uses` / `maxused_user`, counted statuses, plan checks, hourly UTC auto-disable sweep.
 - [[flat-discount-stacking]] — `code_apply` default-off block per target, `apply_regular_price` comparison, highest threshold wins among no-code `order_over` discounts, order against [[apps-cart-rules]] / Quantity tiers.
 - [[flat-discount-programmatic-access]] — JSON-API v2 (`<store>/api/v2/discounts`), GraphQL mutations, what each path validates, `discount.created` / `discount.updated` webhooks, absence of an audit-log row.
+- [[marketing-discounts-flat-field-map]] — every field group on the Flat form with its backend keys and the aspect page that documents it.
 
 ## What the merchant can do here
 
@@ -51,21 +52,7 @@ This feature is split into 6 aspect pages, each covering one well-scoped slice. 
 
 ## Settings & fields
 
-Top-level fields on the Flat discount form. Per-field validation and detailed semantics live in the aspect pages.
-
-| Field group | Backend keys | Documented in |
-|-------------|--------------|---------------|
-| **Status / name / type** | `active`, `name` (max 191), `type=flat` | [[flat-discount-form-entry]] |
-| **Discount value** | `type_value` (entered EUR, stored cents) | [[flat-discount-value-mechanics]] |
-| **Target enum** | `settings` ∈ `all` / `order_over` / `product` / `product_category` / `product_vendor` / `selection` / `category_vendor` | [[flat-discount-targeting]] |
-| **Target arrays + threshold** | `order_over`, `force_save`, `products[]`, `product_categories[]`, `vendors[]`, `selections[]` | [[flat-discount-targeting]] |
-| **Use limits** | `max_uses`, `maxused_user` (no-code form: only `all` / `order_over`; code form: every target) | [[flat-discount-eligibility]] |
-| **Audience** | `customer_groups_target`, `customer_groups[]`, `only_customer`, `customers[]` | [[flat-discount-eligibility]] |
-| **Date window** | `date_start`, `date_end`, `no_expire` | [[flat-discount-eligibility]] |
-| **Region (code variant)** | `geo_zone_id`, `all_regions` | [[flat-discount-eligibility]] |
-| **Label appearance (no-code form)** | `color`, `text_color`, `discount_amount_type_in_label` (radio: `in_percent` / `in_flat`; auto-defaults `in_flat` for Flat) | [[flat-discount-form-entry]] |
-| **Promo code** | `code` (max 20 chars, unique, case-insensitive), `code_format` (`ean13` / `ean8`), `barcode_prefix` | [[flat-discount-form-entry]] |
-| **Stacking toggles (code)** | `code_apply` (defaults OFF), `apply_regular_price` (visible when `code_apply=1`) | [[flat-discount-stacking]] |
+The field groups (status / name / type, value, target, limits, audience, dates, region, label, promo code, stacking toggles), their backend keys and the aspect documenting each are on [[marketing-discounts-flat-field-map]].
 
 ## Business rules
 
@@ -80,7 +67,7 @@ Cluster-wide rules summary. Detail (matrices, error strings, edge cases) lives i
 - **Several no-code `order_over`** — the highest threshold the subtotal passes wins, whatever it saves, flat or percent. Product-level discounts on one line never add up. Order-level kinds do not exclude each other — see [[flat-discount-stacking]].
 - **Cart Rules ordering** — [[apps-cart-rules]] conditions see the total after product discounts and line-level codes, before order-level discounts such as `order_over`.
 - **Uses counter** — counts only orders reaching `discounts_used_statuses` (defaults `paid`, `completed`, `fulfilled`) — see [[flat-discount-eligibility]].
-- **Plan gates** — the admin form checks on create whether that kind is enabled on the plan (HTTP 403, no numeric limit). JSON-API v2 compares usage with `discount_global` / `discount_coupon` (HTTP 402) — see [[flat-discount-eligibility]].
+- **Plan gates** — every path (admin form, Admin GraphQL API, JSON-API v2) compares usage with `discount_global` / `discount_coupon` on create and when an edit adds or removes the code (admin HTTP 403, API HTTP 402) — see [[flat-discount-eligibility]].
 - **Separate validation per source** — admin, JSON-API v2 and GraphQL each validate on their own; no audit-log row — see [[flat-discount-programmatic-access]].
 
 ## Related
@@ -100,6 +87,7 @@ Cluster-wide rules summary. Detail (matrices, error strings, edge cases) lives i
 - [[settings-statuses]] — `discounts_used_statuses` determines what counts toward `max_uses`.
 - [[analytics-top-order-discounts]] — analytics: most-used order-level discounts.
 - [[discount]] — entity page.
+- [[marketing-discounts-flat-field-map]] — field groups, backend keys, and where each is documented.
 
 ## Open questions
 

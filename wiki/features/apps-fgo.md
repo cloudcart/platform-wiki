@@ -7,7 +7,7 @@ aliases: ["FGO", "FGO invoicing", "FGO accounting", "Българско счет
 tags: [apps, erp, invoicing, romania, accounting]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 3
 ---
 # FGO (Romanian invoicing)
@@ -106,11 +106,11 @@ When generating a document for an order:
 
 So **failures appear in [[orders-history]]** as ERP errors — same pattern as other ERP integrations.
 
-### Cancellation flow
+### Cancellation flow (permanent removal from CloudCart's side)
 
 When cancelling a document:
 1. The platform calls FGO's invoice-delete endpoint with the number, series, and platform URL.
-2. **On success**: REMOVES the 4 meta keys (`fgo_document_number`, `_seria`, `_type`, `_link`) — the order looks like it never had an FGO document.
+2. **On success**: DELETES the 4 meta keys (`fgo_document_number`, `_seria`, `_type`, `_link`) entirely — the order looks as if FGO was never invoked. FGO's own portal retains the audit trail per Bulgarian/Romanian tax law — but the merchant must visit FGO directly to see cancelled documents.
 3. **On failure**: throws exception.
 
 **Important distinction from Szamlazz**: FGO cancellation REMOVES the document metadata entirely (no credit-note counter-document). This is different from Szamlazz's `credit_note.active` behaviour. Verify whether FGO's API requires the merchant to issue a credit-note separately for legal compliance OR whether the delete IS the legally-valid cancellation in Romanian/Bulgarian context.
@@ -159,10 +159,6 @@ FGO auto-fires when ALL of these are true:
 - If `is_billing_address = 1` AND the order has NO billing address → SKIP. Otherwise → fire document generation.
 
 The merchant can disable auto-generation entirely (`automate_generate = 0`) and trigger document creation manually from the order page.
-
-### Cancellation is permanent removal from CloudCart's side
-
-When cancellation succeeds, the platform DELETES the 4 FGO meta records (`fgo_document_number`, `_seria`, `_type`, `_link`) entirely. From CloudCart's perspective, the order looks as if FGO was never invoked. FGO's own portal retains the audit trail per Bulgarian/Romanian tax law — but the merchant must visit FGO directly to see cancelled documents.
 
 ### Settings persisted (per `the platform code::$only`)
 

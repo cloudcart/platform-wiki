@@ -7,8 +7,8 @@ aliases: ["Aura Search searches", "search analysis", "search analytics", "search
 tags: [apps, search, analytics, reports]
 plan_gates: ["advanced_search"]
 created: 2026-06-10
-updated: 2026-09-23
-source_count: 5
+updated: 2026-11-17
+source_count: 6
 ---
 
 > Part of [[apps-advanced-search]]. See the hub for the other aspects (plans, overview, pins, vocabulary, AI, settings, indexing).
@@ -80,13 +80,13 @@ The switch to turn analytics **off** is on the older Analytics page (`/admin/app
 
 ### What is recorded, and why partial words appear
 
-Terms are recorded from **both** the dropdown under the search box and the full `/search` results page. The dropdown searches at every pause in typing, so a shopper typing *маратонки* slowly can leave *мар* and *марато* in the table next to the full word. That is the record of what was sent, not a fault.
+Terms are recorded from **both** the dropdown under the search box and the full `/search` results page. A headless (Nitrogen) storefront's suggestions and results page are recorded the same way, the results page once per search, on its first page ([[headless-search]]). The dropdown searches at every pause in typing, so a shopper typing *маратонки* slowly can leave *мар* and *марато* in the table next to the full word. That is the record of what was sent, not a fault.
 
 A term counts as **finding something** on a day if any of its searches that day returned products.
 
 ### Clicks come from the storefront, and only for real results
 
-A click is recorded when a shopper opens a product from the dropdown or from the product list of the `/search` page. Clicks elsewhere on that page, such as a *recently viewed* strip, are not counted. Bots' clicks are stored but left out of every figure. A click more than **10 minutes** after its search still counts as a click, but is left out of the time-to-product average.
+A click is recorded when a shopper opens a product from the dropdown or from the product list of the `/search` page. A Nitrogen storefront reports its clicks itself, and only while analytics and click tracking are on ([[headless-search]]). Clicks elsewhere on that page, such as a *recently viewed* strip, are not counted. Bots' clicks are stored but left out of every figure. A click more than **10 minutes** after its search still counts as a click, but is left out of the time-to-product average.
 
 ### The table covers the 5 000 most-searched terms
 

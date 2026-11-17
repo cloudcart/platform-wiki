@@ -7,7 +7,7 @@ aliases: ["Accept all vs Save preferences", "Accept vs Save settings", "Прие
 tags: [apps, gdpr, cookies, consent, storefront]
 plan_gates: []
 created: 2026-08-08
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -35,7 +35,7 @@ Nothing directly; this is the visitor's side. It matters to the merchant because
 | **Save settings** / *Запази настройките* | Dialog | Writes each group `yes` or `no` as its switch shows. |
 | **Reject Cookies** / *Отхвърлям* | Bar | Writes every group `no`, except Strictly necessary (`system:yes`). |
 | **×** | Bar | Hides the bar on the current page only. **Nothing is stored.** |
-| Do nothing | — | Nothing stored; the fixed pre-answer states apply ([[apps-gdpr-cookies-consent-state]]). |
+| Do nothing | — | Nothing stored; each group counts as its saved **Default state** ([[apps-gdpr-cookies-consent-state]]). |
 | Re-open the settings | A `#cookie-settings` link, `#cookies-trigger` | Opens the dialog, switches showing the stored answer. See [[apps-gdpr-cookies-bar-wall]]. |
 
 After each of the three answers the storefront closes the dialog, hides the bar, deletes from the browser the cookies listed under each refused group (on the store's host and its parent domains, `_ga_…` matching every GA4 stream cookie), and asks the store to delete the same on its side.
@@ -50,7 +50,7 @@ Until 06.11.2026 the prompt kept returning until every group was accepted, and t
 
 ### Closing with × is neither consent nor rejection
 
-The × hides the bar for the current page only. **Nothing is written**, so the bar returns on the next page load and the pre-answer states keep applying.
+The × hides the bar for the current page only. **Nothing is written**, so the bar returns on the next page load and each group keeps counting as its Default state.
 
 ### Every answer cleans up the refused groups
 

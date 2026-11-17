@@ -5,8 +5,8 @@ aliases: ["Storefront API limits", "Storefront API rate limits", "THROTTLED", "T
 tags: [nitrogen, headless, storefront-api, limits, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
-source_count: 4
+updated: 2026-11-17
+source_count: 5
 ---
 
 > Part of [[headless-storefront]].
@@ -73,7 +73,9 @@ A storefront's design should expect this on a shared address, such as an office 
 | A line's customizations, in `cartBundleAdd` too | *"At most 100 customizations can be answered on one line."* |
 | Policy ids of a form, the account and the checkout | *"Every accepted policy id must be a Policy id, at most 100 of them."* (at the checkout: *"Every accepted consent id…"*) |
 | `acceptedConsentIds` of `fastOrderSubmit` | *"At most 100 consent ids can be sent."* |
-| `filters` of a listing | *"At most 100 filters can be sent."* |
+| `filters` of a listing, `productFilters` of a search, of `collections` and of `children`, the filters inside `anyOf` included | *"At most 100 filters can be sent."* |
+| `ids` of `filters`, `productFilters` and `filterCapabilities` | *"At most 100 filter ids can be sent."* |
+| `tags` of `marketingFilters` | *"At most 100 tags can be sent."* |
 | `nodes(ids:)` | *"At most 100 ids can be sent."* |
 
 Answered without a refusal:
@@ -116,6 +118,7 @@ Every `/api/sf` response carries a UUID in `X-Request-Id`, the same one in the p
 - [[headless-storefront-api]] — endpoint, headers and tokens.
 - [[headless-cart-rules]] — what cart mutations refuse.
 - [[headless-offers]] — offer counting and history.
+- [[headless-listing-filters]] — filters, `anyOf` and facet groups.
 - [[headless-customer-accounts]] — the sign-in code.
 - [[settings-cart]] — the merchant's own cart limits.
 

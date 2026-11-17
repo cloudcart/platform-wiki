@@ -7,7 +7,7 @@ aliases: ["Store settings", "General settings", "Общи настройки", "
 tags: [settings, general, store-details]
 plan_gates: ["brand_removal"]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 12
 ---
 # Store settings
@@ -20,9 +20,7 @@ It is the entry point most merchants visit on day one and rarely revisit — but
 
 ## Where to find it
 
-Sidebar → Settings → **Store settings**.
-
-(The page's breadcrumb reads "Settings → Store settings". The route is `/admin/settings/general`.)
+Sidebar → Settings → **Store settings** (breadcrumb "Settings → Store settings").
 
 ## What the merchant can do here
 
@@ -100,7 +98,7 @@ The PUT response (`/admin/api/core/settings/general`) sometimes returns `{ setti
 
 ### The email-change confirmation is skipped for platform callers
 
-The two-code confirmation applies to the **merchant**. It is skipped — the new address applying immediately, with no codes and no pending placeholder — when the caller is CloudCart staff on a console login **or** CloudCart's own tooling acting with platform authority. So *"this cannot be changed without the codes"* is true of the merchant path only. See [[settings-general-store-details]].
+The two-code confirmation applies to the **merchant** only: for CloudCart staff on a console login **or** a master-token request the new address applies immediately, with no codes and no pending placeholder. See [[settings-general-store-details-email-change]].
 
 ## Related
 

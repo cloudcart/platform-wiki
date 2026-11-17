@@ -4,7 +4,7 @@ nav_path: "Resources → dec_audit.xsd cheat sheet"
 aliases: ["dec_audit cheat sheet", "Annex 38 schema fields", "N18 Audit XML fields"]
 tags: [resources, reference, fiscal, bulgaria, n18, schema]
 created: 2026-06-08
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 2
 ---
 # dec_audit.xsd — field cheat sheet
@@ -76,9 +76,9 @@ Each fulfilled (paid + delivered) order in the reporting month is a `<orderenum>
 ### How CloudCart fills `paym`, `pos_n`, `trans_n` and `proc_id`
 
 - **`paym`** is the code CloudCart stores on the payment provider itself (`n18_type`). The merchant cannot choose or change it. Exceptions: an order paid fully from the wallet gets `5`; cash on delivery has its own rule (`3` or `5`, see [[apps-n18-audit]]).
-- **`pos_n`** is written for every sale except a wallet-only one, whatever its `paym`: the terminal ID the gateway returned with the payment, if it returned one, otherwise the value typed for that provider in the **Terminal ID** box of [[apps-n18-audit-settings]].
+- **`pos_n`** is written for every sale except a wallet-only one, whatever its `paym`: the terminal ID the gateway returned with the payment, if it returned one, otherwise the value typed for that provider in the **Virtual POS terminal number** box (titled **Terminal ID** until 2026-11-13) of [[apps-n18-audit-settings]].
 - **`trans_n`** is CloudCart's own number for the payment (the ID of its payment record), not the bank's or gateway's transaction ID.
-- **`proc_id`** is the value saved for that provider in an older separate type-4 mapping; when that mapping is empty (the current settings screen does not fill it), it is the same **Terminal ID** box value. So a type-4 provider (`paym = 4`) whose box is filled gets the **same value in `pos_n` and `proc_id`**: that is how the code works, not a fault of one store. Whether the tax authority accepts `pos_n` on a `paym = 4` sale is for the merchant's accountant (verify).
+- **`proc_id`** (every sale except a wallet-only one) is, in this order: the provider's **Payment service provider ID** box on [[apps-n18-audit-settings]] when filled; otherwise CloudCart's built-in identifier for providers that have one (myPOS: **700880**); otherwise the provider's **Virtual POS terminal number**. Until 2026-11-13 the screen had no provider-ID box, so a provider with a filled terminal box got the **same value in `pos_n` and `proc_id`**, and NAP rejected such a myPOS file. A store that leaves the provider-ID box empty still gets the terminal number in `proc_id` (myPOS excepted). The schema makes `pos_n` and `proc_id` optional and ties neither to a `paym` code, so a `paym = 4` sale that carries a `pos_n` still matches the schema; whether NAP's own checks object to it is NAP's decision, not something CloudCart's code settles, and is a question for NAP or the merchant's accountant.
 
 ## Refunds — `<rorder>` → list of `<rorderenum>`
 

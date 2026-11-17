@@ -7,7 +7,7 @@ aliases: ["Customer export plan gate", "Customer export permissions", "customer_
 tags: [customers, export, plan-gated, permissions, api]
 plan_gates: ["customer_export"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -25,13 +25,13 @@ Plan eligibility is managed under the store's subscription plan ([[plan-gates]])
 
 ## What the merchant can do here
 
-- Run the export when their plan includes `customer_export` AND their staff role has the export grant.
+- Run the export when their plan includes `customer_export` AND they are the owner or hold one of the export rows below.
 - Pull the same read data programmatically via JSON-API v2 for system-to-system integrations (see below).
 
 ### What the merchant CANNOT do here
 
 - Run the export on a plan without `customer_export` — the button shows but raises an upgrade modal.
-- Run the export as a moderator without the `customers.export` grant — the button is hidden.
+- Run the export as a moderator without an export row — the button shows, but the code window answers *"Not enough permissions granted"*.
 - Export multiple addresses, order history, marketing-engagement data, authentication artifacts, or soft-deleted customers (see Business rules).
 
 ## Settings & fields
@@ -42,13 +42,27 @@ The Export customers action is plan-gated. Stores on plans without the `customer
 
 ### Permissions
 
-The export requires the `customers`, `customers.all`, `customers.export` permission grants. The export action is mapped to the permission set `[customers, customers.all, customers.export]`. Moderators ([[settings-staff]]) without the export grant do not see the button.
+A moderator ([[settings-staff]]) may export customers with **any one** of these boxes in the permission tree ([[settings-staff-permissions-tree]]):
+
+- **Customers** (the whole section),
+- **Customers** → **Customers** (the group, which holds the list, Export and Import),
+- **Customers** → **Customers** → **Customers Export**.
+
+The **Customers** list row alone (the box that opens the list) does not allow the export. The owner may always export. The same rows allow the Virtual Wallet customers export ([[virtual-wallet-customers]]).
+
+The **Export customers** button shows to everyone who can open the list. A moderator without one of the rows gets *"Not enough permissions granted"* in the code window, and nothing is exported.
+
+Before 3 November 2026 the check looked at the Customers list rights instead, so a moderator with only the list row could export and one with only **Customers Export** could not. It also did not run while the two-factor step was switched off. See [[csv-exports]] for the rows of every export.
+
+### Metafield columns need the whole Customers box
+
+The file carries customer metafield columns only for the owner and for staff with the whole **Customers** box, the right to read customer metafields ([[metafields-permissions]]). Staff exporting through **Customers Export** alone get the file without them. See [[customers-export-csv-schema]].
 
 ## Business rules
 
 ### Through the Admin GraphQL API
 
-`customersExport` on the [[admin-graphql-api]] needs the **Customers** staff permission and the same two-factor step as the admin (`customerTransferChallenge(action: EXPORT)`, then the `code`). It can filter by `banned` and `groupId`. A small result comes back as a base64 CSV file. A large one goes to the queue and is emailed (`queued: true`). The file and the threshold are the same as in the admin.
+`customersExport` on the [[admin-graphql-api]] needs the **Customers** staff permission (token scope `customers`) and the same two-factor step as the admin: `customerTransferChallenge(action: EXPORT)` says whether a code is needed (`required`), where it went (`channel` `email` or `authenticator`, the `email` address) and when it expires; `customersExport(code:)` then runs it. When the step is switched off, `required` is false and no code is passed. Ten wrong codes within ten minutes answer *"Too many attempts. Please try again in a few minutes."* It can filter by `banned` and `groupId`. A small result comes back as a base64 CSV file. A large one goes to the queue and is emailed (`queued: true`). The file and the threshold are the same as in the admin. The CloudCart Admin phone app exports this way: [[mobile-admin-app-customers]].
 
 ### What the export does NOT include
 
@@ -60,7 +74,7 @@ The export requires the `customers`, `customers.all`, `customers.export` permiss
 
 ### Side effects
 
-- A `CC2FaTasks` log row is created with `action = export_customers` and `status = pending`, then promoted to `verified` after the code is validated (see [[customers-export-trigger-2fa]]).
+- A verification record is opened for the admin and marked verified once the code is accepted (see [[customers-export-trigger-2fa]]).
 - The platform records the export request in the admin's activity log (for audit purposes).
 - No webhook fires on export.
 - No customer record is modified by the export.
@@ -82,6 +96,8 @@ See [[json-api-v2]] for authentication, rate limit, and the side-effects princip
 - [[customers-export]] — hub.
 - [[plan-gates]] — `customer_export` is a plan-gated feature.
 - [[settings-staff]] — moderator permission grants for the Customers export.
+- [[settings-staff-permissions-tree]] — the boxes named above.
+- [[csv-exports]] — the rows each export needs, and the formula guard in the cells.
 - [[settings-import-history]] — sibling concept (imports rather than exports), useful for orders / products data.
 - [[api-customers]] — JSON-API v2 list-customers endpoint (the API alternative).
 - [[api-customer-groups]] / [[api-customer-shipping-address]] / [[api-customer-billing-address]] / [[api-customer-tags]] — related API read resources.

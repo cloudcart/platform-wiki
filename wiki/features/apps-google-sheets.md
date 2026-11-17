@@ -7,7 +7,7 @@ aliases: ["Google Sheets", "Sheets export", "Sheets sync", "Google Sheets integr
 tags: [apps, google, sheets, export, sync]
 plan_gates: ["google_sheets"]
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 8
 ---
 # Google Sheets
@@ -23,7 +23,7 @@ source_count: 8
 
 Workflow: Upload pushes products to the auto-created spreadsheet; the merchant edits in Sheets; Download pulls the edits back. Tasks run only on demand (Tasks tab or Admin API); none is scheduled.
 
-This page is the **hub** for the Google Sheets cluster. The deep mechanics (sync queues, the upload push, the download import, OAuth provisioning, and the column / filter catalogue) each live on a dedicated sub-page — see [[#sub-pages-in-this-cluster|Sub-pages]] below. The two tab UIs have their own pages: [[apps-google-sheets-settings]] (config) and [[apps-google-sheets-tasks]] (job history).
+This page is the **hub** for the Google Sheets cluster. The deep mechanics (sync queues, the upload push, the download import, OAuth provisioning, and the column / filter catalogue) each live on a dedicated sub-page — see [[#sub-pages-in-this-cluster|Sub-pages]] below; the two tab UIs are under Where to find it.
 
 > **No on/off control — this app has no "active / inactive" state.** Once it is installed it simply works; there is no Enable / Disable button and no "Activate application" switch on its screen. So *"the app is disabled"* is never the explanation for it not working — check its own settings, credentials, or plan access instead, and use **Uninstall** if the merchant genuinely wants it off.
 >
@@ -31,24 +31,7 @@ This page is the **hub** for the Google Sheets cluster. The deep mechanics (sync
 
 ## Best tool for bulk product edits (vs CSV / XML import & sync)
 
-A change that can be said as one rule ("15% off this category") can also be given to an AI agent connected to the store, with nothing to export: see [[ai-agent-capabilities]].
-
-When a merchant wants to **mass-change existing product attributes** — prices, titles, descriptions, brands, tags, categories, stock, etc. — **Google Sheets is the easiest and recommended path**, because the whole round-trip is essentially **two clicks**:
-
-1. **Upload** — one click exports the current catalog into an auto-created Google spreadsheet. The merchant does **not** export or format anything by hand; the sheet is created and filled for them.
-2. The merchant edits the values directly in the familiar spreadsheet.
-3. **Download** — one click pulls the edited values back into CloudCart.
-
-The file-based imports are built for **loading a catalog IN from an outside source**, not for editing what is already in the store. In fact **CSV Import cannot update existing products at all** — it always creates new ones, so re-importing an edited file produces **duplicates**, not updates (see [[apps-csv-import]]). Google Sheets is the tool that actually writes changes back onto the existing products.
-
-| Tool | Get the current data out | Apply the edits | Best for |
-|---|---|---|---|
-| **Google Sheets** (this app) | 1 click — Upload auto-creates + fills the sheet | 1 click — Download | **editing existing products in bulk** (prices, texts, any attribute) |
-| CSV Import — [[apps-csv-import]] | manual: export the catalog to a file elsewhere, convert to CSV | ❌ **cannot apply edits — a re-import creates duplicate products** | loading a catalog from a CSV file (bootstrap / migration) **only** |
-| XML Import — [[apps-xml-import]] | needs an external / supplier XML feed URL | re-point + re-parse | one-time import from a supplier feed |
-| XML Sync — [[apps-xml-sync]] | needs a recurring supplier XML feed | automatic on a schedule (the feed is the source of truth) | ongoing dropship / wholesale feeds |
-
-So: **to change prices / texts / any attribute on products already in the store, use Google Sheets.** Reach for CSV / XML import only when bringing a catalog IN from an external source (new-store bootstrap, migration, supplier feed).
+**To change prices / texts / any attribute on products already in the store, use Google Sheets** (two clicks). CSV Import cannot update existing products (a re-import creates duplicates); CSV / XML import are for bringing a catalog IN. The comparison table and the AI-agent alternative are on [[apps-google-sheets-bulk-edits]].
 
 ## Where to find it
 
@@ -60,6 +43,7 @@ Sidebar → Apps → install → **Google Sheets**. Route: `/admin/apps/google_s
 
 ## Sub-pages (in this cluster)
 
+- [[apps-google-sheets-bulk-edits]] — why Google Sheets is the bulk-edit tool, compared with CSV / XML import and sync.
 - [[apps-google-sheets-sync-pipeline]] — the 4-step background-queue pipeline, two-phase upload, parallel download batch, live progress, one-task-at-a-time concurrency, plan / maintenance gating.
 - [[apps-google-sheets-upload]] — the outbound push (CloudCart → Sheets): full-overwrite behaviour, 500-product chunked export, total-count seeding.
 - [[apps-google-sheets-download]] — the inbound import (Sheets → CloudCart): Product-ID row grouping, new-product creation, category / vendor auto-creation, tag overwrite, CDN-image filtering, conflict resolution.
@@ -94,7 +78,7 @@ The merchant does not supply spreadsheet credentials directly — the spreadshee
 
 ## Business rules
 
-- **Bidirectional, products only.** Upload pushes the catalog out; Download pulls merchant edits back in. The integration never touches orders or customers. See [[apps-google-sheets-upload]] + [[apps-google-sheets-download]].
+- **Bidirectional, products only.** Upload pushes the catalog out; Download pulls merchant edits back in. See [[apps-google-sheets-upload]] + [[apps-google-sheets-download]].
 - **Upload replaces sheet contents (no append-only mode).** Each Upload clears the worksheet and rewrites the header + all matching products. A subsequent Download reads back whatever the merchant edited. There is no merge / append knob — see [[apps-google-sheets-upload]].
 - **Download requires a prior successful upload.** A Download is only allowed once at least one Upload has completed, so the sheet has the right column structure. See [[apps-google-sheets-download]].
 - **One concurrent task at a time** and **the spreadsheet wins on Download** — both detailed on [[apps-google-sheets-sync-pipeline]] and [[apps-google-sheets-download]].
@@ -116,6 +100,7 @@ Behaviour: lower plans cannot install the app. Existing installs continue workin
 ## Related
 
 - [[apps]] — App Store.
+- [[apps-google-sheets-bulk-edits]] — Google Sheets vs CSV / XML import for bulk edits.
 - [[apps-google-sheets-settings]] — Settings tab (config UI).
 - [[apps-google-sheets-tasks]] — Tasks tab (sync job history UI).
 - [[apps-google-sheets-sync-pipeline]] — queue / job mechanics.

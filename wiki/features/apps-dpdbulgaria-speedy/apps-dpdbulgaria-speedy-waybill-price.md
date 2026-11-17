@@ -7,7 +7,7 @@ aliases: ["DPD waybill price", "DPD price sync", "Do you want to sync the prices
 tags: [apps, shipping, courier, bulgaria, waybill, cod, order-history]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -43,7 +43,7 @@ Shown only when the order is paid by cash on delivery. The form is sent with **G
 
 - **Edit the amount for cash on delivery** / *"Промени сумата за наложен платеж"* — a switch revealing **Total** / *"Сума за наложен платеж"*, the amount DPD collects. Left off, the amount is the computed one: with or without shipping by pricing type and payer side, less returned items and wallet ([[shipping-provider-mech-cod]]). When shipping is left out, only the shipping line is removed; every other line of the order total stays in. Turning it on is refused for a paid or completed order.
 - The form has no option to add DPD's own price to the cash on delivery: the platform always sends DPD's "include shipping price" flag off and puts any shipping into the amount itself.
-- **Add a Fiscal Receipt** / *"Издаване на касова бележка"* — shown when **Money transfer** is off, checked by default from the setting of the same name. The receipt lists the order's lines with their VAT groups, adjusted so it adds up to the amount collected; above 20 lines it becomes one line *"Order No. N"* / *"Поръчка №N"*.
+- **Add a Fiscal Receipt** / *"Издаване на касова бележка"* — shown when **Money transfer** is off, checked by default from the setting of the same name. The receipt lists the order's lines with their VAT groups, adjusted so it adds up to the amount collected; above 20 lines it becomes one line *"Order No. N"* / *"Поръчка №N"*. No receipt is sent when the cash-on-delivery amount is zero, even with the box checked (for example a **Total** edited to 0): since 16.11.2026. Before that, a 0 amount with the box checked sent receipt lines at the full order value, and DPD collected their sum from the customer instead of nothing.
 - With **Money transfer** on, the cash on delivery is sent as a postal money transfer and no fiscal receipt is sent: the two exclude each other. The settings show **Money transfer** only when the contract allows a money transfer, and **Add a Fiscal Receipt** only when it allows a fiscal receipt and the store has VAT set up. What each pays out, and from when DPD stops allowing one of them for a sender, is DPD's contract; **Renew client information** re-reads the contract ([[apps-dpdbulgaria-speedy-credentials]]).
 
 ### Options before payment, Saturday delivery and Fragile

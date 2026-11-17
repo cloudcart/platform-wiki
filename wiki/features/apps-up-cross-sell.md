@@ -7,7 +7,7 @@ aliases: ["Up Cross Sell", "Up Cross Up Sell", "Upsell", "Cross-sell", "UpCrossU
 tags: [apps, marketing, upsell, cross-sell, conversion]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 3
 ---
 # Up/Cross-Sell
@@ -33,6 +33,10 @@ The management UI is the Vue **Cross-Sell & UpSell** module — its screens are 
 - [[marketing-cross-sell-list]] — the offer list.
 - [[cross-sell-offer-form]] — create / edit an offer.
 - [[marketing-up-sell-diagram]] — the visual diagram editor (shared by Cross-Sell and UpSell).
+
+## Aspect pages
+
+- [[apps-up-cross-sell-how-it-works]] — how offers behave once the app is installed: separate Cross-Sell and Up-Sell offer types and the 2026 navigation, trigger events, popup vs add-to-cart display, random choice among matching offers, re-order links, visibility checks, and silent error logging.
 
 ## What the merchant can do here
 
@@ -99,55 +103,11 @@ Standard apps permission scope.
 - [[apps-cart-rules]] — sister conditional-rule engine (different scope — discounts vs recommendations).
 - [[products-products]] — products tied together through Cross-Sell rules.
 - [[products-smart-collections]] — collection-based product grouping.
+- [[apps-up-cross-sell-how-it-works]] — verified offer behaviour behind the gateway.
 
 ## How it works (verified against backend)
 
-### Up vs Cross — separate offer record types
-
-Cross-Sell and Up-Sell are **two separate offer record types**, not one combined entity. The merchant creates Cross-Sell offers and Up-Sell offers separately, each with its own list view.
-
-For the full management UI documentation, see [[marketing-cross-sell]].
-
-### Redesigned navigation — separate Cross Sell and Up Sell sections (2026)
-
-The management surface was reworked into **two distinct sections under Marketing**, each its own navigation group (both appear only once `up_cross_sell` is installed):
-
-- **Cross Sell** — *List offers* (`marketing.cross_sell.offers`) + *Create new offer* (`marketing.cross_sell.create_offer`).
-- **Up Sell** — *List offers* (`marketing.up_sell.offers`) + *Create new offer* (`marketing.up_sell.create_offer`).
-- A shared **Settings** entry serving both.
-
-The **Marketing dashboard** also shows promo bars — *"Try the new Cross Sell section"* / *"Try the new Up Sell section"* (*"We have redesigned the … section to make it easier for you"*) — pointing the merchant at the redesigned sections. The offer records themselves are unchanged; the redesign is about how Cross Sell and Up Sell are organised and reached.
-
-### How offers are triggered
-An offer's own **Event** decides when it fires (six events, [[cross-sell-trigger-events]]). The `add_to_cart` event hooks two internal storefront events, `cart.add.post` (Add to Cart) and `cart.product.quantity.post` (a quantity change); the other five are checked when the cart page, checkout or thank-you page renders, or when a shipping / payment method is picked. None of this is a merchant webhook: installing the app switches it on, and nothing is set in [[settings-hooks]].
-
-### `hasStatusChange = false` — order events not used
-Cross-Sell does NOT listen to order-status changes. Its only post-order surface is the thank-you page (`return_page` event).
-
-### Two display modes: popup OR add_to_cart
-Each cross-sell rule has a `display_type` set to either:
-- **`popup`** — a modal overlay is rendered with the cross-sell offer (using `modal-dialog-crosssell` class). The default cart side-panel is disabled when this fires.
-- **`add_to_cart`** — the offered products are added to the cart; a popup of them shows only when **Display popup** = Yes ([[cross-sell-display-discounts]]).
-
-### "Hide cart products from suggestions" toggle
-Each cross-sell rule has a `hide_cart_products` flag. When ON, offered products already in the cart, however they got there, are left out of the suggestions ([[cross-sell-filters-limits]]).
-
-### Random rule selection (when multiple match)
-When multiple cross-sell rules match the current cart contents, the platform calls `inRandomOrder->first` — i.e., it randomly picks ONE rule to fire. There is no priority field, no sequential firing, and no "show two at once" mode. To favor specific rules, the merchant disables less-preferred ones.
-
-### Cross-sell from existing order (re-order with same cross-sell)
-The platform supports a "populate cart from order" flow — when the customer clicks a cross-sell link with `order_id` and `cross_sell` query parameters, the platform copies the original order's items into the new cart, then applies the cross-sell rule, then redirects to checkout. This is how the merchant builds "Re-order with X added" links from order-confirmation emails.
-
-### Active cross-sells must pass three checks
-Each cross-sell record is filtered through:
-- `active` — the rule is enabled.
-- `whereNotNo` — non-skip status.
-- `whereAllowView` — the rule's view rules (e.g., customer-group visibility) allow the current visitor.
-
-So even if a rule matches the cart contents, customer-group restrictions can still hide it (e.g., "VIP-only cross-sell" never appears to logged-out visitors).
-
-### Errors silently logged
-If a cross-sell rule query throws an exception, the platform logs it to its internal exception store and returns the original response unchanged — the cart action proceeds without showing the cross-sell. The customer never sees an error message; the merchant has to inspect the logs to find broken rules.
+Cross-Sell and Up-Sell are separate offer types, each offer's own **Event** decides when it fires, and when several offers match one is picked at random. The verified detail is on [[apps-up-cross-sell-how-it-works]].
 
 ## Open questions
 

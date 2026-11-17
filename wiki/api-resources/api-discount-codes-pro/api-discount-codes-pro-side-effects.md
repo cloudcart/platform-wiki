@@ -6,9 +6,9 @@ related_entity: discount-code
 related_features: [marketing-discounts-code-pro, marketing-discounts]
 aliases: ["Discount Codes PRO side effects", "Code PRO uses recompute", "discount-codes-pro plan gating", "Code PRO cart exclusivity", "discount-codes-pro webhooks"]
 tags: [api, json-api-v2, discounts, code-pro]
-plan_gates: ["discount_coupon"]
+plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 7
 ---
 # Discount Codes PRO API — side effects, plan gating & cart exclusivity
@@ -50,14 +50,14 @@ Not applicable — this aspect covers write-time behaviour. Query reference: see
 
 ## Plan-feature gating
 
-- **Code PRO availability** — over the API, the parent Code PRO Discount is gated only by the `discount_coupon` counter when created on [[api-discounts]]. Per-code POST/PATCH on this endpoint has no plan check.
-- **Generator batch size** — `POST /generate` enforces the hard `max:5000` validator rule, which does NOT read the merchant's `discount-code-pro-generator` plan-feature value. The JSON-API endpoint is fixed at 5,000 codes per request regardless of plan; only the admin-panel generator on [[marketing-discounts-code-pro-generator]] honours the higher plan-feature cap. See [[api-discount-codes-pro-generator]].
+- **Code PRO availability** — creating the parent Code PRO Discount on [[api-discounts]], creating a code here (POST) and generating codes all need `discount-code-pro` on the plan; a PATCH of an existing code is not plan-checked, so codes kept after a downgrade stay editable.
+- **Generator batch size** — `POST /generate` caps a call at the plan's `discount-code-pro-generator` value (5,000 when the plan sets none), never more than 10,000 per call, in random and range mode, exactly like the admin generator on [[marketing-discounts-code-pro-generator]] and the Admin GraphQL API. See [[api-discount-codes-pro-generator]].
 - When a plan-feature gate fails on a parent-Discount create through [[api-discounts]], the exception surfaces as **HTTP 402 Payment Required** at the api2 handler — not 403.
 
 ## Equivalent UI
 
 - [[marketing-discounts-code-pro]] — admin-panel per-code edit; the same recompute pipeline updates the redemption counts shown there.
-- [[marketing-discounts-code-pro-generator]] — admin-panel generator (honours the plan-feature cap, unlike the API).
+- [[marketing-discounts-code-pro-generator]] — admin-panel generator (the same plan-feature cap as the API).
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Subscribers settings", "Subscriber RFM settings", "GDPR marketing set
 tags: [marketing, subscribers, settings, rfm, plan-cap]
 plan_gates: ["subscribers", "subscribers-rfm"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -43,7 +43,7 @@ The Settings modal (size `lg`) is grouped into 4 `CcCard`s:
 | **GDPR marketing** | `CcSwitch` *"GDPR marketing"* with help block *"If a subscriber has accepted marketing and has not marked it when ordering (if it is not mandatory) to be marked as Does not accept marketing"* | `second_marketing` | `false` | Boolean. |
 | **Statuses** | `CcSelect` *"Revenue statuses"* (multi-select `mode=tags`) with help text *"Order statuses that will be considered for a turnover of orders made by a user"* | `revenue_statuses` | (store-dependent) | Required; valid status keys. |
 | **Bestsellers** | `CcInput` *"Bestseller interval"* (type=number, min=7, max=360, step=1) with help text *"Select an interval of days for best selling products in emails"* | `bestseller_period` | 7 | `required\|numeric\|int\|min:7\|max:360`. |
-| **RFM Analysis** | `CcInput` *"RFM interval (days)"* (type=number, min=1, max=3650, step=1) **only shown when the plan supports `subscribers-rfm`**; otherwise the card shows an upgrade message *"This feature is not enabled for your plan…"* + **Upgrade** button routing to `{name: 'plans'}` | `rfm_interval` | 90 | `required\|numeric\|int\|min:30\|max:3652`. |
+| **RFM Analysis** | `CcInput` *"RFM interval (days)"* (type=number, min=30, max=3652, step=1; the field's limits now match what the save accepts, 30 to 3652 days) **only shown when the plan supports `subscribers-rfm`**; otherwise the card shows an upgrade message *"This feature is not enabled for your plan…"* + **Upgrade** button routing to `{name: 'plans'}` | `rfm_interval` | 90 | `required\|numeric\|int\|min:30\|max:3652`. |
 
 Errors are surfaced inline under each control. On save success, the modal closes and the form state syncs to the backend response.
 

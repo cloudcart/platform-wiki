@@ -7,7 +7,7 @@ aliases: ["Cookie groups", "Cookie group editor", "Cookie groups taxonomy", "sys
 tags: [apps, gdpr, compliance, cookies, consent, storefront]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 7
 ---
 # GDPR — Cookies: groups
@@ -25,9 +25,9 @@ Sidebar → Apps → GDPR → **Cookies tab** (`/admin/apps/gdpr/cookies`). Each
 ## What the merchant can do here
 
 - Turn a group **active** (offered to customers) or inactive.
-- Set the group's **default state** (whether its switch starts on or off in the dialog).
+- Set the group's **default state** (whether its switch starts on or off in the dialog, and whether the group counts as accepted before the visitor answers).
 - Edit the customer-facing **name** and **description** per group, per language.
-- Start the optional switches off, so the dialog asks for opt-in.
+- Start the optional switches off, so the dialog asks for opt-in and their tracking waits for it.
 
 What the merchant **cannot** do: disable the `system` group from showing, or set the `system` group's default to rejected — those cookies are technically essential.
 
@@ -54,19 +54,19 @@ The per-group editor collects exactly four fields. The per-cookie list is manage
 | Field | Component | Conditional visibility |
 |---|---|---|
 | **Active** (`group.active`, 0/1) | ActiveSwitch | Hidden for `system` group (always active). |
-| **Default state** (`group.default`, 0/1) | ActiveSwitch | Only shown when `active = 1`. The position the group's switch starts in, in the dialog, before the visitor answers. |
+| **Default state** (`group.default`, 0/1) | ActiveSwitch | Only shown when `active = 1`. The position the group's switch starts in, in the dialog, and what the group counts as until the visitor answers. |
 | **Name** (`group.name`, max 191) | InputComponent | The customer-facing label (e.g., "Performance Cookies"). |
 | **Description** (rich text via `TextEditor`) | TextEditor | The longer explanation rendered next to the toggle in the storefront's cookie modal. |
 
 ## Business rules
 
-### Default state moves the switch, not the tracking
+### Default state sets the switch and the state before an answer
 
-**Default state** decides whether the group's switch starts on or off when a visitor first opens the dialog, so a visitor who presses **Save settings** without touching it stores that value. It does not decide what happens before an answer: until then the tracking apps follow fixed states (`targeting`, `performance`, `functional` accepted; Consent Mode refused) whatever this setting says. See [[apps-gdpr-cookies-consent-state]] and [[apps-gdpr-overview-script-gating]].
+**Default state** decides whether the group's switch starts on or off when a visitor first opens the dialog, so a visitor who presses **Save settings** without touching it stores that value. It also decides what the group counts as until the visitor answers: on = accepted, so its tracking apps load from the first page; off = refused, so they wait for consent (e.g. `targeting` off keeps the Meta and TikTok pixels silent). A Google Consent Mode group saved on counts as granted before an answer. Until 09.11.2026 this setting moved only the switch. See [[apps-gdpr-cookies-consent-state]] and [[apps-gdpr-overview-script-gating]].
 
 ### A switched-off group counts as accepted
 
-A group the merchant switched off is not offered, so a visitor's choice never names it. It counts as its fixed pre-answer state: accepted, except for the Google Consent Mode group, whose switching off turns Consent Mode off instead. The Storefront API lists such groups in `cookieConsent.inactiveGroups` ([[headless-analytics-consent]]).
+A group the merchant switched off is not offered, so a visitor's choice never names it, and its Default state is ignored. It keeps the platform's built-in state: accepted, except for the Google Consent Mode group, whose switching off turns Consent Mode off instead. The Storefront API lists such groups in `cookieConsent.inactiveGroups` ([[headless-analytics-consent]]).
 
 ### The `system` group is special
 

@@ -7,7 +7,7 @@ aliases: ["Order status workflow", "Order lifecycle", "Order status transitions"
 tags: [orders, statuses, lifecycle, notifications, webhooks, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 7
 ---
 
@@ -23,7 +23,7 @@ Merchant mental model: the status says where this order is in MY workflow; the p
 
 ## Sub-pages (in this cluster)
 
-Split into 7 aspect pages. Drill into the one that matches the question, not all of them.
+Split into 8 aspect pages. Drill into the one that matches the question, not all of them.
 
 - [[order-status-taxonomy]] — the 11 canonical statuses (4 positive + 7 negative) and the parallel 2-value fulfillment dimension; what each value means.
 - [[order-status-custom]] — merchant-added custom statuses via [[settings-statuses]]; how they layer on top of the 11 built-ins and what semantics they DON'T inherit.
@@ -32,10 +32,11 @@ Split into 7 aspect pages. Drill into the one that matches the question, not all
 - [[order-status-side-effects]] — the side-effect cascade fired on every status change (stock, invoice / receipt numbers, webhook, customer email, history, discount recount, authorisation release, auto-created return) and when the gateway paths suppress most of it.
 - [[order-status-negative-semantics]] — the 7 negative statuses; revenue exclusion, fulfillment reset, payment-authorisation release, the auto-created system return, and the reversal lock.
 - [[order-status-action-gates]] — what the merchant CAN do per status (edit / refund / complete / invoice / credit note / cancel); the action-availability table.
+- [[order-status-merchant-impact]] — why the status matters to the merchant (reporting, customer emails, stock, discount accounting, edit availability, accounting documents, webhooks) and the fact that JSON-API v2 status changes run the identical pipeline.
 
 ## Scope
 
-What this cluster covers (across the 7 sub-pages, listed above): the 11 canonical statuses + 2 fulfillment statuses; transition mechanics (manual, bulk, automatic); the side-effect cascade on every change; action gates per status; the draft sub-state for admin-placed orders; custom statuses + their limited semantics; the archived-order lock.
+What this cluster covers (across the 8 sub-pages, listed above): the 11 canonical statuses + 2 fulfillment statuses; transition mechanics (manual, bulk, automatic); the side-effect cascade on every change; action gates per status; the draft sub-state for admin-placed orders; custom statuses + their limited semantics; the archived-order lock.
 
 What it does NOT cover:
 
@@ -55,16 +56,6 @@ What it does NOT cover:
 - **Auto-promotion vs. manual completion** — when `order_complete = 1` on [[settings-cart]], `paid` + `fulfilled` auto-promotes to `completed` in the same save. With `order_complete = 0`, the merchant must manually pick `completed`. See [[order-status-auto-transitions]].
 - **Webhook payload vs. UI label** — webhooks carry the status CODE (`paid`, `cancelled`); the admin UI / customer emails carry the merchant's renamed label. External integrations sync on stable codes regardless of merchant renames. See [[order-status-side-effects]].
 
-## Why it matters to the merchant
-
-- **Reporting accuracy.** Dashboards filter by status; negative-status orders are excluded from "income" totals, customer LTV, and segment counts. See [[order-status-negative-semantics]].
-- **Customer communication.** There is ONE status-change email template for all statuses — it is not per-status. Whether it goes out depends on the order's `notify_customer` flag, the template's own on/off switch, and the store-wide `customer_email_notifications` switch. See [[order-status-side-effects]].
-- **Stock control.** Stock decrements according to the order's snapshotted decrement setting (`order_status_for_quantity_decrease`, seeded as `pending` for new stores — [[inventory-decrement-timing]]); cancel or refund returns it automatically.
-- **Discount accounting.** A discount's `uses` counter increments only on a counted status (default `paid`, `completed`, `fulfilled`). Cancelled orders don't consume a discount slot.
-- **Edit availability.** Edit line items, change addresses, mark paid, and refund are gated by current status. See [[order-status-action-gates]].
-- **Accounting documents.** Invoices, credit notes, and receipts have their own status requirements before issuance.
-- **Webhook fan-out.** Every status change emits an `order.updated` webhook to all subscribed apps ([[settings-hooks]]).
-
 ## Where it applies
 
 - [[order]] — the entity whose `status` field is the subject.
@@ -80,13 +71,9 @@ What it does NOT cover:
 - [[orders-archive]] — archived orders cannot transition.
 - [[orders-notify-customer]] — per-order email suppression.
 
-## Programmatic access
-
-This entire workflow applies **identically when status is changed through JSON-API v2** ([[api-orders]]). The platform has no "side-effect-skipping mode" for API mutations — every status change runs through the same pipeline regardless of source. See [[order-status-transitions]] for the API-settable subset and [[order-status-side-effects]] for the cascade.
-
 ## Related
 
-(Cross-links already cited in *Sub-pages*, *Contrasts*, *Why it matters*, and *Where it applies* are not repeated here.)
+(Cross-links already cited in *Sub-pages*, *Contrasts*, and *Where it applies* are not repeated here.)
 
 - [[order-status]] — entity page enumerating the 11 + custom values.
 - [[shipping-status]] — fulfillment-status taxonomy (2 values).

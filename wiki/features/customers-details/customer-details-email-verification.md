@@ -7,7 +7,7 @@ aliases: ["Customer email verification", "Confirm email address", "Send confirma
 tags: [customers, profile, detail, email, verification]
 plan_gates: ["customers"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 

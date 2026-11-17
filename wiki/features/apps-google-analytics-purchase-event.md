@@ -7,7 +7,7 @@ aliases: ["GA4 purchase event", "GA4 purchase missing", "purchase event thank-yo
 tags: [apps, google, analytics, purchase, conversion-tracking, thank-you]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -57,8 +57,8 @@ The purchase is sent for every return status except `cancel`: `completed`, `pend
 ### Cookie consent
 
 - GDPR app off: the purchase is sent.
-- GDPR app on, with its **Google Consent Mode** cookie group active: the Google tag and its events wait for that group, which counts as "no" until the visitor accepts it. A visitor who never answers the banner sends no purchase; one who accepts while still on the thank-you page sends it at that moment.
-- GDPR app on, that group inactive: Analytics waits for the Performance group, which counts as "yes" until the visitor answers. An unanswered banner sends the purchase; only a refusal stops it.
+- GDPR app on, with its **Google Consent Mode** cookie group active: the Google tag and its events wait for that group, which counts as its saved Default state until the visitor answers ("no" as shipped). With it off, a visitor who never answers the banner sends no purchase; one who accepts while still on the thank-you page sends it at that moment.
+- GDPR app on, that group inactive: Analytics waits for the Performance group, which counts as its saved Default state until the visitor answers ("yes" as shipped: an unanswered banner sends the purchase and only a refusal stops it). See [[apps-gdpr-cookies-groups]].
 
 The Google Ads tag follows the same rule with the Targeting group in place of Performance. See [[apps-gdpr-overview-script-gating]].
 

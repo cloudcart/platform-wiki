@@ -7,7 +7,7 @@ aliases: ["Customer shipping addresses list", "Shipping address list table", "Sh
 tags: [customers, addresses, shipping, list]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 

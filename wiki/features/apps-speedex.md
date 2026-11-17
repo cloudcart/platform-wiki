@@ -7,7 +7,7 @@ aliases: ["Speedex", "Speedex Greece", "Speedex courier"]
 tags: [apps, shipping, courier, greece, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-26
+updated: 2026-11-17
 source_count: 5
 ---
 # Speedex (Greece)
@@ -17,6 +17,11 @@ source_count: 5
 **Speedex** integration — Greek courier alongside [[apps-acscourier]]. Used by Greek merchants for domestic delivery (and Cyprus via the same contract). The integration connects to Speedex's Greek API (`spdxws.gr`).
 
 Unlike most OmniShip couriers (Econt, Speedy, GLS), Speedex does **NOT** quote rates from its API. The merchant configures pricing themselves — either as fixed price tiers, or by mirroring the price of OTHER shipping methods already set up in the store ("based on other delivery method").
+
+### Aspect pages
+
+- [[apps-speedex-pricing]] — the four pricing models and the address channel's rate card.
+- [[apps-speedex-validation-messages]] — every settings and waybill message, verbatim.
 
 ## Where to find it
 
@@ -62,7 +67,7 @@ A **Connect** button validates the credentials. On success the card collapses an
 
 ### Other shared form sections
 - **Visualization** — courier display name + logo upload.
-- **Service-type cards** — only the `address` channel. The pencil opens the **Service-type calculator modal**, where the pricing model is configured (see "Pricing model" under Business rules).
+- **Service-type cards** — only the `address` channel. The pencil opens the **Service-type calculator modal**, where the pricing model is configured ([[apps-speedex-pricing]]).
 - **Ships to (Geo Zones)** — geo-zone allow-list.
 - **Payment providers** — payment-method multi-select.
 
@@ -74,37 +79,17 @@ A **Connect** button validates the credentials. On success the card collapses an
 | **Enable cash on delivery** (`cd`) | Switch — when ON, COD is offered for orders within the COD cap. |
 | **Insurance** (`insurance`) | Switch — when ON, declared-value insurance can be added per shipment. |
 
-Pricing model is configured per service-type via the service-type calculator modal (see "Pricing model" under Business rules), not in the Additional Settings box. The Additional Settings box has only these three fields — there is NO payer-side selector here.
+Pricing model is configured per service-type via the service-type calculator modal ([[apps-speedex-pricing]]), not in the Additional Settings box. The Additional Settings box has only these three fields — there is NO payer-side selector here.
 
-### Required-field validation messages
-- *"Username is required"*, *"Password is required"*.
-- *"Agreement number is required"*, *"Customer ID is required"*.
-- *"Select shipping methods"* — appears when the merchant picks "Based on other delivery method" without selecting any source method.
+### Validation and waybill messages
 
-### Waybill validation messages
-- *"Please enter the shipment weight."* / *"The weight must be a number."* / *"The weight cannot be negative."*
-- *"Please enter the number of packages."* / *"The number of packages must be a whole number."* / *"The number of packages must be at least 1."* / *"The number of packages cannot exceed 100."*
-- *"When cash on delivery is selected, you must enter an amount."* / *"The cash on delivery amount must be a number."* / *"The cash on delivery amount must be a positive number."*
-- *"When insurance is selected, you must enter an insurance value."* / *"The insurance value must be a number."* / *"The insurance value must be a positive number."*
-- *"The order does not exist or has been deleted."*
-- *"The order is not configured for Speedex delivery."*
-- *"A waybill cannot be issued for an archived order."*
-- *"The order has no shipping address. Please add an address before generating a waybill."*
-- *"The order does not contain any physical products for which a waybill can be issued."*
-- *"The order already has a waybill. Please cancel it first if you want to issue a new one."*
-- *"Cash on delivery cannot be enabled on an order that is already paid or completed."*
+The settings form requires all four credentials and, for **Based on other delivery method**, at least one source method; the waybill form checks weight, packages, COD and insurance amounts, and the order itself. Every message verbatim: [[apps-speedex-validation-messages]].
 
 ## Business rules
 
 ### Pricing model — no live quotes from Speedex
-This is the key difference from other OmniShip couriers. Speedex offers four pricing models the merchant picks ONE of:
 
-- **Based on other delivery method** (`calculator`) — Speedex's quote = the quote of OTHER shipping methods the merchant has set up. The merchant picks WHICH source methods (`Select shipping methods`); Speedex piggy-backs on each one's calculation. Common pattern: mirror an internal flat-rate table.
-- **Fixed price without Speedex calculator** (`fixed_price`) — one flat price per cart-value tier.
-- **Fixed value by weight without Speedex calculator** (`fixed_weight`) — flat price per weight tier.
-- **Fixed value by price and weight** (`price_and_weight`) — combined flat rules.
-
-Fixed modes use rate rows (weight from/to → price, or price from/to → price). The calculator modal also offers allowed-countries / allowed-categories restrictions. Speedex's API IS still called for waybill creation / credential validation — just not for pricing.
+Speedex returns no live rates in this integration: the merchant picks one of four models (**Based on other delivery method**, **Fixed price without Speedex calculator**, **Fixed value by weight without Speedex calculator**, **Fixed value by price and weight**) in the service-type calculator modal. Speedex's API is still used for waybills and credential checks. The models and the rate card's fields: [[apps-speedex-pricing]].
 
 ### Greek + Cyprus coverage
 The integration returns quotes only when the receiver address has country ISO `GR`. Cyprus is reached via the same Speedex contract — depending on contract setup, Cyprus shipments use the same API endpoint. Outside Greece (and Cyprus per contract), no Speedex option appears at checkout.
@@ -130,20 +115,11 @@ Saving Settings validates credentials against `spdxws.gr` (or the test endpoint)
 ### Permission
 Standard apps permission scope.
 
-## Per-channel delivery pricing
-
-Speedex delivers to **address** — the single **address** channel is a separate rate card with its own enable toggle (`to_address`) and a **Delivery price calculation** type. When the merchant picks a type, the rate card reveals these fields:
-
-- `calculator` — the real-time Speedex quote; **no extra field** of its own.
-- `fixed_price` — a **Fixed value by price** rate table: rows keyed by **cart subtotal** (`from` / `to` / `amount`); the courier quote is ignored.
-- `fixed_weight` — a **Fixed value by weight** rate table: rows keyed by **total weight**.
-- `price_and_weight` — a combined table keyed by **both cart subtotal and weight**.
-
-The calculator-based types also expose an optional **Fallback price** rate table, used only when the live quote can't return a price; the `fixed_*` types need no fallback (their table **is** the price). **Every** type also adds a **per-category** sub-table ("Set different pricing conditions for products in category/ies") for charging chosen categories differently. Full field mechanics + rate-row semantics: [[shipping-calc-rate-card-fields]] and [[shipping-calc-rate-models]].
-
 ## Related
 
 - [[shipping-calc-rate-models]] — rate-table semantics: when a method uses a from/to rate table (по тегло / по цена), an **empty upper bound (`до` / `to`) means no upper limit — the bracket runs to infinity** (both bounds inclusive). A blank top row is intended, not invalid, and never hides the method at checkout.
+- [[apps-speedex-pricing]] — pricing models and the delivery price calculation.
+- [[apps-speedex-validation-messages]] — every settings and waybill message.
 - [[apps]] — App Store.
 - [[apps-acscourier]] — alternative Greek courier.
 - [[shipping]] — shipping landing.

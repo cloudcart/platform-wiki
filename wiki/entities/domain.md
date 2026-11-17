@@ -3,7 +3,7 @@ type: entity
 aliases: ["Domain", "Custom domain", "Hostname", "URL", "Domain name", "Site domain", "Storefront domain", "Домейн", "Адрес на магазина", "Custom URL"]
 tags: [settings, apps, domains, ssl, dns, entity]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 0
 ---
 # Domain
@@ -31,7 +31,7 @@ The Domain record is multi-faceted and split across **six well-scoped aspects**.
 
 - [[domain-attributes]] — the per-field schema (hostname, is_primary, active toggle, source, DNS status, SSL status, SSL mode, expiry dates, Cloudflare IDs, WHOIS contact, attached / DNS-validated timestamps) + the special properties of the always-present `<handle>.cloudcart.net` subdomain.
 - [[domain-relationships]] — what a Domain links to (Site, Plan, SSL certificate, Cloudflare zone or Custom Hostname binding, the platform code middleware, admin alerts, admin cookies) and what it does NOT link to (cancellation of registrar registration, per-staff permissions, cloning across Sites).
-- [[domain-lifecycle]] — the 7 phases: Attached (pending DNS) → Active → SSL provisioning → Designated as primary → Renewal warning (CloudCart-purchased) → SSL expiry triggers admin alert + fallback → Removed.
+- [[domain-lifecycle]] — the 8 phases: Attached (pending DNS) → Active → SSL provisioning → Designated as primary → Renewal warning (CloudCart-purchased) → SSL expiry triggers admin alert + fallback → Transferred out to another registrar (CloudCart-purchased, owner) → Removed.
 - [[domain-ssl]] — the two mutually-exclusive SSL modes (Let's Encrypt auto vs external manual), switching mode requires Remove + reinstall, daily expiry sweep + automatic fallback to `<handle>.cloudcart.net`, IDN certificates use Punycode.
 - [[domain-dns-cloudflare]] — DNS records modal (A, AAAA, CNAME, MX, TXT, NS), per-record Cloudflare Proxy toggle (orange cloud vs grey cloud), the two platform-chosen Cloudflare modes (standard zone vs Custom Hostname / SaaS), hosted-email auto-configures MX + SPF + DKIM + DMARC.
 - [[domain-primary-and-plan-gates]] — exactly one primary per Site, set-as-primary verification gates (DNS + SSL + Powered-by header), hard redirect on primary change, external vs CloudCart-purchased billing models, `cname` / `custom_hostname` plan quota, deletion side effects, IDN support.
@@ -42,13 +42,13 @@ The Domain record is where **front-door identity, HTTPS security, DNS infrastruc
 
 - **Exactly ONE primary per Site**, and switching it triggers a **hard redirect** because admin session cookies are scoped to a specific Domain — the admin SPA reloads on the new URL. See [[domain-primary-and-plan-gates]].
 - **SSL is mandatory for HTTPS**, has two modes (auto via Let's Encrypt vs manual external), and Let's Encrypt is auto-renewed while external certs are merchant-managed. A daily sweep finds expired certs and automatically falls back to `<handle>.cloudcart.net` so the storefront keeps serving. See [[domain-ssl]].
-- **External vs CloudCart-purchased domains have different billing models.** External merchants pay their original registrar; CloudCart-purchased domains renew through the merchant's plan subscription and show a 30-day-before-expiry warning. See [[domain-primary-and-plan-gates]].
+- **External vs CloudCart-purchased domains have different billing models.** External merchants pay their original registrar; CloudCart-purchased domains renew only when the merchant clicks **Renew** (charged to the plan's card), with a daily alert from one month before expiry. The store owner can transfer a CloudCart-purchased domain to another registrar ([[settings-domains-transfer-out]]). See [[domain-primary-and-plan-gates]].
 - **The `<handle>.cloudcart.net` subdomain is always present** — assigned at Site signup, non-removable, non-deactivatable, and serves as the permanent fallback. See [[domain-attributes]].
 - **Plan-gated quota** controls how many external Domains the merchant can attach via the `cname` / `custom_hostname` feature, displayed as the "Other domains" usage chip. See [[domain-primary-and-plan-gates]].
 
 ## Where it appears
 
-- [[settings-domains]] — the master management screen. Add / remove Domains; designate primary; toggle Active; manage DNS; manage SSL; buy new domain; WHOIS contact edits; renewal warnings.
+- [[settings-domains]] — the master management screen. Add / remove Domains; designate primary; toggle Active; manage DNS; manage SSL; buy new domain; WHOIS contact edits; renewal warnings; transfer a bought domain to another registrar ([[settings-domains-transfer-out]]).
 - [[settings-ssl]] — per-Domain SSL certificate management (Install / Manage / Remove / Regenerate CSR).
 - [[settings-general]] — store URL and operation country are influenced by the primary Domain.
 - [[settings-cart]] — checkout URLs are generated against the primary Domain.

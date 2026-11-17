@@ -5,7 +5,7 @@ aliases: ["System-page assignment", "Builder system pages", "home thank-you 404 
 tags: [design, modules, page-builder, plan-gates, concepts]
 plan_gates: ["storefront_builder", "video_slider_widget", "lookbook_widget"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -88,21 +88,12 @@ If the merchant tries to publish a Dynamic page assigned to `blog.list` without 
 
 For `home`, `thank_you`, `error.404`: **NO required-block rule is enforced**. The merchant CAN publish an empty homepage Dynamic page with no products block. Whether the resulting storefront page looks reasonable is up to the theme's fallback rendering. (Earlier documentation may have suggested a "homepage requires products" rule — that rule is NOT enforced.)
 
-## `storefront_builder` — gates Page Builder usage
+## Plan gates
 
-The `storefront_builder` plan feature gates **Page Builder usage end-to-end**:
+`storefront_builder` gates Page Builder usage (existing Dynamic pages keep rendering after a downgrade); `video_slider_widget` gates the Video Slider module, which is also hidden from the storefront without it, and the Lookbook module has its own gate.
 
-- The **Dynamic page** card in **Design → Static pages → Add page** shows on every plan, but without the feature the builder refuses to open.
-- For Dynamic pages created BEFORE the plan downgrade, the Page Builder can no longer be opened for them, but the storefront keeps rendering them — no plan check runs when a Dynamic page is served, including one assigned to the homepage.
+Aspect pages:
 
-## `video_slider_widget` — gates one module
-
-A single module instance — the **Video Slider** (`extra.videoSlider` type) — is gated by the `video_slider_widget` plan feature:
-
-- Opening the Video Slider edit panel without the plan feature triggers a plan-upgrade prompt.
-- The Video Slider module is **HIDDEN from the storefront** when the plan doesn't include the feature.
-
-The **Lookbook** module is gated the same way by its own plan feature (its edit panel is refused without it, on the Modules screen and in the Page Builder). No other module is currently plan-gated. The merchant's plan affects only the Video Slider and Lookbook modules + Page Builder usage; every other module instance the active theme declares is available on all plans (subject to app-conditional loading — see [[widget-vs-pb-module-mechanics]]).
 
 ## Per-block restrictions beyond the two enforced rules
 
@@ -119,6 +110,7 @@ The **Lookbook** module is gated the same way by its own plan feature (its edit 
 ## Related
 
 - [[widget-vs-page-builder-block]] — hub.
+- [[widget-vs-pb-plan-gates]] — Page Builder and module plan gates.
 - [[marketing-landing-pages]] — Static Pages screen + **System page** dropdown.
 - [[plan-gates]] — `storefront_builder` + `video_slider_widget` gate definitions.
 - [[plan-features]] — plan-feature paywall the merchant hits.

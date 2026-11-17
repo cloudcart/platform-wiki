@@ -7,7 +7,7 @@ aliases: ["Google Dynamic", "Google Dynamic Remarketing", "Dynamic Remarketing",
 tags: [apps, google, ads, remarketing, marketing]
 plan_gates: ["google_dynamic"]
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 6
 ---
 # Google Dynamic Remarketing
@@ -57,7 +57,7 @@ The tag is `gtag('config', 'AW-…')` with page views and enhanced conversions a
 
 ### Cookie consent integration
 
-With [[apps-gdpr-overview]] active, the events wait for the Targeting cookie group ("yes" until the visitor answers), or for the Google Consent Mode group ("no" until accepted) when that group is active. The Google tag library itself waits for the Performance group, or the Consent Mode group.
+With [[apps-gdpr-overview]] active, the events wait for the Targeting cookie group, or for the Google Consent Mode group when that group is active. Until the visitor answers each counts as its saved Default state (Targeting "yes", Consent Mode "no" as shipped — [[apps-gdpr-cookies-groups]]). The Google tag library itself waits for the Performance group, or the Consent Mode group.
 
 ### Permission
 

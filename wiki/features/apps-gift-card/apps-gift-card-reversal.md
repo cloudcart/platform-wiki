@@ -7,7 +7,7 @@ aliases: ["Cancel gift card", "Refund gift card", "Void gift card", "Gift card r
 tags: [apps, gift-card, refunds, orders, wallet]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 1
 ---
 # Gift Card — cancelling and refunding
@@ -55,7 +55,7 @@ If the recipient has redeemed the card, a later reversal removes the unspent par
 
 ### One history entry
 
-The order history gets one entry with the total removed from wallets, under `Money refunded to wallet` / `Възстановена сума в портфейл`. Cards that were never redeemed add nothing to this total.
+The order history gets one entry with the total removed from wallets, under `Money refunded to wallet` / `Възстановена сума в портфейл`. Cards that were never redeemed add nothing to this total. The admin's history does not display the total: the entry's expanded panel is the payment-change one ([[orders-history-action-codes]]).
 
 ### Reversal does not email
 

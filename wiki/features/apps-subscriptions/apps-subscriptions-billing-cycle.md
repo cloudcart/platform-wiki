@@ -3,12 +3,12 @@ type: feature
 nav_path: "Apps → Subscriptions → how a renewal happens"
 route_name: apps.subscriptions.details
 route_path: /admin/apps/subscriptions/list/:id
-aliases: ["subscription renewal", "how often is a subscription charged", "prepaid subscription", "subscription cycle", "subscription stock", "when is the next order created", "подновяване на абонамент", "предплатен абонамент", "цикъл на абонамент"]
+aliases: ["subscription renewal", "renewal order webhook", "renewal order notification", "how often is a subscription charged", "prepaid subscription", "subscription cycle", "subscription stock", "when is the next order created", "подновяване на абонамент", "предплатен абонамент", "цикъл на абонамент"]
 tags: [apps, subscriptions, billing, renewal, inventory, background-jobs]
 plan_gates: ["subscriptions"]
 created: 2026-08-28
-updated: 2026-11-03
-source_count: 5
+updated: 2026-11-17
+source_count: 6
 ---
 
 > Part of [[apps-subscriptions]]. See the hub for the other aspects (setup, plans, failed payments, customer controls, managing).
@@ -76,6 +76,8 @@ Options saved in the plan editor take stock on sale. See [[inventory-tracking]] 
 ### A renewal produces an ordinary order
 
 Nothing about the resulting order is special: it appears in [[orders]], follows the same status pipeline, is invoiced by the same rules, decrements stock through the same mechanism, and can be fulfilled, returned and refunded like any other. The only difference is who created it.
+
+A renewal order is also **announced like an order placed at the checkout** (since 03.11.2026): the merchant's new-order notification goes out, an **order created** webhook fires ([[settings-hooks]]), and connected accounting / ERP apps, analytics and segments see it as a new order, before the charge; the payment or cancellation follows as an order update. Before, a card renewal reached them only as an order update and a cash-on-delivery renewal announced nothing until its status changed. A failure in one of these does not stop the renewal.
 
 Each renewal is priced with the option's current discount and its current **Combine with other discounts** switch ([[apps-subscriptions-plans]]). With the switch off, the renewal line takes only the option's discount. An order already saved keeps the setting it was priced with.
 

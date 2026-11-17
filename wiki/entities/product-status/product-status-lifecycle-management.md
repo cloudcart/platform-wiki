@@ -4,7 +4,7 @@ nav_path: "Entity → Product Status → Lifecycle and management"
 aliases: ["Product Status lifecycle", "Default Product Statuses", "Status cache", "Delete Product Status", "Status seed at install", "No active flag"]
 tags: [entity, catalog, products, statuses, lifecycle]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -30,7 +30,7 @@ A Product Status moves through:
 
 1. **Created** — the merchant adds a status in [[products-statuses]] via the Add modal. The modal's quantity operator decides whether the status lands in the Conditional table or the Non-conditional table (see [[product-status-conditional-vs-non-conditional]]).
 2. **Active in catalog** — the platform applies the status:
-   - **Conditional**: evaluated automatically against the product's aggregate stock count on every storefront query.
+   - **Conditional**: evaluated automatically against the variant's stock (the default variant on listings, the selected one on the product page) on every storefront query.
    - **Non-conditional**: the merchant manually picks the status on a product (via the product editor's status dropdown OR the bulk action *"Change product status"* on [[products-products]]).
 3. **Re-evaluated in real-time** — when an order changes stock (decrement on checkout per [[settings-cart]]'s `order_status_for_quantity_decrease`, increment on cancellation), the product's Conditional status is re-evaluated immediately. The customer browsing the storefront sees the new status on the next page load.
 4. **Updated** — the merchant edits the status (rename, change operator, change action). Cache busts on save.

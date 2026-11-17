@@ -7,7 +7,7 @@ aliases: ["Bundle plan gates", "Bundle limit", "Hidden bundle", "Bundle storefro
 tags: [apps, administration, products, bundles, plan-gates]
 plan_gates: ["bundles", "hidden_products"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 # Bundles — plan gates, sync & banner exclusion
@@ -16,7 +16,7 @@ source_count: 4
 
 ## Purpose
 
-This aspect covers the **plan-feature gates** on bundles (the dual app-install + numeric `bundles` cap, and the `hidden_products` boolean), plus two downstream behaviours that distinguish a bundle from a regular product: the storefront sync events fired on save, and the exclusion of bundles from banner/label auto-population.
+This aspect covers the **plan-feature gates** on bundles (the dual app-install + numeric `bundles` cap, and the `hidden_products` limit), plus two downstream behaviours that distinguish a bundle from a regular product: the storefront sync events fired on save, and the exclusion of bundles from banner/label auto-population.
 
 ## Where to find it
 
@@ -31,7 +31,7 @@ The gates surface on the Bundles list and editor (route `bundles-list`, path `/a
 ## Settings & fields
 
 - `bundles` plan-feature — dual gate: app-install URL gate + numeric cap on bundle records.
-- `hidden_products` plan-feature — boolean gate on the bundle's Hidden flag.
+- `hidden_products` plan-feature — the limit on hidden products and bundles, shared.
 - The editor reads `feature.current` (cap) vs `feature.used` (existing bundle count) to decide whether to disable the create CTA.
 
 ## Business rules
@@ -43,9 +43,9 @@ This feature is gated by these plan-features (see [[plan-gates]], [[plan-vs-feat
 | Mapping | Shape | What it controls |
 |---|---|---|
 | `bundles` | App-install URL gate + Numeric (max bundles) | The `/admin/apps/bundles/install` URL is access-gated — without the plan-feature the merchant cannot install the Bundles app at all. Once installed, the **same `bundles` mapping ALSO carries a numeric cap** on the maximum number of bundle records. The editor reads `feature.current` (cap) vs `feature.used` (existing bundle count) and disables the **+ Create bundle** CTA when the cap is reached. Editing existing bundles bypasses the cap; only NEW bundle creation is gated. Per-plan add-on packs are available via [[plan-features]]. |
-| `hidden_products` | Boolean | Whether a bundle can be set to Hidden (B2B / catalog-only). Toggling a bundle's hidden flag ON via `PATCH /api/bundles/hidden/<id>` returns HTTP 402 with the feature payload on plans that don't allow hidden products. Lower plans can still create visible bundles freely (subject to the numeric `bundles` cap). |
+| `hidden_products` | Numeric (or off) | how many products (bundles included) may be hidden at once; a plan may also leave hiding out entirely. Only a product that **becomes** hidden takes a slot, so re-saving or showing an already hidden product never trips it (a store over the limit after a downgrade can still edit and un-hide). The same check runs on every path: the product form, bulk status changes, bundles, the Admin GraphQL API and JSON-API v2. Toggling a bundle's hidden flag ON over the limit returns HTTP 402 with the feature payload. Visible bundles are not affected (subject to the numeric `bundles` cap). |
 
-The dual app-install + numeric `bundles` cap is unusual — most app-install gates are pure booleans. The numeric cap surfaces the per-feature upsell modal at [[plan-features]] when the merchant tries to create the (N+1)th bundle. The count compared against the cap is the number of `type = bundle` products (checked alongside `products`, `categories`, etc.); the plan-limit page shows `used` vs `current`. The `hidden_products` boolean redirects to a plan-upgrade panel when the merchant tries to hide a bundle. See [[plan-vs-feature-pack]] for the pack-vs-upgrade decision.
+The dual app-install + numeric `bundles` cap is unusual — most app-install gates are pure booleans. The numeric cap surfaces the per-feature upsell modal at [[plan-features]] when the merchant tries to create the (N+1)th bundle. The count compared against the cap is the number of `type = bundle` products (checked alongside `products`, `categories`, etc.); the plan-limit page shows `used` vs `current`. The `hidden_products` limit redirects to a plan-upgrade panel when hiding a bundle would exceed it. See [[plan-vs-feature-pack]] for the pack-vs-upgrade decision.
 
 ### Storefront sync on save
 

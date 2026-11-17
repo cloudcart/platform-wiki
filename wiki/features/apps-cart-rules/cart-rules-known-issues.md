@@ -7,7 +7,7 @@ aliases: ["Cart rule known issues", "Cart rule bugs", "Cart rule gotchas", "Cart
 tags: [apps, cart-rules, marketing, promotions, known-issues, edge-cases]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -22,6 +22,12 @@ A catalogue of the engine's quirks — split into **by-design** behaviours (inte
 ## Where to find it
 
 No admin screen surfaces these — they appear at evaluation time as *"the rule doesn't fire when it should"* / *"fires when it shouldn't"* tickets.
+
+## Aspect pages
+
+- [[cart-rules-known-issues-lifecycle-tooling]] — rule lifecycle and tooling issues: the unreachable Draft status, no Restore for deleted rules, no edit audit log, unvalidated AI-generated rules, hidden AI errors, and no JSON-API v2 surface.
+
+The matching and evaluation issues stay on this page.
 
 ## What the merchant can do here
 
@@ -46,14 +52,6 @@ When the merchant deletes a vendor, category, tag, product, smart collection, or
 
 After deleting any record referenced in cart-rule triggers, audit the affected rules manually — no admin tool lists "cart rules referencing deleted records".
 
-### By-design — Draft status exists internally but is unreachable
-
-The lifecycle is binary at the merchant level: **Active / Inactive**. A third "Draft" state exists internally but cannot be set anywhere — the form, the status toggle, and the status-change endpoint accept only Active or Inactive. Use `status=Inactive` for "exists but doesn't fire". See [[cart-rules-cooldowns]] for the full lifecycle.
-
-### By-design — Soft-deleted rules are not restorable through the UI
-
-Deleting keeps the data, but there is **no Restore** in the UI and the list hides deleted rules; recovery needs CloudCart support with database access. Use Inactive for a pause, Delete only for "truly gone".
-
 ### Bug — Empty row-triggers allow a row to fire
 
 A row with **zero row-triggers** but at least one action-trigger still fires — matching every product in the cart (gated only by the action-trigger filters), because the skip-empty-rows guard is broken and save-time validation doesn't require a row trigger. Only reachable via the GraphQL API (`/api/gql`); the admin UI enforces a row trigger, so panel-created rules are unaffected. Via the API, add at least one always-true row trigger (e.g., `cart_amount gt 0`) to every row.
@@ -64,7 +62,7 @@ The editor offers **Add amount range** (more rows) only while the first row has 
 
 ### By-design — Identical `sort_order` ties are non-deterministic
 
-Two active rules with the same `sort_order` have **no tiebreaker** — they evaluate in an unspecified order. **Avoid identical `sort_order` values when evaluation order matters.** This bites hardest when [[cart-rules-stacking|products are consumed across rules]] — whichever tied rule evaluates first claims the products and starves the other. Drag-and-drop normalises to distinct `1..N` priorities, so one reorder eliminates ties.
+Two active rules with the same `sort_order` have **no tiebreaker** — they evaluate in an unspecified order. **Avoid identical `sort_order` values when evaluation order matters.** This bites hardest when [[cart-rules-stacking-between-rules|products are consumed across rules]] — whichever tied rule evaluates first claims the products and starves the other. Drag-and-drop normalises to distinct `1..N` priorities, so one reorder eliminates ties.
 
 ### By-design — A/B testing not supported
 
@@ -74,20 +72,6 @@ There is **no split-traffic mechanism**. Overlapping rules both evaluate; whethe
 
 Product-level amount-off is **silently dropped** on a line if it would push that line's per-unit price below zero (percent-off is always allowed). So a 20 EUR amount-off rule on a 10 EUR line silently does NOT apply there, and the rule's `used` stat may not increment for it. Use percent-off for any line that might fall below the amount-off value.
 
-### By-design — No audit log of edits
-
-Only created / updated / deleted times are kept — no actor, no diff, no revision history — so *"who disabled this?"* is unanswerable and a prior configuration cannot be restored.
-
-**Mitigation:** merchants needing an audit trail must keep their own change log outside the platform. See [[cart-rules-cooldowns]] for the permission model that makes this worse on multi-admin plans (every admin can edit cart rules — no per-role restriction).
-
-### By-design — AI-generated rules are NOT validated before the editor
-
-The AI rule generator (`POST /admin/api/cart-rules/ai`) drops its output **straight into the create-rule form** without validating first; validation runs only on Save. So the merchant may see a partially-broken structure they must fix before Save accepts it (errors on Save are the standard schema errors). Review every AI-generated rule before saving — deviations are rare but possible.
-
-### By-design — AI generation failures hide the upstream error
-
-All AI failures (rate-limit, timeout, malformed output, etc.) return the generic *"Unexpected error. Please try again later"*. The real cause is logged on the server but not shown to the merchant — rate-limiting in particular is invisible. If it consistently fails, escalate to support with the timestamp.
-
 ### By-design — Numeric scales: you send HUMAN values; they are stored ×100
 
 When building rules programmatically (API / imports), send the **human value** — the save helper multiplies it by 100 (verified: the platform code → `toIntegerPrice` for money, `× 100` for the action percent). Do **NOT** pre-multiply:
@@ -96,14 +80,10 @@ When building rules programmatically (API / imports), send the **human value** �
 - `action.value` for `value_type=percent`: the **whole percent** — `10` for 10% (stored `1000`); max 100.
 - Quantity / count (`cart_quantity`, `cart_products_count`, `product_quantity`, `order_count`): plain integers, no scaling (`2` = 2).
 
-See [[cart-rules-conditions]] → *Value scale*.
+See [[cart-rules-conditions-operators-values]] → *Value scale*.
 - `action.value` for `value_type=free_shipping` must be **null**.
 
 Mixing the scales causes the cart-level winner-takes-all gotcha — see [[cart-rules-stacking]] and the value-scale table in [[cart-rules-actions]].
-
-### By-design — No JSON-API v2 surface
-
-There is **no JSON-API v2 resource for Cart Rules** — the `/api/v2/*` REST surface has no cart-rule endpoint, unlike most other catalog / marketing entities. Programmatic CRUD must use the GraphQL API (`/api/gql`). See [[apps-cart-rules]] under *Programmatic access* for the operations, and [[json-api-v2]] for what REST covers.
 
 ## Related
 
@@ -115,6 +95,7 @@ There is **no JSON-API v2 resource for Cart Rules** — the `/api/v2/*` REST sur
 - [[cart-rules-cooldowns]] — lifecycle, soft-delete, audit-log and permission model.
 - [[customers-custom-groups]] — workaround for the no-A/B-testing limitation.
 - [[json-api-v2]] — what the REST surface covers (Cart Rules is NOT there).
+- [[cart-rules-known-issues-lifecycle-tooling]] — lifecycle, audit-log, AI-generator and API issues.
 
 ## Open questions
 

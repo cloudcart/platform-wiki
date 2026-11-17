@@ -7,7 +7,7 @@ aliases: ["Percent discount", "Percentage discount", "% off discount", "Cart per
 tags: [marketing, discounts, percent]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-05-23
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 4
 ---
 # Percent discount (`-X% off`)
@@ -24,7 +24,7 @@ Together with the **Flat discount** (see [[marketing-discounts-flat]]), Percent 
 - "25% off all products from Brand X."
 - "30% off with code SPRING30."
 
-A Percent discount is the **`percent` type** in the discount system. It's stored as **whole-percent value × 100** (`type_value` — so 15% is stored as 1500, 100% as 10000) and targeted via the `settings` field. What it comes off depends on the target and on whether there is a code: see [[discount-stacking-amount-by-target]]. The same `percent` type powers both **Global** (no code) and **Promo code** discounts — the difference is whether `code` is set, and that changes how the percent is applied.
+A Percent discount is the **`percent` type** in the discount system. It's stored as **whole-percent value × 100** (`type_value` — so 15% is stored as 1500, 100% as 10000) and targeted via the `settings` field. The same `percent` type powers both **Global** (no code) and **Promo code** discounts — the difference is whether `code` is set, and that changes how the percent is applied.
 
 Unlike [[marketing-discounts-fixed]] (which writes a per-variant *replacement* price), Percent subtracts a share of the price. Without a code, on `all` or a specific target, it comes off each unit as the product's own price, listings included. With a code, or on `order_over`, the catalog price stays as it is.
 
@@ -35,18 +35,18 @@ Unlike [[marketing-discounts-fixed]] (which writes a per-variant *replacement* p
 - **For a no-code promotion** ("15% off orders over 100 EUR"): click the **Global discount** card. The route is `/admin/marketing/discounts/create/global`. In the form, set "Discount type" to **Percentage**.
 - **For a promo-code-driven discount** ("20% off with code SPRING20"): click the **Discount with promo code** card. The route is `/admin/marketing/discounts/create/code`. In the form, set "Discount type" to **Percentage**.
 
-In both cases, the same backend `percent` type is created — the difference is whether `code` is set. The list view labels the discount with its target-link summary (e.g., "15% off orders over 100 EUR").
+The list view labels the discount with its target-link summary (e.g., "15% off orders over 100 EUR").
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 7 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
+Drill into the aspect that matches the question, not every page.
 
 - [[percent-discount-editor]] — the form's two entry surfaces (Global discount card vs Discount with promo code card), section layout, conditional sub-flows per target, generate-code helper, delete + active-toggle controls.
 - [[percent-discount-fields]] — every backend key, field label, default, and validation string across General / Target / Limits / Customer groups / Color / Date / Code blocks.
 - [[percent-discount-targeting]] — the seven `settings` target values (`all`, `order_over`, `product`, `product_category`, `product_vendor`, `selection`, `category_vendor`), what each target's percent comes off, rounding.
 - [[percent-discount-stacking]] — highest threshold wins among no-code `order_over`; the `code_apply` gate; `apply_regular_price` comparison; Cart Rules ordering; Quantity-tier interaction; one-code-at-a-time rule.
 - [[percent-discount-validity]] — active-at-checkout gate, date-window rules (`date_start` / `date_end`), hourly UTC auto-disable sweep, strict-greater `order_over` rule, uses-counter statuses, per-customer cap auto-clear.
-- [[percent-discount-plan-gates]] — what each path checks on create: admin form (HTTP 403), JSON-API v2 quotas `discount_global` / `discount_coupon` (HTTP 402), GraphQL.
+- [[percent-discount-plan-gates]] — the `discount_global` / `discount_coupon` quotas, checked the same on every path (admin form HTTP 403, JSON-API v2 HTTP 402, GraphQL).
 - [[percent-discount-programmatic-access]] — JSON-API v2 + GraphQL writes, what each path validates, `discount.created` / `discount.updated` / `discount.deleted` webhooks, absence of audit-log rows.
 
 ## What the merchant can do here
@@ -82,7 +82,7 @@ Cross-cutting summary; detail lives on the aspect pages:
 - **Strictly-greater `order_over` check**, hourly UTC auto-disable sweep, `uses` counter only at `discounts_used_statuses`, per-customer cap auto-clears the code on hit. See [[percent-discount-validity]].
 - **`force_save` keeps the discount attached** during admin order edits that drop the cart below the threshold. See [[percent-discount-targeting]].
 - **One code at a time on the cart** — switching codes overwrites the previous. See [[percent-discount-stacking]].
-- **Plan-gating** — the admin form checks on create whether that kind is enabled on the plan (HTTP 403, no numeric limit). JSON-API v2 compares usage with `discount_global` / `discount_coupon` (HTTP 402). See [[percent-discount-plan-gates]].
+- **Plan-gating** — every path compares usage with `discount_global` / `discount_coupon` on create and when an edit adds or removes the code (admin HTTP 403, JSON-API v2 HTTP 402). See [[percent-discount-plan-gates]].
 - **JSON-API v2 + GraphQL writable**, each with its own validation; no audit-log row captured. See [[percent-discount-programmatic-access]].
 
 ## Related
@@ -95,7 +95,7 @@ Cross-cutting summary; detail lives on the aspect pages:
 - [[marketing-discounts-code-pro]] — multi-code campaigns where each code has its own flat / percent terms.
 - [[marketing-discounts-quantity]] — Quantity-tier discount; stacks with Percent code per per-line interaction in [[percent-discount-stacking]].
 - [[marketing-discounts-countdown]] — Countdown discount type.
-- [[apps-cart-rules]] — multi-condition rules engine. Its conditions see the total after product discounts and line-level codes.
+- [[apps-cart-rules]] — multi-condition rules engine (ordering in Business rules above).
 - [[customers-custom-groups]] — customer-group restriction via `customer_groups[]`.
 - [[geo-zone]] — region restriction via `geo_zone_id`.
 - [[products-categories]] — target via `product_categories[]`.

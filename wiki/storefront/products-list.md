@@ -5,7 +5,7 @@ route_path: /products
 themes_using: [all]
 tags: [storefront, products, catalogue, filters, listing]
 created: 2026-06-08
-updated: 2026-06-08
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -18,6 +18,10 @@ The `/products` page is the **whole-catalogue listing surface** — every active
 `/products` shares the `products/list.tpl` template and the same listing pipeline with [[storefront-category]], [[tag]], [[storefront-vendor]], [[selection]], [[storefront-bundles-list]], and [[search]] — each just seeds a different filter scope.
 
 The route carries the `robots:noindex` middleware — `/products` is excluded from search engines because a flat catalogue dump is poor SEO (category pages are the canonical landing targets).
+
+## Aspect pages
+
+- [[products-list-javascript]] — the JavaScript hooks, custom event and AJAX endpoints of the listing.
 
 ## URL & route
 
@@ -48,9 +52,11 @@ Query-string filters (applied by the search-engine driver):
 - **Page heading** — the products-or-bundles title (e.g., "Products"); arriving via a selection click shows the selection name instead.
 - **Sub-category tile strip** — rendered only on [[storefront-category]] when the category has children; empty on `/products` proper.
 - **Sidebar toggle** — `js-sidebar-toggler` button that opens/closes the filter sidebar on mobile and toggles the desktop sidebar between 9-col and 12-col layout; state persisted in a `sidebar` cookie (365 days).
-- **Sort dropdown** (`.js-order-by-select`, `.js-order-by-link`) and **per-page dropdown** (`.js-per-page-by-select`, `.js-per-page-by-link`). Sort dropdown is hidden on `/search`.
+- **Sort dropdown** (`.js-order-by-select`, `.js-order-by-link`) and **per-page dropdown** (`.js-per-page-by-select`, `.js-per-page-by-link`). On `/search` the sort dropdown is hidden unless Aura Search's **Show sort dropdown on the search results page** is on ([[search]]).
 - **Filter sidebar** (left, col-md-3): brand-model filter (if the BrandModel app is installed and the filter is enabled), categories tree (arrow-collapse), vendors (collapsible "Show all"), category properties (checkboxes for list-type, slider for range-type), variants (radios / colour swatches / image swatches), "New" / "Sale" flags, and price range slider.
-- **Product grid** (right, col-md-9 with sidebar open, col-md-12 closed) — tile per product, image srcset 300x300 (≥992px) / 600x600 (mobile).
+- **Product grid** (right, col-md-9 with sidebar open, col-md-12 closed) — tile per product, image srcset 300x300 (≥992px) / 600x600 (mobile). Tile images carry the theme's ribbons (New, Sale, discount, custom labels, and Smart UCF's red **0% лихва** when its 0% label is on and a promotional 0% offer applies; see [[smart-ucf-storefront]]).
+- **The variant a tile shows** — with a variant filter ticked (**Цвят: Бял**), a product shows the matching variant's photo, even when its main image shows another.
+- **Filter counts** — when shown, exact up to 5,000 products a value; above that an estimate, typically within a few per cent.
 - **Pagination** — `.js-products-pagination`.
 
 ## Storefront behaviour
@@ -62,36 +68,7 @@ Query-string filters (applied by the search-engine driver):
 
 ## JavaScript behaviour
 
-Hooks on this page:
-
-| Hook | Purpose |
-|------|---------|
-| `.js-sidebar-toggler` | Opens / closes the filter sidebar; toggles desktop col widths via `js-products-box`; persists state to `sidebar` cookie. |
-| `.js-sidebar` | The sidebar container — gets `open` / `mobile-open` classes. |
-| `.js-sidebar-buttons` | The mobile open / close button row inside the sidebar. |
-| `.js-sidebar-ajax` | The container the filter-state AJAX response replaces. |
-| `.js-sidebar-list-collapsing`, `.js-sidebar-list-all` | "Show all" collapse for long vendor lists. |
-| `.js-products-box` | The main column — width swaps between `col-md-9` and `col-md-12`. |
-| `.js-product-list` | Wrapper for the product grid + loader. |
-| `.js-loading-products` | Spinner shown during AJAX swaps. |
-| `.js-products-container` | The swap target the AJAX response writes into. |
-| `.js-empty-on-ajax` | Marker — wrapper that should be emptied before AJAX replace. |
-| `.js-order-by-select`, `.js-order-by-link` | Sort dropdown. |
-| `.js-per-page-by-select`, `.js-per-page-by-link` | Per-page dropdown. |
-| `.js-products-pagination` | Pagination AJAX trigger. |
-| `.js-add-to-cart`, `.js-quick-view`, `.js-add-to-wishlist` | Product-tile actions (see [[storefront-cart]], [[product-detail]]). |
-
-Custom jQuery events:
-
-- `cc.filters.filters.after` — fired on `document` after a filter AJAX response swaps in; the handler re-applies the per-property collapse state.
-
-AJAX endpoints (one of three trees, depending on theme):
-
-- `/ajax/category/{slug}` — full HTML (products + filters + pagination); route `ajax.category`.
-- `/ajax-products/category/{slug}` — products-only HTML; route `ajax.products.category`.
-- `/filters-ts/category/{slug}` — filter-sidebar HTML only; route `ajax.filters-ts.category`.
-
-The modern theme stack typically uses `/ajax-products/*` and `/filters-ts/*` in parallel. See [[storefront-architecture]] for the three-tree contract.
+The page's hook classes (sidebar toggler, sort / per-page dropdowns, pagination, product-tile actions), the `cc.filters.filters.after` event and the three AJAX endpoint trees are catalogued on [[products-list-javascript]].
 
 ## Customisations available to the merchant
 
@@ -122,6 +99,7 @@ The modern theme stack typically uses `/ajax-products/*` and `/filters-ts/*` in 
 ## Related
 
 - [[storefront-architecture]] — request lifecycle and three-tree AJAX contract.
+- [[products-list-javascript]] — JavaScript hooks and AJAX endpoints of this page.
 - [[storefront-themes-catalog]] — per-theme variations of `products/list.tpl`.
 - Same template, different filter scope: [[storefront-category]], [[tag]], [[storefront-vendor]], [[selection]], [[storefront-bundles-list]], [[search]].
 - [[product-detail]] — clicking a tile navigates here.
@@ -131,10 +109,10 @@ The modern theme stack typically uses `/ajax-products/*` and `/filters-ts/*` in 
 - [[products-products]] — admin product list (what populates the storefront).
 - [[products-categories]] — category tree; [[products-tags]], [[products-vendors]] — tag and vendor taxonomies.
 - [[products-banners-labels]] — promotional labels on product tiles.
+- [[headless-listing-filters]] — filters and counts on a headless (Nitrogen) storefront, labels, banners and campaigns included.
 - [[storefront-known-issues]] — cross-storefront issue register.
 
 ## Open questions
 
 - Exact param names for filter query strings (`?p_<slug>=`, `?v_<slug>=`, etc.) — to confirm against the search engine driver's URL conventions.
-- Whether the modern theme stack always uses `/ajax-products/*` + `/filters-ts/*` in parallel, or whether some themes still use the legacy `/ajax/*` single-shot endpoint.
 - Whether the `sidebar` cookie scope includes the path — i.e., does opening the sidebar on `/products` persist across to [[storefront-category]] pages too?

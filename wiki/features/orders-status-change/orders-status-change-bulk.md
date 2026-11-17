@@ -7,7 +7,7 @@ aliases: ["Bulk status change", "Bulk mark as completed", "Bulk archive", "Bulk 
 tags: [orders, status, bulk, transactions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -95,16 +95,14 @@ The bulk-status flow consumes the same settings as the per-order flow:
 
 ## Business rules
 
-- The bulk action runs inside a SINGLE DB transaction. If ANY order fails ANY gate, the whole transaction rolls back.
 - Side effects fire per order — for a 100-order bulk that succeeds entirely: 100 pairs of history rows, 100 webhooks, up to 100 emails, 100 invoice / receipt numbers, 100 stock movements.
 - The bulk processor unlocks DB tables before the transaction (a workaround for legacy table-lock issues; wrapped in error handling). `(verify if still needed after the latest order-table migration)`.
 - The bulk action does NOT support a "dry-run" / "preview which would fail" mode. The merchant has to attempt the bulk and read the error.
 - Bulk Mark as completed honours `notify_customer` per order — orders with `notify_customer = 0` won't email. So a merchant can pre-flip `notify_customer = 0` on selected orders before the bulk to silence emails for that batch.
-- The bulk processor is admin-panel-only — there is NO bulk-status endpoint in JSON-API v2. Integrators must PATCH orders one-by-one via [[api-orders]] (each PATCH is a separate request and a separate side-effect chain). See [[orders-status-change-api]].
 
 ## Programmatic access
 
-There is no JSON-API v2 bulk-status endpoint. To mass-update statuses programmatically, integrators iterate `PATCH /orders/:id` calls — each call is a separate transaction with its own side-effect chain. This gives integrators per-order error containment that the admin bulk action does NOT provide. See [[orders-status-change-api]]. The [[admin-graphql-api]] does have bulk operations — `ordersBulkChangeStatus` and `ordersBulkArchive` — which run as a background task, change each order separately and report the orders they skip, so one refused order does not stop the others. See [[orders-status-change-admin-graphql]].
+The bulk processor is admin-panel-only — there is NO bulk-status endpoint in JSON-API v2. To mass-update statuses programmatically, integrators iterate `PATCH /orders/:id` calls one-by-one via [[api-orders]] — each call is a separate request and transaction with its own side-effect chain. This gives integrators per-order error containment that the admin bulk action does NOT provide. See [[orders-status-change-api]]. The [[admin-graphql-api]] does have bulk operations — `ordersBulkChangeStatus` and `ordersBulkArchive` — which run as a background task, change each order separately and report the orders they skip, so one refused order does not stop the others. See [[orders-status-change-admin-graphql]].
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Quantity discount form", "Volume discount form", "Quantity discount f
 tags: [marketing, discounts, quantity, form, validation]
 plan_gates: ["discount_quantity"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -27,9 +27,11 @@ Path:
 - The card routes to `discounts-create` with the URL `/admin/marketing/discounts/create/quantity` (`type` URL param `quantity` drives the layout).
 - After save, the merchant lands on `/admin/marketing/discounts/edit/{id}` (same component, route-name `discounts-edit`).
 
-The card's blurb on the type-picker modal reads:
+The card's blurb on the type-picker modal is quoted on the [[marketing-discounts-quantity]] hub.
 
-> *"With this discount you can decrease a product's price based on the quantity added to the cart."*
+## Aspect pages
+
+- [[quantity-discount-form-validation]] — what happens on save, the verbatim EN + BG validation messages, and the form's endpoints.
 
 ## What the merchant can do here
 
@@ -40,7 +42,7 @@ The Quantity form is the narrowest of the discount types. Only five blocks rende
    - **Customer buys** — single-product searchable picker (API: `/admin/api/core/products/search`).
    - **Tier rows** (product with one variant) — Quantity input (unit "pcs.", min 0) + Unit price (currency, min 0) + remove-row X.
    - **Tier table** (product with more than one variant) — one row per tier: **Quantity** ("N pcs."), **Unit price** (one price, a from–to range, *"N without discount"* for variants left without a price, or *"Set prices"*) + remove. Clicking the price opens the **Quantity price** modal: **Quantity** (pcs., min 1), then **Common price** (one **Unit price** for **All variants**) or **Multiple price** (a table of **Variant options** / **Current price** / **Unit price**, one row per variant); **Save** / **Close**.
-   - **+ Add new condition** — with one variant, appears only when tier-list length `< 12`; with more than one variant it has no cap and opens the **Quantity price** modal for the new tier. Removing the last tier auto-inserts an empty replacement.
+   - **+ Add new condition** / remove tier — see the table below (12-tier cap for one variant; an emptied list gets a blank tier).
 3. **Quantity counting** — switch **Count the quantity from all cart lines of the product** (`quantity_count_all_lines`). It shows on the form, but saving does not store it, so each line counts alone. See [[quantity-discount-line-counting]].
 4. **Customer groups** — shared block (`All groups` switch + multi-pick on OFF).
 5. **Date range** without timer fields — `date_start` + `date_end` + **No expiration** switch.
@@ -82,30 +84,9 @@ The Quantity form is the narrowest of the discount types. Only five blocks rende
 | **Date end** | `date_end` | Last day the discount applies. | Required unless **No expiration** is on; must not be before `date_start`. |
 | **No expiration** | `no_expire` | Sets `date_end` to null — discount runs indefinitely. | Boolean. |
 
-### Endpoints
-
-| Action | Method | URL pattern |
-|--------|--------|-------------|
-| Load form (edit mode) | GET | `/admin/api/core/discounts/{id}` |
-| Create | POST | `/admin/api/core/discounts/quantity` |
-| Edit (update) | PATCH | `/admin/api/core/discounts/{id}/quantity` |
-| Toggle status (list-level) | POST | shared `change-statuses` endpoint (see [[marketing-discounts]]) |
-| Delete | DELETE | shared discounts destroy endpoint (see [[marketing-discounts]]) |
-
 ## Business rules
 
-### Save flow
-
-On submit, the discount is saved with `type = quantity`. The standard target-attachment step is skipped (no category/brand/collection targets). Every save fully replaces the tier list: prior tiers are cleared and, for each submitted tier, one row is written per variant that has a price (a common price is written for every variant of the product). Listings and smart collections then refresh; the `discount.created` / `discount.updated` webhooks fire when the discount record itself is saved — see [[settings-hooks]].
-
-### Per-row validator strings (verbatim)
-
-- *"All conditions must be fulfilled"* — emitted when any tier has either `quantity` OR `discount_value` empty (with **Multiple price**: when no variant of the tier has a price). BG: *"Всички условия трябва да се попълнят"*.
-- *"The quantity discount price cannot be higher than the variant current price"* — a tier price above the variant's current price; a common price must not exceed the cheapest variant's. BG: *"Цената на количествената отстъпка не може да бъде по-висока от текущата цена на разновидността"*.
-- *"Quantity is required"* — per-row error on `conditions[].quantity`.
-- *"Discount value is required"* — per-row error on `conditions[].discount_value`.
-- *"Product is already in use"* — form-validator on the `product_id` field when another Quantity discount targets the same product. See [[quantity-discount-uniqueness-constraint]].
-- *"A volume discount with this product already exists"* — server-side error on save. BG: *"Вече съществува количествена отсъпка с този продукт"*.
+Save flow, verbatim validator strings and endpoints: [[quantity-discount-form-validation]].
 
 ### Fields the Quantity form does NOT render
 
@@ -135,6 +116,7 @@ Unlike Fixed-discount per-variant rows (which auto-deactivate when catalog price
 ## Related
 
 - [[marketing-discounts-quantity]] — hub.
+- [[quantity-discount-form-validation]] — save flow, validator strings, endpoints.
 - [[marketing-discounts]] — parent feature; shared list / change-statuses / delete endpoints.
 - [[customers-custom-groups]] — `customer_groups[]` allow-list source.
 - [[settings-hooks]] — `discount.created` / `discount.updated` webhooks fire when the discount record is saved.

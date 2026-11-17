@@ -7,7 +7,7 @@ aliases: ["Wallet top-up checkout", "Gift card checkout", "Isolated cart", "Top-
 tags: [wallet, gift-card, checkout, cart, orders, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 1
 ---
 # Top-up and gift card checkout rules
@@ -22,7 +22,7 @@ Internally both are hidden digital products, with `type_digital` set to `wallet`
 
 ### A cart of their own
 
-- They are sold only in a separate cart. The customer's main cart is not touched.
+- They are sold only in a separate cart. The customer's main cart is not touched, and signing in never merges the two: the login cart merge takes only normal carts ([[cart-entity-merge]]).
 - Mixing is refused: `This product is purchased on its own and cannot be combined with other items in the cart.` / `Този продукт се купува самостоятелно и не може да се комбинира с други артикули в количката.`
 - A top-up goes straight from the wallet page to checkout, one amount at a time. A gift cart can hold several gifts ([[apps-gift-card-purchase]]).
 - A paid order deletes only that cart. A cancelled payment returns the customer to the same separate checkout ([[checkout-return]]).

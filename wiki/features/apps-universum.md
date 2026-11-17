@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → Universum"
 route_name: apps.universum.overview
 route_path: /admin/apps/universum, /admin/apps/universum/settings, /admin/apps/universum/category-mapping, /admin/apps/universum/status, /admin/apps/universum/products, /admin/apps/universum/import-history, /admin/apps/universum/import-history/:id
-aliases: ["Universum", "Universum ERP", "enable disable button", "app active toggle", "missing enable button"]
+aliases: ["Universum", "Universum ERP", "Universum order not sent", "Грешка при изпращане на поръчка към ERP", "enable disable button", "app active toggle", "missing enable button"]
 tags: [apps, erp, accounting]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 # Universum (ERP)
@@ -19,6 +19,10 @@ source_count: 3
 The integration has its own dedicated Orders controller (the backend manager) — likely for handling Universum-specific order export / status sync logic.
 
 > **On/off control appears only once the saved credentials validate against Universum.** Unlike the other ERP integrations, this one is treated as configured only after the stored credentials are accepted by the Universum service; until then the **Enable / Disable** button (and the enabled / disabled indicator next to the app name) stays hidden — so a missing button is not a fault. Correct the credentials on the **Settings** tab and save until they are accepted.
+
+### Aspect pages
+
+- [[apps-universum-admin-tabs]] — the admin tabs, the Settings tab's fields and the integration's flags.
 
 ## Where to find it
 
@@ -44,11 +48,12 @@ Order export fires **on order creation** (`OrderCreated`), not on later status c
 
 ### Failed sends are recorded and retried
 
-A failed send appears in [[orders-history]] as `send_erp_error` with the message, once when it first fails and once when it gives up. Successful syncs use `send_erp_success`.
+A failed send appears in [[orders-history]] as **Грешка при изпращане на поръчка към ERP** / `send_erp_error` with Universum's message, once when it first fails and once when it gives up. A successful send is **Успешно изпратена поръчка към ERP** / `send_erp_success`. Until 2026-11-02 a failed send was still recorded as a success, so an older order with a success entry may never have reached Universum.
 
-- **Temporary failures** (no connection, an invalid certificate, a server error, HTTP 408 or 429) retry after 5, 15 and 30 minutes, 1, 3, 6 and 12 hours, then daily for 3 days: about 4 days. Any other 4xx is a rejection and is not retried.
-- **The order page** shows the error with its **Send order** button until a send succeeds. A retry stops if another send already cleared the error.
-- **Failed order sends and product runs** raise one admin alert, updated on repeat and removed by the next successful call.
+- **Temporary failures** (no connection, an invalid or expired certificate, a server error, HTTP 408 or 429) retry after 5, 15 and 30 minutes, 1, 3, 6 and 12 hours, then daily for 3 days: about 4 days. Any other 4xx is a rejection and is not retried.
+- **The order page** shows the error under **Universum ERP** with its **Изпрати поръчката** / **Send order** button until a send succeeds. A retry stops if another send already cleared the error.
+- **A failed product run** stops without moving the sync point, so the next scheduled run picks up everything it missed (before, a failed run looked like a run with no changes).
+- **Failed order sends and product runs** raise one admin alert, *„Приложение [app name] върна следната грешка: …"* / *"Application [app name] has error: …"* with Universum's message, updated on repeat and removed by the next successful call.
 
 ### Permission
 Standard apps scope.
@@ -103,44 +108,12 @@ The exact persisted keys are: `sync_url`, `username`, `password`, `send_order`, 
 
 ## Vue tab structure (admin UI)
 
-Universum is the only ERP with an EXTRA tab — **Category Properties Mapping** — for mapping Universum's attribute schema. Per `router/index.js`:
-
-| Tab | Route name | Component | What's there |
-|---|---|---|---|
-| **Overview** | `apps.universum.overview` | `ErpOverview` | Install card. |
-| **Settings** | `apps.universum.settings` | `Universum/Tabs/Settings` | Credentials + BoxOne. |
-| **Category mapping** | `apps.universum.categoryMapping` | `Universum/Tabs/CategoriesMapping` | Universum categories ↔ CloudCart categories (route is `categoryMapping`, singular — unique among ERPs). |
-| **Category properties mapping** | (sub-route) | `Universum/Tabs/CategoryPropertiesMapping.vue` | Maps Universum attribute properties to CloudCart product properties. |
-| **Status** | `apps.universum.status` | `ErpStatus` | Start/stop task. |
-| **Products** | `apps.universum.products` | `ErpProducts` | Universum-imported products + ProductConnectModal. |
-| **Import history** | `apps.universum.importLog` | `ErpImportLog` | Per-run log. |
-
-### Settings tab — Credentials helper (`Credentials.vue`)
-
-| Field | Input | Required | Error |
-|---|---|---|---|
-| **Sync address** (`sync_url`) | text | yes | "Invalid credentials" |
-| **Username** (`username`) | text | yes | "Invalid credentials" |
-| **Password** (`password`) | password (masked) | yes | "Invalid credentials" |
-
-(NOTE: the `Website ID` field mentioned earlier in this page does NOT appear in `Credentials.vue` — it's part of older docs. Current required credentials are just 3 fields.) The save handler calls the platform code against Universum.
-
-### Settings tab — Box one fields (the platform code)
-
-| Field | Type | Required | Notes |
-|---|---|---|---|
-| `compare_by` | SKU / Barcode / Nothing select | yes | inherits shared `compareBy`. |
-| `discount_id` | discount picker | no | groups discounted products. |
-| `product_status` | switch | no | "Publish imported products". |
-| `send_order` | select | commented out | The trigger selector is HIDDEN in current code — Universum runs only the `new_order` default. |
-
-### `supportActions = false`, `getCompareDepends = null`, `supportResetImport = true`
-
-These three flags mean: no per-order ERP action menu; the `compare_by` field has no dependent visibility logic; the merchant CAN trigger a full reset via the Status tab's Reset action.
+Universum has the usual ERP tabs (Overview, Settings, Category mapping, Status, Products, Import history) plus a **Category properties mapping** tab. The tab table, the Settings tab's credential and box-one fields, and the integration's flags are on [[apps-universum-admin-tabs]].
 
 ## Related
 - [[erp-integrations]] — ERP & accounting integrations hub.
 - [[external-record-mapping]] — the shared `ExternalMetaData` mapping (`integration = universum`) + the internal read queries.
+- [[apps-universum-admin-tabs]] — the admin tabs and Settings fields.
 - [[apps]] — App Store.
 - [[orders-history]] — sync events visible here.
 - [[apps-microinvest]] / [[apps-posmaster]] — alternative ERP apps.

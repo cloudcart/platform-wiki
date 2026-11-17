@@ -7,7 +7,7 @@ aliases: ["Google Maps API key", "google_map_api_key", "google_map_api_version",
 tags: [settings, cart, checkout, google-maps, integration]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-The box on the Cart and checkout page that enables **storefront Google Maps modules** during checkout — address picker maps, office-delivery selection maps, and locker-delivery selection maps. The merchant supplies their own Google Maps API key; the platform validates it against Google's API at save-time, detects whether the key is on the legacy or new Google Maps Platform, and then unlocks the three map switches. The three switches are visually disabled until a valid key is saved.
+The box on the Cart and checkout page that enables **storefront Google Maps modules** during checkout — address picker maps, office-delivery selection maps, and locker-delivery selection maps. The merchant supplies their own Google Maps API key; the platform validates it against Google's API at save-time, detects whether the key is on the legacy or new Google Maps Platform, and then unlocks the three map switches.
 
 ## Where to find it
 
@@ -25,7 +25,7 @@ Sidebar → Settings → **Cart and checkout** → box **Google Maps** (`google_
 
 ## What the merchant can do here
 
-- Paste their own Google Maps API key into the text input. The key is live-validated against Google's API at save-time; the version (legacy vs new) is detected and stored alongside the key.
+- Paste their own Google Maps API key into the text input (validated live at save-time, version detected; see *Business rules*).
 - Turn all of it off at once with **Show Google Map**, to preview checkout without a map.
 - Enable / disable the **address picker map** that appears on the storefront's address step (`checkout_hide_address_map`, inverted switch).
 - Enable / disable the **office-delivery map** that appears when the customer picks office pickup (`checkout_hide_office_map`, inverted switch).
@@ -46,8 +46,6 @@ The Google Maps API key is required for storefront map modules used during check
 | **Show Google map in addresses** (`checkout_hide_address_map`) | Switch (inverted) — when ON the map IS shown on the address step. | Disabled when no API key is set. |
 | **Show Google map in Office Delivery Method** (`checkout_hide_office_map`) | Same (inverted) — when ON the map IS shown on office-delivery selection. | Disabled when no API key is set. |
 | **Show Google Map in Locker Delivery Method** (`checkout_hide_locker_map`) | Same (inverted) — when ON the map IS shown on locker-delivery selection. | Disabled when no API key is set. |
-
-The box also shows a warning when the stored key is on the legacy Google Maps version, and links to Google's API-key instructions when no key is set.
 
 ## Business rules
 

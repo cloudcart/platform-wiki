@@ -7,7 +7,7 @@ aliases: ["VIES VAT check", "EU VAT validation", "Company VAT validation", "VIES
 tags: [customers, addresses, billing, vat, vies, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 

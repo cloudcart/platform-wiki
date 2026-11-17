@@ -7,7 +7,7 @@ aliases: ["Google Shopping", "Google Merchant Center", "GMC", "Google Shopping f
 tags: [apps, google, marketing, feed, merchant-center, plan-gated]
 plan_gates: ["google_shopping"]
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 2
 ---
 # Google Shopping (Merchant Center feed)
@@ -16,7 +16,7 @@ source_count: 2
 
 **Google Shopping** integration — pushes the merchant's product catalog to Google Merchant Center so products appear in **Google Shopping search results, Google Ads (PLA / Performance Max), Buy on Google, YouTube Shopping**, and other Google surfaces. Without this integration, products are invisible to Google Shopping shoppers regardless of how good the storefront's SEO is.
 
-This is one of the most-installed apps. Plan-gated under the `google_shopping` feature key; automatic product updates additionally require the `google_shopping_update_products` plan-feature. The integration is split across seven sub-pages (Settings, Attributes, Products, Status, auto-sync, feed formatter, batch upload) listed below.
+This is one of the most-installed apps. Plan-gated under the `google_shopping` feature key; automatic product updates additionally require the `google_shopping_update_products` plan-feature.
 
 > **No on/off control — this app has no "active / inactive" state.** Once it is installed it simply works; there is no Enable / Disable button and no "Activate application" switch on its screen. So *"the app is disabled"* is never the explanation for it not working — check its own settings, credentials, or plan access instead, and use **Uninstall** if the merchant genuinely wants it off.
 >
@@ -69,7 +69,7 @@ Before OAuth, the Attributes / Products / Status tabs are hidden from navigation
 
 ## Settings & fields
 
-The integration is plan-gated under the `google_shopping` feature key. Automatic product updates require the additional `google_shopping_update_products` plan-feature.
+Plan gates: see Purpose.
 
 Five distinct settings boxes are exposed on [[apps-google-shopping-settings]]: Merchant Center ID + verification, status mapping (CloudCart status → Google availability), other settings (condition + adult), default sizes (weight / width / height / depth), and update settings (`update_products` toggle + `update_columns` checklist).
 
@@ -79,7 +79,7 @@ All operations require an active OAuth session. Google access tokens expire (~1 
 
 ### One concurrent batch upload at a time
 
-The platform enforces ONE batch at a time — see [[apps-google-shopping-batch-upload]] for the warning banner, the disabled **+ Add products** button while a batch is active, and the cooperative Stop semantics.
+See [[apps-google-shopping-batch-upload]] for the warning banner, the disabled **+ Add products** button while a batch is active, and the cooperative Stop semantics.
 
 ### Site verification required before product upload
 
@@ -99,7 +99,7 @@ The OAuth flow uses the admin's Google account but the tokens are stored at the 
 
 ### No manual activate toggle
 
-The app is auto-active once Settings are saved with a valid OAuth connection + `merchant_id` — there is no Activate button. The top section just reports the active/configured state.
+The app is auto-active once Settings are saved with a valid OAuth connection + `merchant_id`. The top section just reports the active/configured state.
 
 ### Permission
 

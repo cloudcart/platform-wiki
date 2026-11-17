@@ -7,7 +7,7 @@ aliases: ["System field linkage", "Customer custom field write-back", "Username 
 tags: [customers, custom-fields, system-field, write-back]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 

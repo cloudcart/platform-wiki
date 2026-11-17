@@ -7,7 +7,7 @@ aliases: ["Import customers fields", "Customer import field map", "Customer impo
 tags: [customers, import, csv, fields, mapping, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 

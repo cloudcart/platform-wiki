@@ -7,8 +7,8 @@ aliases: ["Aura Search", "Advanced Search", "AI search", "AI Semantic Search", "
 tags: [apps, others, search, ai, analytics, merchandising]
 plan_gates: ["advanced_search", "advanced_search_packs"]
 created: 2026-05-22
-updated: 2026-09-23
-source_count: 14
+updated: 2026-11-17
+source_count: 15
 ---
 
 # Aura Search
@@ -25,7 +25,7 @@ source_count: 14
 - **Ranking signals** — lift best-sellers, in-stock, discounted or featured products in the results.
 - **Search analytics** — what shoppers type, what finds nothing, what gets clicked, and which searches end in an order.
 
-**Aura Search** is the app's commercial name; **Advanced Search** is its internal working name. The working name shows through in the admin address (`/admin/apps/advanced_search`), the setting keys, the over-quota alert and the plan panel, so a merchant may meet either. Both mean this app. Towards merchants it is Aura Search.
+**Aura Search** is the app's commercial name; **Advanced Search** is its internal working name. The working name shows through in the admin address (`/admin/apps/advanced_search`), the setting keys, the over-quota alert and the plan panel, so a merchant may meet either. Towards merchants it is Aura Search.
 
 ## Where to find it
 
@@ -93,12 +93,18 @@ Synonyms, pinned products, weights and signals are applied when each search runs
 
 With [[apps-algolia]] installed and active, **Settings → Search engine** can hand the search box to Algolia. Aura Search's own dropdown settings then stop applying ([[apps-advanced-search-indexing]]).
 
+### Nitrogen storefronts use it too
+
+A headless (Nitrogen) storefront's suggestions and results page answer through Aura Search whenever the app is running, with the same synonyms, weights and pins. Its suggestions count against the plan as the dropdown does; its results page does not. Its searches are recorded in the **Searches** tab, and the storefront can follow the dropdown and sort settings, report clicks and credit an order to a search. See [[headless-search]].
+
 ## Related
 
 - [[apps]] — the App Store.
 - [[apps-listing-engine]] — the index the engine searches.
 - [[apps-algolia]] — the alternative search engine.
 - [[search]] — the storefront `/search` results page.
+- [[headless-search]] — Aura Search on a Nitrogen storefront.
+- [[headless-listing-filters]] — filters and offers on a Nitrogen storefront's search results.
 - [[products-categories]], [[products-vendors]] — the listings pins can be attached to.
 - [[orders]] — where orders after a search land.
 - [[plan-gates]] — how paid plan features work.

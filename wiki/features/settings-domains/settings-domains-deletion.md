@@ -7,7 +7,7 @@ aliases: ["Delete domain", "Remove domain", "Deactivate domain", "Domain uniquen
 tags: [settings, domains, deletion, cleanup, uniqueness]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -46,7 +46,7 @@ A domain can be removed from this screen only if:
 - It is NOT the current primary domain. The primary must be reassigned first — see [[settings-domains-primary]].
 - It has no in-flight purchases / pending operations.
 
-For CloudCart-purchased domains: removing the domain from this page does NOT automatically cancel the underlying registration with the registrar. The domain continues to exist at the registrar level. Merchants who want to cancel a purchase or transfer the domain elsewhere contact CloudCart support (verify the procedure).
+For CloudCart-purchased domains: removing the domain from this page does NOT automatically cancel the underlying registration with the registrar. The domain continues to exist at the registrar level. To take it to another registrar, the store owner uses **Transfer to another registrar** on the row, before removing it ([[settings-domains-transfer-out]]). There is no way to cancel a registration early, in the admin or behind it: CloudCart's link to the registrar only registers, renews, locks and unlocks domains and hands out transfer codes. A registration that is not renewed simply runs out on its expiry date; nothing renews it unless **Renew** is clicked.
 
 ### Removing a domain also removes its DNS / certificate
 
@@ -86,6 +86,7 @@ The check also matches the `www.` variant against the bare form (and vice versa)
 | Temporarily taking the domain out of service (e.g., during a brand migration) | **Deactivate** — preserves the configuration so re-activating is one click. |
 | Permanently removing an external domain the merchant no longer owns or wants attached | **Remove** — full cleanup. |
 | Removing a CloudCart-purchased domain | **Remove** works as for any domain; the registration stays at the registrar. |
+| Taking a CloudCart-purchased domain to another registrar | **Transfer to another registrar** (owner only), not Remove — see [[settings-domains-transfer-out]]. |
 | Freeing the domain so another store can attach it | **Remove** — until removed, the platform-wide uniqueness check blocks the other store. |
 
 ### Confirmation modals — exact titles
@@ -102,6 +103,7 @@ The check also matches the `www.` variant against the bare form (and vice versa)
 - [[settings-domains-dns-cloudflare]] — Cloudflare bindings that get cleaned up.
 - [[settings-domains-ssl]] — `DeletedCertificate` audit row written during cert cleanup.
 - [[settings-domains-add-flow]] — the "Domain already exists" error that the platform-wide uniqueness check produces during Add.
+- [[settings-domains-transfer-out]] — moving a CloudCart-bought domain to another registrar.
 - [[domain]] — entity page.
 
 ## Open questions

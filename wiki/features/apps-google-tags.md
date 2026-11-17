@@ -7,7 +7,7 @@ aliases: ["Google Tags", "Google Tag Manager", "GTM", "Tag Manager", "Гугъл
 tags: [apps, google, tag-manager, tracking]
 plan_gates: ["google_tags"]
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 7
 ---
 # Google Tag Manager (GTM)
@@ -51,7 +51,7 @@ Typically one GTM container per CloudCart store. Multi-store merchants use one c
 
 ### Cookie consent integration
 
-With [[apps-gdpr-overview]] active, the container itself loads only once the Performance cookie group counts as accepted: "yes" until the visitor answers, so only a refusal keeps GTM off. The Google Consent Mode group does not delay the container; the tags inside it follow whatever consent settings the merchant gives them in GTM.
+With [[apps-gdpr-overview]] active, the container itself loads only once the Performance cookie group counts as accepted: until the visitor answers it counts as its saved Default state ("yes" as shipped, so only a refusal keeps GTM off; saved off, GTM waits for consent — [[apps-gdpr-cookies-groups]]). The Google Consent Mode group does not delay the container; the tags inside it follow whatever consent settings the merchant gives them in GTM.
 
 ### No OpenAI / ChatGPT pixel
 

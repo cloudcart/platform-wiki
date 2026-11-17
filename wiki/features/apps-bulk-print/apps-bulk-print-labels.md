@@ -7,8 +7,8 @@ aliases: ["Print waybills", "bulk print waybill labels", "A6 thermo", "A4 labels
 tags: [apps, bulk-print, waybills, labels, pdf, printing, couriers]
 plan_gates: []
 created: 2026-10-05
-updated: 2026-10-05
-source_count: 7
+updated: 2026-11-17
+source_count: 9
 ---
 
 # Bulk print — printing waybill labels (A6 / A4)
@@ -60,6 +60,7 @@ Buttons **Print** (Печат) and **Cancel** (Отказ). The dialog opens on 
 The choice is passed to each courier in the courier's own terms. Couriers do not all offer both:
 
 - **Econt**: A6 asks for the 10×15 label, A4 for the full sheet.
+- **Sameday**: A6 asks for its A6 label, A4 for the A4 sheet, the same choices as its own print dialog.
 - **Berry**: always the A4 sheet, whatever is picked.
 - Couriers that hand out their label as a link, other than Econt: the size choice has no effect. The label comes as the courier serves it.
 - The other couriers receive the size in their own wording, the same as their print dialog on the order page.
@@ -92,7 +93,7 @@ The dialog opens only when the generation run ends **Done**, including **Done wi
 
 On a finished label run in **Documents**, **Print in another size** opens the dialog on the **other** size. It queues a **new** run for the same orders: *"Printing {count} waybill(s) in {size} — the new file appears in this list when it is ready."* The original run stays with its size badge, so A6 and A4 files are told apart.
 
-On a finished generation run, **Print waybill labels** prints only the orders that got a waybill. The dialog opens on A6.
+On a finished generation run, **Print waybill labels** prints only the run's orders that **have a waybill** when it is pressed. Orders that failed, and orders a stopped run never reached, are left out, so a stopped run prints just the waybills it issued. The button shows only while at least one such order exists. The dialog opens on A6.
 
 Orders deleted since the first run are left out. A run without saved orders answers *"This run cannot be printed again. Select the orders in the Waybills print tab instead."*
 

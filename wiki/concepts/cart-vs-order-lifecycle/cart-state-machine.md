@@ -5,7 +5,7 @@ aliases: ["Cart state machine", "Cart lifecycle states", "Active cart", "Cart id
 tags: [cart, order, lifecycle, state-machine, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -85,6 +85,7 @@ Anonymous → identified happens on login / register (`user_id` populated; cart-
 - **Anonymous → logged-in**: guest session cart and the customer's saved cart merge into ONE (items combined; saved-cart discount codes preserved); the old guest cart is deleted.
 - **Logged-in A → logged-in B**: when A logs out and B logs in, the merge runs against B's saved cart + session cart. A's cart is NOT lost (stays on A's `user_id` row, reappears if A logs back in) — caution on shared browsers.
 - **`merge_cart = 0`**: no item merging; session cart is re-associated to the new customer's `user_id`.
+- A [[wallet-gift-instrument-checkout|top-up or gift-card cart]] never merges ([[cart-entity-merge]]).
 
 **Cart-side webhook events.** Fired via [[settings-hooks]]:
 

@@ -7,8 +7,8 @@ aliases: ["Aura Search plans", "Aura Search price", "Advanced Search plan", "sea
 tags: [apps, search, billing, plans, quota]
 plan_gates: ["advanced_search", "advanced_search_packs"]
 created: 2026-09-23
-updated: 2026-09-23
-source_count: 6
+updated: 2026-11-17
+source_count: 7
 ---
 
 # Aura Search — plans, the search quota, and running out
@@ -73,7 +73,9 @@ A search is one request from the **instant results dropdown** under the storefro
 - A shopper who types a word slowly, pausing twice, spends **two** searches; typing it in one go spends one. Re-sending the same text does not count again.
 - Requests from **bots and crawlers count too**. The meter is everything that reaches the dropdown, not only people.
 
-**Not counted:** the full **`/search` results page**, a shopper pressing Enter to reach it, testing a search from the admin, and click reports. The Used figure is split in the panel into **Advanced Search** and **Advanced AI Semantic Search** requests, which together make up **Used**.
+**Not counted:** the full **`/search` results page**, a shopper pressing Enter to reach it, testing a search from the admin, and click reports.
+
+On a headless (Nitrogen) storefront the same line holds: each suggestion request Aura Search answers counts as one search, while its results page and its click reports are never counted ([[headless-search]]). The Used figure is split in the panel into **Advanced Search** and **Advanced AI Semantic Search** requests, which together make up **Used**.
 
 This is why a busy store can use a plan faster than its order count suggests. A search box used by many visitors, or hit by crawlers, is spending on every keystroke pause. [[apps-advanced-search-usage]] explains why this figure is larger than the **Searches** number on the Overview tab.
 

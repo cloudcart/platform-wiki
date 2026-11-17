@@ -5,7 +5,7 @@ aliases: ["Owner role", "Store owner", "Root admin account", "Owner unique", "Ow
 tags: [access, staff, owner, admin, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -53,7 +53,7 @@ In the admin top-right Profile dropdown, the Owner sees:
 - **My subscriptions** — the merchant's CloudCart service subscriptions (SMS packs, Cloudio AI, etc.).
 - **Plan features** — feature-pack upsell screen ([[plan-features]]).
 
-Moderators do NOT see these items, regardless of any permission they hold.
+Moderators do NOT see these items, regardless of any permission they hold. The **Appearance** (light / dark theme) row is in everyone's profile menu ([[admin-appearance]]).
 
 ### Permission short-circuit
 
@@ -62,6 +62,10 @@ The permission check verifies the user's granted set when they try to access an 
 ### Force sign out — Owner-only
 
 The **Force sign out** button on [[settings-staff]] header is visible only to the Owner. The action deletes every admin session, invalidates the 2FA session layer, and signs the Owner out as a side effect. See [[merchant-roles-force-signout-2fa]] for the contrast with `sessionKeyGuard` rotation.
+
+### Transfer a bought domain to another registrar (Owner only)
+
+On [[settings-domains]], the **Transfer to another registrar** action on a CloudCart-bought domain, confirmed with the Owner's two-factor authentication (authenticator-app code, or an e-mailed code when no app is set up), is shown and allowed to the Owner only; no staff permission grants it. See [[settings-domains-transfer-out]].
 
 ### Google account card (Owner only)
 

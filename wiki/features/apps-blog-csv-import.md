@@ -7,7 +7,7 @@ aliases: ["Blog CSV Import", "Blog import", "Article bulk import", "no enable di
 tags: [apps, imports, csv, blog, content, plan-gated]
 plan_gates: ["blog_articles"]
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 3
 ---
 # Blog CSV Import (bulk blog article import)
@@ -138,9 +138,9 @@ When the task's settings include `author_id > 0`, EVERY imported article in the 
 
 When an article with the same `name` (or matching integration metadata) already exists in CloudCart, the existing record is kept and the CSV row is **discarded without updating** any fields. The merchant cannot use this app to bulk-update existing articles — it's create-only.
 
-### Multi-language sister sites: NOT supported per-import
+### Multi-language sister sites: NOT supported per-import — no language column
 
-Per the manager + ErpImport flow: there is no language column in the schema. Imports always target the current site's default language. To populate sister sites in [[apps-multilang]], the merchant runs separate imports on each site, or uses the multi-language admin tools.
+Per the manager + ErpImport flow: there is no language column in the import schema. Imports always target the current site's default language — articles are inserted with it. To populate sister sites in a multi-language setup ([[apps-multilang]]), the merchant runs separate blog imports on each site, or uses the multi-language admin tools.
 
 ### Template download: not provided in-app
 
@@ -153,10 +153,6 @@ Blog CSV Import shares the [[apps-csv-import]] upload pipeline — same `csv_imp
 ### Same finalize-message logic as CSV Import
 
 Per [[apps-csv-import]]: the manager reports the four finalisation outcomes (`failed` with "no importable rows", `failed` with first-error excerpt, `completed` with reduced imported count, `completed` with full success). For blog imports, "no importable rows" most commonly comes from leaving `import_blog_name` (title) unmapped — title is the only required field.
-
-### No language column — defaults to current site language
-
-Per the manager: there is no language column in the import schema. Articles are inserted with the current site's default language. To populate sister sites in a multi-language setup ([[apps-multilang]]), the merchant runs separate blog imports on each site (or uses the multi-language admin tools).
 
 ## Open questions
 

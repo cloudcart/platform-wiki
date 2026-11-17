@@ -4,7 +4,7 @@ nav_path: "Entity → Product Status → Storefront rendering"
 aliases: ["Product Status badge", "Storefront Product Status", "Per-channel Product Status", "Bulk change product status", "Real-time Status sync", "Status decrement timing"]
 tags: [entity, catalog, products, statuses, storefront, customer-facing]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -50,9 +50,9 @@ The storefront theme reads:
 
 Visual styling (colour, icon, position on the card, font) is fully theme-controlled — there is **no per-status colour / icon field** in the data model. To restyle a badge, the merchant works in the theme editor.
 
-### One status per product (not per variant)
+### One badge at a time, evaluated per variant
 
-The Conditional status is evaluated against the product's **aggregate stock** (sum across variants). A single status badge displays on the storefront product card / detail. To indicate per-variant stock state to customers, the merchant uses the variant picker UI itself (the theme shows greyed-out / unavailable variants based on per-variant quantity); **there is no per-variant Product Status badge**.
+The status is worked out from a **variant's** own quantity: a listing card shows the default variant's status, the product page the selected variant's, so the badge can change as the shopper picks another option. One badge shows at a time; there is no separate per-variant status setting, and the theme also greys out unavailable variants in the picker. A variant that is sold out but still sold under "Continue selling" shows an in-stock status, never an out-of-stock one — see [[products-statuses-evaluation]].
 
 ### Bulk-change product status (Non-conditional only)
 

@@ -7,7 +7,7 @@ aliases: ["Variant values", "Variant options", "Per-parameter values", "Стой
 tags: [products, variants, values, options, merge, sorting]
 plan_gates: ["multi_variants"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -28,8 +28,8 @@ The breadcrumb appends the parameter name (e.g., "Products → Variants → Colo
 ## What the merchant can do here
 
 - See / manage the option values for the parameter.
-- **Reorder values by drag-and-drop — but ONLY after clicking the "Enable Drag and drop sorting" button first** (top of the table). Until it is on, rows are static and dragging does nothing — this is the default, not a bug. See Business rules. Order controls display on the storefront variant picker and on the product editor.
-- Click **Merge values** to consolidate values into a survivor — a permanent operation that also rewrites past orders and can move variants across parameters; full behaviour on [[products-variants-merge]].
+- **Reorder values by drag-and-drop — but ONLY after clicking the "Enable Drag and drop sorting" button first** (top of the table); until then rows are static by default, not a bug (see Business rules). Order controls display on the storefront variant picker and on the product editor.
+- Click **Merge values** to consolidate values into a survivor — a permanent (irreversible) operation that also rewrites past orders and can move variants across parameters; full behaviour on [[products-variants-merge]].
 - Click **+ Add variant value** to open the create-value modal. Fields depend on the parent parameter's type — see [[products-variants-types]].
 - Click an existing value to open the same modal in edit mode (loads existing values via the find endpoint).
 - For Image-sample values that already have a stored image, a **Delete image** link appears inside the modal.
@@ -47,7 +47,7 @@ Single-screen modal driven by the parent parameter's type:
 | Image sample | Name + **Image** upload (click or drop; see *Value image* below). |
 | Color sample | Name + Color hex picker (default `#FFFFFF`, validated against `#[a-f0-9]{3,6}`). |
 
-The same modal is used for Edit. Full per-type validation rules: see [[products-variants-types]]. Consolidating values is a separate operation — see [[products-variants-merge]].
+The same modal is used for Edit. A value named **"0"** (e.g. size 0) is a real value like any other: products using it save normally (they failed to save until 16.11.2026; [[products-variants-matrix]]). Full per-type validation rules: see [[products-variants-types]]. Consolidating values is a separate operation — see [[products-variants-merge]].
 
 ### Value image (Image sample parameters)
 
@@ -58,10 +58,6 @@ The same modal is used for Edit. Full per-type validation rules: see [[products-
 - When a new value's image is refused, the value itself may already be saved without it (verify); reopen it and upload again.
 
 ## Business rules
-
-### Value merging — permanent, on its own page
-
-Consolidating values via **Merge values** is irreversible, rewrites past order history, and can even move variants across parameters. Full mechanics and rules: **[[products-variants-merge]]**.
 
 ### Parameter rename does NOT cascade to past orders
 

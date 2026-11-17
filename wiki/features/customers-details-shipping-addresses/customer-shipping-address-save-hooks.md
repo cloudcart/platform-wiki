@@ -7,7 +7,7 @@ aliases: ["Customer shipping address save hooks", "Address phone E.164 normalisa
 tags: [customers, addresses, shipping, hooks, side-effects]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 

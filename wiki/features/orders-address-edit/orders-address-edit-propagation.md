@@ -7,7 +7,7 @@ aliases: ["Update address in profile", "Update customer info", "Address propagat
 tags: [orders, address, customers, propagation, snapshot]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -122,14 +122,14 @@ If the order's shipping address has no `address_id` link to a saved customer add
 
 ### History entries do NOT distinguish toggle on / off
 
-The order's history entry (`order_address_edit`, etc.) does not record whether the propagation was triggered. The merchant must check the customer profile separately to confirm whether the saved address was touched. See [[orders-address-edit-side-effects]] for the history entry actions.
+The order's history entry for a shipping address edit (**Редактиран адрес**) does not record whether the propagation was triggered, and a billing edit writes no history entry at all. The merchant must check the customer profile separately to confirm whether the saved address was touched. See [[orders-address-edit-side-effects]] for what is logged.
 
 ## Related
 
 - [[orders-address-edit]] — hub.
 - [[orders-address-edit-flows]] — operations that interact with propagation (Add / Edit / Change).
 - [[orders-address-edit-form-fields]] — where the checkbox lives.
-- [[orders-address-edit-side-effects]] — history entry actions per change.
+- [[orders-address-edit-side-effects]] — what the history logs for an address change.
 - [[customers-details]] — customer profile (where propagation lands).
 - [[customers-details-shipping-addresses]] — saved shipping addresses.
 - [[customers-details-billing-addresses]] — saved billing addresses.

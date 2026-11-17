@@ -5,9 +5,9 @@ route_name: discounts-codes_list
 route_path: /admin/marketing/discounts/codes, /admin/marketing/discounts/create/container
 aliases: ["Container code parent terms", "Container codes plan-gating", "Container codes uses counter", "Percent-value cap", "Container code delete cascade", "Наследени условия от контейнер", "Брояч на използвания"]
 tags: [marketing, discounts, coupons, container, plan-gating, uses-counter]
-plan_gates: ["discount-container", "discount_global"]
+plan_gates: ["discount_multi_coupon", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -51,7 +51,7 @@ Generating codes does not compare the value with any Container. The limit applie
 
 ### Plan-gating
 
-In the admin form, creating a Container checks whether that kind is enabled on the plan (`discount-container`); if not, the response is 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* Through [[json-api-v2]], creating a Container compares usage with `discount_global` and returns 402 Payment Required. The `discount_coupon` counter counts only discounts holding their own code, so a Container does not use it. Generating codes has **no plan limit**.
+Creating a Container, or turning a discount into one, needs `discount_multi_coupon` on the plan, and so does generating or adding Container codes. The check is the same in the admin form (403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."*), the Admin GraphQL API and [[json-api-v2]] (402 Payment Required). One generation makes at most **1,000 codes** (*"Amount may not be greater than 1000"* in the admin); there is no total cap on codes. The `discount_coupon` counter counts only discounts holding their own code, so a Container does not use it.
 
 ### Deleting codes
 

@@ -7,7 +7,7 @@ aliases: ["Free shipping examples", "Free shipping recipes", "Free shipping over
 tags: [marketing, discounts, shipping, examples, recipes]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -17,11 +17,11 @@ source_count: 4
 
 ## Purpose
 
-This page collects the **most-asked Free-shipping configurations** with the exact field combinations the merchant should set. Each recipe is minimum-viable — layer additional restrictions on top as needed. For per-field reference, see [[shipping-discount-eligibility]].
+This page collects the **most-asked Free-shipping configurations** with the exact field combinations the merchant should set. Each recipe is minimum-viable (restrictions: see below).
 
 ## Where to find it
 
-All recipes are created on the Create / Edit form at `/admin/marketing/discounts/create/global` (no-code) or `/admin/marketing/discounts/create/code` (coupon). See [[marketing-discounts-shipping]].
+All recipes are created on the Create / Edit form at `/admin/marketing/discounts/create/global` (no-code) or `/admin/marketing/discounts/create/code` (coupon).
 
 ## What the merchant can do here
 
@@ -166,7 +166,7 @@ Not available. Shipping discounts are binary (free or nothing), and the only shi
 - `force_save` off → an order edit that breaks the conditions loses the free shipping.
 - `type_value` set to any number → *"Type value must be empty"*.
 - Target = product / category / vendor / smart-collection → the form does not offer these for Free shipping.
-- That kind of discount not enabled on the plan → HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."*
+- The `discount_global` / `discount_coupon` quota reached, or that kind not on the plan → HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* with the plans that include it
 - Discount not applying → check shipping quote > 0, total before shipping at or above `order_over`, customer group / region / dates / specific customers, `max_uses` not exhausted.
 
 ## Related

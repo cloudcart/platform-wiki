@@ -5,7 +5,7 @@ aliases: ["AI agent access", "AI agent permissions", "AI agent token", "cloudcar
 tags: [ai, agent, access, tokens, security, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -45,7 +45,7 @@ Created under the user menu in the bottom-left corner â†’ **PAT Tokens** (*PAT Ñ
 | **Full Access** | *"Complete read and write access to all store resources. Best for CI/CD pipelines and full automation."* | An agent that changes the store. |
 | **Custom Permissions** | *"Select specific resources and permissions. Best for limited access scenarios."* | Part of the store: products, orders, customers, inventory, discounts, blog, settings, webhooks. |
 
-The level holds on the Admin GraphQL API too: a Read Only token is refused every change, and a Custom Permissions token is refused what it was not given.
+The level holds on the Admin GraphQL API too: a Read Only token is refused every change, and a Custom Permissions token is refused what it was not given. Managing tokens and deleting the owner's account need a **Full Access** token, so an agent on a narrower token cannot give itself more access or close the stores ([[settings-pat-tokens-scopes]]).
 
 **Advanced settings** ([[settings-pat-tokens-restrictions]]):
 

@@ -7,6 +7,7 @@
 ## Concepts — how the platform works (cross-cutting)
 
 - [[abandoned-cart-recovery]] — bringing back shoppers who left a full cart (reminder emails + restore links).
+- [[admin-appearance]] — the admin's Light / Dark / System theme (Външен вид) in the profile menu: per browser, default Light, what stays light.
 - [[admin-graphql-api]] — the Admin GraphQL API: signing in with a token or as staff, staff permissions, the 300-a-minute limit, refusals, background jobs.
 - [[admin-sidebar-navigation]] — the admin left-rail: the 9 top-level menu items and their fixed order.
 - [[ai-agent]] — connecting an AI agent (Claude, ChatGPT, Cursor…) to the store: a co-worker that guides, does the work and changes things in bulk.
@@ -16,6 +17,7 @@
 - [[capture-source-attribution]] — where each subscriber came from: `subscribed_from` source + per-form `from_form` attribution.
 - [[cart-vs-order-lifecycle]] — cart vs order: two entities, different lifecycles ("where is the buyer in the journey?").
 - [[checkout-flow]] — the cart→order journey: shipping + payment selection, totals, order creation.
+- [[csv-exports]] — admin CSV exports and imports: who may run them, the code step, the tab before formula-like cells, encoding.
 - [[customer-group-targeting]] — what customer groups can drive (pricing via discounts, payment/shipping gating via Cart Rules, segments); the group is a gate, not a container.
 - [[delivery-scheduling]] — how an order's delivery day/time is decided + the slot↔shipping-method relationship.
 - [[digital-products]] — selling non-physical goods (downloadable file / membership page); no shipping.
@@ -49,6 +51,7 @@
 - [[payment-provider-mechanism]] — the common 5-stage pattern behind every payment-gateway integration.
 - [[plan-gates]] — how the subscription plan allows / blocks / quotas each merchant action.
 - [[plan-vs-feature-pack]] — "hit a limit — upgrade the plan or buy a feature pack?".
+- [[platform-terms-of-use]] — CloudCart's general Terms of Use: the contracting company, billing and renewal, refunds, termination and data export, liability, third parties.
 - [[product-compatibility]] — selling by what a product *fits* (car / phone / device) via the Brand-Model app.
 - [[product-visibility]] — why a product does / doesn't appear on the storefront: active / draft / hidden / publish-window / stock / geo / category / index-sync checklist.
 - [[seo-handling]] — the storefront's search-engine signals (meta, sitemaps, redirects, structured data).

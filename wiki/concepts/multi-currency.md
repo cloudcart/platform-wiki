@@ -3,7 +3,7 @@ type: concept
 aliases: ["Multi-currency", "Multi-currency pricing", "Store currency", "Currency handling", "FX rates", "Exchange rates", "Валута на магазина", "Множество валути"]
 tags: [finance, currency, store-currency, fx, bgn-eur, concepts]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -69,7 +69,6 @@ What it does NOT cover:
 - **Multi-currency vs. dual-currency display** — the BGN → EUR app is a **presentational overlay** at a fixed rate, not a market-rate converter. Underlying prices stay in ONE currency. See [[multi-currency-bgn-eur-transition]].
 - **Store currency vs. CloudCart subscription billing** — the merchant's plan is billed in a fixed billing currency (typically EUR) regardless of storefront currency. See [[plans]] and [[multi-currency-fx-rates]].
 - **Order currency vs. shipping-quote currency** — the order `currency` is frozen; the courier may need amounts in a different currency for its API, converted at request-build time. See [[multi-currency-fx-rates]].
-- **Currency change vs. price re-entry** — the platform does NOT re-price products on a currency-setting edit. The correct path for a real currency change is the BGN → EUR Convert action. See [[multi-currency-store-currency-model]] + [[multi-currency-bgn-eur-transition]].
 - **Per-market pricing via Multilang sisters vs runtime switcher** — CloudCart approximates per-market pricing through sister sites with their own currency setting and `price_change` multiplier, NOT through a runtime customer-facing switcher.
 
 ## Where it applies

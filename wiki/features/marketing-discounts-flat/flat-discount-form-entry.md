@@ -7,7 +7,7 @@ aliases: ["Flat discount form", "Create flat discount", "Flat discount type-pick
 tags: [marketing, discounts, flat, form, entry-surface]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -29,6 +29,10 @@ From the [[marketing-discounts]] list, click **+ Add discount**. The type-picker
 - For a **code-driven Flat discount**: click the **Discount with promo code** card → `discounts-create` with `type=code` → `/admin/marketing/discounts/create/code`. The form gains the **Generate a discount code** and **Region** blocks and has no Color settings or amount-label blocks.
 
 Both create a `flat` discount — the difference is whether `code` is set. The list-view label summarises the target (e.g., "10 EUR off orders over 50 EUR").
+
+## Aspect pages
+
+- [[flat-discount-form-entry-sub-forms]] — which block or sub-form each selection reveals or hides on the Flat edit page, and how the Generate-code helper and barcode formats work.
 
 ## What the merchant can do here
 
@@ -73,23 +77,7 @@ For **code-based** variants, the form additionally shows:
 | **Text color** | `text_color` | Hex color for the label text. |
 | **Show discount amount in label as** | `discount_amount_type_in_label` | Radio with two choices: `in_percent` or `in_flat`. Defaults to `in_flat` for Flat-type discounts. |
 
-### Sliding sub-forms on the Flat edit page
-
-| Trigger | Sliding sub-form / visible block |
-|---------|-----------------------------------|
-| **Discount target → Orders over** | Currency amount input + *"Save the discount on your order"* switch. |
-| **Discount target → Specific products** | Multi-pick product search. |
-| **Discount target → Product category/categories** | Warning info-box + multi-pick category search. |
-| **Discount target → Product vendor/s** | Multi-pick vendor search. |
-| **Discount target → Smart collection/s** | Multi-pick smart collection search. |
-| **Discount target → Category + vendor** | Warning box + category + vendor multi-picks. |
-| **Discount target ∈ {all, order_over}** | Discount-limits block visible. On the code form it shows for every target. |
-| **Discount target = order_over** | Registered users only block visible. |
-| **Customer groups → All groups OFF** | Customer-groups multi-pick visible. |
-| **Region → Make it Global OFF** (code variant) | Geo-zone single-pick visible. |
-| **No expiration ON** | `date_end` wiped. |
-| **Code format → Barcode EAN13/EAN8** | "The value from the field should be used as the barcode prefix." switch appears; Generate button hidden. |
-| **code_apply ON** (code variant) | `apply_regular_price` switch appears. |
+The sliding sub-forms (what each target, toggle and code format shows or hides) are on [[flat-discount-form-entry-sub-forms]].
 
 ## Business rules
 
@@ -97,11 +85,7 @@ For **code-based** variants, the form additionally shows:
 
 The **Global discount** card (`type=global`) has no `code` field and no Region block. The **Discount with promo code** card (`type=code`) adds the **Generate a discount code** block, the **Region** block (`geo_zone_id` + "Make it Global" toggle), and the `code_apply` + `apply_regular_price` toggles (rules on [[flat-discount-stacking]]), and leaves out Color settings and the amount label. Target sub-forms, customer groups and dates are the same on both; Discount limits show for every target on the code form.
 
-### Generate-code helper
-
-The **Generate a discount code** block has a code-format dropdown (Code / Barcode EAN13 / Barcode EAN8) + code input + *Generate* button (visible only for "Code"). Generate writes a **random 10-char uppercase alphanumeric string** into the code input.
-
-When the format switches to Barcode EAN13 / EAN8, the Generate button hides (codes are scanned, not generated) and a **"The value from the field should be used as the barcode prefix."** switch appears — when ON, the scanned value is matched as `code` + scanned-suffix.
+The **Generate a discount code** helper writes a random code, or switches to barcode prefix matching for EAN formats; see [[flat-discount-form-entry-sub-forms]].
 
 ### Activate / deactivate row toggle
 
@@ -128,6 +112,7 @@ Row trash icon triggers a confirm dialog. Deleting also removes the discount's c
 - [[flat-discount-eligibility]] — date range, customer groups, region, limits.
 - [[flat-discount-stacking]] — `code_apply` / `apply_regular_price` rules on the code-variant form.
 - [[marketing-discounts]] — Discounts list view.
+- [[flat-discount-form-entry-sub-forms]] — sliding sub-forms and the Generate-code helper.
 
 ## Open questions
 

@@ -7,7 +7,7 @@ aliases: ["Edit order address", "Change order address", "Add order address", "Or
 tags: [orders, address, shipping, billing, office, locker, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 10
 ---
 
@@ -33,7 +33,7 @@ This page is the **hub** for the order-address-edit cluster. Drill into the sub-
 - [[orders-address-edit-form-fields]] — Panel A (full form), Panel B (Change picker), Panel C (Office menu entry); shipping vs billing field differences; required vs optional fields.
 - [[orders-address-edit-office-locker]] — shipping-method radio row (Address / Office / Locker); courier-specific picker behaviour (Econt, Speedy, BoxNow, EuShipment); live courier-API queries with no caching.
 - [[orders-address-edit-propagation]] — snapshot semantics; the "Update address in profile" toggle for shipping; the asymmetric AUTOMATIC propagation for billing.
-- [[orders-address-edit-side-effects]] — tax + shipping re-quote on save; history-entry types per action; waybill-not-auto-voided pitfall; courier-level validation; AJAX panel reloads; `order.updated` webhook.
+- [[orders-address-edit-side-effects]] — tax + shipping re-quote on save; the shipping-address history entry (and what is not logged); paid amount kept; waybill-not-auto-voided pitfall; courier-level validation; AJAX panel reloads; `order.updated` webhook.
 
 ## Where to find it
 
@@ -78,6 +78,7 @@ The hub-level rules (full mechanics on the sub-pages):
 - **Shipping toggle vs billing automatic propagation** — the asymmetry is the highest-impact mechanic in this cluster. Billing edits are profile-level by default; shipping edits are order-only by default. See [[orders-address-edit-propagation]].
 - **Shipping address Edit triggers a full courier re-quote.** Shipping cost may CHANGE silently after a save. See [[orders-address-edit-side-effects]].
 - **The platform does NOT auto-void an existing waybill on address change** — the merchant must manually void via [[orders-shipping-waybill]] BEFORE editing to avoid an inconsistent state. See [[orders-address-edit-side-effects]].
+- **Only shipping address edits are logged.** Edit, an office / locker switch, or an Admin GraphQL change writes **Редактиран адрес** / **Order address edited** in the order history, with the old and new address and the total before → after when it changed. Billing edits, **Change** to a saved address and **Add** write no entry. On a paid order the payment keeps the amount paid. See [[orders-address-edit-side-effects]].
 - **Office / locker list is fetched live with no caching** — the merchant always sees the courier's current open offices. See [[orders-address-edit-office-locker]].
 
 ## Related
@@ -88,7 +89,7 @@ The hub-level rules (full mechanics on the sub-pages):
 - [[customers-details]] — customer profile (where the Update Info toggle propagates to).
 - [[orders-customer-change]] — sibling flow for editing customer NAME / email (different from address).
 - [[orders-shipping-waybill]] — waybill is affected when shipping address / method changes.
-- [[orders-history]] — address-change events appear in the audit log.
+- [[orders-history]] — shipping address edits appear in the audit log.
 - [[settings-cart]] — Google Maps API key.
 - [[settings-taxes]] — tax recalculation triggered by address change.
 - [[settings-geo-zones]] — geo-zone reassignment.

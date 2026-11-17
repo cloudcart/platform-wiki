@@ -4,11 +4,11 @@ nav_path: "Entity → Variant → Business rules"
 aliases: ["Variant business rules", "Variant invariants", "Variant save rules", "Variant SKU uniqueness", "Default variant pointer", "Cascade rename of v1/v2/v3", "Variant cascade cleanup"]
 tags: [entity, catalog, variants, business-rules]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 3
 ---
 
-> Part of [[variant]]. See the hub for the other aspects (attributes, lifecycle, relationships, side effects and API).
+> Part of [[variant]], with the other Variant aspects (attributes, lifecycle, relationships, side effects and API).
 
 # Variant — Business rules
 
@@ -32,7 +32,7 @@ A Variant references at most 3 Parameter Options (via `p1` / `p2` / `p3`) becaus
 
 ### One default Variant per Product
 
-Exactly one Variant per Product is the default. The Product's `default_variant_id` column stores the pointer (the flag is NOT on the Variant row); the referenced Variant is pre-selected when the customer lands on the product page. There is **no default-Variant picker**: every save points it at the cheapest Variant (a tie goes to the oldest). When all Variants share one price and at least two carry different sale prices, the one with the lowest sale price wins instead. To make a Variant the default, price it lowest.
+Exactly one Variant per Product is the default. The Product's `default_variant_id` column stores the pointer (the flag is NOT on the Variant row); the referenced Variant is pre-selected when the customer lands on the product page if it is in stock (otherwise the cheapest in-stock Variant, then — since 11.11.2026 — one still sold under "Continue selling when out of stock"), provided **Default variant is selected** (*Варианта по подразбиране да бъде преизбран*) is on in the Product details module ([[design-module-product-details-info]]). There is **no default-Variant picker**: every save points it at the cheapest Variant (a tie goes to the oldest). When all Variants share one price and at least two carry different sale prices, the one with the lowest sale price wins instead. To make a Variant the default, price it lowest.
 
 ### Denormalised labels (`v1` / `v2` / `v3`) cascade-rename on Option rename
 
@@ -44,7 +44,7 @@ The Product-list quantity column shows the SUM of `quantity` across the Product'
 
 ### Price range computed from Variant prices; Variant images are optional fallbacks
 
-The Product's `price_from` and `price_to` are min/max `price` across its active Variants — the storefront card shows the flat price if all share one, "from X to Y" if they differ. A Variant may have its own image; if not, the gallery uses the Product's primary image. When the customer picks a Variant with its own image, the gallery swaps. See [[variants-image-mapping]] for the 3-layer fallback chain.
+The Product's `price_from` and `price_to` are min/max `price` across its active Variants — the storefront card shows the flat price if all share one, "from X to Y" if they differ. A Variant may have its own image (the gallery swaps to it when picked), else the Product's primary image is used; see [[variants-image-mapping]] for the 3-layer fallback chain.
 
 ### SKU uniqueness store-wide — admin returns 422, bulk CSV silently skips
 
@@ -72,7 +72,7 @@ When the Variant is saved from the **admin namespace** (NOT from storefront / AP
 
 ### Cascade cleanup on delete
 
-When a Variant is deleted (typically as part of a Product cascade — see [[product]] — or via the Parameter Option removal flow), the model's `deleting` hook removes two child tables BEFORE the Variant row goes: **Variant images** (every `ImageVariant` row hard-deleted; their image-cache directories wiped through the image trait's boot hook) and **external-meta-data rows** (carrier-specific overrides, ERP barcodes, app-installed fields). Variant-level snapshots already copied onto historical Order line items are NOT touched — they retain SKU + denormalized label text per the *"Deleting a Parameter Option does NOT block"* rule above.
+When a Variant is deleted (typically as part of a Product cascade — see [[product]] — or via the Parameter Option removal flow), the model's `deleting` hook removes two child tables BEFORE the Variant row goes: **Variant images** (every `ImageVariant` row hard-deleted; their image-cache directories wiped through the image trait's boot hook) and **external-meta-data rows** (carrier-specific overrides, ERP barcodes, app-installed fields). Historical Order line items are NOT touched (see the restock / delete rule above).
 
 ## Where it appears
 

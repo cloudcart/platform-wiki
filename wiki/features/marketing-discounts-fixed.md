@@ -7,7 +7,7 @@ aliases: ["Fixed discount products", "Fixed-price products", "Per-product price 
 tags: [marketing, discounts, fixed, per-product-price]
 plan_gates: ["discount_fixed", "total_discounts"]
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 6
 ---
 
@@ -40,7 +40,7 @@ This feature is split into 6 aspect pages, each covering one well-scoped slice. 
 - [[fixed-discount-product-modal]] — list-view columns, the `DiscountsProductModal` flow, **Common price** (`single`) vs **Multiple price** (`multiple`) modes, parent-discount create form, what the merchant cannot do here.
 - [[fixed-discount-validation-rules]] — `fixed_price ≤ variant.price` enforcement; the `save = 0` edge case; per-variant uniqueness within a single Fixed discount (and the absence of cross-discount uniqueness); `date_end = today` is allowed.
 - [[fixed-discount-row-writes]] — the per-variant `product_to_discount` row layout; customer-group fan-out (one row per group per variant); the denormalized `save` field; the replace-then-recreate save transaction; per-variant date inheritance; auto-deactivation on catalog-price drop.
-- [[fixed-discount-plan-gates]] — the plan check on create (`discount-fixed` on the admin form, `discount_fixed` on the APIs); `total_discounts` as a displayed figure; `marketing.discounts` permission.
+- [[fixed-discount-plan-gates]] — the `discount_fixed` quota, checked the same on every path; `total_discounts`; `marketing.discounts` permission.
 - [[fixed-discount-api-access]] — JSON-API v2 dual-resource model (`/api/v2/discounts` + `/api/v2/product-to-discount`); GraphQL `Discount` mutations; what each path checks and does; no audit-log row.
 - [[fixed-discount-storefront-display]] — variant-grid build for the modal; the storefront read path against `product_to_discount`; "was / now" + "Save X EUR" rendering; the auto-deactivation feedback loop.
 

@@ -5,7 +5,7 @@ aliases: ["Create an order from the phone", "Phone order", "Order taken by phone
 tags: [mobile-app, orders, create-order, abandoned-carts, concepts]
 plan_gates: []
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -23,7 +23,7 @@ The CloudCart Admin app can **create an order** for a customer, for a sale taken
 
 **Add order** (Добави поръчка) builds the order in steps:
 
-1. **Select customer** — "Search by name, email or phone". The customer must already exist: "A new order needs an existing customer. Add one from the admin panel first." (Новата поръчка изисква съществуващ клиент. Добавете такъв от админ панела.) New customers are added in the web admin ([[customers]]).
+1. **Select customer** — "Search by name, email or phone". The customer must already exist: "A new order needs an existing customer. Add one from the admin panel first." (Новата поръчка изисква съществуващ клиент. Добавете такъв от админ панела.) New customers are added in the web admin ([[customers]]) or, in app versions with the Customers section, under **Customers** → **Add customer** ([[mobile-admin-app-customers]]).
 2. **Products** — "Search by name or SKU…", pick variants, set quantities. Prices can be edited and discounts added per product or for the whole order.
 3. **Delivery method** — courier, delivery type (address, courier office or locker) and office or locker. When asked "Do you want to sync the prices?", agreeing sets the shipping price to the courier's own price.
 4. **Payment method**.

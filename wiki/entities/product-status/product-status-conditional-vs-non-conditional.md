@@ -4,7 +4,7 @@ nav_path: "Entity → Product Status → Conditional vs Non-conditional"
 aliases: ["Conditional statuses", "Non-conditional statuses", "Conditional product status", "Non-conditional product status", "Product status priority order", "Conflict indicator"]
 tags: [entity, catalog, products, statuses, conditional]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -48,7 +48,7 @@ The Sorting column displays the rule's index plus an **error indicator** when th
 
 ### One status applies per product at a time
 
-A product can only display ONE status badge on the storefront. The Conditional system picks one based on priority; the Non-conditional override (manually set on a product) takes precedence over Conditional rules if set. See [[product-status-evaluation-precedence]] for the full 5-level priority chain.
+A product can only display ONE status badge on the storefront. The Conditional system picks one based on priority; the Non-conditional override (manually set on a product) takes precedence over Conditional rules if set. See [[product-status-evaluation-precedence]] for the full 6-level priority chain.
 
 ### Non-conditional override beats Conditional rules
 

@@ -7,7 +7,7 @@ aliases: ["GDPR Settings", "Consent sections", "GDPR config", "GDPR install sett
 tags: [apps, gdpr, compliance, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 7
 ---
 # GDPR → Consent sections (Settings)
@@ -63,7 +63,7 @@ Switched off (**Disable**), or unpaid, the storefront treats the app as absent a
 - no GDPR checkboxes on the checkout, registration, contact and subscription forms, and no re-acceptance popup;
 - the native **Marketing and Terms of service** box of Settings → Cart and checkout takes over again, with what was saved in it ([[settings-cart-marketing-consent]]).
 
-An unpaid app is then marked not installed by the unpaid-apps check, with an Important alert. Nothing is deleted. The policies are ordinary store pages, so they stay published either way.
+An unpaid app is then marked not installed by the unpaid-apps check (within about 12 hours), with the Important alert *"The application "{name}" was uninstalled because it needs payment"* ([[plan-gates-paid-apps]]). Nothing is deleted. The policies are ordinary store pages, so they stay published either way.
 
 ### Uninstall and reinstall
 

@@ -7,7 +7,7 @@ aliases: ["Ordered Products aggregation", "Per-variant pivot", "GROUP BY product
 tags: [orders, products, aggregation, variants]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 > Part of [[orders-ordered-products]]. See the hub for related aspects (overview, filters, status scope, suppliers, API).
@@ -16,7 +16,7 @@ source_count: 4
 
 ## Purpose
 
-How the [[orders-ordered-products]] pivot actually rolls up order lines into rows: the grouping key, why variants split into separate rows, the comma-separated order-ID string, per-order currency rendering, and which lines are in / out of the SUM (archived, soft-deleted, membership renewals). This aspect answers "why does my row total look like that?". The *status / date* scoping that decides which orders qualify is in [[ordered-products-status-scope]].
+How the [[orders-ordered-products]] pivot actually rolls up order lines into rows: the grouping key, why variants split into separate rows, the comma-separated order-ID string, per-order currency rendering, and which lines are in / out of the SUM (archived, soft-deleted, memberships vs subscription renewals). This aspect answers "why does my row total look like that?". The *status / date* scoping that decides which orders qualify is in [[ordered-products-status-scope]].
 
 ## Where to find it
 
@@ -66,9 +66,9 @@ The `line_price` column formats each row's price using THAT specific order's cur
 
 The pivot query does NOT apply an archived filter — order lines from archived orders DO appear in the aggregation. Soft-deleted order lines are excluded by the standard soft-delete scope. A merchant who wants to exclude archived orders' contribution must filter at the [[orders]] level downstream — it cannot be done from this pivot.
 
-### Membership subscriptions contribute ONCE
+### Memberships count per purchase; subscription renewals count per order
 
-CloudCart storefront subscriptions are the Membership app ([[orders-subscriptions]]). Each membership tracks days remaining on the SAME originating order — renewals do NOT generate a new order per cycle. So a subscription contributes its line items to this pivot once (the initial purchase), not per cycle.
+The Membership app ([[orders-subscriptions]]) grants days on the order that bought them and has no automatic renewal, so a membership's lines count once per purchase. The [[apps-subscriptions|Subscriptions]] app is different: every renewal raises a new ordinary order ([[apps-subscriptions-billing-cycle]]), so each renewal's lines are counted like any other order's.
 
 ### Side effects
 
@@ -78,7 +78,8 @@ None — aggregation is part of a pure read view. No state changes from browsing
 
 - [[orders-ordered-products]] — hub.
 - [[ordered-products-status-scope]] — which orders qualify for the SUM (status / date / fulfillment scoping).
-- [[orders-subscriptions]] — Membership app; why renewals don't double-count.
+- [[orders-subscriptions]] — Membership app; counted once per purchase.
+- [[apps-subscriptions]] — Subscriptions app; one new order per renewal.
 - [[orders-ordered-products-export]] — export to aggregate product-level totals externally.
 - [[variant]] — the variant identity (`v1` / `v2` / `v3`) the pivot groups on.
 - [[order]] — entity page.

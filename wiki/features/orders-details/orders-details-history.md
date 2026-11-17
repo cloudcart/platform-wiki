@@ -7,8 +7,8 @@ aliases: ["Order history tab", "Order audit log", "Order activity"]
 tags: [orders, order-details, history, audit-log]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
-source_count: 3
+updated: 2026-11-17
+source_count: 4
 ---
 
 > Part of [[orders-details]]. See the hub for the other aspects (header, products, addresses, payment, shipping, actions, known issues).
@@ -36,7 +36,7 @@ Each history entry is rendered as a row with:
 - **Timestamp** — single `date` field used for created + updated.
 - **Message** — translated message label, with placeholders interpolated from `message_data`.
 - **Initiator** — the acting admin user, the app namespace (e.g., `api2` for JSON-API v2 changes), or "Edit from order #N" for cross-order origins.
-- **Action code** — numeric, currently running 1–63 — referenced in [[orders-history-action-codes]].
+- **Action code** — numeric, currently running 1–66 — referenced in [[orders-history-action-codes]].
 
 ### Filter / drill-down
 
@@ -50,7 +50,7 @@ The History tab has no editable fields — it's a read-only audit surface. The d
 - `message` — translation key.
 - `message_data` — JSON placeholders.
 - `admin_id` — acting admin (null for system / API actors).
-- `action` — numeric action code (62 defined codes running to 63; see [[orders-history-action-codes]]).
+- `action` — numeric action code (numbered up to 66; see [[orders-history-action-codes]]).
 - `date` — single timestamp.
 - `log_id` — FK to a detailed log payload (when applicable).
 - `namespace` — acting app's namespace (e.g., `api2`, app codename).
@@ -61,13 +61,13 @@ The History tab has no editable fields — it's a read-only audit surface. The d
 
 The Admin GraphQL API's order history also carries `source`, where the change was made: `admin_web`, `admin_app`, `api` (REST API or Admin GraphQL from other clients), `storefront`, `system` (payment callbacks, background jobs). It is empty for older entries. See [[admin-graphql-api]].
 
-### Granularity is per-action with field-level diffs
+### Granularity is per-action, with before / after where it matters
 
-The audit log is per-action — one row per save event. For actions like address-edit and customer-edit, the `message_data` JSON includes field-level diffs (before / after) — the merchant sees exactly which fields changed.
+The audit log is per-action — one row per save event. Some rows expand to a before / after view: a shipping address edit shows the old and the new address, plus **Общо / Total: old → new** when the edit changed the order total (for example an address moved into or out of a VAT zone); see [[orders-address-edit-side-effects]].
 
 ### History rows come from many sources — but NOT from every action
 
-Most saves on the order details page write a history row: status pill changes, mark-paid, refund, line-add / line-edit / line-remove, discount add / remove, address add / change / edit, customer edit, fulfilment add, admin-note edit, recalculate-lock toggle, currency conversion, archive / unarchive, and each stage of a return (issued / received / credit note / cancelled / refunded / exchange created). JSON-API v2 writes also append rows with `namespace = api2`.
+Most saves on the order details page write a history row: status pill changes, mark-paid, refund, line-add / line-edit / line-remove, discount add / remove, shipping address edit (**Редактиран адрес**; billing edits, **Change** to a saved address and **Add** write none), customer edit, fulfilment add, admin-note edit, recalculate-lock toggle, currency conversion, archive / unarchive, and each stage of a return (issued / received / credit note / cancelled / refunded / exchange created). JSON-API v2 writes also append rows with `namespace = api2`.
 
 Several things a merchant might expect to see are **not** logged, because no action type exists for them: waybill generation on its own, invoice-number generation, and credit-note creation as a standalone event. The canonical list of what IS logged is [[orders-history-action-codes]].
 
@@ -91,7 +91,7 @@ When the **Auto-complete orders when paid & fulfilled** setting (`order_complete
 - [[orders-status-change]] — status-pill changes that write history rows.
 - [[orders-payment-mark-paid]] / [[orders-payment-refund]] / [[orders-payment-capture]] / [[orders-payment-manual]] — payment actions that write history rows.
 - [[orders-products]] — line-item edits that write history rows.
-- [[orders-address-edit]] — address edits with field-level diffs in `message_data`.
+- [[orders-address-edit]] — shipping address edits, logged with the old and new address.
 - [[orders-history-action-codes]] — the definitive list of logged action types.
 - [[orders-notify-customer-toggle]] — the notify-customer toggle, which is NOT logged.
 - [[orders-details-returns]] — return events that write history rows.

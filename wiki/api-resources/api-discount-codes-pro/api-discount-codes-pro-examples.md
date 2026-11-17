@@ -6,9 +6,9 @@ related_entity: discount-code
 related_features: [marketing-discounts-code-pro, marketing-discounts-code-pro-generator]
 aliases: ["Discount Codes PRO API examples", "Code PRO API curl examples", "discount-codes-pro filtering", "discount-codes-pro testing checklist"]
 tags: [api, json-api-v2, discounts, code-pro]
-plan_gates: ["discount_coupon"]
+plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 7
 ---
 # Discount Codes PRO API — filtering, examples & testing checklist
@@ -192,7 +192,7 @@ A successful create returns the row with `uses: 0` and matching `created_at` / `
 }
 ```
 
-The 5,000 cap is enforced at the API layer regardless of the merchant's `discount-code-pro-generator` plan-feature value — see [[api-discount-codes-pro-side-effects]].
+The number in the message is the store's own cap: the plan's `discount-code-pro-generator` value (5,000 when the plan sets none, never above 10,000), the same as in the admin — see [[api-discount-codes-pro-side-effects]].
 
 ## Side effects
 
@@ -231,8 +231,8 @@ End-to-end sequence for an AI agent. Requires one parent Code PRO Discount (`dis
    code="WRONGPRO1", date_start=<today>
    → expect 422 detail "The discount must be of type code-pro."
      with errors[0].source.pointer = /data/attributes/discount_id.
-8. POST /api/v2/discount-codes-pro/generate with limit=10000 (above 5,000 cap)
-   → expect 422 detail "The limit may not be greater than 5000."
+8. POST /api/v2/discount-codes-pro/generate with limit above the store's cap (e.g. 10001)
+   → expect 422 detail "The limit may not be greater than N." (N = the store's cap)
      with errors[0].source.pointer = /data/limit.
 9. PATCH /api/v2/discount-codes-pro/{id_single} with attributes.active=0
    → expect 200.

@@ -5,7 +5,7 @@ aliases: ["Shipping rate models", "Based on price", "Based on weight", "Based on
 tags: [shipping, checkout, rates, custom-methods, marketplace, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -27,16 +27,7 @@ Every shipping method on [[settings-shipping]] has exactly one **rate model** �
 
 Custom-method models (`price`, `weight`, `price_and_weight`, `marketplace`) live entirely on CloudCart — rate rows in the merchant's database, edited from the method's settings page. Carrier integrations (`integration`) are documented separately on [[shipping-calc-carrier-integrations]].
 
-### Rate-row table semantics
-
-Every custom-method rate row has a `from / to` range and an `amount`:
-
-- **Both bounds are inclusive.** A row matches when `from ≤ value` **and** `value ≤ to`. So a row `from = 50, to = 100` matches `50.00 ≤ subtotal ≤ 100.00` (the engine tests `from ≤ value AND (value ≤ to OR to is blank)`).
-- **A blank `to` (upper bound) means NO upper limit** ("`from` and above"), the intended way to write the top row. It never makes the row invalid or hides the method. A single row with `from = 0` (or blank) and a blank `to` matches **every** cart.
-- **A blank `from` (lower bound) means start at 0** — no lower limit.
-- **On overlap, the cheapest matching row wins.** Because both bounds are inclusive, a boundary value (e.g. exactly `50` against rows `0–50` and `50–100`) matches BOTH rows; the engine then keeps the one with the **lowest `amount`** (category-specific rows are tried first — see the category-rate split below). Overlapping brackets don't error — they resolve to the cheaper rate.
-- `amount = 0` prices the method at zero: its row at checkout shows a zero amount (e.g. 0.00 €), not the word "Free" (verify per theme); no negative line, no discount paired.
-- The method is **dropped** from checkout when **NO row matches**: a cart value below the lowest `from`, inside a gap between rows (rows `0–50` and `60–100`, subtotal `55`), or above a closed top row. An open-ended top row (blank `to`) prevents the high-end case, so "the upper bound is empty" is **never** the reason a method fails to show.
+The three table models match the cart against `from / to` rows: both bounds inclusive, a blank `to` means no upper limit, the cheapest overlapping row wins, and no matching row drops the method. The full row semantics and a worked example per model are on [[shipping-calc-rate-rows]].
 
 ## Scope
 
@@ -67,40 +58,6 @@ Not covered here:
 
 ## Where it applies
 
-### Based on price (`type = price`)
-
-Example table:
-
-| from | to | amount |
-|------|-----|--------|
-| 0 | 50 | 5.00 |
-| 50 | 100 | 3.00 |
-| 100 | _(blank)_ | 0.00 |
-
-- Subtotal `30` → 5.00 (only the `0–50` row matches).
-- Subtotal `50` → 3.00 (`50` matches BOTH `0–50` and `50–100` — the cheaper `3.00` wins).
-- Subtotal `99.99` → 3.00 (only the `50–100` row).
-- Subtotal `100` → 0.00 (matches BOTH `50–100` and the open `100+` row — the cheaper `0.00` wins).
-- Subtotal `5000` → 0.00 (the open top row has **no upper limit**, so it still matches).
-
-### Based on weight (`type = weight`)
-
-Same logic but the lookup key is cart total weight. Weight unit follows the store unit-system on [[settings-general]] (kg for metric, lb for imperial).
-
-| from | to | amount |
-|------|-----|--------|
-| 0 | 2 | 4.00 |
-| 2 | 5 | 6.00 |
-| 5 | _(blank)_ | 10.00 |
-
-A 1.5 kg cart → 4.00; 4.99 kg → 6.00; 10 kg → 10.00; a 500 kg cart → **still 10.00** — the `5 → blank` top row has no upper limit, so heavy carts never fall through.
-
-**Unweighted products are a footgun.** A product with no `weight` set contributes `0` to the cart-weight calculation. A weight-based method against a cart of unweighted products quotes the lowest bracket (often `$0` if `0 ≤ from < 0.0001` matches), regardless of actual freight cost. Merchants on weight-based shipping must fill `weight` on every product.
-
-### Based on price and weight (`type = price_and_weight`)
-
-Rate rows have BOTH `from / to` price brackets AND `from / to` weight brackets. The matching row is the one where the cart's subtotal AND total weight both fall in range. Most complex of the custom models.
-
 ### Local Pickup / Marketplace (`type = marketplace`)
 
 The customer does not pay a typical shipping fee — they pick a physical **store location** the merchant has configured via the Stores app ([[apps-store-locations]]). The checkout shipping line reads *"Local pickup from [Store Name]"* and the configured pickup fee (often `0`). Available only when the Stores app is installed and at least one location is defined.
@@ -113,6 +70,10 @@ Custom methods support a SECOND rate table scoped to specific product categories
 - Otherwise the default table is used. The two tables are **never summed** or split per line. The same rule applies to the per-category table of courier apps on fixed tables (e.g. [[apps-boxnow]]).
 
 Useful for "heavy furniture costs more to ship than other products" patterns. The split applies only to `price`, `weight`, and `price_and_weight` — `marketplace` and `integration` ignore the category-rate split entirely.
+
+## Aspect pages
+
+- [[shipping-calc-rate-rows]] — rate-row table semantics (inclusive bounds, blank `to`, overlaps, gaps, `$0`) and worked examples for Based on price / weight / price and weight.
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["View sent message", "Rendered message body", "Per-recipient rendered 
 tags: [marketing, campaigns, statistics, logs, render]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -75,7 +75,7 @@ For non-SMS log rows, `messages_send` is hard-coded to 1. For SMS rows, the prov
 - **Email HTML is iframed.** For email logs the panel opens with class `wide` and HTML renders inside an iframe to isolate the recipient's marketing CSS from the admin UI.
 - **Owner-scoped via `site_id`.** The view-message endpoint applies the same site-scoping as the list query — a forged `log_id` returns 404. See [[campaigns-statistics-log-storage]].
 - **No re-send from the panel.** Read-only. The merchant cannot trigger a re-send from this view.
-- **`execute_message` flag tints the channel icon red.** If the original send hit an exception, the channel icon is tinted red — signalling the merchant should click for the error context.
+- **A step not carried out is flagged.** If the send could not go out for the recipient, the legacy side-panel tints the channel icon red; the modern modal prints the reason in red under **Destination** ([[campaigns-statistics-log-filters-table]]).
 
 ## How it works
 

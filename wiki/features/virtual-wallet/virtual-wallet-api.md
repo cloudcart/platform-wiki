@@ -7,7 +7,7 @@ aliases: ["Wallet API", "Wallet credit API", "wallet-credit", "creditCustomerWal
 tags: [wallet, store-credit, api, json-api-v2, graphql, webhooks]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 1
 ---
 # Virtual Wallet — API and webhooks
@@ -54,8 +54,10 @@ Staff permissions apply on Admin GraphQL.
 | `approveWalletTransaction` | `orders` | Pending credits only |
 | `rejectWalletTransaction(id, note)` | `orders` | `note` required, max 512 |
 | `deleteWalletTransaction` | `orders` | Credits added by hand, unspent |
-| `customerWalletTransactions` | `orders` | Page size max 100. Filters `status`, `type` |
+| `customerWalletTransactions` | `orders` | Page size max 100. Filters: `status` (pending, approved, rejected, or `expired`: approved with its expiry past), `type`, `source` (real, bonus, third_party), the expiry date (`expiresOperator` between / is / lt / gt with `expiresFrom` and `expiresTo`), `expiresNever`, and `used` (spent in at least one order). Each credit says whether it can be approved or deleted |
 | `customerSections` | `customers` | `walletEnabled` is false for a guest. Also carries the balance |
+
+The CloudCart Admin app's customer wallet screen runs on these: [[mobile-admin-app-customers]].
 
 ### Webhook fields
 

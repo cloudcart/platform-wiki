@@ -7,8 +7,8 @@ aliases: ["CloudCart Pay payment page", "CloudCart Pay hosted page", "CloudCart 
 tags: [paymentproviders, payment-providers, cloudcart-pay, checkout, hosted]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
-source_count: 1
+updated: 2026-11-17
+source_count: 2
 ---
 
 > Part of [[payment-providers-cloudcart-pay]]. See the hub for the other aspects; the other two display modes are on [[cloudcart-pay-checkout-flow]].
@@ -21,12 +21,12 @@ source_count: 1
 
 ## Where to find it
 
-Settings → Payment methods → CloudCart Pay → **Settings** tab → **Checkout display** box (Показване при плащане) → **Card form display** → **CloudCart Pay payment page**. The box's help text: *"Choose whether the card fields render directly in the checkout page, in a popup after clicking the complete order button, or on a CloudCart Pay payment page the customer is sent to. The payment page needs no Apple Pay verification of your store domain."*
+Settings → Payment methods → CloudCart Pay → **Settings** tab → **Checkout display** box (Показване при плащане) → **Card form display** → **CloudCart Pay payment page**. The box's help text: *"Choose whether the card fields render directly in the checkout page, in a popup after clicking the complete order button, or on a CloudCart Pay payment page the customer is sent to, and whether Apple Pay and Google Pay show in the card form. The payment page needs no Apple Pay verification of your store domain. The express checkout buttons have their own wallet settings."*
 
 ## What the merchant can do here
 
 - **Send shoppers to the payment page** instead of showing the card form on the checkout.
-- **Keep the switches of the Settings tab**: **Apple Pay**, **Google Pay** and **Save Customer Card** apply here as well.
+- **Keep the switches of the Settings tab**: the card form's **Apple Pay** and **Google Pay** (in the same **Checkout display** box) and **Save Customer Card** apply here as well. A wallet switched off is not shown on the page.
 
 ## Settings & fields
 
@@ -46,7 +46,7 @@ The page shows the store's name and logo, the order number and the amount, the c
 | *"Order #:id"* | Поръчка №:id |
 | *"Loading the payment form…"* | Зареждане на формата за плащане… |
 | *"Back to the store"* | Обратно към магазина |
-| *"Secure payment by CloudCart Pay"* | Сигурно плащане с CloudCart Pay |
+| *"Secure payment by CloudCart Pay"* — **CloudCart Pay** links to cloudcart.com/cloudcart-pay | Сигурно плащане с CloudCart Pay |
 | *"The payment form could not be loaded. Please refresh the page."* | Формата за плащане не можа да се зареди. Моля, презаредете страницата. |
 
 ### How long the link works
@@ -65,7 +65,7 @@ The rule on the **Apple Pay** switch still applies whichever display is chosen: 
 
 ### Express buttons
 
-Display mode does not affect the express buttons on product pages, the cart and the checkout. They follow their own switches ([[cloudcart-pay-express-button-settings]]) and still need the store's domain for Apple Pay.
+Display mode does not affect the express buttons on product pages, the cart and the checkout. They follow their own switches, wallets included ([[cloudcart-pay-express-button-settings]]), and still need the store's domain for Apple Pay.
 
 ## Related
 

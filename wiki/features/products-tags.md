@@ -7,7 +7,7 @@ aliases: ["Product Tags", "Tags", "Тагове", "Етикети", "Проду�
 tags: [products, tags, classification, taxonomy]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 8
 ---
 
@@ -71,6 +71,7 @@ Each rule is documented in full on its aspect page:
 - [[apps-cart-rules]] — uses tags in rule conditions.
 - [[apps-size-chart-conditions]] — maps charts via tags.
 - [[apps-google-shopping-attributes]] — maps tags to Google attributes.
+- [[headless-listing-filters]] — a Nitrogen storefront filters and counts products by tag.
 - [[apps-olx-configuration]] — maps tags to OLX categories.
 
 ## Open questions

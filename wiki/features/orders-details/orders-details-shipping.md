@@ -7,7 +7,7 @@ aliases: ["Order shipping row", "Shipping action row", "Order fulfillment row", 
 tags: [orders, order-details, shipping, fulfillment, waybill, courier]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -24,6 +24,12 @@ This page documents the SECTION as it appears on order details. The full waybill
 ## Where to find it
 
 Main column of `/admin/orders/details/<order_id>`, below the **Payment** row. It is hidden entirely for digital-only orders, and replaced by a warning when the shipping address is incomplete. **A draft order has no shipping (or payment) buttons** — they appear only once the draft is committed.
+
+## Aspect pages
+
+- [[orders-details-shipping-fulfill]] — the **Fulfill products** button: when it shows, the courier vs manual flow, the BGN→EUR waybill error, what hides it.
+- [[orders-details-shipping-fulfilment-state]] — per-line fulfilment badges, the popover, how cancellation and fulfilment affect the status badge and **Mark as completed**.
+- [[orders-details-shipping-provider-change]] — what **Change provider** does to quote, totals, address and payer side; the multi-currency shipping amount.
 
 ## What the merchant can do here
 
@@ -46,30 +52,9 @@ Per-line fulfilment state is shown as a **badge on each line of the products tab
 
 Once the order is fulfilled, a red **Mark as unfulfilled** button appears in the Shipping row. It is the only un-fulfil button — there is no bulk equivalent on the [[orders]] list; for a shipping method without a courier integration the order's status menu also offers **Not fulfilled**, and a fulfilled order moved to a negative status is reset automatically (see Business rules). It fires **immediately, with no confirmation dialog**. It drops the fulfillment record, returns the order to `not_fulfilled` and asks the courier to cancel the stored waybill; a failed cancellation is not reported ([[waybill-remove-void]]). It does **not** re-open line-item editing on an invoiced order — that block keys on the invoice, not on fulfilment ([[orders-details-known-issues]]).
 
-### Fulfill products / waybill flow
+### Fulfill products and the EUR waybill
 
-The **Fulfill products** button is visible when ALL of the following are true:
-
-- `quantity_enough` (stock is sufficient).
-- The order is not already fulfilled.
-- `allow_make_waybill_by_status` (status allows waybill generation).
-- The order has **no pending return** (see below).
-- Payment authorisation isn't blocking.
-
-For a shipping method without a courier integration, clicking opens the manual **Fulfill products** form instead — dispatch date, delivery date, tracking number and an optional tracking link; no waybill is created, and saving records the fulfilment and marks the order fulfilled. In the Admin GraphQL API the two paths are separate operations: `createShippingWaybill` creates the courier waybill, `fulfillOrder` records the manual fulfilment and refuses what this button refuses ([[orders-status-change-admin-graphql]]).
-
-For a courier with an integration, clicking opens that courier's waybill flow, which either:
-
-- Generates the waybill silently + shows a **Print** button + tracking number, OR
-- Opens an inline panel asking for waybill-specific fields (parcel count, weight, COD amount, insurance — varies per courier).
-
-Full per-courier field catalogue: [[orders-shipping-waybill]].
-
-### EUR-variant waybill (Bulgarian BGN→EUR transition)
-
-The Bulgarian BGN→EUR transition routes orders in `BGN` currency through `admin.eur.waybill` instead of the standard route. This route is hard-coded to throw an error *"Orders in BGN cannot be shipped after 01.01.2026. Please convert the order to EUR."*
-
-This applies only to couriers with an integration: for a BGN order, **Fulfill products** leads to this error instead of the courier's waybill flow. The manual **Fulfill products** form (shipping methods without a courier integration) is not blocked for BGN orders. The conversion itself is done via the **Convert to EUR** sidebar button (see [[orders-details-actions]]).
+**Fulfill products** shows only when stock suffices, the order is not fulfilled, the status allows a waybill, no return is pending and no authorisation blocks it. With a courier integration it runs the courier's waybill flow; without one it opens the manual dispatch form. A BGN order hits a hard error with courier waybills after 01.01.2026. Detail on [[orders-details-shipping-fulfill]].
 
 ### Shipping-Hours expected-delivery panel
 
@@ -81,7 +66,7 @@ When specific apps are installed and active, additional read-only or read-and-ac
 
 | App | Row / Action |
 |---|---|
-| **Glovo** | Shipping row → location label (read-only — shows which Glovo shop fulfils this order, uses `glovo_shop_info` meta). |
+| **Glovo** | Shipping row → **Location:** (Локация:) followed by the Glovo shop that fulfils this order (read-only, uses `glovo_shop_info` meta). |
 | **Store Locations** | Shipping row → geo-zone label (read-only — uses `geo_zone_name` meta). |
 
 ## Settings & fields
@@ -92,56 +77,9 @@ The **Change provider** dropdown is gated by [[settings-shipping]] (installed + 
 
 ## Business rules
 
-### An OPEN RETURN replaces the Fulfill-products button
-
-The most common *"why can't I generate the waybill?"* cause after out-of-stock. If the order has **any return still in `pending`**, the button is not rendered at all — in its place sits a yellow warning telling the merchant to complete or cancel the open returns first (otherwise the fiscal receipt and the cash-on-delivery amount would be wrong). One pending return is enough; `returned` / `cancelled` returns never block. Resolve it from the **Returns & exchanges** box in the sidebar and the button comes back on its own — see [[orders-details-returns]].
-
-### Fulfill products hidden when stock is insufficient
-
-If `quantity_enough` returns false (i.e., the order's line items exceed current stock), the button is hidden and an out-of-stock message is shown instead. The merchant cannot generate a waybill for an order whose stock would go negative on decrement — see [[inventory-oversell]] for the clamping rule.
-
-### Fulfill products hidden when authorization is outstanding
-
-If the payment is in `authorized` state (capture hold) and the gateway requires capture-before-fulfilment, the button is hidden until the merchant captures the authorisation via [[orders-payment-capture]].
-
-### Per-line fulfillment badge states
-
-Each line in the products table carries a fulfillment badge with three possible states:
-
-- **Not fulfilled** (red) — the line has not been dispatched yet.
-- **Fulfilled** (green) — the line has a fulfillment record; clicking it opens the read-only popover (below).
-- **Ready for pack** (blue) — a pack-prep state shown when the line's `terminal_for_pack` count matches the ordered quantity (set by the warehouse / terminal pack flow), i.e. the line is staged for packing but the waybill/fulfillment isn't generated yet.
-
-### Per-product fulfillment popover — info only
-
-Clicking the "fulfilled" badge on a line opens a small modal showing the fulfilment details for ONE specific line. It is a **read-only info modal** — there are no partial-fulfilment controls anywhere on the order detail page. Fulfilment is created by **Fulfill products** (the whole shipment) and removed by **Mark as unfulfilled** — or, for a shipping method without a courier integration, by picking **Fulfilled** / **Not fulfilled** in the order's status menu; there is **no "Mark as fulfilled" button and no "generate per-product fulfillments" action** on this screen. Merchants who need per-line dispatch use a warehouse app (see [[fulfillment-and-warehouse]]).
-
-### Cancellation reverses fulfilment
-
-When the merchant moves an order to a negative status (cancelled / refunded / failed / voided / chargebacked / disputed / timeouted) AND it was previously fulfilled, the platform automatically resets `status_fulfillment = not_fulfilled`. So cancelling a fulfilled order makes it appear "un-fulfilled" in the system. The waybill tracking number is preserved but the row marks the order as un-fulfilled. This is the automatic counterpart to the manual **Mark as unfulfilled** button.
-
-### Being fulfilled changes what the status badge SAYS
-
-While the order is fulfilled and its status is neither `completed` nor `cancelled`, the status badge on this page and in the [[orders]] list reads **Fulfilled** rather than the order's real status — a paid, dispatched order therefore shows *Fulfilled*, not *Paid*. See [[orders-details-header]].
-
-### Mark as completed and fulfilment
-
-The one-click **Mark as completed** action (header 3-dot menu) shows only when `status == paid` AND `status_fulfillment == fulfilled` — see [[orders-details-header]]. The status change needs only one of the two ([[orders-status-change-transition-rules]]).
-
-### Shipping amount display — converted / original (multi-currency)
-
-When the order was placed in a **currency different from the store currency**, or the order's stored total no longer matches the shipping's recorded amount, the Shipping row shows the figure **converted to the store currency** plus the **original total** in the order's currency — rather than a single number. So a EUR order in a BGN store (or an order whose total moved after the shipping amount was recorded) surfaces both the converted/current value and the original. See [[multi-currency-order-snapshot]] for the frozen order-currency amounts. (verify the exact divergence trigger.)
-
-### What changing the shipping method actually does
-
-Picking a different provider in the **Change provider** dropdown is not a label swap — in one transaction it:
-
-- **re-quotes** shipping for the new provider (live carrier quote or rate-table lookup) and **recomputes the order totals**;
-- **re-keys the shipping address to the new courier's integration** — so office / locker addresses bind to the new courier's network; a previously-chosen office / locker may need re-picking if the new courier doesn't recognise it;
-- re-derives the **payer side** for the new provider (see [[order-pipeline-recalculation]]);
-- writes a `shippingChange` history entry and fires an **`order.updated`** webhook.
-
-On a **paid (recalc-locked) order** the shipping price is kept rather than re-quoted (the lock — see [[order-pipeline-recalculation]]), unless the change forces a re-quote. **Changing the payer side** (sender ↔ receiver) **does force a re-quote** — it bypasses the lock, because who-pays-shipping changes the collected amount; it re-syncs the courier and recomputes totals. Downstream, switching to a **local-pickup (marketplace)** method re-filters the payment dropdown (Cash on delivery is then hidden) — see [[orders-details-payment]].
+- What hides **Fulfill products** (an open return, insufficient stock, an outstanding authorisation) — [[orders-details-shipping-fulfill]].
+- Per-line fulfilment badges, the read-only popover, cancellation reversing fulfilment, the **Fulfilled** badge and **Mark as completed** — [[orders-details-shipping-fulfilment-state]].
+- What changing the shipping method does, and the converted / original shipping amount — [[orders-details-shipping-provider-change]].
 
 ### Waybill side effects
 

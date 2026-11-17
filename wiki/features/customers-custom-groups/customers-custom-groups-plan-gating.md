@@ -7,7 +7,7 @@ aliases: ["Customer groups plan cap", "customer_groups feature", "Group limit re
 tags: [customers, groups, plan-gated, capacity, billing]
 plan_gates: ["customer_groups"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 # Customer groups — plan gating

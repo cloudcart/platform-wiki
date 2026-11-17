@@ -5,8 +5,8 @@ aliases: ["Storefront API catalogue", "linkedProducts", "relatedProducts", "prod
 tags: [nitrogen, headless, storefront-api, catalogue, products, collections, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
-source_count: 4
+updated: 2026-11-17
+source_count: 6
 ---
 
 > Part of [[headless-storefront]].
@@ -29,6 +29,8 @@ Covered:
 Not covered:
 
 - The default order of product listings, and listing smart collections — see [[headless-product-listing-order]].
+- Filters, offers (labels, banners, campaigns, tags) and facet counts — see [[headless-listing-filters]].
+- Search — see [[headless-search]].
 - Metafields and metaobjects — see [[metafields-nitrogen]].
 - Limits and page sizes — see [[headless-storefront-limits]].
 
@@ -75,6 +77,8 @@ See [[quantity-discount-line-counting]] for the switch and [[quantity-discount-t
 
 `collections` takes `topLevel` (no parent), `withProducts` (products in it or a category under it, as the listing engine counts them) and `sortKey: MANUAL` (the merchant's order among one parent's categories; `reverse` the other way). The store's own categories page is `topLevel: true, withProducts: true, sortKey: MANUAL`.
 
+With `withProducts`, `productFilters` keeps only the categories holding the products some filters list, such as a brand's or a campaign's. `Collection.children(withProducts: true)` keeps the subcategories with products, and takes `productFilters` the same way. See [[headless-listing-filters]].
+
 ### `node` and `nodes`
 
 They take the global ids of `Product`, `ProductVariant`, `Collection`, `Vendor`, `ProductTag`, `Page`, `Blog`, `Article`, `ArticleTag` and `StoreLocation`, under the same rules as the type's own lookup. An object the storefront does not show answers null, as does an id of another kind or a plain id. `nodes` takes at most 100 ids.
@@ -92,7 +96,7 @@ They take the global ids of `Product`, `ProductVariant`, `Collection`, `Vendor`,
 
 ### Smaller rules
 
-- **Credit plans:** `ProductCreditOffer.plans` lists the lowest monthly payment first, the shorter term first between equal.
+- **Credit plans:** `ProductCreditOffer.plans` lists the lowest monthly payment first, the shorter term first between equal. Fusion Pay is among the offers also with its TBI Calculator on ([[payment-providers-fusion-pay-settings]]).
 - **Menus:** `Menu.id` and `MenuItem.id` are the store's numbers, not global ids, and each is unique only among its own kind. The resource an item links to is in `resourceId`.
 - **Customer orders:** `Customer.orders` lists newest first by id, with cancelled orders left out. `sortKey` and `reverse` are accepted but do not change the order yet.
 - **Images:** `Image.url` takes transforms through the store's image CDN.
@@ -106,6 +110,7 @@ The settings and their API names are on [[apps-product-review-settings]], and an
 
 - [[headless-storefront]] — hub.
 - [[headless-product-listing-order]] — default order and smart collections.
+- [[headless-listing-filters]] — filters, offers and categories with a listing's products.
 - [[headless-storefront-limits]] — page sizes and list caps.
 - [[headless-cart-rules]] — discounts in the cart.
 - [[metafields-nitrogen]] — metafields and metaobjects.

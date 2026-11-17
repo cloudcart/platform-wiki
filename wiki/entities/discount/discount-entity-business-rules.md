@@ -4,7 +4,7 @@ nav_path: "Entity → Discount → Business rules"
 aliases: ["Discount business rules", "Discount validation", "Discount plan-gating", "Discount limits"]
 tags: [marketing, discounts, entity, validation, plan-gates]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 6
 ---
 
@@ -15,6 +15,10 @@ source_count: 6
 ## Identity
 
 The validation, plan-gating, restriction, and save-time normalisation rules the platform applies to a Discount row. The admin form, JSON-API v2 and GraphQL have separate validation; neither API runs the admin form's checks. Stacking-specific rules live separately on [[discount-entity-stacking-evaluation]].
+
+## Aspect pages
+
+- [[discount-entity-business-rules-codes]] — rules for codes: the store-wide Container code pool and how Containers apply it, the cart's stand-alone XOR Container code slots, Code PRO per-code terms, barcode-as-code mode, and case-insensitive lookup.
 
 ## Aliases
 
@@ -68,39 +72,16 @@ Two normalisations run every time the Discount row is saved:
 
 When a `fixed` discount is edited and either `date_start` or `date_end` changes, the new dates propagate in one bulk UPDATE to every linked fixed-discount-variant row. This keeps the variant-level "active window" in sync with the parent — a merchant who shortens a 7-day Promo to 24 hours doesn't have to also manually update each of the 50 variants tied to the discount. Runs only on `type = fixed` (no-op on other types since they don't carry per-variant rows).
 
-### Container codes — one store-wide pool
-
-A Container discount (`flat` or `percent` with `is_container = 1`) takes its value from [[discount-code|Container codes]]. The codes are one store-wide pool attached to no Container, each string unique in the pool, and an order does not use a code up: it stays reusable until turned off or deleted.
-
-### Container code application
-
-All active Containers for the customer's region try the codes in the cart's `discount_container_code` array; the highest total wins. A code applies only if it fits what remains of that Container's value. Codes that do not fit stay in the array, unapplied. See [[discount-stacking-cart-code-slots]].
-
-### Cart code mutual exclusion (stand-alone XOR Container)
-
-The cart entity has two columns: `discount_code` (single string) and `discount_container_code` (array). Setting one **clears** the other — there is no third state. Stand-alone codes (Promo / Code PRO) live in `discount_code`; bulk-generated Container codes accumulate in `discount_container_code`. See [[discount-entity-stacking-evaluation]] for the full stacking implications.
-
-### Code PRO — per-code conditions
-
-Each PRO code is its own row with its OWN `type`, `type_value`, target, conditions, customer-group restriction, region, max-uses, and date window. One campaign can have many codes with different terms (VIP customers at 25% off, newsletter subscribers at 10% off, etc.).
-
-### Barcode-as-code mode
-
-When `code_prefix = 1` AND `code_format` is `ean13` / `ean8`, the code is treated as a barcode. Storefront barcode-scanner integrations match the scanned value against either the full code (`barcode_prefix = 0`) or as a prefix (`barcode_prefix = 1`). Both modes validate against EAN checksum rules. Used by physical-retail merchants.
-
 ### Deleting a discount
 
 A discount used in a smart collection or an XML import / sync task cannot be deleted from the list: *"This discount cannot be deleted because it is still used in: ..."*. Deleting a Code PRO discount removes its codes (verify). Container codes belong to no Container, so they stay in the pool. Historical per-order audit rows are preserved (the order's stored discount snapshot is independent of the live Discount row).
-
-### Code lookup is case-insensitive
-
-The cart's code-validation flow does a case-insensitive match on the code plus an explicit case-insensitive equality check afterwards — the second check guards against edge-case false positives, so `SUMMER20`, `summer20`, and `Summer20` all resolve to the same discount.
 
 ### Amount limits
 
 - `flat` and `order_over`: no maximum amount.
 - `percent`: limited to **100%** in the admin form only. Neither API limits it. JSON-API stores values as sent, so percent is percent × 100 (1000 means 10%).
 
+Code-specific rules (Container pool, cart code slots, Code PRO, barcodes, case-insensitive lookup) are on [[discount-entity-business-rules-codes]].
 
 ## Where it appears
 
@@ -119,6 +100,7 @@ The cart's code-validation flow does a case-insensitive match on the code plus a
 - [[customer-group]] / [[geo-zone]] — restriction targets.
 - [[plan-gates]] — per-type plan-feature catalogue.
 - [[products-banners-labels]] — pure-visual rows, not counted against `discount_global`.
+- [[discount-entity-business-rules-codes]] — code-specific business rules.
 
 ## Open Questions
 

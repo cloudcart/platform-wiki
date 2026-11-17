@@ -7,7 +7,7 @@ aliases: ["Econt COD", "Econt cash on delivery", "Econt insurance", "Econt decla
 tags: [apps, shipping, courier, bulgaria, econt, cod, insurance, declared-value, plan-gate]
 plan_gates: [SHIPPING_PAYMENT_SYNC]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -46,7 +46,7 @@ Sidebar → Apps → Econt → **Settings** tab → **Additional settings** → 
 | **Automatically set order status to paid** (`sync_payments`) | Switch. **PAID PLAN-FEATURE GATED** (`SHIPPING_PAYMENT_SYNC`); shows a yellow alert if plan doesn't include it. When ON, collected COD sets the payment completed and the order straight to **Completed** ([[orders-sync-cod-status-flip]]). |
 | **Payment after receiving** (`pay_after_accept`) | Switch. Mutually exclusive with `pay_after_test`. |
 | **Payment after testing** (`pay_after_test`) | Switch. Mutually exclusive with `pay_after_accept`. |
-| **I have an "Online sales without cash register" agreement with Econt** (`department_agreement`) | Switch shown with the shipment-inventory (опис) feature (`packing_list`, on [[econt-settings-tab]]). Controls how a cart-wide discount appears in the опис — see Business rules. Enable **only** with a signed department contract. |
+| **I have an "Online sales without cash register" agreement with Econt** (`department_agreement`) | Switch shown with the shipment-inventory (опис) feature (`packing_list`, on [[econt-settings-tab]]). Controls how a cart-wide discount appears in the опис — see [[econt-opis-department-agreement]]. Enable **only** with a signed department contract. |
 
 ## Business rules
 
@@ -67,15 +67,7 @@ The platform enforces a **maximum COD amount of 10000 BGN per order only when th
 
 ### Inventory (опис) discount handling — `department_agreement`
 
-When the merchant submits a shipment **inventory** (опис — the `packing_list` switch on [[econt-settings-tab]]), the опис lists each product so its total equals the cash-on-delivery amount. **Econt has no field for an order-level (whole-order) discount** — the опис can only carry per-product lines — so a **cart-wide discount** must be represented in one of two ways, controlled by the **`department_agreement`** switch (*"I have an 'Online sales without cash register' agreement with Econt"*):
-
-- **`department_agreement` OFF** (no department contract — the safe default): because Econt cannot take an order-level discount, CloudCart **distributes the discount proportionally across the products** in the опис — there is no separate "Discount" line — so the опис total still matches the COD amount.
-- **`department_agreement` ON** (merchant has signed the contract): the discount is sent as a **separate negative line** in the опис — which Econt accepts **only** under the "Online sales without cash register" (department) agreement.
-- **`two_tax_groups` ON as well, with 9% goods in the опис:** 9% lines go to the alternative tax group, and discounts and wallet amounts are distributed across the products rather than sent as a negative line.
-
-**Enabling this switch means the store already has a signed *department* agreement with Econt** — the specific **"Договор по департамент" / "Онлайн продажби без касов апарат"** agreement. This is a **separate, additional agreement — NOT the store's general / standard Econt shipping contract**: having a regular Econt contract does **not** mean the store has this department agreement. Turn the switch ON **only** if that specific department agreement is actually signed — see [[online-sales-without-cash-register]] for what that regime is and how the courier issues the fiscal receipt. If it is ON **without** an active agreement, Econt rejects the waybill (the ticket-88965 symptom); to avoid the error, keep it **OFF** unless the agreement is signed. The rejection message is: *"The order has a cart-wide discount which we send as a separate (negative) inventory line because the 'Department agreement' setting is enabled. Econt rejects this — you most likely do not have an active such agreement. Solutions: 1) sign an 'Online sales without cash register' agreement with Econt, or 2) turn off the 'Department agreement' setting — the discount will then be distributed proportionally across the products."*
-
-If the опис total drifts from the COD amount (rounding), Econt returns: *"The inventory total does not match the cash-on-delivery amount (rounding difference). Check whether the cash-on-delivery amount was edited manually; if the 'Department agreement' setting is off and the error persists, contact support."*
+Econt's опис has no order-level discount field, so a cart-wide discount is either spread across the products (`department_agreement` OFF, the safe default) or sent as a negative line (ON, accepted only under the separate "Online sales without cash register" department agreement; ON without it makes Econt reject the waybill). Full rules and both Econt messages: [[econt-opis-department-agreement]].
 
 ### Insurance gated on COD config (three conditions)
 
@@ -97,6 +89,10 @@ The `SHIPPING_PAYMENT_SYNC` plan feature key gates `sync_payments`. If the merch
 ### `pay_after_accept` and `pay_after_test` are mutually exclusive
 
 These two switches cannot both be ON for the same shipment. The UI enforces the mutex.
+
+## Aspect pages
+
+- [[econt-opis-department-agreement]] — how a cart-wide discount appears in the опис (`department_agreement` OFF vs. ON), the department-agreement requirement and the Econt rejection / rounding messages.
 
 ## Related
 

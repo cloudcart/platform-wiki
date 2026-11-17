@@ -7,7 +7,7 @@ aliases: ["RFM Analysis dashboard", "BumpCart performance", "Cart rules performa
 tags: [marketing, dashboard, rfm, bumpcart, cart-rules, reviews, segmentation]
 plan_gates: ["rfm_analysis"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -27,7 +27,7 @@ Sidebar → **Marketing** → **Marketing suite** — Discounts performance sits
 
 - **Read BumpCart performance** — Discounts row → "BumpCart" tab: impressions, conversions, revenue from the checkout-page bump-offer.
 - **Read Cart Rules performance** — Discounts row → "Cart rules" tab: cumulative impact of all configured automatic cart-rule discounts (does NOT take a date range — it's a snapshot of current cart rules and their lifetime impact).
-- **Scan the RFM heatmap** — RFM Analysis row: 90-day Recency / Frequency / Monetary segmentation of the subscriber base, plotted as a heatmap-style grid.
+- **Scan the RFM heatmap** — RFM Analysis row: Recency / Frequency / Monetary segmentation of the subscriber base over the store's **RFM interval** (default 90 days), plotted as a heatmap-style grid. The row's heading shows the period in use (*"last N days period"*).
 - **Read recent product reviews** — Product Reviews row: recent reviews summary when the Product Review app is installed.
 
 ## Settings & fields
@@ -45,7 +45,7 @@ The Cart rules tab is intentionally range-less because a cart rule's "performanc
 
 | Aspect | Value |
 |--------|-------|
-| Window | 90 days |
+| Window | The store's **RFM interval** from the subscribers settings ([[subscribers-settings]], 30 to 3652 days, default 90). The heading reads *"last N days period"* with that number. |
 | Source | `GET /rfm-analysis` |
 | Plan gate | `cc_analytics.rfm` (or the RFM feature flag in subscriber settings — both must be ON to read live data) |
 | Layout | Heatmap-style grid: Recency on one axis, Frequency on another, cell colour by Monetary value |

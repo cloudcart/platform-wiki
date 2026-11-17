@@ -7,8 +7,8 @@ aliases: ["Headless", "Headless storefront", "Headless commerce", "Decoupled sto
 tags: [nitrogen, headless, storefront-api, customer-account-api, deployments, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-04
-source_count: 12
+updated: 2026-11-17
+source_count: 14
 ---
 
 # Headless storefronts (Nitrogen)
@@ -30,7 +30,7 @@ This is **decoupled commerce**: the merchant runs the storefront codebase as the
 
 ## Sub-pages (in this cluster)
 
-This concept is split into 16 aspect pages. The Assistant should drill into the aspect that matches the question, not read every page.
+This concept is split into 18 aspect pages. The Assistant should drill into the aspect that matches the question, not read every page.
 
 **The storefront and its hosting**
 
@@ -48,6 +48,8 @@ This concept is split into 16 aspect pages. The Assistant should drill into the 
 - [[headless-customer-accounts]] — the 6-digit e-mail code; the customer token; registration through the API; sign-in refusals.
 - [[headless-catalogue-reads]] — linked and related products, product tabs, quantity tiers, categories, `node`; what is left out; the private store and prices for signed-in customers.
 - [[headless-product-listing-order]] — the default order of product listings, what each `sortKey` does, listing smart collections.
+- [[headless-listing-filters]] — filters by label, banner, campaign and tag; `anyOf`; `marketingFilters` for an "Offers" page; facet counts; categories with a listing's products.
+- [[headless-search]] — `predictiveSearch`, `search` and Aura Search: `engine`, `Shop.auraSearch`, click reports, search credit, the variant shown.
 - [[headless-cart-rules]] — warnings; required and measured customizations; swaps; the 50-line rule; a customization's file; who the buyer is; discounts on the cart.
 - [[headless-offers]] — cross-sell and up-sell: `offerHistory`, taking an offer, counting views and dismissals.
 - [[headless-checkout-submit]] — `checkoutUrl`, `cartSubmitForCompletion`, consents, retries; CloudCart Pay's embedded form and its repeated `form_validation`; fast order.
@@ -68,7 +70,7 @@ The trade-off is that the storefront is code. It starts from a working storefron
 What this cluster covers:
 
 - Nitrogen as CloudCart's official headless system, and Nova hosting.
-- The Storefront API: tokens, sign-in, limits, and the rules of its catalogue, cart, offers, checkout and analytics.
+- The Storefront API: tokens, sign-in, limits, and the rules of its catalogue, filters, search, cart, offers, checkout and analytics.
 - Deployment methods, variables and deployment history.
 - Coexistence with the store's theme, and what a routed domain keeps on the platform.
 

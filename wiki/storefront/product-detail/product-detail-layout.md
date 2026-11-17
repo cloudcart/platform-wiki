@@ -5,7 +5,7 @@ route_path: /product/{slug}/{cart_key?}
 themes_using: [all]
 tags: [storefront, product, layout, gallery, sidebar, tabs, modules]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 7
 ---
 
@@ -34,6 +34,7 @@ The default `flair` layout splits the page into a main column and a sidebar:
   - **Bundle products**: bundle image (if `meta.show-image` is set) + a bundle-builder block (`product/bundle/choose.tpl`) instead of variant pickers.
   - **Regular products**: thumbnail strip carousel + primary image with hover-zoom (`jqueryZoom`). 1280x1280 source. Vertical thumbnail strip with `swiper`-style breakpoints (`369 480 768 7680`).
   - **Video / 360 gallery items** mixed into the gallery when present, in the gallery order; the video is the product's YouTube video ([[products-editor-video]]).
+  - **Ribbons on the primary image** — New, Sale, Featured, the discount and custom labels, and, in every theme, a red **0% лихва** ribbon when the store's Smart UCF module has its 0% label on and a promotional 0% offer applies at the product's price ([[smart-ucf-storefront]]). The same ribbon shows on product tiles in listings.
 - **Sidebar** (`_product-sidebar js-product-details-sidebar`):
   - Title (`<h1 class="js-product-title">`) and short description.
   - Price block (`_product-details-price product-details-price-js`): new price, old strikethrough price, "You save" line — only rendered when the platform code is on AND `showPriceForUser` allows it (B2B price-hiding plays in here — see [[product-detail-buying]]).
@@ -43,7 +44,7 @@ The default `flair` layout splits the page into a main column and a sidebar:
   - Countdown timer (if `countDownDetails` is set on the product).
   - "Choose a variant first" notice (`choose-variant-msg-js hide`) — revealed by JS when the customer clicks "Add to cart" before selecting a variant.
   - **Variant picker** — one picker per Parameter attached to the product. The DOM shape of each picker is decided by the Parameter's **type** chosen in admin (`select` → dropdown, `radio` → radio buttons, `image` → image tiles, `color` → colour swatches, `2d` and `numeric_alpha` → 2D table) — see [[products-variants-types]] for the per-type mapping and the verified template (`variants_type_generate.tpl`). Uses `select2` for dropdowns and `spinnerMask` for the quantity stepper.
-  - **Leasing / credit-calculator button** (if a leasing payment provider is configured for the product).
+  - **Leasing / credit-calculator buttons** (if a credit payment provider is configured for the product, and the theme has a place for them). Each provider's button opens the credit calculator in a side panel on the term the button shows, even when the cart already holds a credit plan from another product. Smart UCF shows a white button with its logo, the number of installments and the monthly amount and, with a promotional offer, a separate red 0% button; the merchant can hide them on the Financing tab ([[smart-ucf-storefront]]). Fusion Pay and Klear have their own product-page button switches.
   - Wishlist heart + Compare button (when modules enabled).
   - Tags pill row.
 - **Description / tabs** (below the fold, full-width):
@@ -103,6 +104,7 @@ Themes that significantly deviate (verify):
 - [[variants-model]] — how the variant picker is populated.
 - [[products-list]] — the product-tile hooks reused by the below-the-fold carousels.
 - [[seo-structured-data]] — the JSON-LD and microdata blocks.
+- [[smart-ucf-storefront]] — UCF's credit buttons, calculator and 0% ribbon.
 
 ## Open questions
 

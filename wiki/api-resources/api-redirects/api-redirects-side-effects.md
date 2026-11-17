@@ -6,9 +6,9 @@ related_entity: seo-redirect
 related_features: [marketing-seo-301-redirects, apps-domain-redirect]
 aliases: ["Redirects API side effects", "has_301_redirects setting", "redirects301 cache flush", "redirect 7-prefix lookup", "redirect marketing pass-through", "redirect cascade delete", "redirects 422 errors", "no redirect webhook"]
 tags: [api, json-api-v2, content, seo]
-plan_gates: []
+plan_gates: ["301_redirect"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 # Redirects API — side effects, plan gating & errors
@@ -17,7 +17,7 @@ source_count: 5
 
 ## Purpose
 
-This aspect covers everything a write to the redirects resource **triggers beyond the row itself**: the `old_url` normalisation, the `item` clearing for non-entity types, the `has_301_redirects` site-setting flip that gates the whole storefront redirect middleware, the `redirects301` cache flush, the storefront-lookup 7-prefix optimisation, the marketing-tracking query-parameter pass-through, the cascade-on-entity-delete behaviour, the absence of a 302 option, and the absence of any `redirect.*` webhook. It also documents the plan-feature gating (there is none) and the common 422 error shapes. For the attribute table itself, see [[api-redirects-attributes]]; for worked payloads, see [[api-redirects-examples]].
+This aspect covers everything a write to the redirects resource **triggers beyond the row itself**: the `old_url` normalisation, the `item` clearing for non-entity types, the `has_301_redirects` site-setting flip that gates the whole storefront redirect middleware, the `redirects301` cache flush, the storefront-lookup 7-prefix optimisation, the marketing-tracking query-parameter pass-through, the cascade-on-entity-delete behaviour, the absence of a 302 option, and the absence of any `redirect.*` webhook. It also documents the plan-feature gating (creating a rule needs `301_redirect`) and the common 422 error shapes. For the attribute table itself, see [[api-redirects-attributes]]; for worked payloads, see [[api-redirects-examples]].
 
 ## Endpoint
 
@@ -52,8 +52,8 @@ Not applicable to this aspect (write-time behaviour only). For the filter / sort
 
 ## Plan-feature gating
 
-- **No per-rule plan-feature counter** — redirect rules are not capped by a plan-feature limit on this resource. The merchant may create unlimited rules subject to the rate limit.
-- **No SEO plan-feature gate** — the redirects endpoint is available on every plan. The admin-side surface at [[marketing-seo-301-redirects]] is gated by the `marketing.seo` permission for staff role visibility, but the JSON-API v2 endpoint inherits the standard API key auth contract.
+- **Creating a rule needs `301_redirect`** — a POST on a plan without it answers **HTTP 402 Payment Required**, the same check as the admin's add-redirect and the Admin GraphQL API ([[plan-gates-enforcement-points]]). Updating or deleting an existing rule is not plan-checked.
+- **No per-rule counter on this resource** — beyond that feature, rules are not counted here (the `301_automatic` limit applies to the admin CSV import, [[seo-301-redirects-csv-import]]); writes are subject to the rate limit. The admin-side surface at [[marketing-seo-301-redirects]] is gated by the `marketing.seo` permission for staff role visibility, but the JSON-API v2 endpoint inherits the standard API key auth contract.
 
 ## Error examples (common 422 cases)
 

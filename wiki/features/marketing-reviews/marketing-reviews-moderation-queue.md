@@ -7,7 +7,7 @@ aliases: ["Reviews moderation queue", "Pending reviews list", "Reviews table", "
 tags: [marketing, apps, reviews, moderation]
 plan_gates: ["product_reviews_added_rating"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 6
 ---
 
@@ -27,11 +27,11 @@ Route: `/admin/apps/product_review/reviews`. The tab strip on this app is **Over
 
 ## What the merchant can do here
 
-- See **all reviews** across all products in a paginated table, newest first (`id desc`).
+- See **all reviews** across all products in a paginated table, newest first by default; click the **Rating** header to sort by stars.
 - Toggle a single review's publish status by clicking the **up-arrow** icon in the row's action cell. Filled = published, outlined = hidden. Toast: *"Status changed successfully"*.
 - Click the **trash** icon to delete a single review. Confirmation dialog. Toast: *"Deleted successfully"*.
 - Bulk-select rows for bulk Publish / Hide / Delete.
-- Filter the table (rating, approval state, customer).
+- Filter the table (rating, approval state, customer); a list filtered to one product is opened from the dashboard (see Filters).
 - Free-text search across customer email/name, product name, review title.
 - Click **+ Add new review** to manually create a review on behalf of a customer (see [[marketing-reviews-modals]]).
 
@@ -43,7 +43,7 @@ Route: `/admin/apps/product_review/reviews`. The tab strip on this app is **Over
 |--------|----------|-------|
 | **Product** (`name`) | No | Product name + thumbnail + link to the product. |
 | **Customer name** | No | Either the customer's full name (when logged in) or the guest's `user_name`. |
-| **Rating** | **Yes** | 1–5 stars. Default sort on this column is descending. |
+| **Rating** | **Yes** | 1–5 stars. Clicking the header sorts the whole list by rating. |
 | **Comment** | No | Review title — click to open the detail modal with full text + stars. |
 | **Date** | No | Review submitted, formatted in store timezone (`d.m.Y H:i`). |
 | (Answers) | No | Speech-bubble icon with count badge — click to open the answers modal. |
@@ -57,6 +57,8 @@ Route: `/admin/apps/product_review/reviews`. The tab strip on this app is **Over
 | **Is approved** | Yes / No | Show only published OR only pending reviews. |
 | **Customer** | Includes / Does not include | Autocomplete-based customer picker (multi-select). |
 
+The list can also be filtered by **product** (includes / does not include), shown as a chip with the product's name. The filter menu does not offer it: the list arrives filtered to one product from the dashboard's **Low-rated product** suggestion, sorted lowest rating first ([[dashboard-smart-actions]]).
+
 Free-text **search** column scope (verbatim): `queryFilterColumns = ['customer:email,first_name,last_name', 'product:name', 'title']` — i.e. customer email, customer first/last name, product name, review title.
 
 ### Bulk actions
@@ -69,7 +71,7 @@ Free-text **search** column scope (verbatim): `queryFilterColumns = ['customer:e
 
 ### Default sort
 
-Server-side default ordering is `id desc` — newest reviews show first. The Rating column header click toggles client-side sort on Rating only; other columns are not sortable.
+Newest reviews show first. Clicking the **Rating** header re-orders the whole list by rating on the server (all pages, not just the one shown); other columns are not sortable. Before 12.11.2026 the server always returned newest first, so the Rating sort had no effect.
 
 ### Status states (two only)
 

@@ -7,7 +7,7 @@ aliases: ["Customer import plan feature", "customer_import plan feature", "Custo
 tags: [customers, import, plan-gated, permissions, 2fa, security]
 plan_gates: ["customer_import", "customers"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -17,19 +17,19 @@ source_count: 3
 
 ## Purpose
 
-The customer-import action sits behind three independent gates: (1) **moderator permissions** (`customers.import`), (2) **two-factor authentication** (`import_customers` action with a 2-minute / 60-minute hash), and (3) **plan features** — an **access gate** (`customer_import`) plus a **numeric cap** (`customers`). This page is the single reference for all three.
+The customer-import action sits behind three independent gates: (1) **moderator permissions** (any one of **Customers**, the **Customers** → **Customers** group, or **Customers Import**), (2) **two-factor authentication** (`import_customers` action with a 2-minute / 60-minute hash), and (3) **plan features** — an **access gate** (`customer_import`) plus a **numeric cap** (`customers`). This page is the single reference for all three.
 
 ## Where to find it
 
-- The **Import** button itself is visible per the permission grants below.
+- The **Import** button shows to everyone who can open the Customers list; the permission is checked when the code is sent.
 - The 2FA modal opens on click of **Import** in the Customers list header.
 - The plan-upgrade modal opens after a successful 2FA code, BEFORE Step 1, on plans without `customer_import`.
 - The `customers` numeric cap kicks in **mid-import** at the ERP-buffer insert step (see [[customers-import-processing]]).
 
 ## What the merchant can do here
 
-- **Configure moderator permissions** at [[settings-staff]] — grant or revoke `customers.import`.
-- **Set up 2FA** at [[account-cc2fa]] / [[account-cc2fa-email]] — required before the import can run.
+- **Configure moderator permissions** at [[settings-staff]] — grant or revoke **Customers Import**.
+- **Set up an authenticator app** at [[account-cc2fa]] if wanted; without one the code is e-mailed to the admin.
 - **Upgrade plan** via the paid-feature upgrade modal that surfaces post-2FA on lower-tier plans.
 - **Buy a `customers` feature pack** ([[plan-vs-feature-pack]]) BEFORE running a large import — over-cap rows are silently rejected mid-import.
 
@@ -37,15 +37,15 @@ The customer-import action sits behind three independent gates: (1) **moderator 
 
 ### Permissions
 
-The import requires **all three** of these permission grants:
+The import is allowed by **any one** of these boxes in the permission tree ([[settings-staff-permissions-tree]]):
 
-| Permission id | Scope | Notes |
-|---------------|-------|-------|
-| `customers` | The customers area | Top-level grant. |
-| `customers.all` | All customer actions | Permission group. |
-| `customers.import` | The Import action | Specific grant. |
+| Box | Scope |
+|---|---|
+| **Customers** | The whole customers section. |
+| **Customers** → **Customers** | The group holding the list, Export and Import. |
+| **Customers** → **Customers** → **Customers Import** | The import alone. |
 
-Moderators ([[settings-staff]]) without `customers.import` don't see the **Import** button in the header.
+The **Customers** list row alone does not allow it. The **Import** button shows to every admin who can open the list; a moderator without one of these boxes gets *"Not enough permissions granted"* in the code window. Before 3 November 2026 the check looked at the list rights instead (so **Customers Import** alone was refused) and did not run while the code step was switched off. See [[csv-exports]].
 
 ### 2FA gate
 
@@ -75,8 +75,8 @@ When over cap, the merchant is redirected to the per-feature upsell at [[plan-fe
 
 The merchant hits the gates in this exact sequence (each precedes the next):
 
-1. **Permission check** — without `customers.import`, the Import button is not rendered for moderators.
-2. **2FA prompt** — the `CC2FaAction` component opens on Import click, with `action="import_customers"`.
+1. **2FA prompt** — the code window opens on Import click, while CloudCart's code step is switched on. When it is off, the next step runs at once.
+2. **Permission check** — with the code: without one of the boxes above, *"Not enough permissions granted"*.
 3. **Plan-feature access gate (`customer_import`)** — post-2FA, on plans without this feature the wizard opens but Step 1's API call returns a plan-upgrade prompt instead of accepting the upload.
 4. **Wizard Step 1** opens.
 5. **Concurrent-import lock** — see [[customers-import-concurrency]].
@@ -86,7 +86,7 @@ The merchant hits the gates in this exact sequence (each precedes the next):
 
 ### Every import needs a fresh 2FA code
 
-The 2FA gate runs **before** the upload modal opens. The merchant cannot reach Step 1 without entering a valid authentication code. The 2FA hash is then passed through the modal's API calls so the back-end can verify each step is still authorised. If the hash expires mid-wizard, subsequent calls return 401 and the wizard surfaces the error inline (see [[customers-import-wizard]]).
+While the code step is on, the 2FA gate runs **before** the upload modal opens. The merchant cannot reach Step 1 without entering a valid authentication code. The 2FA hash is then passed through the modal's API calls so the back-end can verify each step is still authorised. If the hash expires mid-wizard, subsequent calls return 401 and the wizard surfaces the error inline (see [[customers-import-wizard]]).
 
 ### Plan feature `customer_import` gates the action
 
@@ -115,7 +115,8 @@ The defensive practice is to buy a `customers` feature pack ([[plan-vs-feature-p
 - [[plan-vs-feature-pack]] — feature-pack pattern for the `customers` numeric cap.
 - [[plan-features]] — per-feature upsell screen.
 - [[account-cc2fa]] / [[account-cc2fa-email]] — 2FA setup.
-- [[settings-staff]] — moderator permission grants (`customers.import`).
+- [[settings-staff]] — moderator permission grants (**Customers Import**).
+- [[csv-exports]] — the code step and the permission rows shared with the exports.
 - [[settings-import-history]] — where the imported-count vs CSV row count gap surfaces.
 
 ## Open questions

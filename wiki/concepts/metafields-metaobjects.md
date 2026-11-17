@@ -7,7 +7,7 @@ aliases: ["Metafields", "Metaobjects", "Metafields and metaobjects", "Custom dat
 tags: [metafields, metaobjects, custom-data, nitrogen, headless, concepts]
 plan_gates: []
 created: 2026-10-20
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 13
 ---
 
@@ -43,6 +43,7 @@ How it works:
 - [[metafields-nitrogen]]: how a Nitrogen storefront reads them, what it can rely on, and the `parseMetafield` and `<MetafieldRichText>` helpers.
 - [[metafields-admin-api]]: writing values and entries through the Admin GraphQL API: `metafieldsSet`, `compareDigest`, `metaobjectUpsert`, partial vs full updates.
 - [[metafields-webhooks]]: the values that product, customer, category and order webhooks carry.
+- [[customers-export-csv-schema]]: the customers CSV export carries one column per customer metafield definition.
 
 What to build with them:
 

@@ -7,7 +7,7 @@ aliases: ["Customer groups", "Custom groups", "Loyalty groups", "Customer tiers"
 tags: [customers, groups, loyalty, tiers, plan-gated]
 plan_gates: ["customer_groups"]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 8
 ---
 # Customer groups

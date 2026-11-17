@@ -7,7 +7,7 @@ aliases: ["MicroBG", "Micro.bg", "micro.bg", "MicroBG ERP", "Микро БГ", "
 tags: [apps, erp, bulgaria, accounting, inventory-sync, order-sync]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 # MicroBG (Micro.bg cloud accounting + warehouse)
@@ -60,7 +60,7 @@ This is where the actual sync runs:
 
 ## Sub-pages (in this cluster)
 
-This integration is split into 6 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the support question, not read every page.
+Six aspect pages; drill into the one that matches the support question, not every page.
 
 - [[apps-microbg-architecture-split]] — the CloudCart-side handshake vs the Micro.bg-side sync engine; what each side owns; why most "sync" tickets resolve in Micro.bg's UI.
 - [[apps-microbg-registration]] — the Settings tab form (Existing-user vs New-registration), the two install paths, the `microbg_subscription` plan-feature gate, the handshake API flow, error responses.
@@ -73,16 +73,12 @@ This integration is split into 6 aspect pages, each covering one well-scoped sli
 
 The Settings tab calls **GET `/admin/api/microbg/info`** to load the merchant's existing store info (used to pre-fill the registration form) and **GET `/admin/api/microbg/settings`** to load the current subscription state. On save, **POST `/admin/api/microbg/settings`** sends to Micro.bg. The complete field-by-field breakdown — both *Existing user* and *New registration* variants — is on [[apps-microbg-registration]].
 
-The integration depends on the `microbg_subscription` plan feature (a paid add-on bought through CloudCart's checkout). Without it, the registration flow always redirects to checkout, never to the live form. Full plan-gate flow on [[apps-microbg-registration]].
+Without the `microbg_subscription` add-on (see above), the registration flow always redirects to checkout, never to the live form. Full plan-gate flow on [[apps-microbg-registration]].
 
 ## Business rules
 
-The full business-rules catalogue is distributed across the aspect pages:
+The full business-rules catalogue is distributed across the aspect pages: prerequisites — the license and add-on above, Micro.bg's currency and BG VAT rules, mandatory settings on both sides, Обект choice ([[apps-microbg-prerequisites]]); install paths, new vs existing Micro.bg customer ([[apps-microbg-registration]]); product matching, sync cadence, order push, the Поръчка → Продажба rule ([[apps-microbg-sync-mechanics]]); the EIK → email partner cascade ([[apps-microbg-partner-matching]]).
 
-- **Prerequisites** (≥ 2-user Micro.bg license, the add-on, Micro.bg's currency and BG VAT rules, mandatory settings on both sides, Обект choice) → [[apps-microbg-prerequisites]].
-- **Install paths** (new vs existing Micro.bg customer) → [[apps-microbg-registration]].
-- **Product matching, sync cadence, order push, Поръчка → Продажба rule** → [[apps-microbg-sync-mechanics]].
-- **Partner matching cascade** (EIK → email) → [[apps-microbg-partner-matching]].
 - **Permission** — standard apps scope on the CloudCart side; administrator-only on the Micro.bg side.
 
 ## Related
@@ -106,7 +102,7 @@ The full business-rules catalogue is distributed across the aspect pages:
 
 ## How it works (verified against backend)
 
-Sync runs on Micro.bg's side using the CloudCart store's API key against the [[json-api-v2|JSON-API v2]] and [[settings-hooks|webhook]] surfaces. The CloudCart-side app does the registration handshake only. The detailed mechanics — handshake API flow, webhook activation chain, 3-minute scheduler, error response shape, non-standard 2-tab UI, the unused test endpoint — are all on the aspect pages: [[apps-microbg-architecture-split]] for the high-level divide, [[apps-microbg-registration]] for the handshake APIs, [[apps-microbg-sync-mechanics]] for the runtime sync, [[apps-microbg-troubleshooting]] for the error decoding.
+The architectural split is in Purpose; the handshake API flow, webhook activation chain, 3-minute scheduler, error response shape, non-standard 2-tab UI and unused test endpoint are on the aspect pages above ([[apps-microbg-registration]], [[apps-microbg-sync-mechanics]], [[apps-microbg-troubleshooting]]).
 
 ## Open questions
 

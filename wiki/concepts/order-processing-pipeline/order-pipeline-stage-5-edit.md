@@ -5,7 +5,7 @@ aliases: ["Order edit side-effects", "Stage 5 manual edits", "productAdd product
 tags: [orders, lifecycle, edits, side-effects, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -62,44 +62,25 @@ Every editable surface on [[orders-details]] enters here:
 | Remove per-line discount | `orderProductDiscountRemove` | No | No | **Yes**, inline |
 | Remove Cart-Rule modification (per-line) | `orderProductModificationRemove` (`app: cart-rules`) | No | No | **Yes**, inline |
 | Change shipping method | `shippingChange` (with before / after) | No | No | **Yes** |
+| Edit shipping address (Edit, office / locker switch) | `order_address_edit` (old → new address, plus total before → after when it changed) | No | No | **Yes** |
 | **Change payment method** (`admin.orders.payment.change`) | new payment row (status reset to initiated) | No | No | **No** (the provider-change action doesn't trigger the hook) |
 | Edit note (admin-only or customer-visible) | `editNote` | No | No | **Yes** |
 | Archive / Unarchive order | `archive` (`order_archived` / `order_unarchived`) | No | No | **No** (archive doesn't trigger the hook) |
 
-(Also: editing the **shipping / billing address** and adding / removing an **order-level discount** fire `order.updated` too; **changing the customer** does not. Draft orders fire nothing.)
+(Also: editing the **billing address** (no history row) and adding / removing an **order-level discount** fire `order.updated` too; **changing the customer** does not. Draft orders fire nothing.)
 
-**The order's total is recalculated synchronously on every line-item or discount edit** (the platform's order-total recalculator). The merchant sees the new total immediately on [[orders-details]].
+**The order's total is recalculated synchronously on every line-item or discount edit** (the platform's order-total recalculator). The merchant sees the new total immediately on [[orders-details]]. The latest payment follows the new total only while it is still open; a completed or refunded payment keeps the amount actually paid ([[order-pipeline-recalculation]]).
 
 **Changing the payment method is a distinct recalculation path** — not an inert provider swap. It re-derives the payment-linked fee (COD surcharge), the per-provider discount, payment-tied free shipping, the payer side, and any payment-targeted Cart Rules, and re-quotes shipping — unless the order is recalc-locked (paid by default). The full set of conditions the payment method carries into the total, and the lock, are documented on [[order-pipeline-recalculation]].
 
-### What fires on adding / changing a product line
+### Aspect pages
 
-**Adding a product** (`+ Add`):
-
-- **Stock check (can block the add).** If the variant is stock-tracked and not oversell-enabled (`tracking = yes`, `continue_selling = no`) and the on-hand quantity is below the requested quantity, the add is **rejected** with *"not enough quantity"* — the line is not created. (Stock-location stores check the quantity in the order's zone shops.)
-- **Auto-applies the variant's active catalogue discount** — if the product currently has an active discount whose price beats the line price, it is attached to the new line automatically, and the applicable order-product discounts are (re)created for the line.
-- Fires the product-add chain (decrement per [[inventory-decrement-timing]], the `productAdd` history row, the *"product added"* email when `notify_customer`) **and** the `order.updated` webhook, inline on save.
-
-**Changing a product line** (quantity / price / options):
-
-- **Stock check on a quantity increase** — same rule: a larger quantity is rejected if on-hand can't cover the *additional* amount (and the line isn't oversell-enabled).
-- **Re-computes the line discount** for the new quantity / price (percent / fixed).
-- Saves only the changed fields and fires the edit event (before / after / dirty snapshot) **and** the `order.updated` webhook **only if something actually changed** — a no-op save fires nothing.
-
-### How edits fan out webhooks
-
-Each qualifying edit fires its **own** `order.updated` webhook to any **active** `order.updated` subscriber ([[settings-hooks]]) — there is no batching. So a merchant who edits 5 lines, removes 2 discounts, and changes the shipping method produces **8 separate `order.updated` events**, not one deferred broadcast. **All** of them fire inline on save — product-line edits are not routed onto a separate queue; whether a given delivery then happens synchronously or is handed to a background job is a property of the individual **subscription**, not of the kind of edit. The event leaves the platform only when an active `order.updated` webhook actually exists — with no subscriber, nothing is dispatched.
-
-What does **NOT** fire `order.updated`: **archive / unarchive**, **change customer**, **change payment method**, and any edit on a **draft** order. For those, an external integration sees the change only at the next status change (Stage 2) or by polling [[json-api-v2|JSON-API v2]].
-
-The history rows are written immediately and visible on [[orders-details]] under the History tab regardless of webhook delivery.
-
-### Edits that DO have an immediate customer-visible effect
-
-The only edit that queues a customer email at edit time is **Add product line** — the "product added to your order" template. All other edits are silent to the customer; they only learn about the change if and when a subsequent status email is queued (Stage 2 step 10) and the template body summarises the new totals.
+- [[order-pipeline-stage-5-product-line-edits]] — what fires on adding or changing a product line: the stock check that can block it, the auto-applied catalogue discount, the line-discount recompute, and the no-op rule.
+- [[order-pipeline-stage-5-webhook-fan-out]] — one `order.updated` per qualifying edit (no batching), which edits fire none, and the only edit that emails the customer at edit time (Add product line).
 
 ## Related
 
+- [[order-pipeline-stage-5-product-line-edits]] / [[order-pipeline-stage-5-webhook-fan-out]] — product-line edits and webhook fan-out.
 - [[order-processing-pipeline]] — hub.
 - [[order-pipeline-recalculation]] — the full recalculation & freeze model (esp. what a payment-method change re-derives, and the `recalculate_locked` lock).
 - [[order-pipeline-stage-2-status]] — the next status change is when accumulated edits get broadcast.

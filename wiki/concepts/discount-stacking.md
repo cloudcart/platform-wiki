@@ -7,7 +7,7 @@ aliases: ["Discount stacking", "Stacking discounts", "Combining discounts", "Cum
 tags: [marketing, discounts, stacking, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 6
 ---
 
@@ -19,7 +19,7 @@ source_count: 6
 
 The single most important rule is the **`code_apply`** toggle on a code-based discount: it decides what happens to lines that already hold a product discount. Off (default `code_apply = 0`), an Orders-over code, a free-shipping code or a Code PRO code is refused at entry, while a code for every product or a specific target is accepted and skips those lines. On (`code_apply = 1`), the code also applies to them, with an `apply_regular_price` modifier that compares the code with the current discounted price. See [[discount-stacking-code-apply]].
 
-This concept is split into 8 aspect pages. The Assistant should drill into the aspect that matches the question, not read every page.
+This concept is split into 9 aspect pages. The Assistant should drill into the aspect that matches the question, not read every page.
 
 ## Sub-pages (in this cluster)
 
@@ -31,21 +31,15 @@ This concept is split into 8 aspect pages. The Assistant should drill into the a
 - [[discount-stacking-plan-gating]] — what the admin form, JSON-API v2 and GraphQL check on create; the plan-feature keys (`discount_global`, `discount_coupon`, `discount_fixed`, `discount_quantity`, `discount-code-pro`, `discount-code-pro-generator`, `discount_labels`).
 - [[discount-stacking-cart-rules-interaction]] — Cart Rules run after product discounts and line-level codes, before order-level discounts; cart-level winner-takes-all (no `combine_rules` setting); product-level accumulate; `sort_order` only on Cart Rules.
 - [[discount-stacking-product-rows]] — the per-variant rows behind listing prices: which discounts create them and when they rebuild; `force_save` on order edit.
+- [[discount-stacking-merchant-impact]] — the six consequences merchants feel most (`code_apply` off by default, free-shipping codes, no Discount priority, `uses` freed on cancel, Container codes, the Active switch) and how stacking differs from cumulation, priority, Cart Rules, plan-gating and `force_save`.
 
 ## Why it matters to the merchant
 
-Stacking is the silent multiplier on every promotion. Six high-impact consequences:
-
-- **`code_apply` is off by default.** A 10%-off newsletter code for every product, left at `code_apply = 0`, comes off only the lines with no product discount; if every line holds one, nothing comes off and no message shows. An Orders-over code is refused outright. See [[discount-stacking-code-apply]].
-- **A free-shipping code follows `code_apply` at entry.** With the switch off and a discounted line, it is refused. If the discounted product is added after the code is in the cart, free shipping stays. A no-code free-shipping discount has no switch.
-- **No user-controllable Discount priority** — the chain is hard-coded. Cart Rules have `sort_order`; Discounts don't. See [[discount-stacking-evaluation-order]].
-- **`uses` auto-decrements on cancel / refund** — recomputed (not incremented), so cancelled orders **free the slot back up**. A campaign that hit `max_uses` accepts fresh redemptions as soon as orders get cancelled. See [[discount-stacking-uses-counter]].
-- **Container codes are the ONLY way to have several codes in one cart** — typing two stand-alone codes overwrites; Container codes accumulate. See [[discount-stacking-cart-code-slots]].
-- **The Active switch takes effect immediately**, any number of times, on every discount type. It sends no webhook and starts no rebuild of per-variant rows. See [[discount-stacking-product-rows]].
+Stacking is the silent multiplier on every promotion: a code left at `code_apply = 0` can come off nothing, Discounts have no priority setting, and cancelled orders free `uses` slots back up. The six high-impact consequences are on [[discount-stacking-merchant-impact]].
 
 ## Scope
 
-What this concept covers is split across the 8 sub-pages listed above: what an amount comes off for each target; the `code_apply` toggle + `apply_regular_price` modifier; the evaluation chain across discount types + Cart Rules; the cart's two code slots and Container codes; the `uses` / `max_uses` / `maxused_user` counter mechanics; the plan-feature keys and create checks; where Cart Rules sit among discounts; and the per-variant rows + `force_save`.
+What this concept covers is split across the sub-pages listed above: what an amount comes off for each target; the `code_apply` toggle + `apply_regular_price` modifier; the evaluation chain across discount types + Cart Rules; the cart's two code slots and Container codes; the `uses` / `max_uses` / `maxused_user` counter mechanics; the plan-feature keys and create checks; where Cart Rules sit among discounts; and the per-variant rows + `force_save`.
 
 What it does NOT cover:
 
@@ -58,11 +52,7 @@ What it does NOT cover:
 
 ## Contrasts
 
-- **Stacking vs. cumulation** — "stacking" refers to whether multiple discounts apply to the same cart. On one line they compound: a 10% code on a line already 20% off takes 10% off the discounted price, unless `apply_regular_price` is on. Order-level discounts are calculated on the subtotal after line reductions and share that one base among themselves. See [[discount-stacking-evaluation-order]].
-- **Stacking vs. priority** — stacking decides WHETHER; priority decides WHAT ORDER. See [[discount-stacking-evaluation-order]].
-- **Stacking vs. Cart Rules** — Cart Rules evaluate after product discounts and line-level codes and see that total; order-level discounts come after them. See [[discount-stacking-cart-rules-interaction]].
-- **Stacking vs. plan-gating per type** — plan checks decide whether a discount can be created; stacking is the runtime checkout decision. See [[discount-stacking-plan-gating]].
-- **`force_save` vs. stacking** — `force_save` is a *persistence* switch (keep attached on order edit), not a stacking rule, and it is the merchant's own choice. See [[discount-stacking-product-rows]].
+Stacking vs. cumulation, vs. priority, vs. Cart Rules, vs. plan-gating per type, and `force_save` vs. stacking are set out on [[discount-stacking-merchant-impact]].
 
 ## Where it applies
 
@@ -108,6 +98,7 @@ Stacking rules apply identically when discounts are created or updated via **JSO
 - [[products-banners-labels]] — visual discount-type rows that don't reduce price.
 - [[order-processing-pipeline]] — the discount-usage recount that fires after every status change.
 - [[order-totals-pipeline]] — the order-of-operations: discounts apply at stage 2 (before shipping + VAT).
+- [[discount-stacking-merchant-impact]] — merchant-facing consequences and contrasts.
 
 ## Open Questions
 

@@ -3,12 +3,12 @@ type: feature
 nav_path: "Apps → Econt → Settings"
 route_name: apps.econt.settings
 route_path: /admin/shipping/econt/settings
-aliases: ["Econt Settings", "Econt configuration", "Настройки Еконт"]
+aliases: ["Econt Settings", "Econt configuration", "Настройки Еконт", "Fixed text for the shipment content", "Use the fixed text in the inventory too", "Econt fixed content", "Econt съдържание на пратката фиксиран текст"]
 tags: [apps, shipping, courier, bulgaria, omniship, econt, settings]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
-source_count: 4
+updated: 2026-11-17
+source_count: 5
 ---
 
 > Part of [[apps-econt]]. See the hub for the other aspects (addresses, shipments, waybill mapping, pallet, COD / insurance, coverage / caches).
@@ -75,37 +75,7 @@ Route: `apps.econt.settings` at `/admin/shipping/econt/settings`.
 
 ### 8. Additional settings — three inline-edit sub-boxes
 
-#### Box 1 — general settings
-- **Who pay the shipping cost** (`side`) — radio: sender / receiver / other.
-- **Default weight for one item** (`default_weight`) — required, weight unit.
-- **Send package dimensions** (`send_dimensions`) — switch.
-- **Default width / depth / height for one item** — cm; only when `send_dimensions = 1`.
-- **Offices from countries** (`officesCountries`) — multi-select; only when `to_office = 1`. Required.
-- **Choose a content description** (`order_content`) — **Product name**, **Product SKU** or **Product barcode**. It sets the **product-description note (заб.)** on the waybill, **not** the main "съдържание" field (the order number). Rule: [[shipping-provider-mech-waybill]].
-- **Inventory Enable** (`packing_list`) — switch (submits a shipment опис).
-- **"Online sales without cash register" agreement with Econt** (`department_agreement`) — switch shown with `packing_list`; sets how a cart-wide discount appears in the опис (negative line vs proportional). Enable only with a signed department contract — see [[econt-cod-insurance]].
-- **I have an agreement with two tax groups** (`two_tax_groups`) — switch shown with `department_agreement` on, for an agreement with groups of 20% and 9%. See [[econt-cod-insurance]].
-- **Multi-package shipment** (`is_multipack`) — switch.
-
-#### Box 2 — parcel & waybill settings
-
-Full COD / agreement / insurance semantics live on [[econt-cod-insurance]]; the in-UI fields:
-
-- **Enable cash on delivery** (`cd`) — switch.
-- **Will an agreement be used for cash on delivery?** (`cd_agreement`) — switch; depends on `cd = 1`.
-- **Agreement** (`cd_agreement_num`) — select; depends on `cd_agreement = 1`. Required when shown.
-- **Client number** (`key_word`) — select; can be cleared.
-- **Payout method** (`payment_method`) — Cash / Credit; depends on `key_word` set.
-- **Declared Value** (`oc`) — switch; **Declared Value over** (`oc_total`) — currency, only when `oc = 1`.
-- **Automatically set order status to paid** (`sync_payments`) — switch, **PAID PLAN-FEATURE GATED** (`SHIPPING_PAYMENT_SYNC`); yellow alert if the plan lacks it.
-- **Payment after receiving** (`pay_after_accept`) — switch. Mutually exclusive with `pay_after_test`.
-- **Payment after testing** (`pay_after_test`) — switch. Mutually exclusive with `pay_after_accept`.
-
-#### Box 3 — communication settings
-- **Enable SMS notifications** (`sms`) — switch.
-- **Deliver invoice before payment of cash on delivery service added** (`invoice_before_cd`) — switch; "may increase shipping rate".
-- **Acknowledgment of receipt service added** (`dc`) — switch; "may increase the shipping rate".
-- **Acknowledgment of receipt/Stock receipt service added** (`dc_cp`) — switch; mutex with `dc`.
+Box 1 general settings (payer, default weight / dimensions, offices countries, content description, fixed shipment-content text, the опис switches incl. the department agreement and two tax groups, multi-package), Box 2 parcel & waybill settings (COD, agreement, client number, payout, declared value, `sync_payments`, payment after receiving / testing) and Box 3 communication settings (SMS, invoice before COD, acknowledgments): [[econt-settings-additional]].
 
 ### 9. Pallet box (Econt-specific)
 
@@ -131,6 +101,10 @@ A sticky bottom bar with **Save changes** / **Discard** appears on any change �
 - **`dc` ↔ `dc_cp` and `pay_after_accept` ↔ `pay_after_test` are pairwise mutex.** Only one of each pair can be ON.
 - **`sync_payments` is plan-feature gated** (`SHIPPING_PAYMENT_SYNC`) — see [[econt-cod-insurance]] for COD rules and the 10000 BGN cap.
 
+## Aspect pages
+
+- [[econt-settings-additional]] — section 8 field by field: general, parcel & waybill and communication boxes, incl. the fixed shipment-content text and the опис switches.
+
 ## Related
 
 - [[apps-econt]] — hub (links to the sibling aspects: addresses, COD / insurance, pallet).
@@ -140,4 +114,4 @@ A sticky bottom bar with **Save changes** / **Discard** appears on any change �
 
 ## Open questions
 
-None.
+The open item on the Bulgarian labels of the fixed-text switches moved with section 8 to [[econt-settings-additional]].

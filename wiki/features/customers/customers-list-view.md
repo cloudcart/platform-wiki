@@ -7,7 +7,7 @@ aliases: ["Customer list view", "Customers table", "Customers list columns", "Cu
 tags: [customers, list, columns, header-actions]
 plan_gates: ["customers"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -35,7 +35,7 @@ On mobile **Add customer** takes the full row, and export and import sit under t
 
 ### List table
 
-- See all customers in a paginated, sortable, filterable table: newest first, 25 per page by default.
+- See all customers in a paginated, sortable, filterable table: newest first, 25 per page by default. The menu link opens page 1 with that sorting in the address; clicking **Customers** in the menu again clears filters and paging. A link that carries its own filters or sorting (a group's customer count, a bookmark) opens as it is.
 - Sort by Name, Completed orders, Revenue, Added date, Status, Marketing flag, Active flag.
 - Click a customer's name to navigate to the **Customer details** page (`/admin/customers/details/:id`) — see [[customers-details]].
 
@@ -69,6 +69,7 @@ On a banned row, click the **Banned** badge in the **Status** column. A popup ti
 | **Completed orders** (`orders_completed`) | Sortable. Pulls from income summary — see [[customers-lifetime-kpis]]. |
 | **Revenue** (`orders_completed_price`) | Sortable. Formatted as currency. |
 | **Wallet balance** | The customer's [[virtual-wallet|Virtual Wallet]] balance. |
+| **Expiring soon** | Unspent wallet funds that expire within 30 days: the amount and the nearest date, or a dash. See [[virtual-wallet-expiry]]. |
 | **Added** (`date_added`) | When the customer record was created. Sortable. |
 | **Status** | *Not banned* (green) or *Banned* (red, with an info icon that leads to the reason popup). Sortable. |
 | **Marketing** | Inline toggle (yes/no). Sortable. |

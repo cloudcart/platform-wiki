@@ -2,91 +2,83 @@
 type: feature
 nav_path: "Dashboard → Smart daily actions"
 route_name: admin.api.dashboard.smart-actions
-route_path: /admin (Dashboard widget)
-aliases: ["Smart daily actions", "Smart actions", "Dashboard recommendations", "Daily action recommendations", "smart_daily_actions", "do this next", "what to do today"]
-tags: [dashboard, recommendations, marketing, plan-gated]
+route_path: /admin (Dashboard widget; also at the top of /admin/insights)
+aliases: ["Smart daily actions", "Smart actions", "Smart Daily Actions App", "Dashboard recommendations", "Daily action recommendations", "Today, do these 3 things", "Today, do this 1 thing", "Зареди склада", "Последвай изоставени колички", "Активирай отново отстъпка", "smart_daily_actions", "do this next", "what to do today", "Execute again", "Action history"]
+tags: [dashboard, recommendations, marketing, plan-gated, deep-links]
 plan_gates: ["smart_daily_actions"]
 created: 2026-06-18
-updated: 2026-06-23
-source_count: 2
+updated: 2026-11-17
+source_count: 3
 ---
+
 # Smart daily actions (dashboard recommendations)
 
 ## Purpose
 
-A Dashboard widget that surfaces **data-driven "do this next" recommendations** computed from the store's own recent activity — restock a sold-out bestseller, pause an underperforming campaign, recover abandoned carts, win back lapsed customers, and so on. Each card states *what* to do, *why* (the exact metric that triggered it), and the *expected effect*, with a one-click **Execute** (jumps to the right admin screen, context pre-filled) or **Dismiss**.
+A Dashboard widget that surfaces **data-driven "do this next" recommendations** computed from the store's own recent activity: restock a sold-out bestseller, pause an underperforming campaign, create a bundle, recover abandoned carts, win back lapsed customers, and so on. Each card states *what* to do, *why* (the exact figure that triggered it), and the *expected effect*, with **Execute** (opens the right admin screen at the exact section to change, with the suggestion already filled in) or **Dismiss**.
 
 ## Where to find it
 
-The **Smart daily actions** widget on the admin **Dashboard** (Vue `SmartActions` component). It is backed by `GET admin.api.dashboard.smart-actions`; acting on a card posts to `admin.api.dashboard.smart-actions.act`; the history list is `admin.api.dashboard.smart-actions.history`.
+- The widget headed **"Today, do these 3 things"** (subscribed) or **"Today, do this 1 thing"** (not subscribed) on the admin **Dashboard**.
+- The same widget also sits at the top of **Dashboard → Insights** ([[dashboard-insights]]); it is the same list with the same daily cap, not a second set of actions.
 
 ## What the merchant can do here
 
-- **See today's recommendations** — the top suggestions for the store right now.
-- **Execute** a recommendation — routes to the relevant admin screen with context pre-filled (e.g. the campaign builder with the right segment, or the cross-sell settings).
-- **Dismiss** a recommendation — it is hidden for the **rest of the day**; the same recommendation (`action_type` + `entity_id`) won't reappear until the next day.
-- **Review history** (subscribed only) — the last 20 executed / dismissed actions.
+- **See today's recommendations** and the **"N actions remaining today"** badge.
+- **Execute** a recommendation: the admin opens the screen to act on, scrolls to the exact section, briefly pulses its outline, and (for some types) fills in the suggested change as an **unsaved change**. Nothing is saved until the merchant clicks **Save** on that screen.
+- **Dismiss** a recommendation: it is hidden for the rest of the day.
+- **Action history** (subscribed only, **History** button): the latest 20 executed and dismissed actions, filterable by **Executed** / **Dismissed**, each executed one with an **Execute again** button that reopens the same screen with the same suggestion. When the day's actions are all handled the widget shows *"You're all caught up!"* with a **Review completed actions** shortcut.
+- **Subscribe** (not subscribed): the banner *"Unlock 3 daily actions + full history"* with a **Subscribe** button (*"Powered by Smart Daily Actions App"*).
 
 ## Plan gating
 
-Gated by the `smart_daily_actions` plan-feature, enforced as a **hard daily cap on actions**:
+Gated by the **Smart daily actions** plan-feature, enforced as a **hard daily cap on actions**:
 
-- **Subscribed** → up to **3 actions per day**, plus the **history** view (last 20 entries).
-- **Not subscribed** → **1 action per day** (a teaser to show the feature's value); the history endpoint returns empty.
+- **Subscribed** → up to **3 actions per day**, plus the **Action history**.
+- **Not subscribed** → **1 action per day** (a teaser that shows the feature's value); no history.
 
-The cap counts **both executed and dismissed** actions taken today: the widget surfaces only `dailyCap − (actions already taken today)` recommendations, and once the merchant has used up the day's quota it shows **nothing more until the next day** (the recommendations endpoint returns an empty list). So dismissing a card "spends" one of the day's slots just like executing it.
+The cap counts **both executed and dismissed** actions taken today: the widget shows only *daily cap minus actions already taken today*, and once the day's quota is spent it shows nothing more until the next day (*"All N actions for today are handled. New recommendations will arrive tomorrow morning."*). Dismissing a card spends one of the day's slots just like executing it.
 
 ## The 11 recommendation types
 
-Each type is computed from the store's data over a rolling window; a card appears only when its trigger condition is met (and it wasn't dismissed earlier the same day). Titles / reasons / effects below are the verbatim in-product copy.
+The checks run in priority order (Restock, Pause campaign, Create bundle, Follow up abandoned carts, Re-activate discount, Win back customers, Low-rated product, Add related products, Enable cross-sell, Re-engage segment, Review price) and stop as soon as the day's remaining slots are filled.
 
-| Type (`action_type`) | Triggers when (the "why") | Expected effect | Execute goes to |
-|---|---|---|---|
-| `restock` | *"Sold N units in the last 30 days but is now out of stock"* | *"+€X potential revenue"* | the product (restock) |
-| `pause_campaign` | *"Sent to N subscribers but generated only N orders (R% conversion)"* | *"Save budget and reassign to better-performing campaigns"* | the campaign |
-| `create_bundle` | *"Top-selling product with N units sold in the last 30 days"* | *"Bundles typically increase average order value by 15–20%"* | bundle creation |
-| `follow_up_abandoned` | *"N customers left their cart in the last 7 days without completing the purchase"* | *"Recovery campaigns typically recover 5–15% of abandoned carts"* | `campaigns-create` (regular) |
-| `activate_discount` | *"This discount generated N orders but is currently inactive or expired"* | *"Re-enabling a proven discount can quickly boost conversions"* | the discount |
-| `send_winback` | *"N customers haven't placed an order in over 90 days"* | *"Win-back campaigns average 10–15% re-engagement rate"* | `campaigns-create` (regular) |
-| `low_rating_product` | *"N reviews with an average rating of R — below the 3-star threshold"* | *"Addressing low-rated products reduces returns and improves store trust"* | the product |
-| `upsell_opportunity` | *"Top seller with N units sold in 30 days but has no related products configured"* | *"Related products increase average order value by 10–20%"* | the product (related products) |
-| `enable_cross_sell` | *"P% of your last-30-day orders contained a single product with no cross-sell configured"* | *"Cross-sell typically adds 1–3 extra items per order"* | `apps.up_cross_sell.settings` ([[apps-up-cross-sell]]) |
-| `reactivate_segment` | *"This segment has had no campaign sent to it in the last 60 days"* | *"Targeted re-engagement campaigns typically yield 15–25% open rates"* | `campaigns-create` (regular), segment pre-filled |
-| `price_drop_alert` | *"N views but zero orders in the last 30 days — price may be too high"* | *"A 10–15% price adjustment on high-traffic products can significantly lift conversion"* | the product (pricing) |
+Aspect pages:
+
+- [[dashboard-smart-actions-types]] — each type's trigger, its Bulgarian title and the screen **Execute** opens, with what it pre-fills.
 
 ## Settings & fields
 
-There are **no merchant-configurable settings** for this widget — recommendations are generated automatically from store data, and the only "knob" is whether the store's plan includes `smart_daily_actions` (which decides 1 vs 3 cards + history). The merchant cannot author recommendations, change thresholds, or pick which types appear.
+There are **no merchant-configurable settings** for this widget. Recommendations are generated automatically from store data; the only "knob" is whether the store's plan includes Smart daily actions (1 vs 3 cards, plus history). The merchant cannot author recommendations, change thresholds, or choose which types appear.
 
-Each action a merchant takes is stored in `smart_actions_history` with these fields:
-
-| Field | Meaning |
-|---|---|
-| `action_type` | One of the 11 recommendation types (see table above). |
-| `entity_id` | The product / campaign / segment / discount the recommendation is about. |
-| `status` | `executed` (the merchant acted) or `dismissed` (hidden for the day). |
-| `entity_title` | The human label shown on the card (e.g. the product name). |
-| `expected_effect` | The projected-benefit string shown on the card. |
-| `execute_route` | The admin route the Execute button opened. |
+Each history entry shows the action's title, its expected effect, whether it was **Executed** or **Dismissed**, and when (grouped under **Today** and earlier days).
 
 ## Business rules
 
-- **Recomputed on each load, within the daily cap.** Recommendations are recalculated every time the widget loads; anything dismissed earlier the same day is excluded, and the number shown is capped by the day's remaining action quota (see Plan gating). Once the quota is spent the list is empty for the rest of the day.
-- **Acting is recorded (and counts toward the daily cap).** Execute / Dismiss posts to the act endpoint and writes a row to the `smart_actions_history` store (`action_type`, `entity_id`, `status` = `executed` / `dismissed`, `entity_title`, `expected_effect`, `execute_route`). Both `executed` and `dismissed` consume one of the day's action slots. The stored `entity_title` and `expected_effect` are truncated to 252 characters.
-- **History is capped + gated.** The history view returns the latest **20** entries and only for subscribed stores; unsubscribed stores get an empty list.
-- **Teaser on the free tier.** Without `smart_daily_actions` the widget still shows **one** recommendation per day — a deliberate nudge toward the paid feature.
-- **Data-driven, not configurable.** The merchant cannot author custom recommendations or change the trigger thresholds — the 11 types and their windows (7 / 30 / 60 / 90 days) are platform-defined.
+- **Execute never saves anything by itself.** It only opens the screen, scrolls to the section and pre-fills the suggestion (a status, a new end date, a related product, a 10% lower price, two products in a new bundle, a selected segment). The change appears as unsaved; the merchant reviews it and clicks **Save**, or leaves without saving.
+- **One exception: the abandoned-cart segment.** Executing *Follow up abandoned carts* looks for an existing segment of subscribers with an abandoned cart and reuses it; if none exists it **creates one** in [[marketing-segments]] so the new campaign opens with it selected. If that fails, the campaign still opens and the merchant picks a segment.
+- **Recomputed with a short cache.** Recommendations are cached per store for **15 minutes**. Executing or dismissing a card shows the next one at once, but a problem the merchant fixed elsewhere (e.g. restocked the product from the product page) can keep its card for up to 15 minutes.
+- **Acting is recorded and counts toward the daily cap.** Both Execute and Dismiss record an entry; the history keeps what Execute opened, so **Execute again** reopens the same screen with the same suggestion (older entries are upgraded to open the current product page and section).
+- **History is kept 90 days.** Entries older than 90 days are deleted (when the store records its next action); the history view shows only the latest 20 anyway. When a store's data is reset (a CloudCart-side operation that wipes the store's orders, products and campaigns), its action history is cleared with them.
+- **Low-rated product needs the Product reviews app.** Without the app installed this recommendation never appears.
+- **Teaser on the free tier.** Without the plan-feature the widget still shows **one** recommendation per day, the highest-priority one that applies.
+- **Data-driven, not configurable.** The 11 types and their windows (7 / 30 / 60 / 90 days) are platform-defined.
 
 ## Related
 
 - [[dashboard]] — the admin dashboard that hosts the widget.
-- [[dashboard-insights]] — the Insights (Executive Insights) overview; same `smart_daily_actions` plan-feature, the analytical companion to this widget.
-- [[plan-gates]] / [[plan-features]] — the `smart_daily_actions` plan-feature.
-- [[marketing-campaigns-create]] — the Execute target for the follow-up-abandoned, win-back, and reactivate-segment recommendations.
-- [[apps-up-cross-sell]] — the Execute target for the enable-cross-sell recommendation.
-- [[inventory-restock]] — the stock context behind the restock recommendation.
-- [[marketing-discounts]] — the discount reactivated by the activate-discount recommendation.
+- [[dashboard-smart-actions-types]] — the 11 recommendation types.
+- [[dashboard-insights]] — the Insights page; shows the same widget at the top and uses the same plan-feature.
+- [[plan-gates]] / [[plan-features]] — the Smart daily actions plan-feature.
+- [[marketing-campaigns-create]] / [[marketing-campaigns-edit]] — targets of the campaign recommendations.
+- [[marketing-segments]] — where the abandoned-cart segment is reused or created.
+- [[marketing-discounts]] — the discount re-activated by its recommendation.
+- [[bundles-list-creation]] — the new bundle form the create-bundle recommendation opens.
+- [[products-products]] — the product editor (related products, price).
+- [[products-inventory]] — the restock target.
+- [[apps-product-review-moderation]] — the review list the low-rated-product recommendation opens.
+- [[apps-up-cross-sell]] — the enable-cross-sell target.
 
 ## Open questions
 
-- The exact admin routes the non-campaign Execute buttons open (product editor / bundle / discount screens) are derived per-recommendation from `execute_route`; the campaign + cross-sell targets are confirmed (`campaigns-create`, `apps.up_cross_sell.settings`).
+- The Bulgarian labels of **Execute**, **Dismiss** and **Execute again**: the admin translates them from its production translation table; they are not in the code, in any translation seed, or in a development copy of that table. **History** is the admin's shared word, which that copy translates as **История** (production not checked).

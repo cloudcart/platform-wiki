@@ -7,7 +7,7 @@ aliases: ["DHL Express", "DHL Time Definite", "DHL premium"]
 tags: [apps, shipping, courier, international, premium, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-27
+updated: 2026-11-17
 source_count: 6
 ---
 # DHL Express (premium international)
@@ -34,16 +34,9 @@ Sidebar → Apps → install → **DHL Express** OR direct routes. Standard Omni
 
 ## Settings & fields
 
-Four required fields:
+Four required fields: the DHL Express API **Username** and **Password**, the DHL Express **Account number** (see the Credentials card below), and **Mode** — the Test / Production mode toggle.
 
-| Field | Notes |
-|-------|-------|
-| **Username** | DHL Express API username. |
-| **Password** | DHL Express API password. |
-| **Account number** | DHL Express account (single — vs DHL standard's 3 accounts). |
-| **Mode** | Test / Production mode toggle. |
-
-Simpler than DHL standard — single account number, no separate billing/duty accounts (DHL Express handles those internally).
+Simpler than DHL standard — a single account number (vs DHL standard's 3 accounts), no separate billing/duty accounts (DHL Express handles those internally).
 
 ## Business rules
 
@@ -58,13 +51,9 @@ DHL Express rates are typically 3-5x DHL standard. The merchant should configure
 
 DHL Express delivers to 220+ countries. Excellent for global merchants.
 
-### Customs handled by DHL Express
-
-Unlike standard DHL where the merchant configures duty accounts, DHL Express bundles customs handling into the service (DDP is more common).
-
 ### Test mode for staging
 
-The Mode field lets the merchant switch to DHL's sandbox API — useful for development and staff training.
+Required credentials are Username, Password, Account number, and Mode — the **Mode** field is a first-class credential. The merchant flips it between DHL's sandbox API and production for staging vs live use — the sandbox is useful for development and staff training.
 
 ## Per-channel delivery pricing
 
@@ -97,10 +86,6 @@ Supported delivery channels are `['address']` — door-to-door only. No locker /
 
 The fallback allowed countries list is empty — DHL Express's worldwide coverage is reflected in NO platform-side country restrictions. The DHL Express API decides what destinations are quotable.
 
-### Mode toggle (sandbox vs production)
-
-Required credentials are Username, Password, Account number, and Mode — the **Mode** field is a first-class credential. The merchant flips it between sandbox and production for staging vs live use.
-
 ### COD supported with cap
 
 COD support is gated by the merchant's COD toggle + COD-amount cap. For BGN stores, 10000 BGN; for non-BGN no platform cap.
@@ -119,7 +104,7 @@ Remote-area surcharges, fuel surcharges, and other DHL Express fees are included
 
 ### Customs documentation is DHL's responsibility
 
-DHL Express bundles customs handling — the platform sends shipment data and DHL generates customs paperwork on its side. CloudCart does not pass HS codes (no such product field exists), so non-standard or restricted goods may require the merchant to add details via DHL's portal post-shipment.
+Unlike standard DHL where the merchant configures duty accounts, DHL Express bundles customs handling into the service (DDP is more common) — the platform sends shipment data and DHL generates customs paperwork on its side. CloudCart does not pass HS codes (no such product field exists), so non-standard or restricted goods may require the merchant to add details via DHL's portal post-shipment.
 
 ## Settings page — full layout (shared OmniShip form, custom credentials + sender)
 

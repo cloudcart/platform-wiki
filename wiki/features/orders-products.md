@@ -7,7 +7,7 @@ aliases: ["Order products", "Order line items", "Add product to order", "Edit pr
 tags: [orders, products, line-items, crud, smarty, hub]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 11
 ---
 
@@ -23,26 +23,13 @@ This page is the **hub** for the cluster. The merchant-facing detail (modal fiel
 
 From [[orders-details]] → **Products table** in the order summary section. Per-row actions appear via the cog icon on each line (visible only on editable lines); the global Add action sits as a `+ Add product` button (or empty-state CTA) below the table. The full table layout + cog menu is documented on [[orders-details-products]].
 
-### Sub-routes (`/admin/orders/action/products/{order_id}/`)
+### Sub-routes
 
-| Route name | Method | Purpose |
-|---|---|---|
-| `admin.orders.products.list` | GET | Open the product picker. |
-| `admin.orders.products.add` | GET | Open the Add modal for a specific product. |
-| `admin.orders.products.store` | POST | Save the new line. |
-| `admin.orders.products.edit` | GET | Open the Edit modal. |
-| `admin.orders.products.update` | POST | Save line changes. |
-| `admin.orders.products.delete` | GET | Remove a line. |
-| `admin.orders.products.add-discount` | GET | Open the per-line discount modal. |
-| `admin.orders.products.store-discount` | POST | Save the per-line discount. |
-| `admin.orders.products.delete-discount` | GET | Remove a per-line discount (specific or all). |
-| `admin.orders.products.select-delete-discount` | GET | Pick which line discount to remove (when multiple). |
-| `admin.orders.products.delete-modifications` | GET | Remove a line modification. |
-| `admin.orders.products.fulfillment-popover` | GET | Show the per-line fulfillment popover. |
+Twelve sub-routes under `/admin/orders/action/products/{order_id}/` back the picker, the Add / Edit / per-line-discount modals, line removal, modification removal and the fulfilment popover — full table on [[orders-products-routes]].
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 8 aspect pages — drill into the aspect that matches the question, not the whole hub.
+This feature is split into 9 aspect pages — drill into the aspect that matches the question, not the whole hub.
 
 - [[orders-products-add]] — `+ Add product` flow, also the picker behind **Replace** ([[orders-details-products]]); picker + Add modal; `override_price` flag; fractional quantity; digital-product rules; `order_product_added` history entry.
 - [[orders-products-edit]] — Edit modal; price-on-edit (no `override_price` flag needed); per-item / per-order option editing; **no variant swap**; `order_product_edit` history entry.
@@ -52,6 +39,7 @@ This feature is split into 8 aspect pages — drill into the aspect that matches
 - [[orders-products-stock-effects]] — Tracked-snapshot rule on the line; add → decrement, edit → diff, delete → restore; `tracking` + `continue_selling` matrix; stock-locations app per-zone sum; search-index re-index + `product.updated` webhook ripple.
 - [[orders-products-side-effects]] — Recalculation cascade (totals + tax + shipping + discount); `cc.ajax.reload` panel chain; full history action-key map; `order.updated` webhook (drafts skip); customer-notify on add only; DB row lock.
 - [[orders-products-courier-requote]] — every line save re-quotes shipping; a courier error (e.g. *"Request cannot be modified after it has been sent!"*) rolls the save back; the order lock blocks opening, not saving.
+- [[orders-products-routes]] — the twelve sub-routes behind the products table actions (route name, method, purpose).
 
 ## What the merchant can do here
 

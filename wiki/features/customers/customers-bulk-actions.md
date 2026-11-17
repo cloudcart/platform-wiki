@@ -7,7 +7,7 @@ aliases: ["Customers bulk actions", "Tools menu customers", "Bulk ban customers"
 tags: [customers, list, bulk-actions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 

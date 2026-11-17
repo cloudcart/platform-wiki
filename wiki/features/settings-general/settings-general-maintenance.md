@@ -7,7 +7,7 @@ aliases: ["Maintenance mode", "Maintenance status", "Maintenance page", "IP whit
 tags: [settings, general, maintenance, storefront-access, ip-whitelist]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -28,6 +28,10 @@ Header label: "Security and maintenance".
 ## Where to find it
 
 Sidebar → Settings → **Store settings** → Maintenance status box.
+
+## Aspect pages
+
+- [[settings-general-maintenance-visitor-access]] — what visitors see during maintenance, who still sees the live store (whitelisted IPs, signed-in admins and customers), and why customer sessions are not cleared.
 
 ## What the merchant can do here
 
@@ -61,17 +65,17 @@ Practical merchant-visible effect: if a merchant reports *"the maintenance page 
 
 See the storage-split table on the hub [[settings-general]] for the full fan-out picture.
 
+### Visitor experience and access
+
+What locked-out visitors see, who still reaches the live store, and the session race window are on [[settings-general-maintenance-visitor-access]]. The admin panel and its sign-in page are never closed by maintenance.
+
 ### Conditional fields — only visible when the switch is ON
 
 The maintenance landing page picker and the IP whitelist input both render conditionally — they only appear when `maintenance` is set to ON. Turning the switch OFF hides them in the UI but does NOT clear the underlying values; turning it back ON brings the previously-saved page and IP list back.
 
-### Customer sessions are NOT cleared on maintenance entry
-
-Switching maintenance ON does not log out existing customer sessions — it only changes what happens on the **next request**. Any customer currently inside the checkout flow can complete their order as long as their request hits the server while the maintenance flag flips (race-window behaviour). For a deterministic "all customers locked out at moment T" semantic, the merchant should plan around the inherent eventual-consistency.
-
 ### IP whitelist matches the merchant's request IP exactly
 
-The whitelist compares the visitor's incoming IP against the comma-separated list literally. CIDR ranges are NOT supported (verify). A merchant behind a dynamic ISP IP will need to update the list each time their IP rotates. The hint shown next to the input (`meta.ip`) is the IP the admin panel sees the merchant from at the moment the page loads — usually correct, but a merchant on a different network than the storefront visitor will need to enter that other IP.
+The whitelist compares the visitor's incoming IP against the comma-separated list literally. Ranges (CIDR, such as `192.168.1.0/24`) and wildcards are NOT supported: each address must be listed exactly. A merchant behind a dynamic ISP IP will need to update the list each time their IP rotates. The hint shown next to the input (`meta.ip`) is the IP the admin panel sees the merchant from at the moment the page loads — usually correct, but a merchant on a different network than the storefront visitor will need to enter that other IP.
 
 ### Maintenance page must be an existing CMS page
 
@@ -97,8 +101,8 @@ For what the customer actually sees when they hit a maintenance'd store, see [[m
 - [[maintenance]] — storefront-page entry documenting what the customer sees during maintenance.
 - [[site]] — the Site record holding `manual_maintenance`.
 - [[settings-general-security-key]] — sibling box under the same "Security and maintenance" header.
+- [[settings-general-maintenance-visitor-access]] — visitor experience and who bypasses the lock.
 
 ## Open questions
 
-- Does the IP whitelist support CIDR ranges (`192.168.1.0/24`) or only exact match? (verify)
-- Does a merchant lockout (e.g., wrong IP in whitelist, no other admin access) require CloudCart support to reset, or is there a self-service recovery? (verify)
+- ✅ Resolved: the IP list matches exact addresses only, no ranges.

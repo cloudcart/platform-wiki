@@ -5,7 +5,7 @@ aliases: ["Order status side effects", "Status change cascade", "What happens wh
 tags: [orders, statuses, side-effects, webhooks, notifications, stock, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -40,7 +40,7 @@ Not covered here:
 
 The cascade runs on every successful status change — admin click, bulk action, [[api-orders]] call, gateway sync, or auto-promotion. It fires in this order:
 
-1. **Stock movement.** Whether stock moves at all is decided by the rule in *Stock — the actual rule* below.
+1. **Stock movement.** Whether stock moves at all is decided by the rule on [[order-status-side-effects-stock-discounts-webhooks]].
 
 2. **Invoice / receipt number issued** — checked on every status change; each is issued once, when the order first is paid, completed, fulfilled or digital. Invoice: needs invoicing on ([[settings-invoicing]]); receipt: needs the N18 Audit app.
 
@@ -48,67 +48,21 @@ The cascade runs on every successful status change — admin click, bulk action,
 
 4. **The "post" block — webhook, then customer email, then history rows**, in that order:
    - **Webhook `order.updated`** to every endpoint subscribed in [[settings-hooks]]. The payload carries the status CODE (`pending`, `paid`, …), **not** the merchant's renamed label, so integrations don't break when statuses are renamed ([[order-status-custom]]).
-   - **Customer status-change email queued** when the three switches below all allow it. The admin copy of the same email rides along inside this step — it is not an independent notification, so an order with `notify_customer` off sends neither the customer's copy nor the admin's.
+   - **Customer status-change email queued** when the three switches ([[order-status-side-effects-customer-email]]) all allow it. The admin copy of the same email rides along inside this step — it is not an independent notification, so an order with `notify_customer` off sends neither the customer's copy nor the admin's.
    - **Two history rows** on [[orders-history]]: the typed action row (`order_paid`, `order_cancelled`, `order_completed`, `order_custom_status`, …) and a separate previous → new status row.
 
-   This whole block is **skipped** on gateway paths — see *Gateway callbacks suppress the post block* below.
+   This whole block is **skipped** on gateway paths — see [[order-status-side-effects-customer-email]].
 
-5. **Discount uses recounted** — inline, plus a delayed resync queued ~10 s later (see below).
+5. **Discount uses recounted** — inline, plus a delayed resync queued ~10 s later (see [[order-status-side-effects-stock-discounts-webhooks]]).
 
 6. **Payment authorisation released at the gateway** — only when the new status is negative and a pre-auth hold exists. See [[order-status-negative-semantics]].
 
 7. **System return auto-recorded** — only for `cancelled` and `refunded`, and only on a committed sale. See [[order-status-negative-semantics]].
 
-### Customer notification — the three real switches
+### Aspect pages
 
-There is **one** status-change email template shared by every status — it is not per-status, and the status editor on [[settings-statuses]] has nothing but a name field. The email goes out only when all three of these allow it:
-
-1. The order's **`notify_customer`** flag is on (default at placement; toggled per order via [[orders-notify-customer]]).
-2. The status-change mail template is **active** in the customer-mail list ([[marketing-omnichannel-mails-list]]).
-3. The store-wide **`customer_email_notifications`** switch is `yes`.
-
-Because there is no per-status control, "silence emails for this one status" is not a thing the merchant can configure. To run a large bulk change quietly, the options are: pre-flip `notify_customer` off on the selected orders, deactivate the status-change template for the duration, or use the store-wide switch (test / dev stores only).
-
-**Queue timing matters.** The email is queued with a ~10 second delay and carries only the order's identifier — the template is rendered when the job runs, from whatever the order looks like **then**. Two status changes inside that window therefore produce **two emails that both show the final status**.
-
-**Digital-files exception**: for `paid` / `completed` orders containing digital products, the platform still queues the digital-files download-link email even when `notify_customer = 0` — the customer paid for those files and must receive them regardless of the suppression toggle.
-
-### Gateway callbacks suppress the post block
-
-On the payment-return and payment-webhook routes the post block (webhook + customer email + history rows) is deliberately **not** run, because the order's arrival was already announced by `order.created`. Two exceptions still get it: a **cancellation** (a declined or timed-out payment counts, as it leaves the order `cancelled`), and a **recovery** (a negative status moving back to `paid` / `authorized` / `completed`, so partners see the correction).
-
-The practical consequence: a routine online payment that flips the order `pending → paid` produces **no customer email, no `order.updated`, and no history row**. Merchants regularly report this as *"the paid email never went out"* or *"my ERP never saw the order go paid"* — it is the designed behaviour, not a delivery failure. The storefront's checkout-submit route suppresses the same block for the same reason.
-
-Stock, invoice / receipt numbers, income recomputation, discount recount, authorisation release and the auto-created return all still run on those paths.
-
-### Stock — the actual rule
-
-Two things decide whether stock moves: the order's fulfillment state, and the decrement setting **snapshotted onto the order when it was placed** (`order_status_for_quantity_decrease` on [[settings-cart]]; new stores are seeded with `pending`). Because it is a snapshot, changing the store setting **never** affects orders that already exist.
-
-Stock is **decremented** when the order is `fulfilled`, or when:
-
-- the order's setting is `paid` and its status is `paid`, `authorized` or `completed`; or
-- the order's setting is `pending` and its status is `paid`, `authorized`, `completed` **or** `pending`.
-
-Stock is **never restocked** while the order sits in `paid`, `authorized` or `completed` — the "any status other than the decrementing one gives stock back" mental model is wrong. Restock happens when the order leaves that qualifying set, most commonly into a negative status.
-
-Two consequences merchants hit often: on a `paid`-configured store a `pending` order has **not** decremented anything, so bulk-cancelling old pending orders returns no stock; and a pre-auth order in `authorized` counts as decremented under **both** settings. Per-line tracking prevents double movement — see [[inventory-decrement-timing]] and [[inventory-restock]].
-
-### Discount uses counter — two redundant paths
-
-The discount's `uses` figure is **recounted**, not incremented: the platform re-counts every order attached to that discount whose status is a counted one (`paid`, `completed`, `fulfilled` by default). That recount runs twice — inline on the status change, plus a **delayed resync queued ~10 seconds later** as a fallback (it retries on duplicate-key conflicts). The fallback runs whether or not the inline path succeeded, which is also why the counter stays correct on gateway paths where the post block is skipped. Leaving a counted status makes the next recount drop the order, so the per-customer cap reopens.
-
-### Webhook events — the full set
-
-Three platform-wide order webhook events are emitted ([[settings-hooks]]):
-
-| Event | When |
-|-------|------|
-| `order.created` | First persist of a new order (after draft confirmation if applicable — see [[order-status-auto-transitions]]). |
-| `order.updated` | Any subsequent edit — status change, address edit, payment confirmation, line-item change, archive toggle, etc. **A status transition emits exactly one `order.updated`** — including one that auto-promotes to `completed`, because the promotion happens before the event fires. |
-| `order.deleted` | Permanent delete (NOT fired on archive). |
-
-The payload carries the status CODE (`pending`, `paid`, etc.) regardless of label customisations — integrations sync on stable codes. `order.created` carries a **24-hour idempotency guard**, so a retried or re-dispatched creation cannot deliver it twice for the same order.
+- [[order-status-side-effects-customer-email]] — the three switches that decide whether the status-change email goes out (no per-status control), queue timing, the digital-files exception, and the gateway paths that suppress the post block.
+- [[order-status-side-effects-stock-discounts-webhooks]] — the actual stock rule (snapshotted decrement setting, no restock while `paid` / `authorized` / `completed`), the two redundant discount-uses recount paths, and the full set of order webhook events.
 
 ### When a custom status fires only part of the cascade
 
@@ -128,6 +82,7 @@ So moving an order INTO a custom status freezes stock at the previous built-in-s
 
 ## Related
 
+- [[order-status-side-effects-customer-email]] / [[order-status-side-effects-stock-discounts-webhooks]] — customer email, gateway suppression, stock, discount uses and webhook events in detail.
 - [[order-status-workflow]] — hub.
 - [[orders-history]] — the audit log written in the post block.
 - [[settings-statuses]] — status taxonomy management (rename / add custom).

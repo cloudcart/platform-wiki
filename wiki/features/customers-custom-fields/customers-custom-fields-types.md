@@ -7,7 +7,7 @@ aliases: ["Custom field types", "Dropdown radio checkbox text textarea phone lin
 tags: [customers, custom-fields, types]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 

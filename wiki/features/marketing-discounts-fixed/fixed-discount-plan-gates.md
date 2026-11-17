@@ -7,7 +7,7 @@ aliases: ["Fixed discount plan gates", "discount_fixed quota", "total_discounts"
 tags: [marketing, discounts, fixed, plan-gates, permission]
 plan_gates: ["discount_fixed", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -23,12 +23,12 @@ For what the merchant clicks, see [[fixed-discount-product-modal]]. For the per-
 
 ## Where to find it
 
-The plan checks surface in these places, all on create only:
+The same plan check runs on every path, on create and when an edit turns a discount into a Fixed one:
 
 - **Discount-type picker** (when creating a new discount from [[marketing-discounts]]) — the **Fixed discount** card stays clickable; only the Discount code (PRO) card is gated.
-- **Admin create form** — checks whether the kind is enabled on the plan (`discount-fixed`). If not, the create call returns HTTP 403 with *"This feature is not enabled for your plan. To access it, please upgrade your plan."* There is no numeric limit here.
-- **JSON-API v2** — compares usage with `discount_fixed` and returns **HTTP 402 Payment Required**.
-- **Admin GraphQL API** — `createDiscount` with type `fixed` compares usage with `discount_fixed`.
+- **Admin form** — compares usage with `discount_fixed`; at the limit (or when the plan leaves it out) it answers HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* with the plans that include it.
+- **JSON-API v2** — the same comparison, **HTTP 402 Payment Required**.
+- **Admin GraphQL API** — the same comparison, a plan error.
 
 ## What the merchant can do here
 
@@ -41,15 +41,14 @@ There are no merchant-editable fields specific to this aspect. The relevant plan
 
 | Plan-feature key | Type | What it controls |
 |---|---|---|
-| `discount-fixed` | Enabled or not | Checked by the admin create form. |
-| `discount_fixed` | Numeric | Usage quota for Fixed discounts, compared on create through JSON-API v2 and the Admin GraphQL API. Extendable via feature pack. |
-| `total_discounts` | Displayed figure | A count across all discount types; not enforced. |
+| `discount_fixed` | Numeric | Usage quota for Fixed discounts, compared on every path. Extendable via feature pack. |
+| `total_discounts` | Numeric | The overall count of all discounts, checked on create. |
 
 ## Business rules
 
 ### Plan-gate mapping
 
-The keys above are the plan-features for this discount type (see [[plan-gates]], [[plan-vs-feature-pack]], [[plan-features]]). Only creating is checked; updates are not, on any path.
+The keys above are the plan-features for this discount type (see [[plan-gates]], [[plan-vs-feature-pack]], [[plan-features]]). Creating is checked, and so is an edit that turns another discount into a Fixed one; editing an existing Fixed discount is not, so one kept after a downgrade stays editable.
 
 ### Quota counter is at the **discount** level, not the product level
 
@@ -67,11 +66,11 @@ Fixed discounts count toward the **`discount_fixed`** plan-feature quota — a c
 - `discount_global` — no-code Flat / Percent / Shipping.
 - `discount_coupon` — discounts holding their own code.
 
-Each quota is compared separately on API create.
+Each quota is compared separately, on every path.
 
 ### API paths
 
-Creating through JSON-API v2 or the Admin GraphQL API is checked against `discount_fixed`. JSON-API v2 returns **HTTP 402 Payment Required**. Updates are not checked. See [[fixed-discount-api-access]] for the full API-side pipeline.
+Creating through JSON-API v2 or the Admin GraphQL API is checked against `discount_fixed`, like the admin form. JSON-API v2 returns **HTTP 402 Payment Required**. See [[fixed-discount-api-access]] for the full API-side pipeline.
 
 ### Permission scope
 
@@ -81,7 +80,7 @@ The page and all CRUD endpoints are scoped under the standard `marketing.discoun
 
 | Trigger | Response | Where surfaced |
 |---|---|---|
-| Admin create form, kind not enabled on the plan | HTTP 403, *"This feature is not enabled for your plan. To access it, please upgrade your plan."* | Create form. |
+| Admin form at the `discount_fixed` quota, or Fixed not on the plan | HTTP 403, *"This feature is not enabled for your plan. To access it, please upgrade your plan."* with the plans that include it | Create form. |
 | JSON-API v2 create at the `discount_fixed` quota | HTTP 402 Payment Required | API response. |
 | Admin GraphQL API `createDiscount` at the `discount_fixed` quota | Refused with a plan error | API response. |
 

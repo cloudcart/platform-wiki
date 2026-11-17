@@ -7,7 +7,7 @@ aliases: ["Code PRO overview", "Code PRO vs Container", "Code PRO mini-campaigns
 tags: [marketing, discounts, code-pro, overview, plan-gates]
 plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -65,12 +65,12 @@ Code PRO touches three plan-feature keys:
 | Plan feature key | Gates | Default |
 |---|---|---|
 | `discount-code-pro` | Creating Code PRO campaigns in the admin; segment / campaign integrations. | `1` (enabled at platform level via `restrict.defaults`) (verify); individual plans opt out by setting to `0` (verify). |
-| `discount-code-pro-generator` | The admin-panel bulk-generator batch-size cap (default 5,000 codes per request). | Plan-specific. |
+| `discount-code-pro-generator` | The bulk-generator batch-size cap on every path (default 5,000 codes per request, never above 10,000). | Plan-specific. |
 | (none) | Adding / editing individual codes once a parent exists. | Unlimited per parent (subject to performance). |
 
-On plans that have `discount-code-pro` disabled, the merchant cannot create a Code PRO discount through the admin panel (403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."*). JSON-API v2 does not read this feature: creating a campaign compares usage with `discount_coupon` and returns **402 Payment Required**, and codes under a campaign have no plan check.
+On plans that have `discount-code-pro` disabled, the merchant cannot create a Code PRO discount, add a code to one or generate codes, on any path: the admin panel answers 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."*, the Admin GraphQL API a plan error, JSON-API v2 **402 Payment Required**. Editing existing codes is not plan-checked, so campaigns kept after a downgrade stay editable.
 
-The **bulk generator** consults `discount-code-pro-generator` only on the admin-panel path. **In random mode the JSON-API v2 generate endpoint has a hard-coded ceiling of 5,000 codes per request regardless of plan-feature value; its range mode has no count limit.** So a plan with `discount-code-pro-generator = 10000` is still capped at 5,000 per random-mode API call — see [[code-pro-endpoints-api]]. To generate more, the integrator must issue multiple sequential calls.
+The **bulk generator** consults `discount-code-pro-generator` on every path: the admin, the Admin GraphQL API and the JSON-API v2 (random and range mode alike). The cap is the plan's value, 5,000 when the plan sets none, and never more than 10,000 codes per call; to generate more, run several batches — see [[code-pro-endpoints-api]]. Creating Code Pro codes on any path needs `discount-code-pro` on the plan.
 
 ### Permission
 

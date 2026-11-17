@@ -7,7 +7,7 @@ aliases: ["DPD Bulgaria", "DPD BG", "DPD Bulgaria courier", "Speedy", "Спид�
 tags: [apps, shipping, courier, bulgaria, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 7
 ---
 # DPD Bulgaria (Speedy)
@@ -44,27 +44,11 @@ Pickup radio (required): **Client's address**, **Office**, or **Automat (APS loc
 
 ### Services & per-channel rate cards
 
-**Services** is a multi-tag select against DPD's services list. Each of the **three delivery channels — to **address**, to **office**, to **locker (Automat / APS)** — is a separate rate card with a status badge and its own enable toggle (`to_address` / `to_office` / `to_locker`).
-
-**Per channel, the merchant picks a "Delivery price calculation" type — the same six on every channel:**
-
-| Option | Label | What it does |
-|---|---|---|
-| `calculator` | **DPD calculator** | Real-time DPD-quoted price (automatic calculation of the delivery price). |
-| `calculator_fixed` | **DPD calculator + processing fee** | The DPD-quoted price plus a fixed fee entered in the **Parcel processing Fee** field (`fixed_price_<channel>`). |
-| `free` | **DPD calculator + free shipping** | The DPD price, but **free when the cart total before shipping is at or above** the **Minimum Order Value for Free Delivery** (empty = always free). |
-| `fixed_price` | **Fixed value at price without DPD calculator** | A merchant-defined rate table keyed by **cart subtotal** tiers — DPD's quote is ignored. |
-| `fixed_weight` | **Fixed weight value without DPD calculator** | A merchant-defined rate table keyed by **weight** tiers. |
-| `price_and_weight` | **Fixed value for price and weight without DPD calculator** | A merchant-defined rate combining **both** subtotal and weight. |
-
-Each calculator-based card also shows a **fallback price** sub-switch, but DPD Bulgaria never applies it: with no DPD price the channel is not offered ([[shipping-calc-rate-card-fields]]). Every card adds a **category-condition** sub-switch (different rates for products in chosen categories). The **office** and **locker** channels add a **country** multi-tag (`{channel}_countries`) controlling which countries' offices / lockers are shown. When the type is **`free`**, City / Intercity / International **free-delivery service** selects appear (International is multi-tag) so the merchant designates which DPD service fulfils the free legs. The shared field-by-type reference is on [[shipping-calc-rate-card-fields]].
+**Services** is a multi-tag select against DPD's services list. Three channel rate cards (to address / to office / to locker), each with the same six **Delivery price calculation** types; the fallback-price switch is shown but never applied. Full table and card fields: [[apps-dpdbulgaria-speedy-settings]].
 
 ### Additional settings
-Parcel & waybill box (rendered first): **Who pay the shipping cost** (`side`); **Payer** (`payer_id`, only when `side = other`); **Enable cash on delivery** (`cd`); **Show cash on delivery in the ref2 field** (`cod_ref2`, needs `cd = 1`); **Add a Fiscal Receipt** (`fiscal_receipt`, needs `cd = 1`, only when contract `codFiscalReceiptAllowed = true` AND store VAT is configured); **Do not allow card payment when COD shipment** (`pos_enabled`); **Money transfer** (`money_transfer`, only when contract `moneyTransferAllowed = true`); **Declared value** (`declared_value`); **The package contains fragile** (`fragile`, needs `declared_value = 1`); **Back documents request** (`back_documents`); **Back receipt request** (`back_receipt`); **Document shipment** (`documents`); **Automatically set order status to paid** (`sync_payments`) — **paid plan-feature gated**.
 
-General box: **Default weight for one item** (`default_weight`, required; 0.1 kg default when products lack a weight); default width / depth / height (mm); **Package type by default** (`packing`, required); **Choose a content description** (`order_content` — a dropdown of **Product name / Product SKU / Product barcode** that sets the **product-description note (заб.)** on the waybill, **not** the main **content (съдържание)** field — that shows the **order number** (`Поръчка: <order number>` → "ПОРЪЧКА # …" on the label). Shared OmniShip rule incl. the name-fallback when a product has no SKU / barcode — see [[shipping-provider-mech-waybill]]); **Submit product sizes** (`item_sizes`); **Delivery boxes** (`boxes`); **Print paper size** (`speedy_print_size`) — All / A4 / A6, drives the bulk-print flow. Parcels and boxes: [[apps-dpdbulgaria-speedy-parcels]]. A third box, last-mile settings: **Options before payment** (No options / Test before payment / Open before payment), **If the order is canceled the returning cost is paid by the merchant**, **Select return service**, **Return voucher** with its service, payer and validity, and **Tracking shipment** (In your store / On courier site).
-
-Also standard: Name & logo, Geo zones, Payment providers, and a submit-changes sticky footer.
+Parcel & waybill box (payer, COD, fiscal receipt, money transfer, declared value, return documents, paid-sync), General box (default weight and sizes, package type, content description, product sizes, delivery boxes, print paper size) and a last-mile box (options before payment, return service, return voucher, tracking): [[apps-dpdbulgaria-speedy-settings]].
 
 ## Business rules
 
@@ -79,6 +63,10 @@ Syncing the order to the courier's price, the history entry, the cash-on-deliver
 
 ### Other behaviours
 There is no test or DEBUG mode: every waybill is a real shipment. The waybill PDF comes directly from DPD's API, fetched when the merchant prints. Bulk-print on the Shipments tab honours `speedy_print_size`; when set to All, a Print Format Select modal (A4 / A6) opens.
+
+## Aspect pages
+
+- [[apps-dpdbulgaria-speedy-settings]] — Services, the per-channel rate cards with their six price-calculation types, and the three Additional settings boxes.
 
 ## Related
 

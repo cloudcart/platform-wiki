@@ -2,12 +2,12 @@
 type: feature
 nav_path: "Products → Virtual Wallet → Customers"
 route_name: orders.wallet.customers
-route_path: /admin/wallet/customers
+route_path: /admin/wallet/customers, /admin/customers/details/:id/wallet
 aliases: ["Wallet customers", "Customer wallet balance", "Add wallet credit", "Deduct wallet credit", "Add transaction", "Wallet export", "Export wallet customers", "Ръчно добавяне в портфейл", "Баланс на клиент в портфейла", "Експорт на портфейли"]
 tags: [wallet, store-credit, customers, export]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 1
 ---
 # Virtual Wallet — Customers tab and the profile tab
@@ -50,7 +50,7 @@ The list holds customers who ever had a credit, with the biggest balance first.
 
 ### Export
 
-**Export** goes through the two-factor confirmation and honours the applied filters. A small set downloads at once. A large set is queued and lands in Downloads. It uses the same permissions as the customers export (`customers`, `customers.all`, `customers.export`).
+**Export** goes through the two-factor confirmation and honours the applied filters. A small set downloads at once. A large set is queued and lands in Downloads. It uses the same permissions as the customers export: **Customers**, the **Customers** → **Customers** group, or **Customers Export** ([[customers-export-plan-permissions]]). Cells that look like a formula get a tab in front ([[csv-exports]]).
 
 ### Profile tab
 

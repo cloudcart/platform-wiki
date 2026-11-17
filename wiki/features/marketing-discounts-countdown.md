@@ -5,9 +5,9 @@ route_name: discounts-create
 route_path: /admin/marketing/discounts/create/countdown
 aliases: ["Countdown discount", "Flash sale discount", "Timed discount", "Urgency timer", "Countdown timer", "Отстъпка с обратно броене", "Таймер за отстъпка", "Флаш разпродажба"]
 tags: [marketing, discounts, countdown, flash-sale, urgency-timer]
-plan_gates: ["discount-countdown", "discount_global"]
+plan_gates: ["discount_global", "urgency_timers", "total_discounts"]
 created: 2026-05-23
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -33,7 +33,7 @@ A second Countdown can be saved, but checkout uses only the first active one fou
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 6 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
+This feature is split into 7 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
 
 - [[countdown-discount-editor]] — admin form fields (target, value, timer, description, animation effect, customer-group filter, dates) + the saved payload shape.
 - [[countdown-discount-storefront-popup]] — the checkout-only popup endpoint, the per-cart timer meta (`countdown_popup_first_showing`, `countdown_discount_popup_was_shown`), and the three vue-rewards animations.
@@ -41,6 +41,7 @@ This feature is split into 6 aspect pages, each covering one well-scoped slice. 
 - [[countdown-discount-single-instance]] — what happens with a second Countdown, the UTC auto-disable sweep, the `active` switch, the plan check.
 - [[countdown-discount-cart-totals]] — totals math, the `countdown` discount group, why per-product attachment is skipped, stacking with code / order-over discounts, FastOrder bypass.
 - [[countdown-discount-programmatic-access]] — JSON-API v2 cannot create one, GraphQL mutations, `discount.*` webhooks, no audit-log row.
+- [[marketing-discounts-countdown-plan-gates]] — the three plan features (`discount_global`, `urgency_timers`, `total_discounts`), what each blocks, and the HTTP 403 answer.
 
 ## What the merchant can do here
 
@@ -94,17 +95,11 @@ Cross-cutting summary; detail lives on the aspect pages:
 - [[discount-stacking]] — cross-cutting stacking ladder.
 - [[discount-stacking-amount-by-target]] — what each target's amount comes off.
 - [[plan-gates]] — plan-gate mechanics.
+- [[marketing-discounts-countdown-plan-gates]] — plan features checked on create and on switching the timer on.
 
 ## Plan gates
 
-This feature is gated by these plan-features (see [[plan-gates]], [[plan-vs-feature-pack]], [[plan-features]]):
-
-| Mapping | Shape | What it controls |
-|---|---|---|
-| `discount-countdown` | On / off | The admin form checks it on create. If this kind is not enabled: HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* |
-| `discount_global` | Numeric | Usage figure for no-code discounts. A Countdown counts in it, active or not; only deleting lowers it. |
-
-`total_discounts` is a displayed figure, not enforced. The Countdown type-picker card never greys out (only the **Discount code** (PRO) card is plan-gated; see [[marketing-discounts]] → Plan gates).
+Creating a Countdown is checked against `discount_global` and `total_discounts`; switching the countdown timer on needs `urgency_timers`. The table and the HTTP 403 answer are on [[marketing-discounts-countdown-plan-gates]].
 
 ## Open questions
 

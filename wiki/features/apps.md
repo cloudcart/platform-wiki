@@ -7,9 +7,10 @@ aliases: []
 tags: [apps, hub]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 2
 ---
+
 # Apps
 
 ## Purpose
@@ -28,31 +29,13 @@ Top-level sidebar entry **Apps** (with the grid `fal fa-th` icon). The page URL 
 - View Featured apps in a hero swiper at the top.
 - Click any app card to open its Overview / Install / Settings flow.
 
-## Layout of the hub page
+## Catalog layout and install / uninstall
 
-The page is rendered by `AppsList.vue` and has three main sections, top-to-bottom:
+The screen shows breadcrumbs, a Featured swiper, the search bar and category filter, the **My apps** / **All apps for <Country>** tabs and the app grid. Every card shares one install / uninstall flow: required apps first, **Start N days trial** or **Buy** for a paid app, **Install** for a free one, **Request** for request-only apps, and **Uninstall**.
 
-| Section | What it shows |
-|---|---|
-| **Breadcrumbs** | `Apps → My apps` (when on the My-apps tab) or just `Apps` (when on `All apps`). |
-| **Featured** | Hero swiper with the merchant's curated featured apps. |
-| **Searchbar + category filter** | Free-text search input + multi-select category picker. Includes a "Recommended" pseudo-category. |
-| **Two tabs** | "My apps" (only installed) vs "All apps for &lt;Country&gt;" (everything filtered to the merchant's country). The "All apps" tab additionally shows the country flag from the store's country code. |
-| **App grid** | Cards with logo, name, install/uninstall button, and category. |
-| **Empty state** | a not-found error when search/filter yields zero matches; the query is also reported via Sentry for analytics. |
+Aspect pages:
 
-## Install / Uninstall sub-flow (per app card)
-
-Every app card uses the same install / uninstall flow rendered by `Install.vue`:
-
-1. **Required-apps gate** — when the app declares `required_apps`, the platform shows a "You're almost set!" card BEFORE the install button: the merchant must install each prerequisite first. Each row shows the dependency's name + an **Install App** button or "installed" label.
-2. **Paid apps** — for `is_paid && !paid` apps the card shows the monthly / annual price + VAT note. Two side-by-side buttons: **Start N days trial** (when `is_allow_trial`) and **Buy**. Both emit a `buy` event that opens the billing flow.
-3. **Free / already-paid apps** — single **Install** button. While the install POST is in flight, the button shows a spinner and is disabled.
-4. **Install endpoint** — `POST` to `app.urls.install` (or fallback `/admin/api/<key>/install`). Success path: toast *"This application has been installed"* → set `is_installed = true` → call `goToSettings` → navigate to `apps.<key>.overview` (when the app isn't installed yet) or `apps.<key>.settings`.
-5. **Request-app flow** — for apps with `request_app = true` (typically deprecated / unavailable ones), the install button is replaced by **Request**. Submits to `app.urls.request_app_url`. Success toast: *"Request submitted successfully. You will be contacted by a representative soon."* Error toast: *"You have already requested the app."* (or the response's error message).
-6. **Uninstall** — for installed paid apps the card shows a red **Uninstall** button. Confirmation is NOT a modal — the click immediately fires `DELETE /admin/api/core/applications/{key}`. Success toast: *"This application has been removed successfully"*. If the response contains a `redirect`, the loader stays on and the router redirects.
-
-After install/uninstall the navigation sidebar is updated via `$updateNavigationInstallUninstallApp` so the menu entry appears or disappears immediately. Sentry events are also fired (`installApp`).
+- [[apps-catalog-layout-install-flow]] — the screen's sections top-to-bottom and each step of the per-card install / uninstall flow, with its messages.
 
 ## Settings & fields
 
@@ -70,6 +53,7 @@ Not applicable — this is a navigation hub, not a screen with its own settings.
 
 ## Related
 
+- [[apps-catalog-layout-install-flow]] — the screen's layout and the per-card install / uninstall flow.
 - [[erp-integrations]] — directory of ERP / accounting integrations (concept hub).
 - [[fulfillment-and-warehouse]] — directory of fulfillment / warehouse / 3PL apps (concept hub).
 - [[multichannel-selling]] — sell on marketplaces / feeds / migrate in (concept hub).
@@ -85,7 +69,7 @@ Not applicable — this is a navigation hub, not a screen with its own settings.
 - [[apps-aura-chat]] — **Aura Chat**: the AI sales and support assistant in a storefront chat window, run on prepaid credit.
 - [[apps-nekorekten]] — **Nekorekten**: checks cash-on-delivery buyers against nekorekten.com, flags the order and can withhold cash on delivery at checkout.
 - [[apps-bulk-print]] — **Bulk print**: order slips, waybill generation and A6 / A4 labels for many orders at once, as a mode inside Orders; free app with paid daily packs.
-- [[apps-image-health]] — **Image Health**: checks and scores product images for quality and Google / Meta rules.
+- [[apps-image-health]] — **Image Health**: checks and scores product images for quality and Google / Meta rules; free score and details for the 50 best sellers, a flat scan plan or AI packs for the rest.
 - [[apps-mydata]] — **myDATA (Greece)**: sends invoices and credit notes to AADE.
 - [[apps-wolt]] — **Wolt Drive**: same-day courier delivery.
 - [[apps-garan-label]] — **GARAN Label**: the official EU durability-guarantee label.

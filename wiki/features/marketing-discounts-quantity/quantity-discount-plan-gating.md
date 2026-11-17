@@ -7,7 +7,7 @@ aliases: ["Quantity discount plan limit", "discount_quantity gate", "Quantity di
 tags: [marketing, discounts, quantity, plan-gates, json-api-v2, graphql]
 plan_gates: ["discount_quantity", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -26,12 +26,12 @@ This aspect documents:
 
 ## Where to find it
 
-The `discount_quantity` plan limit is a **usage counter** (the "used / limit" figure), **not** a hard create-time block in the modern panel:
+The `discount_quantity` plan limit is a **usage counter** (the "used / limit" figure) that **blocks creating** a Quantity discount once it is reached, on every path:
 
 - **Discount-type picker** (when creating a new discount from [[marketing-discounts]]) — the **Quantity discount** card is **not** greyed out by the `discount_quantity` quota; it stays selectable. (Only the Discount code (PRO) card is plan-gated at create time — see [[marketing-discounts]] → Plan gates.)
-- **Create endpoint** — the admin form checks on create only whether the kind is enabled on the plan (`discount-quantity`). If not: HTTP 403 with *"This feature is not enabled for your plan. To access it, please upgrade your plan."* No numeric limit applies here.
+- **Create endpoint** — the admin form compares usage with `discount_quantity` on create; at the limit, or when the plan leaves Quantity discounts out: HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* with the plans that include it.
 - **JSON-API v2** — POST / PATCH against `/api/v2/discounts` with `discount_type=quantity` IS rejected at the resource validator — but as a **type restriction** (Quantity is excluded from the v2 writable allowlist), not a plan gate.
-- **Admin GraphQL API** ([[settings-pat-tokens]]) — `createDiscount` with type `quantity` IS refused once the store has as many Quantity discounts as `discount_quantity` allows (or the plan does not include it); `updateDiscount` is not plan-checked.
+- **Admin GraphQL API** ([[settings-pat-tokens]]) — `createDiscount` with type `quantity` IS refused once the store has as many Quantity discounts as `discount_quantity` allows (or the plan does not include it); `updateDiscount` of an existing Quantity discount is not plan-checked, so one kept after a downgrade stays editable.
 
 ## What the merchant can do here
 
@@ -64,8 +64,8 @@ This feature is gated by these plan-features (see [[plan-gates]], [[plan-vs-feat
 
 | Mapping | Shape | What it controls |
 |---|---|---|
-| `discount_quantity` | Numeric | Usage quota for Quantity discounts, compared only by the Admin GraphQL API's `createDiscount`. Usage counts discounts whether active or not; only deleting lowers it. The 12-tier cap for a one-variant product is UI-side, not plan-driven ([[quantity-discount-tier-evaluation]]). Extendable via feature pack. |
-| `total_discounts` | Displayed figure | A count across all discount types; not enforced. |
+| `discount_quantity` | Numeric | Usage quota for Quantity discounts, compared on create by the admin form and the Admin GraphQL API's `createDiscount`. Usage counts discounts whether active or not; only deleting lowers it. The 12-tier cap for a one-variant product is UI-side, not plan-driven ([[quantity-discount-tier-evaluation]]). Extendable via feature pack. |
+| `total_discounts` | Numeric | The overall count of all discounts, checked on create on every path. |
 | `discount_bogo`, `discount_volume` | Displayed only | No discount type behind them (**Buy X get Y** was removed on 2026-03-05); nothing checks them. |
 
 Only creating is checked, on any path.

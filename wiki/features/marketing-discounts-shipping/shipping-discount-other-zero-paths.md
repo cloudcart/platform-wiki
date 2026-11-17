@@ -7,8 +7,8 @@ aliases: ["Free shipping other paths", "Has free shipping flag", "Receiver pays 
 tags: [marketing, discounts, shipping, cross-sell, payment, waybill, cart-rule]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
-source_count: 4
+updated: 2026-11-17
+source_count: 5
 ---
 
 > Part of [[marketing-discounts-shipping]]. See the hub for the other aspects (eligibility, value mechanics, stacking, force-save, plan gates / API, examples).
@@ -47,7 +47,7 @@ Beyond the merchant-configured Free shipping discount, **these other mechanisms*
 
 3. **Order modification** — an admin can manually attach an order modification of type `discount` and value-type `free_shipping` to an existing order `(verify)`, which adds a free-shipping row to the totals. Used when staff want to comp shipping on a single order without affecting other carts.
 
-4. **Cart Rule with `free_shipping` action** — a Cart Rule that fires a free-shipping action zeroes the shipping line via a separate cart-rule modification. See [[apps-cart-rules]] for the differences. **Key one:** the Cart Rule mechanism does NOT set the *"has free shipping"* flag, so the waybill picker keeps the receiver-pays option visible — see the next section.
+4. **Cart Rule with `free_shipping` action** — a Cart Rule that fires a free-shipping action zeroes the shipping line via a separate cart-rule modification. See [[apps-cart-rules]] for the differences. **Key one:** it does NOT set the *"has free shipping"* flag, so receiver-pays stays visible on the waybill (see below the triggers table).
 
 Only one free-shipping row ever shows. The first that applies takes it, in this order: no-code discount or Cross-Sell, then code, then payment method, then Cart Rule.
 
@@ -59,14 +59,14 @@ Concrete merchant-visible side-effect: every courier that supports a **receiver-
 
 ### All triggers that hide receiver-pays on the waybill (independent of this discount)
 
-Other actions that ALSO trigger this hide (independent of the free-shipping discount flag) — useful when troubleshooting why "receiver pays" is missing on a waybill:
+Other actions that ALSO trigger this hide (independent of the free-shipping discount flag) — useful when troubleshooting why "receiver pays" is missing on a waybill. The hide applies on the web admin's order screen and in bulk waybill printing; the CloudCart Admin app's waybill form does not apply it yet (a known open defect, see [[waybill-payer-side]]):
 
 | Trigger | Side-effect |
 |---|---|
 | Free shipping discount attached AND `order_over` met (this discount) | "has free shipping" flag becomes true |
-| Payment provider with seller-pays-shipping promotion attached (specific `payment-shipping-*` discount types — e.g., certain BNPL or CloudCart Pay promo bundles) | "has free shipping" flag becomes true |
+| Payment provider with seller-pays-shipping promotion attached (the `payment-shipping-*` discount types of mechanism 2 above) | "has free shipping" flag becomes true |
 | Shipping provider's per-method **Free shipping threshold** setting is reached by the order total | Receiver-pays is hidden directly (no flag toggle — checked at waybill time) |
-| Order status is `paid` or `completed` | Receiver-pays is hidden (the shipping side is already committed) |
+| Order status is `paid` or `completed` **and the payment covered the delivery** | Receiver-pays is hidden. A paid order whose completed payment came to no more than the total minus the shipping (e.g. a TBI Bank purchase of the goods only) keeps receiver-pays; full rule on [[waybill-payer-side]] |
 | Shipping pricing model is `fixed_price`, `fixed_weight`, `calculator_fixed`, or `price_and_weight` | Receiver-pays is hidden (these pricing models don't support per-side payer split) |
 | Payment provider's `seller_payer_shipping` flag is on (provider-level promo, e.g., select CloudCart Pay configurations) | Receiver-pays is hidden |
 | The shipping method has no pricing type | Receiver-pays is hidden |

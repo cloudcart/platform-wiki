@@ -7,7 +7,7 @@ aliases: ["Discount gotchas", "Discount edge cases", "Discount validation messag
 tags: [marketing, discounts, promotions, known-issues, edge-cases, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -77,7 +77,7 @@ When a logged-in customer hits `maxused_user`, the platform **clears the code fr
 
 ### JSON-API v2
 
-- **HTTP 402 Payment Required** when a plan quota is exceeded, on create only, comparing usage with `discount_global`, `discount_fixed` or `discount_coupon`. The admin form's create check returns HTTP 403 instead (see the hub's Plan-gates note).
+- **HTTP 402 Payment Required** when the plan does not allow the write: on create, and on a PATCH that turns the discount into another kind or switches a countdown timer on. It is the same rule as the admin form (which answers HTTP 403) and the Admin GraphQL API; see the hub's Plan-gates note.
 - **Quantity and Countdown not creatable via JSON-API v2.** The JSON-API v2 allowlist is 5 types: `percent`, `flat`, `fixed`, `shipping`, `code-pro`. See [[api-discounts]].
 - **No audit log.** No internal audit log exists for discount changes, only webhooks; the payload does not distinguish API from admin. See [[discounts-audit-trail]].
 

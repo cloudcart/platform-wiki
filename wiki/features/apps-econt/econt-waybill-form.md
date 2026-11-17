@@ -3,12 +3,12 @@ type: feature
 nav_path: "Orders → Order details → Shipping → Fulfill products (Econt)"
 route_name: apps.econt.waybill
 route_path: /admin/orders/details/:order_id (Econt waybill modal)
-aliases: ["Econt waybill form", "Econt waybill fields", "Генериране на товарителница", "Опис на пратката", "Econt inventory rows", "Econt опис fields", "Econt department per product", "Econt 9% VAT опис"]
+aliases: ["Econt waybill form", "Econt waybill fields", "Генериране на товарителница", "Опис на пратката", "Econt inventory rows", "Econt опис fields", "Econt department per product", "Econt 9% VAT опис", "Edit inventory description", "Редакция на описа", "Econt receiver pays paid order", "Econt fixed content"]
 tags: [apps, shipping, courier, bulgaria, econt, waybill, inventory, opis]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
-source_count: 1
+updated: 2026-11-17
+source_count: 2
 ---
 
 > Part of [[apps-econt]]. See the hub for the other aspects (settings, addresses, waybill save, recipient mapping, pallet, COD / insurance).
@@ -26,7 +26,7 @@ The form Econt opens when the merchant clicks **Fulfill products** (**Подго
 ## What the merchant can do here
 
 - Review and change the pre-filled fields below, then generate the waybill.
-- See, read-only, the inventory (опис) rows built for Econt.
+- See the inventory (опис) rows built for Econt and edit each row's description before generating.
 
 ## Settings & fields
 
@@ -35,9 +35,9 @@ Labels as the admin shows them (English / Bulgarian):
 | Field | Pre-filled from | Notes |
 |---|---|---|
 | The package is sent from / Пратката се изпраща от | Default Econt address | Shown only with more than one sender address ([[econt-addresses-tab]]). |
-| Description of the shipment / Съдържание на пратката | "Order: <number>" plus the order's content | Free text, sent up to 200 characters. |
+| Description of the shipment / Съдържание на пратката | "Поръчка: <number>, " plus the order's content (product names), or plus the app's **Fixed text for the shipment content** when set ([[econt-settings-tab]]) | Free text, sent up to 200 characters. |
 | Packages / Пакети | Order products | Name and dimensions per package; **Pallet shipment / Палетна пратка** select (Colet / Pallet) when pallets are on ([[econt-pallet]]). |
-| Who pay the shipping cost / Страна платец по подразбиране | Order's payer side | [[waybill-payer-side]]. |
+| Who pay the shipping cost / Страна платец по подразбиране | Order's payer side | Receiver is offered only when the order allows it; see Business rules and [[waybill-payer-side]]. |
 | Enable SMS notifications / Активирай известие чрез SMS при доставка на пратката | Econt settings | |
 | Deliver invoice before payment of COD / Предай фактура преди плащане на наложения платеж | Econt settings | The label warns it may raise the delivery price. |
 | Acknowledgment of receipt / Активирай обратна разписка | Econt settings | Same warning. |
@@ -52,15 +52,23 @@ Labels as the admin shows them (English / Bulgarian):
 | Package number / Номер на пакета | Empty | Optional. |
 | Cash on delivery: switch and **Сума за наложен платеж** | A manually set COD amount, else the order's COD total | Hidden on a paid order. |
 | Insurance / Обявяване на стойността на пратката и застраховане | The order's insurance flag and amount | |
-| **Опис на пратката** | Order lines | Read-only table: item, unit price, quantity, total, inventory total. |
+| **Опис на пратката** | Order lines | Table: item, unit price, quantity, total, inventory total. Each row's **description** is an editable box (up to 255 characters), pre-filled with the product name, or the fixed text when **Use the fixed text in the inventory too** is on. Prices and quantities are not editable. |
 
 ## Business rules
 
 ### Inventory (опис) rows
 
-The опис is sent only when **Inventory Enable** is on ([[econt-settings-tab]]). Each row carries an inventory number, a description (the product name), weight, price and count, plus, in the one case below, an alternative-tax-group flag. No VAT rate, department or agreement number is sent per row. The cash-on-delivery agreement number goes once per shipment, not per row ([[econt-cod-insurance]]).
+The опис is sent only when **Inventory Enable** is on ([[econt-settings-tab]]). Each row carries an inventory number, a description (the product name, the app's fixed text when **Use the fixed text in the inventory too** is on, or what the merchant typed in the row's box), weight, price and count, plus, in the one case below, an alternative-tax-group flag. No VAT rate, department or agreement number is sent per row. The cash-on-delivery agreement number goes once per shipment, not per row ([[econt-cod-insurance]]).
 
 Rows besides products: tax and shipping lines, and, under a department agreement, negative discount and wallet lines. Zero-priced products and returned quantities are left out. With cash on delivery, the rows are adjusted so their total equals the cash-on-delivery amount.
+
+### Editing the inventory descriptions
+
+The description box of each опис row can be changed before **Generate Waybill**; the text typed is what Econt receives for that row. A box left empty keeps the generated description. Under a department agreement the опис is the customer's fiscal receipt, so what is typed here is what the customer sees on the receipt ([[online-sales-without-cash-register]]). Only the descriptions change: prices, quantities and the cash-on-delivery total stay as built.
+
+### Who pays: Receiver on a paid order
+
+Receiver (**Получател**) is hidden on a Paid or Completed order only when its payment also covered the delivery. An order paid for the goods only, for example through TBI Bank where the payment is the order total minus the delivery, now offers Receiver, so the customer pays the delivery to Econt. A paid order with no payment amount on record (status set by hand) still hides it. The other conditions that hide Receiver (fixed pricing tables, free shipping, wallet, seller-pays payment methods) are unchanged ([[waybill-payer-side]]). This filter applies on the web admin's order screen and in bulk printing, not yet in the CloudCart Admin app.
 
 ### Department and VAT routing
 

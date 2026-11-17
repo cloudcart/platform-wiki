@@ -5,9 +5,9 @@ route_name: seo-301-redirects
 route_path: /admin/marketing/seo/301-redirects
 aliases: ["Import 301 redirects from CSV", "Bulk import redirects", "ImportRedirects job", "Three-step import wizard", "Импорт на пренасочвания", "CSV пренасочвания"]
 tags: [marketing, seo, redirects, csv, import, background-jobs]
-plan_gates: []
+plan_gates: ["301_automatic"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -60,6 +60,10 @@ For each CSV row, the importer:
 5. After all chunks, drops the temp DB table that held the upload, and recomputes the `has_301_redirects` site setting (see [[seo-301-redirects-middleware]]).
 
 ## Business rules
+
+### The plan's redirect limit
+
+The import respects the plan feature `301_automatic` (feature packs included). The limit counts **every** redirect the store has, imported or added by hand. A row whose `old_url` already exists always goes in (it replaces that redirect); a new row goes in only while there is room, and the new rows past the limit are **not imported**, without an error per row. A plan with no such limit imports everything. See [[plan-gates-enforcement-points]].
 
 ### Idempotent re-import — last-write-wins per `old_url`
 

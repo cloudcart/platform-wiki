@@ -5,9 +5,9 @@ route_name: seo-301-redirects
 route_path: /admin/marketing/seo/301-redirects
 aliases: ["301 Redirects", "URL redirects", "Per-URL redirects", "SEO redirects", "301 пренасочвания", "Пренасочвания", "URL пренасочвания"]
 tags: [marketing, seo, redirects, migration, url-management]
-plan_gates: []
+plan_gates: ["301_redirect", "301_automatic"]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 11
 ---
 
@@ -32,8 +32,8 @@ Sidebar → Marketing → SEO → **301 redirects**. Route name `seo-301-redirec
 ## What the merchant can do here
 
 - See a paginated table of all configured 301 redirects, sorted newest first (`id desc`).
-- Filter by **Type** (Manual / External / Product / Category / Vendor / Blog / Article / Page / Section) — see [[seo-301-redirects-types]] for the type enum.
-- Search across **Old URL**, **New URL**, and the **name / URL handle of the linked entity**.
+- Filter by **Type** above the table (lists only redirects of that type: Manual / External / Product / Category / Vendor / Blog / Article / Page / Section) — see [[seo-301-redirects-types]] for the type enum.
+- Search (box above the table) across **Old URL**, **New URL**, and the **name / URL handle of the linked entity** (Product / Category / Vendor / Blog / Article / Page).
 - Click **Add redirect** to prepend a blank inline row, fill in old URL + type + destination, click Create.
 - Edit any existing row inline — the "New URL" field changes shape based on the selected type.
 - Cancel an in-progress edit (reverts the row) or delete a saved row.
@@ -42,17 +42,17 @@ Sidebar → Marketing → SEO → **301 redirects**. Route name `seo-301-redirec
 
 ### What the merchant CANNOT do here
 
-- Use 302 (temporary) redirects — every redirect is always 301.
+- Use 302 (temporary) redirects — every redirect is always 301 (permanent), by design.
 - Use regex; only literal `*` is supported as a wildcard. See [[seo-301-redirects-wildcards]].
 - Forward a whole domain: attached domains auto-301 to the primary ([[settings-domains-primary]]); forwarding to an external domain is not native ([[seo-301-redirects-types]]).
 - Sort the table by any column other than the default `id desc`, or export the rules: the screen has no export button.
 - See renamed-item addresses here: a slug change keeps the old address in a hidden 30-day history, not as a row ([[seo-301-redirects-auto-tracking]]).
 - Edit the URL of the linked entity from this screen — the merchant changes URL slugs on the entity's own page; the redirect follows automatically (it references the entity, not a frozen URL).
-- Redirect physical files (`.pdf`, `.jpg`) — they bypass the redirect layer entirely. See [[seo-301-redirects-middleware]].
+- Redirect physical files (`.pdf`, `.jpg`) — they bypass the redirect layer entirely. See [[seo-301-redirects-middleware-precedence]].
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 7 aspect pages; drill into the one that matches the question.
+Drill into the aspect page that matches the question.
 
 - [[seo-301-redirects-types]] — the 9 redirect types (`manual`, `external`, `section`, `product`, `category`, `vendor`, `blog`, `article`, `page`); per-type "New URL" field shape; entity-typed rules follow the entity's current URL.
 - [[seo-301-redirects-validation]] — Create/Update validation rules, error messages and precedence, same-URL silent skip.
@@ -73,22 +73,15 @@ This feature is split into 7 aspect pages; drill into the one that matches the q
 | **New url address** | Destination — input or picker depending on Type. | Yes (input / entity picker / section dropdown). | Stored differently per type — see [[seo-301-redirects-types]]. |
 | **(Row actions)** | Cancel / Save (or Create) + Delete. | — | Save stays disabled until old or new URL changes from the row's saved value. |
 
-Above the table: a **Type** filter (lists only redirects of that type) and a **Search** box (matches Old URL, New URL, and the name/slug of the linked Product / Category / Vendor / Blog / Article / Page).
-
-The exhaustive per-field validation table lives on [[seo-301-redirects-validation]]. The CSV-import field-mapping wizard lives on [[seo-301-redirects-csv-import]].
-
 ## Business rules
 
-The full catalogue lives on the aspect pages. The most-impactful rules at a glance:
+Headline rules (full catalogue on the aspect pages):
 
-- **Every redirect is 301 (permanent)** — no 302 option, by design.
 - **Redirects are skipped entirely when the store has none** (`has_301_redirects = false`); results are cached per URL for 24 hours and cleared on any add/edit/delete. A CDN in front of the store may still serve a stale 301 for longer. See [[seo-301-redirects-middleware]].
 - **Old URL is unique store-wide** — a duplicate save returns *"Old URL is already exist"*. See [[seo-301-redirects-validation]].
 - **Wildcards via literal `*`**; the 7 named prefixes get a fast path. See [[seo-301-redirects-wildcards]].
-- **Entity-typed redirects follow the entity's CURRENT URL** — rename adapts automatically. See [[seo-301-redirects-types]].
-- **Auto-tracking expires after 30 days; deleting an entity removes its rules**. See [[seo-301-redirects-auto-tracking]].
 - **Permission** — requires the `marketing.seo` permission; there is no read-only role. CSV import is separately permissioned and may require 2FA. See [[seo-301-redirects-csv-import]].
-- **Plan gates** — none on this screen.
+- **Plan gates** — adding a redirect by hand needs the plan feature `301_redirect` (checked the same way in the admin, the Admin GraphQL API and [[api-redirects]], HTTP 402 / the paywall otherwise). A CSV import adds **new** redirects only while the store is under its `301_automatic` limit, which counts every redirect the store has; rows that replace an existing redirect always go in, and new rows past the limit are skipped ([[seo-301-redirects-csv-import]]). Editing and deleting are not plan-checked. Which plans include `301_redirect`, and each plan's `301_automatic` limit: read them from the store's plan ([[plan-features]]) — see Open questions.
 
 ## Related
 
@@ -108,4 +101,4 @@ The full catalogue lives on the aspect pages. The most-impactful rules at a glan
 
 ## Open questions
 
-None.
+- Which plans include `301_redirect` and how large each plan's `301_automatic` limit is: set per plan in CloudCart's plan catalog (production database); no migration or seeder in the code holds them.

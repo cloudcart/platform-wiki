@@ -5,7 +5,7 @@ aliases: ["Plan-gating per discount type", "discount_global counter", "discount_
 tags: [marketing, discounts, stacking, plan-gates, concepts]
 plan_gates: [discount_global, discount_coupon, discount_fixed, discount_quantity, discount-code-pro, discount-code-pro-generator, discount_labels]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -15,13 +15,9 @@ source_count: 4
 
 ## Definition
 
-Per the [[plan-gates]] concept, discounts have plan-feature keys. The check runs when a discount is created, separately from the runtime stacking decision at checkout, and it differs by path:
+Per the [[plan-gates]] concept, discounts have plan-feature keys. The check runs when a discount is created, and when an edit turns it into another kind, separately from the runtime stacking decision at checkout. It is **the same on every path** (admin form, Admin GraphQL API, JSON-API v2): the feature of the discount's kind is checked (on/off features while off, numeric ones once usage reaches the limit), switching a countdown timer on needs `urgency_timers`, and every new discount counts toward `total_discounts`. The admin answers HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* with the plans that include it; JSON-API v2 answers **402 Payment Required**. No type-picker card is greyed out other than Code PRO. Full mapping: [[marketing-discounts]] → Plan gates.
 
-- **Admin form** — on create only, checks whether that kind of discount is enabled on the plan (`discount-<type>`). If not: HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* No numeric limit, and no greyed-out cards other than Code PRO.
-- **JSON-API v2** — on create only, compares usage with `discount_global`, `discount_fixed` or `discount_coupon`, and returns **402 Payment Required**.
-- **GraphQL `createDiscount`** — only Fixed and Quantity quotas are checked; updates are not.
-
-Usage counts discounts whether active or not; only deleting lowers it. `total_discounts` is a displayed figure, not enforced.
+Usage counts discounts whether active or not; only deleting lowers it.
 
 ## Scope
 
@@ -50,9 +46,9 @@ Not covered here:
 
 ## Where it applies
 
-- **Discount-create screens** (per-type sub-pages of [[marketing-discounts]]) — the create request runs the admin check above; editing runs none.
+- **Discount-create screens** (per-type sub-pages of [[marketing-discounts]]) — the create request runs the check above; an edit runs it only when it changes the discount's kind or switches a timer on.
 - **Bulk Code PRO generation** on [[marketing-discounts-code-pro-generator]] — capped by `discount-code-pro-generator`.
-- **JSON-API v2 create** via [[api-discounts]] — the quota check above, separate from the admin check.
+- **JSON-API v2** via [[api-discounts]] and the Admin GraphQL API — the same check as the admin.
 - **Storefront** — does not see plan gating; it only sees the discounts that the merchant was able to create.
 
 ### The plan-feature keys
@@ -66,6 +62,9 @@ Not covered here:
 | **`discount-code-pro`** (boolean) | Code PRO type availability | On / off enable for the entire Code PRO feature. |
 | **`discount-code-pro-generator`** (numeric) | Max codes per bulk-generator run | Limits how many codes the merchant can generate at once. |
 | **`discount_labels`** / **`discount_banner`** | New text labels / image banners on [[products-banners-labels]] | Checked when one is created; no price reduction. |
+| **`discount_multi_coupon`** (boolean) | Container discounts and their codes | Checked when a Container is created and when codes are generated or added. |
+| **`urgency_timers`** (boolean) | Countdown timers | Checked when a timer is switched on. |
+| **`total_discounts`** | All discounts | The overall limit, checked on create. |
 
 ### Countdown and Quantity limits (separate from the plan)
 
@@ -74,7 +73,7 @@ Not covered here:
 
 ### What the merchant sees
 
-In the admin form, a kind not enabled on the plan returns the 403 above and no discount is created. The Code PRO card can show an upgrade panel (*"To create a discount code, you need to upgrade your plan."*); see [[plan-features]].
+In the admin form, a kind the plan does not allow (left out, or its limit reached) returns the 403 above and no discount is created. The Code PRO card can show an upgrade panel (*"To create a discount code, you need to upgrade your plan."*); see [[plan-features]].
 
 
 ## Related

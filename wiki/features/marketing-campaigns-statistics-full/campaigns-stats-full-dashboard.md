@@ -7,7 +7,7 @@ aliases: ["Full statistics dashboard", "All-campaigns dashboard", "Combined camp
 tags: [marketing, campaigns, statistics, kpi, dashboard]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -61,9 +61,11 @@ So a campaign that just sent 1000 emails and got 10 orders will show **10 orders
 
 The full dashboard does NOT show a per-campaign comparison (e.g. a chart of "Campaign A vs Campaign B revenue"). For that, the merchant uses [[marketing-dashboard|Marketing Suite]], which has the Top Campaigns + Recent Campaigns tables.
 
-### Clicks back-fill delivery counters
+### A click counts as a click, not as another delivery
 
-The platform increments `successfully_sent` AND `opened_url` on click events too — not just on opens. A click implicitly means the message was delivered AND read, so both counters move together. This is why a campaign's aggregated "successfully sent" count can exceed the raw delivery-event count: clicks back-fill missing delivery confirmations. See [[campaigns-stats-full-order-processing]] for the matching per-step stat increments.
+A click on a link in a campaign message adds 1 to the clicks (`opened_url`) only. Because a click proves the message arrived, a message whose send or delivery was not yet recorded is raised to **1** sent and **1** successfully sent (never more), and is added to the channel's usage counter as its send would have been.
+
+Until 11.11.2026 every click also added 1 to **Successfully sent**, so on campaigns with many clicks (SMS especially) *Successfully sent* could exceed *Total sent*, and the open / click / conversion rates, which divide by it, read too low. Counters stored before that date keep the extra clicks; the Marketing Suite caps SMS **Delivered** at **Sent** for that reason ([[marketing-dashboard-channel-performance]]). See [[campaigns-stats-full-order-processing]] for the per-step order increments.
 
 ## Related
 

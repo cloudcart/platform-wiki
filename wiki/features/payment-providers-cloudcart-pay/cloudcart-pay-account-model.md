@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay account model", "CloudCart Pay connected account", "Clo
 tags: [paymentproviders, payment-providers, cloudcart-pay]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -55,8 +55,8 @@ CloudCart holds the credentials; every request is made on behalf of the merchant
 
 On a shared account, the Onboarding, Transactions, Tax Invoices and Payouts tabs show a warning, **This CloudCart Pay account is shared with other stores**: *"It is also connected to: {stores}. The transactions and totals here show only this store's payments. Onboarding details, the bank account and payouts belong to the account, so changing them changes them for every store on it."*
 
-- **Per store:** transactions and totals ([[cloudcart-pay-transactions-live-read]]).
-- **Per account:** onboarding details, bank accounts, payouts and tax invoices, which therefore mix the stores' amounts. Account alerts reach every store on the account.
+- **Per store:** transactions, totals and the export ([[cloudcart-pay-transactions-live-read]]).
+- **Per account:** onboarding details, bank accounts, payouts and tax invoices, which therefore mix the stores' amounts. In the payout history each payout shows this store's part once its contents are published, next to the whole transfer ([[cloudcart-pay-payouts-history]]). Account alerts reach every store on the account.
 
 CloudCart does not compare the account's country with the country of a store it is linked to, so a store in another country can share it. Each store charges in its own currency ([[cloudcart-pay-checkout-flow]]); whether CloudCart Pay takes that currency for the account is not checked by CloudCart (verify).
 

@@ -5,8 +5,8 @@ aliases: ["Storefront API default sort", "Nitrogen listing order", "products sor
 tags: [nitrogen, headless, storefront-api, listing, sorting, smart-collections, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
-source_count: 3
+updated: 2026-11-17
+source_count: 4
 ---
 
 > Part of [[headless-storefront]]. See the hub for the other aspects (Nitrogen overview, deployment methods, Nova platform, Storefront API, customer accounts, environment variables, legacy-vs-Nitrogen surfaces).
@@ -60,7 +60,7 @@ When the merchant lists products that cannot be bought last, they come after the
 For both, ask twice under two aliases. For smart collections:
 
 - `topLevel` makes no difference, as a smart collection has no parent.
-- `withProducts` keeps those with products of their own.
+- `withProducts` keeps those with products of their own, and with `productFilters` those holding the products some filters list ([[headless-listing-filters]]).
 - `sortKey: MANUAL` orders by id, since the merchant arranges only categories.
 
 ### Finding one collection
@@ -82,6 +82,8 @@ For both, ask twice under two aliases. For smart collections:
 
 - [[headless-storefront]] — hub.
 - [[headless-storefront-api]] — endpoint, tokens and scopes.
+- [[headless-listing-filters]] — what a listing can be filtered by, and its facets.
+- [[headless-search]] — search and Aura Search.
 - [[products-smart-collections]] — smart collections in the admin.
 - [[smart-collections-admin-api]] — the same collections through the Admin GraphQL API.
 - [[design-module-product-listing]] — the store's listing setting.

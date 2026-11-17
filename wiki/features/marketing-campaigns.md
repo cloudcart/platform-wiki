@@ -7,7 +7,7 @@ aliases: ["Campaigns", "Email campaigns", "Marketing automation", "Кампан�
 tags: [marketing, campaigns, automation, email, sms, viber, web-push]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -81,7 +81,7 @@ The full catalogue is on [[campaigns-list-rules]]. Highlights that apply cluster
 - **Draft-only edits.** Saving a non-Draft campaign is rejected with *"Campaign has status {status}! You can only edit draft campaigns!"*. To change a running campaign's trigger segment or steps, the merchant copies it (a new Draft) and launches the copy — first making the original inactive or archived, or its audience receives it twice ([[campaigns-copy-state-and-quota]]).
 - **Title uniqueness across all non-deleted rows.** Archived and Inactive campaigns still hold their title; only deleted titles are reusable.
 - **Plan quota fires on every create path.** Manual create, predefined clone, row copy, and AI-from-suggestion all hit the plan limit; over-quota triggers a 402 / upgrade redirect after the click (no preflight grey-out).
-- **Channel guards.** Sending checks `channel.installed`, `status`, and (for credit channels) `plan_remaining` vs the segment's deliverable count. On a suspended channel (`suspended_by.spam` / `.bounced` / `.open` / `.cc_denied`) each step drops itself; only CloudCart staff can lift it — see [[channels-reputation-auto-suspend]].
+- **Channel guards.** Sending checks `channel.installed`, `status`, and (for credit channels) `plan_remaining` vs segment members with that channel. On a suspended channel (`suspended_by.spam` / `.bounced` / `.open` / `.cc_denied`) each step drops itself; only CloudCart staff can lift it — see [[channels-reputation-auto-suspend]].
 - **Step caps.** Regular campaigns max **1** action step; Automated campaigns max **5**.
 - **Statistics aggregation lag.** The `reached` / `orders` / `turnover` columns reflect the hourly statistics aggregation, not live state (tooltip: *"Statistical information is updated every hour."*). See [[campaigns-list-execution-internals]].
 - **Last-touch attribution.** The `?cc_campaign=...` link parameter is held for the session; later campaign clicks overwrite it, so the order is stamped with the most-recently-clicked campaign. No first-touch / multi-touch model. See [[marketing-campaigns-statistics-full]].

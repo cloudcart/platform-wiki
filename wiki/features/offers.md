@@ -7,7 +7,7 @@ aliases: ["Offers", "My offers", "Offer page", "Partner offer", "Offer from a pa
 tags: [account, billing, offers, partners, subscriptions]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 # Offers
@@ -69,6 +69,8 @@ On a partner's offer that can still be paid, a tick box reads "I have read and a
 - **A CloudCart offer has no Accept step.** It is accepted by paying it.
 - **Declining asks first:** "Are you sure you want to decline this offer? You will not be able to pay it afterwards." **Declined** is final, and stays so after the offer's date has passed.
 - **Offers expire on their date** and become **Expired**. A paid, part-paid or declined offer keeps its status.
+- **A partner's offer also arrives by e-mail.** The store owner receives the partner's own offer document as the whole e-mail, sent in the name of the partner. **Replying to it writes to the partner**, not to CloudCart (to the sender address the partner chose, otherwise the partner's account e-mail). The offer is paid, accepted or declined here as usual. Questions about the work itself go to the partner; payment and checkout problems are CloudCart's.
+- **A partner can price a service for this store.** The price on the offer is the price the partner set for this client, which can differ from the partner's usual price, and a recurring service renews at that same price. Only that price is shown to the merchant.
 
 ### Messages
 
@@ -101,6 +103,7 @@ The [[dashboard]] shows the newest offer that is still open, with "The offer is 
 - [[subscriptions]] — recurring items after paying.
 - [[contracts]] — long-term contracts.
 - [[account]] — the admin profile.
+- [[terms-of-use-third-parties-data]] — the Terms of Use on Experts and partner work.
 
 ## Open questions
 

@@ -7,7 +7,7 @@ aliases: ["Customer export CSV columns", "Export column list", "Customer CSV sch
 tags: [customers, export, csv, schema, encoding]
 plan_gates: ["customer_export"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-This aspect documents **the exact contents of the exported file**: the fixed column list and order, the appended custom-field columns, how the Phone and Total Spent columns are resolved, the filename pattern, and the encoding difference between synchronous and queued files.
+This aspect documents **the exact contents of the exported file**: the fixed column list and order, the appended custom-field and metafield columns, how the Phone and Total Spent columns are resolved, the filename pattern, the encoding, and how a cell that looks like a spreadsheet formula is written.
 
 ## Where to find it
 
@@ -25,8 +25,8 @@ The columns are not configurable from any UI — they are fixed by the platform.
 
 ## What the merchant can do here
 
-- Read the standard 19 columns plus one extra column per defined customer custom field.
-- Open the file in Excel, Google Sheets, or LibreOffice Calc (encoding caveats below).
+- Read the standard 19 columns plus one extra column per defined customer custom field, then one per customer metafield definition.
+- Open the file in Excel, Google Sheets, or LibreOffice Calc (encoding caveats on [[customers-export-csv-encoding]]).
 
 ### What the merchant CANNOT do here
 
@@ -62,8 +62,15 @@ The exported CSV always contains these columns, in this order:
 | 18 | **Banned** | `yes` / `no` |
 | 19 | **Customer Group** | Group name |
 | 20+ | **Custom fields** | One column per defined custom field (see [[customers-custom-fields]]) |
+| last | **Metafields** | One column per customer metafield definition, headed `namespace.key` (see [[metafields-metaobjects]]) |
 
 If the store has defined customer custom fields, those columns are appended at the end in the merchant's `sort_order`. Multi-value option fields are joined with `; ` (semicolon + space); plain text and number fields are emitted as the raw stored value.
+
+### Metafield columns
+
+Since 3 November 2026 the export also carries the customers' [[metafields-metaobjects|metafields]]: one column per customer metafield definition, after the custom fields, in the order of the Metafields card on the customer's page. The header is the definition's `namespace.key`, and each cell holds the value as stored (a list or a reference as its raw text). A customer with no value gets an empty cell. Both the direct download and the queued file have them.
+
+The columns appear only for an admin who may read customer metafields, that is the store owner or a staff member holding the whole **Customers** box ([[metafields-permissions]]). A staff member allowed to export through **Customers Export** alone gets the file without metafield columns. A store with no customer metafield definitions gets no extra columns.
 
 ### Filename pattern
 
@@ -83,22 +90,24 @@ The "Total Spent" column reflects the customer's `income` aggregate (lifetime re
 
 Multiple addresses per customer are NOT exported — only the **default shipping address** fields. Customers with several addresses still get a single row. To export all addresses, use the API (see [[customers-export-plan-permissions]]).
 
-### Encoding differs by path — Excel implications
+### Encoding, empty cells and formula guard
 
-The file is standard CSV (comma-separated, UTF-8). Encoding behaviour **differs by path**:
+The file is comma-separated, every cell double-quoted, CRLF line endings, UTF-8 with a byte-order mark on both paths since 4 November 2026; empty values are empty cells. A text cell starting with `=`, `+`, `-` or `@` gets an invisible tab in front.
 
-- **Synchronous (small) exports** — built inline by the frontend from the JSON `data` array the server returned. **No UTF-8 BOM.** Excel users opening the file directly may need to import it via "Data → Get External Data → From Text" to preserve UTF-8 (Cyrillic, accented characters). Google Sheets and LibreOffice Calc handle UTF-8 correctly without extra steps.
-- **Queued (background) exports** — generated server-side and **prepend the UTF-8 BOM (`\xEF\xBB\xBF`)** with `\r\n` (CRLF) line endings. Excel on Windows opens BOM-prefixed UTF-8 correctly by double-click.
+Aspect pages:
 
-So an inline 4 000-row export and a queued 6 000-row export from the same store can OPEN DIFFERENTLY in Excel — the queued file is the "Excel-friendly" one. If the merchant relies on Excel and the file looks corrupt, ask them to retry under conditions that trip the queued path (apply fewer filters / lift the row count above 5 000 — see [[customers-export-sync-vs-async]]) and the BOM-prefixed file should solve it.
+- [[customers-export-csv-encoding]] — encoding, quotes, empty and `null` cells, and the formula guard (including phone numbers that start with `+`).
 
 ## Related
 
 - [[customers-export]] — hub.
+- [[customers-export-csv-encoding]] — encoding, empty cells and the formula guard.
 - [[customers-custom-fields]] — definitions of custom fields included as extra columns.
 - [[customers-custom-groups]] — group names appear in the `Customer Group` column.
 - [[customer]] — entity page; the `income` aggregate + EUR/BGN conversion behind "Total Spent".
 - [[customers-details]] — per-customer detail page (the export aggregates these fields per customer).
+- [[metafields-permissions]] — who may read customer metafields, and so who gets their columns.
+- [[csv-exports]] — the formula guard and the code step shared by every export.
 
 ## Open questions
 

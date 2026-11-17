@@ -7,7 +7,7 @@ aliases: ["Status change side effects", "Order status pipeline", "What happens o
 tags: [orders, status, side-effects, pipeline]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -25,6 +25,11 @@ For the full end-to-end pipeline including events outside the status-change flow
 
 The side effects are not surfaced as a single UI block — the merchant observes them across multiple surfaces: a history row appears in [[orders-history]], a customer-notification email may arrive, stock may decrement on the affected variants ([[products-inventory]]), an invoice may be auto-generated ([[orders-invoice]]), and the `order.updated` webhook fires ([[settings-hooks]]).
 
+## Aspect pages
+
+- [[orders-status-change-side-effects-core]] — side effects 1–4: stock, invoice / receipt numbers, webhook + email + history (and when they are skipped), discount recount.
+- [[orders-status-change-side-effects-negative-auto]] — side effects 5–10: negative statuses, auto-return, reversal lock, draft flag, digital auto-fulfilment, auto-promotion.
+
 ## What the merchant can do here
 
 The merchant does not interact with the side-effect chain directly — it runs automatically. But understanding what fires (and when) prevents common surprises like "I changed status and now my customer got an email" or "I marked refunded and lost the credit-note number".
@@ -39,68 +44,10 @@ The merchant does not interact with the side-effect chain directly — it runs a
 6. Payment-authorisation release at the gateway (negative statuses only).
 7. System return auto-recorded (`Cancelled` / `Refunded` only, on a committed sale).
 
-The rest of this section covers each of these.
+Each side effect is detailed on an aspect page:
 
-### Side effect 1 — Stock decrement / restore
-
-Two things decide it: the order's fulfillment state, and the decrement setting **snapshotted onto the order at placement** ([[settings-cart]] → `order_status_for_quantity_decrease`; new stores are seeded with `pending`). Because it is a snapshot, changing the store setting **never** affects orders that already exist.
-
-Stock is **decremented** when the order is `fulfilled`, or when:
-
-- the order's setting is `paid` and its status is Paid / Authorized / Completed; or
-- the order's setting is `pending` and its status is Paid / Authorized / Completed **or** Pending.
-
-Stock is **never restocked** while the order sits in Paid / Authorized / Completed. It comes back when the order leaves that set — most commonly into a negative status.
-
-So a merchant on a `paid`-configured store who bulk-cancels old pending orders sees NO stock returned (those pending orders never decremented). And a pre-auth order in Authorized counts as decremented under both settings. Per-line tracking prevents double-counting — see [[inventory-decrement-timing]] and [[inventory-restock]].
-
-### Side effect 2 — Invoice / receipt number issued
-
-Every status change checks for invoice and receipt numbers; each is issued once, when the order first is paid, completed, fulfilled or digital. The invoice number needs invoicing on ([[settings-invoicing]]; modes on [[orders-invoice]]), the receipt number the N18 Audit app ([[orders-receipt]]).
-
-### Side effect 3 — Webhook, customer email, history rows (the "post" block)
-
-Fired in that order:
-
-- **`order.updated`** to every active subscriber in [[settings-hooks]].
-- **Customer status-change email**, queued with a ~10-second delay, when the three switches allow it — the order's `notify_customer` flag, the status-change template's own active flag, and the store-wide `customer_email_notifications`. There is ONE template for all statuses. The store's own copy of that notification rides inside this same step, so suppressing the customer email suppresses the admin one too. See [[orders-status-change-notification]].
-- **Two history rows** on [[orders-history]] — the typed action row (matching the new status; `order_custom_status` for a custom one) plus a separate previous → new row. The source namespace is `admin` for the breadcrumb pill / bulk action and `api2` (rendered "API") for JSON-API v2 changes.
-
-**This whole block is skipped on the payment-gateway return / webhook paths**, except for a cancellation and for a recovery (a negative status moving back to Paid / Authorized / Completed). So a routine online payment flipping the order `pending → paid` produces **no customer email, no `order.updated`, and no history row** — the most common explanation for *"the paid email never went out"* and *"my ERP never saw the order go paid"*. The storefront checkout-submit path suppresses the same block. Everything else in the chain still runs.
-
-### Side effect 4 — Discount-usage recount
-
-The discount's `uses` figure is recounted across every order in a counted state, inline and again ~10 seconds later as a fallback. Because the fallback sits outside the "post" block, the counter stays correct even on the gateway paths. See [[marketing-discounts]].
-
-### Side effect 5 — Negative-status auto-effects
-
-When the merchant moves an order to ANY NEGATIVE status (`Cancelled`, `Voided`, `Refunded`, `Failed`, `Disputed`, `Chargebacked`, `Timeouted`), the platform resets fulfillment to `not_fulfilled` if it was `fulfilled`, releases any payment authorisation at the gateway, and restocks per the rule above. See [[orders-status-change-fulfillment-gate]] for the fulfillment + authorization mechanics.
-
-### Side effect 6 — Cancelling / refunding a committed order auto-creates a return
-
-Moving an order to **`Cancelled` or `Refunded`** — and only those two of the seven negative statuses — auto-records a **system return** when the order was a committed sale (already invoiced, or coming from a positive status such as `Paid`). The return is created straight as `returned`, with source `refund`, created by the system, covering the whole remaining quantity. No credit note is needed, and it is idempotent.
-
-Merchant-visible consequence: these are real return records, so cancelled paid orders show up in return reporting even though no goods came back. See [[orders-returns-lifecycle]].
-
-### Side effect 7 — The reversal lock closes the order
-
-Once that return record exists — or once a credit number has been issued — the cancelled / refunded order's status is **locked**. From then on the only accepted change is a toggle between `Cancelled` and `Refunded`; anything else is refused with *"The order is locked after a cancellation/refund — its status can no longer be changed."*
-
-So an order cancelled by mistake **after** it was paid or invoiced cannot simply be flipped back to Paid. A plain cancel of a never-committed order has no return record and stays reversible. See [[orders-status-change-transition-rules]].
-
-### Side effect 8 — Draft flag stripped on first non-Cancelled status
-
-If the order still carries the `is_draft` meta when the merchant changes status, that flag is silently removed as part of the change — EXCEPT when the target is `Cancelled` (which doesn't strip the draft flag). So a draft can be promoted to a live order simply by setting any non-Cancelled status on it.
-
-### Side effect 9 — Paid + digital products = auto-fulfillment record
-
-When the merchant marks an order `Paid` AND the order contains digital products AND fulfillment is not already complete, the platform auto-creates a fulfillment record covering the digital line items (so the file-download email can fire). The merchant doesn't need to manually fulfill digital items. See [[orders-status-change-fulfillment-gate]] for the interplay with external-shipping orders.
-
-### Side effect 10 — Auto-promotion to Completed
-
-If the resulting state is `Paid` + `fulfilled` (e.g. via the digital auto-fulfillment above) AND [[settings-cart]] `order_complete` is set, the order is promoted to `Completed` **before** the change event fires. So the merchant gets **one** history row, **one** webhook and **one** email, all reading `Completed` — not a Paid pair followed by a Completed pair.
-
-When the promotion instead comes from adding a fulfilment to an already-`Paid` order, it is applied silently as the order is saved: **no** status-change event at all, so no history row, no email and no `order.updated`. See [[order-status-auto-transitions]].
+- Side effects 1–4 — stock decrement / restore, invoice / receipt numbers, the "post" block (webhook, customer email, history rows; skipped on gateway paths), discount-usage recount: [[orders-status-change-side-effects-core]].
+- Side effects 5–10 — negative-status auto-effects, the auto-created system return, the reversal lock, draft-flag stripping, digital auto-fulfilment, auto-promotion to Completed: [[orders-status-change-side-effects-negative-auto]].
 
 ## Settings & fields
 

@@ -5,7 +5,7 @@ aliases: ["Variant images", "Per-Variant gallery", "Variant image binding", "Ima
 tags: [catalog, variants, images, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-16
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -36,7 +36,7 @@ Covered here:
 - Auto-cleanup of `ImageVariant` records on Variant delete.
 - Where the merchant uploads each image type.
 - Storefront resolution when the customer picks a Variant.
-- Which image an **Image-sample** swatch tile shows, and why it differs between the product page (per-Variant image wins) and catalogue surfaces (filters/listings keep the global icon).
+- Which image an **Image-sample** swatch tile shows, and why it differs between the product page (per-Variant image wins) and catalogue surfaces (filters/listings keep the global icon) — on [[variants-image-picker-swatch]].
 
 Not covered here:
 
@@ -93,26 +93,18 @@ The catalogue-wide Option-level swatches are managed separately on the per-Param
 
 The product-level image set is uploaded on the main Images section of the product editor — outside the Variants section, applies to every Variant.
 
-### How the storefront variant-picker uses these images
+### Storefront picker and swatch tiles
 
-Clicking a picker tile selects the Option; if that completes a full Variant (all required Parameters chosen), the main product image switches to the **Variant-level** primary `image` if present, otherwise stays on the product-level image. The swatch the customer clicks and the main product photo that updates after the click can therefore be different images — the swatch identifies the choice, the main photo shows the styled product.
+After a picker click completes a Variant, the main photo switches to the Variant's primary `image` if present. An Image-sample tile shows the per-Variant gallery image on the product page, but the catalogue-wide icon in category filters and listings.
 
-**Which image the swatch tile itself shows depends on the Parameter type and the context** — and for the **Image sample** (`image`) type this differs between the product page and catalogue-level surfaces:
+Aspect pages:
 
-- **Colour sample (`color`)** — the tile always shows the Option's hex colour (the catalogue dictionary value). It is **never** overridden per product.
-- **Image sample (`image`), on the product detail page** — the tile resolves its image in this priority order:
-  1. the **per-Variant gallery image** — the product-gallery image linked to that value in **Управление на разновидности** ([[products-products]] → Variants) — used **first** whenever the Variant has its own image;
-  2. otherwise the **Option-level swatch icon** — the icon uploaded once for that value, catalogue-wide;
-  3. otherwise a no-image placeholder.
-
-  So when a merchant links a product-gallery image to an Image-sample value in Управление на разновидности, that gallery image **replaces the uploaded value icon in the product page's picker tile** — by design, because the per-product Variant image has priority over the catalogue-wide icon.
-- **Image sample (`image`), on catalogue-level surfaces** — the **category-page variant filter** and the picker's internal value→image map both use the **Option-level swatch icon only**, never the per-product Variant image. This is why the *same* value can show the linked product photo in the product-page picker yet still show the originally uploaded icon in a category filter.
-
-This product-page-vs-catalogue split is intentional: per-product Variant images win where the customer is looking at one product, while the shared icon stays consistent across the catalogue (filters, listings) where no single product is in scope.
+- [[variants-image-picker-swatch]] — the picker click, and which image a Colour-sample or Image-sample tile shows on the product page vs catalogue surfaces.
 
 ## Related
 
 - [[variants-model]] — hub.
+- [[variants-image-picker-swatch]] — picker and swatch tile images.
 - [[variants-option]] — Option-level swatch / image (catalogue dictionary).
 - [[variants-matrix-generation]] — per-product Variant rows where per-Variant images are uploaded.
 - [[variants-known-issues]] — earlier wiki claim "Variants don't have images" was incorrect.

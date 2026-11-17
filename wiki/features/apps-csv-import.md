@@ -7,7 +7,7 @@ aliases: ["CSV Import", "Csv Import", "Bulk product import", "Spreadsheet import
 tags: [apps, imports, csv, products, plan-gated]
 plan_gates: ["csv_import"]
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 6
 ---
 
@@ -49,15 +49,15 @@ Sidebar → Apps → install → **CSV Import**.
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 7 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
+Seven aspect pages; drill into the one that matches the question, not every page.
 
-- [[apps-csv-import-task-detail]] — the task-detail page: header summary, interrupted card + Cancel button, live progress card with 5-second polling, failed-records table, column-mapping table; back-navigation to the list view.
-- [[apps-csv-import-wizard]] — upload + mapping wizard: accepted file types (csv / txt — XLS / XLSX rejected), delimiter / line-ending auto-detection, encoding, `has_header_line` toggle, per-task publish defaults (active / featured / new / shipping / tracking / continue-sell), staging-table mechanics, first-row sample preview, mapping-persistence semantics.
-- [[apps-csv-import-row-pipeline]] — async row processing: `working` concurrency lock (one import per store), batched dispatcher, the 3-flag `finalizeIfComplete` gate that protects against premature finalisation, polling cadence, queue context.
-- [[apps-csv-import-final-statuses]] — the 4 deterministic final-status outcomes (`total = 0` → failed, `failed_count > 0` → completed-with-failures, `total < CSV rows` → completed-with-collapse, otherwise → success), the orphaned-task finaliser for plan-quota interruption, persisted `imported_count` / `failed_count` on `csv_tasks`.
-- [[apps-csv-import-mapping-fields]] — what fields can be mapped: product columns, variant columns (`variant.parent_id` REQUIRED, three option groups `v1`/`v2`/`v3`), required-field validation per import type, comma-separated image URLs downloaded into media library, multi-column mapping (multiple CSV columns into one field), the 5-type multi-pipeline (products / customers / subscribers / redirects / blog).
-- [[apps-csv-import-side-effects]] — the search index async sync via `MakeSearchable` on `searchable-import4` (#1 source of "I imported and don't see it" tickets); webhook ordering (`product.created` / `product.updated` fires before search-index sync); no built-in rollback / undo; `app_import = 'csv-{taskId}-…'` tag for bulk cleanup via the products-list filter `import=csv-{taskId}-`.
-- [[apps-csv-import-plan-gates]] — the `csv_import` plan-feature mapping (install gate); inheritance of the merchant's per-plan **products numeric cap** (interrupts the task with a plan-quota message); concurrent-imports serialisation is at the manager level (independent of plan).
+- [[apps-csv-import-task-detail]] — the task-detail page: header summary, interrupted card + Cancel button, live progress with 5-second polling, failed-records and column-mapping tables.
+- [[apps-csv-import-wizard]] — upload + mapping wizard: accepted file types, delimiter / line-ending auto-detection, encoding, `has_header_line`, per-task publish defaults, staging table, sample preview, mapping persistence.
+- [[apps-csv-import-row-pipeline]] — async row processing: the `working` lock, the batched dispatcher, the 3-flag finalisation gate, polling, queue context.
+- [[apps-csv-import-final-statuses]] — the 4 deterministic final-status outcomes, the orphaned-task finaliser for plan-quota interruption, the persisted imported / failed counts.
+- [[apps-csv-import-mapping-fields]] — what can be mapped: product and variant columns (`variant.parent_id` REQUIRED, option groups `v1`/`v2`/`v3`), required fields per import type, image URLs, multi-column mapping, the 5 import types (products / customers / subscribers / redirects / blog).
+- [[apps-csv-import-side-effects]] — the search-index sync lag, webhook ordering, no rollback, the `app_import` cleanup tag.
+- [[apps-csv-import-plan-gates]] — the `csv_import` install gate, the inherited products numeric cap (interrupts the task with a plan-quota message), manager-level serialisation independent of plan.
 
 ## What the merchant can do here
 
@@ -68,35 +68,33 @@ This feature is split into 7 aspect pages, each covering one well-scoped slice. 
 - Track import progress with live per-row counts and a 5-second polling cadence — see [[apps-csv-import-task-detail]].
 - Cancel a running task mid-flight via the **Cancel import** button — see [[apps-csv-import-task-detail]].
 - See per-row failures (first error summarised on the task; full list queryable from the failed-records table) — see [[apps-csv-import-final-statuses]].
-- Filter the products list by `import=csv-{taskId}-` to find every product the task created — useful for bulk cleanup since there is no rollback. See [[apps-csv-import-side-effects]].
+- Filter the products list by `import=csv-{taskId}-` to find every product the task created — useful for bulk cleanup. See [[apps-csv-import-side-effects]].
 
 What the merchant **cannot** do here:
 
 - Upload Excel `.xls` / `.xlsx` directly — they're rejected at upload. The merchant exports to CSV first. See [[apps-csv-import-wizard]].
-- Run multiple imports in parallel — the `working` lock serialises imports per store. See [[apps-csv-import-row-pipeline]].
-- Roll back / undo an import — there is no built-in undo. See [[apps-csv-import-side-effects]].
+- Run multiple imports in parallel — the `working` lock serialises imports per store, blocking a second import while one is in progress. See [[apps-csv-import-row-pipeline]].
+- Roll back / undo an import — there is no built-in undo; every import tags its products with `app_import = 'csv-{taskId}-…'` for later filter-and-delete cleanup. See [[apps-csv-import-side-effects]].
 - Clone the mapping from a prior task — every task requires fresh column mapping. See [[apps-csv-import-wizard]].
 - Pick the delimiter manually — it is auto-detected from the file's first 10KB. See [[apps-csv-import-wizard]].
 
 ## Settings & fields
 
-App key: `csv_import`. The integration honours the plan-feature gate of the same name plus the merchant's per-plan **products numeric cap**. Field-by-field configuration is documented per aspect — wizard fields on [[apps-csv-import-wizard]], mapping fields on [[apps-csv-import-mapping-fields]], live-task fields on [[apps-csv-import-task-detail]], gate fields on [[apps-csv-import-plan-gates]].
+App key: `csv_import` (the plan-feature gate of the same name — see Purpose). Field-by-field configuration is documented per aspect — wizard fields on [[apps-csv-import-wizard]], mapping fields on [[apps-csv-import-mapping-fields]], live-task fields on [[apps-csv-import-task-detail]], gate fields on [[apps-csv-import-plan-gates]].
 
 ## Business rules
 
-Each aspect documents its own rules. The cluster-level invariants:
+Each aspect documents its own rules. Cluster-level invariants (the one-import lock and no-undo are stated above):
 
-- **One concurrent import per store** — the `working` lock blocks a second import while one is in progress. See [[apps-csv-import-row-pipeline]].
-- **Async row processing** — every row queues as a background job; the merchant can navigate away and return. See [[apps-csv-import-row-pipeline]].
+- **Async row processing** — every row queues as a background job. See [[apps-csv-import-row-pipeline]].
 - **3-flag finalisation gate** — declared done only when (a) dispatcher completes, (b) no pending rows remain, (c) progress ≥ total. Protects against the "momentary zero" race between batches. See [[apps-csv-import-row-pipeline]].
 - **Storefront lags behind admin** — the search index sync runs through `MakeSearchable` on `searchable-import4` *after* the import row finishes; the storefront catches up product-by-product. This is the most common "I imported and don't see it" support ticket. See [[apps-csv-import-side-effects]].
-- **No rollback / undo** — every import tags its products with `app_import = 'csv-{taskId}-…'` for later filter-and-delete cleanup. See [[apps-csv-import-side-effects]].
 - **Standard apps permission scope** for who can install / configure.
 
 ## Related
 
 - [[apps]] — App Store.
-- [[apps-google-sheets]] — **recommended for mass-editing existing products** (one-click Upload → edit → Download round-trip, no file handling). Prefer this over CSV for updating prices / texts / attributes.
+- [[apps-google-sheets]] — **recommended for mass-editing existing products** (no file handling; see the warning in Purpose).
 - [[apps-xml-import]] — XML alternative (URL-fed, not file).
 - [[apps-xml-sync]] — recurring sync alternative.
 - [[apps-blog-csv-import]] — CSV import for blog articles (sibling app routed through `BlogCsvImportManager`).
@@ -106,7 +104,7 @@ Each aspect documents its own rules. The cluster-level invariants:
 - [[settings-import-history]] — historical import audit.
 - [[plan-gates]] / [[plan-features]] / [[plan-vs-feature-pack]] — gating concept + upsell + extension.
 - [[background-queue-inventory]] — catalogue of all background processes; covers the product CSV-import queue, how rows are processed in chunks, and how to spot a stalled import.
-- [[storefront-architecture]] — the search index read-side (why the storefront can lag after the import finishes).
+- [[storefront-architecture]] — the search index read-side (the lag above).
 - [[inventory-variant-model]] — `quantity_tracking` / `continue_sell` publish defaults map to the per-Variant stock model.
 
 ## Open questions

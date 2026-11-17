@@ -4,7 +4,7 @@ nav_path: "Entity → Credit Note → Attributes & relationships"
 aliases: ["Credit Note attributes", "Credit Note fields", "credit_number", "credit_date", "credit_payment", "Credit Note relationships", "Credit Note 1:1 invoice"]
 tags: [entity, finance, invoicing, refund, credit-note, attributes]
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 0
 ---
 
@@ -47,15 +47,9 @@ A **whole-order** Credit Note is not stored as its own record — it is the rend
 
 Re-downloads re-render fresh from current Order data — see [[credit-note-template-rendering]].
 
-## Relationships
+## Aspect pages
 
-A Credit Note **references** exactly one [[invoice|Invoice]] (the parent it reverses) in its body text, and **carries forward** the [[tax|Tax]] treatment from the Order — its line items reverse the same tax amounts the Invoice originally charged. An Order has **at most one Invoice**, but it can accumulate **one whole-order Credit Note plus one per credited return** — capped by the rule that the total credited must not exceed the Order total.
-
-A Credit Note is **distinct from** but often paired with a **payment refund** ([[orders-payment-refund]]) — the money movement at the payment provider. The refund happens at the gateway; the Credit Note proves it. The two are independent: a merchant can refund without a Credit Note, or issue a Credit Note without refunding (rare — full-cancellation orders that were never paid).
-
-## `credit_payment` only changes what the document PRINTS
-
-The `credit_payment` setting on [[settings-invoicing]] (label: *"Method of payment by credit note"*) is neither a refund instruction nor a payment-status rule. Picking a provider simply relabels the payment line printed on the credit note (and on the invoice) with that provider's storefront name, dated with the credit-note's date, instead of showing the method the customer originally paid with. Nothing is saved to the Order, no money is moved, and no status changes. Default `no_change` — the first dropdown option, *"Do not change the payment method"* — leaves the original method printed. The actual refund is a separate action on [[orders-payment-refund]].
+- [[credit-note-relationships]] — how a Credit Note relates to its parent Invoice, the Order's tax and the payment refund (independent but often paired), and why `credit_payment` only changes what the document prints.
 
 ## Where it appears
 
@@ -69,6 +63,7 @@ The `credit_payment` setting on [[settings-invoicing]] (label: *"Method of payme
 
 ## Related
 
+- [[credit-note-relationships]] — relationships + the `credit_payment` printed-method override.
 - [[credit-note]] — hub.
 - [[order]] — every Credit Note belongs to exactly one Order; an Order holds at most one whole-order note plus one per credited return.
 - [[invoice]] — the Credit Note reverses all or part of the parent Invoice.

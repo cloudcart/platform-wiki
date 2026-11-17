@@ -5,7 +5,7 @@ aliases: ["Pickup point selection", "Office picker", "Locker picker", "To office
 tags: [shipping, couriers, providers, checkout, pickup-points, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -24,7 +24,7 @@ This is the moment the customer commits to "Econt office #42 in Sofia Mladost", 
 Covered:
 
 - When the picker appears and when it's skipped.
-- The carrier's offices API + server-side cache window.
+- The carrier's offices API + server-side cache window (cache and stale pickup points on [[shipping-provider-mech-pickup-points-stale]]).
 - Per-carrier network coverage (Econt, Speedy, BoxNow, Cargus).
 - How the chosen pickup point is stored on the cart and surfaces in the waybill.
 
@@ -64,22 +64,6 @@ The merchant doesn't manage these networks — they belong to the carrier. The c
 
 Checkout offers a point only when the cart fits it: its weight, each item's size and, for a locker, the whole cart in one compartment. A product flagged **Not for parcel lockers** takes locker delivery away from the cart altogether. Rules, the compartment table per network and how "Submit product sizes" (`item_sizes`) relates: [[shipping-provider-mech-locker-fit]].
 
-### Server-side cache window
-
-The list of offices / lockers shown at checkout is server-side cached (Econt's list is cached for 1 day; similar pattern across other carriers). When a carrier adds or closes a location, merchants and customers see the change within the cache window without anyone on the merchant side doing anything. This is intentional — calling the offices API per checkout would be both slow (network round-trip) and rate-limited by carriers.
-
-For "stale-office" support tickets ("I picked an office that turned out to be closed"), the answer is almost always that the carrier closed the office within the cache window and the customer caught the registry mid-update. (verify — exact cache TTL per carrier.)
-
-### The chosen pickup point persists on the saved address — and a stale one can block checkout
-
-The office / locker a customer picks is stored on their **saved shipping address** (`office_id` plus an `office_type` flag — `0` = office, `1` = locker), not only on the live cart. For a logged-in customer this means the choice **survives across sessions**: when they come back and start a new order, the storefront restores the most recent saved address that carries a pickup point and **pre-selects that same office / locker** in the picker (it loads the latest saved address whose `office_id` is set).
-
-That restore is normally a convenience, but it has a failure mode. If the **restored pickup point is no longer valid** — the carrier decommissioned that locker / closed that office, dropped it from its current registry, or changed coverage so no active courier serves it — the shipping-method resolution for the restored address can come back **empty**, and the customer is blocked on the shipping step with the generic red error:
-
-> *"Не можем да открием подходящ метод за доставка за посочения от вас адрес. Моля, променете адреса си …"*
-
-(lang `widget.cart.nfy.no_shipping_method_available` / `widget.checkout.nfy.no_shipping_method_available`). The message asks the customer to recheck the **address** they typed, so the address itself is the obvious suspect — but in this case the typed address is fine; it is the **restored pickup point** that no longer resolves. Re-opening the office / locker picker and choosing a currently-valid pickup point clears the error and lets checkout continue. This is not locker-specific (an office can go stale the same way) and not carrier-specific — it surfaces on whichever courier the stale pickup belonged to.
-
 ### How the chosen pickup point flows downstream
 
 Once chosen at checkout:
@@ -88,6 +72,10 @@ Once chosen at checkout:
 - Surfaces on [[orders-details]] in the shipping section, alongside the carrier and delivery channel.
 - Passed to the carrier's `createBillOfLading` / `createAWB` / equivalent API when [[orders-shipping-waybill]] runs — the carrier uses it to route the package internally.
 - Visible to the customer in the order-confirmation email + their account's order page.
+
+## Aspect pages
+
+- [[shipping-provider-mech-pickup-points-stale]] — the server-side offices / lockers cache window, and how a pickup point saved on the customer's address is restored and, when stale, blocks checkout with the generic red error.
 
 ## Related
 
@@ -98,7 +86,7 @@ Once chosen at checkout:
 - [[shipping-provider-mech-pricing-models]] — per-channel pricing differences.
 - [[shipping-provider-delivery-channels-waybill]] — sister entity-side documentation of the delivery channels and how they map to waybill API calls.
 - [[shipping-provider-checkout-filters]] — what gates whether a channel is even offered at checkout.
-- [[shipping-calc-cascade]] — the "no shipping method available" diagnostic cascade; a stale restored pickup point (above) is the customer-side cause of that same red error.
+- [[shipping-calc-cascade]] — the "no shipping method available" diagnostic cascade; a stale restored pickup point (see [[shipping-provider-mech-pickup-points-stale]]) is the customer-side cause of that same red error.
 - [[shipping-provider-mech-locker-fit]] — whether a cart fits a locker or office, compartment sizes, **Not for parcel lockers**.
 - [[settings-boxes]] — the Delivery boxes screen where packaging dimensions + weights are defined.
 - [[checkout-flow]] — the cart-to-order transition where the picker appears.
@@ -109,4 +97,4 @@ Once chosen at checkout:
 
 ## Open Questions
 
-- ⏸️ Exact cache TTL for the offices / lockers list varies per carrier. Econt is documented at 1 day; others not yet verified.
+The open item on per-carrier cache TTL moved with its section to [[shipping-provider-mech-pickup-points-stale]].

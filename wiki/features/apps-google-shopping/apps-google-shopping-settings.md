@@ -7,12 +7,16 @@ aliases: ["Google Shopping Settings", "GMC settings", "Google Shopping config", 
 tags: [apps, google, shopping, settings, oauth, merchant-center]
 plan_gates: ["google_shopping"]
 created: 2026-05-21
-updated: 2026-06-11
+updated: 2026-11-17
 source_count: 2
 ---
 # Google Shopping → Settings
 
 > Part of [[apps-google-shopping]]. See the hub for the other aspects (attributes, products, status, auto-sync, feed formatter, batch upload).
+
+Aspect pages:
+
+- [[apps-google-shopping-settings-connection]] — the OAuth card: connecting and disconnecting the Google account, what a disconnect clears, token refresh, one account per store.
 
 ## Purpose
 
@@ -46,11 +50,12 @@ Sidebar → Apps → Google Shopping → **Settings tab**. Route: `/admin/apps/g
 The tab shows an **OAuth card** at the top, then **five settings boxes**, each opened via its own Edit slide-over panel. A single Save bar at the bottom (visible only once connected) submits all boxes together.
 
 ### OAuth card (top)
-- When **not connected**: a Google-branded **Sign in with Google** button (`btn-google-signin`). Clicking starts the OAuth flow and redirects to Google's consent screen; a small spinner shows while the redirect is in flight.
-- When **connected**: shows the linked Google account's **avatar**, **name**, and **email**, plus a **Logout** button (confirmation modal, confirm label *"Logout"*).
+
+**Sign in with Google** when not connected; the linked account and a **Logout** button when connected. One connection per store, shared by all admins; disconnecting clears all of the app's settings. Details on [[apps-google-shopping-settings-connection]].
 
 ### Box 1 — Google shoppings (`settings`)
 - **Merchant center ID** — text input. **Always required.**
+- **Google API** — select: *"Content API for Shopping — ends 18 Aug 2026"* (the default for older stores) or *"Merchant API — recommended"*. Tooltip: *"Content API for Shopping is discontinued on 18 August 2026. Switch to Merchant API to migrate this store."* Choosing Merchant API and saving also creates the product data source in Merchant Center; if that fails, the admin gets a notification. Which API is selected changes how product updates are sent ([[apps-google-shopping-auto-sync]]).
 - **The site is verified on Google Shopping** — switch (1/0). When OFF, the next field appears.
 - **Insert the HTML tag** — text input, visible only while not yet verified (`is_verified = 0`). The merchant pastes the Google-issued site-verification HTML tag; **required when `is_verified = 0`**. CloudCart injects this tag into the storefront, and on Google's next crawl verification flips to 1, after which the field is hidden and no longer required.
 
@@ -85,15 +90,6 @@ Dimensions are stored in **millimetres** and auto-converted to **centimetres** w
 ### Site verification required before first save
 `merchant_id` is always required; `html_tag` is required while `is_verified = 0`. The merchant must paste the verification tag before the first successful save. Once Google confirms the tag, it is no longer required.
 
-### Single Google account per store
-The OAuth tokens and the Merchant Center ID are stored at **store level** (one each, not per-admin). After one admin connects, all admins use that connection. To switch accounts, disconnect and reconnect. Multiple Merchant Center connections per store are not supported.
-
-### Token refresh
-Google access tokens expire (~1 hour) and refresh automatically using the stored refresh token. If the merchant revokes CloudCart's access in their Google account, all Google Shopping operations fail until reconnected.
-
-### Connect / disconnect side effects
-On a successful connect, Merchant Center account info is fetched and the [[apps-google-shopping-status]] tab begins polling for feed status. Disconnecting revokes the Google tokens (best-effort), removes the local OAuth data and Merchant Center ID, **and clears ALL of the app's settings** — filters, status mapping, condition, defaults, and verification. On the next connect the merchant reconfigures everything from scratch. The existing Merchant Center feed itself continues (Google keeps the data on their side), and the other tabs become non-functional until re-authenticated.
-
 ### One target country per store
 The integration uses the store's primary operating country for every product in the feed. Multiple target countries (or different countries per product group) from one site are not supported. Merchants targeting several countries typically run a separate CloudCart site per country, each with its own Merchant Center connection.
 
@@ -106,13 +102,11 @@ Automatic product updates is gated by the `google_shopping_update_products` plan
 ### Catalog feed only — no real-time inventory feed
 The integration pushes the **product (catalog) feed** only, including `availability` and `quantity` per variant. There is no separate inventory feed that ships frequent quantity/price-only updates between full pushes. To keep stock current at Google, the merchant re-runs the upload or the per-variant Sync action when stock changes.
 
-### Central OAuth service
-The Sign-in flow routes through CloudCart's central authentication service rather than per-store Google credentials. The merchant returns to this Settings page once consent is granted.
-
 ## Related
 
 - [[apps-google-shopping]] — Google Shopping hub.
 - [[apps-google-connect]] — shared OAuth foundation.
+- [[apps-google-shopping-settings-connection]] — connecting and disconnecting the Google account.
 
 ## Open questions
 

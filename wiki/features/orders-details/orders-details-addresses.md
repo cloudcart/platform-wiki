@@ -7,7 +7,7 @@ aliases: ["Order addresses", "Order shipping address", "Order billing address", 
 tags: [orders, order-details, addresses, shipping-address, billing-address, pickup]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -25,6 +25,10 @@ This page documents the SIDEBAR SECTION as it appears on order details. The full
 
 Sidebar of `/admin/orders/details/<order_id>`, under the **Customer** card. The shipping-address block sits above the billing block; each has its own pencil-icon (edit), **Choose existing address** link (swap), and **Add address** button (when empty).
 
+## Aspect pages
+
+- [[orders-details-addresses-edit-panel]] — the pencil-icon edit panel: plain-address vs office / locker mode, radio-driven submit switching, required pickup fields.
+
 ## What the merchant can do here
 
 ### View
@@ -37,23 +41,7 @@ For an order placed by a **registered customer**, the Customer card also shows t
 
 ### Edit (pencil icon)
 
-Opens a slide-in side-panel (medium width) when the address type is still editable (the gates differ for billing vs shipping — see Business rules). Two layouts depending on whether the order's shipping integration exposes office / locker pickup:
-
-**Plain-address mode** (most carriers):
-
-- Full address form (re-uses the customer-address form template): first name, last name, phone (with international phone validation), country, city (with geo-zone autocomplete), zip, street, etc.
-- **Update address in customer's profile** checkbox (`update_address_in_profile`) — when ON, the address being saved is ALSO written to the customer's saved-addresses list. Default OFF (order-scope only).
-
-**Office / locker mode** (Econt, Speedy, SameDay, EuShipment, BoxNow, etc.):
-
-- Three radio buttons at the top: **To address** / **To office** / **To locker** — BoxNow shows only **Locker**.
-- Switching the radio swaps the form body between three blocks:
-  - **Address block** — full address form.
-  - **Office block** — office picker (autocomplete from `apps.<integration>.offices`) + first name, last name, phone (all required).
-  - **Locker block** — locker picker (autocomplete from `apps.<integration>.lockers`) + first name, last name, phone (all required).
-- Switching the radio also dynamically REWRITES the form's POST action URL to point at the integration's `changePickup` endpoint instead of the standard address-change endpoint.
-
-On success: reloads `#order_shipping_address` (or `#order_billing_address`), `#order_summary`, `#order_history`. Full field catalogue: [[orders-address-edit]].
+Opens a slide-in side-panel when the address type is still editable (gates below). Most carriers get a plain-address form with an **Update address in customer's profile** checkbox; couriers with office / locker pickup add **To address** / **To office** / **To locker** radios that swap the form body and its submit target. Full panel description: [[orders-details-addresses-edit-panel]].
 
 ### Choose existing address (swap)
 
@@ -74,16 +62,6 @@ The address blocks read from the order's shipping- and billing-address snapshots
 The Google Maps thumbnail is gated on a Google Maps API key set in [[settings-cart]] — without it, the thumbnail is hidden but the addresses themselves still display normally.
 
 ## Business rules
-
-### Address-edit form — radio-driven URL switching
-
-When the shipping integration exposes office / locker pickup, switching the radio at the top of the edit panel REWRITES the form's POST action URL on the fly:
-
-- **To address** → `admin.orders.address.shipping.edit` (standard endpoint).
-- **To office** → `apps.<integration>.changePickup?type=office`.
-- **To locker** → `apps.<integration>.changePickup?type=locker`.
-
-So the SAME form submits to different backend endpoints depending on the radio choice. Office / locker submissions also expose **required** first-name / last-name / phone fields that aren't required when editing a plain address.
 
 ### Address change does NOT propagate by default
 
@@ -106,9 +84,9 @@ Being `paid` on its own no longer freezes the billing address — only the invoi
 
 The **line-item** editing gate and the **customer-info** gate are different again — see [[orders-details-products]] and [[orders-details-actions]].
 
-### Office / locker fields are required when in pickup mode
+### Pickup-mode form rules
 
-Switching the radio to **Office** or **Locker** turns first-name, last-name, and phone into REQUIRED fields. The plain-address mode allows partial entries; office / locker mode does not.
+In office / locker mode the radio rewrites the form's submit target and makes first name, last name and phone required — see [[orders-details-addresses-edit-panel]].
 
 ### Fully-digital orders may show no shipping address
 

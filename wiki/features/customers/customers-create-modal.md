@@ -7,7 +7,7 @@ aliases: ["Add customer", "Add customer modal", "Create customer", "Edit custome
 tags: [customers, modal, create, edit, custom-fields, validation]
 plan_gates: ["customers"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 

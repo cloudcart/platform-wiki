@@ -7,7 +7,7 @@ aliases: ["Image Health score", "Health score", "Store image score", "Why did my
 tags: [apps, products, images, score]
 plan_gates: ["image_health"]
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -58,7 +58,7 @@ Revenue is the last 90 days, from paid and completed orders. The weighting lets 
 
 ### The score always covers the whole catalog
 
-The store score, the counts per severity and the most common problems are free, whatever the credits cover. They show how big the problem is before anything is paid for. An image's own score, problems and recommendations need a credit: [[apps-image-health-credits]].
+The store score, the counts per severity and the most common problems are free, whatever the plan. They show how big the problem is before anything is paid for. An image's own score, problems and recommendations are shown for the 50 best-selling images without a plan, and for every image with any plan; its AI problems appear once it has had its AI check: [[apps-image-health-credits]].
 
 ### What moves the score
 

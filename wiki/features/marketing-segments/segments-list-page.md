@@ -7,7 +7,7 @@ aliases: ["Segments list", "Segment table", "Segment list view"]
 tags: [marketing, segments, list, polling]
 plan_gates: ["segments"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -92,6 +92,16 @@ In parallel, the page subscribes to **four broadcast events** over the cc-websoc
 ### Optimistic remove
 
 Successful delete removes the row from the local list immediately, before the server confirms. On failure the row reappears and a toast surfaces the campaign-attachment error from [[marketing-segments]] § Business rules.
+
+### Segments the platform creates for a shortcut
+
+Some shortcuts open a new campaign with its segment already picked, reusing an existing segment with exactly the needed condition or creating it (named after its condition):
+
+- **Follow up abandoned carts** on the Dashboard ([[dashboard-smart-actions]]) — a segment whose only condition is an abandoned cart; every later run reuses that one segment instead of adding another.
+- **Create a campaign** for a restocked product on [[products-missing-product]] — a segment of that variant's back-in-stock subscribers.
+- A predefined campaign template ([[campaigns-predefined-segment-tags]]).
+
+A merchant who finds an unfamiliar segment in the list can usually trace it to one of these. Renaming it is safe (the lookup goes by condition, not name); adding a second condition to the abandoned-cart segment means the shortcut no longer finds it and creates a fresh one next time.
 
 ## Related
 

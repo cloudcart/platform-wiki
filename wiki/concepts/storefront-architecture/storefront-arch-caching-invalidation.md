@@ -5,7 +5,7 @@ aliases: ["Storefront caching", "Storefront invalidation", "Full-page cache", "P
 tags: [storefront, cache, invalidation, themes, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -17,7 +17,7 @@ source_count: 5
 
 Storefront pages can be cached at three layers, each with its own invalidation rules:
 
-1. **The platform's full-page cache** — the finished HTML of the home page, product, category, listing, search, tag, vendor, bundle, blog and static / Dynamic pages (plus sitemap and feed), replayed to the next visitor. **Guests: 20 minutes** from the visit that rendered the copy. **Crawlers: a separate copy kept 1–2 days** (a random lifetime per page). Maintenance page: 5 minutes. No save in the admin clears it — the cached copy is served until it expires. Every response carries `X-Cache`: `HIT` (served from the cache), `MISS` (rendered and stored now) or `BYPASS` (not cached); a cached page also carries `X-Cache-Expires`, the date and time (ISO 8601) the served copy expires, after which the next visit renders fresh. The store's whole cache, guests and crawlers, is dropped only by the Admin GraphQL `purgeStorefrontCache` mutation ([[admin-graphql-api]]), a logo change made through that API, or CloudCart staff; no admin screen has a clear-cache button.
+1. **The platform's full-page cache** — the finished HTML of the home page, product, category, listing, search, tag, vendor, bundle, blog and static / Dynamic pages (plus sitemap and feed), replayed to the next visitor. **Guests: 20 minutes** from the visit that rendered the copy. **Crawlers: a separate copy kept 1–2 days** (a random lifetime per page). Maintenance page: 5 minutes. No save in the admin clears it — the cached copy is served until it expires; the saves differ only in which internal caches they renew (see Contrasts). Every response carries `X-Cache`: `HIT` (served from the cache), `MISS` (rendered and stored now) or `BYPASS` (not cached); a cached page also carries `X-Cache-Expires`, the date and time (ISO 8601) the served copy expires, after which the next visit renders fresh. The store's whole cache, guests and crawlers, is dropped only by the Admin GraphQL `purgeStorefrontCache` mutation ([[admin-graphql-api]]), a logo change made through that API, or CloudCart staff; no admin screen has a clear-cache button.
 2. **Per-theme compiled templates** — each (merchant, theme, template) is compiled and cached separately, and is rebuilt automatically the next time a request hits it after the theme author ships a new template file. One merchant's recompile never invalidates another's, so a theme switch on one store leaves other stores' compiled templates untouched.
 3. **Browser + intermediate CDN** — driven by the asset URL's `?<last_build>` or `?<stylesheet_version>` query string (see [[storefront-arch-css-assets]]). Asset bytes are served with long-lived `Cache-Control`; cache-busting relies on the URL query string flipping, so the platform cannot purge a visitor's browser cache directly — it can only emit a different URL.
 
@@ -25,7 +25,7 @@ Storefront pages can be cached at three layers, each with its own invalidation r
 
 **Only guests and crawlers are full-page-cached — signed-in customers always render fresh.** Because the key is per customer *group* (`cgid`), not per individual customer, a logged-in customer (and any browser signed in to the store's admin) **bypasses the full-page cache entirely** and gets a freshly rendered page on every request. The reason is leak-avoidance: per-customer content in the HTML (wishlist hearts, the header wishlist, the cart) is *not* part of the key, so a shared group copy would show one shopper's state to another. So if a merchant reports that a *logged-in* customer sees up-to-date content while a *guest* still sees a stale page (or vice-versa), this split is why.
 
-No admin save clears the full-page cache, so guests may see the old page for up to 20 minutes and crawlers for up to 2 days. The saves differ only in which internal caches they renew (below).
+**A cached copy carries no visitor's cookies** (since 13.11.2026). The cache neither stores nor replays the cookies a page sets, and every guest served a cached copy gets their own visitor identity. Before, every guest served a copy during its 20 minutes took on the first visitor's identity, so the store recognised them as that person: for example their product reviews were saved under that person's name ([[apps-product-review-submission]]).
 
 ## Scope
 

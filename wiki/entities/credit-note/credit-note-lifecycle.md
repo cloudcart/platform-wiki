@@ -4,7 +4,7 @@ nav_path: "Entity → Credit Note → Lifecycle"
 aliases: ["Credit Note lifecycle", "Credit Note states", "Credit Note eligibility", "Create credit note", "View credit note dropdown", "One credit note per order", "Cancel credit note"]
 tags: [entity, finance, invoicing, refund, credit-note, lifecycle]
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 0
 ---
 
@@ -65,42 +65,15 @@ Clicking **Send credit note** queues a notification email through the platform's
 
 ### 5. Permanent in audit trail
 
-See "Once issued, the number is permanent" below.
+See *Once issued, the number is permanent* on [[credit-note-lifecycle-business-rules]].
 
 ## Business rules
 
-### One WHOLE-ORDER Credit Note per Order — partial credits go through returns
+The rules that bound the lifecycle — one whole-order note per Order (partial credits go through returns), the over-credit ceiling, the status lock issuing puts on the Order, permanence of the number, the missing merchant-facing cancel, and the per-action side effects — are on [[credit-note-lifecycle-business-rules]].
 
-The **View credit note** dropdown issues exactly one Credit Note per Order, for the Order's totals as they stand at issuance. It has no partial-amount field and no way to stage a second one.
+## Aspect pages
 
-"Edit the Order down first, then credit the remainder" is **not** a workable sequence: a Credit Note requires an invoice number, and an invoiced Order can no longer be edited at all ([[orders-details-products]]). The intended path for a partial credit is a **return** — raise it for the affected lines and issue that return's own Credit Note ([[orders-returns-lifecycle]]). An Order can accumulate several of those over time.
-
-Note that issuing a **partial** Credit Note closes off the whole-order route: once part of the Order is fiscally credited, it can no longer be reversed as a whole.
-
-### The total credited can never exceed the Order total
-
-Every non-cancelled Credit Note on an Order — whole-order and partial alike — counts toward one ceiling: the Order's own total. Issuing a note that would push the running sum past it is rejected with *"Issuing this credit note would exceed the order total."* (`order.return.err.over_credit`).
-
-### Issuing a Credit Note LOCKS the Order's status
-
-Once a cancelled or refunded Order carries a Credit Note **or** a return record, its status can no longer be moved back to a normal (non-reversal) status: *"The order is locked after a cancellation/refund — its status can no longer be changed."* (`order.err.locked_after_reversal`). Toggling between `cancelled` and `refunded` stays allowed. See [[orders-credit-numbering]].
-
-Likewise, a **return** whose Credit Note has been issued can no longer be cancelled.
-
-### Once issued, the number is permanent
-
-After successful issuance, the Credit Note number is permanent — the audit trail keeps it even if the Order is later changed (line edits, status flips) or deleted (the cancelled Credit Note may remain as an orphan record for tax compliance). The platform does NOT typically allow re-issuing for the same Order.
-
-### Cancel-Credit-Note may not have merchant-facing UI
-
-The Invoicing service exposes a "cancel credit note" operation for cases where one was issued in error, but there may NOT be a merchant-facing button. The merchant may need to contact CloudCart support.
-
-### Permission and side effects
-
-- Standard orders permission scope; external invoicing Apps may add per-App permissions.
-- **Create credit note** → consumes sequence number; may trigger external system creation; updates Order meta.
-- **Send credit note** → queues a customer-notification job — see [[credit-note-send-flow]].
-- **Download credit note** → no side effect (read-only).
+- [[credit-note-lifecycle-business-rules]] — one whole-order Credit Note per Order, the order-total ceiling, the status lock, number permanence, cancel without a merchant button, permissions and side effects.
 
 ## Where it appears
 
@@ -111,6 +84,7 @@ The Invoicing service exposes a "cancel credit note" operation for cases where o
 
 ## Related
 
+- [[credit-note-lifecycle-business-rules]] — the lifecycle's business rules.
 - [[credit-note]] — hub.
 - [[order]] — eligibility depends on the Order's status + payment state.
 - [[invoice]] — eligibility typically requires a paid Invoice attached.

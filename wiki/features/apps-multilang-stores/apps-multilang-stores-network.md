@@ -7,7 +7,7 @@ aliases: ["Multilang network mechanics", "Master vs sister site", "Multilang cro
 tags: [apps, administration, multilang, stores, sister-sites, provisioning]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -73,6 +73,8 @@ The submitted domain is stored on the new site record and the install job is dis
 ### Cross-site admin SSO via one-time login code
 
 The "Switch to this sister" admin button mints a one-time code and redirects to `<sister_url>/admin/login?code=<code>&target=<deep-link>`. The sister site recognises the code, authenticates the same owner without re-entering credentials, and lands them on the deep-link target. If the master admin is a moderator (not owner), the platform looks up the same moderator's email on the sister site and generates the code for THAT admin if it exists.
+
+The address the button sends the merchant to is always the linked store's own current address, taken from the Multilang list of linked stores (any of them, not only the master), never from the link itself (since 11.11.2026). A link to a store that is not linked, or with no valid store, brings the merchant back to the Multilang app page instead of an error page. Before, a switch link without a domain in it ended in an error.
 
 ### Delete is a HARD delete — no grace period
 

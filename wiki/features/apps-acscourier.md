@@ -7,14 +7,14 @@ aliases: ["ACS Courier", "ACS Greece", "ACS courier", "ACS Smartpoint", "ACS pic
 tags: [apps, shipping, courier, greece, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 5
 ---
 # ACS Courier (Greece)
 
 ## Purpose
 
-**ACS Courier** integration — the largest privately-owned courier in Greece (owned by Quest Holdings). It ships within Greece, following the standard OmniShip flow: quotes → bill-of-lading → tracking via [[orders-shipping-waybill]].
+**ACS Courier** integration — the largest privately-owned courier in Greece (owned by Quest Holdings). It follows the standard OmniShip flow (Greece coverage under Business rules): quotes → bill-of-lading → tracking via [[orders-shipping-waybill]].
 
 ## Where to find it
 
@@ -69,7 +69,7 @@ Company ID + Company password authenticate the merchant's organisation; Username
 - **Postal code of the settlement** (`input_zipcode`) — text input. Required.
 
 ### 4–5. Services / per-channel rate cards
-ACS supports two delivery channels — **address** (door) and **office** (pickup). Smartpoint / locker points are offered in the office channel. An office destination uses the office's own station. Standard rate cards per channel.
+ACS supports two delivery channels — **address** (door) and **office** (pickup). Smartpoint / locker points are offered in the office channel. An office destination uses the office's own station.
 
 ### 6–7. Geo zones / Payment providers — standard.
 
@@ -94,14 +94,7 @@ ACS supports two delivery channels — **address** (door) and **office** (pickup
 
 ### Pricing models
 
-The merchant picks ONE pricing model per shipping rate:
-
-- **AcsCourier calculator** — live API quote at checkout.
-- **AcsCourier calculator + processing fee** — API quote plus a fixed processing fee.
-- **AcsCourier calculator + free shipping** — API quote zeroed out for the customer.
-- **Fixed value at price without AcsCourier calculator** — flat price tier per order subtotal.
-- **Fixed value by weight without AcsCourier calculator** — flat price tier per package weight.
-- **Fixed value for price and weight without AcsCourier calculator** — combined price + weight matrix.
+The merchant picks ONE pricing model per shipping rate — the six types, with their labels, are under *Per-channel delivery pricing* below.
 
 ## Business rules
 
@@ -127,20 +120,20 @@ Offices refresh daily and cities weekly, when a store loads or saves its ACS set
 
 ## Per-channel delivery pricing
 
-ACS Courier delivers to **address** and to **office** — each of its **2** delivery channels (to **address** and to **office**) is a separate rate card with its own enable toggle (`to_address` / `to_office`) and a **Delivery price calculation** type. When the merchant picks a type, the rate card reveals these fields:
+Each of ACS Courier's **2** delivery channels (to **address** and to **office**) is a separate rate card with its own enable toggle (`to_address` / `to_office`) and a **Delivery price calculation** type. When the merchant picks a type, the rate card reveals these fields:
 
-- `calculator` — the real-time ACS Courier quote; **no extra field** of its own.
-- `calculator_fixed` — the ACS Courier quote **plus a fixed fee** you enter in the **Parcel processing Fee** field (`fixed_price_<channel>`).
-- `free` — the ACS Courier quote, but **free above a threshold** you set in **Minimum Order Value for Free Delivery** (`free_shipping_total_<channel>`); below it the customer pays the quote.
-- `fixed_price` — a **Fixed value by price** rate table: rows keyed by **cart subtotal** (`from` / `to` / `amount`); the courier quote is ignored.
-- `fixed_weight` — a **Fixed value by weight** rate table: rows keyed by **total weight**.
-- `price_and_weight` — a combined table keyed by **both cart subtotal and weight**.
+- `calculator` (**AcsCourier calculator**) — the real-time ACS Courier quote; **no extra field** of its own.
+- `calculator_fixed` (**AcsCourier calculator + processing fee**) — the ACS Courier quote **plus a fixed fee** you enter in the **Parcel processing Fee** field (`fixed_price_<channel>`).
+- `free` (**AcsCourier calculator + free shipping**) — the ACS Courier quote, but **free above a threshold** you set in **Minimum Order Value for Free Delivery** (`free_shipping_total_<channel>`); below it the customer pays the quote.
+- `fixed_price` (**Fixed value at price without AcsCourier calculator**) — a **Fixed value by price** rate table: rows keyed by **cart subtotal** (`from` / `to` / `amount`); the courier quote is ignored.
+- `fixed_weight` (**Fixed value by weight without AcsCourier calculator**) — a **Fixed value by weight** rate table: rows keyed by **total weight**.
+- `price_and_weight` (**Fixed value for price and weight without AcsCourier calculator**) — a combined table keyed by **both cart subtotal and weight**.
 
 The calculator-based types also expose an optional **Fallback price** rate table, used only when the live quote can't return a price; the `fixed_*` types need no fallback (their table **is** the price). **Every** type also adds a **per-category** sub-table ("Set different pricing conditions for products in category/ies") for charging chosen categories differently. Full field mechanics + rate-row semantics: [[shipping-calc-rate-card-fields]] and [[shipping-calc-rate-models]].
 
 ## Related
 
-- [[shipping-calc-rate-models]] — rate-table semantics: when a method uses a from/to rate table (по тегло / по цена), an **empty upper bound (`до` / `to`) means no upper limit — the bracket runs to infinity** (both bounds inclusive). A blank top row is intended, not invalid, and never hides the method at checkout.
+- [[shipping-calc-rate-models]] — rate-table semantics (по тегло / по цена): an **empty upper bound (`до` / `to`) means no upper limit** (both bounds inclusive); a blank top row is intended and never hides the method at checkout.
 - [[apps-acscourier-pickup-vouchers]] — pickup list and voucher rules.
 - [[apps]] — App Store.
 - [[apps-speedex]] — alternative Greek courier.

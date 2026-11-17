@@ -7,7 +7,7 @@ aliases: ["Custom fields storefront UX", "Custom fields My-Account profile", "Cu
 tags: [customers, custom-fields, storefront, checkout, my-account]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 

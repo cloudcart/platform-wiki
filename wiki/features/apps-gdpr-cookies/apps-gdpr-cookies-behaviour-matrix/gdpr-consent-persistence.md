@@ -7,7 +7,7 @@ aliases: ["banner keeps coming back", "banner returns after reload", "банер
 tags: [apps, gdpr, cookies, consent, troubleshooting, support]
 plan_gates: []
 created: 2026-08-08
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -58,7 +58,7 @@ Re-open the settings (a `#cookie-settings` link, see [[apps-gdpr-cookies-bar-wal
 
 ### A switch that starts off is usually a merchant setting
 
-Before any answer, each switch starts at its group's **Default state** ([[apps-gdpr-cookies-groups]]). A store whose optional groups are off by default shows them off on the first open: a configured opt-in posture, not a lost value. That setting does not change what the tracking apps do before an answer ([[apps-gdpr-overview-script-gating]]).
+Before any answer, each switch starts at its group's **Default state** ([[apps-gdpr-cookies-groups]]). A store whose optional groups are off by default shows them off on the first open: a configured opt-in posture, not a lost value. The same setting keeps those groups' tracking apps waiting until the visitor accepts ([[apps-gdpr-overview-script-gating]]).
 
 ## Support playbook — "the cookie banner keeps coming back"
 

@@ -7,7 +7,7 @@ aliases: ["Products", "Product list", "Product editor", "Catalog", "Продук
 tags: [products, catalog, editor, core]
 plan_gates: ["products"]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 15
 ---
 # Products
@@ -33,14 +33,14 @@ The page title reads "Products" and the address is `/admin/products`. On the Edi
 
 Aspect pages (read the one that matches the question):
 
-- [[products-list-view]] — list mode: header counter, search and filter bar, list columns, per-row inline actions, Import / Add product entry points.
-- [[products-editor]] — single-product editor: Details / Media / Product type settings / Categories / Metafields / Brand / Suppliers / SEO / Linked / Extend functionality, the aside cards and the save flow.
-- [[products-variants-matrix]] — setting up variants, the **Edit Variant options** window, the **Edit Variant** side panel, the Inventory card on the editor, per-variant bulk actions, variant rename / merge cascades.
-- [[products-bulk-actions]] — the list's **Tools** menu: bulk action catalogue, the bulk-action sub-popup mechanics, no-category guards on Publish, bulk duplicate.
-- [[products-ai-content]] — ShopperPen by CloudIO side panel: description, short description and meta description generation, token cost, stored results with Keep / Copy text, RankMaster AI and VisionSense AI.
-- [[products-change-log-link]] — how the Change log modal is launched from this screen; see [[products-change-log]] for the modal's contents.
-- [[products-editor-video]] — the product's YouTube video: accepted links, "Url is not valid", gallery place.
-- [[products-known-issues]] — by-design quirks and known-bugs catalogue specific to the Products list / editor.
+- [[products-list-view]] — list mode: header counter, search / filters, columns, row actions, Import / Add product.
+- [[products-editor]] — the single-product editor: its cards, aside and save flow.
+- [[products-variants-matrix]] — setting up and editing variants, the Inventory card, variant bulk actions and cascades.
+- [[products-bulk-actions]] — the list's **Tools** menu of bulk actions.
+- [[products-ai-content]] — ShopperPen by CloudIO AI text generation (with RankMaster AI and VisionSense AI).
+- [[products-change-log-link]] — launching the Change log modal; contents on [[products-change-log]].
+- [[products-editor-video]] — the product's YouTube video.
+- [[products-known-issues]] — by-design quirks and known bugs of the Products list / editor.
 
 ## What the merchant can do here
 
@@ -63,7 +63,7 @@ Aspect pages (read the one that matches the question):
 
 ### Plan gate
 
-The merchant's `products` plan-feature quota caps the total product count; the header counter shows current vs max. When the cap is reached, **Add product** and **Import** open the plan-upgrade window straight away, with *"You have reached the maximum number of products you can create ({used} out of {current}). You must upgrade your plan to continue."* It lets the merchant upgrade or buy an add-on pack of extra product slots. Existing products keep working — only NEW additions block.
+When the `products` plan-feature quota is reached, **Add product** and **Import** open the plan-upgrade window straight away, with *"You have reached the maximum number of products you can create ({used} out of {current}). You must upgrade your plan to continue."* It lets the merchant upgrade or buy an add-on pack of extra product slots. Existing products keep working — only NEW additions block.
 
 **Bundles are NOT counted** against the `products` quota — they have their own `bundles` quota (a merchant maxed out on products can still create bundles).
 
@@ -71,7 +71,7 @@ The merchant's `products` plan-feature quota caps the total product count; the h
 
 Aspect-specific rules live on the relevant sub-page. The three rules that span both list and editor:
 
-- **Draft vs Hidden** — a Draft product is invisible *anywhere* on the storefront (even direct URL → 404). A Hidden product IS published but doesn't appear in listings / search — customers can still reach it via the direct product URL. Useful for private promotion campaigns. Merchants asking *"I sent the link but customer says it doesn't work"* should check both flags.
+- **Draft vs Hidden** — a Draft product is invisible *anywhere* on the storefront (even direct URL → 404); a Hidden one IS published but missing from listings / search, reachable only by direct URL. Useful for private promotion campaigns. Merchants asking *"I sent the link but customer says it doesn't work"* should check both flags.
 - **Category required** — only a draft can be stored without a main category. The editor asks for one on every save, with the **Published** switch on or off ([[products-editor]]). The [[products-bulk-actions|bulk Publish]] action silently drops uncategorised products from the batch.
 - **Side effects on save fire on every save (admin OR API)** — search-index re-index, smart-collection re-evaluation ([[products-smart-collections]]), storefront cache flush. **EXCEPT** the merchant-visible `product.created` / `product.updated` webhooks fire ONLY from admin-panel saves — REST API v2 saves, background imports (CSV / XML / ERP), smart-collection re-evaluation and storefront stock decrement DO NOT fire them. See [[settings-hooks]] and [[products-known-issues]] for the coverage gap.
 
@@ -81,7 +81,7 @@ The `products` permission section is required. Moderators without it cannot acce
 
 ## Programmatic access
 
-The data this screen manages can also be read / written via **JSON-API v2** — see [[api-products]], [[api-variants]], [[api-images]]. Same save side-effects apply (except merchant-visible webhooks — see the cross-cutting rule above). The change-log records `api2` as the actor for these writes — useful for *"the merchant didn't change anything"* tickets ([[products-change-log]]). See [[json-api-v2]] for auth + rate limits.
+The data this screen manages can also be read / written via **JSON-API v2** — see [[api-products]], [[api-variants]], [[api-images]]. The change-log records `api2` as the actor for these writes — useful for *"the merchant didn't change anything"* tickets ([[products-change-log]]). See [[json-api-v2]] for auth + rate limits.
 
 ## Related
 

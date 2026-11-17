@@ -7,7 +7,7 @@ aliases: ["Channel logs table", "Channel logs columns", "Channel logs filters", 
 tags: [marketing, channels, logs, table, filters, search]
 plan_gates: ["campaign.channel.email", "campaign.channel.sms_msghub_message", "campaign.channel.sms_nth_message", "campaign.channel.web_push", "viber_messages"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -50,7 +50,7 @@ Left-to-right:
 |--------|---------------|
 | **Channel** | Channel-icon cell. Tooltip *"Preview message"*. Clicking the icon opens [[channels-logs-message-preview]] with that row's data. |
 | **Subscriber** | Full name (first + last) of the recipient. *"N/A"* if no subscriber linked. *"Deleted Subscriber (ID: ...)"* if the subscriber was deleted after the send — see [[channels-logs-subscriber-drilldown]]. Click handler opens *Subscriber details* (disabled for deleted / missing). |
-| **Destination** | The channel identifier — email address (Email), phone in E.164 (SMS / Viber), push endpoint URL or browser fingerprint (Web Push). Shows the *"Subscriber does not accept marketing"* warning below the identifier when `accept_marketing = 0`. |
+| **Destination** | The channel identifier — email address (Email), phone in E.164 (SMS / Viber), push endpoint URL or browser fingerprint (Web Push). Shows the *"Subscriber does not accept marketing"* warning below the identifier when `accept_marketing = 0`. A row that carries the reason a campaign step was not carried out shows that reason in red instead; such rows have no channel, so they appear in the campaign statistics Logs modal (same table) and not here ([[channels-logs-row-lifecycle]]). |
 | **Segment** | Name of the segment the recipient was matched on when the send was triggered (empty for sends not tied to a segment). Compact text styling. |
 | **Campaign** | Name of the campaign that triggered the send (empty for system-message sends — those have only a system-message label, see [[channels-logs-system-vs-campaign]]). |
 | **Status** | Coloured status pill — see [[channels-logs-status-vocabulary]] for the full vocabulary + colour mapping. |

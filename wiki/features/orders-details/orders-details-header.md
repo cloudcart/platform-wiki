@@ -7,7 +7,7 @@ aliases: ["Order header", "Order details header", "Order breadcrumb", "Order too
 tags: [orders, order-details, header, toolbar, status-pill, draft, returns]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -22,6 +22,11 @@ The top strip of the order details page: breadcrumb + status pill on the left, p
 ## Where to find it
 
 Always visible at the top of `/admin/orders/details/<order_id>` — the merchant doesn't need to scroll. Status changes happen here (via the pill) and most "one-shot" order-level actions (print, copy link, cancel, archive) live in the right-hand toolbar.
+
+## Aspect pages
+
+- [[orders-details-header-draft-alert]] — the draft banner, why **Create order** is disabled, other button states, the manual-order checkout link.
+- [[orders-details-header-status-badge]] — statuses the pill omits, the draft-only **Cancelled** option, the **Fulfilled** badge substitution, the badge colour scheme.
 
 ## What the merchant can do here
 
@@ -58,32 +63,9 @@ The toolbar's contents are state-conditional and app-conditional. **A draft orde
 ### There is no longer a "Credit note" dropdown
 
 The old order-level **Credit note** menu (Create / Download / Send credit note) has been **removed from the toolbar**. Whole-order credit notes are now issued **per return**, from the **Returns & exchanges** box — see [[orders-details-returns]]. Credit notes created under the old flow remain downloadable from the returns list and from [[orders-invoices]]; the accounting model itself is unchanged ([[orders-credit]]).
+### Draft alert and Create order
 
-### Draft alert (only when `is_draft = 1`)
-
-A warning banner is rendered for orders in draft state. The content is composed dynamically, and **each fragment appears only when that specific piece is missing**:
-
-- No line items → *"… add products …"* fragment.
-- No payment record on the order → *"… select payment …"* fragment.
-- No shipping record on the order → *"… configure shipping …"* fragment. Skipped entirely when the order has **only digital products** (nothing to ship), so a digital-only draft is never held back for shipping.
-
-### 🔴 ANY ONE missing piece disables Create order — not all three
-
-The **Create order** button is disabled when **products OR payment OR shipping** is missing. It is not a case of "all three must be missing"; a draft that has products and payment but no shipping record is blocked exactly the same way.
-
-This matters when reading a merchant's report. Because the fragments are per-piece, **the banner text tells you precisely what is missing** — a banner naming only delivery means products and payment are recorded and only the shipping record is absent. Conversely, a disabled button is **not** evidence that all three are missing, and it is not evidence of a validation fault: it is the designed response to the one piece that is not there.
-
-Two traps when checking the order's data against the banner:
-
-- **The payment shown is the newest record.** The order's payment is read as the most recent payment row, so older rows left behind by earlier changes of method are irrelevant — one current record is enough to satisfy the check, and several stale ones do not block anything.
-- **A courier being visible and selected on screen is not the same as a shipping record existing.** If the courier returned a quote but the rate never got written to the order, there is no shipping record and the draft stays blocked — the screen shows a chosen courier while the banner correctly reports delivery as missing. Investigate why the rate is empty ([[orders-details-shipping]]), not why the button is disabled.
-
-**Other button states:**
-
-- Order ready but not confirmed → **Create order** button enabled + (for online payments) a second **Create order and send to client** button (creates the order AND emails the customer a payment link).
-- Order confirmed but waiting for online payment → manual-order help text + the customer's checkout URL with a copy-to-clipboard action and a **Send as email** button.
-
-See [[orders-add]] for the manual-order-add flow that produces this draft state.
+On a draft (`is_draft = 1`) a yellow banner names each missing piece — products, payment, shipping — and **Create order** stays disabled while **any one** of them is missing. The per-fragment rules, the two data traps, the other button states and the copy-to-clipboard checkout link are on [[orders-details-header-draft-alert]].
 
 ## Settings & fields
 
@@ -96,31 +78,9 @@ The header itself has no editable fields — every control is an action button o
 
 ## Business rules
 
-### Status pill omits five statuses
+### Status pill and badge rules
 
-The status dropdown surfaced from the breadcrumb pill OMITS five statuses: `chargebacked`, `disputed`, `timeouted`, `failed`, `voided`. The merchant cannot move an order INTO them from this pill: `chargebacked` and `voided` come from payment events, and `failed` and `timeouted` remain on older orders only (a declined or timed-out payment now leaves the order `cancelled`).
-
-### Status pill — draft orders only see "Cancelled"
-
-For orders with `is_draft = 1` AND status != `cancelled`, the pill shows the draft-state badge and the dropdown is filtered to ONLY offer **Cancelled** as a target. Drafts can't transition to paid / completed / etc. via the pill — the merchant must use the **Create order** action on the draft alert first.
-
-### The badge reads "Fulfilled" instead of the order status once the order is fulfilled
-
-A frequent *"why does my paid order say Fulfilled?"* question. Whenever the order's **fulfillment status is `fulfilled`** and its order status is **not** `completed` and **not** `cancelled`, the badge shows the word **Fulfilled** — the fulfillment state, not the order status. A `paid` + fulfilled order therefore displays **Fulfilled**, even though its status is still `paid`. A draft shows **Draft** the same way.
-
-This is display-only substitution: nothing has changed on the order, the status is still `paid`, and the badge keeps the **colour** of the real status (green for `paid`). The same substitution is applied in the **Status** column of the [[orders]] list, so the two surfaces agree. It does **not** apply to customer emails or campaign merge fields — those still print the real status. To read the underlying status, open the pill: the dropdown is built from the real status.
-
-### Status pill colour scheme (verified)
-
-The status badge's CSS class depends on combined state:
-
-- **Completed** → green (`badge-green`).
-- **Paid** → green (`badge-green`).
-- **Pending** + `status_fulfillment = not_fulfilled` → orange.
-- **Pending** + `status_fulfillment = fulfilled` → purple.
-- **Cancelled** → red (`badge-red`).
-- **Any custom status** → blue (`badge-blue`).
-- **Archived** → gray (`badge-gray`).
+The pill omits five statuses, a draft only offers **Cancelled**, the badge reads **Fulfilled** on a fulfilled non-completed order, and its colour follows the combined state. Detail on [[orders-details-header-status-badge]].
 
 ### Cancel-order conditions
 
@@ -129,10 +89,6 @@ The one-click **Cancel order** menu item shows only for a `pending` order with e
 ### When "Issue return" is shown
 
 The action appears only when the order is **returnable**: it has not already been fully returned, its status is not one of the negative statuses (cancelled / refunded / voided / failed / chargebacked / disputed / timeouted), and it has either an **invoice number** already or has reached the point where one would be issued (`paid` / `completed` / fulfilled / fully digital). A pending, un-invoiced order is therefore NOT returnable and shows no Issue-return button — cancel it instead.
-
-### Manual-order copy-to-clipboard checkout link
-
-When the order is a manually-created draft awaiting the customer's online payment, the draft alert surfaces the encrypted checkout-resume URL (`/checkout/order/<increment_hash>/<encrypted_order_number>`). The link is partially truncated for display but copyable in full — clicking it copies the URL, then a tooltip flips to *"Link copied"*. The same URL also drives a **Send as email** action. On this link, `manual_order_payments` limits the methods only for an order created in the admin.
 
 ### Side effects of save
 

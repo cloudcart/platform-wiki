@@ -7,7 +7,7 @@ aliases: ["Geo Zones", "Geographic zones", "Shipping zones", "Tax zones", "Geo-Ð
 tags: [settings, geo, shipping, tax, zones]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 12
 ---
 # Geo Zones
@@ -86,6 +86,10 @@ Each cross-cutting rule is documented on its own aspect page. Slim summary:
 ### Permissions
 
 Sits under the standard settings permission scope. The bulk-delete endpoint URL is `/admin/api/core/settings/geo-zones` (DELETE) â€” protected by the same middleware as the rest of Settings (`hasApiPermission:settings,...`).
+
+### Through the Admin GraphQL API
+
+Zones can also be created and changed through the [[admin-graphql-api]], with the same rule fields and the same checks as this form. Since 4 November 2026 a zone with rules can be saved that way; before, saving rules through the API always failed and an update was not checked.
 
 ### Consumed across shipping, tax, and discounts
 

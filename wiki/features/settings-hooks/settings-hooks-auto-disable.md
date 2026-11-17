@@ -7,7 +7,7 @@ aliases: ["Webhook auto-disable", "Auto-disable webhook", "Permanent failure", "
 tags: [settings, webhooks, failures, integrations]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-11
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -78,7 +78,7 @@ This means receivers **should not echo back the request payload verbatim in 4xx 
 After auto-delete:
 - The row is gone — no manual re-enable path.
 - No further alerts about this webhook (because there's no row to alert about).
-- The merchant must add the webhook again from scratch via the create modal — see [[settings-hooks-modal]].
+- Recreate it from scratch via the create modal ([[settings-hooks-modal]]).
 
 ### Auto-re-enable behaviour (manual flip back ON)
 
@@ -91,7 +91,7 @@ If a transient 503 turns into a 404 mid-retry (e.g. the receiver redeploys with 
 ## Business rules
 
 - **Permanent codes are a fixed list — not "any 4xx".** HTTP **408** (Request Timeout) and **429** (Too Many Requests) are explicitly NOT in the permanent list — they trigger retries instead. A receiver wanting to throttle CloudCart should return 429.
-- **Receivers can opt themselves out without admin access.** Returning the `please unsubscribe me` phrase in a 4xx / 5xx error response deletes the webhook on CloudCart's side without the merchant ever logging in. This is intentional but caught out merchants in the past when their developer added the phrase to a generic error template. Note that the phrase must travel through the exception message (any non-2xx response qualifies); a 200 OK with the phrase in body does NOT trigger it.
+- **Receivers can opt themselves out without admin access.** Returning the `please unsubscribe me` phrase in a 4xx / 5xx error response deletes the webhook on CloudCart's side without the merchant ever logging in. This is intentional but caught out merchants in the past when their developer added the phrase to a generic error template. The phrase must travel through the exception message (any non-2xx response qualifies); a 200 OK does not.
 - **Auto-disable triggers a fresh notification chain on re-enable.** Merchants who silenced past alerts should know that re-enabling resets the suppression — they will get pinged again on the next break.
 - **Auto-disable after 6 transient failures sends an email too**, not just a panel alert — the email fires when the webhook actually flips to disabled. See [[settings-hooks-retry]] "Final give-up" for the full mechanism.
 

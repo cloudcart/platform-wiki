@@ -7,11 +7,11 @@ aliases: ["Payouts enabled status", "Payouts Disabled CloudCart Pay", "Payout St
 tags: [paymentproviders, payment-providers, cloudcart-pay, payouts, capability, status]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-10-06
+updated: 2026-11-17
 source_count: 2
 ---
 
-> Part of [[payment-providers-cloudcart-pay-payouts]]. See the hub for the other aspects (bank accounts, schedule and limits).
+> Part of [[payment-providers-cloudcart-pay-payouts]]. See the hub for the other aspects (payout history, bank accounts, schedule and limits).
 
 # Payouts — payout status
 
@@ -27,7 +27,7 @@ Settings → Payment methods → CloudCart Pay → **Payouts** tab → **Payout 
 
 - **Read the payouts badge**: **Enabled** or **Disabled**.
 - **Read the default currency** of the account, when it has one.
-- **Refresh** the card and the bank accounts below it.
+- See the card current as of the moment the tab opened; there is no **Refresh** button (removed 16.11.2026). Reopening the tab or reloading the page reads it again.
 
 ## Settings & fields
 
@@ -35,7 +35,6 @@ Settings → Payment methods → CloudCart Pay → **Payouts** tab → **Payout 
 |---|---|
 | **Payouts** badge | Green **Enabled** when payouts are active on the account; amber **Disabled** otherwise. |
 | **Default Currency** (Валута по подразбиране) | The account's default currency, e.g. EUR — shown when set. |
-| **Refresh** (Обнови) | Reads the account again. |
 
 ## Business rules
 
@@ -55,7 +54,7 @@ Without a connected account the card shows *"Please complete the onboarding proc
 
 ### Live reading
 
-The card is read live from the connected account each time the tab opens or **Refresh** is clicked; nothing is stored in the store.
+The card is read live from the connected account each time the tab opens; nothing is stored in the store. The card had a **Refresh** button until 16.11.2026; it was removed because it only re-read the same account settings and never asked the payment institution for anything new. To see a change, reopen the tab or reload the page.
 
 ### Staff access
 
@@ -67,6 +66,7 @@ Available only to staff whose role allows the store's payment methods settings (
 - [[ccpay-onboarding-status-capabilities]] — the Payments and Payouts cards in onboarding.
 - [[ccpay-onboarding-review-alerts]] — approval time and alerts.
 - [[cloudcart-pay-payouts-bank-accounts]] — bank accounts.
+- [[cloudcart-pay-payouts-history]] — the payouts actually sent, below this card.
 - [[payment-providers-cloudcart-pay-transactions]] — same "complete onboarding first" state.
 
 ## Open questions

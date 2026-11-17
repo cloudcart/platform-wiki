@@ -7,7 +7,7 @@ aliases: ["Promo bar module", "Promobar module", "htmlLine", "extra.htmlLine", "
 tags: [design, modules, navigation, header, promo, marketing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 7
 ---
 
@@ -32,6 +32,10 @@ The module key is `extra.htmlLine`; the instance name is `htmlLine`. There is on
 
 Every built-in theme that has the bar puts it in the **Горна част** group of the **Други** tab, beside the other top-of-page modules (see [[design-modules-cross-tabs-groups]]).
 
+## Aspect pages
+
+- [[design-module-promobar-display-rules]] — when the bar hides itself (schedule window, empty text, empty button text, audits), UTC date handling, the close cookie, and theme-specific placement.
+
 ## What the merchant can do here
 
 - **Master enable / disable** the bar.
@@ -42,7 +46,7 @@ Every built-in theme that has the bar puts it in the **Горна част** gro
   - Set the button text (e.g., "Shop now").
   - Set the button URL.
   - Toggle open-in-new-tab.
-- **Pick top / bottom placement** — only when the active header is the `header-two` template (more on this in *Theme-specific notes*).
+- **Pick top / bottom placement** — only when the active header is the `header-two` template (more on this in *Theme-specific notes* on [[design-module-promobar-display-rules]]).
 
 What the merchant CANNOT do:
 
@@ -79,37 +83,11 @@ The top-of-storefront announcement strip (including a *"Free shipping over X"* l
 
 When `button.enabled` is off, the platform skips validation for `button.text` and `button.link`.
 
-### Theme-specific notes
-
-- **Top vs bottom placement.** The `promobar_position` field only appears in the form when the active header is the `header-two` template. On any other header, position is pinned by the theme — usually top, but it varies.
-- **Sticky behaviour.** Some themes stick the bar to the top as the customer scrolls; others let it scroll away. Theme-controlled, not configurable.
-- **Single-line vs multi-line.** Long `text` may wrap or overflow depending on the theme's CSS. Keep messages short.
-
 ## Business rules
 
-### Auto-hide outside the scheduled window
+### When the bar shows
 
-`period.from` / `period.to` are evaluated against current UTC time at render. If `from` is in the future OR `to` is in the past, the bar is force-hidden — regardless of the master toggle. A "Black Friday week" promo can be pre-configured weeks ahead and will appear / disappear automatically.
-
-### Auto-hide on Lighthouse / pagespeed audits
-
-The bar force-hides itself for Lighthouse / pagespeed test requests. Intentional — the promo bar can slow First Contentful Paint, and the platform protects performance metrics.
-
-### Auto-hide when text is empty
-
-If `text` has no visible text (blank, whitespace or tags only), the bar is force-hidden. An image counts as a tag, so an **image-only bar never shows**: keep at least one character of text beside the image. The platform sets no recommended image size; the picture shows at the size its HTML gives, within the theme's bar styling.
-
-### Datetime conversion to UTC
-
-The merchant enters `period.from` / `period.to` in store-local time using the store's `date_format` + `time_format`. On save the values are converted to UTC; at render they are compared against UTC.
-
-### Cookie name auto-rotated on every save
-
-The shared bar template carries a close control, handled by each theme's script (verify per theme). Closing sets a cookie named after `cookie_name`, which is regenerated on every save, so a customer who closed last week's promo sees the new one.
-
-### Button text auto-hides when empty
-
-Even with `button.enabled = true`, clearing the button text force-hides the button. The merchant can keep the button toggled on globally but suppress it for one promo by leaving the text blank.
+The bar force-hides outside its `From` / `To` window, when its text is empty (an image-only bar never shows), and for Lighthouse / pagespeed audits; dates are stored in UTC and the close cookie resets on every save. Full rules and theme-specific placement: [[design-module-promobar-display-rules]].
 
 ### Cache invalidation
 
@@ -126,6 +104,7 @@ With `multylang` installed, `text` and `button.text` accept per-language entries
 ## Related
 
 - [[design-modules-navigation]] — hub.
+- [[design-module-promobar-display-rules]] — auto-hide rules, UTC dates, close cookie, theme placement.
 - [[design-modules]] — parent module catalogue.
 - [[marketing-landing-pages]] — Dynamic pages for per-page promo strips.
 - [[marketing-discounts]] — Discount campaigns the promo bar typically advertises.
@@ -134,4 +113,3 @@ With `multylang` installed, `text` and `button.text` accept per-language entries
 ## Open questions
 
 - 📡 **Per-language text.** With `multylang` installed, per-language entries are stored. Confirm the `multylang` app is installed for the store.
-- ⏸️ **Lighthouse detection method.** Confirm which audit bots are caught (PageSpeed, GTmetrix, etc.).

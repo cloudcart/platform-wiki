@@ -3,12 +3,12 @@ type: feature
 nav_path: "Orders → Enable Bulk print → Waybills print"
 route_name: orders.bulk-print.list
 route_path: /admin/orders/bulk-print?tab=waybills
-aliases: ["Waybills print", "Generate waybills", "bulk waybill generation", "issue waybills for many orders", "Cancel waybill in bulk", "Execution", "Without waybill", "waybill not generated", "courier does not support automatic waybills", "Печат на товарителници", "Генерирай товарителници", "Анулирай товарителница", "Изпълнение", "Изпълнена", "С товарителница", "Без товарителница", "Генериране на товарителница"]
+aliases: ["Waybills print", "Generate waybills", "bulk waybill generation", "issue waybills for many orders", "Cancel waybill in bulk", "Execution", "Without waybill", "waybill not generated", "courier does not support automatic waybills", "The given pickupPoint is invalid", "Sameday returned no pickup points", "Печат на товарителници", "Генерирай товарителници", "Анулирай товарителница", "Изпълнение", "Изпълнена", "С товарителница", "Без товарителница", "Генериране на товарителница", "Sameday не върна нито един адрес за вземане"]
 tags: [apps, bulk-print, orders, waybills, shipping, couriers]
 plan_gates: ["bulk_print_daily_orders"]
 created: 2026-10-05
-updated: 2026-11-03
-source_count: 11
+updated: 2026-11-17
+source_count: 15
 ---
 
 # Bulk print — Waybills print (generating and cancelling waybills)
@@ -47,8 +47,9 @@ Only orders that a courier could ship: not drafts, with **at least one physical 
 | **Number from** / **Number to** | An order number range. |
 | **Status** | **Exclude declined**, **Pending**, **Paid**, **Completed**, **Declined** ([[apps-bulk-print-order-slips]]). |
 | **Search term** | Order number, customer name, shipping city. |
+| **Products** | One or several products, searched as you type; orders containing any of them, in any variant ([[apps-bulk-print-order-slips]]). |
 
-There is no date filter on this tab.
+There is no date filter on this tab. The list has no **Tools** menu: the waybill buttons are in the bar above it.
 
 ### Columns
 
@@ -83,24 +84,7 @@ Up to **1000** orders per run. **Stop** halts it between two orders ([[apps-bulk
 
 ### What is sent to the courier
 
-Bulk generation fills in what the order page's waybill form would have, without asking:
-
-- **One parcel**: the products' total weight (the courier's default weight where a product has none), the courier's default dimensions, contents *"#order number"*.
-- **Send date**: today.
-- **Who pays** the courier: as for the order.
-- **Cash on delivery**: none for **Paid** or **Completed** orders. Otherwise a manually set amount on the order wins, else the courier's own calculation from the order total.
-- **Insurance**: if the order has it.
-- **Service**: the one the customer chose at checkout. If the courier app no longer allows it, the first allowed service.
-- **Options switched on in the courier app's settings** (SMS, return documents, pay after inspection or test, and similar), as the order page pre-ticks them. For delivery to a **parcel machine**, the open-or-test-before-paying options are not sent.
-
-**DPD Bulgaria, BoxNow, Sameday and Evropat** use the values their waybill window on the order page opens with, so the same order comes out as the same shipment from either place:
-
-- **DPD Bulgaria and BoxNow:** contents are the order's content when it has one, otherwise *"#order number"*.
-- **BoxNow:** the first parcel size and the account's first pickup point.
-- **Sameday:** the package settings of its app. With `item_sizes` on, one parcel per item.
-- **Evropat:** one package per item.
-
-A shipment that needs other choices has to be issued from the order page ([[waybill-generate-flow]]).
+Bulk generation fills in, without asking, what the order page's waybill form would have (one parcel, today's send date, the order's payer, cash on delivery and insurance, the checkout service, the app's switched-on options); DPD Bulgaria, BoxNow, Sameday and Evropat use the values their order-page waybill window opens with. Full list per courier: [[apps-bulk-print-waybills-request]].
 
 ### What issuing a waybill changes
 
@@ -110,21 +94,16 @@ If the order's delivery method has **no courier API** for waybills, the order is
 
 ### Why a waybill is not issued
 
-| Message | Cause |
-|---|---|
-| *"Order #N has no shipping provider."* (Поръчка №N няма избран куриер.) | No courier on the order. |
-| *"Order #N already has a waybill."* (Поръчка №N вече има товарителница.) | Issued already. |
-| *"Order #N is in a status that does not allow a waybill."* (Поръчка №N е в статус, който не позволява издаване на товарителница.) | Only **Pending**, **Paid** and **Authorized** orders can get one. |
-| *"Orders in BGN cannot be shipped after 01.01.2026. Please convert the order to EUR."* | The order is in BGN. |
-| *"Order #N has no unshipped physical products."* (Поръчка №N няма неизпратени физически продукти.) | The delivery method has no courier API and every physical product is already shipped. |
-| *"Order #N no longer exists."* | Deleted since selection. |
-| The courier's own message | Refused by the courier, for example an invalid address or service. |
-
-Errors list the order's internal number, which differs from the displayed one when the store shows a hashed order number ([[settings-cart-limits-and-decrement]]).
+A failed order's message is in the red warning icon's tooltip. The full message → cause table (no courier, already issued, status, BGN order, no unshipped products, deleted order, Sameday / BoxNow / Evropat pickup point or address, the courier's own refusal) is on [[apps-bulk-print-waybills-errors]].
 
 ### Cancel waybill is immediate
 
 **Cancel waybill** does not queue. For each selected order it removes the shipment from the order, returns it to not fulfilled, and asks the courier to cancel the waybill. A return waybill on the order is cancelled too. The toast reads *"{count} waybill(s) cancelled"*. Cancelling is free. It is the bulk form of removing a waybill on the order page ([[waybill-remove-void]]).
+
+## Aspect pages
+
+- [[apps-bulk-print-waybills-request]] — what Generate waybills sends to the courier for each order, incl. the DPD Bulgaria, BoxNow, Sameday and Evropat specifics.
+- [[apps-bulk-print-waybills-errors]] — every message a run can record for an order, with its cause.
 
 ## Related
 

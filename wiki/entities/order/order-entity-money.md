@@ -4,8 +4,8 @@ nav_path: "Entity → Order → Money & accounting documents"
 aliases: ["Order totals", "price_subtotal", "price_products_subtotal", "price_total", "Order weight", "Order VAT included", "Invoice number on order", "Credit number on order", "Receipt number on order", "Mark paid", "Payment record on order"]
 tags: [entity, orders, money, payments, invoices, accounting]
 created: 2026-06-10
-updated: 2026-08-06
-source_count: 4
+updated: 2026-11-17
+source_count: 5
 ---
 
 > Part of [[order]]. See the hub for the other aspects (identifiers, lifecycle, side-effects, API access).
@@ -25,6 +25,10 @@ This page covers the order-side of money. The 14-value money lifecycle taxonomy 
 - **VAT included** — `vat_included` flag, gross-vs-net pricing model.
 - **Issued documents** — invoice / credit note / receipt with numbers + dates.
 - **Mark paid** — informal label for the manual `paid` transition (offline payments only).
+
+## Aspect pages
+
+- [[order-entity-money-payments-documents]] — payment records, manual "Mark paid", independent payment status, issued invoice / credit / receipt numbers, credit-note gating and the credit-note lock.
 
 ## Key Attributes
 
@@ -46,52 +50,9 @@ The exact per-line arithmetic — discount stacking, tax inclusion, free-line be
 |-----------|--------|--------|
 | `vat_included` | Inherits from store tax settings at order create time (verify) | Whether displayed line prices include VAT (gross-priced store) or not (net-priced store). Selects the invoice template variant and how line totals are itemised on the customer-facing invoice. |
 
-### Payment records (one-to-many)
+### Payment records and accounting documents
 
-Each Order has **zero or more payment records**, each carrying:
-
-- `provider` — payment provider (Stripe, PayPal, Borica, COD, bank transfer, etc.).
-- `amount` — payment amount (integer cents).
-- `provider_reference_id` — gateway transaction reference, used to reconcile refunds / captures.
-- `status` — one of the 14 [[payment-status]] enum values.
-
-The **most recent payment's status** is what [[orders-details]] surfaces in the payment row — but the order's overall `status` is **independent** of it (see *Independent payment status* below).
-
-### Manual "Mark paid" — updates existing record, doesn't create new
-
-When the merchant clicks **Mark paid** via [[orders-payment-mark-paid]], the platform:
-
-1. Updates the **existing** payment record's `status` to `completed` (it does NOT create a new record).
-2. Emits `order.updated` to [[settings-hooks]] subscribers.
-3. Writes an [[orders-history]] row.
-
-This action runs **only on offline payment types** (COD, bank transfer, ePay POS-pay-after-arrival). Other providers (Stripe, PayPal, Borica) sync through the gateway — never marked paid manually.
-
-### Independent payment status
-
-Concrete examples: an order can be `status = completed` while its payment is `refunded` (refund issued after completion), or `status = pending` while its payment is `authorized` (pre-auth held, awaiting capture). See [[order-status-workflow]] for the full Order × Payment matrix.
-
-### Issued accounting documents
-
-Each Order has THREE optional document attribute pairs:
-
-| Pair | Issued via | Numbering rule |
-|------|------------|----------------|
-| `invoice_number` + `invoice_date` | [[orders-invoice]] | Per [[settings-invoicing]], assigned at issue time. Not editable from any admin screen, though both are writable through [[api-orders]]. |
-| `credit_number` + `credit_date` | [[orders-credit]] | The **whole-order** credit note. A **partial** credit note is not stored here — it lives on the return that produced it. See [[orders-credit-numbering]]. |
-| `receipt_number` + `receipt_date` | [[orders-receipt]] | Cash receipt number; generated on issuance. |
-
-All three default to `null` and are populated **at issue time only**. An issued number is never re-used.
-
-Once `invoice_number` is populated the order is **frozen**: it can no longer be edited ([[orders-details-products]]) and its prices can no longer be converted from BGN to EUR.
-
-### Credit-note gating
-
-A credit note is allowed only when `status IN (cancelled, refunded)` AND the order has an `invoice_number` populated (per [[orders-credit]]). Otherwise the action is hidden on [[orders-details]] — see [[order-status-action-gates]] for the broader action-gate matrix.
-
-### A credit note is never auto-cleared — it LOCKS the order instead
-
-There is no auto-clearing of `credit_number` on any status change. The real rule is the opposite: once a `cancelled` / `refunded` order carries a credit number (or a return record), it is **locked** — it can no longer be moved to any non-reversal status, only toggled between `cancelled` and `refunded`. See [[order-status-entity-edge-cases]].
+The order carries zero or more payment records (each with its own [[payment-status]], independent of the order status) and three optional accounting-document number pairs (invoice, credit note, receipt). An issued invoice number freezes the order. Full detail — payment amount after an edit, manual **Mark paid**, credit-note gating and the credit-note lock — is on [[order-entity-money-payments-documents]].
 
 ### Currency and locale locked at create time
 

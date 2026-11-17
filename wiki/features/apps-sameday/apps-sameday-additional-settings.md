@@ -1,0 +1,69 @@
+---
+type: feature
+nav_path: "Apps → Sameday"
+route_name: apps.sameday.overview
+route_path: /admin/shipping/sameday, /admin/shipping/sameday/settings, /admin/shipping/sameday/shipments, /admin/shipping/sameday/shipments-return
+aliases: ["Sameday additional settings", "Sameday general settings", "Sameday parcel and waybill settings", "Submit product sizes", "item_sizes", "Choose a sender address", "Sameday package type", "Sameday content description", "Create return waybill", "Select return service", "Open before payment", "Допълнителни настройки Sameday"]
+tags: [apps, shipping, courier, romania, bulgaria, hungary, omniship, settings]
+plan_gates: []
+created: 2026-11-17
+updated: 2026-11-17
+source_count: 8
+---
+
+> Part of [[apps-sameday]].
+
+# Sameday — Additional settings (Box 1 and Box 2)
+
+## Purpose
+
+The two **Additional settings** boxes of the Sameday Settings sub-page: Box 1 (`general_settings`) for package defaults, product sizes, the sender address, package type and content description; Box 2 (`parcel_and_waybill_settings`) for COD, insurance, open before payment and the return waybill.
+
+## Where to find it
+
+Sidebar → Apps → install → **Sameday** → **Settings** (`/admin/shipping/sameday/settings`) → **Additional settings**. Hub: [[apps-sameday]].
+
+## What the merchant can do here
+
+- Configure package defaults, COD, insurance, and return-waybill behaviour.
+- Choose the sender address returned by Sameday's API.
+
+## Settings & fields
+
+### Additional settings — Box 1 (`general_settings`)
+- **Default weight for one item** (`default_weight`) — required (100g default per item when unspecified).
+- **Default width / length / height** (mm) — 10cm × 10cm × 10cm default per item.
+- **Submit product sizes** (`item_sizes`) — switch. When OFF, all items ship as ONE package with default dimensions; when ON, each piece ships as a separate package with its own dimensions, so Sameday calculates volumetric weight per package. A product sold by measure (centimetres of cable, kilograms of goods) is one package for the whole line, weighing the unit weight times the quantity. The waybill form's number of parcels counts the same way.
+- **Choose a sender address** (`default_address`) — select; only populated while a session is active, lists sender addresses returned by Sameday's API.
+- **Package Type** (`package_type`) — Package / Small Package / Big Package (numeric IDs 0/1/2).
+- **Default number of packages to deliver to an address** (`package_address`) — number; depends on `item_sizes = 0`.
+- **Default number of packets to deliver to a locker** (`package_locker`) — number; depends on `item_sizes = 0`.
+- **Choose a content description** (`content`) — Product name / SKU / barcode / Order number (Sameday adds "Order number", not present on other couriers).
+
+### Additional settings — Box 2 (`parcel_and_waybill_settings`)
+- **Enable cash on delivery** (`cd`) — switch.
+- **Insurance** (`insurance`) — switch.
+- **Open before payment** (`open_before_test`) — switch; help-text: *"This option can only be used for delivery to an address."*
+- **Create return waybill** (`return_waybill`) — switch. The four fields below all depend on `return_waybill = 1`:
+  - **Add cash on delivery to return waybill** (`return_waybill_cod`) — switch.
+  - **Add insurance to return waybill** (`return_waybill_insurance`) — switch.
+  - **Select return service** (`return_waybill_service`) — lists Sameday's two return services only: the locker return within the country (Locker Return) and the cross-border locker return (Crossborder Locker return). The single-order waybill form no longer starts from it (it picks the return service by the order's country, see Business rules); bulk printing still uses it ([[apps-bulk-print-waybills]]).
+  - **How many days return waybill is valid** (`return_waybill_days`) — number, 1–365.
+
+Defaults out of the box: sender pays; address channel on; Sameday-calculator (real-time API quote) pricing.
+
+## Business rules
+
+How these values reach the quote, the waybill and the return waybill: [[apps-sameday-waybill-price]] and [[apps-sameday-return-waybill]]. "Open before paying" requires sender-pays ([[apps-sameday]]).
+
+## Related
+
+- [[apps-sameday]] — Sameday hub.
+- [[apps-sameday-waybill-price]] — quote contents, price sync and payer.
+- [[apps-sameday-return-waybill]] — return service, drop-off easybox and refused returns.
+- [[apps-bulk-print-waybills-request]] — bulk waybills that use **Select return service**.
+- [[shipping-provider-mech-waybill]] — the shared content-description rule.
+
+## Open questions
+
+None.

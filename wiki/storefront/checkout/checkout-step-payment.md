@@ -8,17 +8,21 @@ aliases: ["Checkout payment step", "Card payment", "Offline payment", "COD", "Ba
 tags: [storefront, checkout, payment, providers, card, offline, bnpl, leasing]
 plan_gates: []
 created: 2026-06-12
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
-> Part of [[checkout]]. Follows [[checkout-step-shipping-method]]; precedes [[checkout-page-submit]]. The full backend filter pipeline that decides which providers reach this step lives in [[settings-payment-providers]] + this page's "How filtering works" section.
+> Part of [[checkout]]. Follows [[checkout-step-shipping-method]]; precedes [[checkout-page-submit]]. The full backend filter pipeline that decides which providers reach this step lives in [[settings-payment-providers]] + [[checkout-step-payment-filtering]].
 
 # Checkout — Payment step
 
 ## Purpose
 
 The customer picks the payment provider for the order. The platform supports **5 broad payment types** under one UI: card gateways, offline methods (COD, bank wire, voucher), buy-now-pay-later (BNPL), leasing/installments, and digital wallets. The store's own [[virtual-wallet-checkout|Virtual Wallet]] is a separate `Pay with wallet` box in this step. This page documents how the storefront groups them, what each row carries, what filters decide which providers appear, and the per-provider extras (leasing terms tables, customer-details forms, descriptions).
+
+### Aspect pages
+
+- [[checkout-step-payment-filtering]] — the stage-by-stage filter that decides which providers appear, and how to trace a missing one.
 
 ## URL & route
 
@@ -52,32 +56,12 @@ All consumer-credit / leasing providers (TBI, BNP Paribas, UCF, Smart-UCF, etc.)
 
 - Provider radio (under `name="checkout[payment][provider]"` — same field as Group 1).
 - **Customer info sub-form** — first and last name, email, phone. **BNP, Fusion Pay and Smart UCF** also ask **Middle name** (Презиме) and the personal ID (ЕГН), both required: *"Middle name is required"* (Презимето е задължително), *"Personal id is required"* (Данните за ЕГН са задължителни.).
-- **Leasing terms table** — the available installment plans for the cart total. Built by the platform code with the current cart products + total + already-picked plan.
+- **Leasing terms table** — the available installment plans for the cart total. Built by the platform code with the current cart products + total + already-picked plan. A plan chosen in a product page's credit calculator arrives pre-selected. Smart UCF finances a cart of several products only when they share one offer; otherwise the shopper is asked to split the order (see [[smart-ucf-storefront]]).
 - **Conditions block** — provider-specific T&Cs from `$m->html['conditions']`.
 
 ## How filtering works — why provider X may not appear
 
-The controller (the platform code line ~1651) runs a multi-stage filter on the platform code. Verified pipeline (2026-06-12):
-
-| Stage | Filter |
-|---|---|
-| 1 | `min_price` — provider's configured min order amount. Cart `getTotal('input') < min_price` → drop. |
-| 2 | `isAllowedByOrderAmount` — per-provider min/max amount allowance (often used by BNPL to cap small orders). Drop if outside. |
-| 3 | Hide-billing-address gate — when the cart hides billing, **credit-group providers are dropped** (leasing requires a billing identity). |
-| 4 | **Per-category restrictions** — for each cart product, the category's `restrictions` rows of type `payment` allowlist the providers it accepts. The provider must be allowlisted by EVERY cart product's category (AND-intersection). Outside the intersection → drop. |
-| 5 | If a shipping manager is picked: `supportsCashOnDelivery` AND quote `allowanceCashOnDelivery` — both true to keep `cod`. Else drop. |
-| 6 | Same gate for `pop` (Pay on place) — needs `supportsPayOnPlace` AND quote `allowancePayOnPlace`. |
-| 7 | If the shipping provider has a **per-provider payment allowlist** (`provider->payments`), only providers IN the list survive. Used by carrier integrations that restrict which gateways they accept on COD-style orders. |
-| 8 | If the cart is **not shippable** (digital-only), `cod` and `pop` are dropped from the list. |
-| 9 | **Installed apps** get the last word and may only remove methods. The **Nekorekten** app removes `cod` for a buyer who is on its blocked list or reported on nekorekten.com, depending on its settings. The same app check runs again when the order is placed, so a withheld method cannot be submitted. See [[apps-nekorekten-checkout]]. |
-
-A missing provider traces to one of these stages; none checks country or geo zone. Diagnostics:
-
-- *"Stripe is missing but I configured it"* → check shipping manager's `provider->payments` allowlist (stage 7) and category restrictions (stage 4).
-- *"COD missing for digital goods"* → stage 8.
-- *"BNPL missing on small orders"* → stage 2 (`isAllowedByOrderAmount`).
-- *"Leasing missing when 'Use different billing' is off"* → stage 3.
-- *"COD missing for one customer only"* → stage 9, the Nekorekten app ([[apps-nekorekten-checkout]]).
+A multi-stage filter decides which providers reach this step: minimum and per-provider order amounts, the hide-billing-address gate for credit providers, per-category restrictions, the COD / pay-on-place gates of the chosen shipping, the shipping provider's payment allowlist, non-shippable carts, and installed apps such as Nekorekten. None checks country or geo zone. The stages and diagnostics: [[checkout-step-payment-filtering]].
 
 ## Per-provider extras
 
@@ -142,6 +126,7 @@ None recorded for this section. Any merchant-facing surprises specific to this s
 ## Related
 
 - [[checkout]] — hub.
+- [[checkout-step-payment-filtering]] — the filter stages that decide which providers appear.
 - [[checkout-step-shipping-method]] — previous step (flag flow into payment filtering).
 - [[checkout-page-submit]] — Place Order CTA + per-provider redirect behaviour.
 - [[settings-payment-providers]] — provider catalogue + admin config.
@@ -150,7 +135,7 @@ None recorded for this section. Any merchant-facing surprises specific to this s
 - [[settings-shipping]] — shipping-provider's payment allowlist (stage 7).
 - [[apps-nekorekten-checkout]] — the Nekorekten app withholding COD per buyer (stage 9).
 - [[payment-provider-mechanism]] — 5-stage provider lifecycle.
-- [[payment-providers-tbi]] / [[payment-providers-bnp]] / [[payment-providers-dsk-bnpl]] / [[payment-providers-fibank-bnpl]] — leasing/BNPL integrations.
+- [[payment-providers-tbi]] / [[payment-providers-bnp]] / [[payment-providers-dsk-bnpl]] / [[payment-providers-fibank-bnpl]] / [[payment-providers-smart-ucf]] — leasing/BNPL integrations.
 - [[settings-payment-providers]] / per-provider pages — e.g. [[payment-providers-stripe]], [[payment-providers-cloudcart-pay]], [[payment-providers-borica-way4]].
 
 ## Open questions

@@ -5,7 +5,7 @@ aliases: ["Order status change pipeline", "Stage 2 status transitions", "11 stat
 tags: [orders, lifecycle, status, side-effects, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -46,37 +46,9 @@ The 11 statuses (see [[order-status-workflow]] for the full transition rules):
 - **Negative statuses** (restock inventory + cancel any payment-gateway authorisation): `voided`, `timeouted`, `cancelled`, `failed`, `refunded`, `chargebacked`, `disputed`. Two of them — `cancelled` and `refunded` — additionally auto-record a system return on a committed sale.
 - Which setting applies is **snapshotted onto the order at placement** (new stores are seeded with `pending`), so changing the store setting never affects existing orders.
 
-### The status-change chain — what fires, in order
+### The status-change chain
 
-| # | Side-effect | When | Conditional |
-|---|---|---|---|
-| 1 | **Stock movement** — decrement when the order is `fulfilled`, or when its snapshotted setting is `paid` and its status is `paid`/`authorized`/`completed`, or when its setting is `pending` and its status is any of those plus `pending`. Restock is **blocked** while the status is `paid`/`authorized`/`completed`, so stock comes back when the order leaves that set. Each movement writes an entry to the affected product's [[products-change-log\|Change log]] with the order as Initiator (action = order, a clickable *"Edit from order #N"* link) | Sync | Per-line `tracked` flag |
-| 2 | **Low / out-of-stock admin emails** — queued when stock falls below the merchant's threshold OR reaches zero | Queued | Each notification's own on/off row on [[settings-admin-notifications]] plus the master `administrator_email_notifications` switch |
-| 3 | **Storefront search-index re-sync + `product.updated` webhook** — for every product the stock movement touched | Sync | Skipped when the [[apps-store-locations]] multi-warehouse app is installed (it handles its own per-location sync) |
-| 4 | **Invoice number generated** — on *every* status change, not only on `paid` | Sync | An invoicing provider must be active on [[settings-invoicing]]; otherwise no invoice number is assigned (order goes to fulfillment without one) |
-| 5 | **Receipt number generated** | Sync | Same gating as invoice number |
-| 6 | **Customer lifetime-spend recalculation queued** | Queued | Always (unless store statistics are disabled) |
-| 7 | **Payment-gateway authorisation cancelled** — when the new status is "negative" AND the payment row has an `authorize_amount` (pre-auth held, not captured), the platform releases the hold (e.g. Stripe clears the pending charge on the customer's card) | Sync | Status in `voided`/`timeouted`/`cancelled`/`failed`/`refunded`/`chargebacked`/`disputed` AND a pre-auth exists |
-| 8 | **Discount-usage figure recounted** — every [[discount]] attached to the order is re-counted across all orders in a counted status; a fallback job 10s later covers race conditions (retries up to 15× on duplicate-key) | Sync + queued | Sits OUTSIDE the post-event block, so it still runs on gateway routes |
-| 9 | **Webhook `order.updated` fan-out** | Per-subscriber (sync or queued, set on the subscription) | [[settings-hooks]] subscribers |
-| 10 | **Customer "status changed" email queued** — one shared template for all statuses; the job carries only the order id, so it renders the status the order has when it runs | Queued (~10s) | `notify_customer = yes` on the order, the template's own active flag, and the store-wide `customer_email_notifications` — see [[orders-notify-customer]]. The store's own copy rides inside this step |
-| 11 | **Digital-product download-link email** — separate email with download URLs when the new status is `paid` or `completed` | Queued | Order has at least one digital product |
-| 12 | **Order history row written** — previous + new status; shown on [[orders-details]] History tab | Sync | Both built-in and custom statuses write it |
-| 13 | **Status-history detail row written** — separate timestamped audit trail; basis for the *"how long in status X"* analytics on [[orders-details]] | Sync | Always |
-
-### Steps 14–15 — cancel / refund of a committed sale
-
-| # | Side-effect | When | Conditional |
-|---|---|---|---|
-| 14 | **System return auto-recorded** — created straight as `returned`, source `refund`, created by the system, covering the remaining quantity. Idempotent | Sync | New status is `cancelled` or `refunded` AND the order was a committed sale (invoiced, or coming from a positive status). Merchant-visible: it counts in return reporting — see [[orders-returns-lifecycle]] |
-| 15 | **Reversal lock armed** — from then on the order's status only toggles between `cancelled` and `refunded` | Sync | A return record or an issued credit number exists on a cancelled / refunded order |
-
-**Route-gating:** the post-status-change chain (steps 9–13) is **skipped** in two places, not one:
-
-- The storefront's `checkout.payment.submit` route — the platform treats this as the order's first status assignment and lets the placement pipeline ([[order-pipeline-stage-1-place]]) handle the post-events.
-- The **payment-gateway return and webhook routes** — with two exceptions that DO get the post-events: a **cancellation**, and a **recovery** (a negative status returning to `paid` / `authorized` / `completed`, so fulfilment partners see the correction).
-
-So a routine online payment moving the order `pending → paid` writes **no history row, sends no customer email, and delivers no `order.updated`**. Steps 1–8 and 14–15 still run. See [[order-pipeline-known-edge-cases]].
+Every status change runs up to 15 steps: stock movement, low / out-of-stock admin emails, search-index re-sync, invoice and receipt numbers, lifetime-spend recalculation, gateway authorisation release, discount-usage recount, the `order.updated` webhook, the customer email, the digital-download email, two history rows — and, on cancel / refund of a committed sale, the auto-recorded return and the reversal lock. Steps 9–13 are skipped on the checkout-submit and payment-gateway routes. The step-by-step tables and the route-gating are on [[order-pipeline-stage-2-status-chain]].
 
 ### Custom statuses — partial participants
 
@@ -87,8 +59,13 @@ Only the 11 canonical statuses (`authorized`, `pending`, `voided`, `timeouted`, 
 
 A merchant who uses a custom status to "mark cancelled" instead of the platform's `cancelled` ends up with: stock NOT restored, payment authorisation NOT released, no return record, and the order still counted in revenue. Use the canonical statuses for these transitions.
 
+## Aspect pages
+
+- [[order-pipeline-stage-2-status-chain]] — the 15-step status-change chain (conditions for each step) and the route-gating that skips the post-events on gateway and checkout-submit routes.
+
 ## Related
 
+- [[order-pipeline-stage-2-status-chain]] — the step-by-step status-change chain.
 - [[order-processing-pipeline]] — hub.
 - [[order-pipeline-stage-1-place]] — placement pipeline; Stage 2 follows the first status assignment.
 - [[order-pipeline-stage-3-payment]] — payment-row changes cascade into Stage 2.
@@ -110,4 +87,4 @@ A merchant who uses a custom status to "mark cancelled" instead of the platform'
 ## Open Questions
 
 - **`disputed` behaviour** — confirm whether `disputed` is truly part of the negative-statuses group for auth-cancel purposes, or whether the platform treats disputes as a hold (verify).
-- **Discount-counter race** — the belt-and-suspenders queued job retries up to 15× on duplicate-key. Confirm what happens after the 15th retry — does the merchant get an alert (verify)?
+- The open question on the discount-counter race (step 8) lives on [[order-pipeline-stage-2-status-chain]].

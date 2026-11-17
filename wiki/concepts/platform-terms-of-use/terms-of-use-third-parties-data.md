@@ -5,7 +5,7 @@ aliases: ["Terms of Use payment providers", "Is CloudCart party to my payment co
 tags: [legal, terms-of-use, payments, shipping, third-party, experts, intellectual-property, privacy, concepts]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -63,6 +63,8 @@ Relations with parties other than CloudCart, and the paid services CloudCart off
 - Experts are paid **only through CloudCart**, in full and in advance, by the account's card (§14.9).
 - **No refunds.** If the Expert did not deliver what was agreed, CloudCart provides another Expert at no extra cost. Subjective dissatisfaction is not a ground for this when the work matches the agreed terms (§14.10).
 
+**In the admin today** (2026-11-17), a merchant has no Experts marketplace to open, so nothing is ordered under §14.5–§14.10. Partner work reaches merchants as **offers from CloudCart partners**: e-mailed by the partner and accepted, paid or declined on [[offers]]. The platform applies the **CloudCart Ecosystem Client Terms** to these offers, and a partner's offer cannot be paid until the merchant ticks that they accept them.
+
 ### CloudCart's additional services (§15)
 
 Design, content, store setup, SEO and similar work (§3.6) is offered by e-mail, with the scope, price and deadline (§15.1). Once the merchant accepts the offer, CloudCart works with full independence, but within the requirements the merchant gave in the e-mailed questionnaire. Subjective objections are no ground for a refund when the work matches the accepted offer and the questionnaire (§15.2).
@@ -85,6 +87,7 @@ Design, content, store setup, SEO and similar work (§3.6) is offered by e-mail,
 ## Related
 
 - [[platform-terms-of-use]]: hub.
+- [[offers]]: partner offers, the part of partner work a merchant sees in the admin.
 - [[payment-providers]]: the payment providers a merchant can connect.
 - [[cloudcart-pay-merchant-terms]]: CloudCart Pay's own agreement.
 - [[shipping]]: courier integrations.
@@ -93,4 +96,3 @@ Design, content, store setup, SEO and similar work (§3.6) is offered by e-mail,
 ## Open Questions
 
 - The Privacy Policy's text and address. It is not part of the Terms and is not ingested.
-- Whether the Experts marketplace (§14.5) still exists in the admin today (verify).

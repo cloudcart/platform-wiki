@@ -4,7 +4,7 @@ nav_path: "Entity → Credit Note → External providers"
 aliases: ["External Credit Note providers", "Szamlazz credit note", "FGO credit note", "SmartBill credit note", "FlixFacts credit note", "Gensoft credit note", "ERP credit note", "External Invoicing App"]
 tags: [entity, finance, invoicing, refund, credit-note, integrations, erp]
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 0
 ---
 
@@ -48,9 +48,7 @@ When an App that replaces invoicing is the active provider:
 
 ## External Apps assign their own numbers
 
-When the active Invoicing provider is an external accounting App, the **Issue** action makes an API call to the external system. The external system assigns the number AND stores the Credit Note there; the platform stores a reference for reconciliation.
-
-This means:
+When an external provider is active (it assigns and stores the number — see the flow above):
 
 - CloudCart's own credit-note prefix / padding / suffix settings on [[settings-invoicing]] are **bypassed** when an external provider is active.
 - The merchant cannot control the Credit Note number format from CloudCart — they configure it in the external system.
@@ -106,10 +104,6 @@ When the API call to the external system fails after the platform has begun the 
 - [[settings-invoicing-activation-modes]] — the provider mutex that locks platform invoicing out.
 - [[orders-returns-lifecycle]] — the platform's own partial-Credit-Note path.
 - [[settings-invoicing]] — provider activation + per-App configuration.
-- [[settings-invoicing-external-systems]] — the dedicated external-systems configuration sub-page.
-- [[apps-szamlazz]] — Szamlazz external accounting App.
-- [[apps-szamlazz-orders-credit-note]] — Szamlazz's per-order Credit Note action.
-- [[apps-fgo-settings]] — FGO external accounting App.
 - [[invoice]] — sibling document subject to the same external-provider delegation.
 
 ## Open Questions

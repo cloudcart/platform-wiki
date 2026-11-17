@@ -6,9 +6,9 @@ related_entity: discount-code
 related_features: [marketing-discounts-code-pro, marketing-discounts-code-pro-generator, marketing-discounts]
 aliases: ["Discount Codes PRO API", "Code PRO API", "JSON-API v2 discount-codes-pro", "API кодове ПРО", "/discount-codes-pro"]
 tags: [api, json-api-v2, discounts, code-pro]
-plan_gates: ["discount_coupon"]
+plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-05-26
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 7
 ---
 # Discount Codes PRO (JSON-API v2)
@@ -24,7 +24,7 @@ This is the "many codes per parent, each with independent terms" pattern — dif
 This resource is split into 4 aspect pages. Drill into the one that matches the question.
 
 - [[api-discount-codes-pro-attributes]] — full attribute table (`code`, `discount_id`, caps, flags, `code_format`), the `conditions[]` and `customer_groups[]` array PATCH semantics, the `discount` relationship, and single-code CRUD examples.
-- [[api-discount-codes-pro-generator]] — the `POST /generate` bulk-generator: random vs range modes, the 5,000-per-request hard cap, range-mode collision pre-check, and leading-zero loss.
+- [[api-discount-codes-pro-generator]] — the `POST /generate` bulk-generator: random vs range modes, the per-call cap (the plan's generator value, at most 10,000), range-mode collision pre-check, and leading-zero loss.
 - [[api-discount-codes-pro-side-effects]] — the per-code `uses` recompute pipeline + parent-aggregate roll-up, webhook gaps, plan-feature gating, per-customer caps, and Container-vs-PRO cart exclusivity.
 - [[api-discount-codes-pro-examples]] — filtering / sorting reference, worked request + response payloads, and the end-to-end testing checklist.
 
@@ -34,7 +34,7 @@ This resource is split into 4 aspect pages. Drill into the one that matches the 
 - **Methods supported:** `GET` (collection), `GET /{id}`, `POST` (collection), `PATCH /{id}`, `DELETE /{id}` — full CRUD.
 - **Custom route:** `POST /api/v2/discount-codes-pro/generate` — bulk-generate many codes under one parent (random or numeric-range mode). See [[api-discount-codes-pro-generator]].
 - **Read-only:** no.
-- **App-installation requirement:** none. Over the API the parent Code PRO Discount is gated only by the `discount_coupon` counter when created on [[api-discounts]]; codes have no plan check — see [[api-discount-codes-pro-side-effects]].
+- **App-installation requirement:** none. Creating the parent Code PRO Discount on [[api-discounts]], and creating or generating codes here, needs `discount-code-pro` on the plan (402 otherwise); editing an existing code does not — see [[api-discount-codes-pro-side-effects]].
 - **Content negotiation:** unlike [[api-discount-codes]], this resource does NOT relax content negotiation — every write request must use `Content-Type: application/vnd.api+json`.
 
 Base URL, auth, headers, and rate limits: see [[json-api-v2]].
@@ -62,7 +62,7 @@ Writes are not silent: per-code `uses` is recomputed (not incremented) on relate
 ## Equivalent UI
 
 - [[marketing-discounts-code-pro]] — admin-panel Code PRO codes list / per-code edit (mirrors GET / POST / PATCH / DELETE).
-- [[marketing-discounts-code-pro-generator]] — admin-panel bulk-generator form (mirrors `POST /generate`; the admin generator respects the `discount-code-pro-generator` plan-feature cap, while the API endpoint is fixed at 5,000 — see [[api-discount-codes-pro-generator]]).
+- [[marketing-discounts-code-pro-generator]] — admin-panel bulk-generator form (mirrors `POST /generate`; both respect the same `discount-code-pro-generator` cap — see [[api-discount-codes-pro-generator]]).
 - [[marketing-discounts-code-pro-export]] — admin-panel CSV export of codes + conditions.
 - [[marketing-discounts]] — parent Discount type picker (set `discount_type = code-pro` on [[api-discounts]] for API parity).
 - [[discount-code]] — entity attribute reference.

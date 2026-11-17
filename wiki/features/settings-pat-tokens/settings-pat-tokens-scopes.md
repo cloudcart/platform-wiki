@@ -7,7 +7,7 @@ aliases: ["PAT scopes", "CLI token scopes", "Read Only token", "Full Access toke
 tags: [settings, security, tokens, scopes, permissions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -76,7 +76,7 @@ A token with a primary scope behaves like a global key constrained by HTTP metho
 | `inventory` | Inventory | `inventory` | none |
 | `discounts` | Discounts | `discounts` | none |
 
-9 resource families, 7 with both read+write variants, 2 (`inventory`, `discounts`) with full-access only. A token can mix granular scopes (e.g., `orders:read + customers:read + products`) for narrow least-privilege automation.
+9 resource families, 7 with both read+write variants, 2 (`inventory`, `discounts`) with full-access only, so a token that only reads stock or discounts still needs the full scope. A token can mix granular scopes (e.g., `orders:read + customers:read + products`) for narrow least-privilege automation.
 
 ### Resource → scope mapping (URL path prefix → required scope)
 
@@ -102,10 +102,11 @@ The same scopes hold on `/api/gql`. There the scope follows the operation's perm
   - `full-access` AND `read-only` together → error.
   - Any primary scope mixed with any granular scope → error.
   - Conflicting `full-access` + specific granular scopes → error (same rule).
-- **At least one scope.** Empty arrays fail validation. The defensive fallback in `CliTokensScopeSelector` ensures the emitted array is never empty even when Custom mode has all resources set to None.
+- **At least one scope.** Empty arrays fail validation; the defensive `['read-only']` fallback above keeps the emitted array non-empty even when Custom mode has every resource at None.
 - **Read-Only is the default.** The first card is pre-selected and tagged *"Recommended"* — CloudCart's design encourages minimum-privilege tokens.
 - **No owner-permission filter.** Earlier wiki text suggested moderators could only grant scopes they themselves have. This is **not** how the platform actually works — moderators cannot create tokens at all (see [[settings-pat-tokens-permissions]]). The owner can grant **any** scope from the full catalog.
-- **No `:read` variant for `inventory` and `discounts`.** A token that only reads stock or discounts still needs the full scope. The selector's **Read** on those rows is refused at save.
+- **Managing tokens needs Full Access.** Through the [[admin-graphql-api]] a token may list, read, create, change, switch off or delete tokens only when it is **Full Access**; **Read Only** and **Custom Permissions** tokens are refused, also for reading the list, so a narrow token cannot make a wider one. The admin's own token screen does not take a token at all. Until 3 November 2026 any token could do it.
+- **Closing the account needs Full Access.** Deleting the owner's account, which closes every store the owner has, is refused to any token but **Full Access**. Until 3 November 2026 a token with any write scope could do it.
 
 ## Related
 

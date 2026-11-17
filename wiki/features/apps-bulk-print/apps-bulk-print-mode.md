@@ -7,8 +7,8 @@ aliases: ["Bulk print mode", "Orders - Bulk print", "Enable Bulk print", "Exit B
 tags: [apps, bulk-print, orders, printing]
 plan_gates: ["bulk_print_daily_orders"]
 created: 2026-10-05
-updated: 2026-10-05
-source_count: 9
+updated: 2026-11-17
+source_count: 11
 ---
 
 # Bulk print — the Bulk print screen in Orders
@@ -32,7 +32,7 @@ The breadcrumb reads **Orders → Bulk print** and the title **Orders - Bulk pri
 - Switch between **Orders print**, **Waybills print** and **Documents**.
 - **Choose a plan** / **Change plan** at the top right, at any time ([[apps-bulk-print-quota]]).
 - **Exit Bulk print** (Излез от групов печат) — back to the normal Orders list.
-- Watch the run that is in progress in the **Bulk print** panel above the tabs ([[apps-bulk-print-runs]]).
+- Watch the run that is in progress in the **Bulk print** panel: under the filters on **Orders print** and **Waybills print**, above the tabs on **Documents** ([[apps-bulk-print-runs]]).
 
 ## Settings & fields
 
@@ -62,7 +62,7 @@ The screen opens on **Orders print**. Neither list has a filter set when it open
 
 ### The filter bar
 
-Both order tabs have the same bar above the list, always open: labelled boxes, **Filter** (Филтър), and **Clear filters** (Изчисти филтрите) once something is set. The bar fills back in from the address after a reload. It is separate from the Orders list's filters, and unlike the Orders list it does not hide cancelled orders until a filter is set ([[orders-list-default-visibility]]).
+Both order tabs have the same bar above the list, always open: labelled boxes, **Filter** (Филтър), and **Clear filters** (Изчисти филтрите) once something is set. The last box, **Products**, takes a row of its own: a search that picks one or several products and keeps the orders containing any of them, in any variant ([[apps-bulk-print-order-slips]]). Neither list has the **Tools** menu other lists have, so orders cannot be deleted from this screen. The bar fills back in from the address after a reload. It is separate from the Orders list's filters, and unlike the Orders list it does not hide cancelled orders until a filter is set ([[orders-list-default-visibility]]).
 
 ## Business rules
 
@@ -76,11 +76,11 @@ Every list and action on the screen needs the staff member's **Orders** permissi
 
 ### One run panel for all tabs
 
-The **Bulk print** progress panel sits above the tabs and stays while the merchant changes tab. The browser remembers the run in progress, so a reload or coming back later picks it up again. While a run advances, the open tab reloads its rows, so waybill numbers and the **Printed** flag appear as they are written ([[apps-bulk-print-runs]]).
+The **Bulk print** progress panel sits right under the filters, above the list, on **Orders print** and **Waybills print**, and above the tabs on **Documents**. The same run stays in it while the merchant changes tab, and a finished run is announced only once. The browser remembers the run in progress, so a reload or coming back later picks it up again. While a run advances, the open tab reloads its rows, so waybill numbers and the **Printed** flag appear as they are written ([[apps-bulk-print-runs]]).
 
 ### The order cell links out
 
-Each row starts with **Order #N** and **From** *customer name (number of orders)*. The order link opens the normal order page ([[orders-details]]) in the same tab, which leaves Bulk print. The customer name opens the customer.
+Each row starts with **Order #N** and **From** *customer name (number of orders)*. The order link opens the normal order page ([[orders-details]]) in the same tab, which leaves Bulk print. The customer name opens the customer. The number of orders in brackets opens the Orders list filtered to that customer ([[orders-list-filters]]).
 
 ### Status badges
 

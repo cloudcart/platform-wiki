@@ -7,7 +7,7 @@ aliases: ["Code PRO fields", "Code PRO validation", "Code PRO field reference", 
 tags: [marketing, discounts, code-pro, fields, validation, reference]
 plan_gates: ["discount-code-pro"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -22,6 +22,10 @@ The **citation-level reference** for the per-code form: every field on [[code-pr
 ## Where to find it
 
 The fields documented here are submitted by the form at `/admin/marketing/discounts/code-pro/:id/:codeId` (see [[code-pro-form]]). The validation strings come from the `code_pro.validation.*` translation keys; the listing columns are rendered by the `CcTable` on `/admin/marketing/discounts/code-pro/:id`.
+
+## Aspect pages
+
+- [[code-pro-fields-conditions]] — the fields of each entry in the `condition[]` array, what each target does with a flat or percent value, and how several conditions in one code combine.
 
 ## What the merchant can do here
 
@@ -48,43 +52,9 @@ Look up the exact field name, key, default, and validation string for any contro
 | **Customer groups** | `customer_groups[]` | Whitelist of groups that may redeem. | With "All groups" off and none picked, the code has no group restriction. |
 | **Region** | `geo_zone_id` | Geo zone restriction. | Must exist. With `all_regions` off and none picked, the code has no region restriction. |
 | **Name** | `name` | Optional merchant-facing label; falls back to `code` value when blank. | Free string. |
-| **Conditions array** | `condition[]` | The discount terms per code (see below). | Required, array. Error: *"Conditions are required"* (`code_pro.validation.condition.required`). |
+| **Conditions array** | `condition[]` | The discount terms per code (see [[code-pro-fields-conditions]]). | Required, array. Error: *"Conditions are required"* (`code_pro.validation.condition.required`). |
 
-### Per-condition fields
-
-Each entry in the `condition[]` array is one discount term. The export reserves 5 columns; in practice **up to 5 conditions per code** is the documented design (the form only shows the first 5 even if more exist).
-
-| Field | Backend key | What it does | Validation |
-|-------|-------------|--------------|------------|
-| **Type** | `condition.*.type` | Discount type for this row: `flat` / `percent` / `shipping`. | Required. |
-| **Value** | `condition.*.value` | Amount (flat) or percentage. | Required if type=`flat`/`percent`; numeric, min 0.01. |
-| **Setting** | `condition.*.setting` | Target type: `all`, `order_over`, `product`, `category`, `vendor`, `selection`, `category_vendor`. | Required. |
-| **Order-over amount** | `condition.*.order_over` | On `order_over`: the order subtotal threshold, at or above. On any other target: a minimum unit price per line, at or above (for `all`, lines are checked in cart order and the first below the minimum stops that condition). | Required if setting=`order_over` (or with `allow_price`); numeric, min 0.01. Error: *"Amount is required"* (`code_pro.validation.condition.order_over.required_if`). |
-| **Product targets** | `condition.*.product` | Product IDs (select2 multi-pick). | Required if setting=`product`. |
-| **Category targets** | `condition.*.category` | Category IDs. | Required if setting=`category` or `category_vendor`. |
-| **Vendor targets** | `condition.*.vendor` | Vendor IDs. | Required if setting=`vendor` or `category_vendor`. |
-| **Selection targets** | `condition.*.selection` | Smart-collection IDs. | Required if setting=`selection`. |
-
-### What each target does with the value
-
-What a target's amount comes off, across all discount kinds, is on [[discount-stacking-amount-by-target]]. For a Code PRO condition:
-
-| Target (`setting`) | Flat value | Percent value | Rounding difference |
-|---|---|---|---|
-| `all` ("For every product in the cart") | Full amount off every matched line, once per line, whatever the quantity. | Off each line, with its options, after any product discount. | None; no split. |
-| `order_over` ("Orders over") | One amount off the order, as a totals row, when the subtotal of the lines is at or above the threshold. | Percent of that subtotal (without option prices), as a totals row. | None. |
-| `product`, `category`, `vendor`, `selection` | One amount per condition, split proportionally over its matched lines. | Off each line. | Put on the first matched line, so the split adds up to the amount. |
-| `category_vendor` | Same split. | Off each line. | Not corrected; the split can end a cent off. |
-
-The amount is never compared with the subtotal, for any target: lines and the total have no lower limit and can go below zero.
-
-**Several conditions in one code:**
-
-- A line takes the first specific condition that matches, in stored order, not the best one.
-- `all` reaches only lines no specific condition matched; with two `all` conditions the later one overwrites.
-- Each flat condition is split on its own, except when all specific conditions are smart collections with the same value: they act as one pool, and one line at the minimum price opens the collection for all its lines.
-- Among `order_over` conditions, only the largest passing saving applies.
-- Line conditions, one `order_over` amount and free shipping add up on the same order. The `order_over` minimum is checked on the subtotal of **every** cart line before the code, not only the lines a condition matched: after product discounts, or at regular prices with **Apply to base price** on.
+Each code holds up to 5 conditions (type, value, target and its records, order-over amount); their fields and what each target does with the value are on [[code-pro-fields-conditions]].
 
 ### Listing columns (codes list table)
 
@@ -130,6 +100,7 @@ The validation strings above are the **literal the application framework validat
 - [[settings-statuses]] — `discounts_used_statuses` setting controls which statuses increment the `Uses` column.
 - [[customers-custom-groups]] — target type for `customer_groups[]`.
 - [[geo-zone]] — target type for `geo_zone_id`.
+- [[code-pro-fields-conditions]] — per-condition fields and target behaviour.
 
 ## Open questions
 

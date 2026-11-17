@@ -7,9 +7,10 @@ aliases: ["Brand Model", "Brand-Model catalog", "Device compatibility", "Brand &
 tags: [apps, administration, catalog, brands, models, compatibility]
 plan_gates: ["brand_model"]
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 12
 ---
+
 # Brand-Model (device compatibility catalog)
 
 ## Purpose
@@ -60,52 +61,11 @@ There are **no** fields for parent-brand nesting, sort priority, year, or catego
 
 ## Business rules
 
-### Two-level hierarchy
+Brand → Model is a two-level hierarchy; a product links to many models and its brand is derived from the model. Inactive brands and models drop out of the storefront filter while their product links stay; deleting an entry that still has linked products is blocked (HTTP 422). Every operation needs the `apps` permission and the app installed.
 
-- **Brand** = manufacturer (Apple, Samsung, Toyota).
-- **Model** = specific product line (iPhone 15 Pro, Galaxy S24, Camry 2024).
+Aspect pages:
 
-Each brand has many models; each model belongs to exactly one brand. There is no third level.
-
-### Multi-assignment per product
-
-A single product (e.g. a USB-C charger) can be tagged with many combinations — compatible with iPhone 15 Pro **and** Galaxy S24 **and** Pixel 8. This drives the storefront compatibility filter.
-
-### Storefront filter
-
-When the app is installed, category pages expose a **two-step** filter: customer picks brand (Apple) → picks model (iPhone 15 Pro) → listing narrows to compatible products. The filter scopes to **active** brands and models only — an inactive brand or model disappears from the public filter while its product links stay intact internally. Re-activation restores visibility immediately.
-
-### Brand is derived from the model
-
-Products link to **models**, not brands directly. On every product save the brand reference is silently set from the chosen model's parent brand — so the merchant only ever selects models; brands appear in the picker tree as parents for selection convenience.
-
-### Product change history
-
-Brand-model edits are recorded in the product's [[products-change-log|Change log]]: attached / detached entries formatted as "Apple: iPhone 15 Pro", so the merchant can see compatibility changes per row.
-
-### Delete blocks when products attach
-
-Deleting a brand or model that still has products linked is **blocked** (HTTP 422, with a message listing the blocked titles). The merchant must first reassign or remove those product links from [[products-products]]. A brand with **models but no products** deletes cleanly — child models and their product-link rows cascade away. Full mechanics on [[brand-model-brand]] / [[brand-model-model]].
-
-### Soft-disable vs delete
-
-Toggling **Active** to off keeps every model and product link intact and only hides the entry from the storefront filter. This is the recommended way to retire a brand or model (a manufacturer no longer carried, an end-of-life model) while preserving SEO URLs and product history.
-
-### Distinct from Vendors
-
-[[products-vendors]] is a **flat** taxonomy, one vendor per product, answering "made by X". Brand-Model is **hierarchical** (Brand → Model), many per product, answering "compatible with model X".
-
-### Search index integration
-
-Brand-model changes propagate to the storefront search index automatically: renaming a **model** re-syncs every linked product, and deleting a model removes it. **Brand** renames are not listened to (only model changes fire), so after a brand rename the merchant may need to nudge each model or wait for the next re-index. See [[apps-listing-engine]].
-
-### Catalog-only, not order-lifecycle
-
-Brand-Model is purely a catalog hierarchy: it runs only when a product is saved, never on the order timeline. It does not touch stock, fulfilment, or order status.
-
-### Permission
-
-All brand and model admin operations sit behind the generic `apps` permission **and** require the app to be **installed** — uninstalling blocks every operation even with data tables intact (install is the only exception).
+- [[brand-model-business-rules]] — hierarchy, multi-assignment, the storefront filter, brand derivation, change history, delete blocking, soft-disable vs delete, vendors, search-index sync, catalog-only scope and permission.
 
 ## Plan gates
 
@@ -123,6 +83,7 @@ Lower plans cannot install the app. Existing installs keep working on plan downg
 - [[apps]] — App Store.
 - [[brand-model-brand]] — brands sub-page (grid, filters, modal, delete rules).
 - [[brand-model-model]] — models sub-page (grid, filters, per-model SEO).
+- [[brand-model-business-rules]] — the app's business rules.
 - [[products-products]] — products tagged with brand-model.
 - [[products-variants-options]] — sub-model distinctions like storage / colour.
 - [[products-vendors]] — distinct flat vendor taxonomy.

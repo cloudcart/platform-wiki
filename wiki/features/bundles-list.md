@@ -7,7 +7,7 @@ aliases: ["Bundles", "Product Bundles", "Bundle list", "Kit products", "Бунд
 tags: [apps, administration, products, bundles, cross-sell]
 plan_gates: ["bundles", "hidden_products"]
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 9
 ---
 # Bundles (product bundles)
@@ -64,7 +64,7 @@ The substance of this feature is split across four aspect pages. Read the one th
 - [[bundles-list-creation]] — list view, the Add/Edit form, per-item override fields, time-window scheduling, bulk actions, and the server-side validation rules.
 - [[bundles-list-pricing]] — the two pricing modes (`price` fixed vs `percent` discount), the fixed-price-blocked-on-variants rule, and the auto-derived `individual_price` total.
 - [[bundles-list-stock]] — how bundle availability is derived from constituents (MIN of tracked stock), the skipped "Out of stock" overlay, max-buy-quantity cap, and cart cleanup on delete.
-- [[bundles-list-plan-gates]] — the `bundles` app-install + numeric cap, the `hidden_products` boolean gate, storefront sync events, and exclusion from banner/label auto-population.
+- [[bundles-list-plan-gates]] — the `bundles` app-install + numeric cap, the `hidden_products` limit (shared with products), storefront sync events, and exclusion from banner/label auto-population.
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Viber DLR", "Viber delivery report", "Viber status mapping", "InfoBip
 tags: [marketing, channels, viber, dlr, status, webhook]
 plan_gates: ["viber_messages"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -88,7 +88,9 @@ A Viber EXPIRED or REJECTED marks the subscriber's single Phone channel bounced,
 
 ### Message length
 
-The message is limited to **1000 characters** after placeholders and link shortening. Before 04.11.2026 an over-length message was mislabelled with the reason „Спам“.
+The message is limited to **1000 characters** after placeholders and link shortening. An over-length message is not sent; its step log reads *„Съобщението е по дълго от 1000 символа“*. Before 04.11.2026 it was mislabelled with the reason „Спам“.
+
+A link that stays unshortened carries the full tracking address and can push every recipient's message over the cap. Two such cases were fixed: a link glued to an emoji (e.g. `{$cart_url}❤️`, shortened since 04.11.2026) and a campaign title with a character a web address cannot hold, such as `|`, `<` or `"` (since 10.11.2026 those characters are replaced by spaces in the link's campaign tag, so the link is shortened). See [[marketing-channels-cross-magic-vars]].
 
 ### `SEEN` requires the recipient to open the message
 

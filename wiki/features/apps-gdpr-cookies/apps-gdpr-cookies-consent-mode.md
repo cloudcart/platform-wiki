@@ -7,7 +7,7 @@ aliases: ["Google Consent Mode", "Google Consent Mode v2", "consent_mode_for_tra
 tags: [apps, gdpr, compliance, cookies, consent, google, storefront]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 # GDPR — Cookies: Google Consent Mode v2
@@ -35,11 +35,11 @@ Sidebar → Apps → GDPR → **Cookies tab** (`/admin/apps/gdpr/cookies`). The 
 | Property | Value |
 |---|---|
 | Group key | `consent_mode_for_traffic` |
-| Default state | **no** — explicit opt-in required (unlike the other 4 groups, which default to yes) |
+| Default state | **no** as shipped — explicit opt-in required (unlike the other 4 groups, which ship as yes); the merchant can change it |
 | Customer-facing label | Google Consent Mode |
 | Purpose | Emits Consent Mode v2 signals to Google Ads / Analytics / Floodlight tags when the visitor accepts |
 
-Because the default is `no`, until the visitor explicitly accepts, the consent state for this group is "no consent" — see [[apps-gdpr-cookies-consent-state]] for how that default is stored in the `cc-cookie-consent` cookie.
+With the Default state off, until the visitor explicitly accepts, the consent state for this group is "no consent": Google's signals stay denied and the Google tags waiting for this group stay silent. If the merchant saves the group's **Default state** on, it counts as accepted before the visitor answers, in the storefront's consent settings and in the store's server checks, so Google reporting is no longer held back on the first page (since 09.11.2026; before, this group always started refused). Merchants who need opt-in consent keep it off. See [[apps-gdpr-cookies-consent-state]].
 
 ## Business rules
 

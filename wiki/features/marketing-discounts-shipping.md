@@ -7,7 +7,7 @@ aliases: ["Shipping discount", "Free shipping discount", "Free shipping", "Free 
 tags: [marketing, discounts, shipping, free-shipping]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-05-23
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 4
 ---
 # Shipping discount (Free shipping)
@@ -34,7 +34,7 @@ This feature is split into 7 aspect pages, each covering one well-scoped slice.
 - [[shipping-discount-stacking]] — the `code_apply` flag for code-based variants, one-shipping-discount-per-cart selection and its order (no-code first, then code), no-code pool excludes code variants, first-match-wins iteration.
 - [[shipping-discount-force-save]] — the `force_save` admin-edit switch, off by default: condition re-check bypass on existing orders.
 - [[shipping-discount-other-zero-paths]] — the mechanisms that zero a shipping line (Free-shipping discount, Cross-Sell injection, payment-provider waive, order modification, Cart Rule); the **"has free shipping"** flag and its effect on the waybill receiver-pays option.
-- [[shipping-discount-plan-gates-api]] — the plan check on create (admin form 403, JSON-API v2 402), `discount_global` vs `discount_coupon` usage, JSON-API v2 + GraphQL writes, webhook events, no audit-log row.
+- [[shipping-discount-plan-gates-api]] — the plan check on create, the same on every path (admin form 403, JSON-API v2 402), `discount_global` vs `discount_coupon` usage, JSON-API v2 + GraphQL writes, webhook events, no audit-log row.
 - [[shipping-discount-examples]] — common merchant scenarios (always-on, threshold, VIP-only, region-only code, code campaign, per-method thresholds) with the exact field combos to set.
 
 ## Where to find it

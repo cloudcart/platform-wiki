@@ -4,7 +4,7 @@ nav_path: "Entity → Product Status"
 aliases: ["Product Status", "Stock status", "Availability status", "Product availability", "In-stock label", "Out-of-stock label", "Статус на продукта", "Наличие", "Налични", "Изчерпан", "Очаквана наличност"]
 tags: [entity, catalog, products, statuses, stock, customer-facing]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -43,7 +43,7 @@ This entity is split into 6 aspect pages. The Assistant should drill into the as
 
 - [[product-status-attributes]] — verbatim field set + the 8 quantity operators + the 4 action types + the `button_text` / `quantity` auto-clear rules on save.
 - [[product-status-conditional-vs-non-conditional]] — the two-table taxonomy split, priority ordering for Conditional rules, the conflict indicator in the Sorting column, why one status applies per product at a time.
-- [[product-status-evaluation-precedence]] — the strict 5-level priority chain (out-of-stock override → explicit slot → Conditional rules → fallback by type → hard fallback); bundle binary stock evaluation; `sorting` auto-assignment on create.
+- [[product-status-evaluation-precedence]] — the strict 6-level priority chain (out-of-stock override → explicit slot → sold-out-but-still-selling → Conditional rules → fallback by type → hard fallback); bundle binary stock evaluation; `sorting` auto-assignment on create.
 - [[product-status-actions-buy-button]] — what each action type does on the storefront (Show / Hide / Request / Subscribe); Request app dependency; back-in-stock subscriber capture; theme-controlled visual styling.
 - [[product-status-lifecycle-management]] — the Create → Active → Re-evaluated → Updated → Deleted lifecycle; 2 default statuses seeded at install; silent NULL on delete; no `active` flag; store-wide cache + 24-hour TTL.
 - [[product-status-storefront-rendering]] — how the status is rendered to the customer; real-time re-evaluation on stock change; per-product (not per-variant or per-channel) badge; bulk-change product status flow; relationship with `order_status_for_quantity_decrease`.
@@ -62,7 +62,7 @@ This entity is split into 6 aspect pages. The Assistant should drill into the as
 ### Related entities
 
 - [[product]] — every Product carries two Product Status references (in-stock + out-of-stock).
-- [[variant]] — variants drive the aggregate stock count that Conditional statuses evaluate against. (Note: no per-variant Product Status — one badge per product.)
+- [[variant]] — each variant's own quantity is what Conditional statuses evaluate against; one badge shows at a time (the default or selected variant's).
 - [[order-status]] / [[payment-status]] / [[shipping-status]] — distinct status taxonomies governing the order lifecycle, NOT the product.
 
 ### Cross-cutting concepts

@@ -7,7 +7,7 @@ aliases: ["Widgets", "Storefront widgets", "Widget editor", "Уиджети", "W
 tags: [design, widgets]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -104,13 +104,7 @@ The cross-cutting rules are stated in full on the aspect pages. The minimum rule
 - [[design-themes]] — theme picker; theme choice controls which module instances appear here.
 - [[design-navigation]] — sibling; configures the `main` and `footer` menu trees (distinct from the `navigation.links` module instances configured via [[design-modules-navigation]]).
 - [[marketing-landing-pages]] — Dynamic pages use the page-builder, which reuses the same module config templates (see [[design-modules-page-builder]]).
-- [[design-modules-content]] — sibling hub: banners, carousels, text, background images, yotpo-reviews, video-slider.
-- [[design-modules-layout]] — sibling hub: header / footer / buttons / grid settings.
-- [[design-modules-products]] — sibling hub: filters, showcases, related / linked / last-viewed.
-- [[design-modules-blog]] — sibling hub: blog list, recent articles, recent comments.
-- [[design-modules-navigation]] — sibling hub: search, promo bar, social, navigation-links, button-to-top.
-- [[design-modules-engagement]] — sibling hub: newsletter, contact info, Google map, forms.
-- [[design-modules-page-builder]] — sibling hub: page-builder-only blocks.
+- [[design-modules-content]] / [[design-modules-layout]] / [[design-modules-products]] / [[design-modules-blog]] / [[design-modules-navigation]] / [[design-modules-engagement]] / [[design-modules-page-builder]] — per-category sibling hubs (contents in the Settings & fields table).
 - [[design-modules-utility]] — sibling hub: system modules, utility editable modules.
 - [[plan-gates]] — `video_slider_widget` plan feature gates the Video Slider module.
 

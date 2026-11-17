@@ -7,7 +7,7 @@ aliases: ["Subscriber channels", "Subscriber channel identifiers", "Channel merg
 tags: [marketing, subscribers, channels, merge, identity]
 plan_gates: ["subscribers"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -59,11 +59,11 @@ Per channel, the merchant can edit (subscriber detail → Channels → row):
 
 ### Channel-identifier uniqueness is enforced per channel
 
-Duplicate-identifier collision is caught at save time and surfaced as the merge prompt:
+Duplicate-identifier collision is caught at save time. In the channel edit modal of the subscriber details (Email or Phone channel), the save is refused and the field shows:
 
-> *"This identifier is already in use by another subscriber. Do you want to merge the subscribers?"*
+> *"This identifier is already in use by another subscriber."*
 
-With a link to the merge flow (`admin.subscribers.channels.merge`). The uniqueness scope is **(channel, channel_identifier)** — meaning the same email address can't appear as Email on two subscribers, but it CAN appear as Email on subscriber A and as some other channel's identifier (unrelated) on subscriber B.
+The modal stays open with the other fields unchanged; it offers no merge link. Until 11.11.2026 this case failed with a server error instead of the message. The older subscriber screen shows the same sentence followed by *„Искате ли да обедините абонатите?“* / *"Do you want to merge the subscribers?"*, a link to the merge flow (`admin.subscribers.channels.merge`). The uniqueness scope is **(channel, channel_identifier)** — meaning the same email address can't appear as Email on two subscribers, but it CAN appear as Email on subscriber A and as some other channel's identifier (unrelated) on subscriber B.
 
 ### The merge flow — duplicate-channel resolution
 

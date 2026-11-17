@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Plan gates → Enforcement points & paywall"
-aliases: ["Plan gate enforcement", "Where the gate runs", "HTTP 402 plan limit", "Payment Required plan gate", "Plan limit reached", "Paywall redirect", "admin plan feature mapping", "Upgrade your quota from here", "Заключена функция redirect", "Достигнат лимит"]
+aliases: ["Plan gate enforcement", "Plan limit via API", "Plan limit GraphQL", "The store's plan does not include the feature, or its limit is reached", "Where the gate runs", "HTTP 402 plan limit", "Payment Required plan gate", "Plan limit reached", "Paywall redirect", "admin plan feature mapping", "Upgrade your quota from here", "Заключена функция redirect", "Достигнат лимит"]
 tags: [billing, plans, gating, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -30,6 +30,7 @@ What this covers:
 - The three enforcement points — create-endpoint check, path-access check, boolean inline check.
 - The HTTP 402 "Plan limit reached" response payload.
 - The `/admin/plan/feature/<mapping>` paywall screen behaviour.
+- The same check on the admin, the admin GraphQL API, the JSON-API v2 and the storefronts.
 
 What it does NOT cover:
 
@@ -70,9 +71,20 @@ If the feature isn't available on the merchant's plan at ALL (not just exhausted
 
 The screen also surfaces the alternative path — the merchant can buy the pack OR upgrade the plan from here; the trade-off between the two is covered on [[plan-vs-feature-pack-cost-heuristic]].
 
+### The same check on every path
+
+Each paid feature is checked by one shared rule on the admin screens, the admin GraphQL API, the JSON-API v2 and, where shoppers are concerned, the storefronts; before November 2026 several checks lived only in an admin screen.
+
+Aspect pages:
+
+- [[plan-gates-every-path-checks]] — what each path answers, the checks that now apply everywhere (discounts, products, customer groups, export, reviews, 301 redirects, orders, blog, paid blocks) and the Nitrogen storefront rules.
+
 ## Related
 
 - [[plan-gates]] — hub.
+- [[plan-gates-every-path-checks]] — the same check on every path.
+- [[plan-gates-paid-apps]] — paid apps and what happens when unpaid.
+- [[json-api-v2]] — the REST API's 402 answer.
 - [[plan-features]] — the `/admin/plan/feature/<mapping>` paywall screen the 402 redirects to.
 - [[plan-gates-restriction-shapes]] — the values the gate compares against to decide whether to fire.
 - [[plans]] / [[plans-purchase]] — the upgrade-plan alternative shown when a feature isn't on the plan at all.

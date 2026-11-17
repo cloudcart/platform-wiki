@@ -7,7 +7,7 @@ aliases: ["Order history", "Order audit log", "Order timeline", "Order activity"
 tags: [orders, history, audit, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 8
 ---
 # Order history (audit log)
@@ -31,7 +31,7 @@ Route: `/admin/orders/action/history/{order_id}`. The route returns a Smarty-ren
 This page is split into seven aspect pages. The Assistant should drill into the aspect that matches the merchant's question, not read every page.
 
 - [[orders-history-timeline-ui]] — the on-screen timeline: day-grouping, per-entry layout slots, expand/collapse chevron, draft-order hiding, abandoned-cart recovery banner, and what the merchant can / cannot do (no edit, no delete, no filter, no export).
-- [[orders-history-action-codes]] — the **62 numbered action codes** (running to 63, including the returns block 58–63) + the 30 expandable sub-templates; what is deliberately NOT logged; the corrected code 21/22 = payment partial-refund / void (NOT product add/remove, which are 24/25).
+- [[orders-history-action-codes]] — the numbered action codes (running to 66, including the returns block 58–63, the payment-method change, the courier price and the return waybill) + the expandable sub-templates; what is deliberately NOT logged (only shipping address edits write an address entry); the corrected code 21/22 = payment partial-refund / void (NOT product add/remove, which are 24/25).
 - [[orders-history-record-model]] — the 8-field stored record schema; `date` doubles as created + updated; append-only by design; no retention / pruning (kept forever); `log_id` deep-dive link.
 - [[orders-history-synthetic-entries]] — the two entries derived **at view time** and NOT stored: the synthetic `order_add` creation row and the `order_receipt_sent` row from the active invoicing app.
 - [[orders-history-enrichment]] — view-time enrichment: translation-key locale rendering, custom-status (code 53) live name lookup, action 27 (fulfillment) waybill join, country-code → country-name resolution, app friendly-name lookup.

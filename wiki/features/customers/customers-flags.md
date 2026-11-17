@@ -7,7 +7,7 @@ aliases: ["Customer flags", "Active flag", "Marketing flag", "Accept marketing",
 tags: [customers, flags, active, banned, marketing, segments]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 

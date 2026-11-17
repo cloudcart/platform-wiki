@@ -7,7 +7,7 @@ aliases: ["Customer lifetime KPIs", "Customer income", "completed_orders", "orde
 tags: [customers, kpis, denormalization, deletion, cascade, password-reset]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 

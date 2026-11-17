@@ -7,7 +7,7 @@ aliases: ["Variants matrix", "Manage variants", "Edit Variant options", "Product
 tags: [catalog, products, variants, inventory, matrix, modal]
 plan_gates: ["multi_variants"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -17,23 +17,18 @@ source_count: 4
 
 ## Purpose
 
-The Variants matrix is the per-SKU editing surface inside the [[products-editor|product editor]] — a wide side window titled **Edit Variant options** where the merchant sets price, discount, SKU, barcode, min-order quantity, quantity and weight for **every** variant of a multi-variant product, the only place these are editable per-variant in bulk from one screen. Three adjacent surfaces are documented here too: the **Product type settings** card that holds it, the **Edit Variant** side panel (opens on a row's name; per-variant pricing and inventory + checkout-link action) and the **Inventory** card on the editor (Track-inventory, Requires-shipping and advanced inventory settings).
+The Variants matrix is the per-SKU editing surface inside the [[products-editor|product editor]] — a wide side window titled **Edit Variant options** where the merchant sets price, discount, SKU, barcode, min-order quantity, quantity and weight for **every** variant of a multi-variant product, the only place these are editable per-variant in bulk from one screen. The **Edit Variant** side panel (opens on a row's name; per-variant pricing and inventory + checkout-link action) is documented here too; the **Product type settings** card that holds the window and the **Inventory** card (Track-inventory, Requires-shipping and advanced inventory settings) are on [[products-variants-matrix-editor-cards]].
 
 ## Where to find it
 
 - From the [[products-editor]] → **Product type settings** → **Manage variants** button (only after the merchant has picked variant parameters + values). Clicking a value in the **Product variants** summary opens the window filtered to that value.
 - The Inventory card appears inline in the same card.
 
+## Aspect pages
+
+- [[products-variants-matrix-editor-cards]] — the **Product type settings** card (Simple Product / Product with variants, Pricing, Add unit price) and the **Inventory** card with its advanced settings, plus variant vs product quantity.
+
 ## What the merchant can do here
-
-### Product type settings card
-
-The card opens with a two-choice toggle:
-
-- **Simple Product** — **Pricing**: **Price**, and **On Sale** with **Discount** (amount or percent) + **Sale price**, saved as a fixed price into the auto-created **Default Fixed Discount**, which must be active to apply ([[discounts-products-business-rules]]). Going back from a product with variants asks *"Set Product to Simple"*.
-- **Product with variants** — rows of **Variant name** + **Variant values**. Pick from the list or type a new name to create one; **Add value** adds a row, up to 3. **Save** turns them into the **Product variants** summary with a pen icon to edit, and **Manage variants** opens the window below.
-
-With the Grocery store app, the **Pricing** block on physical products also has **Add unit price** (marked **Extended**), which adds the price type (**Price per measurement unit** / **Price per package**), measurement unit, **Minimum order qty** and **Visualization**.
 
 ### Edit Variant options — header
 
@@ -64,14 +59,6 @@ Clicking a variant's name opens the **Edit Variant** side panel:
 - **Pricing**: **Price**, **On Sale** with **Discount** (amount or percent) + **Sale price**, and **Add unit price** with the Grocery store app.
 - **Inventory**: **SKU**, **Barcode**, **Track inventory** → **Total quantity**, **Requires shipping** → **Weight**, **Minimum order qty**.
 
-### Inventory card on the editor
-
-The **Inventory** card closes the **Product type settings** card, and also the digital product's **Product setup** card. Multi-variant products show only the advanced settings here, and set the rest per variant in the matrix.
-
-**Top-level toggles:** **Product has SKU/Barcode** → SKU + Barcode inputs. **Track inventory** → **Product quantity** input (min 0). **Requires shipping** (hidden for digital `type_digital=page`) → **Product weight** input (min 0.01).
-
-**Advanced inventory settings (**Show settings** / **Hide settings**):** **Minimum order qty** → numeric input (simple products without a unit price). **Continue selling when out ot stock**. **Notify me when quantity is below** (only when tracking is ON) → **Product quantity** threshold input. **Custom statuses** → two pickers, *"Product status in stock"* + *"Product status out of stock"* (the out-of-stock one is disabled, with the tooltip *"Enable Track Inventory or disable Continue Selling option"*, when `continue_selling = 1` or tracking is off); a *"Create new status"* link opens the [[products-statuses]] create modal inline. **Dimensions** → **Length** / **Width** / **Height** inputs in millimetres, and **Not for parcel lockers** (*"Delivery to a parcel locker is not offered at checkout when this product is in the cart"*, [[shipping-provider-mech-locker-fit]]), both on non-page product types only. Turning **Track inventory** off also clears **Continue selling** and the threshold.
-
 ## Settings & fields
 
 ### Data-model caps
@@ -83,6 +70,7 @@ The **Inventory** card closes the **Product type settings** card, and also the d
 ### Validation summary
 
 - Duplicate `(v1, v2, v3)` combinations are rejected — every variant must be unique across the three parameter slots.
+- **"0" is a valid option value** (e.g. size 0, or a parameter named "0"). Only an empty or blank value is ignored. Until 16.11.2026 a product whose only option value was "0" failed to save, because the "0" was treated as empty and the product ended up with no parameter.
 - `sku`, `barcode`: max 191 chars each.
 - Price: currency amount, up to 10 decimal places. Empty price → base product price applies.
 - `quantity`: min 0, max 50 000 000.
@@ -102,10 +90,6 @@ Renaming a variant parameter (e.g. "Color" → "Colour") on the Variants list pa
 
 Changing *"Show each variant as a separate product in the listing"* (paid plan) or *"Include the variant name in the product title"* on a parameter blocks both for 24 hours while the listing rebuilds; other parameter changes are not throttled. See [[products-variants-listing-toggle]].
 
-### Variant quantity vs product quantity
-
-For a product with variants, the **Qty** column on [[products-list-view]] shows the **sum across variants**, and quantity is set per variant. Without variants it is set on the Inventory card. When stock comes off is set on [[settings-cart]] (`order_status_for_quantity_decrease`).
-
 ### Variant deletion edge case
 
 Deleting ALL variants resets the matrix to a single default row; on save the product becomes simple (no-variant) (verify).
@@ -117,6 +101,7 @@ Deleting ALL variants resets the matrix to a single default row; on save the pro
 ## Related
 
 - [[products-products]] — hub.
+- [[products-variants-matrix-editor-cards]] — Product type settings and Inventory cards.
 - [[products-editor]] — where the **Product type settings** card + Inventory card live.
 - [[products-variants-options]] — parameter / option screen (rename / merge / values).
 - [[products-statuses]] — picked in the Custom statuses block.

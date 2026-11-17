@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay approval time", "CloudCart Pay case number", "Escalate 
 tags: [paymentproviders, payment-providers, cloudcart-pay, onboarding, review, notifications]
 plan_gates: []
 created: 2026-10-06
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -54,12 +54,14 @@ The review is done by hand. Until a reviewer looks at an upload, the account wou
 The acknowledgement ends:
 
 - when the review accepts the item — it disappears;
-- when the review rejects it again with a new reason — it returns to **Action needed — items were rejected during review** with that reason;
-- after **14 days** without any review result — it shows as needing action again.
+- when the review rejects it again with a new reason, or asks for the item again — it returns to **Action needed — items were rejected during review** with that reason;
+- when the account is activated after the upload.
+
+There is no time limit: an upload nobody has reviewed yet stays **Submitted — waiting for review** however long the review takes, so the merchant is never asked again for a document already sent.
 
 ### Unreviewed documents are chased
 
-The compliance team is told when the account is submitted, when a request is answered, when a document is uploaded again in the same round, and when the account becomes active. If a document answering a request is still unreviewed after **3 business days**, the team is reminded, and again every 3 business days until it is reviewed, answered again or 14 days have passed. A submitted account still inactive with nothing asked of the merchant is chased too. The merchant does not need to do anything for this and receives none of these reminders.
+The compliance team is told when the account is submitted, when a request is answered, when a document is uploaded again in the same round, and when the account becomes active. If a document answering a request is still unreviewed after **3 business days**, the team is reminded, and again every 3 business days until it is reviewed or answered again, with no time limit. A submitted account still inactive with nothing asked of the merchant is chased too, until it is activated or submitted again. The merchant does not need to do anything for this and receives none of these reminders.
 
 ### No case number; asking about a long review
 

@@ -8,7 +8,7 @@ aliases: ["Checkout to-office", "Checkout to-locker", "Pickup point picker store
 tags: [storefront, checkout, shipping, office, locker, pickup-points, google-maps]
 plan_gates: []
 created: 2026-06-12
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -93,18 +93,7 @@ This is the **most important fallback** for support tickets — when a customer 
 
 ### One list for every carrier — what each row shows
 
-The office tab (**Доставка до офис на куриер** / *Pickup from an office of the shipping provider*) and the locker tab (**Доставка до автомат на куриер**) each hold the points of **every** active carrier in one list. There is no tab per carrier and no setting that splits the office or locker channel by carrier.
-
-- **Each row** shows the point's name and address, plus the **carrier's logo** (and the distance when the map is on). The carrier's name is not written as text; the chosen value shows the name and address only.
-- **Filter chips per carrier** (logo + the carrier's short name, `js-{officeType}s-filter-by-provider`) sit between the `<select>` and the map, only when the map is on and the points come from two or more carriers. No setting moves them, and no theme overrides this template.
-- **Search.** The list loads from `/checkout/offices/0` (offices) or `/checkout/offices/1` (lockers). Typing filters by name, address or the carrier's short name, so typing *econt* narrows the list to Econt's points; from two characters the search also asks the carriers for matches beyond the loaded points.
-- **Which carriers.** Only carriers with that channel (office or locker) switched on. When cash on delivery is the only payment method, only carriers that support it; a category's shipping restriction drops the carriers it does not allow; points outside a carrier's **Ships to** zone are dropped ([[shipping-provider-checkout-filters]]).
-
-The chosen option's `id` (e.g. `"econt-1234"`) is submitted as `checkout[shipping][address][office][id]`.
-
-### Fit filter
-
-Pickup points the cart does not fit are **filtered out** before the list returns: too heavy, an item too big, or for a locker a cart that does not pack into one compartment. The customer simply does not see them. A **Not for parcel lockers** product hides the locker tab. Rules: [[shipping-provider-mech-locker-fit]].
+The office tab and the locker tab each hold the points of **every** active carrier in one list: a carrier logo per row, filter chips per carrier when the map is on, search by name, address or carrier short name. Points the cart does not fit are filtered out. Details, which carriers are included and the submitted value: [[checkout-step-shipping-pickup-list]].
 
 ## Settings & fields
 
@@ -120,6 +109,7 @@ Pickup points the cart does not fit are **filtered out** before the list returns
 - **The `<select>` typeahead works without a Maps key.** A missing map or nearby list usually means no Google Maps key on [[settings-cart]], not a broken integration.
 - **Office and locker share the SAME template** parameterised by `$officeType`. Anything documented above applies to BOTH; the per-channel difference is only the list loaded (`/checkout/offices/0` vs `/checkout/offices/1`) and the displayed label.
 - **No "marketplace" mode here.** Marketplace = merchant's own stores (see [[checkout-step-shipping]] §marketplace + [[apps-stores]]). This template is for carrier-owned pickup points only.
+- **When the chosen point cannot be used** — the customer gets a *"not found"* or *"invalid"* message under the field and picks another point; messages and cases: [[checkout-step-shipping-pickup-list]].
 - **Pickup point persists on the cart and travels through to the waybill.** The `office[id]` value is stored on the cart's shipping address and surfaces at order generation — see [[orders-shipping-waybill]].
 
 ## Storefront behaviour
@@ -140,7 +130,11 @@ Shared by every theme from the theme templates; a theme may override a sub-templ
 
 ## Known issues / by-design vs bug
 
-None recorded.
+- The BoxNow locker-list refresh issue (fixed 16.11.2026) is recorded on [[checkout-step-shipping-pickup-list]].
+
+## Aspect pages
+
+- [[checkout-step-shipping-pickup-list]] — the one-list-for-every-carrier office / locker list (rows, chips, search, which carriers), the fit filter, and the "not found" / "invalid" messages.
 
 ## Related
 
@@ -155,4 +149,4 @@ None recorded.
 
 ## Open questions
 
-None. The list, rows, chips and search were re-checked against the code on 2026-11-09.
+None. The list, rows, chips and search were re-checked against the code on 2026-11-09; the not-found messages on 2026-11-17.

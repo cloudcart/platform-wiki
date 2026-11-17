@@ -7,7 +7,7 @@ aliases: ["Order history triggers", "What writes a history row", "Order history 
 tags: [orders, history, audit, api, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -39,7 +39,7 @@ History rows are produced by the platform's listener pipeline as a side effect �
 
 - **Order created** — synthetic only (NOT stored; prepended at view time — see [[orders-history-synthetic-entries]]).
 - **Status change** — written automatically by the status-change handler for canonical statuses, plus a separate custom-status row for custom-status changes. See [[orders-status-change]].
-- **Address change / edit / reposition** — written by the address-update flow. See [[orders-address-edit]].
+- **Shipping address edit** — written when the shipping address is edited, switched to an office / locker, or changed through the Admin GraphQL API (old → new address, and the total before → after when it changed). Billing edits, **Change** to a saved address and **Add** write nothing. See [[orders-address-edit-side-effects]].
 - **Customer change / edit** — written by the customer-change flow. See [[orders-customer-change]].
 - **Product add / edit / remove** — written by the product-line management flow. See [[orders-products]].
 - **Discount add / remove** — written for both line-level and order-level discounts. See [[orders-discount-add]].

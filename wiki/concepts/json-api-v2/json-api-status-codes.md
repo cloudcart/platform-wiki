@@ -4,7 +4,7 @@ nav_path: "Concept → JSON-API v2 → HTTP status codes"
 aliases: ["JSON-API v2 status codes", "JSON-API v2 errors", "HTTP 401 422 429 503 JSON-API", "JSON-API error envelope", "402 Payment Required", "406 Not Acceptable", "415 Unsupported Media Type"]
 tags: [api, json-api, status-codes, errors, integration, concepts]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -19,8 +19,8 @@ JSON-API v2 returns a fixed set of HTTP statuses. Every non-2xx response carries
 ## Scope
 
 - The full status code table — 200, 201, 204, 400, 401, 402, 403, 404, 405, 406, 415, 422, 429, 500, 503 — with the conditions that trigger each.
-- The error envelope shape (verbatim).
-- The known framework quirks: app-not-installed 404 wrapped as 422; 403 essentially never emitted (permissive no-op authorizer).
+- The error envelope shape (verbatim) — on [[json-api-status-codes-envelope-quirks]].
+- The known framework quirks: app-not-installed 404 wrapped as 422; 403 essentially never emitted (permissive no-op authorizer) — on [[json-api-status-codes-envelope-quirks]].
 - The 500 response's `details` field carrying a log record ID for support.
 
 Not covered:
@@ -45,7 +45,7 @@ Not covered:
 | **204 No Content** | Successful DELETE — no body returned |
 | **400 Bad Request** | Malformed JSON body; malformed query parameters; invalid content-negotiation; unexpected type-mismatch errors caught at the controller layer |
 | **401 Unauthorized** | Missing / invalid / inactive `X-CloudCart-ApiKey` header. Body: `{errors:[{status:"401",title:"Unauthenticated"}]}` — see [[json-api-auth]] |
-| **402 Payment Required** | (a) Every call while the store is Past due or Expired or its plan expired: detail *"You have failed payments"*, and the admin gets the alert *"API: You have failed payments"*. One past-due add-on is enough; see [[expired-subscription-data-lifecycle]]. (b) A create over a plan quota. Body: `{errors:[{status:"402",title:"Payment Required",detail:"..."}]}`. |
+| **402 Payment Required** | (a) Every call while the store is Past due or Expired or its plan expired: detail *"You have failed payments"*, and the admin gets the alert *"API: You have failed payments"*. One past-due add-on is enough; see [[expired-subscription-data-lifecycle]]. (b) A write the store's plan does not allow: a create over a plan quota, or a create / update needing a feature the plan leaves out (a discount kind or a change into another kind, a countdown timer, Code Pro codes, multi-coupon codes, hiding a product, a digital or multi-variant product, a 301 redirect, …). Detail: *"The store's plan does not include the "{feature}" feature, or its limit is reached. Upgrade the plan or buy the feature."* The same checks run in the admin and the admin GraphQL API ([[plan-gates-enforcement-points]]). (c) An app-gated resource (`product-options`, `stores`, `store-quantity`, `units`) when its app is a **paid** app that is installed but no longer paid or trialled (a free app never gets this answer): detail *"{app} is a paid app without an active subscription"* ([[plan-gates-paid-apps]]). Body: `{errors:[{status:"402",title:"Payment Required",detail:"..."}]}`. |
 | **403 Forbidden** | Practically never emitted: the default authorizer is a permissive no-op, and plan-feature overflows return 402 here. |
 | **404 Not Found** | Resource ID does not exist on the store; OR the `Host` header does not match a known store; OR an app-gated resource is requested while the app isn't installed (some app-not-installed paths return 422 with a 404 inside — framework quirk) |
 | **405 Method Not Allowed** | The verb is blocked at the routing layer (e.g., POST on a read-only resource, POST/DELETE on `orders`, PATCH on `images`) — see [[json-api-endpoints]] for the full read-only list |
@@ -56,48 +56,13 @@ Not covered:
 | **500 Internal Server Error** | Unhandled exception in the platform (database connection drop, etc.). When the platform's error logger captures the exception, the response body includes a `details` field with a log record ID that CloudCart support can look up |
 | **503 Service Unavailable** | The merchant's store is in maintenance mode. Body: `{errors:[{status:"503",title:"Maintenance mode",detail:"Try again few minutes later"}]}` |
 
-## Error envelope
+## Error envelope, quirks and diagnostics
 
-Every non-2xx response uses this envelope:
+Every non-2xx response uses the JSON:API error envelope (`status`, `title`, `detail`, `source.pointer` / `source.parameter`). App-gated resources can answer 422 with a 404 inside, 403 is essentially never emitted, and `Retry-After` is only on 429.
 
-```json
-{
-  "errors": [
-    {
-      "status": "422",
-      "title": "Unprocessable Entity",
-      "detail": "The name field is required",
-      "source": { "pointer": "/data/attributes/name" }
-    }
-  ]
-}
-```
+Aspect pages:
 
-- `status` — the HTTP status as a string (per JSON:API spec).
-- `title` — short human-readable name.
-- `detail` — long-form explanation (sometimes absent on 401 / 404).
-- `source.pointer` — JSON Pointer to the failing field (present on validation errors).
-- `source.parameter` — query-parameter name (present on filter / sort validation errors).
-
-`Content-Type: application/vnd.api+json` on every error response. No `WWW-Authenticate` header is returned on 401 (the API does not advertise the auth scheme).
-
-## Framework quirks worth knowing
-
-- **App-not-installed returns 422 with a 404 inside.** App-gated resources (`product-options`, `stores`, `store-quantity`, `units`) wrap the 404 in a 422 envelope when the app isn't installed. Treat either 404 or "422 with `detail` mentioning app gating" as "app not available".
-- **403 is essentially unreachable.** The default authorizer is a permissive no-op. Anything that would be 403 elsewhere surfaces as 401, 402, 404, or 422 here. Never branch integrator code on 403.
-- **500 carries a support breadcrumb.** When the platform captures the exception, the body includes a `details` field with a log record ID — pass that ID to CloudCart support.
-- **`Retry-After: 60` is only on 429.** Other transient failures (503, 500) do NOT include `Retry-After`. Integrators must hardcode their own policy for non-429 backoff.
-
-## Common merchant-facing diagnostics
-
-| Symptom | Likely cause |
-|---|---|
-| 401 on every request | Missing / wrong / deactivated `X-CloudCart-ApiKey` — see [[json-api-auth]]. |
-| 404 on every request | `Host` header doesn't match the merchant's domain. |
-| 415 on POST / PATCH | `Content-Type: application/vnd.api+json` missing. |
-| 405 on POST to `orders` | Orders cannot be created via API by design — see [[json-api-endpoints]] / [[orders-add]]. |
-| 422 with no obvious field | Possibly the app-gating 404-wrapped-as-422 quirk. |
-| 429 | Rate-limit exceeded — wait `Retry-After` or buy a pack ([[platform-rate-limits]]). |
+- [[json-api-status-codes-envelope-quirks]] — the envelope's fields, the framework quirks, and the symptom → likely-cause table.
 
 ## Where it applies
 
@@ -108,6 +73,7 @@ Every non-2xx response uses this envelope:
 ## Related
 
 - [[json-api-v2]] — hub.
+- [[json-api-status-codes-envelope-quirks]] — error envelope, quirks, diagnostics.
 - [[json-api-auth]] — 401 / 404 from the auth validation chain.
 - [[json-api-headers-envelope]] — 406 / 415 from content negotiation.
 - [[json-api-endpoints]] — 405 from read-only resources.
@@ -115,5 +81,4 @@ Every non-2xx response uses this envelope:
 
 ## Open Questions
 
-- **Cleaner app-gating signal** — the 422-wrapping-404 quirk obscures missing-app from validation failure. A distinct status code (e.g., 423 Locked, or 404 with a typed error) would simplify integrator branching `(verify roadmap)`.
-- **`Retry-After` on 503** — currently only emitted on 429. Adding it on 503 would let integrators back off cleanly during maintenance windows `(verify)`.
+The open questions on the app-gating signal and on `Retry-After` for 503 are on [[json-api-status-codes-envelope-quirks]].

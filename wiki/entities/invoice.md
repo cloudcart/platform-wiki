@@ -3,7 +3,7 @@ type: entity
 aliases: ["Invoice", "Tax invoice", "Customer invoice", "Order invoice", "Фактура", "Данъчна фактура"]
 tags: [finance, settings, invoicing, entity]
 created: 2026-05-21
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 0
 ---
 # Invoice
@@ -27,24 +27,13 @@ An Invoice is distinct from a **Receipt** ([[order]] → receipt action), a simp
 
 ## Key Attributes
 
-| Attribute | What the merchant controls | Notes |
-|-----------|----------------------------|-------|
-| **Invoice number** (`invoice_number` on the order row) | Format configured in [[settings-invoicing]]; manual override when `invoice_number_type = 2` | Next number in the sequence. **The numeric sequence is immutable once assigned**, but the formatted display is composed live from `invoice_number_formatting_prefix` + `_padding` + `_suffix` — changing padding mid-year re-pads even historical Invoices on re-download. |
-| **Invoice date** (`invoice_date` on the order row) | n/a in the admin (set automatically at issue time) | Issue timestamp — distinct from the Order's `date_added`; used as the tax point. Not editable from any admin screen, but it **is** writable through the orders endpoint of the JSON-API — see [[api-orders]]. |
-| **Issuer company block** | Configured in [[settings-invoicing]] — `company_name`, `company_vat`, `company_bulstat`, `company_mol`, `site_phone`, `country`, `site_city`, `site_street`, `postal_code` | Pulled from **live** settings on every re-render — no issue-time snapshot. Editing company info later changes future re-downloads of OLD Invoices too. The merchant's own VAT is NOT validated against VIES. |
-| **Customer billing block** | Comes from the Order's billing address (`orders-address-edit`) | First/last name, company name, VAT number, billing address (street, city, postal code, country). Edited via the Order, not the Invoice. |
-| **Line items + tax breakdown** | n/a (computed from Order line items at render time) | Product name, SKU/EAN (optionally a barcode), quantity, unit price, line total, per-line VAT. Computed per the store's gross/net mode (`vat_included` on the Order). |
-| **Totals** (subtotal, discount, shipping, tax, grand total) | n/a (computed from the Order at render time) | Stored as integers in cents on the Order; re-renders pick up any later Order edits. |
-| **Currency** | n/a (copied from the Order's `currency` at order time) | Locked on the Order at create time — always renders in the Order's stored currency. The **Convert prices to EUR** button on [[orders-details]] is NOT a display toggle: it permanently rewrites the Order's amounts at the fixed rate and sets its currency to EUR, and it is **rejected outright once the Order has an invoice number**. So an invoiced BGN Order can never be converted. |
-| **Locale** (rendering language) | n/a (copied from the Order's `locale`) | Renders in the customer's storefront language at order time, falling back to site primary then admin language. Labels come from [[settings-translations]]. |
-| **Payment method block** | Toggled via `show_payment_details` + `show_payment_description` in [[settings-invoicing]] | The merchant's IBAN / payment-method description. Reflects the current config at render time. |
-| **Header rows** (`custom_header_text`) | Configured in [[settings-invoicing]] | Free-form key/value lines at the top (e.g., "Reg. №: BG12345"). |
-| **VAT exemption reason** | Inherited from store / order tax config | Free-text legal reason on B2B / EU reverse-charge invoices (e.g., *"Reverse charge — Article 196 of Council Directive 2006/112/EC"*) when line items qualify. |
-| **HTML template** (`invoice_body`) | Edited via the HTML templates tab in [[settings-invoicing]] | Empty → default template renders; populated → custom HTML with placeholder substitution. No syntax validation — broken HTML renders as broken PDFs. |
-| **Items default classes** (`invoice_items_default_classes`) | Not configurable — a read-only reference list | The CSS class names the default invoice markup already uses, listed in [[settings-invoicing]] so a template author knows which hooks exist. Nothing is filtered at render time; a custom template may use any class. |
-| **External number source** | Set by the installed App when `invoice_number_type = 3` | The external system supplies the number; CloudCart still renders and stores the document. See [[settings-invoicing-external-systems]]. |
+The full attribute table — number, date, issuer and customer blocks, line items and tax, totals, currency (and the BGN → EUR conversion rule), locale, payment-method block, header rows, VAT exemption reason, HTML template, default classes, external number source — is on [[invoice-attributes]].
 
 In short, only the **number, invoice date, and Order line data** stay frozen at issue time. Everything sourced from [[settings-invoicing]] (company block, payment-method block, header rows, number formatting) is **live** on every re-render.
+
+## Aspect pages
+
+- [[invoice-attributes]] — every attribute printed on the Invoice: what the merchant controls, where the value comes from, and whether it is frozen at issue time or live on every re-render.
 
 ## Where it appears
 
@@ -63,6 +52,7 @@ In short, only the **number, invoice date, and Order line data** stay frozen at 
 
 ## Related
 
+- [[invoice-attributes]] — the full attribute table.
 - [[order]] — every Invoice belongs to exactly one Order; an Order can have at most one current Invoice number.
 - [[credit-note]] — issued against an Invoice to reverse the sale: one whole-order note, or several partial ones through returns.
 - [[api-orders]] — the JSON-API resource through which `invoice_number` and `invoice_date` can be written.
@@ -80,4 +70,4 @@ In short, only the **number, invoice date, and Order line data** stay frozen at 
 
 - ⏸️ The exact retention window for the async email download link produced by bulk downloads in [[orders-invoices-download]].
 - ⏸️ Whether the bulk download bundle includes credit-note PDFs alongside Invoices for the same Order, or only the Invoice itself.
-- ⏸️ The precise list of supported placeholders in the merchant's custom HTML template (`invoice_body`) — documented inline in [[settings-invoicing]] HTML templates tab, but not exhaustively enumerated.
+- ⏸️ The open question on the HTML-template placeholder list lives on [[invoice-attributes]].

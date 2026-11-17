@@ -7,7 +7,7 @@ aliases: ["CloudCart Admin", "CloudCart Админ", "CloudCart app", "CloudCart
 tags: [mobile-app, admin, orders, notifications, sign-in, concepts]
 plan_gates: []
 created: 2026-10-05
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 6
 ---
 
@@ -30,13 +30,14 @@ The app speaks the language the store's admin panel is set to. It is available i
 
 ## Scope
 
-The app covers signing in to every store a person works in, the store's figures, orders from list to waybill and invoice, new orders, abandoned carts, push notifications, CloudCart's support contacts, and deleting the account.
+The app covers signing in to every store a person works in, the store's figures, orders from list to waybill and invoice, new orders, abandoned carts, customers (with their wallet, and import and export of the list), push notifications, CloudCart's support contacts, and deleting the account.
 
 ### Sub-pages (in this cluster)
 
 - [[mobile-admin-app-sign-in]] — one sign-in for owners and Moderators: code by e-mail, password, Google; choosing and switching stores; the messages on the way.
 - [[mobile-admin-app-orders]] — the orders list, filters, saved filters and selecting several orders, and everything that can be done inside an order: status, payment, fulfilment, waybill, invoice, printing.
 - [[mobile-admin-app-new-order]] — creating an order for a customer, and following up abandoned carts.
+- [[mobile-admin-app-customers]] — the customer list and details, adding customers, the wallet, address lookup, and customer import and export with a code.
 - [[mobile-admin-app-home]] — the Home figures, Analytics, the notifications list, and CloudCart's support contacts.
 - [[mobile-admin-app-notifications]] — the push notifications on new orders and status changes, and who receives them.
 - [[mobile-admin-app-account-deletion]] — what **Delete account** does: for an owner it closes every store the account owns.
@@ -83,8 +84,10 @@ A version of the app that is no longer supported opens on **Update required** (�
 - [[orders]] — the web admin's orders, the same orders the app works on.
 - [[orders-add]] — creating an order in the web admin.
 - [[orders-abandoned]] — abandoned carts in the web admin.
+- [[customers]] — the web admin's customers, the same ones the app shows.
 - [[notification-delivery]] — the platform's other notification channels.
 
 ## Open Questions
 
-- The minimum Android version.
+- The minimum Android version. It is set in the app's own build, which is not part of the platform's code.
+- Whether the app offers a light / dark choice, where, and from which app version. The platform's code holds only the app's text catalogue, which gained **Theme**, **Light** and **Dark** (*Тема*, *Светла*, *Тъмна*) in all 20 languages on 13.11.2026, with no word for following the phone's own setting. The app's screens and version numbers live in the app's own code; the admin API the app calls has no appearance setting, no minimum app version and no feature switch that would show it (checked 2026-11-17).

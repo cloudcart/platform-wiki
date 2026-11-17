@@ -7,7 +7,7 @@ aliases: ["Free shipping plan gates", "Shipping discount API", "Shipping discoun
 tags: [marketing, discounts, shipping, plan-gates, api, webhooks]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -40,7 +40,7 @@ Plan-feature usage counters (read-only from the merchant's perspective):
 | `discount_global` | Numeric | No-code Flat, Percent and Free-shipping discounts, Countdown included — see [[plan-gates]] for the codeless-vs-coupon split. |
 | `discount_coupon` | Numeric | Discounts holding their own code, so code-based Free shipping. |
 
-Usage counts discounts whether active or not; only deleting lowers it. Both counters extend via packs ([[plan-vs-feature-pack]]). `total_discounts` is a displayed figure, not enforced.
+Usage counts discounts whether active or not; only deleting lowers it. Both counters extend via packs ([[plan-vs-feature-pack]]). `total_discounts`, the overall count of all discounts, is checked on create.
 
 No card in the type-picker modal greys out for free shipping; only the Code PRO card is gated.
 
@@ -48,11 +48,13 @@ No card in the type-picker modal greys out for free shipping; only the Code PRO 
 
 ### The plan check on create
 
-Each path checks differently, and only on create:
+Every path checks the same way, on create and when an edit adds or removes the code: usage is compared with `discount_global` (no code) or `discount_coupon` (with a code).
 
-- **Admin form:** checks whether that kind of discount is enabled on the plan (`discount-<type>`). If not: HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* There is no numeric limit on this path.
-- **JSON-API v2:** compares usage with `discount_global` or `discount_coupon`. Over the quota it returns HTTP 402 Payment Required.
-- **GraphQL `createDiscount`:** only Fixed and Quantity quotas are checked, so free shipping is not. Updates are not checked.
+- **Admin form:** at the limit, HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* with the plans that include it.
+- **JSON-API v2:** HTTP 402 Payment Required.
+- **Admin GraphQL API:** a plan error.
+
+An edit that keeps the discount's kind is not checked.
 
 ### Webhook events
 

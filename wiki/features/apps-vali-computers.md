@@ -7,8 +7,8 @@ aliases: ["Vali Computers", "Vali Computers ERP", "enable disable button", "app 
 tags: [apps, erp]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-08-06
-source_count: 20 20 12 61 79 80 81 98 101 33 100 204 250 395 398 399 400 333 701(2+1))
+updated: 2026-11-17
+source_count: 3
 ---
 # Vali Computers (ERP)
 
@@ -17,6 +17,10 @@ source_count: 20 20 12 61 79 80 81 98 101 33 100 204 250 395 398 399 400 333 701
 **Vali Computers** integration — ERP / accounting system connector. Syncs orders and customers between CloudCart and Vali Computers's system.
 
 > **On/off control appears only when the integration is configured.** Every ERP that uses this shared screen supports being switched on and off, but the **Enable / Disable** button (and the enabled / disabled indicator next to the app name) stays hidden until the connection credentials are filled in and saved — so a missing button on a fresh install is not a fault. Fill in the credentials on the **Settings** tab, save, and the button appears.
+
+### Aspect pages
+
+- [[apps-vali-computers-admin-tabs]] — the admin tabs, the API key field, the mapping modal and the Status tab's limit message.
 
 ## Where to find it
 Sidebar → Apps → install → **Vali Computers**.
@@ -113,43 +117,12 @@ The integration supports a full reset (per `supportResetImport`) — clears the 
 
 ## Vue tab structure (admin UI)
 
-Per `vuejs-sitecp/.../ErpSystems/ValiComputers/router/index.js`:
-
-| Tab | Route name | Component | What's there |
-|---|---|---|---|
-| **Overview** | `apps.vali_computers.overview` | `ErpOverview` | Install / activation. |
-| **Settings** | `apps.vali_computers.settings` | `ValiComputers/components/Settings.vue` | Credentials + Box settings. |
-| **Categories mapping** | `apps.vali_computers.categoriesMapping` | `ValiComputers/components/CategoriesMapping.vue` | REQUIRED — Vali categories ↔ CloudCart categories (`requiredCategoryMapping = true`). |
-| **Status** | `apps.vali_computers.status` | `ValiComputers/components/Status.vue` | Start / Stop task + product-import-limit upsell. |
-| **Products** | `apps.vali_computers.products` | `ValiComputers/components/Products.vue` | Vali-imported products. |
-| **Import history** | `apps.vali_computers.importLog` | `ErpImportLog` | Per-run log. |
-
-(Two routes are COMMENTED OUT in the router source: `apps.vali_computers.notifications` and an older legacy variant. Merchants don't see those tabs.)
-
-### Settings tab — Credentials helper
-
-Single field:
-
-| Field | Input | Required | Placeholder | Error |
-|---|---|---|---|---|
-| **API KEY** (`api_key`) | text | yes | `020cTPmGcQkVlSR2N2hzk42gDwa9r0pv6ep9FXnXnRl62uYHjjbBTp60JW` | "Invalid credentials" |
-
-Save messages: success — *"Successfully connecting to Vali Computers."* / failure — *"Failed to connect to Vali Computers. Please check that you have entered the correct API key."*
-
-### Categories mapping modal (specific to Vali)
-
-The shared `MappingModal` is used; per-mapping fields are the same Vali category + CloudCart category + Percent (0–500). Because `requiredCategoryMapping = true`, the platform marks the Settings save as incomplete until at least one mapping exists.
-
-### Status tab — plan-upsell CTA
-
-When the merchant approaches the `vali_computers_import` plan limit, the Status tab's `appFeatures` block renders:
-> *"Your product import limit is **{current}** products. Currently imported products: **{used}**"*
-
-with an inline "Purchase an additional bundle of products" link that opens the plan-bundle purchase modal.
+Tabs: Overview, Settings (one **API KEY** field), Categories mapping (required), Status (with the product-limit upsell), Products and Import history. The tab table, the credential field, the mapping modal and the Status message are on [[apps-vali-computers-admin-tabs]].
 
 ## Related
 - [[erp-integrations]] — ERP & accounting integrations hub.
 - [[external-record-mapping]] — the shared ExternalMetaData mapping (integration = vali_computers) + the internal read queries.
+- [[apps-vali-computers-admin-tabs]] — the admin tabs and Settings field.
 - [[apps]] — App Store.
 - [[orders-history]] — ERP sync events appear here (`send_erp_success` / `send_erp_error` action strings).
 - [[apps-microinvest]] / [[apps-posmaster]] — alternative ERP integrations.

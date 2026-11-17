@@ -7,7 +7,7 @@ aliases: ["Customer group integration", "Group assignment on signup", "Guest gro
 tags: [customers, groups, integration, lifecycle, caching]
 plan_gates: ["customer_groups"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 4
 ---
 # Customer groups — integration & lifecycle

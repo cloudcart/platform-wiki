@@ -7,7 +7,7 @@ aliases: ["Customers", "Customer list", "Customer database", "Клиенти", "
 tags: [customers, list, core, hub]
 plan_gates: ["customers", "total_customers"]
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 13
 ---
 
@@ -19,12 +19,10 @@ The merchant's **customer list** — every account that has ordered from the sto
 
 The page header provides three primary actions: **Export customers**, **Import**, and **+ Add customer**.
 
-This hub is split into focused aspects — read the one that matches the question, not all of them.
-
 ## Sub-pages (in this cluster)
 
 - [[customers-list-view]] — list table columns, sort, header actions (Export / Import / + Add customer), per-row inline toggles (Marketing, Active), sign-in-as-customer icon, and what the merchant CANNOT do from this view.
-- [[customers-filters]] — the filter set (Active, Banned, Accept marketing, Customer tag, Customer groups, Country, State).
+- [[customers-filters]] — the filter set (Active, Banned, Accept marketing, Expiring funds, Customer tag, Customer groups, Country, State).
 - [[customers-bulk-actions]] — the **Tools** menu: Ban customer/s, Tags, Remove ban, Change customer's group, Change password (bulk reset), Delete, with each window and toast.
 - [[customers-create-modal]] — the **+ Add customer** / edit side-panel: every field, validation, save behaviour, custom-fields rendering, and opening it from the Notes card.
 - [[customers-ban]] — ban modal (required reason), per-customer ban from the detail-page header, the reason popup on the list, `banned` + `date_banned` + `banned_reason` semantics, unban-clears-both rule.
@@ -34,6 +32,8 @@ This hub is split into focused aspects — read the one that matches the questio
 ## Where to find it
 
 Sidebar → **Customers**. The breadcrumb reads "Customers". The route is `/admin/customers`. The header icon is the user-group icon.
+
+The menu link opens the list on page 1, newest customer first, and the address then carries that sorting. Clicking **Customers** in the menu while the list is filtered or on a later page starts it over the same way, without the filters. **Customer groups** (`/admin/customers/groups`, [[customers-custom-groups]]) and **Custom fields** (`/admin/customers/custom-fields`, [[customers-custom-fields]]) are pages of their own under the same menu.
 
 ## What the merchant can do here
 
@@ -50,7 +50,7 @@ Sidebar → **Customers**. The breadcrumb reads "Customers". The route is `/admi
 
 This is a hub — per-aspect pages carry the field tables. Quick map:
 
-- List columns (Name, Completed orders, Revenue, Wallet balance, Added, Status, Marketing, Active) → [[customers-list-view]].
+- List columns (Name, Completed orders, Revenue, Wallet balance, Expiring soon, Added, Status, Marketing, Active) → [[customers-list-view]].
 - Filter set → [[customers-filters]].
 - Create / Edit modal fields → [[customers-create-modal]].
 - Ban-reason field → [[customers-ban]].
@@ -78,6 +78,8 @@ This page requires the `customers` permission section. Per [[settings-staff]] re
 
 Customer records and groups can be read, created, updated, or deleted via **JSON-API v2** — see [[api-customers]] and [[api-customer-groups]]. Addresses and tags: [[api-customer-shipping-address]], [[api-customer-billing-address]], [[api-customer-tags]].
 
+The [[admin-graphql-api]] covers the same list with the Customers permission: the filters of this page, the regions customers live in (see [[customers-filters]]), and export and import with the same code step ([[customers-export-plan-permissions]], [[customers-import-api-alternative]]). The CloudCart Admin phone app works on customers through it: [[mobile-admin-app-customers]].
+
 **Same side effects apply.** API writes fire the same lifecycle hooks as the admin save / inline toggles: `customer.*` webhooks, Subscriber removal, segment recompute, KPI denormalisation recompute, Welcome Email + Confirmation Link Email per `unconfirmed_accounts_restrict` on activation. Plan-gate `customers` count enforced. Bulk operations are admin-list features only.
 
 See [[json-api-v2]] for authentication, rate limit, and the side-effects principle.
@@ -91,7 +93,7 @@ This feature is gated by these plan-features (see [[plan-gates]], [[plan-vs-feat
 | `customers` | Numeric (max customer records) | Per-plan customer-record cap. Enforced on every customer create (admin Add Customer panel, storefront registration, JSON-API v2 POST). When the cap is reached, new creates return HTTP 402 and the merchant is redirected to `/admin/plan/feature/customers`. Existing customers continue to work; only NEW records are blocked. Add-on packs (+100 / +500 / +1000 customers) stack on top of the plan value via [[plan-features]]. |
 | `total_customers` | Boolean (dashboard module gate) | Whether the Dashboard's customer-count statistic module shows the merchant a customer count or hides it behind an upgrade prompt. Independent of the `customers` numeric cap — info-only display gate, NOT a create restriction. |
 
-When over cap, the merchant is redirected to the per-feature upsell at [[plan-features]]. The `customers` cap is the only gate that affects the merchant's ability to use the list itself; everything else on this page (filters, bulk actions, inline toggles) is permission-gated, not plan-gated. Import / Export header actions are gated separately by `customer_import` ([[customers-import]]) / `customer_export` ([[customers-export]]).
+The `customers` cap is the only gate that affects the merchant's ability to use the list itself; everything else on this page (filters, bulk actions, inline toggles) is permission-gated, not plan-gated. Import / Export header actions are gated separately by `customer_import` ([[customers-import]]) / `customer_export` ([[customers-export]]).
 
 ## Related
 

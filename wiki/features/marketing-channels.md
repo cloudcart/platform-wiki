@@ -7,7 +7,7 @@ aliases: ["Channels", "Channels setup", "Communication channels", "Marketing cha
 tags: [marketing, channels, campaigns, setup, integrations]
 plan_gates: ["campaign.channel.email", "campaign.channel.sms_msghub_message", "campaign.channel.sms_nth_message", "campaign.channel.web_push", "viber_messages"]
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 10
 ---
 
@@ -24,6 +24,8 @@ The channel mapping keys (`email`, `sms_nth_message`, `viber_message`, `web_push
 ## Where to find it
 
 Sidebar → **Marketing** → **Channels** (dropdown) → **Channels setup**. The route is `/admin/marketing/campaigns/channels`.
+
+To point a merchant at one channel, add `?section=` with its mapping key: `/admin/marketing/campaigns/channels?section=viber_message` (or `email`, `sms_nth_message`, `web_push`) scrolls to that channel's card and briefly highlights it (since 13.11.2026).
 
 A `beforeEnter` guard requires the merchant to have accepted the [[marketing-campaigns-policy|anti-spam policy]] first — if `campaigns.anti_spam_policy_accepted` is falsy, the merchant is redirected to `/admin/marketing/campaigns/policy` before they ever see the channels page. See [[marketing-channels-cross-preflight]] for the gate.
 

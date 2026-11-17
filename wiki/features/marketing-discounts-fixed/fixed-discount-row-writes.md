@@ -7,7 +7,7 @@ aliases: ["product_to_discount rows", "Fixed discount row writes", "Per-variant 
 tags: [marketing, discounts, fixed, persistence, side-effects]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -24,6 +24,10 @@ For what the merchant types into the form, see [[fixed-discount-product-modal]].
 ## Where to find it
 
 The row-write pipeline runs automatically whenever a Fixed-discount price is saved, toggled, or deleted from the Fixed-discount products page (`/admin/marketing/discounts/products/:id`). There is no "row inspection" UI — the rows are visible only via the JSON-API v2 `product-to-discount` resource (see [[fixed-discount-api-access]]) or as their storefront side effects (see [[fixed-discount-storefront-display]]).
+
+## Aspect pages
+
+- [[fixed-discount-row-writes-after-save]] — what happens to the rows after the save: toggle and delete events, auto-deactivation when the catalog price drops, rows switched off on expiry, and the side-effect table (events and webhooks).
 
 ## What the merchant can do here
 
@@ -70,41 +74,17 @@ The save flow runs as one atomic transaction (rolls back entirely on any error):
 1. In the admin modal, an edit first deletes that **product's** `product_to_discount` rows on **every discount** — Fixed, no-code Flat and no-code Percent alike. Only the edited discount's rows are written back; Flat and Percent rows return when the product is next saved or that discount is rebuilt. Adding a product (not editing) deletes nothing, so two Fixed discounts can hold the same product until one of them is edited. See [[fixed-discount-validation-rules]].
 2. For each variant in the submitted prices, compute `fixed_price` and insert the row. Customer-group fan-out applies (clone per group, else one row with `customer_group_id = null`); `date_start` / `date_end` and `discount_id` are filled from the parent when blank. A fixed price **greater than** the variant's catalog price is **rejected with a validation error** (*"Price must be at least 1 and less than &lt;price&gt;"*) and the whole save fails; a price **equal** to the catalog price is accepted and stored as a `save = 0` row.
 3. Re-evaluate the product's "default" variant (typically the cheapest), since the discount may have changed it.
-4. Fire the product-updated and search-engine-sync events (effects below).
+4. Fire the product-updated and search-engine-sync events (effects on [[fixed-discount-row-writes-after-save]]).
 
 ### Per-variant date inheritance from parent
 
 When a per-variant row's `date_start` / `date_end` aren't explicitly set, they're **inherited from the parent Fixed discount** — so a row's effective expiry is the parent's by default. Editing the parent's date range updates every existing variant row's range (only when `date_start` / `date_end` change).
 
-### Toggle and delete cascade events
-
-Single-toggle (the row Active switch) and bulk-toggle flip the `active` column on every variant row for the product; bulk-delete removes the rows. All three fire product-updated + search-engine-sync events.
-
-### Auto-deactivation on catalog price drop
-
-When the merchant updates a product's catalog price elsewhere (Products → edit), the platform re-evaluates each fixed-discount row tied to the product:
-
-- If the new catalog price ≤ the row's fixed price, the row is **deactivated** (`active = 0`).
-- If the catalog price is now greater than the fixed price, the row's `save` field is re-computed (delta against the new catalog).
-
-This keeps fixed-prices honest relative to the moving catalog price without manual intervention. Once deactivated, a row stays deactivated until it is re-saved or switched back on — even if the catalog price later rises back above the fixed price. Merchants who edit catalog prices often while a Fixed discount is live should verify the rows after the edit — see [[fixed-discount-storefront-display]] for the storefront fallback when no active row is found.
-
-### Expiry switches product rows off
-
-When a Fixed discount expires, its products switch off too. After extending and reactivating it, switch the products back on or re-save them.
-
 ### Fixed discounts are themselves the per-product attachments
 
 Code discounts and Orders-over discounts write no `product_to_discount` rows; no-code Flat and Percent discounts on products write them when saved. Fixed discounts ARE the per-variant attachment rows — they are written by the product save itself, with no separate background pass.
 
-### Side-effect summary
-
-| Event fired | When | Downstream effect |
-|---|---|---|
-| product-updated | After save / toggle / delete | Listing engine rebuilds the product's grid row; storefront page-cache invalidates. |
-| search-engine-sync | After save / toggle / delete | Search indices re-index the product's effective price. |
-| `discount.created` webhook | On parent discount create | See [[settings-hooks]]. |
-| `discount.updated` webhook | On parent discount update only; product saves, toggles and deletes here send none | See [[settings-hooks]]. |
+Toggles, deletes, catalog-price drops and expiry change existing rows afterwards; those rules and the side-effect table are on [[fixed-discount-row-writes-after-save]].
 
 ## Related
 
@@ -117,6 +97,7 @@ Code discounts and Orders-over discounts write no `product_to_discount` rows; no
 - [[settings-hooks]] — `discount.created` / `discount.updated` webhook destinations.
 - [[products-products]] — catalog price changes here trigger the auto-deactivation pipeline.
 - [[discount]] — entity page for the parent Fixed discount record.
+- [[fixed-discount-row-writes-after-save]] — row changes after the save, and the events they fire.
 
 ## Open questions
 

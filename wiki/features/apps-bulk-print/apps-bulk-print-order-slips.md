@@ -3,12 +3,12 @@ type: feature
 nav_path: "Orders → Enable Bulk print → Orders print"
 route_name: orders.bulk-print.list
 route_path: /admin/orders/bulk-print
-aliases: ["Orders print", "Print selected", "bulk print order slips", "order slips in batches", "packing slips in bulk", "Printed column", "Not printed filter", "Print status", "Exclude declined", "Печат на поръчки", "Отпечатай избраните", "Статус на печат", "Отпечатани", "Неотпечатани", "Без отказаните", "Разписки за поръчки", "стокови разписки"]
+aliases: ["Orders print", "Print selected", "bulk print order slips", "order slips in batches", "packing slips in bulk", "Printed column", "Not printed filter", "Print status", "Exclude declined", "Bulk print product filter", "print orders containing a product", "Печат на поръчки", "Отпечатай избраните", "Статус на печат", "Отпечатани", "Неотпечатани", "Без отказаните", "Разписки за поръчки", "стокови разписки", "поръчки с даден продукт"]
 tags: [apps, bulk-print, orders, order-slips, packing-slip, pdf]
 plan_gates: ["bulk_print_daily_orders"]
 created: 2026-10-05
-updated: 2026-10-05
-source_count: 10
+updated: 2026-11-17
+source_count: 12
 ---
 
 # Bulk print — Orders print (order slips)
@@ -25,8 +25,8 @@ The **Orders print** tab turns a selection of orders into **order slips** — th
 
 ## What the merchant can do here
 
-- Filter the list, tick orders (a whole page at once), and press **Print selected** (Отпечатай избраните).
-- See next to the button how the selection will be split: *"{count} selected ({batches} batch of {size})"*.
+- Filter the list, also by the products the orders contain, tick orders (a whole page at once), and press **Print selected** (Отпечатай избраните) in the list's toolbar, where other lists have the **Tools** menu. This screen has no Tools menu, so orders cannot be deleted from it.
+- See above the list how the selection will be split: *"{count} selected ({batches} batch of {size})"*.
 - Sort by **Order #**, **Date** or **Amount**. The list opens newest first.
 
 ## Settings & fields
@@ -40,12 +40,13 @@ The **Orders print** tab turns a selection of orders into **order slips** — th
 | **Date from** / **Date to** (Дата от / Дата до) | The date the order was placed. Either end can be left open. |
 | **Status** (Статус) | **Exclude declined** (Без отказаните) — everything except declined and cancelled — or exactly **Pending**, **Paid**, **Completed**, **Declined**. |
 | **Search term** (Търсене) | *"Name/city/number..."* — order number, customer first or last name, shipping city. |
+| **Products** | Last, on a row of its own. Type to search, pick one or several products; the list keeps orders that contain **any** of them, in any variant, as the Orders list's **Products** filter does ([[orders-list-filters]]). The picked names stay after a reload. |
 
 ### Columns
 
 | Column | Shows |
 |---|---|
-| **Order #** | Order number and **From** customer (their order count). |
+| **Order #** | Order number and **From** customer (their order count). The count opens the Orders list filtered to that customer ([[apps-bulk-print-mode]]). |
 | **City** | Shipping city. |
 | **Date** | Date and time placed. |
 | **Delivery** (Доставка) | The shipping method. |

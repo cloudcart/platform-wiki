@@ -7,7 +7,7 @@ aliases: ["Insights", "Executive Insights", "Predictive Alerts", "Store health s
 tags: [dashboard, insights, analytics, recommendations, plan-gated]
 plan_gates: ["smart_daily_actions"]
 created: 2026-06-23
-updated: 2026-06-23
+updated: 2026-11-17
 source_count: 1
 ---
 # Insights (Executive Insights)
@@ -25,6 +25,7 @@ Sidebar → **Insights** (`/admin/insights`, route `insights`). Data comes from 
 - Read the store's **health score** and its month-over-month trend.
 - Scan **predictive alerts** — early warnings about things that are about to need attention.
 - Review the metric panels (top products, stuck orders, dead stock, reviews, refunds/returns) and jump to the relevant admin screen.
+- Act on today's **Smart daily actions** shown at the top of the page (see [[dashboard-smart-actions]]).
 
 It is a read-only overview — there are no settings to configure here.
 
@@ -48,7 +49,7 @@ No merchant-configurable settings. The page is driven by the `smart_daily_action
 - **Gated by `smart_daily_actions`.** Subscribed stores get the full computed panels; unsubscribed stores get a **blurred teaser** — the `index` endpoint returns `enabled: false`, and the separate `teaser` endpoint returns just a `score` + an `alerts_count` to show the feature's value (a nudge to subscribe).
 - **Cached per store.** The computed result is cached (`smart_daily_actions.index.<site_id>`) so the page loads fast and doesn't recompute the aggregates on every open.
 - **Read-only + data-driven.** The merchant cannot author panels or change thresholds; the score, alerts and panels are platform-defined and computed from store data (orders, products, reviews, refunds over rolling windows).
-- **Distinct from Smart daily actions.** Same plan-feature, different surface: [[dashboard-smart-actions]] is the actionable "do this next" widget on the home dashboard; Insights is the standalone analytical overview at `/admin/insights`.
+- **Smart daily actions on top.** The page opens with the same [[dashboard-smart-actions|Smart daily actions]] widget as the home dashboard (1 action a day without the plan-feature, 3 with it). It is the same list and the same daily cap, so an action executed or dismissed here is gone from the dashboard too. Below it sit the analytical panels (full for subscribers, blurred for everyone else).
 
 ## Related
 

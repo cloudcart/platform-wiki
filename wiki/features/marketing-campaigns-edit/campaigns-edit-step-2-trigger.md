@@ -7,7 +7,7 @@ aliases: ["Campaign trigger", "Campaign segment", "Trigger condition", "Subscrib
 tags: [marketing, campaigns, edit, segments, step-2]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -31,7 +31,7 @@ Second box on the **Edit campaign** screen ([[marketing-campaigns-edit]]). Laid 
 ## What the merchant can do here
 
 - **Pick a trigger condition** (Automated only) — `Gets in segment` or `Gets out of segment`. Regular campaigns hardcode this to `gets_in_segment` (hidden input).
-- **Pick a segment** from the autocomplete dropdown. For Regular campaigns it's the audience; for Automated it's the trigger that enrols subscribers.
+- **Pick a segment** from the dropdown — type part of its name to search all of the store's segments. For Regular campaigns it's the audience; for Automated it's the trigger that enrols subscribers.
 - **Create a new segment inline** via the **Create segment** link (with `+` icon) below the row. This opens the **Segment add modal** → choose segment type → opens the **Segment create/edit modal** inline. On success, the new segment is automatically selected into `formData.trigger_segment` and the count chip starts polling.
 - **Watch the subscribers-count chip** update as the selected segment is filtered server-side.
 
@@ -42,7 +42,7 @@ Second box on the **Edit campaign** screen ([[marketing-campaigns-edit]]). Laid 
 | Field | Type | Visible when | Options |
 |-------|------|--------------|---------|
 | **When customer** | `CcSelect` (single-select, `can-clear: false`), v-model `formData.trigger_condition` | Automated only | `{id: 'gets_in_segment', name: 'Gets in segment'}`, `{id: 'gets_out_of_segment', name: 'Gets out of segment'}` |
-| **Segments** | `CcSelect` with `api-url: /admin/api/core/marketing/segments/search`, v-model `formData.trigger_segment` | Always | Autocomplete-driven; pre-loaded option is the campaign's current `formData.segment` if set |
+| **Segments** | `CcSelect` with `api-url: /admin/api/core/marketing/segments/search`, v-model `formData.trigger_segment` | Always | Searchable: typing asks the server for matching segments by name, so a store with many segments can find any of them (since 11.11.2026; before, the dropdown could not be searched). Pre-loaded option is the campaign's current `formData.segment` if set |
 | **Subscribers count chip** | Side panel (left border) | Only when a segment is picked | 3 states: processing spinner (*"Your subscribers are currently being filtered"*), live count number + *"Subscribers"* label, or `—` if no count yet |
 
 ### Trigger-condition options

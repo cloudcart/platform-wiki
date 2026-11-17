@@ -3,17 +3,21 @@ type: feature
 nav_path: "Apps → Aura Search → AI & relevance"
 route_name: apps.advanced_search.ai
 route_path: /admin/apps/advanced_search/ai
-aliases: ["AI & relevance", "AI semantic search", "semantic search", "search by meaning", "relevance signals", "ranking signals", "boost in stock products", "search ranking", "test a search", "Match the intent", "working mode", "Typos corrected", "Empty results rescued", "семантично търсене", "търсене по смисъл", "подредба на резултатите", "тествай търсене"]
+aliases: ["AI & relevance", "AI semantic search", "semantic search", "search by meaning", "relevance signals", "ranking signals", "boost in stock products", "Recently added", "Product labels weight", "Discount amount", "search ranking", "test a search", "Match the intent", "working mode", "Typos corrected", "Empty results rescued", "семантично търсене", "търсене по смисъл", "подредба на резултатите", "тествай търсене"]
 tags: [apps, search, ai, semantic, ranking, relevance]
 plan_gates: ["advanced_search"]
 created: 2026-09-23
-updated: 2026-09-23
-source_count: 6
+updated: 2026-11-17
+source_count: 8
 ---
 
 # Aura Search — AI & relevance
 
 > Part of [[apps-advanced-search]]. See the hub for the other aspects (plans, overview, searches, pins, vocabulary, settings, indexing).
+
+Aspect pages:
+
+- [[apps-advanced-search-ai-counters]] — what the engine's counters count, and what the **Try it** test search shows and leaves out.
 
 ## Purpose
 
@@ -52,23 +56,38 @@ These weights only count for fields that are switched on as searchable ([[apps-a
 |---|---|---|
 | **Sales** | `sort.weight.bestselling` | products with more orders |
 | **Popularity** | `sort.weight.views` | products with more views |
-| **In stock** | `sort.weight.availability` | products that can be bought now |
+| **In-stock quantity** | `sort.weight.quantity` | better-stocked products |
+| **In stock** | `sort.weight.availability` | products that can be bought now, above sold-out ones; marked *Recommended* |
 | **New products** | `sort.weight.new` | products marked as new |
-| **Recently added** | `sort.weight.recency` | products created lately |
-| **Discount** | `sort.weight.save_percent` | a bigger percentage off |
+| **Recently added** | `sort.weight.recency` | the newer the product, the higher |
+| **Discount amount** | `sort.weight.save` | a bigger saving in money, among products whose name matches the search |
+| **Discount %** | `sort.weight.save_percent` | a bigger percentage off, among products whose name matches the search |
+| **Product labels** | `sort.weight.label` | products carrying a label, among products whose name matches the search |
 | **Price** | `sort.weight.price` | more expensive products |
 | **Promoted** | `sort.weight.manual` | products marked as featured |
 | **Category relevance** | `sort.weight.category` | products whose category matches the search |
 
-All run **0–100** and start at **0**. With every one at 0 the results stay in pure relevance order. *"Weights compete with each other — raising one lowers the rest in practice."* The Settings tab's **Sorting** pane holds the same kind of weights plus two more (**In-stock quantity**, **Discount amount**).
+All run **0–100** and start at **0**. With every one at 0 the results stay in pure relevance order. *"Weights compete with each other — raising one lowers the rest in practice."* The Settings tab's **Sorting** pane shows the same weights in the same order, and is where the labels and discounts that count are chosen ([[apps-advanced-search-settings]]).
 
 ## Business rules
 
-### 🔴 Three sliders and the working mode are not kept when saved
+### Every slider is kept when saved; the working mode is not
 
-**Match the intent**, **In stock** and **Recently added** can be moved and the save bar accepts the change, but **the save does not keep them**. After saving or reloading they are back at their defaults (100, 0 and 0), and search uses those defaults. The same applies to the **Working mode** choice.
+All the sliders on this tab, **Match the intent**, **In stock** and **Recently added** included, are kept by the save bar and used by search. Until 2026-11-04 the save dropped those three, which went back to 100, 0 and 0.
 
-The other sliders on this tab are kept. To lift products that can actually be bought, **Settings → Sorting → In-stock quantity weight** is saved and ranks better-stocked products higher ([[apps-advanced-search-settings]]). The *Out-of-stock products rank first* card's **Adjust the signal** button leads to this tab ([[apps-advanced-search-overview]]).
+The **Working mode** choice is still not kept: after saving or reloading it shows **Manual**, the default. Nothing depends on it (below).
+
+The *Out-of-stock products rank first* card's **Adjust the signal** button leads to this tab, where **In stock** is the slider that answers it ([[apps-advanced-search-overview]]).
+
+### In stock is hidden when sold-out products already go last
+
+When the store pushes out-of-stock products to the end of listings ([[design-module-product-filters]]), in-stock products already lead. The **In stock** slider is then hidden here and on the Settings tab, and search ignores any value it had.
+
+### Discounts and labels lift only products whose name matches
+
+**Discount amount**, **Discount %** and **Product labels** lift a product only when its name matches the search, so a discounted or labelled product of another kind never jumps above the one searched for. By default any discount or label counts. **Settings → Sorting** can limit them to chosen labels and chosen product discounts, in an order of priority: the first gets the full weight, each next one less ([[apps-advanced-search-settings]]).
+
+A note for questions about early November 2026: from 04.11 to 12.11.2026 a **Recently added** weight above 0 made every search on the store return nothing. Fixed on 12.11.2026.
 
 ### Working mode
 
@@ -93,22 +112,9 @@ They reorder results on **search** only, in the dropdown and on the `/search` pa
 - when a **pin list** fires for the search — pins lead, and the rest stay in plain relevance order ([[apps-advanced-search-pinned]]);
 - when the shopper picks a sort order themselves (the optional sort dropdown, [[apps-advanced-search-settings]]).
 
-### The engine's counters
+### The engine's counters and the test search
 
-| Counter | Counts |
-|---|---|
-| **AI semantic searches** | Dropdown searches that ran the meaning-based path, and their share of all searches. |
-| **Queries mapped to a category** | Share of searches whose words name one of the store's categories. |
-| **Typos corrected** | Searches whose words matched nothing as typed but found products thanks to typo tolerance ([[apps-advanced-search-vocabulary]]). |
-| **Empty results rescued** | Searches that would have found nothing under **Require all search words to match** and were broadened instead. Only possible with that setting and its fallback on. |
-
-A counter the platform has never recorded for the store shows a dash, not a zero. **What the AI did** lists only the kinds that actually happened in the period. The rail's **Last update** always reads *Not run yet*: the index does not report when it was last written to.
-
-### The test search (Try it)
-
-Type a query, for example *quiet air conditioner for a 20 m² room under 1500*, and the panel shows: a one-line reading of the result (how many products match, how many can be bought now), **Matching** (*Meaning and wording* or *Wording only*), **Fields searched**, a **Category** if the words name one, the word-matching mode, and up to six products with an *In stock* / *Out of stock* dot and a match percentage relative to the best result.
-
-Two limits apply. The test shows results **without pinned products**, and its **Also searched** and **Corrected from** lines are never filled, even though synonyms do shape the results it lists. A test search is not billed and is not recorded as a shopper's search.
+Below the sliders the tab shows the engine's counters (semantic searches, queries mapped to a category, typos corrected, empty results rescued), the **What the AI did** list, and the **Try it** test search. What each counter counts and the limits of the test search are on [[apps-advanced-search-ai-counters]].
 
 ## Related
 
@@ -117,6 +123,7 @@ Two limits apply. The test shows results **without pinned products**, and its **
 - [[apps-advanced-search-vocabulary]] — synonyms, stopwords, typo tolerance.
 - [[apps-advanced-search-pinned]] — pins, which override the ranking sliders.
 - [[apps-advanced-search-overview]] — the opportunity cards that send merchants here.
+- [[apps-advanced-search-ai-counters]] — the engine's counters and the test search.
 - [[apps-listing-engine-embeddings]] — the embedding service behind matching by meaning.
 
 ## Open questions

@@ -7,7 +7,7 @@ aliases: ["Image Health fixes", "Generate alt text with AI", "Alt text for the w
 tags: [apps, products, images, ai, credits]
 plan_gates: ["image_health"]
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -24,7 +24,7 @@ The actions that fix a problem from inside the app. AI actions make a **proposal
 - **Apps → Image Health → Issues** → open a product: per image, under its problems, and for the whole product at the top of the panel.
 - **Apps → Image Health → Health score**, the **Alt text for the whole catalog** card.
 
-Each action appears only where the matching problem is open, and only on an image the credits cover ([[apps-image-health-credits]]).
+Each action appears only where the matching problem is open, and only on an image whose details are shown: the 50 best sellers without a plan, every image with any plan ([[apps-image-health-credits]]). **Find a better main image** also needs the main image's AI check, since it answers an AI problem.
 
 ## What the merchant can do here
 
@@ -53,7 +53,7 @@ Each action appears only where the matching problem is open, and only on an imag
 - Asking again for the same image and action in the same month is not charged again.
 - An AI answer that never came is refunded: *"The AI gave no answer. No credit was used. Please try again."* "No match" is a delivered answer: *"The AI could not match any image to a colour with confidence."* / *"The AI did not find a better image than the current main one."*
 - AI fixes need **Check images with AI** on: *"Turn on "Check images with AI" in the settings to use this fix."*
-- Credits come from what coverage leaves free: *"Each generated text uses one credit from what is left after your images are covered, best sellers first."*
+- Credits come from what is left this month; 10% of the month's credits are kept out of reach of the AI checks so fixes always have some: *"Each generated text uses one credit, best sellers first. Nothing changes until you apply."*
 
 ### Margins and format changes
 
@@ -63,7 +63,7 @@ Each action appears only where the matching problem is open, and only on an imag
 
 ### Locked images
 
-On an image the credits do not cover, fixes refuse with *"This image is not covered by your credits this month."*
+On an image outside the free plan's 50 best sellers (no plan active), fixes refuse with *"This image is not included in the free plan. Choose a plan to see its problems."* / *"Тази снимка не е включена в безплатния план. Изберете план, за да видите проблемите ѝ."* White margins and JPEG conversion cost no credits but follow the same rule.
 
 ## Related
 

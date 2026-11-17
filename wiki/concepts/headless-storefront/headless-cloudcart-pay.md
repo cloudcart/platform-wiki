@@ -1,12 +1,12 @@
 ---
 type: concept
 nav_path: "Concept → Headless storefronts → CloudCart Pay express buttons"
-aliases: ["Headless CloudCart Pay", "Headless express checkout", "cloudCartPayExpressSettings", "cloudCartPayExpressQuote", "cloudCartPayExpressSubmit", "cloudCartPayExpressCartSettle", "X-Storefront-Host", "Apple Pay on a headless storefront", "Apple Pay в Nitrogen", "Експресно плащане в Nitrogen"]
+aliases: ["Headless CloudCart Pay", "Headless express checkout", "cloudCartPayExpressSettings", "cloudCartPayExpressQuote", "cloudCartPayExpressSubmit", "cloudCartPayExpressCartSettle", "X-Storefront-Host", "allowedShippingCountries", "consentsRequired", "acceptedConsentIds", "Apple Pay on a headless storefront", "Apple Pay в Nitrogen", "Експресно плащане в Nitrogen"]
 tags: [nitrogen, headless, storefront-api, cloudcart-pay, express-checkout, apple-pay, google-pay, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
-source_count: 1
+updated: 2026-11-17
+source_count: 2
 ---
 
 > Part of [[headless-storefront]].
@@ -19,7 +19,7 @@ A headless storefront can show CloudCart Pay's Apple Pay and Google Pay express 
 
 ## Scope
 
-Covered: when to show the buttons, which domain Apple Pay is checked for, who the buyer is, how a cart is settled.
+Covered: when to show the buttons, which domain Apple Pay is checked for, delivery countries, the order consents, who the buyer is, how a cart is settled.
 
 The embedded card form with its wallet buttons, and the repeated `form_validation` event, are on [[headless-checkout-submit]]. Request limits are on [[headless-storefront-limits]].
 
@@ -33,7 +33,7 @@ The embedded card form with its wallet buttons, and the repeated `form_validatio
 
 ### When to show the buttons
 
-`cloudCartPayExpressSettings(domain:)` answers with the buttons as the merchant set them up, or `null` when they must not be shown: CloudCart Pay is off or not connected, the merchant switched the buttons off, or no wallet is enabled. Merchants change these settings in the admin, so refresh them at most once a minute.
+`cloudCartPayExpressSettings(domain:)` answers with the buttons as the merchant set them up, or `null` when they must not be shown: CloudCart Pay is off or not connected, the merchant switched the buttons off, or no express wallet is enabled. Its `wallets` follow the express buttons' own wallet switches, not the card form's ([[cloudcart-pay-express-button-settings]]). Merchants change these settings in the admin, so refresh them at most once a minute.
 
 Show the buttons only when the settings are not null **and** the product's or cart's `cloudCartPayExpress` is not null. In the cart, `onCart` must also be true. A cart's field is null when the cart is empty, holds a subscription, or is below the store's minimum order.
 
@@ -55,6 +55,14 @@ A domain that is not one of the store's never has Apple Pay and is never registe
 `cloudCartPayExpressQuote` prices the sheet, and is asked again on each address or courier change. Send one of `line`, `bundle` and `cartId`. For a product or bundle it does not use or change any cart the buyer has.
 
 `cloudCartPayExpressSubmit` places and pays the order. The charge is the order's own total, never an amount the client sends. Without a selected courier or complete address the order is refused, with the reason in `userErrors`.
+
+### Delivery countries
+
+`allowedShippingCountries` lists the countries the merchant delivers to with the buttons (two-letter codes), or is null for any. Pass it to the wallet sheet whenever it asks for a delivery address. A wallet can still offer an address elsewhere: the quote and the submit then refuse it with a user error on the address, *"We don't deliver to <country>. Please choose an address in another country."*
+
+### Order consents
+
+`consentsRequired` is true when the merchant asks for the checkout's agreements before the buttons pay and the store has some. Then show the consents of `checkoutSettings.legal` (the terms pages, or the GDPR app's policies of the order form) and the marketing opt-in before the buttons, and enable the buttons only once the required ones are ticked: the wallet opens on the tap itself, so ask first. Send the accepted ids as `acceptedConsentIds`; a submit missing a required one is refused, and the accepted ones are recorded with the order.
 
 ### A cart becomes the order
 

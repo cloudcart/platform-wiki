@@ -5,8 +5,8 @@ aliases: ["Metafield search syntax", "Metaobject search query", "query argument"
 tags: [metafields, metaobjects, custom-data, filtering, search, admin-graphql, storefront-api, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
-source_count: 4
+updated: 2026-11-17
+source_count: 5
 ---
 
 # Metafield and metaobject search syntax
@@ -96,7 +96,7 @@ Warnings arrive in the response's `extensions.search`, and the key is absent whe
 ## Contrasts
 
 - **`query:` vs the admin's list search**: the entries list in the admin takes plain text ([[metaobject-entries-admin]]). `query:` is for the APIs.
-- **`query:` vs `productFilters`**: `metaobjects(query:)` filters entries by their fields. Storefront product listings filter through `productFilters`, by properties, options, vendor, price and tags ([[products-property]]).
+- **`query:` vs `productFilters`**: `metaobjects(query:)` filters entries by their fields. Storefront product listings filter through `filters` and `productFilters`, by properties, options, vendor, category, price, tags, labels, banners and discount campaigns, never by metafields ([[products-property]], [[headless-listing-filters]]).
 - **Search vs smart-collection condition**: a condition compares one value with one operator, and matches the way a term does ([[smart-collections-rule-builder]]).
 
 ## Where it applies

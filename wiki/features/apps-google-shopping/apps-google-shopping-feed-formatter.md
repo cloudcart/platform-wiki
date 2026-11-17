@@ -7,16 +7,20 @@ aliases: ["Google Shopping feed formatter", "GMC payload builder", "Google Shopp
 tags: [apps, google, shopping, feed, payload, formatter]
 plan_gates: ["google_shopping"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 2
 ---
 # Google Shopping → Feed formatter (per-variant offer payload)
 
 > Part of [[apps-google-shopping]]. See the hub for the other aspects (settings, attributes, products, status, auto-sync, batch upload).
 
+Aspect pages:
+
+- [[apps-google-shopping-feed-formatter-payload]] — the per-Variant offer fields: which CloudCart source feeds each Google field, with fallbacks and units.
+
 ## Purpose
 
-The **feed formatter** turns each CloudCart Variant into the Google Merchant Center (GMC) offer payload sent to the Shopping Content API — encoding variant grouping, sale-price effective dates, unit pricing, condition + adult flags, dimensions in cm, weights in grams, custom labels, and expiration dates.
+The **feed formatter** turns each CloudCart Variant into the Google Merchant Center (GMC) offer payload sent to Google (the Content API for Shopping or the Merchant API, as chosen in **Google API** on [[apps-google-shopping-settings]]; on the Merchant API every write carries the full payload, [[apps-google-shopping-auto-sync]]) — encoding variant grouping, sale-price effective dates, unit pricing, condition + adult flags, dimensions in cm, weights in grams, custom labels, and expiration dates.
 
 The merchant cannot edit the formatter, but knowing what it sends explains why specific GMC disapprovals appear on [[apps-google-shopping-products]] and which CloudCart fields feed which Google attributes.
 
@@ -44,34 +48,7 @@ The merchant influences the formatter's output by:
 
 ### Per-Variant offer payload
 
-Each Variant becomes one Google offer with these fields:
-
-| Google field | CloudCart source |
-|---|---|
-| `offerId` | The Variant's ID (one offer per Variant). |
-| `itemGroupId` | Parent Product ID — all Variants of the same parent share this group. |
-| `title` | Product name. |
-| `description` | Product description. |
-| `imageLink` | First image (sorted by `sort_order`). |
-| `additionalImageLinks` | Remaining images. |
-| `price` | Variant price (store currency). |
-| `salePrice` | Variant `detailed_discount` value when present. |
-| `sale_price_effective_date` | ISO range `YYYY-MM-DDT00:00:00Z/YYYY-MM-DDT23:59:59Z` from the discount's start + end dates. |
-| `availability` | Mapped from CloudCart status via the `google_status` mapping in [[apps-google-shopping-settings]]. If a variant's status matches none of the configured mappings, it falls back to a stock check: `in_stock` when the variant meets its minimum-orderable quantity OR the product has `continue_selling = yes` (see [[inventory-oversell]]), otherwise `out_of_stock`. |
-| `quantity` | Variant `quantity`. |
-| `condition` | `google_default.condition` (default `"new"`). |
-| `adult` | `google_default.adult` (default `"no"`). |
-| `gtin` | Variant `barcode` when present. Variants without a barcode get no GTIN — which can trigger Google's "Missing GTIN" disapproval for products that need it. |
-| `brand` | Product vendor name. |
-| `productWeight` | Variant weight OR app-level `default_weight` fallback. Always sent in **grams**. |
-| `productLength` / `productWidth` / `productHeight` | Variant dimensions OR app-level fallbacks. Stored in mm, auto-converted to **cm** (`/10`). |
-| `expirationDate` | Product `active_to` when set (campaign / seasonal expiry). Google auto-deletes the listing after this date. |
-| `customLabel0` | Hard-coded `"CloudCart"` — used for Google Ads segmentation. |
-| `customAttribute checkout_link_template` | Auto-generated `{site_url}/checkout-link/{variant_id}` — used by Buy on Google / direct checkout flows. |
-| `is_bundle` | `"yes"` when the CloudCart product type is `bundle`, else default. |
-| `sizeSystem` | The per-batch `size_system` setting (one of 11: EU, US, UK, FR, DE, IT, JP, AU, BR, CN, MEX). |
-| `includedDestinations` | The `include_destination` array from Settings (Free listings, Shopping ads, Surfaces across Google, Dynamic remarketing). |
-| `unitPricingBaseMeasure` + `unitPricingMeasure` | Only when the Grocery Store app is installed AND the variant has a unit with a Google-supported short name. |
+Each Variant becomes one Google offer. The full field-by-field table (offer and group IDs, title, images, price and sale price with its dates, availability and its stock fallback, quantity, condition, adult, GTIN from the barcode, brand, weight in grams, dimensions in cm, expiration date, custom label, checkout link, bundle flag, size system, destinations, unit pricing) is on [[apps-google-shopping-feed-formatter-payload]].
 
 ### Attribute setters
 
@@ -122,11 +99,12 @@ Setting `active_to` on a product (typically a seasonal / campaign field) implici
 
 ### Status values Google reports back
 
-GMC returns one of nine status values per offer, surfaced on [[apps-google-shopping-products]]: `Processing`, `Under Review`, `Approved`, `Approved (Limited)`, `Disapproved`, `Pending`, `Expired`, `Pending Review After Appeal`, `Not Showing`.
+GMC returns one of nine status values per offer, surfaced on [[apps-google-shopping-products]]: `Processing`, `Under Review`, `Approved`, `Approved (Limited)`, `Disapproved`, `Pending`, `Expired`, `Pending Review After Appeal`, `Not Showing`. CloudCart adds a tenth, **Not in Google**, when Google answers that it no longer holds the product.
 
 ## Related
 
 - [[apps-google-shopping]] — hub.
+- [[apps-google-shopping-feed-formatter-payload]] — the per-Variant offer field table.
 - [[apps-google-shopping-settings]] — store-wide defaults + status mapping the formatter consumes.
 - [[apps-google-shopping-attributes]] — attribute mappings the formatter resolves.
 - [[apps-google-shopping-products]] — where disapprovals from the formatter's payload surface.

@@ -7,7 +7,7 @@ aliases: ["Customer groups API", "Customer groups JSON-API", "Programmatic custo
 tags: [customers, groups, api, json-api-v2, programmatic]
 plan_gates: ["customer_groups"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 # Customer groups — programmatic access (JSON-API v2)

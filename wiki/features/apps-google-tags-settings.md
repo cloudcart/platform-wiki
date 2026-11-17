@@ -7,7 +7,7 @@ aliases: ["Google Tag Manager Settings", "GTM settings", "GTM container config"]
 tags: [apps, google, tag-manager, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 # Google Tag Manager → Settings
@@ -58,7 +58,7 @@ Each storefront page pushes one `cc_page_data` object (page type and context; th
 
 ### Cookie consent integration
 
-With [[apps-gdpr-overview]] active, the container loads once the Performance cookie group counts as accepted (until the visitor answers it does). Consent for the tags inside is set in GTM.
+With [[apps-gdpr-overview]] active, the container loads once the Performance cookie group counts as accepted (until the visitor answers it counts as its saved Default state, on as shipped — [[apps-gdpr-cookies-groups]]). Consent for the tags inside is set in GTM.
 
 ### Permission
 Standard apps permission scope.

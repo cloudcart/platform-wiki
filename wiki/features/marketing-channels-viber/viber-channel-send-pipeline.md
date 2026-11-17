@@ -7,7 +7,7 @@ aliases: ["Viber send pipeline", "Viber dispatch", "Viber retry", "Viber omni/1/
 tags: [marketing, channels, viber, infobip, send, retry]
 plan_gates: ["viber_messages"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -54,10 +54,10 @@ Viber sends are queued through `CampaignViberMessageSend` with `retry(5, ..., 20
 
 `MAX_MESSAGE_LENGTH = 1000` is enforced both:
 
-1. **Inside the campaign-action thread** — after URL shortening (so the *post-shortening* rendered length is what matters, not the raw template). If over the cap, the action returns the bounced-error template immediately and no job is queued. The error template is the platform code with `:max = 1000`.
+1. **Inside the campaign-action thread** — after URL shortening (so the *post-shortening* rendered length is what matters, not the raw template). If over the cap, the action stops for that recipient and no job is queued.
 2. **Inside `sendMessage`** — second-line defence inside the queue worker (the platform code short-circuit).
 
-The merchant-facing error message reads: *"The message exceeds the maximum length of:max characters"*.
+Either way the recipient leaves the campaign and the step's log shows the reason in red: *„Съобщението е по дълго от 1000 символа“* / *"The message is longer than 1000 symbol"*. Until 04.11.2026 the same case was labelled *„Спам“* / *"SPAM"*, which read like a spam-marked phone. A message that is short in the editor can still cross the cap when a link in it is not shortened — see [[viber-channel-dlr-status]] § Message length.
 
 ### Service vs Promo: routing is automatic and per-message
 

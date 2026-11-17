@@ -7,9 +7,10 @@ aliases: ["Dashboard", "Home", "Начален екран", "Табло"]
 tags: [dashboard, home, onboarding]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 9
 ---
+
 # Dashboard
 
 ## Purpose
@@ -39,40 +40,13 @@ Once the merchant completes ALL 9 steps, the **Switch to Full Dashboard** button
 
 A card with a **New** badge, *Connect your store to an AI agent*, with the button **Copy the setup instruction**. The merchant pastes the copied sentence into their AI agent, which then connects itself to the store. See [[ai-agent-connect]].
 
-### Walk the onboarding checklist (Sandbox / pre-Live stores)
+### Walk the onboarding checklist and go live (Sandbox / pre-Live stores)
 
-A CloudCart Pay 0% fee banner can show under the payment step: see [[cloudcart-pay-pricing]].
+The **Setup your store** card lists 9 steps (products, payment, shipping, orders, GDPR, domain, SSL, plan, go live) under a progress bar. Once all are complete, **Switch to Full Dashboard** flips the layout for good; the `go_live` step, or the Go-live module in the page corner, opens the irreversible **Switching to Live Environment** confirmation.
 
-The **Setup your store** card surfaces a 9-step checklist. Each step is an accordion row with an icon, a title (e.g., *"Add products to your store"*), a status indicator (orange dot if pending, green badge-check if complete), a description, a "Conditions for completing the tasks" bullet list, and a **primary CTA button** that routes to the screen where the step is completed. Skippable steps also show a **Skip this step** link that force-marks the step done; the SSL step shows a warning info-box when no domain is set yet (the merchant needs a domain first).
+Aspect pages:
 
-The 9 steps, here by key. On screen, open steps come first, in the order plan, orders, domain, ssl, gdpr, products, payment, shipping, go_live.
-
-| Step key | Label | Skippable | CTA destination |
-|---|---|---|---|
-| `products` | Products add | NO | products-list#add-product |
-| `payment` | Payment methods | NO | admin.payments#add-payment |
-| `shipping` | Shipping methods | NO | admin.shippingProviders#add-shipping |
-| `orders` | Orders checklist (3 test orders) | NO | opens storefront in new tab; falls back to /admin/orders |
-| `gdpr` | GDPR install + pages | YES | apps.gdpr.settings |
-| `domain` | Custom domain | YES | domains.settings#add-domain |
-| `ssl` | Install SSL | YES | domains.settings#add-ssl (or #add-domain if no domain yet) |
-| `plan` | Plan selection | NO | opens Plan-picker modal |
-| `go_live` | Go live | NO | opens `Switching to Live Environment` confirm modal |
-
-A progress bar at the top shows *"{processed} of {total} steps completed"* with a green progress fill.
-
-### Switch to Full Dashboard (after all 9 complete)
-
-When all steps are complete, the **Switch to Full Dashboard** button appears centered above the steps. Clicking it flips the layout to the full-data dashboard (statistics box + charts) and persists the choice. This is **irreversible per-store** — the onboarding checklist is gone for good once dismissed.
-
-### Confirm Go Live (modal)
-
-The `go_live` step opens the **Switching to Live Environment** confirmation modal:
-
-- Body text: *"Please confirm that you want to move to the live environment. Note that this action is irreversible."*
-- **Confirm** flips the store from Sandbox to Live and deletes the test orders and customers ([[site-entity-lifecycle]]).
-- On failure, the modal shows an inline error box *"Something went wrong, please try again later"*.
-- If the merchant doesn't have an active plan AND the plan step is not done → opens the Plan picker first instead.
+- [[dashboard-onboarding-checklist]] — each step's label, skip rule and destination, **Switch to Full Dashboard**, the Go Live modal, the corner Go-live trigger and the Plan step.
 
 ### View quick stats (Statistics panel — full dashboard only)
 
@@ -101,7 +75,7 @@ All three cover the last 30 days; other ranges are on [[analytics]].
 
 ### See Backup banner
 
-The **Backup banner** advertises the [[backup]] feature when the store is on a plan that supports it but hasn't enabled it yet. Dismissible per session.
+The **Backup banner** advertises the [[backup]] feature when the store is on a plan that supports it but hasn't enabled it yet. Dismissible per session. Its title, description and feature list are light text on the purple banner, readable in the light and dark admin themes ([[admin-appearance]]).
 
 ### Account-manager + Support cards
 
@@ -109,10 +83,6 @@ The **Backup banner** advertises the [[backup]] feature when the store is on a p
 - **Support** card — always shown post-onboarding. Quick links to help center + ticket. A **Support meeting** card appears only when the plan has `support_meetings: enabled`.
 - **CloudCart Capital** card — financing offer banner.
 - **Release notes** card (*UpdateMaster AI* in the code's English) — CloudCart's own changelog: the newest entry with its date; **View more releases** loads older ones five at a time. CloudCart writes the entries and stores them centrally; they are not in the wiki.
-
-### Go-live trigger (corner overlay)
-
-A persistent floating module in the page corner that triggers the Go-live flow when the merchant is ready — same flow as the `go_live` checklist step.
 
 ## Settings & fields
 
@@ -132,13 +102,14 @@ The full dashboard body renders **only when** the dashboard route is visible in 
 
 The Statistics panel hides when all four counters (new orders, abandoned, out-of-stock, customers) are zero; otherwise only the non-zero tiles show.
 
-### Plan modal opens from inside the checklist
+### Other screens no longer change shape after the Dashboard (fixed 16.11.2026)
 
-The Plan step's CTA opens the usual **Plan-picker modal**; a successful checkout marks the step complete.
+Until 16.11.2026, after the Dashboard or Analytics had been opened, cards on screens visited afterwards in the same session could be restyled until a full page reload: centred, stretched to a tall minimum height, and on customer details the tags selector squeezed to a few pixels (also on Settings screens, Product Reviews and store locations). The charts' styling now applies to the charts only. A merchant who still sees it on an old open tab only needs to reload the page.
 
 ## Related
 
-- [[dashboard-smart-actions]] — the Smart daily actions recommendation widget on this page.
+- [[dashboard-smart-actions]] — the Smart daily actions recommendation widget on this page: the 11 recommendation types, what each Execute opens and pre-fills (unsaved), the 1-or-3-a-day cap, the 90-day action history.
+- [[dashboard-onboarding-checklist]] — the Setup your store checklist and Go Live.
 - [[dashboard-insights]] — the Insights (Executive Insights) overview at /admin/insights.
 - [[analytics]] — full charts dashboard (the three boxes here are subset).
 - [[analytics-pipeline]] — how chart data is computed end-to-end.

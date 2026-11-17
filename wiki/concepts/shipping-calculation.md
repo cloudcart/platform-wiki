@@ -3,7 +3,7 @@ type: concept
 aliases: ["Shipping calculation", "Shipping cost", "Delivery cost", "Shipping rate", "How shipping is calculated", "Доставка", "Цена за доставка", "Изчисление на доставка", "Калкулация на доставка"]
 tags: [shipping, checkout, geo, couriers, omniship, concepts]
 created: 2026-05-21
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -34,7 +34,7 @@ This concept is split into 8 aspect pages. The Assistant should drill into the a
 
 Shipping is one of the few systems where misconfiguration silently breaks the storefront — either as **zero-matching-methods checkout errors** or as **wrong-quote complaints** (carrier charges X, customer paid Y). Two non-obvious facts cause most tickets:
 
-- **The cascade is silent.** A method that fails ANY gate simply *disappears* from checkout — no on-screen explanation, no log entry. The debug procedure on [[shipping-calc-cascade]] is the first port of call for "why don't I see Econt at checkout?".
+- **The cascade is silent.** A method that fails ANY gate simply *disappears* from checkout — no on-screen explanation, no log entry. The debug procedure on [[shipping-calc-cascade-zero-match-debug]] is the first port of call for "why don't I see Econt at checkout?".
 - **Per-method scope is a single value.** Each method has ONE geographic scope (whole world OR one geo zone) and ONE rate model. To offer the same carrier at different prices in different regions, the merchant creates MULTIPLE methods — see [[shipping-calc-geo-gating]].
 
 The other recurring pitfalls are each owned by a sub-page: free shipping is never a global setting (`$0` rate row OR `order_over` discount, see [[shipping-calc-discounts-rules]]); carrier-integration pricing is opaque and merchant-uneditable (see [[shipping-calc-carrier-integrations]]); the quote freezes on the order and only the "Recalculate shipping" action re-quotes it (see [[shipping-calc-persistence]]); and percentage/fixed shipping overrides like "10 % off shipping over 50 BGN" require [[apps-cart-rules]], not Discounts.
@@ -81,19 +81,13 @@ The full application-surface catalogue is on each sub-page; the cross-cutting to
 
 ## Related
 
-- [[settings-shipping]] — shipping-methods hub.
-- [[settings-cart]] — checkout defaults + COD options.
-- [[settings-boxes]] — package dimensions.
+- The pages under "Where it applies" above.
 - [[settings-geo-zones]] — geographic gating zones.
 - [[geo-polygons-settings-main-new]] / [[settings-geo-distances]] — polygon + radius zones.
-- [[checkout-flow]] — customer-facing screen.
-- [[orders-shipping-waybill]] — downstream waybill.
-- [[orders-details]] — order detail page.
 - [[shipping-provider-mechanism]] — structural provider abstraction.
 - [[geo-targeting]] — concept covering polygon + distance + zone rule semantics across the platform.
 - [[multi-currency]] — FX-rate sourcing for carrier-billed currency conversion.
 - [[tax-computation]] — sibling computation also depending on customer address.
-- [[order-processing-pipeline]] — downstream fulfillment pipeline.
 - [[marketing-discounts-shipping]] — free-shipping discount type.
 - [[apps-cart-rules]] — shipping overrides beyond discounts.
 - [[apps-econt]] / [[apps-dpdbulgaria-speedy|Speedy]] / [[apps-boxnow]] / [[apps-cargus]] / [[apps-sameday]] / [[apps-dhl]] / [[apps-dhlexpress]] — carrier integrations.

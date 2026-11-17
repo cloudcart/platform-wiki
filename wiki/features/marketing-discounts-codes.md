@@ -5,9 +5,9 @@ route_name: discounts-codes_list
 route_path: /admin/marketing/discounts/codes, /admin/marketing/discounts/create/container
 aliases: ["Container codes", "Promo code management", "Generated coupons", "Bulk coupon codes", "Промо кодове", "Управление на промо кодове", "Контейнерни кодове"]
 tags: [marketing, discounts, coupons, container, generated-codes]
-plan_gates: ["discount-container", "discount_global"]
+plan_gates: ["discount_multi_coupon", "total_discounts"]
 created: 2026-05-23
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 5
 ---
 # Container codes (Promo code management)

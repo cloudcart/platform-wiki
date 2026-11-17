@@ -7,7 +7,7 @@ aliases: ["Orders export permission", "orders.export grant", "Export plan gate",
 tags: [orders, export, permissions, staff, plan-gates]
 plan_gates: ["export_orders"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -17,11 +17,11 @@ source_count: 3
 
 ## Purpose
 
-Documents **who can see and trigger the Export button** — the staff permission grant (`orders.export`) and the plan-feature mapping (`export_orders` — registered but NOT effective due to a URL-pattern mismatch with the live route). The takeaway: every plan tier can run the orders export; gating is purely permission-based.
+Documents **who can trigger the export** — the staff permission boxes (**Orders**, the **Orders** group, or **Orders Export**) and the plan-feature mapping (`export_orders` — registered but NOT effective due to a URL-pattern mismatch with the live route). The takeaway: every plan tier can run the orders export; gating is purely permission-based.
 
 ## Where to find it
 
-- Staff permission: [[settings-staff]] → edit moderator → grant the `orders` permission section + `orders.all` permission group + `orders.export` permission grant.
+- Staff permission: [[settings-staff]] → edit moderator → tick **Orders**, the **Orders** → **Orders** group, or **Orders Export**; any one of them is enough.
 - Plan-feature: registered in the platform's plan configuration under the key `export_orders` — but see "Business rules" for why it is not enforced.
 
 ## What the merchant can do here
@@ -35,13 +35,17 @@ The merchant CANNOT change the plan-feature registration (it's a platform-level 
 
 ### Permission grants required
 
-| Grant | What it controls |
-|---|---|
-| `orders` (permission section) | Visibility of the Orders sidebar item and access to [[orders]]. |
-| `orders.all` (permission group) | Access to all orders rows (not scoped down to a subset). |
-| `orders.export` (permission grant) | Visibility of the Export button on the orders list header + access to the export endpoint. |
+The export is allowed by **any one** of these boxes ([[settings-staff-permissions-tree]]):
 
-Moderators without all three grants don't see the Export button. The endpoint also rejects the request if the permission check fails server-side — the button visibility and the endpoint gate are two layers of the same permission.
+| Box | What it covers |
+|---|---|
+| **Orders** (section) | Everything under Orders. |
+| **Orders** → **Orders** (group) | The orders list and its export. |
+| **Orders** → **Orders** → **Orders Export** | The export alone. |
+
+Without one of them the export is refused with *"Not enough permissions granted"* when the code is sent (or at once, when the code step is switched off). The orders list does not hide the **Export** button: it shows to every admin who can open the list, and the boxes are checked only when the export is sent.
+
+Since 3 November 2026 the export checks these boxes. Before, it checked the **Customers** rights for every export, so a moderator with Orders but without Customers was refused, and with the code step switched off nothing was checked. See [[csv-exports]].
 
 ### Plan-feature mapping — `export_orders`
 
@@ -53,17 +57,17 @@ So **the middleware never matches this route and never gates the export**. The `
 
 ### Plan gating is NOT effective
 
-In practice the orders export is **NOT plan-gated** — every plan tier can run it. The only real gate on reaching the Export button is staff permission (`orders` + `orders.all` + `orders.export`). The `export_orders` mapping is a platform-config artefact that does not actually enforce anything against the live export endpoint.
+In practice the orders export is **NOT plan-gated** — every plan tier can run it. The only real gate is staff permission (**Orders**, the **Orders** group, or **Orders Export**). The `export_orders` mapping is a platform-config artefact that does not actually enforce anything against the live export endpoint.
 
 This is a known quirk surfaced to support when a merchant on a lower plan asks "why can I export?" — the answer is "the gate isn't wired up; this is intentional behaviour at the platform-config level." If the platform ever realigns the URL pattern, the feature could become enforced.
 
 ### Permission applies to the endpoint, not just the button
 
-Hiding the Export button via permission also gates the underlying endpoint — a moderator without `orders.export` who manually navigates to `/admin/api/core/export-import/export_orders` is rejected by the permission middleware. The button visibility and the endpoint access check are the same permission, applied twice (UI + server).
+The server checks the boxes when the code is sent, whatever the screen shows: a moderator without one of them is refused with *"Not enough permissions granted"*, also when the request is sent outside the admin. Since 3 November 2026 this check also runs while the code step is switched off.
 
 ### 2FA is independent of permission
 
-The 2FA modal (see [[orders-export-trigger-2fa]]) is driven by the admin's personal 2FA configuration (an authenticator app for TOTP, `2fa_email` platform flag for email-2FA), **NOT** by the staff permission grant. A moderator with `orders.export` granted and no 2FA configured runs the export without any verification step (when the store-level `2fa_email` flag is also OFF).
+The 2FA modal (see [[orders-export-trigger-2fa]]) is driven by the admin's personal 2FA configuration (an authenticator app for TOTP, `2fa_email` platform flag for email-2FA), **NOT** by the staff permission grant. When CloudCart's code step (the `2fa_email` switch) is OFF, every admin runs the export without a verification window; the permission is still checked.
 
 ### Per-admin permission, per-admin 2FA
 

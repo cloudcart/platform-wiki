@@ -7,7 +7,7 @@ aliases: ["Percent discount fields", "Percent discount validation", "Percent bac
 tags: [marketing, discounts, percent, fields, validation]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -17,7 +17,7 @@ source_count: 2
 
 ## Purpose
 
-This page catalogues every visible field, backend key, default, and validation string on the Percent create / edit form. It is the field-reference the support Assistant cites most when answering *"why did my save fail?"* / *"what does this field do?"* questions.
+This page catalogues every visible field, backend key, default, and validation string on the Percent create / edit form — the field reference for *"why did my save fail?"* / *"what does this field do?"* questions.
 
 ## Where to find it
 
@@ -25,13 +25,7 @@ The fields all live on the same admin form documented in [[percent-discount-edit
 
 ## What the merchant can do here
 
-- Set `active`, `name`, `type = percent`, and `type_value` (0-100 in the UI; stored × 100).
-- Pick a target via `settings` + companion arrays — see [[percent-discount-targeting]].
-- Cap total uses and per-customer uses (`max_uses`, `maxused_user`): on the no-code form for `all` / `order_over`, on the code form for every target.
-- Restrict to specific `customer_groups[]`; for `order_over`, require `only_customer`.
-- Customise the storefront label (`color`, `text_color`, `discount_amount_type_in_label`).
-- Set the validity window (`date_start`, `date_end`, `no_expire`).
-- For code variants: set the `code`, barcode mode, stacking toggles, and region restriction (see fields below).
+Fill in each block below: general settings, target (see [[percent-discount-targeting]]), limits, customer groups, label colors, date range, and — for code variants — the code, barcode mode, stacking toggles and region restriction.
 
 ## Settings & fields
 
@@ -97,13 +91,13 @@ The fields all live on the same admin form documented in [[percent-discount-edit
 | **Code format (barcode)** | `code_format` | `ean13` or `ean8` if the code is a barcode. | In `ean13`, `ean8`. |
 | **Barcode prefix mode** | `barcode_prefix` | When ON, scanned value is matched as `code + scanned-suffix`. | 1 / 0. |
 | **The discount is applied even when the cart contains discounted products** | `code_apply` | Allows stacking on already-discounted items. | 1 / 0. Defaults OFF. See [[percent-discount-stacking]]. |
-| **Apply to the regular price of products, if this discount is greater** | `apply_regular_price` | When ON, the code is worked out on the regular price and replaces the product discount if that price is lower; otherwise the line keeps the product discount and no code. | 1 / 0. Only shown when `code_apply=1`. |
+| **Apply to the regular price of products, if this discount is greater** | `apply_regular_price` | Regular-price comparison — see [[percent-discount-stacking]]. | 1 / 0. Only shown when `code_apply=1`. |
 | **Region (Geo zone)** | `geo_zone_id` | Restrict to a specific [[geo-zone]]. | Nullable. |
 | **Make it Global** | `all_regions` | When ON, no region restriction. | `yes` / `no`. |
 
 ## Business rules
 
-- **`type_value` is the whole percent in the UI, stored as percent × 100** — the merchant types `15` for 15% (**not** the decimal `0.15`); the edit form shows `15` and the stored value is `1500`. The admin form limits it to 100% and requires more than 0. **Via the API this differs**: `createDiscount` / JSON-API v2 store `type_value` exactly as sent (the ×100 is client-side in the form), so programmatically you send the **raw `1500`** for 15%, and neither API limits a percent to 100 — see [[percent-discount-programmatic-access]].
+- **`type_value` via the API differs from the form** (the form takes and shows the whole percent, stores it × 100, and limits it to 0 < value ≤ 100 — see *General settings*): `createDiscount` / JSON-API v2 store `type_value` exactly as sent (the ×100 is client-side in the form), so programmatically you send the **raw `1500`** for 15%, and neither API limits a percent to 100 — see [[percent-discount-programmatic-access]].
 
 ## Related
 

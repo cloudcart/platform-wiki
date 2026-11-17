@@ -7,7 +7,7 @@ aliases: ["Banners and labels", "Product banners", "Product labels", "Image labe
 tags: [marketing, products, banners-labels]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 11
 ---
 # Banners & Labels
@@ -80,6 +80,7 @@ The detailed, backend-verified rules live on the sub-pages. In brief:
 - [[marketing-discounts]] — `discount` record type targets all products linked to a discount.
 - [[bundles-list]] — bundles are EXCLUDED from auto-population.
 - [[product]] — entity page.
+- [[headless-listing-filters]] — a Nitrogen storefront filters and counts products by these labels and banners (an "Offers" page).
 
 ## Open questions
 

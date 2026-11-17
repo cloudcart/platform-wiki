@@ -7,7 +7,7 @@ aliases: ["Customer import API alternative", "JSON-API v2 customer create vs CSV
 tags: [customers, import, api, json-api-v2, integration]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -77,14 +77,14 @@ Both the CSV flow AND JSON-API v2 work one address at a time per customer. The C
 
 ### The same file import through the Admin GraphQL API
 
-The [[admin-graphql-api]] runs this CSV import outside the admin panel, for example from the mobile app. All its operations need the **Customers** staff permission.
+The [[admin-graphql-api]] runs this CSV import outside the admin panel, for example from the CloudCart Admin app ([[mobile-admin-app-customers]]). All its operations need the **Customers** staff permission (token scope `customers`).
 
-1. `customerTransferChallenge(action: IMPORT)` starts the same two-factor step as the admin. It answers `required`, `channel` (`email` or `authenticator`), `email` and `expiresAt`.
+1. `customerTransferChallenge(action: IMPORT)` starts the same two-factor step as the admin. It answers `required`, `channel` (`email` or `authenticator`), `email` and `expiresAt`. When CloudCart's code step is switched off, `required` is false and no code is passed.
 2. `customersImportVerify(code)` checks the code and returns a session `hash`, valid for an hour after the code expires, and the fields a column can map to.
 3. `customersImportUpload` takes the file as base64, csv or txt, **up to 10 MB** (*"The file is too large. Please import it from the admin panel."*), with a required customer group, and returns the columns.
 4. `customersImportStart` takes the column mapping (`binds`) and starts the import. A running import refuses the start, as in [[customers-import-concurrency]].
 
-`customersImportProgress` shows how far it has got, and `customersImportCancel` stops it. Too many wrong codes answer *"Too many attempts. Please try again in a few minutes."*
+`customersImportProgress` shows how far it has got (`complete` of `total` rows, and `completed` once the customers exist), and `customersImportCancel` stops it; customers already imported stay. Ten wrong codes within ten minutes answer *"Too many attempts. Please try again in a few minutes."*
 
 ### When to pick which path
 

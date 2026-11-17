@@ -7,8 +7,8 @@ aliases: ["Aura Search orders", "orders after a search", "search-driven orders",
 tags: [apps, search, orders, analytics, attribution]
 plan_gates: ["advanced_search"]
 created: 2026-06-10
-updated: 2026-09-23
-source_count: 4
+updated: 2026-11-17
+source_count: 5
 ---
 
 > Part of [[apps-advanced-search]]. See the hub for the other aspects (plans, overview, searches, pins, vocabulary, AI, settings, indexing).
@@ -50,6 +50,8 @@ Four consequences:
 - **The term can be a fragment.** The dropdown searches at every pause, so the last search may be *марато* rather than *маратонки* ([[apps-advanced-search-analytics]]).
 - **The credit covers the whole visit.** It says the shopper **used search before ordering**, not that they bought what they searched for. Someone who searched *чорапи*, gave up, and bought a jacket from the menu is still an order after a search for *чорапи*.
 - **A visit that ends loses the credit.** An order placed in a later visit is not credited unless the shopper searched again.
+
+On a headless (Nitrogen) storefront the storefront itself sends the last phrase Aura Search answered, from its suggestions or its results page, when it builds the cart. Its credit therefore follows the storefront's code, not the visit rules above ([[headless-search]]).
 
 Orders from before the app was installed, or placed without a search in the visit, are simply not in the list — they are **uncredited**, not mis-credited.
 

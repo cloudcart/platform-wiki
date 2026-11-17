@@ -7,7 +7,7 @@ aliases: ["Page builder modules", "Page builder blocks", "Dynamic page modules",
 tags: [design, modules, page-builder, marketing, landing-pages]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -15,11 +15,11 @@ source_count: 5
 
 ## Purpose
 
-The **Page Builder modules** are the catalogue of blocks the merchant drops into a Dynamic page via the visual page builder. Unlike the theme-wide modules on the Modules screen, page-builder modules are configured **per-page** — every Dynamic page in [[marketing-landing-pages]] has its own arrangement of these blocks and its own per-block settings. Adding a Button block to the homepage does not put a Button block anywhere else; copying a Button on the same page makes two independent buttons.
+The **Page Builder modules** are the catalogue of blocks the merchant drops into a Dynamic page via the visual page builder. Unlike the theme-wide modules on the Modules screen, page-builder modules are configured **per-page** — every Dynamic page in [[marketing-landing-pages]] has its own arrangement of these blocks and its own per-block settings. Adding a Button block to the homepage does not put a Button block anywhere else.
 
 This catalogue covers the blocks unique to the page builder — primarily content / interactive blocks that don't make sense as global theme modules (e.g., a Button with a custom link, a CloudCart form embed, a video, an order-details receipt block). The page builder ALSO surfaces several blocks that share the same module type as the Modules screen (e.g., `banner`, `carousel`, `text`, `product-showcase`); those are documented under the general module catalogue in [[design-modules]] and not duplicated here.
 
-The page builder is gated by the `storefront_builder` plan feature (see [[plan-gates]]). Some blocks require additional apps installed (e.g., `cc_form` needs the Subscribers app; `store_locations` needs the Store Locations app; `product_review` and `request_review` need the Product Review app; `brand-model` needs the Brand Model app).
+The page builder is gated by the `storefront_builder` plan feature, and some blocks need an app installed — see Business rules.
 
 ## Sub-pages (in this cluster)
 
@@ -54,7 +54,7 @@ The same module registry is used to render the storefront — every block stored
 ## What the merchant can do here
 
 - Drop any registered module into a Dynamic page.
-- Configure the block's fields per-instance — multiple instances of the same module on the same page are independent.
+- Configure the block's fields per-instance; instances on the same page are independent (see Business rules).
 - Reorder and remove blocks freely.
 - Roll back to a previous version via the page-builder's history list — it shows the latest 50 of the up to 500 versions kept per page; open one and publish it (see [[marketing-landing-pages]]).
 - Combine multiple blocks in a row (the page builder is row + column based, not a free-form canvas).
@@ -79,7 +79,7 @@ Every block instance on a Dynamic page has its own JSON blob stored inside the p
 
 ### App-gated blocks
 
-The block picker only surfaces modules whose app dependency is satisfied. The dependency map is hard-coded in the platform code:
+The dependency map is hard-coded in the platform code:
 
 | Module | Required app |
 |--------|--------------|

@@ -7,7 +7,7 @@ aliases: ["XML Import — mappable fields", "XML Import — variant patterns", "
 tags: [apps, imports, xml, mapping, variants, categories]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -20,6 +20,10 @@ source_count: 3
 The wizard turns raw XML tags into CloudCart product fields. This page catalogues **what can be mapped**, **how the three variant structural patterns work**, **how category placement is decided**, **how images and inline data are handled**, and **what gets quietly transformed** (HTML sanitisation, dropped rows).
 
 For the wizard flow that surfaces these mappings see [[apps-xml-import-wizard]]; for how mapped values flow into the catalog see [[apps-xml-import-side-effects]].
+
+### Aspect pages
+
+- [[apps-xml-import-mapping-images]] — how mapped images are downloaded and updated, and why base64 rows are dropped.
 
 ## Where to find it
 
@@ -66,24 +70,9 @@ The mapping skeleton and operation rules are stored on the task record. **Once c
 
 The merchant controls which fields refresh per Step 2's `update` checkbox PER FIELD. Only fields explicitly marked "updatable" overwrite on subsequent runs. Unmarked fields (e.g., description) keep their existing CloudCart values. Product matching is on [[apps-xml-import-wizard]].
 
-### Images — downloaded into CloudCart media library
+### Images — download, delete-first update, base64
 
-Image URLs from the XML are downloaded — **CloudCart stores each image in its own media library**. Not hot-linked. On updates, images are replaced if the URL differs (effectively comparing source URL, not content checksum). Variant images are queued separately as a background job.
-
-### Image update is delete-first — a broken feed URL can leave the product with no image
-
-When **Images** is marked updatable in Step 2, every re-import compares the feed's image **URLs** against the stored ones (a URL hash, not the content). If they differ, the importer **deletes the product's existing images first** (and clears `image_id`), then downloads the new URLs. Because the "changed" test is purely the URL, a feed that points an image at a **new but broken / unreachable URL** still counts as changed: the old image is deleted, the new download then fails, and **the product is left with no image at all**. The deletion is **not rolled back** when the download fails.
-
-What avoids it:
-
-- **Leaving Images unchecked for update** on subsequent runs — the replace path then never runs and existing images are preserved (the importer only re-evaluates images when the field is marked updatable). This is the safe choice once the catalogue's images are in place and only price / stock need refreshing.
-- A feed that **omits the image field entirely** is safe — an empty new-image set short-circuits before any deletion. The risk is specifically a *present but broken* image URL, not a missing one.
-
-### Base64 inline images — NOT supported (rows dropped)
-
-Rows where the XML contains inline base64-encoded image data (`base64,...` substring) are **dropped silently** before being queued for insert. The merchant must supply image URLs, not embedded data. This is a defensive cap on memory / row size — a 5 MB inline-base64 image would explode the queue payload.
-
-The silent-drop matters: the merchant won't see an error, just fewer products imported than expected. Support tickets reporting "some rows missing" should check whether the source feed embeds images inline.
+Image URLs are downloaded into CloudCart's media library, not hot-linked. With **Images** marked updatable, a changed URL deletes the existing images first, so a broken URL leaves the product without an image; inline base64 images are dropped with their rows. Details and how to avoid it: [[apps-xml-import-mapping-images]].
 
 ### Category auto-creation from XML path
 
@@ -123,6 +112,7 @@ Even if the merchant maps an XML quantity tag, when Step 1's `track_inventory` t
 ## Related
 
 - [[apps-xml-import]] — hub.
+- [[apps-xml-import-mapping-images]] — image download, delete-first update, base64 rows.
 - [[apps-xml-import-wizard]] — the flow that surfaces these mappings.
 - [[apps-xml-import-job-pipeline]] — how mapped data flows through Parse → Insert.
 - [[apps-xml-import-side-effects]] — what fires after mapped data is written.

@@ -7,7 +7,7 @@ aliases: ["Generator validation", "Generator errors", "Generator error messages"
 tags: [marketing, discounts, coupons, code-pro, bulk-generation, validation]
 plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 5
 ---
 
@@ -44,7 +44,7 @@ Failed client-side validation scrolls to the first error field. Server-side vali
 
 ### What the merchant CANNOT do here
 
-- **Generate more codes than the `discount-code-pro-generator` plan-feature cap** — the validator returns *"Number of codes may not be greater than:max"*. Default cap on plans that enable the feature is **5,000 codes per generation**. See [[code-pro-generator-business-rules]] for the cap derivation.
+- **Generate more codes than the `discount-code-pro-generator` plan-feature cap** — the validator returns *"Number of codes may not be greater than:max"*. Default cap on plans that enable the feature is **5,000 codes per generation**, and never more than 10,000. See [[code-pro-generator-business-rules]] for the cap derivation.
 - **Generate via `range` mode with `from >= to`** — `to` must be greater than `code.from`. Else: *"Discount code must be greater than:value"*.
 - **Generate via `range` mode beyond the plan cap** — the numeric-range validator checks the total count against the plan cap and fails with *"You can generate maximum:max promo codes"* if the range is too wide.
 - **Generate via `random` mode with no structure selected** — the `code.structure` array is required. Else: *"You have not selected a code structure"*.

@@ -7,7 +7,7 @@ aliases: ["Review submission form", "Leave a review", "Review validation", "Repl
 tags: [apps, others, reviews, qa, storefront, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 7
 ---
 
@@ -61,13 +61,12 @@ the request validator requires `user_email`, whereas the initial review submissi
 
 ### Which name is saved as the author
 
-The typed name is not always the one saved:
-
 1. **Signed-in customer** — the form shows no name or email field; the account's full name and email are used.
-2. **Remembered visitor** — the store remembers a visitor on that browser after they sign in, place an order, subscribe, or open a link from one of the store's campaigns. If that record has a name, it is saved instead of the typed one.
-3. Otherwise, the name typed in the form.
+2. Otherwise, **the name typed in the form** (since 13.11.2026).
 
-The platform does not prefill the guest name field. So when reviews from different people carry the same person's name, they were most likely sent from a browser that person had used to sign in, order or open a campaign link, for example the merchant testing their own store. Reviews from a campaign review link take the name of the subscriber the link was sent to ([[apps-product-review-campaign-link]]); answers follow the same order, then the signed-in admin's name.
+Reviews from a campaign review link take the name of the subscriber the link was sent to ([[apps-product-review-campaign-link]]). Answers take the signed-in customer's name, then a **remembered visitor's** name (the store remembers a visitor on that browser after they sign in, place an order, subscribe, or open a link from one of the store's campaigns), then the signed-in admin's name, then the typed one.
+
+**Older reviews under one person's name.** Until 13.11.2026 a remembered visitor's name replaced the typed one on a guest review. On top of that, a cached storefront page could hand the first visitor's "remembered" mark to every guest served that copy for about 20 minutes ([[storefront-arch-caching-invalidation]]). So guest reviews from different people could be saved under one person's name, often the merchant's own after testing the store. Both are fixed; reviews already saved keep their name, and the admin cannot edit it (hide or delete the review instead).
 
 ### Which name the storefront shows
 

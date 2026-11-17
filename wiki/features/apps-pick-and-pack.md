@@ -7,7 +7,7 @@ aliases: ["Pick and Pack", "Pick & Pack", "Warehouse terminal", "Mobile warehous
 tags: [apps, administration, fulfillment, warehouse, terminal]
 plan_gates: ["pick_and_pack_terminals"]
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-11-17
 source_count: 1
 ---
 # Pick and Pack (in-house warehouse terminal)
@@ -25,6 +25,10 @@ Used by merchants with own warehouses + dedicated picking staff, high-volume sto
 ## Where to find it
 
 Sidebar → Apps → install → **Pick and Pack**. Admin configuration lives in [[apps-pick-and-pack-settings]]; warehouse staff use the dedicated terminal interface (served from a CloudCart URL).
+
+## Aspect pages
+
+- [[apps-pick-and-pack-order-flow]] — how staff work an order on a terminal, missing products, which statuses a terminal shows, and the per-order records it keeps.
 
 ## What the merchant can do here
 
@@ -56,21 +60,7 @@ Each terminal carries:
 - Per-type rules (for `pick_pack` / `pack`): post-pack status transition, packing-with-missing transition, unpacking transition, send-to-courier rules, dispatch-time intervals.
 - UI toggles: constant sound on new order (with per-order mute), show price, show order-cancel button, generate printable form (waybill / picking slip PDF), show pick controls.
 
-The integration tracks pick-and-pack state per order via these order-meta keys (complete list, each set by a matching terminal action key):
-
-| Meta key | Action key | What it tracks |
-|----------|-----------|----------------|
-| `terminal_count_package` | COUNT_PACKAGE | Number of packages for the order. |
-| `terminal_is_packed` | PACKED | Order is packed. |
-| `terminal_is_unpacked` | UNPACKED | Order was unpacked (e.g. wrong items). |
-| `terminal_id` | ID | Which terminal handled the order. |
-| `terminal_dispatch_time` | ADD_MINUTE | When the order is dispatched. |
-| `terminal_confirmation_time` | SEND_TO | When the dispatch is confirmed. |
-| `terminal_for_pack` | COLLECTED | Order is in collection state. |
-| `terminal_missing` | MISSING | Some products are missing. |
-| `terminal_product_confirmation` | PRODUCT_CONFIRMATION | Per-product confirmation flag. |
-| `terminal_shipping_job` | SHIPPING_JOB | Links the order to its shipping job in [[orders-shipping-waybill]]. |
-| `terminal_mute_sound` | MUTE_SOUND | Per-terminal / per-order audio mute. |
+The terminal records each action on the order (packages counted, packed / unpacked, dispatch and confirmation time, missing products, the linked shipping job, sound mute). The complete list of per-order records is on [[apps-pick-and-pack-order-flow]].
 
 ## Business rules
 
@@ -84,23 +74,9 @@ Three distinct modes answer the multi-terminal question — a warehouse can run 
 
 A store can run as many terminals as it needs (each on its own slug-URL), assigning different staff + geo zones to each, capped by the `pick_and_pack_terminals` plan-feature.
 
-### Terminal-driven workflow
+### Order flow on a terminal
 
-Warehouse staff log into the terminal interface (typically on a tablet), which is optimised for touch + barcode scanners:
-
-1. Scan an order barcode OR pick from a list.
-2. Walk to product locations + scan each product.
-3. Confirm count per item.
-4. Mark order **Packed** → triggers [[orders-shipping-waybill]] generation via the configured courier (through the `terminal_shipping_job` linkage).
-5. Mark **Dispatched** → triggers shipment notification.
-
-### Missing-product handling
-
-When staff find a product missing (out of stock not reflected in the system), they flag it via `terminal_missing`. The order's fulfillment workflow then routes to handling (refund line, substitute, etc.).
-
-### Order-status scope
-
-The terminal config picker adds two **synthetic statuses** to the standard list: `pending` and `paid`. They mean "the order's `paid` / `pending` parameter is met regardless of which custom status it sits in". Real merchant-defined statuses (anything starting `order-...`) also appear, so any status can be included or excluded. Typically merchants pick only paid orders.
+Staff scan or pick an order, confirm each item, mark it **Packed** (which triggers the waybill through the configured courier) and then **Dispatched**. A missing product is flagged on the order, and the status filter adds the synthetic `pending` / `paid` statuses. Full workflow, missing-product handling and status scope: [[apps-pick-and-pack-order-flow]].
 
 ### Access control + permissions
 
@@ -125,6 +101,7 @@ Behaviour: lower plans get redirected to the per-feature upsell at [[plan-featur
 - [[fulfillment-and-warehouse]] — fulfillment & warehouse hub.
 - [[apps]] — App Store.
 - [[apps-pick-and-pack-settings]] — admin settings.
+- [[apps-pick-and-pack-order-flow]] — terminal order flow and per-order records.
 - [[apps-frisbo]] — alternative outsourced 3PL fulfillment.
 - [[apps-suppliers]] — restocking that the terminal reads back.
 - [[apps-stores]] — store-locations binding for the `stores` filter scope.

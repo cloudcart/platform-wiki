@@ -7,7 +7,7 @@ aliases: ["Discount products business rules", "Fixed discount type guard", "Defa
 tags: [marketing, discounts, fixed, products, business-rules, customer-groups, plan-gates]
 plan_gates: ["discount_fixed"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -60,7 +60,7 @@ The list endpoint returns rows grouped by `product_id` (one row per product, not
 
 ### Plan-gating
 
-Creating a Fixed discount is checked by plan on create only — see [[fixed-discount-plan-gates]]. This page itself has no plan check.
+Creating a Fixed discount, or turning another discount into one, is checked by plan — see [[fixed-discount-plan-gates]]. This page itself has no plan check.
 
 ### Permission
 

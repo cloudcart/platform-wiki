@@ -7,7 +7,7 @@ aliases: ["Add order wizard", "Manual order wizard", "Add order panel layout", "
 tags: [orders, manual, smarty, draft, wizard]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -22,6 +22,10 @@ The manual-order flow is a **two-step wizard** with a deliberate split: step 1 i
 ## Where to find it
 
 The wizard opens from [[orders]] → header **+ Add order** button. The panel slides in from the right edge of the screen (not a full-page navigation). Route: `/admin/orders/add` (GET to load the form, POST to `/admin/orders/add/save` for step 1).
+
+## Aspect pages
+
+- [[orders-add-wizard-side-panel]] — the step-1 side panel: layout regions, open / close / save mechanics, legacy vs modern entry points, Smarty / jQuery / Select2 stack.
 
 ## What the merchant can do here
 
@@ -45,49 +49,13 @@ The draft flag is **not** cleared for every manual order. Clicking **Create orde
 
 This is the mechanism behind the frequent *"I created the order but it's still showing as a draft"* report: the order is waiting on the customer's online payment. To force it, the merchant can pay it manually — **Mark as paid** on the Payment row ([[orders-payment-mark-paid]]) — or change its status, which also clears the draft flag (see [[orders-details-known-issues]]).
 
-### Side-panel structure (verified — sections)
+### Step-1 side panel
 
-The panel is built from a single form (`#ManualOrder`) with these layout regions:
-
-| Region | Contents |
-|---|---|
-| **Fixed top bar** | Title + Cancel button + Save/Next button. |
-| **Main column — products block** | Empty-state with *"Add products to this order…"* alert + centred **+ Add product** button. Wrapped in the same `order-table` markup as [[orders-details]] but with zero data. Subtotal + Total show `0.00`. |
-| **Main column — note** | Disabled `note_administrator` textarea (placeholder *"Type here…"*) — only enabled once products exist (after step 2 lands on details). |
-| **Sidebar — Customer card** | Google Maps thumbnail (default centred on Europe lat/lng) + **Customer** autocomplete + **+ Add customer** link that opens the customer-create panel from [[customers]]. See [[orders-add-customer]]. |
-| **Sidebar — Delivery method radio block** | One radio per supported type. See [[orders-add-delivery-methods]]. |
-| **Sidebar — Shipping method block** (hidden until delivery method picked) | Conditional sub-panel that swaps based on the radio selection. |
-| **Sidebar — Address-create slot** (hidden until delivery method = address) | Renders a *"Add new address"* link once customer is selected; the link opens the customer-address create panel inline. See [[orders-add-address-handling]]. |
-
-### Side-panel mechanics
-
-The panel slides in from the right edge (the platform's standard side-panel UX). The merchant can:
-
-- Click outside / Escape / the X icon to close (no save).
-- Click Cancel to close.
-- Click Save / Next to commit step 1.
-
-Save uses `ajaxForm` — submits via AJAX, shows toast on success, navigates to the new order's details page in preview mode.
+Step 1 is a single slide-in form: a fixed top bar (Cancel, Save / Next), an empty products block and a disabled note in the main column, and the Customer, Delivery method, Shipping method and Address-create blocks in the sidebar. The region-by-region layout, how the panel opens and closes, the legacy vs modern entry-point templates and the underlying stack are on [[orders-add-wizard-side-panel]].
 
 ### After save the merchant is redirected into preview mode (verified)
 
 On successful step-1 save, the merchant is redirected to `/admin/orders/details/<id>?preview=true`. The `preview=true` flag opens the order-details page in a special read-mostly mode where the merchant continues editing the draft — that is step 2. The flag survives until the merchant clicks **Create order** on [[orders-details]] — which clears the draft flag only on the offline-payment branch (see above).
-
-### Legacy vs modern entry points
-
-The platform has two related entry-point templates:
-
-- **`add.tpl`** (the legacy first-step shortcut) — minimal form with **Customer picker** + **Shipping address picker**. After selecting a customer, the city / shipping address list auto-populates from the customer's saved addresses ([[customers-details-shipping-addresses]]).
-- **`add_new.tpl`** (the modern unified panel) — full order summary template scaffolded with empty data. The merchant adds products, configures customer + addresses, picks payment + shipping. POSTs to step 1's save endpoint which creates the order in DRAFT state.
-
-The modern panel is essentially a blank version of the order details page in draft mode — same layout, same sections, but starting from zero.
-
-### Smarty / jQuery / Select2 stack
-
-- Customer + address pickers use Select2 with AJAX URLs.
-- Form submission uses platform's `ajaxForm` helper.
-- The panel itself uses the platform's side-panel framework (`data-dismiss="panel"`).
-- No Vue components are involved on this flow.
 
 ## Settings & fields
 

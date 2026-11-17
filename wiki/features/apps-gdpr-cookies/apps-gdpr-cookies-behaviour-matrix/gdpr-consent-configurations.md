@@ -7,7 +7,7 @@ aliases: ["cookie consent settings space", "bar and wall combinations", "show_co
 tags: [apps, gdpr, cookies, consent, settings]
 plan_gates: []
 created: 2026-08-08
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -47,7 +47,7 @@ The 5 standard groups are catalogued on [[apps-gdpr-cookies-groups]]. Each carri
 | Setting | Values | Effect |
 |---|---|---|
 | `active` | 0 / 1 | Whether the category is offered at all. The `system` group is always active and can never be rejected. |
-| `default` | 0 / 1 | The position the group's switch starts in before the visitor answers. It does not change what the tracking apps do before an answer (fixed states, see [[apps-gdpr-overview-script-gating]]). Only `consent_mode_for_traffic` ships as **no**. |
+| `default` | 0 / 1 | The position the group's switch starts in, and what the group counts as (accepted / refused) for the tracking apps until the visitor answers — see [[apps-gdpr-overview-script-gating]]. Only `consent_mode_for_traffic` ships as **no**. |
 | cookie definitions | list | Listed in the group's tab; they are what a refusal deletes. |
 
 ## Business rules
@@ -58,7 +58,7 @@ The 5 standard groups are catalogued on [[apps-gdpr-cookies-groups]]. Each carri
 |---|---|---|
 | ON | OFF | The normal setup: a dismissible bar at page bottom; the dialog opens on demand. |
 | OFF | ON | The blocking setup: the dialog **auto-opens** without a close button until the visitor answers. |
-| OFF | OFF | **No prompt and no dialog.** The current admin cannot choose this (its dropdown has only bar and wall); only settings saved earlier can hold it. Nothing is ever stored, so the fixed pre-answer states apply for good. |
+| OFF | OFF | **No prompt and no dialog.** The current admin cannot choose this (its dropdown has only bar and wall); only settings saved earlier can hold it. Nothing is ever stored, so each group's Default state applies for good. |
 | ON | ON | The storefront treats it as the bar. |
 
 Only the **wall** is auto-opened by the platform, and only when no answer is stored.

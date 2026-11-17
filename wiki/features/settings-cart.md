@@ -7,7 +7,7 @@ aliases: ["Cart and checkout", "Checkout settings", "Cart settings", "Кошни
 tags: [settings, cart, checkout, orders]
 plan_gates: ["abandoned_orders", "checkout"]
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 7
 ---
 
@@ -39,7 +39,7 @@ This feature is split into 9 aspect pages, each scoped to one box (or one set of
 
 ## What the merchant can do here
 
-Every capability on this page is covered by a dedicated aspect page (see the Sub-pages list above). Briefly: configure accounts, the abandoned-cart reminder, payment/shipping defaults, cart caps and stock-decrement, checkout-field visibility, cart UI behaviour, Google Maps, and marketing consent.
+Every capability on this page is covered by a dedicated aspect page (see the Sub-pages list above).
 
 ## Settings & fields
 

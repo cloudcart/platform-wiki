@@ -6,9 +6,9 @@ related_entity: discount
 related_features: [marketing-discounts, marketing-discounts-flat, marketing-discounts-percent, marketing-discounts-shipping, marketing-discounts-fixed, marketing-discounts-code-pro]
 aliases: ["Discounts API", "JSON-API v2 discounts", "API отстъпки", "/discounts"]
 tags: [api, json-api-v2, discounts]
-plan_gates: ["discount_global", "discount_coupon", "discount_fixed"]
+plan_gates: ["discount_global", "discount_coupon", "discount_fixed", "discount-code-pro", "discount_multi_coupon", "urgency_timers", "total_discounts"]
 created: 2026-05-26
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 8
 ---
 # Discounts (JSON-API v2)
@@ -34,7 +34,7 @@ This resource is split into 4 aspect pages. Drill into the one that matches the 
 - **Methods supported:** `GET` (collection), `GET /{id}`, `POST` (collection), `PATCH /{id}`, `DELETE /{id}` — full CRUD.
 - **Read-only:** no.
 - **Custom routes:** none.
-- **App-installation requirement:** none — the resource is always registered. Per-call success is gated by plan-features at create time — see [[api-discounts-types]].
+- **App-installation requirement:** none — the resource is always registered. Per-call success is gated by plan-features on create and on a PATCH that changes the discount's kind — see [[api-discounts-types]].
 
 Base URL, auth, headers, and rate limits: see [[json-api-v2]].
 
@@ -75,7 +75,7 @@ Writes are not silent: `discount.created` / `discount.updated` / `discount.delet
 - [[marketing-discounts]] — admin-panel master list / type picker.
 - [[marketing-discounts-flat]] / [[marketing-discounts-percent]] / [[marketing-discounts-shipping]] / [[marketing-discounts-fixed]] / [[marketing-discounts-code-pro]] — per-type admin edit screens.
 - [[settings-hooks]] — `discount.created` / `discount.updated` / `discount.deleted` event subscriptions.
-- [[plan-gates]] — `discount_global` / `discount_coupon` / `discount_fixed` counters.
+- [[plan-gates]] — the discount plan features; the same check runs in the admin and the Admin GraphQL API ([[plan-gates-enforcement-points]]).
 - [[products-smart-collections]] — target type `selection`.
 
 ## Open questions

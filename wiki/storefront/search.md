@@ -5,8 +5,8 @@ route_path: /search
 themes_using: [all]
 tags: [storefront, search, results, listing, autosuggest]
 created: 2026-06-08
-updated: 2026-09-23
-source_count: 3
+updated: 2026-11-17
+source_count: 5
 ---
 
 # Storefront — Search results (`/search`)
@@ -44,16 +44,17 @@ The visible structure is identical to [[products-list]]:
 
 - **Breadcrumb** — "Home → Search" (verify exact translation).
 - **Page heading** — typically shows the query string and result count (depends on the products-or-bundles-title module setting).
-- **Sort dropdown** — **hidden on `/search`** — the template explicitly conditions on `!activeRoute('products.search')` when deciding whether to show the sort dropdown. Search results are sorted by relevance and the merchant cannot reorder them.
+- **Sort dropdown** — hidden by default (relevance order); shown in every theme when Aura Search's **Show sort dropdown on the search results page** is on ([[apps-advanced-search-settings]]).
 - **Per-page dropdown** — shown.
 - **Filter sidebar** — shown, scoped to facets present in the matching products.
-- **Product grid** — paginated results.
+- **Product grid** — paginated results. A product with variants shows the variant the search's words name, synonyms included: *бели обувки* shows the white variant's photo even when the main image is the black one (matching rule: [[headless-search]]).
 - **"No results" state** — when the query returns 0 products, the product-list module renders an empty-state message (translation strings under `sf.products.no_results.*`) (verify).
 
 ## Storefront behaviour
 
 - Same AJAX behaviour as [[products-list]] — filter / per-page / pagination changes swap content via AJAX.
-- Sort changes are NOT available on this page (no dropdown rendered) — relevance order is fixed.
+- Without the Aura Search sort dropdown (above), relevance order is fixed.
+- Results keep their order for one visitor: near-equal products no longer swap places between page loads or repeat across pages (since 2026-11-05).
 - The search bar in the header (which appears on every page) is a separate module — see [[design-modules]] → Search module. Typing into it typically opens an **autosuggest** dropdown that calls `/ajax/search` (route `ajax.search`) for live suggestions and links each result either to the product detail page or to `/search?query=...` for the "see all results" link (verify per theme).
 
 ## JavaScript behaviour
@@ -90,7 +91,7 @@ The visible structure is identical to [[products-list]]:
 ## Known issues / by-design vs bug
 
 - **By design**: crawlers (e.g., Googlebot) get 403 + `X-Robots-Tag: noindex` instead of the search page — search-result pages are intentionally excluded from indexing.
-- **By design**: sort dropdown is hidden on `/search` — results are ranked by relevance and the merchant cannot override.
+- **By design**: the sort dropdown is hidden on `/search` and results are ranked by relevance, unless the merchant turns on Aura Search's **Show sort dropdown on the search results page**.
 - **By design**: query strings are truncated to 200 characters server-side — longer queries are silently shortened.
 - **By design**: the `?search=...` legacy param on `/products` 301-redirects to `/search?query=...` (handled by [[products-list]]'s controller).
 - **By design**: empty query (`/search` with no `?query=`) renders the page with zero results — does not 404 or redirect.
@@ -99,6 +100,7 @@ The visible structure is identical to [[products-list]]:
 ## Related
 
 - [[storefront-search-new]] — the **new (Liquid-engine) predictive search** for the same `/search` URL; this page is the legacy Smarty path.
+- [[headless-search]] — search on a headless (Nitrogen) storefront, through the Storefront API.
 - [[storefront-architecture]] — request lifecycle.
 - [[storefront-themes-catalog]] — per-theme search bar / autosuggest variations.
 - [[products-list]] — same template, full catalogue.

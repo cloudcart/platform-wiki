@@ -3,7 +3,7 @@ type: entity
 aliases: ["Domain relationships", "Domain links", "Site-Domain relationship", "SSL certificate relationship", "Cloudflare zone relationship", "the store resolver"]
 tags: [settings, apps, domains, ssl, dns, entity, relationships]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -34,7 +34,7 @@ A Domain:
 
 A Domain does NOT:
 
-- Get auto-detached from a Site on cancellation of a CloudCart-purchased registration — removing the Domain from [[settings-domains]] does NOT auto-cancel the underlying registrar registration. Full cancellation / transfer requires CloudCart support.
+- Get auto-detached from a Site on cancellation of a CloudCart-purchased registration — removing the Domain from [[settings-domains]] does NOT auto-cancel the underlying registrar registration. Moving the registration to another registrar is the owner's own **Transfer to another registrar** ([[settings-domains-transfer-out]]), and a transferred Domain stays attached to the Site. There is no way to cancel a registration early, in the admin or behind it: CloudCart's link to the registrar only registers, renews, locks and unlocks domains and hands out transfer codes. A registration that is not renewed simply runs out on its expiry date; nothing renews it unless **Renew** is clicked.
 - Carry per-staff permissions — every staff member with the `settings.domains` permission sees all Domains. See [[merchant-roles]].
 - Get cloned across Sites — each Domain belongs to exactly one Site; the same hostname cannot be attached to two Sites.
 

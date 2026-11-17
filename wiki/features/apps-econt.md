@@ -7,7 +7,7 @@ aliases: ["Econt", "Econt Express", "Econt shipping", "Еконт", "Еконт 
 tags: [apps, shipping, courier, bulgaria, omniship]
 plan_gates: [SHIPPING_PAYMENT_SYNC]
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 7
 ---
 # Econt (shipping provider)
@@ -16,7 +16,7 @@ source_count: 7
 
 **Econt Express** integration — the dominant Bulgarian courier, used for delivery to home addresses, Econt offices, and Econtomat lockers. CloudCart's Econt app handles the full shipping lifecycle: real-time shipping quotes at checkout (the customer sees Econt's current rates per package weight + destination), bill-of-lading (waybill) generation when the merchant fulfills an order, a sender address book of pickup points, pallet shipping for large / heavy goods, office / Econtomat selection at checkout, return-shipment waybills, and cash-on-delivery sync (Econt reports back when the customer paid the COD amount).
 
-One of the most-installed apps for Bulgarian merchants. The app uses CloudCart's OmniShip abstraction layer (see [[orders-shipping-waybill]]).
+One of the most-installed apps for Bulgarian merchants (OmniShip-integrated — see Business rules).
 
 ## Where to find it
 
@@ -39,10 +39,10 @@ Above the tabs row sits a `TopSection` strip with app name + Econt icon, breadcr
 
 Drill into the aspect that matches the question, not every page:
 
-- [[econt-settings-tab]] — the 10-section Settings layout: credentials, visualization, allowed services, per-channel calculator cards (address / office / locker), geo zones, payment providers, the three Additional-settings boxes, pallet box, save bar.
+- [[econt-settings-tab]] — the 10-section Settings layout: credentials, visualization, allowed services, per-channel calculator cards (address / office / locker), geo zones, payment providers, the three Additional-settings boxes (including the fixed shipment-content text and its opt-in use in the опис), pallet box, save bar.
 - [[econt-addresses-tab]] — sender-address book; the ONLY place sender pickup is configured (the Settings "Sender data" box is disabled). Default flag drives which address each order uses.
 - [[econt-shipments]] — Shipments + Shipments return tabs; date filter, tracking-link column, single and bulk print (A4 / A6 modal when no preset).
-- [[econt-waybill-form]] — the waybill form's fields, the опис rows, no department choice per product.
+- [[econt-waybill-form]] — the waybill form's fields, the shipment content (with the optional fixed text), the опис rows and their editable descriptions, Receiver on an order paid without the delivery, no department choice per product.
 - [[econt-waybill-save]] — Generate Waybill: 3-second wait, timeouts and duplicates, Econt's yellow message, no import of outside waybills.
 - [[econt-waybill-recipient-mapping]] — recipient block composed by merging shipping + billing address, the `name_person` ("упълномощено лице") B2B field, and the manual-B2B-order UX issue.
 - [[econt-pallet]] — pallet master switch, dimensions (min 60 cm per axis), category / weight triggers, and the pallet-vs-parcel decision tree.
@@ -74,11 +74,11 @@ The bulk of fields live on the aspect pages. The hub records only the top-level 
 | **Username** (`settings.username`) | Provided by Econt after the merchant signs a courier contract. Required. |
 | **Password** (`settings.password`) | Same source. Required. Stored encrypted; masked once saved. |
 
-The platform validates credentials on save by calling Econt's API. The **Addresses**, **Shipments**, and **Shipments return** tabs only become visible after credentials validate. Full per-tab fields: see the aspect pages above.
+Validation on save, and what it unlocks: *Credentials gate everything* and *Side effects on save* below. Full per-tab fields: see the aspect pages above.
 
 ## Business rules (cluster-wide)
 
-Rules that span more than one aspect tab live here. Per-aspect rules live on the aspect page. For an order partly paid from the wallet, see [[virtual-wallet-shipping-cod]].
+Rules spanning several aspect tabs; per-aspect rules are on the aspect pages. For an order partly paid from the wallet, see [[virtual-wallet-shipping-cod]].
 
 ### OmniShip-integrated
 
@@ -86,7 +86,7 @@ Econt is one of the OmniShip-managed providers. The platform's shipping abstract
 
 ### Credentials gate everything
 
-Until Username + Password are validated against Econt's API, the rest of the Settings form is sliding-locked and the Addresses / Shipments / Shipments return tabs are hidden.
+Until Username + Password are validated against Econt's API, the rest of the Settings form is sliding-locked and the **Addresses** / **Shipments** / **Shipments return** tabs are hidden.
 
 ### `key_word` — the auto-fill anchor
 

@@ -4,7 +4,7 @@ nav_path: "Concept → JSON-API v2"
 aliases: ["JSON-API v2", "JSON API v2", "REST API", "Public API", "/api/v2", "Programmatic access", "External API"]
 tags: [api, json-api, rest, integrations, programmatic, concepts]
 created: 2026-05-27
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 13
 ---
 
@@ -16,18 +16,16 @@ source_count: 13
 
 This page is the **hub** for the JSON-API v2 cluster. Each aspect of the contract lives on its own sub-page — drill into the aspect that matches the question rather than reading every page.
 
-For per-resource attribute / validation / relationship detail, see the **API Resources** section of the wiki index — every resource has its own page under `wiki/api-resources/`.
-
 ## Sub-pages (in this cluster)
 
-The concept is split into 9 aspect pages. Drill into the aspect that matches the question rather than reading every page.
+The concept is split into 9 aspect pages.
 
 - [[json-api-auth]] — required headers (`X-CloudCart-ApiKey` + `Host`), validation order, failure responses, API-key lifecycle via admin GraphQL.
 - [[json-api-headers-envelope]] — full header inventory + JSON:API 1.0 envelope; `X-Show-Links` opt-in.
 - [[json-api-pagination]] — `page[number]` + `page[size]`, 1–100 cap, `meta.page` block, export loop semantics.
 - [[json-api-filtering-sorting]] — `filter[]` (no generic comparisons), per-resource `sort` allow-list, `fields[]`, `include=`, custom `append[]`.
 - [[json-api-endpoints]] — the 47-resource catalogue + 1 helper; method matrix; 16 read-only resources; custom routes; app-gated and registered-but-not-callable resources.
-- [[json-api-status-codes]] — 200 / 201 / 204 / 400 / 401 / 402 / 404 / 405 / 406 / 415 / 422 / 429 / 500 / 503; error envelope; framework quirks (app-gated 404 wrapped as 422; 403 unreachable).
+- [[json-api-status-codes]] — 200 / 201 / 204 / 400 / 401 / 402 / 404 / 405 / 406 / 415 / 422 / 429 / 500 / 503; error envelope; the three 402s (failed payments, a write the plan does not allow, an installed but unpaid paid app); framework quirks (app-gated 404 wrapped as 422; 403 unreachable).
 - [[json-api-webhooks-integration]] — API writes fire the same webhooks as admin writes, except `product.created` / `product.updated`.
 - [[json-api-audit-log]] — per-resource matrix: orders (`namespace = "api2"`), products/variants (`initiator = "api"`), customers (`addApi`), everything else uncaptured.
 - [[json-api-cors-soft-delete]] — open CORS with OPTIONS-preflight-401 quirk; soft-deletes return 404 (not 410 Gone); no public restore.

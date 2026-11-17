@@ -3,11 +3,11 @@ type: feature
 nav_path: "Sidebar → Orders → Withdraw from contract"
 route_name: orders.aftercare.list
 route_path: /admin/orders/aftercare
-aliases: ["Withdrawal inbox", "Withdrawal requests", "Aftercare inbox", "withdrawal lifecycle", "withdrawal status", "resolution type", "refund method", "aftercare emails", "withdrawal detail", "pending returned cancelled", "credit note withdrawal"]
+aliases: ["Withdrawal inbox", "Withdrawal box on the order page", "Отказ от договора на поръчката", "Withdrawal requests", "Aftercare inbox", "withdrawal lifecycle", "withdrawal status", "resolution type", "refund method", "aftercare emails", "withdrawal detail", "pending returned cancelled", "credit note withdrawal"]
 tags: [apps, aftercare, orders, returns, withdrawal, inbox]
 plan_gates: []
 created: 2026-07-24
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -37,7 +37,7 @@ Each request shows the customer (name / email), the order it references, the wit
 
 ### The box on the order page
 
-The order page's right sidebar has a box titled with the app's title, directly above **Returns & exchanges** ([[orders-details-returns]]). It shows when the app is installed and the order has a request that is not cancelled, including a withdrawal on an unpaid, unshipped order that has no return. Each row: the request reference, opening `/admin/orders/aftercare/{id}` in a new tab; **Whole order** / **Цялата поръчка** or **Selected products** / **Избрани продукти**; a pending or returned badge; date and time. Oldest first. An orange left border marks the box while any request is pending. It reloads with the Returns box.
+The order page's right sidebar has a box titled with the app's title, directly above **Returns & exchanges** ([[orders-details-returns]]). It shows when the app is installed and the order has a request that is not cancelled, including a withdrawal on an unpaid, unshipped order that has no return. Each row: the request reference, opening `/admin/orders/aftercare/{id}` in a new tab; **Whole order** / **Цялата поръчка** or **Selected products** / **Избрани продукти**; a pending or returned badge; date and time. Oldest first. An orange left border marks the box while any request is pending. It reloads with the Returns box. See [[orders-details-returns]] for the rest of the returns surface on the order.
 
 ### Lifecycle — `pending → returned / cancelled`
 
@@ -81,6 +81,7 @@ The seeded templates are **editable in the store's email-template builder**: the
 - [[aftercare-free-vs-pro]] — which resolution / refund options and controls (`block_resubmit`, card refund) need Pro.
 - [[settings-emails]] / [[settings-admin-notifications]] — where the seeded templates are edited.
 - [[orders-details]] — the order + any credit note.
+- [[orders-details-returns]] — the order page's returns surface, next to the withdrawal box.
 - [[marketing-omnichannel-mails-list]] — where the two-factor code email is edited and switched on or off.
 
 ## Open questions

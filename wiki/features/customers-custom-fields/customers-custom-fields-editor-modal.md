@@ -7,7 +7,7 @@ aliases: ["Custom field editor", "Create custom field modal", "Edit custom field
 tags: [customers, custom-fields, modal, editor]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 

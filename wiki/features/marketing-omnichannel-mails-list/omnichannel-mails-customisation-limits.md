@@ -7,7 +7,7 @@ aliases: ["What merchants can customise in customer mails", "Customer mail custo
 tags: [marketing, omnichannel, email, notifications, customisation, locale, refire]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -24,6 +24,10 @@ This page enumerates **what merchants CAN customise** per template, **what they 
 Customisation is performed in the **template editor modal** (see [[omnichannel-mails-editor-modal]]) opened from the **Email notifications** list at `/admin/marketing/omnichannel/mails/list`.
 
 Re-firing workflows live on [[orders-details]] and its sub-pages.
+
+## Aspect pages
+
+- [[omnichannel-mails-customisation-limits-per-locale]] — which language version is edited and sent, CloudCart's texts per language, new stores, the Hungarian rollout.
 
 The rendering-format setting `customer_email_notification_type` is **not exposed in the modern Vue UI** — it survives as a backend flag (verify whether legacy admin still exposes it).
 
@@ -46,7 +50,7 @@ The merchant CANNOT change:
 - **The recipient** — always the order's customer (or the cart's customer / subscriber for `abandoned_restore_link`). **No CC / BCC / fallback addressing.**
 - **The sender** — From is noreply@cloudcart.com with the store's name; the store's email (`site_email` from [[settings-general]]) is the Reply-To. These mails go through the platform's notification mailer (the store's [[apps-smtp|SMTP app]] when active and fully set up, otherwise CloudCart's shared sending account), never through the [[marketing-channels-email|Email channel]], so a broken Email channel does not stop them.
 - **The mail label / key** — adding new platform mail types is a code change. See [[omnichannel-mails-labels]].
-- **The language sent** — always the store's language, falling back to English (see Per-locale templates).
+- **The language sent** — always the store's language, falling back to English (see [[omnichannel-mails-customisation-limits-per-locale]]).
 
 ## Settings & fields
 
@@ -62,7 +66,7 @@ Merchants who notice transactional emails arriving with un-rendered HTML tags (e
 
 ### Per-locale templates
 
-Each template keeps one version per language. The list, the editor and every send use the version in the **store's language** (the storefront language in [[settings-general]]), **falling back to English** when it has none. The shopper's language and the admin panel's language play no part; changing the admin language does not open another version. See [[omnichannel-mails-order-confirmation]].
+Each template keeps one version per language; the list, the editor and every send use the **store's language**, falling back to English. Which languages CloudCart's own texts exist in, how new stores get them, and the Hungarian rollout: [[omnichannel-mails-customisation-limits-per-locale]].
 
 ## Business rules
 
@@ -119,9 +123,11 @@ These are platform-event mails; campaigns are merchant-authored marketing blasts
 - [[orders-notify-customer]] — the per-order `notify_customer` flag, the only per-order lever on the status-change mail.
 - [[settings-general]] — `site_email` as the sender.
 - [[marketing-campaigns]] / [[marketing-campaigns-policy]] — campaign contrast.
+- [[omnichannel-mails-customisation-limits-per-locale]] — per-locale templates and the Hungarian rollout.
 - [[email-template]] — Email template entity.
 
 ## Open questions
 
 - 📡 **`customer_email_notification_type` surface today.** Whether the legacy admin still exposes the "HTML emails" tick or it's now config-only (verify).
 - 📡 **Receipt mail label.** Which `Mail` label drives [[orders-receipt]] sends — `send_invoice` or a separate label (verify).
+- 📡 **Which stores already have the latest texts** — see [[omnichannel-mails-customisation-limits-per-locale]].

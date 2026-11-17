@@ -7,7 +7,7 @@ aliases: ["Manage customer groups", "Add customer group", "Edit customer group",
 tags: [customers, groups, loyalty, tiers, crud]
 plan_gates: ["customer_groups"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 5
 ---
 # Customer groups — manage (list + Add/Edit modal)
@@ -34,12 +34,12 @@ Sidebar → Customers → **Customer groups** (`/admin/customers/groups`). The m
 
 - All groups in a paginated table with **Name** (sortable, click to edit) and **Customers** count.
 - Filter: **Has customers** — Yes / No (find empty groups for cleanup, or busy groups).
-- Default sort: ID descending (newest first).
+- Default sort: ID descending (newest first). The menu link opens page 1 with that sorting in the address; clicking it again while on this page clears the filter.
 - Bulk-select rows for bulk delete (with layered protection — see [[customers-custom-groups-system-groups]]).
 
 ### Add / Edit group modal
 
-A tiny **centred modal** (md size) with no header and no footer — the whole layout sits in the body as a single row. ESC-close is blocked, and backdrop-close is blocked while the modal is in its loading state.
+A small window centred on the screen, with the title on top, the **Name** field, and **Cancel** / **Save** at the bottom. ESC-close is blocked, and backdrop-close is blocked while it saves.
 
 | Element | Notes |
 |---------|-------|

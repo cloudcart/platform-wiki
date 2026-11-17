@@ -7,7 +7,7 @@ aliases: ["PAT Tokens", "Personal Access Tokens", "CLI Tokens", "GraphQL tokens"
 tags: [settings, security, tokens, cli, graphql, developer, owner-only]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 8
 ---
 
@@ -64,14 +64,7 @@ Most fields live in the create / edit modal — see [[settings-pat-tokens-create
 | `expires_at` | no (date `after:now`, or null) | Advanced Settings | [[settings-pat-tokens-restrictions]] |
 | `active` | toggle | Row action | [[settings-pat-tokens-list-view]] |
 
-Backend endpoints (full reference on [[settings-pat-tokens-endpoints]]):
-
-- `GET /admin/api/core/account/cli-tokens` — list.
-- `GET /admin/api/core/account/cli-tokens/scopes` — available scopes.
-- `POST /admin/api/core/account/cli-tokens/` — create (returns full token value in `CliTokenCreateResponse` — ONCE).
-- `PUT /admin/api/core/account/cli-tokens/{id}` — update (partial allowed).
-- `DELETE /admin/api/core/account/cli-tokens/{id}` — revoke.
-- `POST /admin/api/core/account/cli-tokens/{id}/toggle-status` — flip active flag.
+Backend endpoints (list, available scopes, create — returns the full token value in `CliTokenCreateResponse` ONCE — update with partial allowed, revoke, toggle-status): full reference on [[settings-pat-tokens-endpoints]].
 
 ## Business rules
 
@@ -82,6 +75,7 @@ The rules below are the headlines — each aspect page has the verified-against-
 - **100 tokens per owner.** `meta.max_tokens = 100`. Since only the owner creates, this is effectively a per-store cap. See [[settings-pat-tokens-permissions]].
 - **Two scope tiers, mutually exclusive.** A token picks ONE of: a primary scope (`full-access` OR `read-only`), OR one-or-more granular scopes (`products`, `orders`, `customers`, `inventory`, `discounts`, `blog`, `settings`, `webhooks`, with `:read` variants for the first 6). Mixing primary + granular is rejected by the validator. See [[settings-pat-tokens-scopes]].
 - **Token rejected when ANY of these is true:** revoked, inactive, expired, request IP not in `allowed_ips`, request requires a scope not held by the token. See [[settings-pat-tokens-restrictions]] + [[settings-pat-tokens-scopes]].
+- **Only a Full Access token manages tokens or closes the account.** Through the [[admin-graphql-api]], listing, creating, changing and deleting tokens, and deleting the owner's account, refuse every other token. See [[settings-pat-tokens-scopes]].
 - **Active toggle is reversible; deletion is permanent.** Flipping `active=false` and back keeps the same token value working. Deleting removes the hash permanently — even recreating with the same name yields a different `cc_pat_` value.
 - **A token stays valid until you stop it.** It works until it is deleted, switched off or past its expiry date, so delete a token as soon as you suspect it has leaked.
 - **Cascade on admin deletion.** When a Moderator account is deleted from [[settings-staff]], any PAT tokens they had created (legacy, before owner-only was enforced) are auto-removed. See [[settings-pat-tokens-permissions]].

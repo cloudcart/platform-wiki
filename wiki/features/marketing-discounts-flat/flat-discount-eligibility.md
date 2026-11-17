@@ -7,7 +7,7 @@ aliases: ["Flat discount eligibility", "Flat discount date range", "Flat custome
 tags: [marketing, discounts, flat, eligibility, plan-gates]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 4
 ---
 
@@ -109,9 +109,7 @@ This governs both `max_uses` and `maxused_user`. Carts that never check out do N
 
 ### Plan-gating — what each path checks
 
-- **Admin form** — on create only, checks whether that kind is enabled on the plan (`discount-global` without a code, `discount-code` with one). If not, HTTP 403 with *"This feature is not enabled for your plan. To access it, please upgrade your plan."* There is no numeric limit on this path.
-- **JSON-API v2** — on create only, compares usage with `discount_global` (no code) or `discount_coupon` (code) and returns **HTTP 402 Payment Required** at the limit.
-- **GraphQL `createDiscount`** — does not check these quotas for a Flat discount.
+The same check on every path (admin form, Admin GraphQL API, JSON-API v2), on create and when an edit adds or removes the code: usage is compared with `discount_global` (no code) or `discount_coupon` (with a code). At the limit the admin answers HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* with the plans that include it, JSON-API v2 **HTTP 402 Payment Required**, the GraphQL API a plan error. See [[marketing-discounts]] → Plan gates.
 
 `discount_global` is shared with no-code Percent and no-code Shipping. `discount_coupon` counts only discounts holding their own code. Usage counts discounts whether active or not; only deleting lowers it.
 

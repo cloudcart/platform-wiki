@@ -5,7 +5,7 @@ aliases: ["Negative order statuses", "Revenue exclusion", "Fulfillment reset on 
 tags: [orders, statuses, negative, revenue, fulfillment, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -64,56 +64,10 @@ The shared rules apply on every transition INTO one of the 7 negative statuses; 
 
 Only `cancelled` and `refunded` are reachable from the merchant's dropdown ([[order-status-transitions]]). For what the payments produce, see [[order-status-auto-transitions]].
 
-### Shared rules
+### Shared rules — aspect pages
 
-#### 1. Excluded from revenue / income / segment reports
-
-Analytics dashboards, customer LTV, segment counts, and "income" totals automatically drop orders in any of the 7 negative statuses.
-
-Reporting consequence: when a `paid` order is refunded, the revenue figure recomputes on the next report read (totals are not snapshot-frozen). Historical reports reflect the order's *current* status, not its status at report-render time.
-
-#### 2. Excluded from "fulfilled but not completed" counts
-
-If the order is `fulfilled` but its status is negative, it shows in a different bucket from `fulfilled` + positive-status. This matters for operational dashboards counting work-in-progress.
-
-#### 3. The discount usage figure falls
-
-When an order leaves the counted state (e.g., `paid → refunded`), the next recount of that discount's `uses` no longer counts it and the per-customer cap reopens — see the recount mechanism in [[order-status-side-effects]]. This is what lets a customer who refunded reuse the same one-time discount code: the slot is recycled.
-
-#### 4. Trigger stock restore
-
-If the order had decremented stock (per [[inventory-decrement-timing]]), transitioning into a negative status restores it. The restore tracks per-line whether decrement actually ran, so it won't double-credit — see [[inventory-restock]].
-
-Restore is **blocked while the order's status is `paid`, `authorized` or `completed`** — those statuses always count as "stock is out". So the return of stock happens on the move into the negative status, not before.
-
-If the product has been DELETED since the order was placed, or its `tracking` flag was toggled to `no` after the order decremented, the stock-restore step is skipped silently — the transition succeeds but no stock is added back.
-
-#### 5. Fulfillment reset to `not_fulfilled`
-
-When the merchant (or a gateway event) flips an order into a negative status, the platform also clears `status_fulfillment` from `fulfilled` back to `not_fulfilled` **in the same save**. The merchant sees both fields change with one click; this does **not** fire a separate webhook — the single `order.updated` carries both new values.
-
-#### 6. Payment-authorisation release at the gateway
-
-When a status change moves an order into ANY negative status AND the latest payment has a non-empty `authorize_amount` (an active pre-auth hold at the gateway), the platform calls the gateway to release the funds upstream — automatically, with no separate "release hold" button. If the gateway call fails, the order's status still changes locally but the hold may not release — the merchant must contact the gateway manually.
-
-#### 7. `cancelled` / `refunded` on a committed sale auto-records a return
-
-Only these two of the seven do this. When the order was a **committed sale** — already invoiced, or coming from a positive / committed status such as `paid` — moving it to `cancelled` or `refunded` makes the platform record a return for it automatically: created straight as **`returned`**, with source `refund` and created by the system, covering the whole (or the remaining) quantity. No credit note is required for this to happen, and it is idempotent — toggling the status back and forth does not pile up returns.
-
-A plain cancel of a never-committed order (an unpaid, uninvoiced `pending` one) creates no return.
-
-**Merchant-visible consequence:** those auto-created returns are real return records, so a merchant who cancels paid orders sees them in the *Returns over time* reporting even though no goods came back and no credit note was issued. See [[orders-returns-lifecycle]].
-
-#### 8. The reversal lock — a committed cancellation is one-way
-
-Once a `cancelled` / `refunded` order carries a **return record or an issued credit number**, its status is **locked**. From then on the only status change accepted is a toggle between `cancelled` and `refunded` (so the merchant can correct "cancelled" to "refunded" once the money actually goes back, or vice versa). Anything else — re-opening the order to `paid`, `pending`, a custom status — is refused with *"The order is locked after a cancellation/refund — its status can no longer be changed."*
-
-The reason is fiscal: reversing an issued credit note requires a debit note, not a status flip.
-
-Two things this is **not**:
-
-- It is not a lock on a plain cancellation. A `pending` order cancelled by mistake has no return record and no credit number, so it still moves back to `pending` normally.
-- It does not lock the order's **payments** — the actual money refund can still be processed. A delayed gateway notification can also still correct a spurious cancel, because the system's own recovery path does not go through this check.
+- [[order-status-negative-shared-rules]] — rules 1–6, applied on a move into any of the 7: excluded from revenue / income / segment reports and from "fulfilled but not completed" counts, the discount usage figure falls, stock is restored, fulfillment resets to `not_fulfilled` in the same save, and a pre-auth hold is released at the gateway.
+- [[order-status-negative-return-and-reversal-lock]] — rules 7–8, `cancelled` / `refunded` only: a committed sale auto-records a system return, and a return record or issued credit number then locks the status to a `cancelled` ↔ `refunded` toggle; plus the credit-note interaction.
 
 ### Custom statuses don't get any of this
 
@@ -128,14 +82,9 @@ A custom status ([[order-status-custom]]) — even one the merchant names "Lost 
 
 If the merchant wants the order excluded from revenue / treated as a "real" cancellation, they must move it to one of the 7 built-in negative statuses (typically `cancelled` or `refunded`).
 
-### Credit-note interaction
-
-The credit-note flow on [[orders-credit]] is gated by status being `cancelled` OR `refunded` (two of the 7 negatives) AND an invoice number already populated. Common workflow: merchant issues invoice while `paid` → refunds the order (moves to `refunded`) → issues credit note (gate now open). The credit note re-uses the order's invoice number as its credit-number reference per the [[settings-invoicing]] numbering scheme.
-
-Once that credit number exists, the reversal lock above is armed — the order can no longer be moved back to `paid`.
-
 ## Related
 
+- [[order-status-negative-shared-rules]] / [[order-status-negative-return-and-reversal-lock]] — the shared rules, the auto-created return and the reversal lock in detail.
 - [[order-status-workflow]] — hub.
 - [[order-status-taxonomy]] — full taxonomy including positive statuses.
 - [[order-status-side-effects]] — the standard cascade that ALL transitions fire.

@@ -7,7 +7,7 @@ aliases: ["PAT IP restrictions", "PAT CIDR allowlist", "PAT expiration", "No exp
 tags: [settings, security, tokens, ip-allowlist, cidr, expiration]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -78,6 +78,7 @@ The config sets `max_expiry_days: 365` as a default, but this is **NOT wired int
 
 - **No expiration is the default.** New tokens default with the "No expiration" toggle ON. CloudCart's UX surfaces the expiration option prominently but does not require it.
 - **Future-only.** `expires_at` must be `after:now` at both create and update time — you cannot retroactively expire a token by setting a past date. To revoke immediately, the merchant deletes the token (preferred) or toggles `active=false`.
+- **The expiry holds to the minute in every time zone.** Since 3 November 2026 the date is compared in UTC. Before, it was compared in the store's own time zone: on a store in Bulgaria a token set to expire within the next two or three hours was refused at once, and on a store behind UTC a token kept working for some hours past its date.
 - **Token rejected on expiry.** The `valid` scope used by `findByRawToken` filters out expired tokens — once `expires_at < now`, the API gateway returns 403 without further checks (no IP / scope evaluation needed). See [[settings-pat-tokens-endpoints]].
 - **No expiration warning.** There is no automated reminder email when a token is about to expire (verify whether this exists).
 - **Update can null out expiration.** On a partial PUT, the merchant can set `expires_at` to null to convert a time-bound token into a permanent one — see [[settings-pat-tokens-endpoints]] for the partial-update behaviour.

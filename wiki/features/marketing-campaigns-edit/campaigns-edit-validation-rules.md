@@ -7,7 +7,7 @@ aliases: ["Campaign edit validators", "Pre-flight checks", "Save cascade", "Max 
 tags: [marketing, campaigns, edit, validation, business-rules]
 plan_gates: ["campaigns", "viber_messages"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 1
 ---
 
@@ -124,7 +124,7 @@ The *Dynamic generated tags from segment condition* switch (see [[campaigns-edit
 
 ### Channel credit pre-check is on Start, not on Save draft
 
-**Save draft** skips the channel credit check — drafts can target audiences larger than the current SMS / Viber credit pool. The check fires on **Start**, comparing deliverable subscriber count against `plan_remaining`. If short: *"You do not have enough credits for {channel name}"* — activation fails, campaign stays Draft.
+**Save draft** skips the channel credit check. **Start** compares the segment's members with that channel type (a phone for SMS / Viber, consent aside) with the credits left. If short: *"You do not have enough credits for {channel name}"* — activation fails, campaign stays Draft.
 
 ### Plan-tier campaign quota enforced on creation, not on edit
 

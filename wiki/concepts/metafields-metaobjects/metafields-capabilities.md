@@ -5,8 +5,8 @@ aliases: ["Metafield capabilities", "Filtering", "Filtering switch", "Smart coll
 tags: [metafields, metaobjects, custom-data, filtering, smart-collections, concepts]
 plan_gates: []
 created: 2026-10-20
-updated: 2026-11-03
-source_count: 6
+updated: 2026-11-17
+source_count: 7
 ---
 
 # Metafield capabilities: admin filter, smart-collection condition, unique values
@@ -79,7 +79,7 @@ This is how a metafield shapes what a storefront lists: the smart collection is 
 
 ## Contrasts
 
-- **Admin filter vs storefront product filters**: the admin filter does **not** add a filter to storefront product listings. Listing filters on the Storefront API (`productFilters`) work by category properties, variant options, vendor, price and tags ([[products-property]]). To let shoppers filter by a characteristic, keep it a property. To give shoppers a fixed set of products by a metafield, use a smart collection.
+- **Admin filter vs storefront product filters**: the admin filter does **not** add a filter to storefront product listings. Listing filters on the Storefront API (`filters`, and `productFilters` on search) work by category properties, variant options, vendor, category, price, tags, labels, banners and discount campaigns, never by metafields ([[products-property]], [[headless-listing-filters]]). To let shoppers filter by a characteristic, keep it a property. To give shoppers a fixed set of products by a metafield, use a smart collection.
 - **Unique values vs `id` type**: use `id` for identifiers (an ERP code, a supplier SKU) where uniqueness is the point. Use unique values on a single-line text, URL or integer when the value has another meaning but must still not repeat.
 
 ## Where it applies

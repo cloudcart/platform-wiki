@@ -7,7 +7,7 @@ aliases: ["Percent discount API", "Percent discount GraphQL", "Percent discount 
 tags: [marketing, discounts, percent, api, graphql, webhooks]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-11-17
 source_count: 2
 ---
 
@@ -40,8 +40,6 @@ GraphQL takes nearly the same field shape as the admin form. JSON-API v2 uses `d
 | GraphQL | `createDiscount`, `updateDiscount`, `discountsBulkDelete`, `changeDiscountsStatus` | Same field set as the admin panel. |
 | Webhooks | `discount.created`, `discount.updated`, `discount.deleted` | See *Webhooks fired*. |
 
-The admin form's validation lives on [[percent-discount-fields]]; target rules on [[percent-discount-targeting]].
-
 > **`type_value` on the API is the RAW stored value — not the whole percent.** The admin form multiplies the percent you type by 100 **client-side** before saving (you type `15` → it stores `1500`). The API does **not** do this: `createDiscount` / JSON-API v2 persist `type_value` exactly as sent. So to create a **15%** discount programmatically you must send **`type_value: 1500`** (percent × 100) — sending `15` produces a **0.15%** discount. (Verified: a `createDiscount` call with `type_value: 15` stored `15`, which the admin form then renders as `0.15 %`; real 15% discounts on a store are stored as `1500`.) Money-based types store their own integer form too (e.g. Flat in cents — see [[flat-discount-value-mechanics]]); send the stored value, not the display value.
 
 > **Passing the discount target on GraphQL.** Set `settings` to the target-type enum value **plus** the matching companion array: `all` / `order_over` (no array), `product` → `products: [ids]`, `product_category` → `product_categories: [ids]`, `product_vendor` → `vendors: [ids]`, **`selection` → `selections: [smartCollectionIds]`**, `category_vendor` → `product_categories` + `vendors`. **The target-type value is singular** — use **`settings: "selection"`** (not `"selections"`) for a smart-collection; sending the plural creates the discount with **no target at all** (verified: `settings:"selections"` produced `targets:[]`, while `settings:"selection"` produced `targets:[{selection, id}]`). The smart-collection ids are the ones from `createSmartCollection` / `smartCollections`.
@@ -50,13 +48,13 @@ The admin form's validation lives on [[percent-discount-fields]]; target rules o
 
 ## JSON-API v2 — REST endpoint
 
-Resource: `discounts` (see [[api-discounts]]). Full CRUD plus status toggle. Both no-code and code-based Percent variants are supported via the same resource — set the `code` attribute to switch between them. The base URL is `<store>/api/v2/discounts`, authenticated with the standard Site ID + API key headers per [[settings-api-keys]].
+Resource: `discounts` (see [[api-discounts]]). Full CRUD plus status toggle. Both no-code and code-based Percent variants are supported via the same resource — set the `code` attribute to switch between them. Base URL and authentication: see *Where to find it*.
 
-The validator allows `discount_type ∈ {flat, percent, shipping, fixed, code-pro}` on this endpoint — Quantity and Countdown discounts are **NOT** writable via JSON-API v2; they are created through the admin panel or the Admin GraphQL API.
+Quantity and Countdown discounts are **NOT** writable via JSON-API v2 (allowed `discount_type` values in the table above); they are created through the admin panel or the Admin GraphQL API.
 
 ## GraphQL endpoint
 
-Resource: `Discount` with mutations `createDiscount`, `updateDiscount`, `discountsBulkDelete`, `changeDiscountsStatus`. Same field set as the admin panel; uses the admin login session or a personal access token.
+Resource: `Discount` with the four mutations in the table above; authentication in *Where to find it*.
 
 ## What each path validates and triggers
 
@@ -66,13 +64,11 @@ The three paths have separate validation:
 - **JSON-API v2** — `name`, `discount_type`, `date_start` (`Y-m-d`), integer `type_value`, target type and ids, `code` (alphanumeric, max 20, unique). It does not limit a percent to 100.
 - **GraphQL** — input types only. It does not limit a percent to 100.
 
-Plan checks differ too — see [[percent-discount-plan-gates]]. A save on any path rewrites the product rows of a no-code discount, refreshes smart collections and listings, and emits `discount.created` / `discount.updated` (see [[settings-hooks]]).
-
-See [[json-api-v2]] for authentication and rate-limit.
+Plan checks differ too — see [[percent-discount-plan-gates]]. A save on any path then runs the same *Save flow* (below).
 
 ## No audit-log row captured
 
-There is **no audit-log row** captured for the create / update — the platform does not record actor identity, request source (admin vs API), or a diff between revisions. Merchants who need a change trail must keep their own log externally.
+There is **no audit-log row** captured for the create / update — the platform does not record actor identity, request source (admin vs API), or a diff between revisions. Merchants and integrations who need a change trail (attribution) must keep their own log externally.
 
 ## Webhooks fired
 
@@ -91,7 +87,7 @@ Receivers must be idempotent — see [[settings-hooks]].
 Creating / updating a Percent discount runs:
 
 1. Validates the input, as far as that path does (see above).
-2. Persists the discount row with `type = percent` and `type_value` **exactly as sent** (the stored form is percent × 100 = `1500` for 15% — the API does **not** convert; the admin form's ×100 is client-side only, see the value-convention note above).
+2. Persists the discount row with `type = percent` and `type_value` **exactly as sent** (see the value-convention note above).
 3. Syncs `customer_groups[]`, targets (products / categories / vendors / selections / regions), customers.
 4. Fires `discount.created` / `discount.updated` events to [[settings-hooks]].
 5. Refreshes what the storefront shows:
@@ -111,8 +107,7 @@ When an order is placed with a Percent discount, a per-order-discount row links 
 
 ## Business rules
 
-- Validation differs between the admin form and the APIs, and there is **no audit log**. Integrations should mirror their writes to their own log if attribution matters.
-- Quantity and Countdown are NOT writable via JSON-API v2; they are created in the admin panel or through the Admin GraphQL API. Percent has no such limitation — both no-code and code-based Percent variants are JSON-API v2 writable.
+- Unlike Quantity and Countdown, both no-code and code-based Percent variants are JSON-API v2 writable.
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Store Locations Settings", "Multi-warehouse config"]
 tags: [apps, administration, store-locations, multi-warehouse, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-10-21
+updated: 2026-11-17
 source_count: 1
 ---
 # Store Locations → Settings
@@ -32,7 +32,7 @@ The zone-to-store links are not on this tab. On **Geo zones / Shops**, **Create*
 
 ### Remembered location
 
-The customer's chosen delivery zone is remembered in the browser for the **Cookie validity** days. There is no URL parameter that overrides it.
+No URL parameter overrides the remembered zone (see *Cookie-driven routing*).
 
 ### What the merchant CANNOT do here
 - Use without [[settings-geo-zones]] configured.
@@ -56,10 +56,6 @@ Saving is refused until a Google Maps API key is entered (see *How it works* bel
 ### Cookie-driven routing
 
 The customer's delivery zone is remembered in a browser cookie for the **Cookie validity** days. It is set when the customer enters an address in the picker — or, with **Site access without a delivery address** on, to the main store's zone on the first visit. There is no geo-IP detection.
-
-### Per-variant per-location stock
-
-Each variant has its own stock counter per location. Reducing stock at Location A doesn't affect Location B.
 
 ### Permission
 Standard apps permission scope.
@@ -112,7 +108,7 @@ The Zone-to-Shop mapping (`@app_store_locations_zone_stores` / `ZoneStores` mode
 
 ### Per-variant stock per shop
 
-Stock is tracked in `products_quantities` keyed by `(shop_id, product_id, variant_id)`. Reducing stock at one shop does not affect another. The same table is used by [[apps-stores]] — so the two apps share the same stock model: Stores manages per-shop quantities; Store Locations adds the geo-zone routing layer on top.
+Each variant has its own stock counter per location. Stock is tracked in `products_quantities` keyed by `(shop_id, product_id, variant_id)`. Reducing stock at one shop does not affect another. The same table is used by [[apps-stores]] — so the two apps share the same stock model: Stores manages per-shop quantities; Store Locations adds the geo-zone routing layer on top.
 
 ### Quantity update event on save
 

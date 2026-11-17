@@ -7,7 +7,7 @@ aliases: ["Custom fields list", "Custom fields table", "Drag-reorder custom fiel
 tags: [customers, custom-fields, list-view]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-17
 source_count: 3
 ---
 
@@ -25,7 +25,7 @@ Sidebar → Customers → **Custom fields** (or directly via `/admin/customers/c
 
 ## What the merchant can do here
 
-- **See all defined custom fields** in a paginated table. Default sort: ID descending (newest first).
+- **See all defined custom fields** in a paginated table, in the drag order, which is the order customers see at checkout. Fields with the same position follow newest first. The menu link opens page 1; clicking it again while on this page clears any filter.
 - **Drag-to-reorder** the rows — the order here determines the order customers see at checkout. Drop fires a POST to `/admin/api/core/customers/fields/sort` with payload `{ids: [<id-array>]}`. Toast on success: *"Sorted successfully"*; failure toast: *"Error occured while sorting"*.
 - **Click any row's Name** to open the Edit modal pre-filled (sets the row id and opens the side-panel modal — see [[customers-custom-fields-editor-modal]]).
 - **Toggle Status** (Active / Inactive) per row — clicking the toggle calls `GET /admin/api/core/customers/fields/status/{0|1}/{id}`. The toggle shows its own per-row loader during the call. Toast on success: *"Status changed successfully"*. On error the toggle is reverted to the previous value and the global error handler surfaces the message.

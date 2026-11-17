@@ -5,8 +5,8 @@ aliases: ["Nova", "Nova platform", "Nova hosting", "Storefront address", "cloudc
 tags: [nitrogen, headless, nova, hosting, domains, caching, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
-source_count: 5
+updated: 2026-11-17
+source_count: 7
 ---
 
 > Part of [[headless-storefront]]. See the hub for the other aspects (Nitrogen overview, deployment methods, Storefront API, customer accounts, environment variables, legacy-vs-Nitrogen surfaces).
@@ -50,6 +50,8 @@ A storefront has one live version. Preview deployments do not exist: there is no
 
 A storefront's address is `{slug}.cloudcart.dev`, with the slug described in [[headless-nitrogen-overview]]. A storefront made earlier at `{slug}.nova.cloudcart.dev` still resolves there.
 
+The platform serves every such address through one shared route, so creating a storefront sets up no domain of its own. Until 2026-11-11 a storefront was given a domain of its own at creation, and creation could fail with *"Failed to register domain: You have exceeded the limit of 100 Workers custom domains on zone 'cloudcart.dev'"*. That limit no longer applies: creating the storefront again succeeds. A store domain routed to a storefront still gets a domain of its own.
+
 From creation until the first deploy, the address shows a placeholder page: *"Your Nitrogen storefront has been created. Deploy your project to go live."* After the first deploy the admin says *"The storefront is uploaded. Its address can take a few minutes to answer the first time."* A later deploy is live at once. See [[nitrogen-deployments]].
 
 The address does not change when a domain is routed, and stays reachable afterwards.
@@ -82,7 +84,7 @@ On a routed domain:
 
 ### Deleting a storefront
 
-Deleting removes the storefront from Nova with its address, deployments and tokens. A domain routed to it goes back to the store's theme first. The repository on GitHub is not touched. See [[nitrogen-storefront-overview]] for the confirmation.
+Deleting removes the storefront from Nova with its address, deployments and tokens, for a storefront at a `.nova.cloudcart.dev` address too. A domain routed to it goes back to the store's theme first. The repository on GitHub is not touched. See [[nitrogen-storefront-overview]] for the confirmation.
 
 ### What runs in the worker
 
