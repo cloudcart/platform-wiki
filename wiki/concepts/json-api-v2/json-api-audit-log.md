@@ -4,7 +4,7 @@ nav_path: "Concept → JSON-API v2 → Audit log"
 aliases: ["JSON-API v2 audit log", "namespace api2", "initiator api", "API actor recording", "Who changed this via API", "order_history api2"]
 tags: [api, json-api, audit-log, history, compliance, concepts]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -50,7 +50,7 @@ Not covered:
 | Customers | API-specific marker captured by adapter | the platform code flagging — implementation detail | Surfaced where the customer history is displayed |
 | Discounts, Subscribers, Categories, Webhooks, others | No dedicated audit-log capture beyond model timestamps | n/a | The standard `created_at` / `updated_at` are the only record — no actor identity |
 
-Practical implication: for **orders**, support can answer *"who changed this order at 14:32 yesterday?"* with *"the integration using API key X"*. For **discounts**, that question is **unanswerable** — there is no audit log capturing the actor, only the timestamp. Merchants who need a compliance trail for discount changes must keep their own log externally.
+Practical implication: for **orders**, the history shows that a change at 14:32 came through the API (*"API"*), but not which API key or integration made it: the order history row keeps no API key. For **discounts**, that question is **unanswerable** — there is no audit log capturing the actor, only the timestamp. Merchants who need a compliance trail for discount changes must keep their own log externally.
 
 ## Why the inconsistency exists
 
@@ -90,7 +90,7 @@ For the other resources, the build-out of equivalent capture is a roadmap item r
 
 - **For compliance on orders and products:** the audit log is sufficient — support can answer "who" questions confidently for these resources.
 - **For compliance on discounts, subscribers, categories, webhooks:** merchants must keep their own log on the integrator's side. Without that, the only forensic anchor is `updated_at`.
-- **For multi-integration stores:** assigning one API key per integration (and recording the API key's id + name in the audit log for orders / variants) lets support identify which integration made a change. For un-audited resources, this requires the integration to self-log.
+- **For multi-integration stores:** only a variant's change-log names the API key. An order's history says *"API"* for every key, so telling integrations apart on orders requires each integration to log its own calls.
 
 ## Where it applies
 

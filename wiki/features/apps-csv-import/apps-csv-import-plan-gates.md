@@ -7,7 +7,7 @@ aliases: ["CSV Import — plan gates", "CSV Import — csv_import feature key", 
 tags: [apps, imports, csv, plan-gated, plan-gates]
 plan_gates: ["csv_import"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -17,15 +17,15 @@ source_count: 1
 
 ## Purpose
 
-CSV Import is gated through the plan-feature registry in two ways: the **install gate** (`csv_import`) controls whether the app is offered on the merchant's plan; the **products numeric cap** (inherited from the merchant's plan) interrupts the row pipeline when the running task tries to create more products than the plan allows. This page documents both gates plus the interaction with the manager-level concurrent-imports lock (which is NOT plan-driven).
+The import itself has **no plan check of its own**: the `csv_import` key in the platform's plan mapping only counts the products a CSV import created (the "used" figure); from the app card it does not decide whether the app installs (only an install through the Admin GraphQL API checks it). What stops an import is the **products numeric cap** (inherited from the merchant's plan), which interrupts the row pipeline when the running task tries to create more products than the plan allows. This page documents both gates plus the interaction with the manager-level concurrent-imports lock (which is NOT plan-driven).
 
 ## Where to find it
 
-App Store — CSV Import card visibility depends on the `csv_import` plan-feature mapping. The numeric-cap interruption surfaces on the task-detail page's yellow message box when triggered. See [[apps-csv-import-task-detail]].
+Apps → CSV Import. The numeric-cap interruption surfaces on the task-detail page's yellow message box when triggered. See [[apps-csv-import-task-detail]].
 
 ## What the merchant can do here
 
-- **See / hide the app** based on plan — plans without `csv_import` don't surface the integration in the App Store. Upsell routes through the standard plan-features funnel.
+- **Install the app** from its card with no plan check; the import itself checks no plan key either.
 - **Run imports up to the plan's products cap** — once the cap is hit, the running import is interrupted with a specific plan-quota message. The merchant either upgrades the plan, removes existing products to free quota, or adds a feature pack extension. See *Business rules* below.
 - **Run one import at a time** — the manager-level `working` lock blocks parallel imports regardless of plan. See [[apps-csv-import-row-pipeline]].
 
@@ -35,16 +35,16 @@ The CSV Import app is mapped through the plan-feature registry (see [[plan-gates
 
 | Mapping | Shape | What it controls |
 |---|---|---|
-| `csv_import` | Plan-feature mapping (CSV Import manager) | The feature key the platform reads to surface the app + its caps in the plan-feature registry. **App availability** — plans without this key don't see the integration. |
+| `csv_import` | Plan-feature mapping (CSV Import manager) | Counts the products created by CSV imports (the "used" figure). No import is refused on it. |
 | `products` numeric cap | Plan-feature mapping inherited from the merchant's plan | Numeric cap on total product records the store can hold. Imports that would create rows beyond the cap are **interrupted mid-flight** with a plan-quota exception. |
 
 **Concurrent imports are serialised at the manager level (`working` lock) — INDEPENDENT of the plan.** High-tier plans do NOT get parallel imports. See [[apps-csv-import-row-pipeline]].
 
 ## Business rules
 
-### `csv_import` install gate
+### Installing the app
 
-The `csv_import` plan-feature is the install gate — the App Store card is offered on plans that include this key. Plans without it can't install the integration; upsell routes through [[plan-features]].
+Installing CSV Import from its app card checks no plan feature. The `csv_import` key is checked only when the app is installed through the Admin GraphQL API (`installApplication`, [[apps-catalog-layout-install-flow]]): there the install is refused when the plan switches the key off or the count it holds is used up.
 
 ### Inherited per-plan products numeric cap
 
@@ -62,17 +62,17 @@ The `X of Y` numbers let the merchant see exactly how many rows landed before th
 
 Unlike XML Import (which has `xml_import_limit` for concurrent tasks per plan), the CSV Import integration has **no per-plan concurrent-imports setting**. The `working` lock is a hard one-import-per-store rule regardless of plan tier. The merchant must wait for an import to finish before starting another, even on the highest plan. See [[apps-csv-import-row-pipeline]].
 
-### Feature-pack extensions apply to the products cap (not the install gate)
+### Feature-pack extensions apply to the products cap
 
-The `products` numeric cap CAN be extended via feature packs — see [[plan-vs-feature-pack]]. Merchants who keep hitting the cap on imports can purchase a products feature pack to lift the cap without upgrading the whole plan. The `csv_import` install gate is binary and not extended by feature packs — it's plan-included or not.
+The `products` numeric cap CAN be extended via feature packs — see [[plan-vs-feature-pack]]. Merchants who keep hitting the cap on imports can purchase a products feature pack to lift the cap without upgrading the whole plan.
 
 ### Sibling-app gates live elsewhere
 
-The plan-features that gate the **blog CSV import** variant live on [[apps-blog-csv-import]]; the **customer import** variant on [[customers-import]]. Each variant has its own install gate.
+The plan-features that gate the **blog CSV import** variant live on [[apps-blog-csv-import]]; the **customer import** variant on [[customers-import]].
 
 ### Upsell routing
 
-When the merchant hits the install gate (plan without `csv_import`) or the products numeric cap, upsell flows route through [[plan-features]]; feature packs extend numeric caps per [[plan-vs-feature-pack]].
+When the merchant hits the products numeric cap, upsell flows route through [[plan-features]]; feature packs extend numeric caps per [[plan-vs-feature-pack]].
 
 ## Related
 

@@ -3,7 +3,7 @@ type: concept
 aliases: ["Notification event spine", "Event-driven fan-out", "Notification queue layout", "Four-channel fan-out", "Notification subscribers"]
 tags: [notifications, events, webhooks, queues, concepts]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -51,8 +51,8 @@ What it does NOT cover:
 
 | In-store event | Webhook (Settings → Webhooks) | Analytics | Email / SMS | Admin alert |
 |--------------|-------------------------------|-----------|-------------|-------------|
-| Order created | `order.created` webhook (60s delay if multi-webhook) | per-order job on `analytics2`, 60s delay | order-confirmation email; SMS if configured per app | none by default; merchant can configure |
-| Order status change | `order.updated` webhook | per-order job on `analytics2`, immediate | status-change email / SMS per [[settings-statuses]] | none |
+| Order created | `order.created` webhook (60s delay if multi-webhook) | per-order job on `analytics2`, 60s delay | merchant's new-order notification; the customer's order email follows from the checkout return page ([[checkout-return-emails-tracking]]); SMS if configured per app | none by default; merchant can configure |
+| Order status change | `order.updated` webhook | per-order job on `analytics2`, immediate | status-change email ([[order-status-side-effects-customer-email]]); no SMS | none |
 | Fulfilment add / remove | `order.updated` webhook | per-order job | shipping-notification email | none |
 | Order payment updated | `order.updated` webhook | per-order job | payment-receipt email | none |
 | Order line-item add / edit / remove | `order.updated` webhook | per-order job (5s delay) | usually silent for merchant edits | none |
@@ -63,7 +63,7 @@ What it does NOT cover:
 | Analytics aggregation failure | none | logged at job level | none | none |
 | Async export complete | none | none | no — uses admin alert instead | alert raised with the export download link |
 
-Each subscriber binds its own handler per event and queues its own job. A single order-created event can therefore fan out to a webhook (if subscribed), an analytics job (always, unless the site is opted out), a confirmation email (if the mail template is enabled), and — rarely — an admin alert, all at once, all independently.
+Each subscriber binds its own handler per event and queues its own job. A single order-created event can therefore fan out to a webhook (if subscribed), an analytics job (always, unless the site is opted out), the merchant's new-order notification, and — rarely — an admin alert, all at once, all independently.
 
 ## Queue layout (verified)
 

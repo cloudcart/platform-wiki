@@ -7,7 +7,7 @@ aliases: ["Articles API access", "Blog API write paths", "Posts API behavior", "
 tags: [marketing, blog, articles, api, json-api-v2]
 plan_gates: ["blog_articles"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -68,7 +68,7 @@ A POST / PATCH triggers the same pipeline as the admin save:
 
 ### API-specific behaviour that differs from the editor
 
-- **Scheduled publishing IS active via the API.** Setting `publish_date` to a future time causes the storefront to hide the article until `publish_date <= now` — enforced by the global "Published" SQL scope (timezone-aware, end-of-minute). No cron fires; the scope check auto-passes. The modern admin editor does NOT expose `publish_date` — only the API and the legacy editor do. See [[blog-articles-storefront-visibility]].
+- **Scheduled publishing IS active via the API.** Setting `publish_date` to a future time causes the storefront to hide the article until `publish_date <= now` — enforced by the global "Published" SQL scope (timezone-aware, end-of-minute). No cron fires; the scope check auto-passes. The admin editor sets the same field in its **Postponed publishing** card ([[blog-articles-editor]]). See [[blog-articles-storefront-visibility]].
 - **Inline images mirrored asynchronously (same as editor).** When `content` contains `<img src="https://external-domain/...">`, a queue task (`text_image_from_url`) mirrors each image and rewrites the `src` AFTER the HTTP save returns. Failures are silently swallowed.
 - **`image_url` upload is synchronous** for the featured cover image (same as editor).
 - **No `active='yes'` default override.** Unlike the editor (which always submits `active='yes'`), the API uses whatever value the integration sends — so an external CMS can create articles directly in draft state.

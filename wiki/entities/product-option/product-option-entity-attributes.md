@@ -4,7 +4,7 @@ nav_path: "Entity → Product Option → Attributes"
 aliases: ["Product Option attributes", "Product Option fields", "Option input types", "Option supported types", "Option key attributes", "Option storefront name"]
 tags: [catalog, products, options, attributes, entity]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -29,7 +29,7 @@ The merchant-controlled fields on a Product Option definition: what the customer
 |-----------|----------------------------|-------|
 | **Name** | Required free text | The label the customer reads next to the input on the product page (e.g., *"Engraving text"*, *"Choose your font"*, *"Add gift wrap"*). |
 | **Input type** | Required — one of Text / Textarea / Select (dropdown) / Radio / Checkbox / File upload / Image-swatch / Length / Weight / Square | Drives the storefront UI the customer sees and the format of the value stored on the order line (see [[product-option-entity-order-storage]]). Type is picked at create — switching type usually means recreating the Option. |
-| **Required** | Boolean toggle | When ON, the storefront blocks the **Add to cart** button until the customer fills the Option. Useful for mandatory choices ("you must pick a font"). When OFF, the customer can leave it blank. See [[checkout-flow]]. |
+| **Required** | Boolean toggle | When ON, the product cannot be added to the cart without this Option: the check runs when the customer clicks **Add to cart** (see [[products-options-order-handling]]). Admin help text: *"If you set the option as mandatory, it will not be possible to add the product to the cart without selecting this option"*. When OFF, the customer can leave it blank. |
 | **Possible values** (`options_list`) | Multi-line list (Select / Radio / Checkbox types only) | The discrete choices the customer picks from. Text / Textarea / File / measurement types have no value list — the customer types or uploads freely. |
 | **Assigned product(s)** | Multi-select on the product editor | The Option is configured here on the Options screen but **attached to specific products** from each [[product]]'s editor. The same Option definition can be reused across many products. Attachment can also be broadened to category / vendor / selection scope — see [[product-option-entity-scoping-and-edge-cases]]. |
 | **Customer-submitted value** | n/a — entered by the customer at cart-add time | Stored on the **order line item**, not on the [[product]] or [[customer]] record. Each order can carry different values for the same product. For File-upload Options, the value is a reference to the uploaded [[file-asset]]. See [[product-option-entity-order-storage]]. |

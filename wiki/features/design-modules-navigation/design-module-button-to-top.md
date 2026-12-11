@@ -7,7 +7,7 @@ aliases: ["Back to top button", "buttonToTop", "Up button module", "Scroll-to-to
 tags: [design, modules, navigation, footer, utility]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -92,7 +92,7 @@ Save / Reset regenerate the storefront cache key. The button appears / disappear
 
 ### Reset behaviour
 
-**Reset module** restores the underlying `extra.text` module defaults: `enabled = true`, `title = 'Example title'`, `text = 'Example text'`. But because the merchant form hides title and text, those defaults are never seen by the merchant. The visible effect is "the toggle goes ON". (Per-theme override in `theme.json` may set a different default — most themes ship `enabled: false`.)
+**Reset widget** restores the underlying `extra.text` module defaults: `enabled = true`, `title = 'Example title'`, `text = 'Example text'`. But because the merchant form hides title and text, those defaults are never seen by the merchant. The visible effect is "the toggle goes ON". (Per-theme override in `theme.json` may set a different default — most themes ship `enabled: false`.)
 
 ### No plan-gating
 

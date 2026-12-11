@@ -7,7 +7,7 @@ aliases: ["Total Sales order filter", "Total Sales counted statuses", "Total Sal
 tags: [analytics, ccanalytics, orders, total-sales]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 9
 ---
 > Part of [[analytics-total-sales]]. See the hub for the other aspects (comparison math, industry-compare badge, Details drill-down).
@@ -20,7 +20,7 @@ This page documents **what the Total Sales headline actually sums**: which order
 
 ## Where to find it
 
-The behaviour is driven by **Settings → Analytics settings**, statuses_title: *"Order statuses that will be included in the analyses"*. The merchant ticks the order statuses that should count; the Total Sales box on the Dashboard then reflects that selection. The status taxonomy itself lives on [[settings-statuses]].
+The behaviour is driven by **the Analytics settings panel**, statuses_title: *"Order statuses that will be included in the analyses"*. The merchant ticks the order statuses that should count; the Total Sales box on the Dashboard then reflects that selection. The status taxonomy itself lives on [[settings-statuses]].
 
 ## What the merchant can do here
 
@@ -37,11 +37,11 @@ Every Orders-category analytics box runs through the shared match filter, which 
 2. `date ∈ [from-startOfDay, to-endOfDay]` — `dateFrom` / `dateTo` parsed in **store timezone**, then converted to UTC for the match. The time-bucket projections themselves run with `timezone: <store-tz>`, so per-bucket cutoffs land at local midnight.
 3. **Order statuses configured for analytics** — pulled from the merchant's `cc_analytics.statuses` configuration.
 
-The **default set** (if the merchant hasn't customised) is `paid`, `completed`, `pending`, `authorized` (payment) and `fulfilled` (fulfillment). Any custom selection is intersected with the valid-statuses dropdown — invalid keys are silently dropped. The dropdown offers the order statuses except chargebacked, disputed, timed out, failed and voided, plus the two shipping statuses, `not_fulfilled` and `fulfilled` ([[shipping-status-values]]).
+The **default set** (if the merchant hasn't customised) is `paid`, `completed`, `pending`, `authorized` (payment) and `fulfilled` (fulfillment). Any custom selection is intersected with the valid-statuses dropdown — invalid keys are silently dropped. The dropdown offers the order statuses (the store's custom ones included) except chargebacked, disputed, timed out, failed and voided, plus the two shipping statuses, `not_fulfilled` and `fulfilled` ([[shipping-status-values]]).
 
 ### Currency / units
 
-All money fields are stored in the store currency's **minor unit × 100** (e.g. `12345` = 123.45 BGN). The pipeline sums in this scaled integer; the display layer applies `moneyFormat`. A merchant who switched currencies will see historical orders summed in the new currency's scaled-integer space — legacy orders carry the old currency's raw integer, so they look numerically off. The pipeline does not convert.
+Every amount is the order's own amount at the time of its last analytics write, in the order's currency, stored ×100 (e.g. `12345` = 123.45). The pipeline sums these numbers and never converts them. The dashboard prints every sum with the store's **current** currency sign and format. After a change of the store currency, older orders keep their old-currency numbers, so a period that spans the change adds two currencies under one sign. An order converted with **Convert prices to EUR** keeps its BGN amounts in Analytics until its next event re-writes it ([[analytics-event-processing]]). For a store converted with the [[apps-bgn2eur|BGN to EUR]] app, CloudCart can convert the earlier analytics amounts to EUR once, at the fixed rate.
 
 ## Business rules
 
@@ -51,7 +51,7 @@ The configured status list is expanded into a status-vs-fulfillment OR clause at
 
 - `paid`, `completed`, `authorized` → matched as `status IN [...]`.
 - `pending` → matched ONLY when `status=pending AND status_fulfillment=not_fulfilled`. A pending order whose fulfillment has progressed is excluded even though the merchant ticked `pending`.
-- `fulfilled` → matched as `status_fulfillment=fulfilled AND status NOT IN <any-status-the-merchant-DESELECTED>`. Fulfilled orders count regardless of financial status, EXCEPT when that financial status is one the merchant explicitly removed (e.g. a fulfilled-but-cancelled order is excluded if `cancelled` was deselected).
+- `fulfilled` → matched as `status_fulfillment=fulfilled AND status NOT IN <any-status-the-merchant-DESELECTED>`. Fulfilled orders count regardless of financial status, EXCEPT when that status is one the picker offers and the merchant left unticked — whether removed or never ticked. Under the default set (which does not tick `cancelled` or `refunded`), a fulfilled order later cancelled or refunded does not count.
 - `not_fulfilled`, the other shipping status, is matched on `status_fulfillment` directly.
 
 ### Which money field is summed

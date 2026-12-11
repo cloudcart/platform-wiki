@@ -7,7 +7,7 @@ aliases: ["Related products module", "productsRelated module", "product.related"
 tags: [design, modules, products, related]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -98,6 +98,10 @@ The row follows the listing rules: inactive, draft, out-of-window and hidden pro
 
 `product.related` uses a SHARED `Configuration` group across all its instances. Resetting `productsRelated` ALSO clears the saved settings on `productsRelated2`, `productsCombine`, and every other `product.related` instance — surprising to merchants expecting per-card behaviour. Editing one instance saves only that instance, but Reset is store-wide for the TYPE.
 
+### Carousel or grid
+
+There is no slider switch or arrow setting on the card: the theme decides. The `flair` and Motivation themes draw the row on the product page as a carousel with previous / next arrows; the other themes show it as a product list laid out by the theme. On the Motivation themes **Products per row** sets how many products are visible at once on wide screens; screens up to 1199 px wide show 3, up to 767 px show 2, and phones under 480 px show the **Продукти на ред за мобилна версия** value of Product Catalog Settings ([[design-module-product-filters]]). One arrow click moves the row by one product, and the row does not loop.
+
 ### Empty row hides itself
 
 If the matching strategy yields zero products, the row self-hides on the storefront — no empty "Related products" header is rendered.
@@ -113,14 +117,6 @@ If the matching strategy yields zero products, the row self-hides on the storefr
 - [[design-module-product-showcase]] — for homepage rows (Smart Collection / Featured / etc.).
 
 ## How it works (verified against backend)
-
-### Restrictions
-
-`enabled=bool, title=char:0,100, products=int:2,10, per_row=int:1,5, order_by=in:id,name,match,rand,price, order_direction=in:asc,desc, type=in:category,vendor,tag`.
-
-### Defaults
-
-`enabled=true, title="", products=4, per_row=4, order_by=id, order_direction=desc, type=category`.
 
 ### Sort dispatch
 

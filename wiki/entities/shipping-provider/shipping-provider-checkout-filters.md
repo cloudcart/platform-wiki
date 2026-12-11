@@ -1,10 +1,10 @@
 ---
 type: entity
 nav_path: "Entity → Shipping Provider → Checkout filters"
-aliases: ["Shipping provider checkout filters", "Shipping method visibility", "Allowed payment methods filter", "Customer-group restrictions", "Geo zone scoping", "Default shipping selection", "Country-default shipping recommendations", "Cart rules shipping override", "Define payment methods", "Payment providers per courier", "Ships to", "Set custom shipping regions"]
+aliases: ["Shipping provider checkout filters", "Shipping method visibility", "Allowed payment methods filter", "Geo zone scoping", "Default shipping selection", "Country-default shipping recommendations", "Cart rules shipping override", "Define payment methods", "Payment providers per courier", "Ships to", "Set custom shipping regions"]
 tags: [entity, shipping, couriers, providers, checkout, filters, geo-zones, customer-groups, cart-rules]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -14,13 +14,12 @@ source_count: 2
 
 ## Identity
 
-At checkout, the platform takes the full list of installed shipping methods and **filters them down** to the candidates that match the customer's cart. The filters are layered: geographic scope, payment-method allow-list, customer-group restriction, country-default recommendations, plus any [[apps-cart-rules]] override. This page catalogues every filter that decides whether a configured Shipping Provider's methods appear (or are pre-selected) for a given customer.
+At checkout, the platform takes the full list of installed shipping methods and **filters them down** to the candidates that match the customer's cart. The filters are layered: geographic scope, payment-method allow-list, country-default recommendations, plus any [[apps-cart-rules]] override. This page catalogues every filter that decides whether a configured Shipping Provider's methods appear (or are pre-selected) for a given customer.
 
 ## Aliases
 
 - **Shipping method visibility** — what filtering produces.
 - **Allowed payment methods filter** — payment-side scoping.
-- **Customer-group restrictions** — group-side scoping.
 - **Geo zone scoping** — geographic scoping.
 - **Default selection** / **Auto-select shipping** — the pre-pick rule.
 - **Cart Rules shipping override** — late-stage override.
@@ -43,14 +42,9 @@ Each shipping method, custom or courier, can carry a list of allowed payment met
 
 The courier's **Payments** tab (Econt, DPD Bulgaria) is something else: the log of the cash-on-delivery payout sync ([[orders-sync-cod]]).
 
-### Customer-group restrictions
+### Customer groups
 
-[[customers-custom-groups|Customer groups]] can restrict which shipping methods are visible to which group. Common pattern: wholesale customers see a different set (heavy / pallet-only) than retail customers.
-
-Configured via:
-
-- **Per-method allowed-customer-groups multi-select** — exposed on **Custom methods only**. Carrier-integration methods (Econt, Speedy, BoxNow, Cargus, DPD, etc.) do NOT have a per-method customer-group restriction.
-- **Customer-group side allowed-methods config** — to restrict carrier-integration methods to specific customer groups, the merchant uses the [[customer-group|Customer Group]]'s own allowed-methods configuration instead.
+Shipping methods are not filtered by [[customers-custom-groups|customer group]]: neither a Custom method nor a courier carries a customer-group field, and a customer group holds no list of allowed shipping methods. Every customer, guest or in a group, sees the same methods for the same address and cart. What a customer group changes at checkout is its prices and discounts ([[customer-group]]).
 
 ### Default selection at checkout
 
@@ -63,50 +57,36 @@ When [[settings-cart]]'s *"Automatically select shipping if only one is availabl
 
 ### Country-default recommendations
 
-The platform tags certain shipping methods as **Recommended** based on the store's [[settings-general]] operation country. The "Browse shipping integrations" modal on [[settings-shipping]] filters its app list by that country:
-
-- Bulgarian stores see Econt / Speedy / Bulgarian Posts.
-- Romanian stores see Fan Courier / Cargus / DPD Romania.
-- Etc.
+The platform tags certain shipping methods as **Recommended** based on the store's [[settings-general]] operation country. The "Browse shipping integrations" modal on [[settings-shipping]] filters its app list by that country: it lists the courier apps whose country limits include it (courier directory by country: [[shipping]]).
 
 The merchant cannot override this filter — to access integrations for other countries, they change the operation country in Settings → Store settings.
 
-### Cart Rules can override the shipping line
+### What Cart Rules change on the shipping line
 
-[[apps-cart-rules]] can override the standard shipping pipeline:
+A [[apps-cart-rules|Cart Rule]] acts only as a discount. Its **free shipping** action zeroes the shipping line of a qualifying cart ([[cart-rules-actions]]); no Cart Rule action forces, hides or re-prices a shipping method otherwise, and none adds or removes a COD surcharge. Cart Rules have no payment-method condition. Which methods show is decided by the filters above. See [[shipping-calculation]] for the full arithmetic.
 
-- Force a specific shipping method on qualifying carts.
-- Modify the shipping line (add / subtract / percent).
-- Add / remove COD surcharges.
+### Re-quoting on payment-method change
 
-Cart Rules run **AFTER** discounts on the cart, so a free-shipping discount that already zeroed the line will see zero shipping when the Cart Rule runs. See [[shipping-calculation]] for the full arithmetic.
-
-### Re-quoting on payment-method change is carrier-specific
-
-- **Cargus** recalculates the quote when the payment method changes (COD vs card affects the cost).
-- **Other carriers** (Econt, Speedy, DPD, GLS) re-quote only on cart-level changes (address change, weight change) — not on payment-method change.
-
-To force re-quote on payment switch with other carriers, the merchant must configure a Custom method with COD-specific rate rows.
+Every courier integration whose **cash on delivery** is switched on in its settings (DPD Bulgaria, Econt, Cargus, BOX NOW, Sameday, Fan Courier and the others) asks the courier for a fresh price when the customer changes the payment method, as long as the cart is within the courier's COD limit: picking cash on delivery adds the COD charge to the quote, picking an online method removes it. With cash on delivery off, the quote changes only on cart-level changes (address, weight). D-Express, DHL, DPD Romania and Wolt do not re-quote on a payment change. GLS and MPL are priced from their own rate tables, not by a courier quote ([[shipping-calc-carrier-integrations]]). Details: [[shipping-calc-cod-surcharge]].
 
 ## Where it appears
 
 - [[checkout-flow]] — where filters resolve to a visible list of methods.
-- [[settings-shipping]] — per-method filter configuration (allowed payments, allowed customer groups for Custom methods).
+- [[settings-shipping]] — per-method filter configuration (allowed payments).
 - [[settings-cart]] — default selection + *"Automatically select shipping if only one is available"* toggle.
 - [[settings-geo-zones]] — geographic scope for Custom methods.
-- [[customers-custom-groups]] — customer-group side allowed-methods configuration.
 - [[settings-general]] — operation country driving the Recommended filter.
 - [[apps-cart-rules]] — late-stage override.
 
 ## Related
 
 - [[shipping-provider]] — hub.
-- [[shipping-provider-pricing-models]] — Custom-method status enables the per-method customer-group multi-select.
+- [[shipping-provider-pricing-models]] — Custom vs courier pricing.
 - [[checkout-flow]] — the cart-to-order transition where filtering happens.
 - [[settings-shipping]] — central hub.
 - [[settings-cart]] — defaults + auto-select.
 - [[settings-geo-zones]] — Custom-method scope.
-- [[customer-group]] / [[customers-custom-groups]] — group-side restrictions.
+- [[customer-group]] / [[customers-custom-groups]] — group prices and discounts (no shipping filter).
 - [[apps-cart-rules]] — shipping-line override.
 - [[payment-provider]] — sister filter dimension (allowed-payments list).
 - [[geo-targeting]] — geographic gating used by Custom methods.

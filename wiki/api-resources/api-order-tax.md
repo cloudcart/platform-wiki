@@ -8,7 +8,7 @@ aliases: ["Order tax API", "Tax breakdown API", "JSON-API v2 order-tax", "/order
 tags: [api, json-api-v2, orders, tax]
 plan_gates: []
 created: 2026-05-26
-updated: 2026-06-05
+updated: 2026-12-11
 source_count: 2
 ---
 # Order Tax (JSON-API v2)
@@ -25,7 +25,7 @@ Tax rows are computed by the platform's tax engine at order placement and re-com
 |---|---|---|
 | `GET` | `/api/v2/order-tax` | List every tax row across every order on the store. |
 | `GET` | `/api/v2/order-tax/{id}` | Fetch a single tax row. |
-| `POST` / `PATCH` / `DELETE` | `/api/v2/order-tax[/{id}]` | **GET only — returns 405 Method Not Allowed.** Tax computation is driven by the platform's tax engine ([[tax-computation]]); catalog tax classes are managed via [[settings-taxes]]. |
+| `POST` / `PATCH` / `DELETE` | `/api/v2/order-tax[/{id}]` | **GET only — returns 405 Method Not Allowed.** Tax computation is driven by the platform's tax engine ([[tax-computation]]); VAT rules and per-category overrides are managed on [[settings-taxes]]. |
 
 No app install or plan feature gates this resource. To scope the response to a single order, filter by `order_id` (auto-merged from the column list) or fetch via the parent with `?include=taxes` on [[api-orders]].
 
@@ -36,7 +36,7 @@ All attributes are returned by GET only.
 | Attribute | Type | Notes |
 |---|---|---|
 | `order_id` | integer | Parent order. |
-| `name` | string | Tax class name snapshot (e.g., "VAT 20%"). |
+| `name` | string | Name of the VAT rule applied, as snapshotted (e.g., "VAT 20%"). |
 | `rate` | number | Tax rate snapshot (e.g., `20.00`). |
 | `value` | integer | Tax amount accumulated on this row in store currency minor units. |
 | `class_id` / `tax_id` | integer | FK to the catalog [[tax\|Tax]] class definition (may be null if class deleted after order). |
@@ -166,7 +166,7 @@ HTTP 405 Method Not Allowed
 4. `POST /order-tax` — verify 405.
 5. `PATCH /order-tax/{id}` — verify 405.
 6. `DELETE /order-tax/{id}` — verify 405.
-7. Confirm the resource cannot be modified directly — tax rows are produced by the tax engine ([[tax-computation]]); catalog tax classes are managed via [[settings-taxes]] and refresh on the parent order recalculation cascade ([[order-processing-pipeline]]).
+7. Confirm the resource cannot be modified directly — tax rows are produced by the tax engine ([[tax-computation]]); VAT rules are managed on [[settings-taxes]] and refresh on the parent order recalculation cascade ([[order-processing-pipeline]]).
 
 ## Equivalent UI
 

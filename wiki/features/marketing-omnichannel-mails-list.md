@@ -7,7 +7,7 @@ aliases: ["Email notifications", "Customer emails", "Transactional emails", "Cus
 tags: [marketing, omnichannel, email, notifications, transactional]
 plan_gates: ["change_email_notifications", "abandoned_orders"]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -17,7 +17,7 @@ source_count: 5
 
 The **Email notifications** screen is where the merchant edits the **transactional / system emails** that CloudCart sends to **customers** on platform events — *"Welcome"*, *"Order confirmation"*, *"Order status changed"*, *"Payment received"*, *"Abandoned cart restore link"*, *"Password reset"*, *"Email confirmation"*, and many others. There is no back-in-stock email here: that one is a campaign ([[products-missing-product]]). These are the **per-event customer-facing emails**, distinct from the **promotional campaigns** the merchant builds under [[marketing-campaigns]]: campaigns are merchant-authored marketing blasts targeting subscribers; mails are platform-authored event responses with merchant-customisable templates.
 
-Per template, the merchant edits the **Name**, **Subject**, and **HTML body** with a per-label allow-list of variables (`{$customer_first_name}`, `{$order_id}`, `{$total}`, `{$tracking_link}`, etc.). A **global on/off switch** at the top silences the entire customer-notification system in one click. **Last edited** timestamps surface in the list.
+Per template, the merchant edits the **Name**, **Subject**, and **HTML body** with a per-label allow-list of variables (`{$customer_first_name}`, `{$order_id}`, `{$total}`, `{$tracking_link}`, etc.). A **global on/off switch** at the top (*Send notifications to customers*) applies only to the sends that ask for it; order, status, shipment, invoice, account and abandoned-cart mails are stopped by their own **Active** switch instead — see [[omnichannel-mails-toggles-gating]]. **Last edited** timestamps surface in the list.
 
 This is one of two screens reached from **Channels** in the sidebar — its sibling is the channels-setup hub (Email / SMS / Viber / Web Push providers).
 
@@ -39,7 +39,7 @@ The page header reads **"Email notifications"** (BG: **"Имейл извест�
 
 | Field | Setting key | Default | Effect when OFF |
 |-------|-------------|---------|-----------------|
-| **Send notifications to customers** | `customer_email_notifications` | `yes` | Store-wide switch for customer emails; the two-factor code email ignores it. See [[omnichannel-mails-toggles-gating]]. |
+| **Send notifications to customers** | `customer_email_notifications` | `yes` | Store-wide switch; only sends that ask for it check it, and the event emails (orders, statuses, account, abandoned cart) do not. See [[omnichannel-mails-toggles-gating]]. |
 
 A second backend-only setting controls rendering format:
 
@@ -78,7 +78,7 @@ The single biggest source of confusion in this area. Two separate systems, one s
 | Templates | Fixed list of platform events | Free-form merchant-authored |
 | Variables | Fixed allow-list per event | Includes dynamic-discount + segment variables |
 
-The Vue editor (`CampaignEmailTemplateScratchModal`) is the same component for both — branches on whether `customerMailId` or `campaignId` is set.
+Both use the same editor.
 
 The wallet mails ([[virtual-wallet-emails]]) and, once the app is installed, the gift card mails ([[apps-gift-card-emails]]) are edited here too.
 
@@ -89,34 +89,19 @@ The wallet mails ([[virtual-wallet-emails]]) and, once the app is installed, the
 
 See [[omnichannel-mails-toggles-gating]] for the mechanics.
 
-### Anti-spam policy NOT required
-
-These are transactional emails (user / order-triggered). Unlike campaigns ([[marketing-campaigns-policy]]), this page is NOT gated by anti-spam acceptance.
-
 ### Per-locale templates with fallback
 
 Each `Mail` has one `MailLanguage` row per store language. Editing is per-locale; the platform falls back to `config('app.fallback_locale')` if the current locale row is missing. See [[omnichannel-mails-customisation-limits]].
 
 ### `last_edited` timestamp bumps on every save
 
-`PUT /admin/api/core/marketing/customer-mails/{id}` updates the `MailLanguage` row + bumps the parent the platform code timestamp — that's what the list's **Last edited** column shows.
-
-### Backend controller surface
-
-The Vue page reads from these endpoints (verify):
-
-- `GET.../customer-mails` → list rows `{id, label, name, subject, active, last_edited}`.
-- `GET.../customer-mails-settings` → returns `{customer_email_notifications: boolean}`.
-- `POST.../customer-mails-settings` → persists the global toggle.
-- `GET.../customer-mails/{id}` → full template.
-- `PUT.../customer-mails/{id}` → updates `MailLanguage` + bumps `last_edited`.
-- `GET.../customer-mails/{id}/variables` → per-label allow-list for the editor legend.
+Every save of a template sets the **Last edited** date the list shows.
 
 ## Recommended merchant use
 
 - **Localise + brand the high-traffic templates first.** `order_add`, `order_status_change`, `abandoned_restore_link` — these are seen most.
 - **Tune the abandoned-cart email.** Subject line drives open rate, which drives recovery revenue. See [[omnichannel-mails-abandoned-cart]].
-- **Don't toggle OFF the global switch in production.** It silently blocks password reset and email confirmation.
+- **The global switch does not silence the event emails.** Order, status, password and account emails are stopped only by their own template's Active switch ([[omnichannel-mails-toggles-gating]]).
 - **Flip `customer_email_notification_type` to `html`** if templates use HTML tables and arrive with literal tag text.
 
 ## Related
@@ -147,8 +132,9 @@ This feature is gated by these plan-features (see [[plan-gates]], [[plan-vs-feat
 | `change_email_notifications` | Access | Lower plans can see the list but cannot **edit** templates — the route `marketing/omnichannel/mails/edit/%` is gated. Defaults still send on lower plans; only customisation is blocked. |
 | `abandoned_orders` | Access | Gates the **abandoned-cart recovery** subsystem at the `abandoned` route. The `AbandonedCartSend` job auto-destroys (`EXECUTE_DESTROY`) on plans without this feature. See [[omnichannel-mails-abandoned-cart]]. |
 
-The global `customer_email_notifications` toggle is **independent** of these plan gates and acts as a master kill switch regardless of plan tier.
+The global `customer_email_notifications` toggle is **independent** of these plan gates; it stops only the sends that ask for it ([[omnichannel-mails-toggles-gating]]).
 
 ## Open questions
 
-- 📡 **Abandoned-cart reminder settings location.** `abandoned_remainder` + `abandoned_remainder_interval` live under platform Settings, not on this Vue page. Exact admin route to verify. GraphQL-resolvable: query the merchant's settings for current values.
+
+None.

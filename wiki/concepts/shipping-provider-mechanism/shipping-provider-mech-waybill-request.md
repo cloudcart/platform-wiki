@@ -5,7 +5,7 @@ aliases: ["Waybill request data", "What is sent to the courier", "Waybill conten
 tags: [shipping, couriers, providers, waybill, fulfillment, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -58,7 +58,9 @@ The waybill carries two editable text fields, and it is easy to confuse them:
 
 **Per-product fallback:** when `order_content` is set to **SKU** or **barcode** but a given product has none, that product's **name** is used for that line instead; identical descriptions are de-duplicated and comma-joined. So a product missing its SKU / barcode still shows a readable name.
 
-This is **shared behaviour across every OmniShip courier that issues waybills and exposes `order_content`** — [[apps-econt|Econt]], [[apps-dpdbulgaria-speedy|DPD Bulgaria / Speedy]], [[apps-sameday|Sameday]], [[apps-cargus|Cargus]], and others (each courier page just notes the setting and links here). One nuance: some couriers' waybill forms merge the two into a single prefilled `Поръчка: <order number>, <product description>` textarea, but the printed label still separates order-number-as-съдържание from product-description-as-note.
+This is **shared behaviour across every OmniShip courier that issues waybills and exposes `order_content`** except Econt (below) — [[apps-dpdbulgaria-speedy|DPD Bulgaria / Speedy]], [[apps-sameday|Sameday]], [[apps-cargus|Cargus]], and others (each courier page just notes the setting and links here). One nuance: some couriers' waybill forms merge the two into a single prefilled `Поръчка: <order number>, <product description>` textarea, but the printed label still separates order-number-as-съдържание from product-description-as-note.
+
+**Econt sends one field.** On Econt the form's single textarea, *"Поръчка: <order number>, "* plus the `order_content` list, goes to Econt whole as the shipment description; no separate note is sent.
 
 **Econt fixed text.** Econt also has **Fixed text for the shipment content**: when set, it replaces the product description on every new Econt waybill (*"Поръчка: <order number>, <fixed text>"*), from the form and from automatic waybills alike, and, only with a separate opt-in switch, the product names in the опис ([[econt-settings-tab]]).
 

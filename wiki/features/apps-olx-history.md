@@ -7,7 +7,7 @@ aliases: ["OLX History", "OLX operation log", "OLX activity log", "OLX audit"]
 tags: [apps, olx, marketplace, history, audit, log]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-10-21
+updated: 2026-12-11
 source_count: 2
 ---
 # OLX → History
@@ -64,7 +64,7 @@ The list has no filters or search; it is paged.
 ### Common messages
 
 - One line per field OLX rejected — the field name, a dash, and OLX's reason (e.g. **title** - too short).
-- "OLX accepted the advert but is not showing it (status). Update it in your OLX account to make the changes visible."
+- "OLX accepted the advert but is not showing it (status). Update it in your OLX account to make the changes visible." — written after a publish or a Sync whenever OLX answers with any status other than **Active**; the status label (for example **Limited**, **Unpaid**, **Moderation**, **Outdated**) is in the brackets. The app's Bulgarian text of it: *"OLX прие обявата, но не я публикува (статус). Обновете я в профила си в OLX, за да станат видими промените."* The advert exists on OLX and holds the pushed data; what each status means and what clears it is on [[apps-olx-adverts]].
 - "An unexpected error occurred, please try again later or contact support." — followed by the error code (403, 404, 406, 429 or 500) when OLX returned one.
 - "You are not logged in to your account" — when OLX refused the connection.
 

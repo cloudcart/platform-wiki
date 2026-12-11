@@ -7,7 +7,7 @@ aliases: ["Authorize.net", "Authorize Net", "AuthorizeNet", "autorize", "autoriz
 tags: [paymentproviders, payment-providers, authorize, international, us, card-gateway]
 plan_gates: ["autorize_net"]
 created: 2026-05-22
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 2
 ---
 # Authorize.net
@@ -62,7 +62,7 @@ Authorize.net is plan-gated via the feature key `autorize_net` (mapped internall
 
 ### Permission
 
-Requires the standard payment-providers permission (`settings` / `settings.payment_providers`).
+Requires the standard payment-providers permission (`settings` / `store.payment_providers`).
 
 ## How it works (verified against backend) — config storage
 

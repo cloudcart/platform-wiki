@@ -5,7 +5,7 @@ aliases: ["Revenue exclusion", "Negative status excluded from revenue", "Fulfill
 tags: [orders, statuses, negative, revenue, fulfillment, stock, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -34,7 +34,7 @@ Not covered here: the 7 negative statuses and their sources — see [[order-stat
 
 #### 1. Excluded from revenue / income / segment reports
 
-Analytics dashboards, customer LTV, segment counts, and "income" totals automatically drop orders in any of the 7 negative statuses.
+Customer LTV, segment counts, and "income" totals drop orders in any of the 7 negative statuses. The Analytics dashboard leaves them out under its default status selection; `cancelled` and `refunded` count there only if the merchant ticks them in the Analytics settings panel ([[analytics-total-sales-order-filter]]).
 
 Reporting consequence: when a `paid` order is refunded, the revenue figure recomputes on the next report read (totals are not snapshot-frozen). Historical reports reflect the order's *current* status, not its status at report-render time.
 

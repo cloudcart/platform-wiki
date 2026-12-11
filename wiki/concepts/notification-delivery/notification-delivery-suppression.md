@@ -3,7 +3,7 @@ type: concept
 aliases: ["Notification suppression", "notify_customer flag", "No global mute", "Pause notifications", "Customer-side suppression"]
 tags: [notifications, email, suppression, orders, concepts]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -23,6 +23,7 @@ What this covers:
 - The absence of a merchant-facing global mute, and what the closest controls are.
 - The one ops-side kill switch that exists (analytics only).
 - Account-wide marketing suppression vs. transactional suppression.
+- The pointer to suppression at the email provider.
 
 What it does NOT cover:
 
@@ -48,7 +49,7 @@ What it does NOT cover:
 
 Every order carries a `notify_customer` boolean, default `1`. When the merchant flips it to `0` via [[orders-notify-customer]], every future status-change email for **that specific order** is suppressed at the dispatch layer — the queue still receives the event, but the mail-render step short-circuits. Key behaviours:
 
-- **Toggling does NOT re-fire the current status's email.** The merchant has to re-apply the status to restart notifications.
+- **Toggling does NOT re-fire the current status's email.** Choosing the status the order already has sends nothing; the next move to a different status is emailed.
 - **The flag is per-order.** It does NOT affect any other order.
 - **It does NOT cascade to webhooks.** The `order.updated` webhook still fires regardless of `notify_customer`.
 - **It does NOT affect admin alerts.** The bell-icon feed is unaffected.
@@ -71,7 +72,11 @@ A platform-wide kill switch DOES exist at the configuration level (the platform 
 
 ## Account-wide marketing suppression is a different system
 
-To stop sending a customer **marketing** messages account-wide, the merchant edits the [[customer]] record's marketing flag — an entirely separate system from `notify_customer`. Transactional emails (order confirmations, status changes) are not governed by the marketing flag, and marketing opt-out does not silence transactional notifications. See [[subscriber-vs-customer]] for the distinction between a marketing subscriber and a customer account.
+To stop sending a customer **marketing** messages account-wide, the merchant edits the [[customer]] record's marketing flag — an entirely separate system from `notify_customer`. Transactional emails (order confirmations, status changes) are not governed by the marketing flag, and a marketing opt-out recorded in the store (the customer's flag, a subscriber's Unsubscribed or Bounced flag) does not silence transactional notifications. See [[subscriber-vs-customer]] for the distinction between a marketing subscriber and a customer account.
+
+## Suppression at the email provider is a third layer
+
+The email provider keeps its own status for each recipient address. An address it holds as Unsubscribed, Invalid (bounced) or Complaint gets no email from CloudCart's shared sending account: no order confirmation, from any store. No store setting shows or changes that status — see [[notification-delivery-provider-suppression]].
 
 ## Related
 
@@ -79,6 +84,7 @@ To stop sending a customer **marketing** messages account-wide, the merchant edi
 - [[orders-notify-customer]] — the per-order `notify_customer` toggle.
 - [[order]] / [[orders-details]] — the order entity carrying the flag.
 - [[notification-delivery-email-inventory]] — per-template Active toggle + master switch.
+- [[notification-delivery-provider-suppression]] — the email provider's own unsubscribed / bounced statuses.
 - [[settings-hooks]] — per-webhook active / inactive toggle.
 - [[settings-admin-notifications]] — admin-alert escalation preferences.
 - [[customer]] — account-wide marketing flag.

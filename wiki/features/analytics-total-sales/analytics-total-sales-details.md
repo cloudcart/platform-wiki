@@ -7,7 +7,7 @@ aliases: ["Total Sales details", "Total Sales drill-down", "Total Sales line ite
 tags: [analytics, ccanalytics, orders, total-sales]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 9
 ---
 > Part of [[analytics-total-sales]]. See the hub for the other aspects (which orders count, comparison math, industry-compare badge).
@@ -41,7 +41,7 @@ The rows come from the per-line `analytics.orders_detailed` collection:
 | `product_name` | Name | Заглавие | Linked to the product page |
 | `product_type` | Type | Тип | One of `product`, `shipping`, `fee`, `discount`, `vat` (translated) |
 | `order` | Order | Поръчка | Linked to `/admin/orders/details/<id>?preview=1` |
-| `price` | Price | Цена | Per-line price, money-formatted |
+| `price` | Price | Цена | Unit price of the line with its options, before discounts, as on the order: VAT-inclusive when the store's prices include VAT, without VAT otherwise (the VAT then has its own row) |
 | `discount` | Discounts | Отстъпки | Line discount amount, money-formatted |
 | `quantity` | Quantity | Количество | Number-formatted |
 | `total_sale` | Total sale | Крайна цена | Line subtotal × qty, money-formatted |

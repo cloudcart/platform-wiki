@@ -7,7 +7,7 @@ aliases: ["When does a 301 redirect fire", "Redirect skip conditions", "Indexabl
 tags: [marketing, seo, redirects, middleware, precedence, storefront]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -66,6 +66,10 @@ Net precedence:
 - **Non-indexable route → live page** (cart, checkout, account, search, …): the middleware **skips**, and since the page isn't a 404 the handler fallback doesn't apply either — so a manual rule on these paths **never fires**. This is the one place a rule is silently ignored.
 
 So for a *"my 301 rule on a live page (e.g. `/blog`) doesn't fire"* ticket, the cause is **not** "rules can't override live pages" (they can, on indexable routes) — look instead at: `has_301_redirects` actually on, the `old_url` matching the exact requested URI (trailing slash / query string / encoding / `*`-wildcard — see [[seo-301-redirects-wildcards]]), and whether the source path is a **non-indexable** route. The 24-hour cache is **not** a cause, because every CRUD flushes the `redirects301` tag (see [[seo-301-redirects-middleware]]). This differs from the auto-tracked URL-handle history ([[seo-301-redirects-auto-tracking]]), which is fallback-on-404 only.
+
+### The primary-domain 301 comes first
+
+A request on a domain that is not the store's primary domain (or on the wrong scheme) is answered with a 301 to the same path and query string on the primary domain before any rule is looked up ([[settings-domains-primary]]). The rules on [[marketing-seo-301-redirects]] are then checked on the request that arrives at the primary domain. So an old-domain address whose path has a rule takes two hops: old domain → same path on the primary domain → the rule's target.
 
 ### Physical files bypass the middleware
 

@@ -7,7 +7,7 @@ aliases: ["subscription payment failed", "past due subscription", "declined card
 tags: [apps, subscriptions, dunning, failed-payments, retry]
 plan_gates: ["subscriptions"]
 created: 2026-08-28
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -65,7 +65,9 @@ On a cash-on-delivery contract a failure is a refused parcel, counted against it
 
 ### Only the final attempt cancels
 
-When the attempts run out, the subscription is **cancelled** with the reason recorded as a payment failure, and its due dates are cleared so it leaves the schedule for good. Everything before that is a retry, not an ending.
+When the attempts run out, the subscription is **cancelled** with the reason recorded as a payment failure, and its due dates are cleared so it leaves the schedule for good. The customer then gets the *Subscription — cancelled* e-mail, when **Confirm a cancelled subscription** is on ([[apps-subscriptions-managing]]). Everything before that is a retry, not an ending.
+
+A cancelled or expired contract cannot be resumed; only a paused one can. To start again, the customer buys the product on a subscription plan once more, which opens a new contract.
 
 ### The customer is e-mailed once, not on every retry
 
@@ -100,4 +102,4 @@ A successful charge after failures clears the counter **and** the record of the 
 
 ## Open questions
 
-- Whether the customer is told when their subscription is finally cancelled for non-payment, or whether the first-failure e-mail is the only message they receive.
+None.

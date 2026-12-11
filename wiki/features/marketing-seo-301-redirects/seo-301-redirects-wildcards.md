@@ -7,7 +7,7 @@ aliases: ["Wildcard in old_url", "Old URL wildcards", "Asterisk wildcard 301", "
 tags: [marketing, seo, redirects, wildcards, performance, lookup]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -87,11 +87,17 @@ To match the path regardless of query, the merchant uses a wildcard:
 | `/old*` | `/old`, `/old?foo=bar`, `/oldish/path` |
 | `/old?*` | `/old?foo=bar`, `/old?source=newsletter` (any query) |
 
+### Paginated addresses (`?page=N`)
+
+The page number is part of the query string, so `/category/old-slug?page=2` is matched only by a rule that allows a query, such as `/category/old-slug*` or `/category/old-slug?*`; a rule for plain `/category/old-slug` does not fire. When a rule fires, `page` is not among the carried-over marketing parameters ([[seo-301-redirects-marketing-passthrough]]), so the visitor lands on the first page of the target. With no rule, the automatic 301 after a slug rename also drops the whole query string ([[seo-301-redirects-auto-tracking]]) — again the first page.
+
+### Catch-all `/*`
+
+The validation accepts `/*` as an old address (it only refuses an empty or already-used one). Such a rule matches every address on which rules are checked: the home page, the other indexable storefront pages, and any path that matches no page ([[seo-301-redirects-middleware]]). Cart, checkout and account pages are not covered. With an `external` target the whole storefront goes to that one address; with a target on the same store, the target page is itself matched by `/*`, so the visitor is sent round in a loop.
+
 ### Performance — stick to the 7 prefixes for large rule sets
 
 Stores with thousands of rules + custom prefixes (`/old-shop/`, `/blog-2/`) may see slower 301 lookup latency because every storefront request with a non-prefix path triggers a full-table scan. For best performance, restructure migrations to keep the legacy URLs under one of the 7 named prefixes, or accept the latency.
-
-Concretely: a store with 5 000 rules and a custom prefix can add ~50–200 ms to first-paint latency on the affected pages (varies by DB size and indexing — verify against the merchant's specific store profile).
 
 ### No regex, no negation
 
@@ -99,7 +105,7 @@ The wildcard syntax is the SQL `LIKE %` wildcard, nothing more. "Match all `/blo
 
 ### Same-URL `creating` callback skip
 
-When the merchant creates a `product` / `category` / `vendor` redirect AND the `old_url` is identical to the entity's CURRENT URL, the `creating` callback returns `false` — silently aborting the save with no error message. This is documented on [[seo-301-redirects-validation]]; called out here because it interacts with wildcards: a wildcard that resolves to the entity's current URL still triggers the skip if the wildcard value happens to match the literal current URL.
+A `product` / `category` / `vendor` rule whose `old_url` equals the entity's current URL is silently not saved ([[seo-301-redirects-validation]]); this applies to a wildcard value too when it equals that URL literally.
 
 ### Cache memoization is per requested URI, not per rule
 
@@ -114,5 +120,4 @@ The 24-hour `redirects301` cache (see [[seo-301-redirects-middleware]]) caches t
 
 ## Open questions
 
-- Exact full-table scan latency at various row counts (verify against a production-scale store).
 - Whether the 7-prefix list is extensible via configuration (`config`) or hardcoded (verify).

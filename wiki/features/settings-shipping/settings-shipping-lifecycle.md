@@ -7,7 +7,7 @@ aliases: ["Shipping method activation", "Shipping delete protection", "Shipping 
 tags: [settings, shipping, activation, delete, cascade, lifecycle]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -31,7 +31,7 @@ Toggling the per-row active flag clears the relevant platform cache so the store
 
 ### Active toggle cascade to the integration
 
-For integration-backed methods, toggling Active OFF on the list sets `active = no` on the local shipping provider record AND calls the integration's `updateActive(false)` hook (when the integration supports remote activation). So flipping a method here can also flip its active status on the carrier's side, depending on the integration. The merchant doesn't need to manage both surfaces independently.
+For integration-backed methods, toggling Active OFF on the list sets `active = no` on the local shipping provider record AND switches the courier app itself off in the store, the same as its own **Active** switch, so the two surfaces stay in step. Nothing is sent to the carrier: the account, contract and waybills already issued at the courier are untouched (for example [[apps-dpdbulgaria-speedy-credentials]]).
 
 ### Activation guard — cannot enable an unconfigured integration
 

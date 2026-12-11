@@ -4,7 +4,7 @@ nav_path: "Entity → Order → Money & accounting documents"
 aliases: ["Payment record on order", "Mark paid", "Invoice number on order", "Credit number on order", "Receipt number on order", "Order payment records"]
 tags: [entity, orders, money, payments, invoices, accounting, credit-note]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 5
 ---
 
@@ -76,7 +76,7 @@ There is no auto-clearing of `credit_number` on any status change. The real rule
 
 - [[orders-details]] — payment row, "Edit payment", invoice / credit / receipt rows.
 - [[orders-payment-mark-paid]] — manual paid transition for offline payments.
-- [[orders-payment-capture]] — capture-style gateways (Borica Way4, Stripe pre-auth).
+- [[orders-payment-capture]] — capture-style gateways (Borica Way4, DSK Bank and others).
 - [[orders-payment-refund]] — refund flow.
 - [[orders-payment-manual]] — manual payment record entry.
 - [[orders-invoice]] — invoice issuance.

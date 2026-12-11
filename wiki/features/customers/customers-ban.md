@@ -7,7 +7,7 @@ aliases: ["Ban customer", "Unban customer", "Customer ban", "Banned customers", 
 tags: [customers, ban, moderation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 3
 ---
 
@@ -65,15 +65,15 @@ Banning stores the date and the reason. Removing a ban clears both. Both act on 
 
 ### Ban requires a reason
 
-Every ban action (bulk or single) requires a non-empty reason. It is stored on the customer record (`banned_reason`) and shown to admins on the [[customers-details]] page and in the list's popup. The customer sees it in the message shown when they try to log in or check out: *"Account has been suspended due to {reason} on {date}"*. The ban itself sends no email.
+Every ban action (bulk or single) requires a non-empty reason. It is stored on the customer record (`banned_reason`) and shown to admins on the [[customers-details]] page and in the list's popup. The customer sees it in the message shown when they try to log in or check out: *"Account has been suspended due to {reason} on {date}"* (BG *„Профилът е ограничен, поради {причина} на {дата}“*). The ban itself sends no email: the platform has *account banned* / *ban lifted* templates, but nothing sends them, whatever the field's placeholder says. Ban and Remove ban update the records directly, so they fire no customer-updated webhook either.
 
 ### Unban clears both fields
 
-The Remove ban action sets `banned=no` AND clears `banned_reason`.
+The Remove ban action sets `banned=no` and clears both `banned_reason` and `date_banned`.
 
 ### Banned customers cannot log in OR place orders
 
-Banned is the strictest disciplinary state — both storefront login and order placement are blocked, with the message above. Contrast with `active = false`, which blocks login only and throws `'sf.err.account.inactive'` — see [[customers-flags]] for the cascade rule (banning doesn't auto-deactivate, deactivating doesn't auto-clear marketing consent).
+Banned is the strictest disciplinary state — both storefront login and order placement are blocked, with the message above. The check runs on every way in: password sign-in, Google / social sign-in, the checkout access code, and a forgotten-password request; setting a new password from a reset link answers *"This customer is banned from this online store"* (BG *„Потребителят е блокиран“*). A customer **already signed in** when banned is not signed out: they can keep browsing, but the checkout refuses them with the message above. Contrast with `active = false`, which blocks login only and throws `'sf.err.account.inactive'` — see [[customers-flags]] for the cascade rule (banning doesn't auto-deactivate, deactivating doesn't auto-clear marketing consent).
 
 ### Distinct from order-IP ban
 

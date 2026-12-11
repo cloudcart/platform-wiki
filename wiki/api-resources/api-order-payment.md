@@ -8,7 +8,7 @@ aliases: ["Order payment API", "Payment record API", "JSON-API v2 order-payment"
 tags: [api, json-api-v2, orders, payments]
 plan_gates: []
 created: 2026-05-26
-updated: 2026-06-05
+updated: 2026-12-11
 source_count: 3
 ---
 # Order Payment (JSON-API v2)
@@ -209,10 +209,9 @@ HTTP 405 Method Not Allowed
 - [[api-payment-providers]] — payment-provider catalog.
 - [[payment-status]] — normalised payment status enum.
 - [[payment-provider-mechanism]] — how the gateway lifecycle works.
-- [[settings-hooks]] — webhooks subscribed to `order.paid`, `order.refunded`, etc.
+- [[settings-hooks]] — order webhooks (`order.created`, `order.updated`); a payment-driven status change arrives as `order.updated` with the new status ([[settings-hooks-events]]).
 - [[order-processing-pipeline]] — cascade when the parent order's status changes.
 
 ## Open questions
 
 - Confirm whether `provider_data` is filtered to exclude sensitive fields (`card_token`, raw `cvv_check` results, etc.) before being surfaced via the API, or whether the full provider payload is returned.
-- Verify whether webhook listeners (`order.paid`, `order.refunded`) fire on the underlying payment-status changes regardless of whether the change was driven by gateway callback vs admin-panel action (expected: yes, because events fire from the model layer).

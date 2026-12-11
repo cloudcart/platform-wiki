@@ -5,7 +5,7 @@ aliases: ["Send restore link", "Manual bulk send", "Bulk Send restore link actio
 tags: [orders, cart, abandoned, recovery, bulk, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -41,7 +41,7 @@ Not covered here:
 - **Bulk Send vs single-cart Send vs auto-sweep — three different failure UX paths**:
   - **Bulk Send restore link** — iterates over the selected carts that have no `date_sent` yet; carts that fail eligibility are silently removed. Merchant sees an aggregate sent-count message.
   - **Single-cart Send** (from a cart's details panel on [[orders-abandoned]]) — checks the remaining `abandoned_notification` allowance BEFORE sending and shows the merchant-facing "feature limit warning" message when the quota is exhausted. Merchant sees a **hard paywall** on the single-cart path.
-  - **Auto-sweep** — silently skips failing carts; merchant sees no signal beyond `date_sent` stamps not appearing.
+  - **Auto-sweep** — deletes a selected cart that fails a send-time check, as the manual paths do; the merchant sees no signal beyond the cart leaving the list.
 - **`date_sent` stamp vs re-send guard** — `date_sent` shows when the last restore-link email was dispatched. The bulk action and the auto-sweep skip carts that have it; the single-cart Send does not.
 
 ## Where it applies

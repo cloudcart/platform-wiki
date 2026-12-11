@@ -7,7 +7,7 @@ aliases: ["Favicon upload", "Browser tab icon", "Favicon cache-busting", "favico
 tags: [settings, brand, favicon, cache-busting]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 2
 ---
 
@@ -103,6 +103,10 @@ The favicon upload uses the same modern the request handler endpoint (`POST /adm
 - Independent dimension validation rules.
 
 The per-card UI (drag-and-drop, progress bar, re-upload, delete confirm) is identical to other slots — see [[settings-brand-upload-flow]].
+
+### One favicon per store, for every language
+
+The favicon is one record in the store's own database, printed in the head of every page of the standard themes, whatever the language. There is no per-language favicon, and the head code ([[design-custom-assets]]) is the same for all languages. A Multilang language site ([[multi-language-multilang-app]]) is a store of its own with its own database, so its favicon is set on that site's own Brand screen. On a Nitrogen domain, `/favicon.ico` and the head of the pages belong to the Nitrogen storefront's own code ([[storefront-arch-root-files-and-pwa]]).
 
 ## Related
 

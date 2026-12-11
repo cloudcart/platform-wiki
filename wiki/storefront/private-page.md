@@ -5,7 +5,7 @@ route_path: /private-page/{slug}
 themes_using: [all]
 tags: [storefront, cms, membership, gated-content]
 created: 2026-06-08
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -56,7 +56,7 @@ Same content type as a standard [[page]], but reachable only to logged-in custom
 
 ## Customisations available to the merchant
 
-- **Mark a page private** — set `private = yes` on the page record (admin UI under Content / Pages — verify exact field label).
+- **Mark a page private** — set `private = yes` on the page record (the **Private (Membership)** switch under **Active** on the page form in Design → Static pages, shown when the membership app is installed — see [[landing-pages-editor]]).
 - **Grant access** — issue a `Membership` row per `(customer_id, page_id)` via the [[apps-membership]] app. Memberships can be unlimited or have an `expired` timestamp.
 - **Pricing / paywall** — the page itself does not collect payment; the merchant ties membership grants to product purchases / subscriptions configured under [[apps-membership]].
 - **Content type** — `standard`, `faq`, `builder`, `landing` all supported, same as a public [[page]].

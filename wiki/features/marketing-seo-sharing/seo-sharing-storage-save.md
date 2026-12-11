@@ -7,7 +7,7 @@ aliases: ["Sharing save mechanics", "add-this endpoint", "AddThis save endpoint"
 tags: [marketing, seo, sharing, distribution]
 plan_gates: []
 created: 2026-05-26
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 > Part of [[marketing-seo-sharing]]. See the hub for the other aspects (the default Open Graph image, the sharing toolbar).
@@ -20,12 +20,11 @@ This aspect documents **how the Sharing card persists** — the two separate sto
 
 ## Where to find it
 
-There is no separate UI for this — it is the save behaviour behind the **"Share product"** card on Sidebar → Marketing → **SEO** (`/admin/marketing/seo`). The card uses the shared inline **Save / Revert** wrapper; Save toast is "Saved Successfully".
+Nowhere in the admin today: the **"Share product"** card is no longer on Sidebar → Marketing → **SEO** (`/admin/marketing/seo`), and no other screen holds it ([[seo-sharing-toolbar]]). The default sharing image is set on **Settings → Brand** ([[settings-brand]]). This page records how the card stored its values, which stay as last saved. When it was on screen it used the shared inline **Cancel** / **Save** wrapper; Save toast "Saved Successfully".
 
 ## What the merchant can do here
 
-- Save the card (writes toolbar config + `og_image_url` in one POST).
-- Revert unsaved edits with the inline Revert button.
+- Nothing on this card today. While it was shown, one **Save** wrote the toolbar config and `og_image_url` in one POST, and **Cancel** dropped unsaved edits.
 
 The split storage, endpoint, and quirks below are behaviours the merchant indirectly triggers, not separate controls.
 

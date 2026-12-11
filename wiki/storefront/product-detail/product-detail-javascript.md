@@ -5,7 +5,7 @@ route_path: /product/{slug}/{cart_key?}
 themes_using: [all]
 tags: [storefront, product, javascript, hooks, uicontrol, customisation]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -49,7 +49,7 @@ Hook classes / data attributes used by the product page (verified in the theme t
 - `.js-ratings-trigger` — anchor target for "see reviews" links (e.g. on the rating-line in the meta block).
 - `.price-new-js`, `.price-old-js`, `.price-discount-js`, `.product-details-price-js` — price-block elements that the variant picker rewrites.
 - `.variant-sku-js` — SKU line that the variant picker reveals.
-- `.choose-variant-msg-js` — "choose a variant first" notice toggled by the variant picker.
+- `.choose-variant-msg-js` — "choose a variant first" notice toggled by the variant picker. The pickers' own hooks and the bundle builder's (`_bundle`, `js-bundle-product`, `_bundle-item-parameters`, `_bundle-actions`…) are on [[product-detail-variant-picker]].
 - `[data-module="product-wishlist"]` — wishlist heart binding (handled by the wishlist module JS).
 - `[data-ajax-panel]` — opens the credit-calculator / size-chart in a side panel instead of navigating.
 - `[data-uicontrol="jqueryZoom"]` — primary-image zoom binding.
@@ -61,26 +61,14 @@ Hook classes / data attributes used by the product page (verified in the theme t
 - `cc.product.details.init` — fired when the product-detail module initialises (modules can hook post-init setup).
 - `cc.variant.changed` — fired by the variant picker when the selected variant changes (price / SKU / gallery / stock listeners react).
 - `cc.cart.product.addToCart` — the add-to-cart event, carrying the added product as JSON. Cross-sell/up-sell offers fire the namespaced variant `cc.cart.product.addToCart.disable-panel` to add without opening the cart drawer.
-- `cc.cart.product.updated` — fired after the cart changes (the cart drawer + mini-cart count listen for it to refresh).
-- `cc.countdown.ended` — fired when a countdown-discount timer on the page reaches zero.
+- `cc.addToCart.product.added` / `cc.addToCart.product.updated` — fired right after `cc.cart.product.addToCart` by a successful add: `.added` for a new line, `.updated` when the variant was already in the cart.
+- `cc.cart.product.updated` — fired after a cart line's quantity changes (not by an add). The cart widgets refresh on it and on the other cart events ([[storefront-cart-script-interface]]).
+- `cc.countdown.ended` — fired on a `.js-countdown` timer when it reaches zero; on the product page that is a discount's timer badge from **Show timer in product details page** ([[discounts-storefront-display]]).
 - `cc.ajax.success` / `cc.ajax.reload` / `cc.ajax.error` — generic lifecycle events from the storefront AJAX form pipeline (add-to-cart goes through it). See [[storefront-arch-js-bundles]] for the full storefront `cc.*` event vocabulary.
 
 ## Customisations available to the merchant
 
-Module-level toggles (Theme Editor → Product page module → `productsDetails`):
-
-- `show_price` — show/hide the price block (B2B catalogue mode).
-- `show_SKU` — show/hide the variant SKU line.
-- `show_product_status` — show/hide the stock badge.
-- `show_product_description` — show/hide the description tab.
-- `show_compare` — show/hide compare button.
-- `show_wishlist` — show/hide wishlist heart.
-- `show_brand` — show/hide vendor link in meta block.
-- `show_category` — show/hide category link in meta block.
-- `show_page` — show/hide info-page link.
-- `short_product_description` — show/hide short-description above the price.
-- `show_categories_characteristics` — show/hide category-properties block.
-- `show_link_as_popup` — open info-page in side panel.
+Module-level toggles: the **Detail information for product** card at **Design → Modules → Products** (`/admin/storefront/widgets/productsDetails`), about two dozen show/hide switches — price, SKU, stock status and quantity in status, description, short description, compare, wishlist, brand, category, info page, characteristics, all images in the gallery, Buy button, quantity selector, social sharing, tags, variant in the name and others. The full list with defaults is on [[design-module-product-details-info]] (the variant switches on [[design-module-product-details-info-variants]]).
 
 Globally relevant settings:
 
@@ -92,11 +80,11 @@ Globally relevant settings:
 Per-product authoring (admin → Products → edit):
 
 - Up to N **dynamic tabs** appended after the description tab.
-- **Labels** and **banners** (HTML blocks) rendered inside the sidebar.
-- A **countdown** end-date that surfaces a timer in the sidebar.
 - A **size chart** assigned via the SizeChart app.
-- **Linked products**, **Frequently bought together**, **Related products** rules.
+- **Linked products** (the editor's Linked products card).
 - **Tags** — appear as a tab and at the bottom of the sidebar.
+
+Set elsewhere and shown on the page: **labels** and **banners** come from Products → Banners & Labels, which attaches them by conditions (one product through the specific-products condition — [[products-banners-labels-targeting]]). The **countdown** comes from the product's discount (its timer switches and end date); a bundle can show its own timer from its end date. The **Related products** and **Match with** blocks are design modules that pick products by rules ([[design-module-product-related]]).
 
 ## Theme variations
 
@@ -105,7 +93,7 @@ Per-product authoring (admin → Products → edit):
 
 ## Known issues / by-design vs bug
 
-- ✅ Resolved: the product-page `cc.*` events are catalogued above (`cc.product.details.init`, `cc.variant.changed`, `cc.cart.product.addToCart` [+ `.disable-panel`], `cc.cart.product.updated`, `cc.countdown.ended`, `cc.ajax.*`). Most are dispatched server-side via the AJAX response's `events` array (not hard-coded in the Smarty template), which is why they weren't visible by reading the template alone. Full storefront vocabulary on [[storefront-arch-js-bundles]].
+- **Events come from the response.** Most cart events are named in the AJAX response's `events` array, not in the template ([[storefront-arch-js-bundles]]).
 - **Legacy class name `add-to-cart-form-js`** — the form class predates the `.js-` prefix convention; it is kept for backward compatibility with custom themes. By design.
 - **`data-ajax-panel` double-purposed** — the same attribute opens both the credit-calculator and the size-chart in a side panel; the target is decided by the link's `href`, not a distinct hook. By design.
 
@@ -113,10 +101,10 @@ Per-product authoring (admin → Products → edit):
 
 - [[product-detail]] — hub.
 - [[storefront-architecture]] — the `.js-form-submit-ajax` pipeline and JS-hook conventions shared across the storefront.
-- [[storefront-cart]] — listens for `cc.cart.product.updated` to refresh the drawer / mini-cart.
+- [[storefront-cart]] — its widgets refresh on the cart events.
 - [[products-variants-types]] — the per-Parameter-type picker DOM the `select2` / variant hooks bind to.
 - [[settings-cart]] — `action_after_add_to_cart`, `cart_max_products`, `cart_max_quantity`.
 
 ## Open questions
 
-- ✅ Resolved (see the jQuery custom events list + [[storefront-arch-js-bundles]]): the events are dispatched server-side through the AJAX `events` array, so grepping the template alone misses them.
+- None at present.

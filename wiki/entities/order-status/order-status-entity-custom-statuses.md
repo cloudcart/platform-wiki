@@ -4,7 +4,7 @@ nav_path: "Entity → Order Status → Custom statuses & rename"
 aliases: ["Custom order statuses", "Add status", "Rename order status", "Status label vs code", "order- prefix slug"]
 tags: [entity, orders, statuses, custom, labels]
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -25,14 +25,14 @@ Merchants can extend the Order Status taxonomy in two ways via [[settings-status
 
 ## Key Attributes
 
-### Custom statuses LAYER on top — they don't REPLACE
+### Custom statuses sit next to the built-ins and replace the order's status
 
 Merchants add custom statuses via [[settings-statuses]] (Orders tab → **+ Add status**). These are appended after the 11 built-ins. Important consequences:
 
 - The order's underlying `status` field is **set to the custom status's slug** when the merchant picks it (e.g., `order-awaiting-confirmation`).
 - Side-effects (stock decrement, discount counting, "is this a negative status?" rule, webhook payloads) all reference the **built-in** status codes only — a custom status is treated like "everything except the 11 built-ins". So a custom status named "Awaiting confirmation" does NOT count as `pending` for stock purposes.
 - A custom status with no orders attached can be deleted; one with orders attached returns an error showing the count (*"This status has attached: `<N>` orders"*).
-- **Action gates check the underlying canonical status, NOT the custom label.** So if the merchant wants Refund to be available, the order must reach `paid` (or a payment record must be `completed`) — custom labels don't unlock action buttons. See [[order-status-entity-relationships]] for the action-gate table.
+- **Action gates read the order's status value, and a custom status is that value** — no built-in status sits underneath it. Gates that name built-in statuses (line-item edits, the whole-order credit note) stay closed; Mark as Completed needs the order fulfilled; Refund follows the payment, not the order status. See [[order-status-custom]] for the full list.
 
 ### Renaming a status doesn't break integrations
 

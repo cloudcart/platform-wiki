@@ -3,35 +3,33 @@ type: feature
 nav_path: "Apps → Glovo → Settings → Additional Settings → API Version → ODR (checkout and order behaviour)"
 route_name: apps.glovo.settings
 route_path: /admin/shipping/glovo/settings
-aliases: ["Glovo ODR orders", "Glovo status updates", "Glovo delivery status on the order", "Glovo cancelled the delivery", "Glovo returned the delivery", "Glovo delivery time at checkout", "Glovo hidden at checkout", "Glovo live price", "Check Glovo delivery at checkout", "Glovo courier notes", "Glovo pickup code", "Glovo cannot cancel this delivery", "Glovo is still processing this delivery", "Доставка за около", "Взета от куриера на Glovo", "Доставена от Glovo", "Glovo отказа доставката", "Glovo върна доставката в обекта", "Инструкции за вземане за куриера", "Инструкции за доставка за куриера", "Glovo не може да откаже тази доставка"]
+aliases: ["Glovo ODR orders", "Glovo delivery time at checkout", "Glovo hidden at checkout", "Glovo live price", "Check Glovo delivery at checkout", "Glovo courier notes", "Glovo pickup code", "Glovo cannot cancel this delivery", "Glovo is still processing this delivery", "Доставка за около", "Инструкции за вземане за куриера", "Инструкции за доставка за куриера", "Glovo не може да откаже тази доставка"]
 tags: [apps, shipping, on-demand, glovo, checkout, order-history, waybill]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 
 > Part of [[apps-glovo]]. The ODR settings themselves are on [[apps-glovo-odr]].
 
-# Glovo ODR — checkout, courier notes and status updates
+# Glovo ODR — checkout, courier notes and cancelling
 
 ## Purpose
 
-What changes for orders once a store runs Glovo on the **ODR** API: how checkout can ask Glovo about the customer's address and price, what the courier is told, how Glovo's delivery status reaches the order by itself, and how cancelling answers.
+What changes for orders once a store runs Glovo on the **ODR** API: how checkout can ask Glovo about the customer's address and price, what the courier is told, and how cancelling answers. Glovo's status updates on the order are on [[apps-glovo-odr-delivery-status]].
 
 ## Where to find it
 
 - The two checkout switches: **Apps → Glovo → Settings**, **Additional Settings** → **Glovo price source** and **Check Glovo delivery at checkout** (with **API Version** on ODR, [[apps-glovo-odr]]).
 - The courier notes: the Glovo waybill form on the order page ([[orders-shipping-waybill]]), and each location's **Pickup instructions for the courier** on the **Stores** tab.
-- The status updates: the order's history ([[orders-details-history]]) and the admin alerts.
 
 ## What the merchant can do here
 
 - Hide Glovo at checkout for addresses Glovo does not serve, and show its delivery time.
 - Charge Glovo's own quoted fee instead of the price list.
 - Give the courier pickup and delivery instructions.
-- Follow pickup, delivery, cancellation and return on the order without opening Glovo.
-- Send an order again after Glovo cancelled it.
+- Cancel a delivery from the order until a courier accepts it.
 
 ## Settings & fields
 
@@ -66,16 +64,7 @@ The order number sent is the internal one, which differs from the displayed numb
 
 ### Status updates from Glovo
 
-Once Glovo has the store's **Status callback URL** ([[apps-glovo-odr]]), each delivery's progress reaches the order by itself. CloudCart reads the status back from Glovo before changing anything, so a forged or repeated call cannot change an order. A call signed with a wrong secret is refused.
-
-| Glovo status | What the order gets |
-|---|---|
-| Picked up | History: *"Picked up by the Glovo courier"* (Взета от куриера на Glovo); the shipment's sent date. |
-| Delivered | History: *"Delivered by Glovo"* (Доставена от Glovo); the shipment's delivery date. |
-| Cancelled by Glovo | History: *"Glovo cancelled the delivery: {reason}"* (Glovo отказа доставката: {reason}), with Glovo's order number. A fulfilled order goes back to **not fulfilled** so it can be sent again, and an admin alert, also by email, says *"Glovo cancelled the delivery of order #N (reason). You can send the order again from the order page."* |
-| Returned to the pickup point | History: *"Glovo returned the delivery to the pickup point: {reason}"* (Glovo върна доставката в обекта: {reason}), and an admin alert ([[notification-delivery]]). |
-
-Sending the order to Glovo again starts afresh: the new delivery's updates are applied, whatever the previous one ended with. Updates for a waybill that was already replaced or cancelled are ignored. Without the callback URL at Glovo none of this happens, and the merchant follows the delivery at Glovo.
+Once Glovo has the store's **Status callback URL**, acceptance, pickup, delivery, cancellation and return reach the order by themselves, with history lines, dates, the tracking link and the delivered-order switches: [[apps-glovo-odr-delivery-status]].
 
 ### Cancelling from the order
 
@@ -93,8 +82,7 @@ Cancelling uses the API the waybill was booked on, so a waybill made before the 
 - [[apps-glovo]] — hub: locations, range, opening hours, price list.
 - [[apps-glovo-odr]] — the ODR settings, connection details and outlets.
 - [[orders-shipping-waybill]] — the waybill flow on the order page.
-- [[orders-details-history]] — where the status entries appear.
-- [[notification-delivery]] — admin alerts and their emails.
+- [[apps-glovo-odr-delivery-status]] — Glovo's status updates, tracking link and delivered-order switches.
 - [[checkout-step-shipping-method]] — the checkout step where Glovo is shown or hidden.
 
 ## Open questions

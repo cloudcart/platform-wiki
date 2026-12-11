@@ -7,7 +7,7 @@ aliases: ["Nitrogen", "Headless storefronts", "Nitrogen admin", "Nitrogen page",
 tags: [nitrogen, hub, staff-permission]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 # Nitrogen (Headless storefronts)
@@ -70,7 +70,7 @@ On these pages the Design menu stays open, with **Nitrogen** lit. The first page
 
 - Create deployment tokens (up to 10), turn them off and on, and delete them.
 - Connect or disconnect the GitHub account.
-- Copy the public Storefront API token, and generate a new private one.
+- Copy the public Storefront API token, generate a new private one, and choose what each token may read and change (**Access scopes**, [[nitrogen-storefront-api-tab]]).
 
 **Going live**
 
@@ -82,7 +82,7 @@ On these pages the Design menu stays open, with **Nitrogen** lit. The first page
 - **Designing or editing the storefront.** That is code in the project.
 - **Deploying, redeploying, rolling back or reading logs.** A deploy starts from a push or from `cloudcart nitrogen deploy`; logs are on GitHub ([[headless-deployment-methods]]).
 - **Preview deploys.** Only production is served ([[headless-nova-platform]]).
-- **Replacing the public token, or choosing a token's scopes.** The public token has no replace button, and scopes are not shown.
+- **Replacing the public token.** It has no replace button: replacing it would stop every deployed copy of the storefront at once.
 - **Defining metafields and metaobjects.** They are under Settings → Metaobjects ([[metafields-metaobjects]]).
 - **Adding a domain to the store.** That is [[settings-domains]]; the **Domains** tab only routes one that is already there.
 

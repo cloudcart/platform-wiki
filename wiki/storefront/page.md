@@ -5,7 +5,7 @@ route_path: /page/{slug?}
 themes_using: [all]
 tags: [storefront, cms, static-page]
 created: 2026-06-08
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -44,9 +44,10 @@ Generic CMS page used for any rich-text content the merchant needs: Terms of Ser
 
 ## Storefront behaviour
 
-- The page is editable from the admin under the **Content / Pages** section (verify exact nav path).
+- The page is edited in the admin at Sidebar → **Design** → **Static pages** (`/admin/design/pages`) — see [[marketing-landing-pages]].
 - `nofilter` Smarty modifier means all admin-side HTML is output as-is — no escaping.
-- Per-page `slug` is unique within the store; renaming the slug breaks old URLs (admin offers a 301-redirect helper via the platform code).
+- Per-page `slug` is unique within the store. Renaming it keeps the old address working for 30 days: it answers a 301 to the new one ([[seo-301-redirects-auto-tracking]]); a rule on [[marketing-seo-301-redirects]] keeps it for longer.
+- A form written into a page's HTML body (a Standard page or a Landing page) has no platform handler: its submissions are neither emailed to the store nor kept in the admin, unless the form's own action sends them to an outside service. The store's form that emails the merchant is the one on the Contacts page ([[contacts]]).
 
 ## JavaScript behaviour
 
@@ -68,7 +69,7 @@ Generic CMS page used for any rich-text content the merchant needs: Terms of Ser
 
 - All Smarty themes use `templates/page/page.tpl` with the same controller contract. Visual differences are limited to typography and breadcrumb styling.
 - A Liquid-engine theme, the site's theme engine, renders via a different pipeline — see [[storefront-architecture]].
-- Headless storefronts read pages through the [[headless-storefront-api]]: `page` answers null for an inactive page, as this route answers 404, for a page the Membership app made private, and for a page-builder page, which that API never serves because only this storefront can render the builder's layout; `pages` lists none of them. See [[headless-catalogue-reads]].
+- Headless storefronts read pages through the [[headless-storefront-api]]: `page` answers null for an inactive page, as this route answers 404, for a page the Membership app made private, and for a page-builder page, which that API never serves because only this storefront can render the builder's layout; `pages` lists none of them. See [[headless-catalogue-reads]]. A signed-in member opens a private page with `Customer.privatePage` ([[headless-account-pages]]).
 
 ## Known issues / by-design vs bug
 
@@ -87,6 +88,4 @@ Generic CMS page used for any rich-text content the merchant needs: Terms of Ser
 
 ## Open questions
 
-- Confirm the exact admin nav path for managing static pages (likely **Content / Pages** — verify).
-- Confirm whether the platform code is invoked on the public `get` action too, or only on private/membership pages.
 - Confirm the maximum supported slug length and whether unicode slugs are accepted.

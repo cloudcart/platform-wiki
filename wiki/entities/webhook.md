@@ -3,7 +3,7 @@ type: entity
 aliases: ["Webhook", "Web hook", "HTTP callback", "Event hook", "Outgoing webhook", "Уебхук", "Хук", "Известие за събитие"]
 tags: [settings, developer, webhooks, integrations, events, entity]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 # Webhook
@@ -22,7 +22,7 @@ This entity is split into aspect pages below. The Assistant should drill into th
 
 - [[webhook-entity-events]] — the fixed catalog of 20 subscribable events (7 entity types × 3 actions, minus `order.deleted`); `*.updated` fires on every save; `order.deleted` disabled.
 - [[webhook-entity-configuration]] — the configurable fields (URL, event, API key, custom headers, Active toggle, v2 payload toggle); one-Webhook-one-event; plan-included; store-scoped.
-- [[webhook-entity-delivery]] — the outgoing request shape, `X-CloudCart-ApiKey` header, single-element payload array, last-used count, and the six-attempt 15-minute retry sequence.
+- [[webhook-entity-delivery]] — the outgoing request shape, `X-CloudCart-ApiKey` header, single-element payload array, last-used count, and the six-attempt 20-minute retry sequence.
 - [[webhook-entity-failure-handling]] — retry vs auto-disable vs auto-delete classification; the permanent-failure status codes; the `please unsubscribe me` opt-out; manual re-enable.
 - [[webhook-entity-logging]] — the internal-only delivery log (no self-serve admin view), what the merchant CAN see, and the troubleshooting workflow.
 

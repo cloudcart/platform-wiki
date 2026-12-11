@@ -8,7 +8,7 @@ aliases: ["Checkout billing address", "Billing address step", "Invoice address a
 tags: [storefront, checkout, billing, invoice, address, company]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -36,7 +36,7 @@ Two settings in **Settings → Cart and checkout** decide it:
 
 Both settings are off and Not required on a store that never changed them. A cart with digital products only, with nothing to ship, always gets the step unless **Don't ask for billing address** is on. A wallet top-up or gift card purchase never gets it.
 
-A store's checkbox may read differently, for example "Желая фактура": the storefront wording can be renamed in [[settings-translations]].
+A store's checkbox may read differently, for example "Желая фактура": the storefront wording can be renamed in [[settings-translations]] (key `sf.checkout.label.use_different_billing_address`). The checkbox sits below the delivery address of the address form and of the office and locker forms.
 
 ## What the customer sees
 
@@ -56,7 +56,7 @@ Heading **Billing address** / **Адрес за фактура**.
 | Enter your address or postcode | Въведете улица и град за доставка |
 | Save and continue | Запази и продължи напред |
 
-The address search field appears when the store has a Google Maps key and fills in the address fields. Without a key, the customer types Country (Държава), State (Област), City (Населено място), Address (Улица), Street number (Номер), additional address information and Postcode (Пощенски код).
+The address search field appears when the store has a Google Maps key and fills in the address fields. Without a key, the customer picks Country (Държава) from a dropdown and types State (Област) and City (Населено място) as free text, then Address (Улица), Street number (Номер), additional address information and Postcode (Пощенски код). The form is the same address form as delivery, with the same checks: the **street name**, **street number** and **additional information** switches of [[settings-cart-checkout-fields]] hide it or make it optional here too, city is always required, the post code follows the store's post-code switch, and State is never marked required on this form.
 
 **A signed-in customer with saved billing addresses** sees them as a list. Their default billing address is selected. Each address has an **Edit** / **Редактирай** link, and **Add new address** / **Добави нов адрес** opens the form.
 
@@ -64,7 +64,7 @@ The address search field appears when the store has a Google Maps key and fills 
 
 - **Nothing is copied from the delivery address.** The form starts empty, and there is no "same as delivery" option. Leaving the checkbox unticked means the order has no billing address.
 - **The company fields follow the Company info box** on [[settings-cart-checkout-fields]]: each is required, optional or hidden. All four are **Required** until the merchant changes them, so by default the step asks for company name, registration number, VAT number and company owner.
-- **Saving** stores the address on the customer. A guest's billing address replaces the one saved before. The step then collapses to a summary with a change link.
+- **Saving** stores the address on the customer. A guest's billing address replaces the one saved before. The step then collapses to a one-line summary: heading **Billing address**, the address in the country's postal format (recipient, company, street, post code, city, country; a region only where that country's format has one, which Bulgaria's does not), a pencil icon and an **Edit** / **Редактирай** link that reopens the step. Every completed checkout step collapses the same way ([[checkout-page-steps]]).
 - The address the store uses for fees and taxes is set separately (`invoicing_address`).
 
 ### Invoices without a billing address

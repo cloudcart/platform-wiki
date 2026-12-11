@@ -7,7 +7,7 @@ aliases: ["Canonical tag", "Canonical URL", "rel canonical", "Self-canonical", "
 tags: [marketing, seo, canonical, indexing]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 5
 ---
 # Canonical tag (storefront `<link rel="canonical">`)
@@ -25,13 +25,13 @@ Sidebar → Marketing → SEO → **Main SEO settings** → the first card on th
 ## What the merchant can do here
 
 - Toggle the canonical tag on or off store-wide using a single switch.
-- See the change reflected immediately — the switch saves on toggle (no Save / Revert buttons on this card).
+- See the change reflected immediately — the switch saves on toggle (no Cancel / Save buttons on this card).
 
 ### What the merchant CANNOT do here
 
 - Set a canonical URL for a specific page from this card. Per-page overrides live on the CMS Page editor (Pages admin) and the Curated product list ("Selection") editor — see Business rules.
 - Choose which URL the canonical points to, or strip query parameters selectively. The builder is fixed: it always self-references the current URL (query params stripped, `?page=N` re-added on paginated lists). For actual 301 redirects see [[marketing-seo-301-redirects]].
-- Add `og:url`, `hreflang`, or alternate-language canonical tags — those are handled separately by the storefront theme.
+- Add `og:url` or `hreflang` tags — `og:url` comes with the page's sharing tags, and `hreflang` alternates are output on every page of a store with the Multilang app ([[multi-language-seo-and-switcher]]).
 - Turn canonical off for only one route (e.g., search results). The switch is global.
 
 ## Settings & fields
@@ -40,7 +40,7 @@ The card renders one control — a switch labelled "Canonical tag".
 
 | Control | What it does | Default | Validation / notes |
 |---------|--------------|---------|--------------------|
-| **Canonical tag** (switch) | Toggle `setting('canonical_is_active')`. When ON, every storefront page renders `<link rel="canonical" href="…">` for itself. | ON (`1`) | Inline save on toggle — no Save / Revert buttons. The switch values are the string `"1"` (ON) and `"0"` (OFF). On success a toast reads **"Canonical tag status changed successfully"**. |
+| **Canonical tag** (switch) | Toggle `setting('canonical_is_active')`. When ON, every storefront page renders `<link rel="canonical" href="…">` for itself. | ON (`1`) | Inline save on toggle — no Cancel / Save buttons. The switch values are the string `"1"` (ON) and `"0"` (OFF). On success a toast reads **"Canonical tag status changed successfully"**. |
 
 ## Business rules
 

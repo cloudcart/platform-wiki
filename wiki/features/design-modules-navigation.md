@@ -7,7 +7,7 @@ aliases: ["Navigation modules", "Header modules", "Footer modules", "Menu module
 tags: [design, modules, navigation, header, footer]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 # Storefront Modules — Navigation
@@ -16,7 +16,7 @@ source_count: 7
 
 The **Navigation** module group covers everything the customer uses to MOVE AROUND the storefront — the main menu, the footer link tree, the search bar, the store logo, the customer account icons, the secondary link blocks, the promo bar, and the back-to-top button. These modules live in the theme's header, top-bar and footer slots; together they form the storefront's chrome.
 
-Most navigation modules are **system modules** — they render automatically as part of the active theme's header / footer and pull their content from dedicated admin screens (Logo upload in [[settings-general]], [[design-navigation]] menu trees, customer-access mode in [[settings-cart]]). A few — `navigationLinks`, `search`, `htmlLine` (Promo bar), `social`, `buttonToTop` — DO have editable forms on the Modules screen.
+Most navigation modules are **system modules** — they render automatically as part of the active theme's header / footer and pull their content from dedicated admin screens (Logo upload in [[settings-brand]], [[design-navigation]] menu trees, customer-access mode in [[settings-cart]]). A few — `navigationLinks`, `search`, `htmlLine` (Promo bar), `social`, `buttonToTop` — DO have editable forms on the Modules screen.
 
 This page is the navigation pivot. Drill into the per-module aspect rather than reading every module here.
 
@@ -26,7 +26,7 @@ This page is the navigation pivot. Drill into the per-module aspect rather than 
 - [[design-module-navigation-footer]] — `navigationFooter` / `navigation.footer`: renders the footer menu tree; content edited in [[design-navigation]].
 - [[design-module-navigation-links]] — `navigationLinks` / `footerLinks1-3` / `navigationLinksPage`: flat link lists for top-bar shortcuts and extra footer columns; editable on the Modules screen.
 - [[design-module-search]] — `search` / `extra.search`: storefront search bar + autocomplete toggles; deep settings live in the search-engine app.
-- [[design-module-logo]] — `logo` / `extra.logo`: store-logo render; image uploaded in [[settings-general]] (no Modules-screen card).
+- [[design-module-logo]] — `logo` / `extra.logo`: store-logo render; image uploaded in [[settings-brand]] (no Modules-screen card).
 - [[design-module-user-controls]] — `userControls` / `user.controls`: login / my-account / logout icons; auth-state-driven, no merchant settings.
 - [[design-module-social]] — `social` / `extra.social`: social-network icons row (Facebook, X, Instagram, Pinterest, YouTube, LinkedIn, TikTok).
 - [[design-module-promobar]] — `htmlLine` / `extra.htmlLine`: top promo bar with scheduled From / To window and optional CTA button.
@@ -42,7 +42,7 @@ Sidebar → **Design** → **Modules** — these modules appear under the **Othe
 | `navigationLinks` / `footerLinks1-3` / `navigationLinksPage` | Modules screen → **Others** tab |
 | `userControls` | NOT on Modules screen — content is auth-state-driven |
 | `search` | Modules screen → **Others** tab (limited toggles) |
-| `logo` | NOT on Modules screen — uploaded in [[settings-general]] |
+| `logo` | NOT on Modules screen — uploaded in [[settings-brand]] |
 | `buttonToTop` | Modules screen → **Others** tab |
 | `htmlLine` (Promo bar) | Modules screen → **Others** tab |
 | `social` | Modules screen → **Others** tab |
@@ -55,13 +55,13 @@ The Modules screen is the entry point. From the cards visible there the merchant
 - Save / Reset / Cancel — standard actions across every editable module (see *Common behaviour* below).
 - Enable / disable the master toggle on each editable module.
 
-For system modules there is nothing to edit on the Modules screen — see [[design-navigation]], [[settings-general]], or [[settings-cart]] for the right admin surface.
+For system modules there is nothing to edit on the Modules screen — see [[design-navigation]], [[settings-brand]], or [[settings-cart]] for the right admin surface.
 
 The merchant CANNOT:
 
 - Add a brand-new module instance — the catalogue is fixed by the active theme.
 - Edit the main / footer menu TREES from this screen — those are in [[design-navigation]].
-- Upload / change the logo from this screen — that's in [[settings-general]].
+- Upload / change the logo from this screen — that's in [[settings-brand]] (`/admin/settings/brand`).
 
 ## Settings & fields
 
@@ -77,11 +77,11 @@ This hub does not document fields directly — every field table lives in the pe
 
 ### System modules without merchant forms
 
-`userControls`, `logo`, `navigationMain`, and `navigationFooter` do not have edit cards on the Modules screen. They're rendered automatically by the theme; content comes from elsewhere (auth state, [[settings-general]], [[design-navigation]]).
+`userControls`, `logo`, `navigationMain`, and `navigationFooter` do not have edit cards on the Modules screen. They're rendered automatically by the theme; content comes from elsewhere (auth state, [[settings-brand]], [[design-navigation]]).
 
 ### Header / Footer LAYOUT drives module rendering
 
-The visual layout of the main menu (mega-menu vs sidemenu vs dropdown) is picked in **Header settings** (`headerConfiguration`) on the Modules screen, NOT in the navigation module itself. The footer column layout is picked in **Foot settings** (`footerConfiguration`).
+The visual layout of the main menu (dropdown, vertical menu or one of the mega-menus) is picked in **Header settings** (`headerConfiguration`) on the Modules screen, on the Jobs, Knowledge Freedom and Motivation themes; it is never set in the navigation module itself. The footer column layout is picked in **Foot settings** (`footerConfiguration`).
 
 ### Plan-gating
 
@@ -95,8 +95,8 @@ Every editable module panel has three buttons at the top:
 
 | Button | Action | Confirmation | Success message |
 |--------|--------|--------------|------------------|
-| **Save module** | Persists the form input; regenerates the storefront cache | None | *"Module successfully edited"* |
-| **Reset module** | Wipes the merchant's saved settings — module reverts to theme defaults | *"Are you sure you want to reset this module?"* | *"Module successfully reset"* |
+| **Save widget** | Persists the form input; regenerates the storefront cache | None | *"Widget successfully edited"* |
+| **Reset widget** | Wipes the merchant's saved settings — module reverts to theme defaults | *"Are you sure you want to reset this widget?"* | *"Widget successfully reset"* |
 | **Cancel** | Closes the panel without saving | None | — |
 
 ### Per-instance settings are independent
@@ -120,10 +120,10 @@ Some instances the active theme renders are deliberately non-editable: they have
 - [[design-modules-engagement]] — sibling module category (Mailchimp, contact, Google Map).
 - [[design-modules-blog]] — sibling module category (Blog modules).
 - [[design-modules-utility]] — sibling module category (Utility / layout modules).
-- [[settings-general]] — store logo upload, site name, deep search settings.
+- [[settings-brand]] — store logo upload.
+- [[settings-general]] — site name, deep search settings.
 - [[settings-cart]] — customer account permissions, guest checkout.
 
 ## Open questions
 
-- 📡 **Per-language navigation content.** With `multylang` installed, navigation module content (link captions, promo text, search placeholder) supports per-language entries. GraphQL-resolvable: query whether the `multylang` app is installed.
 - 📡 **Search-engine routing.** Depends on whether Algolia / Advanced Search apps are installed. GraphQL-resolvable: query the merchant's installed apps. Documented per-module in [[design-module-search]].

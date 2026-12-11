@@ -7,7 +7,7 @@ aliases: ["Stripe checkout flow", "Stripe Checkout Session", "Stripe redirect", 
 tags: [paymentproviders, payment-providers, stripe, checkout, 3ds, currency, locale]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -51,6 +51,10 @@ A session stays payable for **1 hour**. A background check starts 10 minutes aft
 ### Resumed checkout: no second charge
 
 A retried checkout looks at the session the payment already holds instead of opening a second one. Paid: the payment is settled and the shopper goes to the order. Open at the same amount: the shopper returns to the same Stripe page. Open at another amount: it is closed, then a new one opens. If Stripe cannot say whether it was paid, the shopper sees an error and no second session opens.
+
+### Apple Pay and Google Pay
+
+CloudCart opens the Checkout page for cards only, and has no wallet switch of its own. On Stripe's hosted Checkout, Apple Pay and Google Pay belong to the card method: Stripe shows them when the shopper's device and browser support them and they are not turned off in the merchant's Stripe Dashboard payment-method settings ([Stripe docs](https://docs.stripe.com/payments/accept-a-payment)). Saved-card repeat charges have no Checkout page, so no wallet button.
 
 ### Currency
 

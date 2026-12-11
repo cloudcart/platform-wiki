@@ -7,7 +7,7 @@ aliases: ["Quantity discount form", "Volume discount form", "Quantity discount f
 tags: [marketing, discounts, quantity, form, validation]
 plan_gates: ["discount_quantity"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -49,7 +49,7 @@ The Quantity form is the narrowest of the discount types. Only five blocks rende
 
 **Activate / deactivate row toggle** — inline list-row switch. It takes effect immediately, any number of times.
 
-**Delete confirmation** — generic table delete-confirm dialog. The tier rows stay behind and keep the product taken — see [[quantity-discount-uniqueness-constraint]].
+**Delete confirmation** — generic table delete-confirm dialog. Deleting removes the tiers too, so the product can take a new Quantity discount — see [[quantity-discount-uniqueness-constraint]].
 
 ## Settings & fields
 

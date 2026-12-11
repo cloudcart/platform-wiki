@@ -4,7 +4,7 @@ nav_path: "Entity → Order → Lifecycle"
 aliases: ["Order lifecycle", "Order status transitions", "Order draft state", "is_draft order", "Order auto-promotion", "Order completed auto-set", "Order archive status gate"]
 tags: [entity, orders, lifecycle, status, transitions]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -14,7 +14,7 @@ source_count: 4
 
 ## Identity
 
-An Order's **lifecycle** is the path it travels through 11 canonical statuses (plus a Draft sub-state and an independent fulfillment status) — from placement to either completion (positive flow) or a negative end-state (cancel, refund, void, chargeback, dispute, fail, timeout). Three drivers shape it: payment events from the gateway, fulfillment events from the courier, and direct merchant actions on [[orders-details]] / [[orders-status-change]]. Transitions are NOT strictly state-machine-enforced — in principle any status can move to any other — but **action-specific gates** block most in practice (cancel only from `pending`, complete only from `paid + fulfilled`, etc.). Every transition is audited on [[orders-history]].
+An Order's **lifecycle** is the path it travels through 11 canonical statuses (plus a Draft sub-state and an independent fulfillment status) — from placement to either completion (positive flow) or a negative end-state (cancel, refund, void, chargeback, dispute, fail, timeout). Three drivers shape it: payment events from the gateway, fulfillment events from the courier, and direct merchant actions on [[orders-details]] / [[orders-status-change]]. Transitions are NOT strictly state-machine-enforced — in principle any status can move to any other — but **action-specific gates** block some (no cancel from `paid` / `completed`; complete only when `paid` or fulfilled). Every transition is audited on [[orders-history]].
 
 This page covers **what the Order carries to drive the lifecycle**: the `status` and `status_fulfillment` fields, the Draft sub-state, the three status-change guards, and the auto-promotion / auto-cancel rules. For what fires on each transition see [[order-status-workflow]] and the [[order-status]] aspects.
 
@@ -71,7 +71,7 @@ The validated status-change path (the status pill / dropdown UI on [[orders-stat
 | Target status | Guard | Error string |
 |---------------|-------|--------------|
 | `completed` | Rejected unless the order is `paid` AND `fulfilled` | *"Only paid and fulfilled orders can be completed"* |
-| `cancelled` | Rejected if the order is currently `paid` or `completed` | *"Only pending orders can be canceled"* |
+| `cancelled` | Rejected if the order is currently `paid` or `completed` | *"Only open orders can be canceled."* |
 | Any change on an archived order | Rejected | *"Status of archived order cannot be changed. Unarchive first."* |
 
 These guards run only on the validated UI path. **Gateway-sync paths skip them** — used where a status the UI would block must be overwritten (e.g. a Stripe webhook marking a `completed` order `refunded`). See [[order-entity-api-access]] for which JSON-API v2 paths go through the guards.
@@ -92,9 +92,9 @@ When fulfillment is **removed** (fulfillment row actions on [[orders-details]]):
 
 Archiving a non-draft order is permitted only when its `status` is `completed` OR `cancelled` — any other raises *"Only completed orders can be archived"*. **Draft orders (`is_draft = 1`) bypass this check** and archive from any state. The gate is enforced at the data layer, so both the JSON-API v2 path and the admin UI honour it. See [[orders-archive]] for the merchant flow.
 
-### Custom statuses don't replace the 11
+### Custom statuses sit next to the 11
 
-Custom statuses defined in [[settings-statuses]] are **sub-labels layered onto the canonical 11** — each maps to one underlying code, and the gates above check the **underlying canonical status**, not the custom label. See [[order-status-entity-custom-statuses]] for the layering rules.
+A custom status from [[settings-statuses]] sits next to the canonical 11. Picked on an order, it **replaces the order's status value**, so the gates above treat it as none of the built-ins ([[order-status-custom]]).
 
 ## Where it appears
 
@@ -104,7 +104,7 @@ Custom statuses defined in [[settings-statuses]] are **sub-labels layered onto t
 - [[orders-history]] — every transition writes a history row (two for auto-promotion).
 - [[orders-add]] — admin manual order creation starts in Draft.
 - [[orders-archive]] — archive / unarchive (status-gated except for drafts).
-- [[settings-statuses]] — rename built-ins, add custom statuses, notification toggles.
+- [[settings-statuses]] — rename built-ins, add custom statuses.
 - [[settings-cart]] — `order_complete` and `order_status_for_quantity_decrease` settings.
 - [[settings-banned-ip]] — auto-cancel for offline-payment orders.
 - [[order-status-workflow]] — Order × Payment × Fulfillment interaction.

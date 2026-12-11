@@ -1,103 +1,65 @@
 ---
 type: feature
-nav_path: "Apps → XML Feed → Facebook → event_source_url bug"
+nav_path: "Apps → XML Feed → Facebook → event_source_url"
 route_name: apps.facebook.overview
 route_path: /admin/apps/xml_feed/facebook
-aliases: ["Facebook event_source_url", "Meta event_source_url warning", "Facebook CAPI events blocked", "Facebook event_source_url bug"]
-tags: [apps, facebook, meta, capi, bug, known-issue, tracking]
+aliases: ["Facebook event_source_url", "Meta event_source_url warning", "Facebook CAPI events blocked", "Facebook event_source_url bug", "event_source_url fixed"]
+tags: [apps, facebook, meta, capi, tracking]
 plan_gates: ["facebook.capi"]
 created: 2026-06-10
-updated: 2026-06-10
-source_count: 3
+updated: 2026-11-18
+source_count: 5
 ---
 
 > Part of [[apps-facebook-pixel]]. See the hub for the other aspects (event vocabulary, CAPI gating) and the settings tab.
 
-# Facebook Pixel — `event_source_url` known bug
+# Facebook Pixel — the page address (`event_source_url`) on server events
 
 ## Purpose
 
-This aspect documents a **CRITICAL known bug** (BUG, 2026-06-08): CloudCart's storefront does not supply a valid `event_source_url` for several CAPI events, and Meta has warned merchants that events without it will be **blocked**. This is the page support agents should land on when a merchant reports a Meta `event_source_url` warning or a sudden drop in CAPI events.
+Meta requires every website event sent through the Conversions API (CAPI) to carry the address of the page where it happened (`event_source_url`), and in June 2026 warned merchants that events without it would be blocked. This page says what CloudCart sends for each event. In short: since 8 June 2026 every server event carries a full page address, so a Meta warning about it today does not point to a missing address on CloudCart's side.
 
 ## Where to find it
 
-There is no admin screen for this — the bug is in CloudCart's storefront JS + CAPI controller, not in any merchant-editable setting. The merchant first sees it as a warning email from Meta (text below) or as missing events in Meta Events Manager.
+No admin screen: the address is added by the storefront and by the server leg of the Pixel ([[apps-facebook-pixel-capi]]). The settings are on [[apps-facebook-pixel-settings]].
 
 ## What the merchant can do here
 
-- Recognise the symptom (Meta `event_source_url` warning email; events dropping in Events Manager).
-- Confirm with support that this is the known platform bug, not a settings error.
-
-### What the merchant CANNOT do here
-
-- **There is no merchant-side workaround.** The Pixel ID, Access Token, and CAPI toggle on [[apps-facebook-pixel-settings]] are all working — the missing URL is produced by CloudCart's storefront, not by the merchant's settings. The fix must ship in CloudCart's storefront JS + CAPI controller.
+Nothing to set. Meta's own view of the events (Events Manager → the dataset → Test events / Overview) shows what arrived.
 
 ## Settings & fields
 
-None — this aspect is a known-issue record, not a configurable surface. The affected settings page is [[apps-facebook-pixel-settings]].
+None. The address each event carries:
+
+| Event | Address sent |
+|---|---|
+| PageView | The full address of the page |
+| ViewContent (product, category) | The full address of the product or category |
+| AddToCart, AddToWishlist, Search | The full address of the page where the shopper acted (since 5 June 2026) |
+| InitiateCheckout, Purchase | The full address of the store's checkout page |
+| Any event sent without an address | The address of the page that sent it, taken from the browser's request (since 8 June 2026) |
 
 ## Business rules
 
-### Meta warning received by merchant on 2026-06-08
+### The June 2026 issue is closed
 
-> "You or your developer should add the `event_source_url` parameter to events sent through Conversions API before the events are blocked. It usually takes about three days for us to receive updated information."
+Until early June 2026 the server events for AddToCart, AddToWishlist and Search went to Meta without a page address. Two changes closed it: the storefront sends the page address with those events (5 June 2026), and the server fills in the sending page's address for any event that still arrives without one (8 June 2026). Both are on the released platform.
 
-### What's happening
+### Meta's requirement is Meta's rule
 
-The CAPI controller DOES set `event_source_url` when the storefront JS sends a `url` field in the AJAX request body. However, the storefront JS only supplies `url` for SOME event types:
+Meta's documentation of the server event parameters: *"The event_source_url is required for website events shared using the Conversions API"*, and the address *"should match the verified domain"* (https://developers.facebook.com/documentation/ads-commerce/conversions-api/parameters/server-event, read 18.11.2026). Domain verification is done in Meta Business Suite, not in CloudCart: see [[apps-facebook-pixel]].
 
-| Event | `url` sent to CAPI? | Value sent | Result |
-|---|---|---|---|
-| `PageView` | YES | `document.location.href` (full absolute URL) | OK |
-| `ViewContent` (product) | YES | `data.url` (full product URL) | OK |
-| `ViewContent` (product_group / category) | YES | `data.url` (full category URL) | OK |
-| `InitiateCheckout` / `InitiateFastCheckout` | YES, but WRONG | `window.ccRoutes.checkout` — a **relative path** like `/checkout`, NOT a full URL with `https://shop.example.com/` | Meta likely rejects (verify) |
-| `Purchase` / `FastPurchase` | YES, but WRONG | `window.ccRoutes.checkout` — same relative path | Meta likely rejects (verify) |
-| `AddToCart` | **NO** — field omitted | (none — `event_source_url` is `null`) | Meta WILL BLOCK |
-| `AddToWishlist` | **NO** — field omitted | (none) | Meta WILL BLOCK |
-| `Search` | **NO** — field omitted | (none) | Meta WILL BLOCK |
+### A Meta warning today
 
-This is a BUG — not by-design. Meta's CAPI documentation has `event_source_url` as required for the `website` action source, and Meta has begun warning merchants that events without it will be dropped in ~3 days from the warning's date.
-
-### Support-agent guidance
-
-If a merchant reports:
-
-- A Meta warning email about `event_source_url`,
-- Or their FB CAPI events suddenly stopped being received in Meta Events Manager,
-- Or Meta Events Manager shows "low event match quality" or "events being dropped"
-
-→ Escalate to **engineering** with reference to this wiki page. The fix is backend + storefront JS:
-
-1. **Storefront JS** — every event builder must include the current page URL (`window.location.href`) in the formatted payload before sending. Currently missing in the `AddToCart`, `AddToWishlist`, and storefront-search builders.
-2. **Storefront JS** — `InitiateCheckout` and `Purchase` currently send only the relative `/checkout` path. They should send the full absolute URL (the actual checkout-page URL the customer is on).
-3. **Backend safety net** — in the CAPI controller's event-fire path, if the supplied `url` is empty OR is not a fully-qualified URL, fall back to the request's `referer` header (which the browser sends automatically and is always the page the AJAX was triggered from). That gives every event a sensible `event_source_url` without depending on the storefront JS being updated first.
-
-### Workaround for affected merchants (none — must wait for fix)
-
-There is **no merchant-side workaround**. The Pixel ID, Access Token, and CAPI toggle are all working — the missing URL is being produced by CloudCart's storefront, not by the merchant's settings. Merchants cannot fix this from Apps → XML Feed → Facebook settings. The fix must ship in CloudCart's storefront JS + CAPI controller.
-
-### Impact if not fixed
-
-Per Meta's 2026-06 warning text — ~3 days from the warning date, events without `event_source_url` get **blocked** (not just dropped from match quality scoring). For affected merchants this means:
-
-- `AddToCart` / `AddToWishlist` / `Search` conversion events stop reaching Meta entirely → ad audiences (cart-abandon retargeting) lose data.
-- `InitiateCheckout` / `Purchase` may or may not be blocked depending on whether Meta treats the relative `/checkout` path as a valid URL (verify).
-- Browser pixel (`fbq`) leg is unaffected — only the CAPI leg ([[apps-facebook-pixel-capi]]) is at risk. But Meta's iOS-14+ attribution loss means the browser pixel alone is significantly less accurate.
-
-### Permission
-
-Standard apps permission scope. CAPI access requires plan feature `facebook.capi`.
+A warning about `event_source_url` received after June 2026 is not explained by the platform's events. The things to look at are the merchant's own additions: a second pixel or Conversions API connection set up outside CloudCart (a custom script, Meta's own integration, a partner tool) sending events without the field, or events sent from another domain than the verified one. Meta's Events Manager shows which source sends the events.
 
 ## Related
 
 - [[apps-facebook-pixel]] — hub.
-- [[apps-facebook-pixel-capi]] — the server-side leg where `event_source_url` is set on the payload.
-- [[apps-facebook-pixel-events]] — the event vocabulary; `AddToCart` / `AddToWishlist` / `Search` are the affected events.
-- [[apps-facebook-pixel-settings]] — the settings page merchants wrongly suspect (not the cause).
-- [[plan-features]] — `facebook.capi` plan feature gate.
+- [[apps-facebook-pixel-capi]] — the server-side leg that sends these events.
+- [[apps-facebook-pixel-events]] — the event list.
+- [[apps-facebook-pixel-settings]] — the settings.
 
 ## Open questions
 
-- **`event_source_url` engineering fix ETA** (CRITICAL, 2026-06-08) — when will the storefront JS + backend safety-net land? Track engineering ticket.
-- **(verify)** Does Meta reject the relative-path `/checkout` value for `InitiateCheckout` and `Purchase`, or does it accept it and silently degrade match quality? The Meta warning text mentions blocking but doesn't enumerate which event types are at risk.
+None.

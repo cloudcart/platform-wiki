@@ -7,7 +7,7 @@ aliases: ["Econt addresses", "Econt sender addresses", "Econt sender address boo
 tags: [apps, shipping, courier, bulgaria, econt, addresses, sender]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-23
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -80,7 +80,7 @@ POST `/admin/api/econt/address` (or `/admin/api/econt/address/{id}` for edit) on
 The **Firm name** (`company_name`) on the Default sender address must match the company name **exactly as it is registered in the merchant's Econt account**. If it doesn't match, the platform **cannot resolve the sender** and **suppresses Econt for every address and every delivery type** (to address / to office / to automat) at checkout. The symptoms:
 
 - The checkout shows *"We can't find a suitable delivery method for the address you provided"* and the **ЗАПАЗИ И ПРОДЪЛЖИ НАПРЕД** button stays disabled.
-- `/checkout/shipping-quotes/econt` returns HTTP 200 with body *"This delivery method is not available for your address."*
+- `/checkout/shipping-quotes/econt` returns HTTP 200 with the method marked *"This shipping method is not available for your address"* / *"Този метод за доставка не е наличен за вашия адрес. Изберете друг адрес за доставка"*
 - **No request even reaches the Econt API** — the suppression happens at sender resolution, so the Econt shipping-exchange log shows zero records and zero errors during the failing checkout.
 
 This is **expected behaviour, not a platform bug**. It is easy to misread as "Econt broke" because the method active flag, credentials, geo scope and payment allow-list are all correct — yet Econt is hidden everywhere. **Resolution:** open the Default sender address (Econt → Addresses → the sender) and set **Firm name** to the exact company name registered in Econt; once corrected, Econt reappears in checkout for all delivery types.

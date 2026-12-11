@@ -5,7 +5,7 @@ aliases: ["Free plan expiry", "Start Up auto-expiry", "Plan inactivity", "Sandbo
 tags: [entity, billing, plans, free-plan, demo, sandbox, lifecycle]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -54,13 +54,15 @@ The free *Start Up* plan auto-expires when the site has been inactive:
 | **DE** (issuer company 7) | No admin login | 14 days |
 | **DE** | Disable sandbox | 14 days |
 
+Only these two issuer companies carry thresholds. A free store invoiced by any other issuer company has no inactivity auto-expiry and gets no expiry warnings.
+
 Before expiry, the platform sends graduated warning notifications at thirds of the threshold (notification at 1/3, 2/3, then full expiry). After expiry, the site status flips to *Expired* and the merchant is redirected to [[expired-subscription]] until they log in (resetting the timer) or switch to a paid plan.
 
 Either trigger fires expiry — "no admin login for the window" AND "sandbox-disabled for the window" are independent conditions. Logging into the admin panel resets the no-login timer; the sandbox one stops only with Go live, which cannot be undone.
 
 ### Paid plans don't expire on inactivity
 
-Auto-expiry on inactivity is a free-plan-only mechanism. Paid plans (Starter, Basic, Pro, Business, Enterprise, partner plans) do NOT auto-expire on inactivity — they only expire after 5 consecutive renewal-charge failures per [[subscription-lifecycle]]. A paid merchant who logs in once a year is still on their plan as long as the card on [[billing-cards]] charges successfully each cycle.
+Auto-expiry on inactivity is a free-plan-only mechanism. Paid plans (Starter, Basic, Pro, Business, Enterprise, partner plans) do NOT auto-expire on inactivity — they expire when the renewal stays unpaid 10 days past the renewal date (after its retry attempts), or on the renewal date when cancelled ([[subscription-expiration]]). A paid merchant who logs in once a year is still on their plan as long as the card on [[billing-cards]] charges successfully each cycle.
 
 ### Demo accounts behave like Enterprise
 

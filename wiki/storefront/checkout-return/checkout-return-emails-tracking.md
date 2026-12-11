@@ -5,7 +5,7 @@ route_path: /checkout/return/{status}/{payment_hash}
 themes_using: [all]
 tags: [storefront, checkout, payment, return, email, analytics, conversion-tracking]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -15,7 +15,7 @@ source_count: 7
 
 ## Purpose
 
-The two highest-stakes side-effects fired when the customer lands on the return page: the **transactional email cascade** (this is the **only** place the platform's order emails fire for orders that went through a gateway — the checkout page itself sends none) and the **conversion tracking** (this is the **only** place the `Purchase` analytics event fires for off-site-redirect gateways, so anything broken here breaks the merchant's ad-attribution numbers). This aspect answers "why didn't my customer get an order email?", "why is my Facebook/Google purchase count off?", and "does refreshing the page re-send the email?". The load sequence that gets here is on [[checkout-return-load-flow]]; the visible message is on [[checkout-return-status-display]].
+The two highest-stakes side-effects fired when the customer lands on the return page: the **transactional email cascade** (this is the **only** place the platform's order emails fire for orders that went through a gateway — the checkout page itself sends none) and the **conversion tracking** (this is the **only** place the `Purchase` analytics event fires for off-site-redirect gateways, so anything broken here breaks the merchant's ad-attribution numbers). The load sequence that gets here is on [[checkout-return-load-flow]]; the visible message is on [[checkout-return-status-display]]. For an order placed in the [[checkout-v2|new checkout]] the e-mails are still sent here, but its pixels and purchase events fire on the new checkout's own Thank you ([[checkout-v2-tracking]]).
 
 ## URL & route
 
@@ -25,11 +25,13 @@ Same route as the whole cluster — `checkout.return` — `/checkout/return/{sta
 
 The email cascade runs only inside an idempotency guard — emails fire **only if `email_sent == 'no'`**, making a page reload safe:
 
-1. **Always**: `sendCreateNewOrder` (new-order notification to customer).
-2. If payment status ∈ {`authorized`, `completed`}: `sendCreateNewOrderCompleted`; and if the order contains any digital products, `sendOrderFilesDownloadLink`.
-3. If payment status is NOT in {`authorized`, `completed`} AND provider isn't in {`bwt`, `cod`, `pop`} AND provider isn't a credit-group provider: `sendCreateNewOrderPaymentError`.
+1. **The new-order email by payment method.** Bank transfer, cash on delivery and voucher each send their own template; UniCredit, TBI and BNP leasing and Pay on place send the standard confirmation (`order_add`). A card or other online payment sends nothing at this point.
+2. If payment status ∈ {`authorized`, `completed`}: the standard confirmation (`order_add`); and if the order contains any digital products, the download-link email.
+3. If payment status is NOT in {`authorized`, `completed`} AND provider isn't in {`bwt`, `cod`, `pop`} AND provider isn't a **Buy on credit** provider (the credit type: TBI, BNP Paribas, DSK, Fusion Pay, the BNPL providers and others): the payment-error email.
 4. If status !== `cancel` AND order status !== `pending`: fire the `OrderStatusChangeReturn(order, 'pending')` event (wrapped in try/catch — failure is silently swallowed).
 5. With `retry(5, ..., 100)` set `email_sent = 'yes'` (5 attempts, 100 ms backoff).
+
+So an unpaid card order gets the payment-error email and no standard confirmation; the templates are on [[omnichannel-mails-order-confirmation]].
 
 After the email block, a `google_analitycs_tracking = 'track'` meta is written on the order (the typo is the real stored key). Nothing on the page reads it. The once-per-order guard for the Google events is a different flag, `js_events`, set when the page-data block is first built for the order.
 
@@ -47,8 +49,8 @@ Conversion-tracking elements rendered at the bottom of the page:
 
 - **Email cascade is idempotent** — emails fire only inside the `if (email_sent == 'no')` block, so running this page a second time doesn't re-send (the digital-files-link branch inside the template still renders the link, but no new email goes out).
 - **Google events once per order** — the first render flags the order; a refresh sends no second GA4 or Google Ads purchase, even if the first render sent none (consent, blocker). See [[apps-google-analytics-purchase-event]].
-- **Other pixels on refresh** — whether they fire again depends on the app (verify per provider).
-- **Customers who never return** may receive the order email only via the webhook path (some providers fire their own email path); if the webhook never arrives, no email fires until manual reconciliation — see [[checkout-return-load-flow]] for the webhook race.
+- **Meta Purchase on refresh** — carries the same event ID, built from the order, on every render, so Meta counts a repeat once ([[apps-facebook-pixel-events]]).
+- **Customers who never return** get no order confirmation from a storefront checkout order: no payment provider's confirmation sends one, even when it marks the order paid. When the order turns paid that way and holds digital products, only the download-link email goes out. The one exception is an order placed through the Storefront API and paid by CloudCart Pay without the return page: the payment confirmation sends the same emails, once. The merchant's own new-order notification is sent when the order is placed, return page or not.
 
 ## JavaScript behaviour
 
@@ -73,7 +75,7 @@ The email cascade and conversion-tracking blocks are theme-independent — they 
 
 ## Known issues / by-design vs bug
 
-- **The page is the email-trigger, not the checkout-submit handler** — checkout submit creates the order in `pending` status and hands off to the gateway; emails only fire when (a) the customer returns and lands here, or (b) the webhook arrives and fires its own email path. Customers who never return (closed the tab, lost connection) may get the email only via webhook; if the webhook never arrives, no email fires until manual reconciliation.
+- **The page is the customer-email trigger, not the checkout submit** — submit creates the order in `pending`, sends the merchant's new-order notification and hands off to the gateway; the customer's emails fire only when the customer lands here. A customer who closes the tab at the gateway gets none.
 - **Meta key typo** — `google_analitycs_tracking` (missing the second `c`) is the actual stored meta key. Don't "fix" this without a migration — it would orphan all historical orders' tracking flags.
 - **`email_sent` retry loop** — the platform code swallows update failures. If all 5 retries fail, the order will re-send emails next time the page is loaded.
 - **No analytics event on the webhook path** — the payment provider's confirmation sends no GA4 or Google Ads event, so there is nothing to deduplicate, and a buyer who never reaches this page is never reported to Google.
@@ -81,6 +83,7 @@ The email cascade and conversion-tracking blocks are theme-independent — they 
 ## Related
 
 - [[checkout-return]] — hub.
+- [[checkout-v2-tracking]] — purchase tracking for orders of the new checkout.
 - [[notification-delivery]] — how the new-order / completed-order emails are queued.
 - [[checkout-return-status-display]] — the receipt block where digital-file links and Membership expiry surface.
 - [[order-status-workflow]] — the `OrderStatusChangeReturn(order, 'pending')` transition fired here.
@@ -90,4 +93,4 @@ The email cascade and conversion-tracking blocks are theme-independent — they 
 
 ## Open questions
 
-- The exact set of providers in the credit-group that suppress the `sendCreateNewOrderPaymentError` email. (verify per provider)
+None.

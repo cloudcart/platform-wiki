@@ -7,7 +7,7 @@ aliases: ["Reviews moderation", "Review queue", "Product reviews list", "Reviews
 tags: [marketing, apps, reviews, moderation, ratings]
 plan_gates: ["product_reviews_added_rating"]
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 10
 ---
 # Reviews (Moderation Queue) — hub
@@ -22,7 +22,7 @@ This page is a **hub** — the full surface is split across seven aspect pages (
 
 ## Where to find it
 
-Sidebar → **Apps** → **Product Reviews** (after install) → **Reviews** tab.
+Sidebar → **Marketing** → **Apps** → **CloudCart Reviews** → **Reviews** tab.
 
 The route is `/admin/apps/product_review/reviews`. The page is rendered by the Vue component `ApplicationsProductReviewReviewsPage` inside the `ApplicationsProductReviewMainPage` shell (subdomain: `ProductReview`).
 
@@ -48,7 +48,7 @@ This feature is split into 7 aspect pages, each covering one well-scoped slice:
 - [[marketing-reviews-arrival-flows]] — the three settings (`accept_review`, `approved_answers`, `accept_star`) that decide whether a storefront submission lands Pending vs Published; defaults if Settings is never opened.
 - [[marketing-reviews-submission-rules]] — storefront-side validation: field caps (200/200/1000 chars + min rating 1), `added_reviews_conditions = 'all' | 'buyer'`, the `max_days` window (1-365, default 7), duplicate-review protection (one per customer per product), subscriber-link flow, no photo/video, no profanity filter.
 - [[marketing-reviews-replies]] — threaded answers: `accept_answers` / `accept_answer_condition` / `approved_answers` for replies, independence from parent approval, no customer notification on merchant reply, cascade-delete from parent.
-- [[marketing-reviews-plan-cap]] — the `product_reviews_added_rating` plan-feature: numeric / restricted by default (`restrict.defaults = 1`), checked on BOTH admin Add new review AND storefront submission, extendable via feature pack, in-modal unlock CTA.
+- [[marketing-reviews-plan-cap]] — the `product_reviews_added_rating` plan feature (on / off): gates adding reviews and questions by hand in the admin; storefront submissions are not checked; in-modal unlock.
 - [[marketing-reviews-questions-tab]] — the conditional Q&A tab as a second instance of the same UI components, `type="question"` prop, separate backend endpoints, shared plan-cap and arrival policy.
 
 ## Settings & fields
@@ -70,7 +70,7 @@ Cross-cutting rules that span aspects:
 - **Status change recomputes the product summary immediately.** Every Publish / Hide / Delete (review OR reply) updates the affected product's aggregate rating + total review count. The storefront product page's "X stars (Y reviews)" headline reflects the moderation decision on the next freshly rendered page; guests can get a cached product page for up to 20 minutes. See [[marketing-reviews-moderation-queue]].
 - **Delete is irreversible and cascades.** Per-row trash and bulk Delete both hard-delete the row and cascade to threaded replies. There is no soft-delete fallback. See [[marketing-reviews-moderation-queue]] and [[marketing-reviews-replies]].
 - **Manual-add always publishes.** The Add new review modal hard-codes `is_approved = 1` server-side, bypassing the arrival-flow policy. See [[marketing-reviews-modals]] and [[marketing-reviews-arrival-flows]].
-- **Plan-cap rejects, not Pendings.** When over the `product_reviews_added_rating` quota, submissions are blocked outright and never reach the queue in any state. See [[marketing-reviews-plan-cap]].
+- **The plan feature gates only adding by hand.** Without `product_reviews_added_rating` the admin's add modals are locked; storefront reviews still arrive in the queue. See [[marketing-reviews-plan-cap]].
 - **`approved_answers` is overloaded.** The same setting key gates *review auto-approval by star rating* AND *reply `is_approved` on creation* — two distinct behaviours on the same key. See [[marketing-reviews-arrival-flows]] and [[marketing-reviews-replies]].
 - **Segment integration survives reinstall.** Uninstall + reinstall of [[apps-product-review]] reactivates any [[marketing-segments]] referencing `product_review.` keys. See [[marketing-reviews-submission-rules]].
 
@@ -92,7 +92,7 @@ Cross-cutting rules that span aspects:
 
 ## Plan gates
 
-This feature is gated by `product_reviews_added_rating` — see [[marketing-reviews-plan-cap]] for the full mapping (numeric, restricted by default, checked on both admin and storefront paths, extendable via feature pack).
+This feature is gated by `product_reviews_added_rating` — see [[marketing-reviews-plan-cap]] for the full mapping (on / off, off unless the plan or a feature pack includes it, checked when a review or question is added by hand).
 
 ## Open questions
 

@@ -7,7 +7,7 @@ aliases: ["Product Review", "Product Reviews", "Reviews + Q&A", "Customer review
 tags: [apps, others, reviews, qa, moderation]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 # Product Reviews (CloudCart Reviews)
@@ -22,7 +22,7 @@ Used by virtually every consumer-facing CloudCart store — reviews are a primar
 
 ## Where to find it
 
-Sidebar → Apps → install → **Product Reviews**.
+Install the **Product Reviews** app from [[apps]]; once installed it opens from Sidebar → **Marketing** → **Apps** → **CloudCart Reviews** (its Settings tab first).
 
 Four sub-pages in the admin UI:
 
@@ -66,9 +66,10 @@ The detailed business rules are distributed across the aspect pages. The headlin
 
 - **Who can review** is store-wide: "All users" or "Only purchased the product" (verified buyer). Verified-buyer eligibility requires a `paid` / `completed` / fulfilled order — see [[apps-product-review-moderation]].
 - **Moderation** has three modes: approve-all, threshold auto-approval, or auto-publish — see [[apps-product-review-moderation]].
-- **Plan gate** `product_reviews_added_rating` caps how many reviews / questions can be created; over-cap submissions are rejected with a message — see [[apps-product-review-moderation]].
+- **Plan gate** `product_reviews_added_rating` (on / off) gates adding a review or question by hand in the admin and the Admin GraphQL API; reviews and questions from the storefront are accepted on any plan — see [[marketing-reviews-plan-cap]].
 - **Settings are store-wide** — no per-product override; suppress reviews on a specific product at the theme level — see [[apps-product-review-settings]].
 - **Reviews are text-only** (no photo / video) and the post-purchase window is bounded by `max_days` (1-365, default 7) — see [[apps-product-review-submission]].
+- **Search engines see the reviews.** On theme storefronts the product page's structured data carries the average rating and up to the 10 newest approved reviews, each with its real author, rating, title, text and date — see [[seo-structured-data]].
 - **Install reactivates dependent segments** and seeds localised "New review added" admin emails — see [[apps-product-review-internals]].
 
 ## Related

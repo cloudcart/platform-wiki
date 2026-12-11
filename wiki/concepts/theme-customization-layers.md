@@ -7,7 +7,7 @@ aliases: ["Theme customization layers", "Theme customisation layers", "Theme lay
 tags: [design, theme, customization, scss, css, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -19,7 +19,9 @@ CloudCart's storefront design is shaped by **three independent customisation lay
 
 1. **Layer 1 — Theme** ([[design-themes]]) — the base template the merchant installs from CloudCart's catalogue (67 themes available, free + paid; ~45 declare `page_builder: true`). Each theme decides the storefront's overall layout, the available module slots, the page-builder block library, the default colour palette, the default typography, and the catalogue of variables the next layer can edit.
 2. **Layer 2 — Theme Editor** ([[design-theme-editor]]) — the visual customiser at `/admin/builder`. The merchant edits the **named variables** the active theme exposes — colours (hex picker, 80–130 per theme), typography (Google Fonts dropdown, 88 families, sizes, weights, styles), image aspect ratios. The values are stored per-theme; saving recompiles the storefront stylesheet to S3 and bumps a cache-buster.
-3. **Layer 3 — Custom CSS/JS** ([[design-custom-assets]]) — the raw-code escape hatch at `/admin/design/custom-assets`. The merchant pastes arbitrary HTML / CSS / JavaScript into a CodeMirror editor; whatever they paste is injected verbatim into the `<head>` of EVERY storefront page. No validation, no sanitisation, no per-page targeting.
+3. **Layer 3 — Custom CSS/JS** ([[design-custom-assets]]) — the raw-code escape hatch at `/admin/design/custom-assets`. Arbitrary HTML / CSS / JavaScript pasted there is injected verbatim into the `<head>` of EVERY storefront page, so a style there hides or restyles any element. No validation, no sanitisation, no per-page targeting.
+
+The wording of any storefront text the theme prints is changed outside these layers, in [[settings-translations]].
 
 Each layer's content survives across the others' changes, but **switching the active Theme hides ALL three layers' content for any non-active theme** — the customisations are scoped per-theme (keyed by the site's `template` slug), so re-installing the previous theme restores its Theme Editor variables AND its Custom CSS/JS. There is no "carry customisations to a new theme" affordance.
 
@@ -67,27 +69,20 @@ What it does NOT cover:
 
 ## Where it applies
 
-The cluster touches three admin screens, all keyed by the site's `template` slug:
-
-- **Layer 1** — [[design-themes]] (catalogue + install + purchase).
-- **Layer 2** — [[design-theme-editor]] at `/admin/builder` (deep-links `?colors`, `?typography`, `?images`).
-- **Layer 3** — [[design-custom-assets]] at `/admin/design/custom-assets`.
-
-The **Header / Footer / Buttons / Grid** modules in [[design-modules]] (deep-linked from the Theme Editor sidebar) sit between Layer 1 and Layer 2 — they're technically Module settings, but they pick from theme-provided layout templates and feel like part of Layer 2's job.
+Layer 1 on [[design-themes]], Layer 2 on [[design-theme-editor]] (`/admin/builder`), Layer 3 on [[design-custom-assets]] (`/admin/design/custom-assets`). The **Header / Footer / Buttons / Grid** modules in [[design-modules]] (deep-linked from the Theme Editor sidebar) pick from theme-provided layout templates and sit between Layer 1 and Layer 2.
 
 ## How it works
 
-Mechanics are documented on each aspect page — see [[theme-customization-themes]] (theme switch + auto-sync), [[theme-customization-editor]] (Save/Reset + recompile + cache-bust), [[theme-customization-custom-assets]] (verbatim injection + cache behaviour), [[theme-customization-cascade]] (specificity cascade), [[theme-customization-plan-gating]] (gates + permissions), [[theme-customization-overlay]] (sister-site overlay).
-
-The cross-cutting truths that hold for all three layers:
+Mechanics are on the aspect pages listed above. The cross-cutting truths that hold for all three layers:
 
 - Every layer is **keyed by the active theme's slug**. Switching themes hides every layer's content for non-active themes; switching back restores it.
 - **Layer 3 wins on equal CSS specificity** — Custom CSS/JS renders AFTER `theme.css` in the `<head>`, so it overrides BOTH the theme's defaults AND the Theme Editor's substituted values when selectors match.
 - **Layer 3 is fully trusted** — no sanitisation, no validation, no preview, no rollback; a typo can break the storefront immediately.
+- **Layer 3 works on the page the theme has already rendered.** CSS restyles the theme's markup: it can hide elements, resize them and change their visual order within the containers the theme outputs. JavaScript runs in the visitor's browser and can move, add or remove elements after the page loads. Neither changes the theme's templates, the blocks a theme draws on its product or home page, or the data the page carries; a different product or home page structure comes from the theme itself (Layer 1) or from a Nitrogen storefront ([[nitrogen-vs-themes]]).
 
 ## Key rules / Examples
 
-The actionable rules sit on the aspect pages — see [[theme-customization-cascade]] for survival/specificity rules, [[theme-customization-editor]] for `stylesheet_version` and token semantics, [[theme-customization-custom-assets]] for the no-cache-flush + global-scope rules.
+See the aspect pages: [[theme-customization-cascade]] (survival and specificity), [[theme-customization-custom-assets]] (global scope, cache behaviour).
 
 ## Related
 

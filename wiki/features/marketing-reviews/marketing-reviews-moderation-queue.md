@@ -7,7 +7,7 @@ aliases: ["Reviews moderation queue", "Pending reviews list", "Reviews table", "
 tags: [marketing, apps, reviews, moderation]
 plan_gates: ["product_reviews_added_rating"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -21,7 +21,7 @@ The Reviews tab inside the Product Reviews app is the merchant's single inbox fo
 
 ## Where to find it
 
-Sidebar → **Apps** → **Product Reviews** (after install) → **Reviews** tab.
+Sidebar → **Marketing** → **Apps** → **CloudCart Reviews** → **Reviews** tab.
 
 Route: `/admin/apps/product_review/reviews`. The tab strip on this app is **Overview**, **Settings**, **Reviews** (this page), **Questions** (only when Q&A is enabled — see [[marketing-reviews-questions-tab]]).
 

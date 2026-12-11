@@ -7,7 +7,7 @@ aliases: ["Existing discount eligibility", "Discount picker filter", "Which disc
 tags: [orders, discount, eligibility, filtering]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -47,8 +47,8 @@ Inactive, expired and used-up discounts are also left out.
 
 The "Choose discount target" dropdown shows ONLY discounts whose target type is one of:
 
-- **all** (*For every product in the cart*) — a percent comes off each line. A flat amount comes off every line in full, once per line, whatever the quantity, and a line can go below zero. Lines holding a product discount are skipped when `code_apply` is off. See [[discount-stacking-amount-by-target]].
-- **order_over** (*Orders over*) — one amount off the order, shown as a row in the totals, while the subtotal is strictly above the threshold.
+- **all** (*For every product in the cart*) — a percent comes off each line. A flat amount comes off every line in full, once per line, whatever the quantity; a line cheaper than the amount saves only what it costs and comes to zero. Lines holding a product discount are skipped when `code_apply` is off. See [[discount-stacking-amount-by-target]].
+- **order_over** (*Orders over*) — one amount off the order, shown as a row in the totals, while the subtotal is strictly above the threshold; at most the subtotal.
 - **shipping** — shipping-cost discount.
 
 Other types — product-targeted, category-targeted, vendor-targeted, selection-targeted, category-vendor — are EXCLUDED even if eligible by every other criterion. A discount limited to a specific product category therefore cannot be applied as an order-level discount via this UI; the merchant uses a per-line discount ([[orders-products]]) instead.

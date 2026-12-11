@@ -7,7 +7,7 @@ aliases: ["GDPR Cookies", "Cookie consent", "Cookie bar", "Cookie wall", "Cookie
 tags: [apps, gdpr, compliance, cookies, consent, privacy]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 11
 ---
 # GDPR → Cookies
@@ -25,7 +25,7 @@ This feature is split into aspect pages, each covering one well-scoped slice:
 - [[apps-gdpr-cookies-bar-wall]] — the storefront presentation: cookie **bar** vs **wall** (the **Cookie Consent Mode** dropdown), the cookie policy page, the texts, the buttons and their Bulgarian labels, and how visitors re-open the settings (a menu link to `#cookie-settings`).
 - [[apps-gdpr-cookies-groups]] — the 5 standard cookie groups taxonomy (`system`, `performance`, `functional`, `targeting`, `consent_mode_for_traffic`), the per-group editor, the **Default state** that sets where a switch starts, and why the `system` group can't be rejected.
 - [[apps-gdpr-cookies-definitions]] — the per-cookie 3-field modal (name / description / technical cookie names), the auto-generated `mapping` slug + duplicate rejection, one-click delete, the `{cookies_table}` storefront placeholder, and the no-auto-scan rule.
-- [[apps-gdpr-cookies-consent-mode]] — Google Consent Mode v2 via the `consent_mode_for_traffic` group: default-off opt-in, the subscription gating (one-time purchases get a 402), and the bulk-activate command.
+- [[apps-gdpr-cookies-consent-mode]] — Google Consent Mode v2 via the `consent_mode_for_traffic` group: default-off opt-in, Basic vs **Advanced mode** (Google tag loaded before consent, cookieless), the subscription gating (one-time purchases get a 402), and the bulk-activate command.
 - [[apps-gdpr-cookies-consent-state]] — the `cc-cookie-consent` browser cookie: its `group:yes|no` structure, the 180-day lifetime, why it is NOT encrypted, the cleanup of declined groups' cookies, the 20-minute group cache, and what asks a visitor again.
 - [[apps-gdpr-cookies-platform-cookies]] — the storefront's own cookies (`_ccs`, `XSRF-TOKEN`, `uuid`, `_ccases`, `ccchc`, `cc`, `cc-history` and others): purpose, lifetime, and why none waits for the prompt.
 - [[apps-gdpr-cookies-behaviour-matrix]] — **every configuration × every visitor action → what actually happens**: any answer dismisses the bar (since 06.11.2026), what the × really does, Accept vs Save settings vs Reject, the bar/wall combinations, and the *"the banner keeps coming back"* support playbook.
@@ -62,7 +62,7 @@ The cluster-wide rule: **when a customer rejects a category, scripts in that cat
 - [[apps-gdpr-settings]] — GDPR app settings.
 - [[apps-gdpr-overview-script-gating]] — how a consent choice gates tracking scripts.
 - [[apps-google-analytics]] / [[apps-google-tags]] / [[apps-google-dynamic]] / [[apps-tiktok-pixel]] / [[apps-facebook-comments]] / [[apps-disqus-comments]] — tracking integrations gated by cookie consent.
-- [[apps-datalayer]] — data layer may be conditionally populated based on consent.
+- [[apps-datalayer]] — the data layer is pushed on every page with no consent condition; consent decides which tags that read it may fire.
 
 ## Open questions
 

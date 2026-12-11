@@ -5,7 +5,7 @@ aliases: ["Category metafields", "Category hero banner", "Category landing page 
 tags: [metafields, metaobjects, use-case, categories, merchandising, seo]
 plan_gates: []
 created: 2026-10-20
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -23,7 +23,7 @@ A category page is often a store's most visited landing page, and a grid of prod
 - a link to a buying guide;
 - the category's frequent questions.
 
-Natively a category has **one** description, an image, a colour, an icon and SEO fields ([[products-categories]]). **Category metafields** add the rest, so every category gets the same rich layout on a Nitrogen storefront without code changes.
+On its Add / Edit form a category has **one** description, an image and SEO fields ([[products-categories]]). **Category metafields** add the rest, so every category gets the same rich layout on a Nitrogen storefront without code changes.
 
 ## Scope
 

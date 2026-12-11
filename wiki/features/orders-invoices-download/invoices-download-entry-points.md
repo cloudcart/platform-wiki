@@ -7,7 +7,7 @@ aliases: ["Invoice download button", "Download invoices button", "Invoice downlo
 tags: [orders, invoices, download, 2fa, ui]
 plan_gates: ["invoices"]
 created: 2026-06-10
-updated: 2026-07-29
+updated: 2026-12-11
 source_count: 7
 ---
 # Invoices bulk download — entry point & 2FA
@@ -16,7 +16,7 @@ source_count: 7
 
 ## Purpose
 
-Documents the **single Download button** that triggers a bulk invoice download, the **two-factor verification** step that gates it, and the response types the frontend reacts to after verification. This is the entry point for the `download_invoices` action; note that the download currently covers **all** invoiced orders regardless of the applied filter (see [[invoices-download-scope]]).
+Documents the **single Download button** that triggers a bulk invoice download, the **two-factor verification** step that gates it, and the response types the frontend reacts to after verification. This is the entry point for the `download_invoices` action; the download covers the invoices the applied filter shows (see [[invoices-download-scope]]).
 
 ## Where to find it
 

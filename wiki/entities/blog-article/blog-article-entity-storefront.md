@@ -4,7 +4,7 @@ nav_path: "Entity → Blog Article → Storefront & modules"
 aliases: ["Blog Article storefront", "Blog Article modules", "recentArticles", "blog-list module", "Article inline images", "Article relationships", "Blog index page", "Article relations"]
 tags: [entity, blog, marketing, content, storefront, modules]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -20,7 +20,7 @@ This aspect covers where a **[[blog-article|Blog Article]]** surfaces on the cus
 
 - **Blog index** — the `/blog` reverse-chronological list page.
 - **`recentArticles`** / **`blog-list`** — storefront modules that embed article cards.
-- **Article page** — the `/blog/<slug>` single-article view.
+- **Article page** — the `/article/<slug>` single-article view.
 
 ## Key Attributes
 
@@ -41,13 +41,13 @@ A Blog Article:
 - The blog index (`/blog`) lists all Published articles in reverse-chronological order.
 - The blog category page (`/blog/category/<slug>`) lists articles in that category.
 - The blog tag page (`/blog/tag/<slug>`) lists articles with that tag.
-- The article page (`/blog/<slug>`) renders the article body, comments, and related articles.
+- The article page (`/article/<slug>`) renders the article body, comments, and related articles.
 - Storefront modules `recentArticles` and `blog-list` embed article cards on category pages, the home page, or static pages — see [[design-module-blog-article]].
 - Newsletter campaigns frequently link to articles as teaser content.
 
 ### Modules surface only Published, recent articles
 
-The `recentArticles` module and the `blog-list` module surface only articles in the computed Published state (`active = yes` and `published_at <= now` — see [[blog-article-entity-lifecycle]]). Drafts and Scheduled articles do not appear. Pinning specific articles above the chronological order is via `sort_order`.
+The `recentArticles` module and the `blog-list` module surface only articles in the computed Published state (`active = yes` and `publish_date <= now` — see [[blog-article-entity-lifecycle]]). Drafts and Scheduled articles do not appear. Pinning specific articles above the chronological order is via `sort_order`.
 
 ### Inline images in body are mirrored to storage asynchronously
 
@@ -60,7 +60,7 @@ The article briefly references the external URL on the storefront until the task
 
 ## Where it appears
 
-- The storefront blog index, category, tag, and article pages (`/blog`, `/blog/category/<slug>`, `/blog/tag/<slug>`, `/blog/<slug>`).
+- The storefront blog index, category, tag, and article pages (`/blog`, `/blog/category/<slug>`, `/blog/tag/<slug>`, `/article/<slug>`).
 - [[design-module-blog-article]] — the `recentArticles` / `blog-list` storefront module.
 - [[blog-article]] — entity hub.
 

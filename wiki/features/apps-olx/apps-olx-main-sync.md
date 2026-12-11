@@ -1,13 +1,13 @@
 ---
 type: feature
 nav_path: "Apps → OLX → Sync behaviour"
-route_name: apps.olx.configuration
-route_path: /admin/apps/olx/configuration
+route_name: apps.olx.settings
+route_path: /admin/apps/olx/settings
 aliases: ["OLX sync", "OLX stock sync", "OLX status sync", "OLX delete sync", "OLX price sync", "sync_quantity", "sync_status", "sync_delete"]
 tags: [apps, olx, marketplace, sync, inventory, status]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # OLX — sync behaviour (stock / status / delete / price)
@@ -20,7 +20,7 @@ How CloudCart product state propagates to OLX adverts after they're published. T
 
 ## Where to find it
 
-Sidebar → Apps → OLX → **Configuration tab** for the auto-sync toggles ([[apps-olx-configuration]]), and the **Products tab** ([[apps-olx-products]]) for the manual bulk price re-sync action. Route: `/admin/apps/olx/configuration`.
+Sidebar → Apps → OLX → **Settings tab** for the auto-sync toggles **Status synchronization**, **Delete sync** and **Stock synchronization** ([[apps-olx-settings]]), and the **Products tab** ([[apps-olx-products]]) for the manual bulk price re-sync action. Route: `/admin/apps/olx/settings`.
 
 ## What the merchant can do here
 
@@ -63,7 +63,7 @@ When the merchant selects multiple product IDs and submits them together, the pl
 ## Related
 
 - [[apps-olx]] — hub.
-- [[apps-olx-configuration]] — Configuration tab where the sync toggles live.
+- [[apps-olx-settings]] — Settings tab where the sync toggles live.
 - [[apps-olx-products]] — Products tab with the bulk price re-sync + bulk publish actions.
 - [[apps-olx-history]] — operation log for sync results / failures.
 - [[inventory-tracking]] — the native inventory model behind stock auto-sync.

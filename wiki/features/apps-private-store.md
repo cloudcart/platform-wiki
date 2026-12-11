@@ -7,7 +7,7 @@ aliases: ["Private Store", "B2B Store", "Login-required store", "Wholesale store
 tags: [apps, administration, b2b, access-control, storefront-mode]
 plan_gates: ["private-store"]
 created: 2026-05-22
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 # Private Store (B2B / login-required mode)
@@ -73,7 +73,11 @@ The merchant can whitelist specific Pages (Privacy Policy, About Us, etc.) so th
 
 ### Binary access — no per-customer-group tiers
 
-Gating only checks whether the visitor is logged in (and, if the email-confirmation policy is on, whether email is confirmed). There is no check against [[customers-custom-groups]]: once logged in, a customer sees the entire catalog regardless of group. For group-based visibility (VIP-only products, B2B-tier pricing), combine Private Store with [[customers-custom-groups]] and per-product / per-category group restrictions on the catalog itself.
+Gating only checks whether the visitor is logged in (and, if the email-confirmation policy is on, whether email is confirmed). There is no check against [[customers-custom-groups]]: once logged in, a customer sees the entire catalog regardless of group. Customer groups decide discounts, cart rules and segments ([[customer-group-targeting]]), not which products a customer sees ([[product-visibility]]).
+
+### Administrators pass only as customers
+
+The wall checks for a storefront customer session only. Being signed in to the admin panel does not open the storefront: an administrator is sent to the login form like any visitor, and browses or places a test order with a customer account — their own, or a customer's through [[customers-sign-in]].
 
 ### Standard registration form — no bespoke fields
 
@@ -81,7 +85,7 @@ There is no separate "request access" form; the customer fills the regular store
 
 ### Approval workflow — no native queue or notification
 
-There is no Private Store-specific pending queue, no "approve all" button, and no automatic notification when a customer lands in a pending state. Pending registrations appear in the standard [[customers]] list filtered by inactive; the merchant bulk-approves via multi-select + edit. Workaround for notifications: use [[apps-workflow]] to trigger an email on customer creation.
+There is no Private Store-specific pending queue, no "approve all" button, and no automatic notification when a customer lands in a pending state. Pending registrations appear in the standard [[customers]] list filtered by inactive; the merchant bulk-approves via multi-select + edit. A new registration fires the `customer.created` webhook, which an external system can act on ([[settings-hooks-events]]).
 
 ### Private Store vs Membership — different layers, combinable
 
@@ -103,7 +107,7 @@ This feature is gated by the `private-store` plan-feature (see [[plan-gates]], [
 |---|---|---|
 | `private-store` | Boolean (plan-level enable) | Whether the merchant can install the Private Store app + activate the storefront-wide login wall. |
 
-`private-store` is access-shaped (boolean): lower plans get redirected to the per-feature upsell at [[plan-features]] or a plan-upgrade panel, and must upgrade (or use a pack that flips it on for the pack's duration). The app is included on Pro / Business / Enterprise tiers by default in most catalogs.
+`private-store` is access-shaped (boolean): lower plans get redirected to the per-feature upsell at [[plan-features]] or a plan-upgrade panel, and must upgrade (or use a pack that flips it on for the pack's duration).
 
 ## Related
 

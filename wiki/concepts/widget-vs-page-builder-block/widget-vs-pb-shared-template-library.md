@@ -5,7 +5,7 @@ aliases: ["25-template library", "Shared form templates", "Module form templates
 tags: [design, modules, page-builder, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -31,7 +31,7 @@ Covered:
 
 Not covered:
 
-- Where each block actually renders on the storefront — theme-specific Smarty templates outside the wiki's scope.
+- Where each block sits on each theme's pages.
 - Per-template field lists (what fields the `banner` template exposes, etc.) — see the individual `design-modules-*` feature pages.
 - How `theme.json` declares which blocks live in the page-builder palette — see [[design-themes]].
 
@@ -40,7 +40,7 @@ Not covered:
 - **Dual-surface template vs. Page-Builder–only template**: ~13 templates (`banner`, `text`, `carousel`, `showcase`, `product-showcase`, etc.) work for both module instances AND Page Builder blocks. ~12 templates (`code`, `cc_form`, `order-details`, `add-to-cart`, `bundle-products`, `blog-list`, `button`, etc.) are Page-Builder–only — no current theme declares them as module instances.
 - **Module form vs. block form (same template)**: the form fields are identical — what changes is the storage layer and lifecycle around it. See [[widget-vs-pb-module-mechanics]] vs [[widget-vs-pb-block-mechanics]].
 - **App-conditional vs. always-available**: a few templates (`yotpo-reviews`, `brand-model`, `product_review`, `request_review`, `store_locations`) only register when the corresponding app is installed.
-- **Form template vs. storefront render template**: the 25 files are admin-side form templates. The storefront render of each module / block is a separate Smarty template that the theme ships.
+- **Form template vs. storefront render template**: the 25 files are admin-side form templates. The storefront markup of each module / block is a separate template: the platform's shared one, unless the active theme ships its own version of that block.
 
 ## Where it applies
 
@@ -83,7 +83,7 @@ About 12 templates appear ONLY in the Page Builder palette — no current theme 
 | `title` | Section title block. |
 | `separator` | Horizontal separator block. |
 | `video` | Video block. |
-| `cc_form` | CloudCart form block (registration / contact). |
+| `cc_form` | Embedded subscription form: a Subscribe Forms form of type form ([[design-module-pb-cc-form]]). |
 | `product` | Product-detail block. |
 | `product_review` | Product-review form block (requires Product Review app). |
 | `request_review` | Request-review form block (requires Product Review app). |
@@ -109,7 +109,9 @@ Both module instances and Page Builder blocks render server-side via the **legac
 
 - The `theme.json` declaration of available module instances + their slot locations.
 - The `theme.json` declaration of available page-builder block types + per-page-type restrictions.
-- The Smarty templates that turn saved module / block JSON into rendered HTML.
+- The stylesheet (colours, fonts, spacing) that styles the rendered blocks.
+
+The markup each block renders comes from the platform's **shared block templates**, used on every theme. A theme replaces a block's markup only when it ships its own version of that block; the built-in themes do this mainly for product lists, showcases, the product-page image gallery and the navigation menu. The **Images** block (`banner`: grid, slider and lightbox) has no theme-specific version in any built-in theme, so its markup and slider / lightbox behaviour are the same on every theme, on Dynamic pages and in module slots alike; the active theme's stylesheet still decides its colours and spacing.
 
 A theme that doesn't declare a particular block type in its page-builder block library cannot render Dynamic pages that use that block — the block falls back to a placeholder (see [[widget-vs-pb-theme-switch-behavior]]).
 

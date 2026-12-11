@@ -7,8 +7,8 @@ aliases: ["Plan purchase rules", "Plan purchase cart-reset", "Plan LTA override"
 tags: [plans, purchase, business-rules, lta, downgrade, proration]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
-source_count: 4
+updated: 2026-12-11
+source_count: 5
 ---
 
 > Part of [[plans-purchase]]. See the hub for the other aspects (billing cycle, recommended add-ons, plan detail view, checkout panel, subscription outcomes, discount codes).
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-This page catalogues the **non-obvious behaviours** that govern entry into and exit from the plan-purchase flow — cart reset on entry, single-variant constraint, LTA-contract overrides, German free-plan record swap, no-proration on billing-cycle switch, downgrade gating semantics, and centrally-flagged recommendations. These are the rules the support LLM cites when a merchant says *"I switched to yearly and lost my unused monthly time — is that normal?"* or *"Why can't I open the upgrade flow?"*.
+This page catalogues the **non-obvious behaviours** that govern entry into and exit from the plan-purchase flow — cart reset on entry, single-variant constraint, LTA-contract overrides, German free-plan record swap, the credit on a mid-period plan or cycle change, downgrade gating semantics, and centrally-flagged recommendations. These are the rules the support LLM cites when a merchant says *"I switched to yearly mid-month — what happens to the days I already paid for?"* or *"Why can't I open the upgrade flow?"*.
 
 ## Where to find it
 
@@ -25,7 +25,7 @@ The rules apply across `/admin/plan/{mapping}/purchase` and `/admin/plan/{mappin
 
 ## What the merchant can do here
 
-This page is not a screen — it's the rule catalogue. Use it to look up what *happens* when the merchant does X (clicks *Upgrade now*, switches billing cycles, downgrades to a smaller plan, etc.).
+This page is not a screen — it's the rule catalogue. Use it to look up what *happens* when the merchant does X (clicks **Choose `{plan name}`**, switches billing cycles, downgrades to a smaller plan, etc.).
 
 ## Settings & fields
 
@@ -79,9 +79,13 @@ When the merchant clicks the Checkout button, a `checkout` event is pushed to th
 
 The PlanPanel posts to an internal bulk-cart promo endpoint that returns a JSON success response with `redirect: /admin/checkout` after seeding the cart. The merchant is then on the standard admin checkout (see [[plans-purchase-checkout-panel]]) to pick a payment method and confirm. The actual money movement + subscription creation happen during checkout — not on the PlanPanel.
 
-### Switching billing cycles — no proration
+### Switching plan or billing cycle mid-period — unused days are credited
 
-There is NO proration logic when switching between Monthly and Yearly. When a merchant on Pro Monthly switches to Pro Yearly through the **Current plan** option on the purchase screen, they pay a FULL new term and their old monthly subscription is cancelled. Any unused monthly time is NOT credited back. The merchant should switch at the end of a billing cycle to avoid losing time.
+A change to another plan, or to another cycle of the same plan (e.g. Pro Monthly → Pro Yearly through the **Current plan** option), before the paid period ends buys a full new cycle that starts that day. The unused days of the old period are credited against the new price; a credit larger than the price becomes extra days. Re-buying the same plan with the same cycle is an early renewal and is charged in full. See [[subscription-plan-change-credit]] for the conditions, the calculation and a worked example.
+
+### A plan the store's revenue has outgrown is refused
+
+When the store's revenue over the last 6 months has passed a plan's revenue limit by 10%, that plan cannot be bought, also as a downgrade: *"Your store's revenue for the last 6 months exceeds the limit of this plan. Please choose a higher plan."* See [[subscription-plan-turnover]].
 
 ### Downgrade outcomes — data preserved, gates take effect immediately
 
@@ -95,7 +99,8 @@ There is NO downgrade-specific data cleanup. When a merchant downgrades to a pla
 
 - [[plans-purchase]] — hub.
 - [[plans]] — catalog of plans (the entry point that may redirect to LTA contract).
-- [[plans-purchase-billing-cycle]] — the variant picker affected by the no-proration rule.
+- [[plans-purchase-billing-cycle]] — the variant picker.
+- [[subscription-plan-change-credit]] — the credit for unused days on a mid-period plan or cycle change.
 - [[plans-purchase-recommended-addons]] — the centrally-flagged add-ons + DE bypass.
 - [[plans-purchase-subscription-outcomes]] — the confirm-step rules (invoice/card required, LTA conflict, per-item success).
 - [[plan-gates]] — the limit-reached / feature-not-enabled screens that funnel merchants here.

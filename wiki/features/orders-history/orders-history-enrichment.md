@@ -7,7 +7,7 @@ aliases: ["Order history enrichment", "History view-time lookups", "History loca
 tags: [orders, history, audit, i18n, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -43,7 +43,7 @@ No editable settings. The enrichment lookups, in summary:
 
 ### Messages render via translation keys (locale-aware)
 
-The `message` column stores a TRANSLATION KEY (e.g., `order_payment_paid`). At display time the platform translates it using the current admin's locale, prefixed with `order.history.label.`. So the same audit log renders in Bulgarian for a Bulgarian admin and in English for an English admin — the data layer is locale-agnostic.
+The `message` column stores a TRANSLATION KEY (e.g., `order_payment_paid`). At display time the platform translates it using the current admin's locale, prefixed with `order.history.label.`. So the same audit log renders in Bulgarian for a Bulgarian admin and in English for an English admin — the data layer is locale-agnostic. Where no admin is viewing — the order slips of a **Bulk print** run, which is prepared in the background ([[apps-bulk-print]]) — the history on the slip is rendered in the store's admin language setting.
 
 ### `message_data` app references render via the apps catalogue
 

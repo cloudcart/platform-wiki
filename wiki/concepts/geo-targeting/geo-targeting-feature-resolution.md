@@ -5,7 +5,7 @@ aliases: ["Per-feature zone resolution", "Multi-match resolution", "Tax country-
 tags: [shipping, tax, fees, discounts, geo, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 1
 ---
 
@@ -23,7 +23,7 @@ There are also feature-specific **scope restrictions** on what counts as a match
 
 Covered:
 
-- The per-feature multi-match resolution table (shipping, tax-VAT, tax-fees, discounts, customer groups, Cart Rules).
+- The per-feature multi-match resolution table (shipping, tax-VAT, tax-fees, discounts).
 - The **country-only matching rule for tax** — the single most common merchant misconfiguration.
 - "Rest of world" fallback semantics.
 - Design implications (when to overlap zones intentionally).
@@ -48,8 +48,6 @@ Not covered:
 | **Tax rules (VAT)** | EXACTLY ONE rule applies. Regional rules beat rest-of-world. Between two regional rules that both match, the most recently created wins. See [[tax-computation]]. |
 | **Tax rules (Fees)** | ALL matched fees stack additively. Three fees match → three separate fee lines. |
 | **Discount targets** | A customer who matches multiple geo-scoped discounts can have all of them applied (subject to [[discount-stacking]] rules). |
-| **Customer groups** | One group is in effect per customer; the merchant's group-assignment logic decides which one wins. |
-| **Cart Rules** | All matching rules fire in their configured order. See [[apps-cart-rules]]. |
 
 ## Design implications
 
@@ -101,7 +99,7 @@ A polygon-based zone "Sofia metro" containing only operation 9 (polygon = "Sofia
 - [[shipping-calculation]] — all-matched, customer chooses.
 - [[tax-computation]] — country-only, most-recent-wins.
 - [[discount-stacking]] — multi-zone discounts can compound subject to stacking.
-- [[settings-taxes]] / [[settings-shipping]] / [[marketing-discounts]] / [[settings-payment-providers]] / [[apps-cart-rules]] — the consuming features.
+- [[settings-taxes]] / [[settings-shipping]] / [[marketing-discounts]] / [[settings-payment-providers]] — the consuming features. Customer groups and [[apps-cart-rules]] take no zone.
 
 ## Related
 
@@ -115,7 +113,6 @@ A polygon-based zone "Sofia metro" containing only operation 9 (polygon = "Sofia
 - [[settings-payment-providers]] — fees stacking by zone.
 - [[marketing-discounts]] — discount geo-scoping.
 - [[customers-custom-groups]] — customer-group region restrictions.
-- [[apps-cart-rules]] — geo-conditional Cart Rules.
 
 ## Open Questions
 

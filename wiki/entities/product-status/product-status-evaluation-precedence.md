@@ -4,7 +4,7 @@ nav_path: "Entity → Product Status → Evaluation precedence"
 aliases: ["Product Status priority chain", "Product Status evaluation order", "Out-of-stock override", "Bundle stock evaluation", "Status sorting auto-assignment", "Continue selling status precedence"]
 tags: [entity, catalog, products, statuses, precedence]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -54,7 +54,7 @@ When the merchant creates a new Conditional Status, the platform auto-assigns `s
 
 ### Evaluated per variant, one badge at a time
 
-The chain runs against a **variant's** own quantity and minimum, not the product's total. A listing card shows the status of the product's default variant; the product page shows the status of the selected variant, so it can change as the shopper picks another size or colour. One badge shows at a time; there is no separate per-variant status setting, and the theme also greys out unavailable variants in the picker. See [[products-statuses-evaluation]].
+The chain runs against a **variant's** own quantity and minimum, not the product's total. A listing card shows the status of the product's default variant; the product page shows the status of the selected variant, so it can change as the shopper picks another size or colour. One badge shows at a time; there is no separate per-variant status setting — the custom in-stock / out-of-stock pickers (**Product status in stock** / **Product status out of stock**) sit on the product's Inventory card and apply to all its variants, and the theme also greys out unavailable variants in the picker. See [[products-statuses-evaluation]].
 
 ### What the merchant CANNOT do at evaluation time
 

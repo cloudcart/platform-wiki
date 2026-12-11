@@ -5,7 +5,7 @@ aliases: ["uses counter", "max_uses", "maxused_user", "discounts_used_statuses",
 tags: [marketing, discounts, stacking, uses, counters, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -19,7 +19,7 @@ Every [[discount|Discount]] has a **`uses`** counter and (optionally) a **`max_u
 
 The most important property: **`uses` is recomputed from scratch on every order status change of any order using the discount, NOT incremented per redemption.**
 
-The recompute counts every distinct order in one of the **counted statuses**, configured globally via the **`discounts_used_statuses`** setting on [[settings-statuses]]. The default counted statuses are:
+The recompute counts every distinct order in one of the **counted statuses**, configured globally via the **`discounts_used_statuses`** setting (the **Statuses** button on the Discounts list, [[discounts-lifecycle]]). The default counted statuses are:
 
 - `paid`
 - `completed`
@@ -34,7 +34,7 @@ Covered:
 - The recompute-from-scratch model + the `discounts_used_statuses` setting.
 - Auto-decrement on cancel / refund (recovers `max_uses` slots) under the default statuses.
 - Symmetric re-count on recovering a cancelled order back to a counted status.
-- The 10-second async delay on the recompute.
+- When the recount runs: at once, plus a fallback 10 seconds later.
 - Code PRO per-child recompute + parent `SUM(uses)` aggregation.
 - The Container discount's own count; an individual code has no counter.
 - `maxused_user` per-customer cap and what it counts.
@@ -49,12 +49,12 @@ Not covered here:
 
 - **Recomputed vs incremented** — most platforms increment a counter on every redemption. CloudCart recomputes from scratch on every status change of every order using the discount. The recompute is the **only** mechanism that updates `uses`.
 - **`uses` vs `max_uses` vs `maxused_user`** — `uses` is the live count. `max_uses` is the cap across the whole discount. `maxused_user` is a per-customer cap that runs in parallel with `max_uses`.
-- **Counted vs uncounted statuses** — controlled by the global `discounts_used_statuses` setting on [[settings-statuses]]. Default counted = `paid`, `completed`, `fulfilled`.
+- **Counted vs uncounted statuses** — controlled by the global `discounts_used_statuses` setting (the **Statuses** button on the Discounts list, [[discounts-lifecycle]]). Default counted = `paid`, `completed`, `fulfilled`.
 - **Code PRO vs Container counter semantics** — Code PRO recomputes **per code** individually, then sets the campaign's `uses = SUM(code.uses)`. A Container discount has its own `uses`, recounted like all others. An individual Container code has no counter, and an order does not use it up.
 
 ## Where it applies
 
-- **Every order status change** (on [[orders-status-change]]) triggers the recompute on the affected discount(s). The recompute is dispatched **asynchronously with a 10-second delay**. It sends no webhook.
+- **Order placement and every order status change** (on [[orders-status-change]]) run the recount on the order's discounts at once, and queue a second recount about **10 seconds later** as a fallback for a recount that failed or a status change that skipped the first one (payment notifications). It sends no webhook.
 - **Checkout** reads `uses` against `max_uses` at attachment time — when `uses >= max_uses`, the discount becomes invisible to customers (no more attachments).
 - **`maxused_user` per-customer cap** runs for logged-in customers, on codes at entry and on no-code Orders over and Countdown.
 - **[[orders-discount-add]]** — adding a discount from the admin runs no customer limits.
@@ -94,7 +94,7 @@ If the count reaches `maxused_user`, the code is refused for that customer with 
 - [[discount-code]] — Container code entity (no independent `uses`).
 - [[order-status-workflow]] — decides whether an order counts.
 - [[orders-status-change]] — the transition event that fires the async recompute.
-- [[settings-statuses]] — `discounts_used_statuses` setting.
+- [[discounts-lifecycle]] — `discounts_used_statuses` setting.
 - [[customer]] — `customer_id` is the identity for `maxused_user`.
 - [[marketing-discounts-code-pro]] — per-code `uses` + campaign `SUM(uses)` aggregation.
 - [[marketing-discounts-codes]] — Container codes; no counter of their own.

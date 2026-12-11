@@ -7,7 +7,7 @@ aliases: ["OLX Settings", "OLX credentials", "OLX country setup", "Connect to OL
 tags: [apps, olx, marketplace, settings, oauth]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-11
+updated: 2026-12-11
 source_count: 2
 ---
 # OLX → Settings
@@ -74,7 +74,7 @@ Region / City / District are an **autocomplete cascade**: each field depends on 
 ### Other saved settings
 
 - `download_category` — the default CloudCart category for products imported **from** OLX via the [[apps-olx-adverts]] tab's Download action. Optional; without it, an imported product may have no category.
-- Sync flags `sync_status`, `sync_delete`, `sync_quantity`, plus `is_discount`, `title_trim` — control publish/sync behaviour.
+- Switches **Status synchronization** (`sync_status`), **Delete sync** (`sync_delete`), **Stock synchronization** (`sync_quantity`), **Use a discounted price** (`is_discount`) and **Trim titles** (`title_trim`), and the **Category when downloading** picker — this tab is where the auto-sync toggles live ([[apps-olx-main-sync]]).
 - OAuth tokens (access + refresh) are stored separately on the app instance after Connect.
 
 ## Business rules
@@ -87,9 +87,9 @@ Before any other OLX tab works, the merchant must complete OAuth. The returned t
 
 The integration treats itself as **configured** (`is_configured`) only when all six are set: `endpoint_id`, `first_name`, `last_name`, `phone`, `region_id`, `city_id`. District is optional. Until all six are filled, the integration shows "not configured" and the other OLX tabs stay gated / may behave unpredictably.
 
-### Automatic token refresh — refresh token valid 1 month
+### Token renewal and re-authorization
 
-The access token auto-refreshes using the stored refresh token. The refresh token itself is valid for **one month** from issuance; after a month of inactivity the merchant must re-authorize.
+The access token is renewed with the stored refresh token within a rolling one-month window that each renewal moves forward; when the window has passed, the merchant presses **Connect** again. Re-authorizing through **Connect** or the edit pencil keeps the mappings and adverts. What an expired connection looks like is on [[apps-olx-main-connection]].
 
 ### Changing Country is heavy
 

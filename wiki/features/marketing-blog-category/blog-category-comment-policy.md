@@ -7,7 +7,7 @@ aliases: ["Blog category comment policy", "Blog comment policy", "Automatic comm
 tags: [marketing, blog, content, categories, comments]
 plan_gates: ["blog_categories"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -35,7 +35,7 @@ Sidebar → **Marketing** → **Blog** → **Category** → open a category's cr
 
 The **Comments settings** card has two controls that **share the same v-model** (`category.comments`):
 
-- **Automatic comments approval** switch (reverse-positioned label) — uses `true-value="automatic"` + `false-value="no"`. When ON, `category.comments = 'automatic'`. When it flips OFF, `category.comments = 'no'` (default), but the merchant can then re-pick the radio.
+- **Automatic comments approval** switch (reverse-positioned label) — uses `true-value="automatic"` + `false-value="no"`. When ON, `category.comments = 'automatic'`. When it flips OFF, `category.comments = 'no'`, but the merchant can then re-pick the radio.
 - An **HR divider** separates the switch from the radio group.
 - **Comments radio** (`name="comments"`, non-stacked horizontal layout) — disabled when `category.comments === 'automatic'` or while saving. Two mutually exclusive options:
   - **Turn off comments** → `comments='no'` (storefront refuses submissions outright).
@@ -75,9 +75,9 @@ To change comment policy for a single article only, the merchant has to **move t
 
 When the merchant submits an invalid `comments` value (anything outside `no` / `moderator` / `automatic`), the validation error is keyed to `comments_error` rather than `comments` — the modal's radio group binds to `comments`, so an unknown value surfaces via a separate field name. In practice merchants only see the three legit options via the switch + radio, so this rarely surfaces.
 
-### Auto-created categories default to `automatic`
+### New categories default to `automatic`
 
-When [[apps-blog-csv-import]] auto-creates a category on import, the new category defaults to `comments=automatic` unless overridden. See [[blog-category-lifecycle]] for the auto-create-on-import flow.
+A category created by hand with **+ Add blog category** (or **Create category** in the article editor) opens with **Automatic comments approval** on, so it is saved as `comments=automatic` unless the merchant changes it. When [[apps-blog-csv-import]] auto-creates a category on import, the new category defaults to `comments=automatic` unless overridden. See [[blog-category-lifecycle]] for the auto-create-on-import flow.
 
 ### Third-party commenting overrides this setting
 

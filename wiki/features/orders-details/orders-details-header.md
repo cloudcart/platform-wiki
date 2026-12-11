@@ -3,12 +3,12 @@ type: feature
 nav_path: "Orders → Details → Header"
 route_name: admin.orders.details
 route_path: /admin/orders/details/:order_id
-aliases: ["Order header", "Order details header", "Order breadcrumb", "Order toolbar", "Header actions toolbar", "Draft alert", "Issue return button", "Why does my paid order show Fulfilled"]
+aliases: ["Разпечатай поръчка", "Order header", "Order details header", "Order breadcrumb", "Order toolbar", "Header actions toolbar", "Draft alert", "Issue return button", "View proforma", "Send the proforma again", "Виж проформа", "Изпрати проформата отново", "Why does my paid order show Fulfilled"]
 tags: [orders, order-details, header, toolbar, status-pill, draft, returns]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
-source_count: 5
+updated: 2026-12-11
+source_count: 6
 ---
 
 > Part of [[orders-details]]. See the hub for the other aspects (products, addresses, payment, shipping, history, actions, known issues).
@@ -21,7 +21,7 @@ The top strip of the order details page: breadcrumb + status pill on the left, p
 
 ## Where to find it
 
-Always visible at the top of `/admin/orders/details/<order_id>` — the merchant doesn't need to scroll. Status changes happen here (via the pill) and most "one-shot" order-level actions (print, copy link, cancel, archive) live in the right-hand toolbar.
+Always visible at the top of `/admin/orders/details/<order_id>`; the status pill and the one-shot order actions (print, copy link, cancel, archive) live here.
 
 ## Aspect pages
 
@@ -37,7 +37,7 @@ Always visible at the top of `/admin/orders/details/<order_id>` — the merchant
 
 ### Status pill — inline change
 
-The breadcrumb's status chip is loaded async (`admin.orders.status.load`). Clicking it opens a popover with the available statuses; selecting one calls `admin.orders.change-status` with the new status. Allowed transitions depend on the merchant's [[settings-statuses]] taxonomy. The full status-change flow + side effects is on [[orders-status-change]].
+Clicking the breadcrumb's status chip opens a popover with the available statuses. Allowed transitions depend on the merchant's [[settings-statuses]] taxonomy. The full status-change flow + side effects is on [[orders-status-change]].
 
 ### Header actions toolbar (right side)
 
@@ -46,9 +46,11 @@ The toolbar's contents are state-conditional and app-conditional. **A draft orde
 | Action | When visible | What it does |
 |--------|--------------|--------------|
 | **View invoice** | Only when an Invoicing app is active AND a raw invoice number exists on the order | Opens the invoice PDF in a new tab. Full flow: [[orders-invoice]]. |
-| **Issue return** | Only when the order is returnable — see below | Opens the return modal (Full return / Partial return). Full flow: [[orders-details-returns]] → [[orders-returns]]. |
-| **Print order** | Always | Opens the print dialog (uses the merchant's `print_body` setting from [[settings-invoicing]] if configured, otherwise the default body). Full flow: [[orders-receipt]]. |
-| **Copy checkout link** | Only when order is NOT completed / paid / refunded AND fulfillment is not fulfilled | Copies an encrypted checkout-resume URL — used to send a payment link to the customer if the order is still pending. |
+| **View proforma** (*Виж проформа*) | Only while the order gets a proforma: bank transfer payment, no invoice number, proformas on | Opens the proforma PDF in a new tab; the tooltip names the latest proforma's date. See [[proforma-invoice]]. |
+| **Send the proforma again** (paper-plane icon) | Same as View proforma | After the confirmation *"The proforma will be issued with today's date and sent to the customer. Continue?"* the proforma is re-dated to today and e-mailed to the customer. |
+| **Issue return** | Only when the order is returnable — see below | Opens the return modal (Full return / Partial return / Refund an amount). Full flow: [[orders-details-returns]] → [[orders-returns]]. |
+| **Print order** (*Разпечатай поръчка*) | Always | Opens the print dialog (uses the store's own Packing slip / Order print template, the `print_body` setting on [[settings-invoicing-html-templates]], if saved; otherwise the default slip). |
+| **Copy checkout link** | Only when order is NOT completed / paid / refunded AND fulfillment is not fulfilled | Copies an encrypted checkout-resume URL. The page it opens accepts a new payment for any order that is not completed, paid or refunded, a `cancelled` one included; an order with no digital product must also not be fulfilled. |
 | **imos3d XML download** | Only when imos3d app is installed AND the order has imos3d metadata | Downloads the XML feed for the imos3d / furniture pipeline. |
 | **3-dot dropdown** | Always when at least one of the below is allowed | Conditional menu — see next table. |
 
@@ -56,9 +58,9 @@ The toolbar's contents are state-conditional and app-conditional. **A draft orde
 
 | Menu item | When visible | What it does |
 |---|---|---|
-| **Cancel order** | Menu item: `pending` + `quantity_enough` only (pill: see below) | Confirmation *"Are you sure?"* dialog → status transitions to `cancelled`. Restocks lines per [[inventory-restock]]. |
+| **Cancel order** (*Откажи поръчката*) | Menu item: `pending` + `quantity_enough` only (pill: see below) | Confirmation *"Are you sure?"* dialog → status transitions to `cancelled`. Restocks lines per [[inventory-restock]]. |
 | **Archive / Unarchive** | Only for `completed` / `cancelled` orders | Toggles the archived flag. Archived orders are filtered out of default views unless **Archived = Yes**. |
-| **Mark as completed** | Only when `order.status == 'paid'` AND `status_fulfillment == 'fulfilled'` | Promotes status to `completed`. Fires the Completed status's customer notification email if the per-status email toggle is ON in [[settings-statuses]]. |
+| **Mark as completed** | Only when `order.status == 'paid'` AND `status_fulfillment == 'fulfilled'` | Promotes status to `completed`. Sends the shared status-change email when the order's `notify_customer` is on and the template is active ([[order-status-side-effects-customer-email]]). |
 
 ### There is no longer a "Credit note" dropdown
 
@@ -73,7 +75,7 @@ The header itself has no editable fields — every control is an action button o
 
 - Status taxonomy: [[settings-statuses]].
 - Invoice / credit-note numbering: [[settings-invoicing]].
-- Print body template (`print_body`): [[settings-invoicing]].
+- Print body template (`print_body`): [[settings-invoicing-html-templates]].
 - Lock-orders timing (governs when the page is accessible to another moderator): `lock_orders` + `lock_orders_time` on **Settings → General** ([[settings-general-operational-toggles]]) — see [[orders-details-known-issues]].
 
 ## Business rules
@@ -88,23 +90,21 @@ The one-click **Cancel order** menu item shows only for a `pending` order with e
 
 ### When "Issue return" is shown
 
-The action appears only when the order is **returnable**: it has not already been fully returned, its status is not one of the negative statuses (cancelled / refunded / voided / failed / chargebacked / disputed / timeouted), and it has either an **invoice number** already or has reached the point where one would be issued (`paid` / `completed` / fulfilled / fully digital). A pending, un-invoiced order is therefore NOT returnable and shows no Issue-return button — cancel it instead.
+The action appears only when the order is **returnable**: not fully returned, not in a negative status, and invoiced or at the point where an invoice would be issued. A pending, un-invoiced order shows no Issue-return button. Full rule: [[orders-details-returns]].
 
 ### Side effects of save
 
-Any header-level action that changes status runs the platform's full save pipeline — see [[orders-details]] business rules and [[order-processing-pipeline]] for the chained effects (stock recompute, invoice numbering, customer income totals, webhook, audit log).
+Any header-level action that changes status runs the full save pipeline — see [[order-processing-pipeline]] for the chained effects.
 
 ## Related
 
 - [[orders-details]] — hub.
 - [[orders-status-change]] — full status-change flow + per-transition side effects.
 - [[orders-invoice]] — View invoice action.
+- [[proforma-invoice]] — View proforma / Send the proforma again.
 - [[orders-details-returns]] — the Issue-return action + the Returns box that replaced the credit-note dropdown.
-- [[orders-credit]] — the credit-note document itself (now issued from a return).
-- [[orders-receipt]] — Print order action.
-- [[orders-add]] — manual-order-add (produces the draft state).
+- [[orders-receipt]] — the fiscal receipt (a different document from the Print order slip).
 - [[orders-archive]] — archive / unarchive flow.
-- [[settings-statuses]] — status taxonomy + per-status customer-email toggle.
 - [[settings-invoicing]] — invoice / receipt / `print_body` config.
 - [[settings-general-operational-toggles]] — `lock_orders` + `lock_orders_time` (governs moderator-lock).
 

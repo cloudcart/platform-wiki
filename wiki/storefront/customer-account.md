@@ -5,7 +5,7 @@ route_path: /account
 themes_using: [all]
 tags: [storefront, customer, account, dashboard]
 created: 2026-06-08
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -20,49 +20,49 @@ The signed-in customer's home page. Renders the sidebar menu that links to every
 - Route name: `site.account`
 - Path: `/account`
 - Methods: `GET` renders the dashboard; `POST` on the same path → `update` saves the details form (wrapped in `XSS` middleware).
-- Related sub-routes mounted in the same `account` group: `site.account.password`, `site.account.payments`, `site.account.files`, `site.account.pages`, `site.account.wishlist`, `site.account.wishlist.compact`, `site.account.orders`, `site.account.order`, `site.account.order.reorder`, `site.account.order.hash`, `site.account.order.inh`, `site.account.connect`, `site.account.disconnect`, `site.account.confirm.email`, `site.account.gdpr`, `site.account.gdpr.view`, `site.account.gdpr.request`, `site.account.file.download`.
-- The whole group is protected by the `customer` middleware (with a comma-separated allow-list of public-by-hash routes for invoice/order tracking).
+- The sub-screens listed below share the `/account` prefix.
+- Every account screen requires a signed-in customer, except the by-link order and invoice views.
 
 ## How it loads
 
-1. `Site\Customer\the platform code` constructor pulls the customer's custom links (the platform code) and, if a custom integration provides them, merges in additional links (the platform code). These render as extra menu items in the sidebar.
-2. `index` returns the platform code with `load_content => './account/details.tpl'`, the customer model, registered social accounts, the registration form-field definitions and the customer's stored values.
-3. The wrapper the theme templates renders the breadcrumb, the sidebar (only when `$customerIsSelf` defaults to true — admins viewing a customer get a 12-col layout instead), and includes `$load_content` in the main column.
-4. The same wrapper is reused by every account sub-screen — `orders`, `wishlist`, `payments`, `files`, `gdpr` all just swap `load_content` to a different sub-template.
+1. The sidebar is built from one list shared by the standard and the Liquid storefront engines; apps add or remove their own item, so an item appears or disappears with its app at once.
+2. The details screen loads the customer, their linked social accounts and the registration form fields with the stored values.
+3. Every account sub-screen (orders, returns, payments, files, wallet, GDPR…) uses the same wrapper: breadcrumb, sidebar, and the screen in the main column. When an admin views the account as the customer, the sidebar is hidden and the main column spans the full width.
 
 ## What the customer sees
 
-Sidebar menu (`cc-account-sidebar` → `cc-account-navigation`). Items in render order:
+Sidebar menu (`cc-account-sidebar` → `cc-account-navigation`). Items in render order, with the Bulgarian label where the storefront translation file has one:
 
-- **My details** → `site.account` (this page)
+- **Subscriptions** (Абонаменти) → `site.account.subscriptions` *(while the [[apps-subscriptions]] app is on, see [[apps-subscriptions-customer-controls]])*
+- **My details** (Детайли) → `site.account` (this page)
 - **Password** → `site.account.password`
 - **Shipping addresses** → `site.account.address.shipping.list`
-- **Billing addresses** → `site.account.address.billing.list` *(hidden when `setting('checkout_hide_billing_address')` is on)*
-- **My orders** → `site.account.orders` (also highlighted for `site.account.order` detail view)
-- **My payments** → `site.account.payments`
-- **My files** → `site.account.files` (digital-download line items)
+- **Billing addresses** → `site.account.address.billing.list` *(hidden when `checkout_hide_billing_address` is on)*
+- **My orders** (Поръчки) → `site.account.orders`, also active on an order's detail ([[customer-orders]])
+- **Returns** (Връщания) → `site.account.returns` (`/account/returns`) — on every store: a read-only, paginated list of the returns recorded on the customer's orders (order, date, full or partial, status pending / returned / cancelled, total), each with a details view of the returned items and refund method
 - **Virtual wallet** → `site.account.wallet` *(when the store has a wallet product or the customer has wallet history, see [[customer-wallet]])*
-- **Gift cards** → `site.account.gift-cards` *(while the [[apps-gift-card]] app is active, see [[customer-gift-cards]])*
+- **Gift cards** → `site.account.gift-cards` *(while the [[apps-gift-card]] app is on, see [[customer-gift-cards]])*
+- **Loyalty program** → `site.account.loyalty` *(while the [[apps-loyalty]] app is on, see [[apps-loyalty-customer-account]])*
+- **Withdrawals** (Откази) → `site.account.withdrawals` (`/account/withdrawals`) *(while the [[apps-aftercare]] app is on; the customer's withdrawal requests, see [[storefront-withdrawal]])*
+- **My payments** (Плащания) → `site.account.payments` — a paginated table of the payments on the customer's orders: Payment # (Плащане #), Amount (Сума), Date (Дата), Order # (Поръчка #) and Status (Статус); with none, "Нямате направени плащания". It lists payments only; saved cards are shown and removed at the checkout's payment step, under their payment method ([[checkout-step-payment]])
+- **My files** (Файлове) → `site.account.files` (digital-download line items)
 - **Pages** → `site.account.pages` *(only with the [[apps-membership]] app; paging, order and expired rows: [[private-page]])*
-- **Favourites** → `site.account.wishlist` *(only when the platform code)*
-- **GDPR** → `site.account.gdpr` *(only when the platform code)*
-- Any custom links from `$links` (custom-integration-provided URLs)
-- **Logout** → `site.auth.logout`
+- **Favourites** → `site.account.wishlist` *(when the theme has the wishlist module)*
+- **GDPR** → `site.account.gdpr` *(while the GDPR app is active)*
+- Custom links (custom-integration-provided URLs, opened in a new tab)
+- **Logout** → `site.auth.logout`, always last
 
 Main column — "My details" form:
 
-- Social connections row: if the platform code and the customer already linked a Google account, a profile card shows the Google avatar/name/email with a "disconnect" link to `site.account.disconnect/google`; otherwise a "Connect with Google" CTA pointing at `site.account.connect/google`. The template scaffolds support for additional providers (Facebook/Apple) but only Google is wired today. (verify)
-- Email field (id `contactInfoEmail`). When a confirmation is pending, the displayed value is `$customer->email_for_confirmation` and the original email shows as a tooltip on the `_tooltips` class.
-- First name / last name (ids `contactInfoFirstName`, `contactInfoLastName`).
-- Custom registration fields, chunked two-per-row, populated from `$fields_value`.
-- Save button (id `contactInfoSubmit`, `_button js-loading`).
+- Social connections row (with [[apps-google-connect]] installed): a linked Google account shows as a card with avatar, name and email and a disconnect link; otherwise a "Connect with Google" button.
+- Email field. While a change awaits confirmation, the new address is shown and the current one sits in a tooltip.
+- First name / last name, then the custom registration fields two per row, and Save.
 
 ## Storefront behaviour
 
-- `update` runs the platform code inside a DB transaction; if the email changed the response includes a `confirm` payload that the on-page JS prepends to the form (`json.confirm`) as a banner telling the user to check their inbox.
+- Saving with a changed email shows a banner asking the customer to check their inbox to confirm the new address.
 - Logout link goes through `site.auth.logout` (not a confirm dialog) and tears down the customer session + cart — see [[customer-login]].
 - "Confirm email" sub-route (`site.account.confirm.email`) re-sends the verification mail; the inline `confirm-email.tpl` partial in the details form renders the "your email needs confirmation" banner when applicable.
-- Admin "view as customer" mode passes `customerIsSelf=false` so the sidebar is hidden and the main column spans full width.
 
 ## JavaScript behaviour
 
@@ -70,15 +70,13 @@ Main column — "My details" form:
   - If the JSON response contains `confirm`, that HTML is prepended to the form (`form.prepend(json.confirm)`).
   - Otherwise any existing `.js-email-confirmation` banner is removed.
   - On `submit`, the existing banner is cleared so the response can decide whether to re-render it.
-- Sidebar `active` class is template-rendered server-side via `activeRoute('<name>')` — there is no JS sidebar.
-- Phone/address modules do not run on the dashboard itself — they're scoped to the address sub-screens (see [[customer-addresses]]).
 - "Change password" lives on a separate route (`site.account.password`) rendered through `./account/change-password.tpl`. Fields: `password_old` (only when `$hasPassword`, i.e. social-only accounts that never set a local password skip the old-password challenge), `password`, `password_confirmation`. Form class: `cc-form-change-password js-form-submit-ajax`.
 
 ## Customisations available to the merchant
 
 - Hide the billing-address menu item by turning on `checkout_hide_billing_address`.
-- Add custom registration fields (**settings-customers**) — they appear on both the register page and here on "My details".
-- Append custom sidebar links by populating "custom links" on the customer (or via a custom integration). The link `value` is rendered as `href`, `target="_blank"`, with the field's `storefront_name` as label.
+- Add custom fields at **Customers → Custom fields** ([[customers-custom-fields]]) — they appear on both the register page and here on "My details".
+- Custom sidebar links come from the customer's link-type custom fields (or a custom integration): the field's storefront name is the label and the link opens in a new tab.
 - Install [[apps-google-connect]] to enable the Google "connect/disconnect" module.
 - Install [[apps-gdpr-overview]] to expose the GDPR sub-screens (data export / forget-me requests).
 - Install [[apps-membership]] to add the "Pages" tab for private content the customer has purchased.
@@ -93,7 +91,7 @@ Main column — "My details" form:
 ## Known issues / by-design vs bug
 
 - **By design**: the sidebar item for billing addresses disappears when `checkout_hide_billing_address` is on; existing billing addresses for that customer are still in the DB and still load on the checkout when needed.
-- **By design**: only Google has both a "Connect" CTA and a "connected profile" card. Facebook/Apple connect/disconnect routes exist (`provider` regex allows `facebook|google`) but no UI exposes Facebook on the dashboard. Apple is not in the route regex at all. (verify)
+- **By design**: Google is the only account a customer can connect or disconnect here.
 - **By design**: the "Pages" tab is hidden unless the membership app is installed, even for merchants who sell digital pages.
 - **Limitation**: there is no "delete account" / self-service deactivation button on the dashboard. Customers must file a GDPR forget-me request via [[apps-gdpr-requests]], which is an asynchronous flow.
 - **Limitation**: the customer cannot change their currency or language directly from the dashboard — those are driven by the language/currency switchers in the header. (verify if any setting persists language per customer)
@@ -108,20 +106,14 @@ Main column — "My details" form:
 - [[customer-orders]]
 - [[customer-wallet]]
 - [[customer-gift-cards]]
+- [[apps-loyalty-customer-account]]
 - [[storefront-notifications]]
-- **settings-customers**
 - [[customers]]
-- **apps-google-login**
 - [[apps-google-connect]]
-- **apps-facebook-login**
-- **apps-apple-login**
 - [[apps-gdpr-overview]]
 - [[apps-gdpr-requests]]
 - [[apps-membership]]
 
 ## Open questions
 
-- Where exactly is the platform code toggled — is it the same app key as the "private store" feature?
-- Does the dashboard support showing a loyalty-points balance when **apps-loyalty** / similar is installed, or is that injected via a different module?
 - Is the "newsletter subscription" toggle anywhere on this page, or is it only on the GDPR sub-screen?
-- Why does Facebook (but not Apple) appear in the `connect/disconnect` route regex when the UI doesn't render a Facebook button on this page?

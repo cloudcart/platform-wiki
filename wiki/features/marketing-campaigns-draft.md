@@ -7,7 +7,7 @@ aliases: ["Draft campaigns", "Saved drafts", "Inactive campaigns", "Stopped camp
 tags: [marketing, campaigns, draft, inactive]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -85,7 +85,7 @@ A campaign is in exactly one of these states at any time. Full transition matrix
 ## Business rules
 
 - **Drafts count toward the plan campaign quota** — see [[campaigns-draft-lifecycle-actions]].
-- **Save draft skips most pre-flight validation** — only basic schema checks run; full pre-flight defers to **Start campaign**. See [[campaigns-draft-preflight-checks]].
+- **Save draft runs the save validation (the channel credit check included)**; the remaining activation checks defer to **Start campaign**. See [[campaigns-draft-preflight-checks]].
 - **Channel-suspension cascade flips Active campaigns to Inactive** — Drafts are untouched; the merchant hits the pre-flight failure only on Start. See [[campaigns-draft-preflight-checks]].
 - **Inactive campaigns retain enrolled subscribers** — flipping back to Active resumes mid-funnel subscribers from where they left off. See [[campaigns-draft-lifecycle-actions]].
 - **Inactive tab statistics keep updating hourly** — attributed orders from previously-sent subscribers continue to roll in. See [[campaigns-draft-inactive-tab]].

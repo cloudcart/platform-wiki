@@ -7,7 +7,7 @@ aliases: ["Print waybill PDF", "Print shipping label", "Packing slip", "Dispatch
 tags: [orders, shipping, waybill, pdf, print, label]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -25,7 +25,7 @@ Two entry points:
 
 | Button | Route | Output |
 |--------|-------|--------|
-| **Print** / *"Печат"* on [[orders-details]], order shipped by a **courier** (shown once the waybill exists) | the courier app's print route | The courier's own label PDF. Some couriers first ask for the format: DPD Bulgaria opens a small print-format window, then fetches the PDF from DPD. |
+| **Print** / *"Печат"* on [[orders-details]], order shipped by a **courier** (shown once the waybill exists) | the courier app's print route | The courier's own label PDF. Some couriers first ask for the format: DPD Bulgaria opens a small print-format window, then fetches the PDF from DPD. Pigeon Express opens *"Print waybill"* with two buttons, **Thermal** and **A4**, then opens Pigeon's PDF in that format. BoxNow opens a small window with one **Print** button (a single label format), which opens the label PDF in a new tab. |
 | **Print** / *"Печат"* on [[orders-details]], order shipped by the store's **own method** | `admin.internal.print_waybill` | Generic platform PDF (the platform code) — a packing slip / dispatch summary listing the order's products. |
 | The courier app's **Shipments** tab (DPD Bulgaria, BoxNow, Econt) | per-courier | A print icon on each row (one label) and **Print labels** on the toolbar (several). A format window opens, except on DPD when its **Print paper size** is A4 or A6. |
 | Admin GraphQL `getShippingWaybillPdf` | — | The same courier label, for scripts ([[waybill-api-fulfillment]]). |
@@ -50,7 +50,8 @@ The platform's `admin.internal.print_waybill` route renders a generic PDF with t
 For real shipping-label print (barcodes + tracking number + courier's brand markings sized for 100×150mm thermal label printers), the merchant uses each courier's own integration:
 
 - [[apps-econt]] → Print waybill (Econt's PDF endpoint).
-- [[apps-boxnow]] → Print locker label.
+- [[apps-boxnow]] → Print locker label (one format).
+- [[apps-pigeonexpress]] → Thermal or A4 label.
 - [[apps-dpdbulgaria-speedy|DPD Bulgaria (Speedy)]] → print-format window, then DPD's PDF.
 - Other couriers: each app exposes its own print action through their own PDF endpoint.
 

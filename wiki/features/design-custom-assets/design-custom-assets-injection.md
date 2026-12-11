@@ -7,7 +7,7 @@ aliases: ["Custom CSS/JS injection", "Custom code head injection", "Where custom
 tags: [design, custom, css, js, advanced]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 > Part of [[design-custom-assets]]. See the hub for the other aspects (editor, storage & lifecycle).
@@ -34,18 +34,24 @@ This aspect has no editable fields of its own — the single `custom_assets` fie
 
 ### Injection point — `<head>` of every storefront page
 
-The saved content is rendered verbatim (no escaping, no sanitisation) inside the storefront's `<head>` element, immediately after the platform's other head-injected assets (the theme's stylesheet, the Google Fonts URL, the FontAwesome stylesheet, the `cc-analytics` setup script, etc.) — i.e., the custom code sees the storefront's globals already defined and can hook into them.
+The saved content is rendered verbatim (no escaping, no sanitisation) inside the storefront's `<head>` element, immediately after the platform's other head-injected assets (the theme's stylesheet, the Google Fonts URL, the FontAwesome stylesheet, the `cc-analytics` setup script, etc.). jQuery and the storefront settings object `window.cc_settings` already exist when it runs; the shared storefront scripts load at the end of the page, so code that needs them waits for the page to load ([[storefront-arch-js-bundles]], [[design-custom-assets-scripting]]).
 
 The injection happens on EVERY rendered storefront page, including:
 
 - Homepage and all dynamic / static landing pages.
 - Category / product list / product detail pages.
-- Cart and checkout pages.
+- Cart and checkout pages, and the order-success (thank-you) page of the standard checkout. The [[checkout-v2|new checkout]] is a separate app and does not load the pasted code ([[checkout-v2-tracking]]).
 - Blog category / article pages.
 - Account / login / register / order-history pages.
 - 404 and other system pages.
 
 There is no per-page-type filter — if the merchant only wants the code on, say, the cart page, they must guard it client-side (`if (location.pathname === '/cart') { ... }`).
+
+There is also no per-visitor or admin-only switch: the code runs for every visitor. Code can test for a signed-in administrator itself ([[design-custom-assets-scripting]]).
+
+### Title and description tags
+
+The platform's own `<title>` and description meta tag come earlier in the head than the pasted code. A `<title>` or description tag pasted here does not replace them: the page then carries two, and browsers show the first `<title>`. The page title and description are set in the SEO fields of each page, product or category ([[marketing-seo]]).
 
 ### Render order — custom CSS wins over the theme stylesheet
 
@@ -57,15 +63,12 @@ Custom CSS needs `!important` (or a more specific selector) where a style comes 
 - inline `style` attributes, which beat any stylesheet rule unless it carries `!important`: a Page Builder row's padding, margin and background ([[landing-pages-builder-rows]]), and other blocks' inline styles;
 - style blocks a module prints in the page body. The Video slider's set its fonts, sizes and padding with `!important` on an id that changes with each render, so custom CSS practically cannot override them; use the block's own fields ([[design-module-video-slider]]).
 
-### Order against the platform's scripts
-
-Before the pasted code, the page head already holds the storefront settings (the GDPR configuration among them), the consent helper the built-in apps ask, the data layer, Google's consent default (all denied, only while the Google Consent Mode group is active), jQuery, the CloudCart Analytics setup, the styles and the theme's head assets. After it come the page body and, at its end, the theme's script bundle, the Consent Mode update and the apps file, which loads the built-in tracking apps (Google Analytics, the Google Tags container, Meta, TikTok and others) and the cookie bar **asynchronously**. So pasted code runs before any built-in tracking app has loaded.
-
-### No async / defer control, no consent gating, no CSP
+### No async / defer control, no consent gating, head only
 
 - The code is emitted exactly as pasted. Adding `async` or `defer` to its own `<script>` tags is the merchant's job; without them, a script blocks rendering while it loads.
-- The GDPR app's consent does not gate pasted code: it runs whatever the visitor answered, unless the code checks consent itself ([[apps-gdpr-overview-script-gating]]).
-- Neither the application nor the web-server configuration in the code base sets a Content-Security-Policy on storefront pages, so pasted scripts may load from any address (verify for the edge layer).
+- The GDPR app's consent does not gate pasted code: it runs whatever the visitor answered, unless the code checks consent itself ([[design-custom-assets-scripting]]).
+- No content security policy restricts storefront pages, neither from the platform nor at its edge, so pasted scripts and stylesheets may load from any address.
+- Only the head is written. Markup meant for the body, such as the `<noscript>` fallback of Google Tag Manager, has no place here; the [[apps-google-tags]] app places both parts of its container itself.
 
 ### No sanitisation — the merchant is fully trusted
 
@@ -82,6 +85,7 @@ The storefront's `<head>` partial (loaded by every theme's main template) calls 
 - [[design-custom-assets-storage]] — how the injected content is stored and how long cached pages keep the old code.
 - [[storefront-architecture]] — the broader storefront render / cache picture.
 - [[marketing-seo]] — for meta / tracking codes that have dedicated integration surfaces instead of raw head injection.
+- [[design-custom-assets-scripting]] — what pasted code can read: page data, signed-in state, consent, the admin flag.
 - [[apps-gdpr-overview-script-gating]] — consent and outside cookie-consent tools.
 
 ## Open questions

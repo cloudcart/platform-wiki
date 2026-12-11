@@ -7,7 +7,7 @@ aliases: ["Pay with wallet", "Wallet at checkout", "Partial wallet payment", "Pa
 tags: [wallet, store-credit, checkout, payment]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 # Virtual Wallet — paying at checkout
@@ -73,7 +73,7 @@ The amount leaves the balance when the order is placed. Cancelling or editing th
 
 ### Headless storefronts
 
-The wallet box, balance and gift cards belong to the theme storefront. The headless storefront API has no operations for them. There, "wallet" refers to Apple Pay and Google Pay.
+A headless storefront pays toward a cart from the signed-in customer's wallet with `cartWalletUpdate`, and reads the balance, gift cards and top-ups through the Storefront API — see [[headless-wallet-gift-cards]]. In the CloudCart Pay operations of that API, "wallet" means Apple Pay and Google Pay instead.
 
 ## Related
 
@@ -83,6 +83,7 @@ The wallet box, balance and gift cards belong to the theme storefront. The headl
 - [[virtual-wallet-shipping-cod]] — COD and shipping when a wallet is used.
 - [[virtual-wallet-vat-documents]] — how the payment appears on documents.
 - [[apps-subscriptions]] — subscription carts pay by card.
+- [[checkout-v2-payment]] — the wallet box in the new checkout.
 
 ## Open questions
 

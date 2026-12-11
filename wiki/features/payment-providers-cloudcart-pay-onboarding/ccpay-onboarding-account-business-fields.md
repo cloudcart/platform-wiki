@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay KYB fields", "Account step", "Profile step", "Business 
 tags: [paymentproviders, payment-providers, cloudcart-pay, onboarding, kyb]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-10-06
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -85,9 +85,13 @@ When the account already holds a tax ID, the field shows *"On file — leave bla
 
 When the account holds both the legal company name and the trading name. A store that links an existing account with these details sees steps 1 and 2 already done.
 
+### The name on the customer's card statement
+
+CloudCart sends no statement name with a payment. The name a cardholder sees on the statement comes from the account kept by the payment institution, where the **Business Name** above is the public name. How a changed name reaches statements, and the name on refund lines, follow that account and the card networks, not a CloudCart setting.
+
 ### Details live on the account
 
-Everything entered here is saved to the connected account and read back live each time the tab opens; the store keeps no copy. Missing or rejected details are listed on the **Status** step with a **Resolve** button that opens step 2.
+Everything entered here is saved to the connected account and read back live each time the tab opens; the store keeps no copy. Missing or rejected details are listed on the **Status** step with a **Resolve** button that opens step 2. The step 2 company fields (legal name, tax ID, address) stay editable after approval, unlike Country and Business Type; a change goes to the same account, and any new check it needs is requested by the payment institution and shows on the **Status** step. Onboarding a different company with another country or business type needs a new account ([[ccpay-onboarding-connect-disconnect]]).
 
 ## Related
 

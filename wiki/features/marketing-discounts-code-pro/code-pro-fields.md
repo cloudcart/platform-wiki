@@ -7,7 +7,7 @@ aliases: ["Code PRO fields", "Code PRO validation", "Code PRO field reference", 
 tags: [marketing, discounts, code-pro, fields, validation, reference]
 plan_gates: ["discount-code-pro"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -60,14 +60,19 @@ Each code holds up to 5 conditions (type, value, target and its records, order-o
 
 | Column | What it shows |
 |--------|---------------|
-| **Name** | Custom name or code string; clickable to open the edit form. |
+| **Discount** | The code's name (or the code string when no name was given); clicking it opens the edit form. |
+| **Discount code** | The code string. |
+| **Starts/Expires** | The start date and the end date (or none when it never expires). |
+| **Uses** | Successful redemptions, counted by orders reaching the store's counted statuses (see [[code-pro-checkout]]). |
+| **Limit** | `max_uses`, or `∞` when unlimited. |
+| **Conditions** | The code's conditions. |
 | **Active** | Inline toggle. |
-| **Uses** | Integer counter of successful redemptions (incremented by orders reaching the store's counted statuses — see [[code-pro-checkout]]). |
-| **Max uses** | `max_uses` or `∞` if NULL. |
-| **Date period** | "Starts: <date> / Ends: <date or '——'>". |
-| **Targets count** | Number of distinct `row` groupings inside `condition[]` — i.e., how many separate conditions this code carries. |
 
-### Table filters
+The list opens with the newest code first and 25 codes per page. A click on any column heading except Conditions sorts by it. The page, sort and filters are kept in the page address, so a reload or Back keeps them; opening the list again from the Discounts list starts from the defaults.
+
+### Search and table filters
+
+The search box matches the code's **name** or the **code** itself; with several words, each must appear in one of the two.
 
 The codes list table supports filters on:
 
@@ -97,7 +102,7 @@ The validation strings above are the **literal the application framework validat
 - [[code-pro-form]] — the form structure that submits these fields.
 - [[code-pro-business-rules]] — full set of save-time and runtime rules around these fields.
 - [[code-pro-endpoints-api]] — the JSON-API v2 schema for these fields; its own validation.
-- [[settings-statuses]] — `discounts_used_statuses` setting controls which statuses increment the `Uses` column.
+- [[discounts-lifecycle]] — `discounts_used_statuses` setting controls which statuses increment the `Uses` column.
 - [[customers-custom-groups]] — target type for `customer_groups[]`.
 - [[geo-zone]] — target type for `geo_zone_id`.
 - [[code-pro-fields-conditions]] — per-condition fields and target behaviour.

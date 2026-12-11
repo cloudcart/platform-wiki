@@ -7,7 +7,7 @@ aliases: ["Services", "CloudCart services", "Additional services", "Expert servi
 tags: [services, billing, catalog, expert-services, paid-services]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -25,7 +25,7 @@ The Services surface has been split into 5 aspect pages, each covering one well-
 
 - Sidebar → **Services** entry (visible to store owners; staff / moderator roles do not see this menu link).
 - URL pattern: `/admin/services` (catalog list). The sub-paths `/admin/services/order/{id}`, `/admin/services/purchase`, `/admin/services/buy` belong to two distinct purchase flows — see [[services-routes]].
-- Some in-app flows redirect here to upsell paid services. The most common example is the **Mail boxes** screen: clicking *"Buy more mail boxes"* parks a `service_order` blob in the session and bounces to `/admin/services/purchase` — see [[services-purchase-flow]].
+- Some in-app flows sell a service themselves. Example: on the discontinued Emails screen, a mailbox row's **Activate** or a larger **Quota** puts the mailbox service in the cart and opens the checkout at `/admin/checkout` — see [[settings-emails-billing]].
 
 ## Sub-pages (in this cluster)
 

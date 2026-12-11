@@ -7,7 +7,7 @@ aliases: ["Banned info surfaces", "Banned campaign side-panel", "Banned reason t
 tags: [marketing, campaigns, banned, ui, tooltip]
 plan_gates: ["campaigns"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # Campaign banned info — surfaces
@@ -58,7 +58,7 @@ The chip is built into the campaign list row formatter — when the campaign row
 
 ### Alert text supports HTML
 
-The alerts are rendered with `nofilter` Smarty — a channel's `banned_reason` can include hyperlinks (e.g. to the channel's setup page, to the plan-upgrade flow, to the credit-purchase modal). So a "channel not configured" alert often looks like *"Channel **Email** is not configured. [Configure now]"* with the link going to [[marketing-channels-email]]. The plan-cap reason similarly embeds a buy-more-credits link — see [[campaigns-banned-channel-reasons]].
+The alerts are rendered with `nofilter` Smarty — a channel's `banned_reason` can include hyperlinks (e.g. to the channel's setup page, to the plan-upgrade flow, to the credit-purchase modal). The plan-cap reason embeds a buy-more-credits link — see [[campaigns-banned-channel-reasons]]. A channel that is not configured is not an alert here; it stops **Start campaign** with *"Channel ':name' is not configured"* ([[campaigns-edit-validation-rules]]).
 
 ### Locale wrap on the list-row chip
 
@@ -76,7 +76,7 @@ Both surfaces ask the backend for the same combined, deduplicated reason list (s
 
 - [[marketing-campaigns-banned-info]] — hub.
 - [[marketing-campaigns]] — campaigns list; both surfaces live on its rows.
-- [[marketing-channels-email]] — a common target of the embedded "Configure now" fix link.
+- [[marketing-channels-email]] — Email channel setup.
 - [[campaign]] — Campaign entity (the row being serialized).
 
 ## Open questions

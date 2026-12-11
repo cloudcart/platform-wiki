@@ -7,7 +7,7 @@ aliases: ["Size Chart", "Sizing guide", "Sizes table", "Размерна таб�
 tags: [apps, others, apparel, sizing, content]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 1
 ---
 # Size Chart
@@ -80,13 +80,13 @@ Standard apps permission scope.
 
 ### Charts are CMS Pages, not a separate chart editor
 
-A "size chart" inside this app is just a pointer to an existing CMS page (`@pages` → see **Content → Pages**). The size-chart record in `@app_size_chart` stores:
+A "size chart" inside this app is just a pointer to an existing CMS page (**Design → Static pages**, `/admin/design/pages` — [[marketing-landing-pages]]). The size-chart record in `@app_size_chart` stores:
 
 - `condition_name` — the **internal** title (admin-side only — e.g. "Adult shoes EU/US").
 - `condition_name_front` — the **public** label shown on the storefront button (e.g. "Size chart").
 - `page_id` — the CMS page that contains the actual sizing table content.
 
-So the chart's HTML content (the actual table of sizes) is authored in the **Content → Pages** editor — the merchant uses the full Page Builder or the standard rich-text page editor, with image upload, multi-column layouts and everything else available to a normal CMS page. There is no separate "size chart editor" inside this app.
+So the chart's HTML content (the actual table of sizes) is authored in the **Design → Static pages** editor — the merchant uses the full Page Builder or the standard rich-text page editor, with image upload, multi-column layouts and everything else available to a normal CMS page. There is no separate "size chart editor" inside this app.
 
 ### Multi-language follows the underlying CMS Page
 

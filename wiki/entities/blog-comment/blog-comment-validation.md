@@ -4,7 +4,7 @@ nav_path: "Entity → Blog Comment → Validation"
 aliases: ["Blog Comment validation", "Blog Comment submission validation", "Comment form rate limit", "postThrottle 5 1", "Comment validation order", "Comment 1000 character limit", "Email format check 191"]
 tags: [entity, blog, comments, validation, rate-limit]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -94,7 +94,7 @@ The 1000-char check uses character count (`mb_strlen`), not bytes — Cyrillic /
 
 ## Where it appears
 
-- The storefront `/blog/<slug>` article page — the comment-submit form runs the visible validation client-side as a hint and the authoritative server-side validation on submit.
+- The storefront `/article/<slug>` article page — the comment-submit form runs the visible validation client-side as a hint and the authoritative server-side validation on submit.
 - The `POST /blog/article/create-comment/{article_id}` endpoint — applies a submission throttle middleware and the deterministic validation chain.
 - [[marketing-blog-comment]] — admin-side form (Manage modal status change, not new-comment creation) uses a different label set (*"Name is required"* admin variant).
 

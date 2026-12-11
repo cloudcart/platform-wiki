@@ -7,7 +7,7 @@ aliases: ["Invoice download rendering", "Invoice bundle PDF", "Invoice filename 
 tags: [orders, invoices, download, pdf, rendering]
 plan_gates: ["invoices"]
 created: 2026-06-10
-updated: 2026-08-03
+updated: 2026-12-11
 source_count: 7
 ---
 # Invoices bulk download — PDF rendering
@@ -49,7 +49,7 @@ Each invoice PDF is generated FRESH at download time from the order's current da
 - Re-downloading the same invoice number can produce a different PDF if the underlying order has been edited.
 - The invoice NUMBER and DATE are locked once assigned — but the rendered content is recomputed.
 
-This is intentional — invoices are always current snapshots: whatever the order looks like now is what renders. Note that **line items can no longer be edited once the order is invoiced** (fiscal rule — see [[orders-details-products]]), so in practice the drift comes from the surfaces that remain editable after invoicing (e.g. address or tax-setting changes), not from quantity / price edits.
+This is intentional — invoices are always current snapshots: whatever the order looks like now is what renders. Note that **line items can no longer be edited once the order is invoiced** (fiscal rule — see [[orders-details-products]]), so in practice the drift comes from the surfaces that remain editable after invoicing (e.g. address changes), not from quantity / price edits. The VAT rates printed come from the tax snapshot stored on the order, so editing the store's VAT rules does not change a re-downloaded invoice ([[tax-order-snapshot]]).
 
 ### Per-invoice rendering matches the single-invoice flow
 

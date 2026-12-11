@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Subscribers → Subscribe Forms → Fields"
+nav_path: "Marketing → Campaigns → Popup forms → Fields"
 route_name: ""
 route_path: ""
 aliases: ["Subscribe form fields", "Form input slots", "Custom fields on subscribe form", "Email field", "Phone field", "First name field", "Last name field", "Полета на формата"]
 tags: [marketing, subscribers, forms, fields, custom-fields, validation, storefront]
 plan_gates: ["subscriber_forms"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 

@@ -7,7 +7,7 @@ aliases: ["Order customer snapshot", "Customer snapshot fields on order", "Order
 tags: [orders, customer, edit, snapshot]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -35,7 +35,7 @@ These are the order's own snapshot — distinct from the linked customer record'
 
 ### Phone is NOT editable here
 
-Customer phone lives on the address records (shipping / billing) and is edited via [[orders-address-edit]] instead. This is intentional — phone is a delivery contact attribute, not a customer profile attribute on the order's snapshot.
+On the order, the phone lives on the address records (shipping / billing) and is edited via [[orders-address-edit]]; the order's customer snapshot has no phone field. The customer record has its own optional **Phone** ([[customers-create-modal]]), which is separate from the order's address phones.
 
 ### Customer ID cannot be swapped
 

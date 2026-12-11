@@ -7,7 +7,7 @@ aliases: ["Code PRO conditions", "Code PRO condition fields", "Code PRO targets"
 tags: [marketing, discounts, code-pro, fields, validation, conditions]
 plan_gates: ["discount-code-pro"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -36,7 +36,7 @@ Each entry in the `condition[]` array is one discount term. The export reserves 
 | Field | Backend key | What it does | Validation |
 |-------|-------------|--------------|------------|
 | **Type** | `condition.*.type` | Discount type for this row: `flat` / `percent` / `shipping`. | Required. |
-| **Value** | `condition.*.value` | Amount (flat) or percentage. | Required if type=`flat`/`percent`; numeric, min 0.01. |
+| **Value** | `condition.*.value` | Amount (flat) or percentage. | Required if type=`flat`/`percent`; numeric, min 0.01. A percent above 100 is refused: *"Percent value cannot be more than 100"*. |
 | **Setting** | `condition.*.setting` | Target type: `all`, `order_over`, `product`, `category`, `vendor`, `selection`, `category_vendor`. | Required. |
 | **Order-over amount** | `condition.*.order_over` | On `order_over`: the order subtotal threshold, at or above. On any other target: a minimum unit price per line, at or above (for `all`, lines are checked in cart order and the first below the minimum stops that condition). | Required if setting=`order_over` (or with `allow_price`); numeric, min 0.01. Error: *"Amount is required"* (`code_pro.validation.condition.order_over.required_if`). |
 | **Product targets** | `condition.*.product` | Product IDs (select2 multi-pick). | Required if setting=`product`. |
@@ -57,7 +57,7 @@ What a target's amount comes off, across all discount kinds, is on [[discount-st
 | `product`, `category`, `vendor`, `selection` | One amount per condition, split proportionally over its matched lines. | Off each line. | Put on the first matched line, so the split adds up to the amount. |
 | `category_vendor` | Same split. | Off each line. | Not corrected; the split can end a cent off. |
 
-The amount is never compared with the subtotal, for any target: lines and the total have no lower limit and can go below zero.
+A flat value is cut to what it comes off: each line saves at most what it costs (unit price × quantity), and an `order_over` condition at most the subtotal. A percent counts as at most 100 %, also on a code saved with more before this check existed. A code never takes the total below zero.
 
 **Several conditions in one code:**
 

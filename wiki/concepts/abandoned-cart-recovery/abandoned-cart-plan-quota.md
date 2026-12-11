@@ -5,7 +5,7 @@ aliases: ["abandoned_notification", "abandoned_notification plan feature", "Aban
 tags: [orders, cart, abandoned, recovery, plan, quota, concepts]
 plan_gates: ["abandoned_notification"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -15,9 +15,9 @@ source_count: 4
 
 ## Definition
 
-The entire recovery flow is gated by the **`abandoned_notification`** plan feature (see [[plan-gates]]). The allowance is **yearly on every billing period** (monthly, yearly, two years). Three regimes:
+Whether the flow runs at all is the **`abandoned_orders`** plan feature (the sweep skips a store without it, see [[orders-abandoned-plan-gates]]); how many emails it may send is the **`abandoned_notification`** allowance (see [[plan-gates]]). The allowance is **yearly on every billing period** (monthly, yearly, two years). Three regimes:
 
-- **Feature absent / disabled on plan** — the automated sweep (see [[abandoned-cart-threshold]]) skips this store entirely; the single-cart **Send** action shows a paywall (see [[abandoned-cart-bulk-send]]).
+- **Allowance absent on the plan** — nothing can be sent: the automated sweep (see [[abandoned-cart-threshold]]) stops before the first email, and the single-cart **Send** action shows a paywall (see [[abandoned-cart-bulk-send]]).
 - **Feature present with numeric cap** — each e-mail sent increments **`plan.count.email.abandoned_notification`**. The counter at the top of [[orders-abandoned]] (*"Total sent messages: X"*, BG *"Общо изпратени съобщения: X"*) shows the count for the current plan year.
 - **Quota exhausted mid-year** — the single-cart Send path surfaces a hard paywall; the auto-sweep stops, and within 12 hours the platform switches **Abandoned cart reminder** off (see "When the allowance runs out" below).
 
@@ -27,19 +27,7 @@ The entire recovery flow is gated by the **`abandoned_notification`** plan featu
 
 ## Scope
 
-Covered:
-
-- The `abandoned_notification` plan feature and the three regimes (absent / capped / exhausted).
-- The `plan.count.email.abandoned_notification` counter and the plan year it counts.
-- The "Total sent messages: X" counter on [[orders-abandoned]].
-- The merchant-facing "feature limit warning" message + paywall path.
-- A new plan year, and what happens at the cap (incl. the automatic reminder switch-off).
-
-Not covered here:
-
-- Per-path failure UX in general — see [[abandoned-cart-bulk-send]].
-- The seven-check eligibility filter and consent gate that runs BEFORE quota check — see [[abandoned-cart-eligibility]].
-- The plan-feature mechanics generally — see [[plan-gates]].
+Covered: the allowance, its counter and plan year, the paywall and what happens at the cap. Not covered: per-path failure UX ([[abandoned-cart-bulk-send]]), the eligibility filter that runs before the quota check ([[abandoned-cart-eligibility]]), plan features generally ([[plan-gates]]).
 
 ## Contrasts
 
@@ -53,7 +41,7 @@ Not covered here:
 
 | Plan feature state | Auto-sweep | Manual single-cart Send |
 |---|---|---|
-| **Absent / disabled** | Site skipped entirely | Hard paywall |
+| **Absent** | Nothing sent | Hard paywall |
 | **Present with quota remaining** | Sends, increments counter | Sends, increments counter |
 | **Present, quota exhausted** | Stops; the rest of the batch waits (see [[abandoned-cart-threshold]]) | Hard paywall |
 
@@ -96,12 +84,8 @@ Nothing switches the reminder back on. A new plan year or a feature pack restore
 ## Related
 
 - [[abandoned-cart-recovery]] — hub.
-- [[abandoned-cart-bulk-send]] — the per-path failure UX.
-- [[abandoned-cart-threshold]] — the auto-sweep that consumes quota on each send.
 - [[abandoned-cart-eligibility]] — what filters apply BEFORE the quota counter is touched.
-- [[plan-gates]] — the plan-feature mechanism generally; lists `abandoned_notification` among the gates.
 - [[plan-features]] — paywall destination when the merchant wants to top up the quota.
-- [[orders-abandoned]] — surfaces the "Total sent messages: X" count.
 - [[settings-cart]] — `abandoned_remainder` and `abandoned_remainder_interval` settings on the same screen.
 
 ## Open Questions

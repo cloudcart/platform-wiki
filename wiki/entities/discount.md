@@ -4,7 +4,7 @@ nav_path: "Entity → Discount"
 aliases: ["Discount", "Promo code", "Coupon", "Coupon code", "Promotion", "Sale", "Voucher", "Отстъпка", "Промо код", "Купон"]
 tags: [marketing, discounts, entity]
 created: 2026-05-21
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -12,11 +12,11 @@ source_count: 6
 
 ## Identity
 
-A **Discount** is a rule the merchant configures to reduce the price the customer pays. It is the central promotions object on the platform — every storefront price reduction, every coupon code at checkout, every "Buy 5, save 20%" tier, and every "Free shipping over 50 EUR" banner is a Discount in the database.
+A **Discount** is a rule the merchant configures to reduce the price the customer pays. It is the central promotions object on the platform — every storefront price reduction, every coupon code at checkout, every Quantity discount tier (a lower unit price from a set quantity of one product), and every "Free shipping over 50 EUR" banner is a Discount in the database.
 
 Each Discount carries:
 
-- A **type** (`flat` / `percent` / `shipping` / `fixed` / `quantity` / `code-pro`) that defines HOW the rule applies. Plus two variants of `flat` or `percent`: **Container** (`is_container = 1`) and **Countdown** (timer settings).
+- A **type** (`flat` / `percent` / `shipping` / `fixed` / `quantity` / `code-pro`) that defines HOW the rule applies. Plus two variants: **Container** (`is_container = 1`, a `percent` discount — the admin form and the JSON-API accept no other type) and **Countdown** (a `flat` or `percent` discount with timer settings).
 - A **target** (`all` / `product` / `category` / `vendor` / `category_vendor` / `selection` / `order_over` / `shipping`) that defines WHERE it applies.
 - An optional **code** the customer must type.
 - A set of **conditions** (date window, customer-group restriction, region restriction, usage caps).
@@ -38,7 +38,7 @@ CloudCart's Discounts are intentionally **single-condition** rules (one type, on
 
 The Discount entity is documented across five aspect pages. The high-level shape is:
 
-- **Type** — one of 6 values: `flat`, `percent`, `shipping`, `fixed`, `quantity`, `code-pro` — plus the Container and Countdown variants of `flat` or `percent`.
+- **Type** — one of 6 values: `flat`, `percent`, `shipping`, `fixed`, `quantity`, `code-pro` — plus the Container (`percent`) and Countdown (`flat` or `percent`) variants.
 - **Target** — one of 8 values controlling where the rule applies. What the amount comes off for each: [[discount-stacking-amount-by-target]].
 - **Code** — optional string the customer types (case-insensitive); null = auto-apply.
 - **Date window** — `date_start` / `date_end` (end nullable).
@@ -95,11 +95,11 @@ This entity is split into 5 aspect pages. The Assistant should drill into the as
 - [[discount-stacking-code-apply]] — concept page on `code_apply`.
 - [[discount-stacking-evaluation-order]] — concept page on the evaluation order.
 - [[checkout-flow]] — the storefront flow that applies discounts.
-- [[settings-statuses]] — `discounts_used_statuses` setting determines which order statuses count toward `max_uses`.
+- [[discounts-lifecycle]] — `discounts_used_statuses` setting determines which order statuses count toward `max_uses`.
 - [[settings-hooks]] — `discount.*` webhooks.
 - [[plan-gates]] — per-type plan-feature counters.
 - [[json-api-v2]] — API concept (auth, rate-limit, same-side-effects).
 
 ## Open Questions
 
-- ⏸️ **Bulk-export of Container codes format** — see [[discount-entity-business-rules]].
+- None. (The Container codes list has no export: [[discounts-codes-list-view]].)

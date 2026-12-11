@@ -3,7 +3,7 @@ type: entity
 aliases: ["Email Template", "Mail template", "Email design", "Email layout", "Saved template", "Имейл шаблон", "Шаблон на имейл"]
 tags: [marketing, email, templates, entity]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 5
 ---
 # Email Template
@@ -23,7 +23,7 @@ An Email Template is distinct from a **Campaign** itself ([[campaign]]): the Cam
 
 This entity is split into 4 aspect pages. Drill into the one that matches the question rather than reading all four.
 
-- [[email-template-transactional]] — the per-event customer-notification family; fixed label set; per-language `MailLanguage` rows; the `active` flag; the master `customer_email_notifications` toggle that silences every customer-facing transactional email.
+- [[email-template-transactional]] — the per-event customer-notification family; fixed label set; per-language `MailLanguage` rows; the `active` flag; the store-wide `customer_email_notifications` toggle, which does not stop the event emails.
 - [[email-template-campaign-authoring]] — merchant-authored campaign designs in the Unlayer editor; Saved/Predefined template libraries; save-time validation (local-image-paste rejection, 191-char caps, triggered-products clamp); the Test/Demo send path.
 - [[email-template-variables]] — `{$...}` merge tags and encrypted magic URLs (`{$cart_url}`, `{$checkout_url}`, `{$unsubscribe_url}`, `{$verify_url}`, `{$discount_code:CODE}`, `{$triggered_products:N}`); per-template allow-lists.
 - [[email-template-delivery]] — Elastic Email channel mechanics: auto-provisioned sub-account credentials, webhook install, delivery-feedback cascades (abuse → campaign removal, hard-bounce → suppression, engagement → verified), Cloudflare tracking CNAME.

@@ -7,7 +7,7 @@ aliases: ["Per-category payment restrictions", "Per-category shipping restrictio
 tags: [products, categories, taxonomy, cart, payment, shipping, checkout]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-The per-category overrides that change what the customer sees at checkout when their cart contains a product from a restricted category — specifically **which payment methods are offered**, **which shipping methods are offered**, and **how much production lead time (`make_interval`) the storefront's delivery-date picker must respect**. A single toggle on the wrong category can leave checkout with no payment method.
+The per-category overrides that change what the customer sees at checkout when their cart contains a product from a restricted category — specifically **which payment methods are offered**, **which shipping methods are offered**, and **how much production lead time (`make_interval`) the storefront's delivery-date picker must respect**.
 
 ## Where to find it
 
@@ -29,7 +29,7 @@ The lead-time field (Technological delivery time) is visible only when the store
 
 - Turn on **Define custom payment methods for this category** and pick which payment methods are allowed when the cart contains a product from this category.
 - Turn on **Define custom shipping methods for this category** and pick which shipping methods are allowed.
-- Set **Technological delivery time in hours** for products in this category — the customer-facing delivery-date picker at checkout will not offer dates earlier than `now + make_interval`.
+- Set **Technological delivery time in hours** for products in this category.
 - Leave both toggles OFF → all installed methods work for products in this category (the default).
 
 ### What the merchant CANNOT do here
@@ -44,7 +44,7 @@ The lead-time field (Technological delivery time) is visible only when the store
 | **Define custom payment methods** | `all_payment` (`0` = restricted, `1` = all) | Toggle. When ON (= `0`), only the picked methods are offered for orders touching this category. |
 | **Payment methods** (when toggle is ON) | `payment` (array of provider IDs) | Multi-select from installed providers at [[settings-payment-providers]]. Required when `all_payment = 0`. |
 | **Define custom shipping methods** | `all_shipping` (`0` = restricted, `1` = all) | Toggle. Same pattern as payment. |
-| **Shipping methods** (when toggle is ON) | `shipping` (array of provider IDs) | Multi-select from installed providers at [[shipping]]. Required when `all_shipping = 0`. |
+| **Shipping methods** (when toggle is ON) | `shipping` (array of provider IDs) | Multi-select of every shipping method set up at [[shipping]]: courier integrations and the store's own methods, Local Pickup included ([[apps-stores]]). Required when `all_shipping = 0`. |
 | **Technological delivery time** | `make_interval` (integer hours) | Hours of production lead time. Visible only with `enabled_delivery_time`. Required (min 0) when the [[apps-shipping-hours]] app is installed. |
 
 ### Modal warning shown when either restriction toggle is ON
@@ -63,10 +63,10 @@ The platform's rule for a customer's cart:
 
 - A category with `Define custom payment methods = ON` and 3 selected methods means **for any order containing at least one product from this category, only those 3 payment methods are offered at checkout**.
 - If the customer's cart contains products from **two** categories that both have restrictions, the **intersection** of the two sets is offered.
-- If the intersection is empty, the customer is told no payment methods are available and the order cannot be completed.
+- If the intersection is empty, the checkout's payment step shows *"No payment method available"* (storefront text `sf.global.nfy.no_payment_method_available`, Bulgarian *"Няма наличен метод за плащане"*; the wording can be overridden on [[settings-translations]]) and the order cannot be completed.
 - Same logic for shipping methods.
 
-**Pitfall**: restrictions on several categories can intersect to nothing; coordinate them, or keep restrictions on a single *"special"* category.
+Restrictions on several categories can intersect to nothing.
 
 ### Only the product's main category counts, with no inheritance
 
@@ -77,7 +77,7 @@ The platform's rule for a customer's cart:
 
 ### Restrictions overlay the store-wide defaults
 
-The store-wide list of installed payment / shipping methods is configured under [[settings-payment-providers]] and [[shipping]]. The per-category restriction can only **subtract** from that set — it cannot add a method that isn't installed at the store level.
+The store-wide list of installed payment / shipping methods is configured under [[settings-payment-providers]] and [[shipping]]. The per-category restriction can only **subtract** from that set — it cannot add a method that isn't installed at the store level. It never changes a method's price: the offered methods keep their own rates, so a category restricted to a single zero-price method ships free whenever that method is the one offered.
 
 ### `make_interval` drives the checkout delivery-date picker
 
@@ -93,7 +93,7 @@ Without the app, the field is not validated and the platform treats a missing va
 
 ### Cart cache flushed on save
 
-Saving cart-restriction changes triggers an immediate customer-cart cache flush so the next storefront request applies the new rules. Search re-index is also fired (see [[products-categories-edit-modal]]).
+Saving cart-restriction changes triggers an immediate customer-cart cache flush so the next storefront request applies the new rules.
 
 ### Same logic on the JSON-API v2 path
 
@@ -117,4 +117,3 @@ Editing the cart-rules section requires the products / categories permission.
 ## Open questions
 
 - Default value used when `make_interval` is null and the Shipping Hours app is not installed — assume `0`, but verify against the storefront-side picker behaviour.
-- Whether the "no payment methods available" customer-facing message is configurable or fixed — verify.

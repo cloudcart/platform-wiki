@@ -7,7 +7,7 @@ aliases: ["XML Sync update policy", "XML Sync per-field update", "XML Sync stock
 tags: [apps, imports, xml, sync, recurring, update-policy, matching]
 plan_gates: ["xml_sync_limit"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -51,6 +51,10 @@ What the merchant **cannot** do here:
 Each field the sync can change carries its own Update checkbox. When the feed says price = 10.50 EUR for SKU X and CloudCart has 10.00 EUR, the **price field's checkbox** decides whether the sync overwrites. The same applies to every field XML Sync maps: price, discounted price, quantity, minimum order quantity, status and (with the Stores app) per-store quantity. Names, descriptions and images are not part of XML Sync's mapping, so a sync never changes them.
 
 The common **stock-only mode**: the merchant leaves Update checked only on quantity and unchecks price and status. Result — supplier stock stays in sync on every run while the merchant's own prices and visibility are never overwritten. Quantity is written even to variants whose inventory tracking is off (it then has no storefront effect until tracking is on); bundles are skipped, and only the first variant matching a feed item is updated.
+
+### What the Status row writes
+
+**Status** sets the product's active state (shown or hidden on the storefront), not its stock-status label, and only when its Update box is ticked. The feed value is read case-insensitively: `yes`, `y`, `1`, `true` make the product active; `no`, `n`, `0`, `false` make it inactive; an empty or unmapped tag, or any other word, counts as **active**. For a feed with its own words (`available`, `discontinued`) a **Yes / No** rule in Step 3 — the only operation Status offers — turns them into yes or no first ([[apps-xml-sync-step3]]). **Enable exists products** can set a product active regardless of this box ([[apps-xml-sync-discontinued]]).
 
 ### Matching by a single configurable column (`product_map`)
 

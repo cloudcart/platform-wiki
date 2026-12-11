@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → OLX → Parameters → Values"
 route_name: apps.olx.parameters.values
 route_path: /admin/apps/olx/parameters/:id/values/:hash
-aliases: ["OLX Values", "OLX parameter values", "OLX value mapping"]
+aliases: ["OLX Values", "OLX parameter values", "OLX value mapping", "Connect values", "Свържете стойности"]
 tags: [apps, olx, marketplace, parameters, value-mapping]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 2
 ---
 # OLX → Parameters → Values
@@ -87,7 +87,7 @@ When the merchant arrives at this page, the platform has already determined the 
 
 ### Unmapped value → publish failure
 
-If a product has a property value that's NOT mapped to an OLX equivalent, the publish for that product fails. The error surfaces in [[apps-olx-products]] (Valid column) and [[apps-olx-history]] (with details).
+If a product has a property value that's NOT mapped to an OLX equivalent, the publish for that product fails. The error surfaces in [[apps-olx-history]] (with details); the product gets no advert row in [[apps-olx-products]].
 
 ### Many-to-one is allowed
 

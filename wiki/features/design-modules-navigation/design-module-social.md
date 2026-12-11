@@ -7,7 +7,7 @@ aliases: ["Social module", "social", "extra.social", "Social icons module", "Soc
 tags: [design, modules, navigation, footer, social]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -25,7 +25,7 @@ The module typically lives in the footer near the social-proof block; some theme
 
 | Surface | Location |
 |---------|----------|
-| Storefront slot | Theme-controlled — usually footer, sometimes header or contact page |
+| Storefront slot | The footer on every built-in theme; `construction`, `construction-inlabs`, `freshionista`, `virtuoso` and `zooland` also show it in the header |
 | Admin edit card | Sidebar → **Design** → **Modules** → **Others** tab → **Social links** card |
 | Store-level fallback URLs | Created empty with the store; no admin screen edits them |
 
@@ -46,7 +46,7 @@ What the merchant CANNOT do:
 
 ## Settings & fields
 
-The module has 14 settings (7 networks × 2 fields each) plus the master enable. Each pair (`<network>_link` + `<network>_show`) belongs to one icon.
+The module has 14 settings (7 networks × 2 fields each) plus the master enable. Each pair (`<network>_link` + `<network>_show`) belongs to one icon. On the card each network is one row labelled **Твоята <network> страница** (*Your <network> page*), with the address field and an on/off switch.
 
 ### Top-level
 
@@ -77,22 +77,10 @@ The module has 14 settings (7 networks × 2 fields each) plus the master enable.
 
 Each `<network>_link` text input is capped at 255 characters in the merchant form (`maxlength="255"`). The validation `url` rule rejects malformed URLs.
 
-### Per-network FontAwesome icon class rendered
-
-| Network | Icon class |
-|---------|------------|
-| Facebook | `fab fa-facebook` |
-| X (formerly Twitter) | `fab fa-x-twitter` (rendered explicitly — overridden because `x` would not map to a stock FontAwesome class) |
-| Instagram | `fab fa-instagram` |
-| Pinterest | `fab fa-pinterest` |
-| YouTube | `fab fa-youtube` |
-| LinkedIn | `fab fa-linkedin` |
-| TikTok | `fab fa-tiktok` |
-
 ### Theme-specific notes
 
 - **Visual style.** Themes render the icons with their own CSS — filled circles (Echappe), outlined squares (Themex), flat rows (Flair). The merchant CANNOT change the icon visual style without theme customisation.
-- **Placement.** Most themes render `social` in the footer; some (e.g., contact-page-focused themes) also expose it on the contact page. Verify per theme.
+- **Placement.** Every built-in theme draws the row in its footer; `construction`, `construction-inlabs`, `freshionista`, `virtuoso` and `zooland` draw it in the header too.
 - **`google_plus` field commented out.** Google+ used to be in the network list (`google_link` / `google_show`) but the code has commented them out post-shutdown of Google+. They no longer appear in the form or save schema.
 
 ## Business rules
@@ -109,17 +97,17 @@ A blank module URL falls back to the store-level `<network>_link` setting. Those
 
 The module exposes `doNotShowSocials` — when EVERY network's `show` is off, themes can call this method and skip rendering the wrapper element entirely. Otherwise, the row renders with whichever icons are enabled.
 
-### X migration carryover
-
-Stores migrated from the pre-rebrand era (when the network was Twitter) had a `twitter_link` / `twitter_show` field. The current module uses `x_link` / `x_show`. Migration scripts should copy old `twitter_*` values into `x_*` if a merchant still uses the legacy field; otherwise the X icon falls back to its hard-coded default URL.
-
 ### Cache invalidation
 
 Save / Reset regenerate the storefront cache key — pages rendered afterwards show the new icon row; guests may get a cached page for up to 20 minutes ([[storefront-arch-caching-invalidation]]).
 
 ### Reset behaviour
 
-**Reset module** restores the 14 settings + master enable to the defaults shown above (Facebook / X / Instagram ON; Pinterest / YouTube / LinkedIn / TikTok OFF; canonical default URLs). The store-level fallbacks are not touched.
+**Reset widget** restores the 14 settings + master enable to the defaults shown above (Facebook / X / Instagram ON; Pinterest / YouTube / LinkedIn / TikTok OFF; canonical default URLs). The store-level fallbacks are not touched.
+
+### Languages
+
+The URLs are one set per store. With the Multilang app each language is a sister store with its own module settings ([[multi-language-sister-site-model]]).
 
 ### No plan-gating
 
@@ -134,5 +122,4 @@ Save / Reset regenerate the storefront cache key — pages rendered afterwards s
 
 ## Open questions
 
-- 📡 **Per-language social URLs.** With `multylang` installed, social URLs may differ per language (e.g., a regional Facebook page per market). Verify whether the module JSON honours per-language keys or whether the URLs are language-agnostic.
 - ⏸️ **Adding a network.** Currently requires a platform code change (extend the restrictions array + add the FontAwesome icon mapping in the template). No merchant-facing UI for custom networks.

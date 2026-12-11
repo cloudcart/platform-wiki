@@ -7,7 +7,7 @@ aliases: ["Blog articles", "Posts", "Blog posts", "Articles", "Статии", "�
 tags: [marketing, blog, content, seo, articles]
 plan_gates: ["blog_articles", "blog_categories"]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 12
 ---
 # Blog Articles
@@ -69,7 +69,7 @@ The full catalogue lives on the sub-pages. Highlights that apply cluster-wide:
 - **Plan-feature cap fires before the per-category cap.** Hitting the `blog_articles` numeric cap throws the platform's standard plan-limit error before the 500-cap check.
 - **Tag caps.** Up to 100 tags per article, each ≤ 191 chars (*"Maximum 100"* / *"<tag-name> maximum length is 191"*). `%` and `_` are silently filtered. Editing an article replaces the full tag list. See [[blog-articles-rules]].
 - **Title-driven slug locks after first save.** Manually editing the slug later auto-creates a 301 redirect via [[marketing-seo-301-redirects]].
-- **`active='yes'` from the editor; `publish_date` from the API.** The modern [[blog-articles-editor]] always submits `active='yes'` on Save and does NOT expose `publish_date`. Scheduled publishing is enforced by a passive SQL scope that hides articles until `publish_date <= now` — set only via [[blog-articles-api]] or the legacy editor. See [[blog-articles-storefront-visibility]].
+- **`active='yes'` from the editor; scheduled publishing from Postponed publishing.** The [[blog-articles-editor]] always submits `active='yes'` on Save; its **Postponed publishing** card (or [[blog-articles-api]]) sets `publish_date`, and the storefront hides the article until that moment. See [[blog-articles-storefront-visibility]].
 - **Comment behaviour is inherited from the parent category** (not configurable per-article). To change comment behaviour for one article, the merchant moves it to a differently-configured [[marketing-blog-category]].
 - **Storefront comment throttle**: 5 submissions per 1 minute per IP via a submission throttle on `/blog/article/create-comment/{article_id}`. Exceeding returns HTTP 429 + *"Too many requests"*. See [[blog-articles-storefront-visibility]].
 - **Delete cascades wipe comments**; deleting the parent category orphans the article (FK is `ON DELETE SET NULL`). See [[blog-articles-rules]].

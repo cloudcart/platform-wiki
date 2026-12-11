@@ -7,7 +7,7 @@ aliases: ["Campaign revenue statuses", "What counts as revenue", "revenue_status
 tags: [marketing, campaigns, statistics, revenue, order-status]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -21,17 +21,17 @@ The revenue figures on the [[campaigns-stats-full-dashboard]] Turnover card and 
 
 ## Where to find it
 
-The qualifying status set is read from the **Segments** app's `revenue_statuses` setting. There is no dedicated screen on the statistics pages — the filter applies automatically to every campaign revenue query.
+The qualifying status set is read from the **Revenue statuses** setting (Marketing → Subscribers → Settings, [[subscribers-settings]]), key `revenue_statuses`. There is no control on the statistics pages — the filter applies automatically to every campaign revenue query.
 
 ## What the merchant can do here
 
-A merchant can change which order statuses count as revenue by editing the **Segments** app's `revenue_statuses` setting. The Statistics revenue queries automatically respect it — a merchant who configures their store to count "shipped" orders as revenue will see the same statuses applied to campaign attribution.
+A merchant can change which order statuses count as revenue in the **Revenue statuses** field of the Subscribers Settings modal. The Statistics revenue queries automatically respect it — a merchant who configures their store to count "shipped" orders as revenue will see the same statuses applied to campaign attribution.
 
 ## Settings & fields
 
 ### `revenue_statuses` — the configurable revenue filter
 
-The "what counts as revenue" filter is **not** hard-coded — it reads from the Segments app `revenue_statuses` setting. The default, if unset: `paid`, `completed`, `fulfilled`, `pending`. The merchant can override this to include or exclude specific statuses.
+The "what counts as revenue" filter is **not** hard-coded — it reads the `revenue_statuses` setting. The default, while the field is empty: `paid`, `completed`, `fulfilled`, `pending`. The merchant can override this to include or exclude specific statuses.
 
 ## Business rules
 

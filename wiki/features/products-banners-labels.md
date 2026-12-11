@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Products → Banners Labels"
+nav_path: "Products → Products labels"
 route_name: product-banners.list
 route_path: /admin/products/banners-labels, /admin/products/banners-labels/labels, /admin/products/banners-labels/edit/label/:id
 aliases: ["Banners and labels", "Product banners", "Product labels", "Image labels", "Text labels", "Банери", "Етикети"]
 tags: [marketing, products, banners-labels]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 11
 ---
 # Banners & Labels
@@ -23,7 +23,7 @@ Both share the same **target / condition system** — the merchant defines who t
 
 ## Where to find it
 
-Sidebar → Products → **Banners Labels** (or "Product banners" / "Product labels" — translation varies).
+Sidebar → Products → **Products labels** (the one menu item for both kinds). The screen's title reads **Banner Labels** on the banners tab and **Text Labels** on the labels tab.
 
 The page is a TAB CONTAINER with two tabs:
 
@@ -74,7 +74,7 @@ The detailed, backend-verified rules live on the sub-pages. In brief:
 ## Related
 
 - [[products]] — parent hub.
-- [[products-products]] — products that get the badges; products list shows attached banners / labels.
+- [[products-products]] — products that get the badges (the products list has no banner or label column).
 - [[products-categories]] — `category` record type targets all products in a category.
 - [[products-smart-collections]] — `selection` record type targets all members; smart-collection rules drive auto-population.
 - [[marketing-discounts]] — `discount` record type targets all products linked to a discount.

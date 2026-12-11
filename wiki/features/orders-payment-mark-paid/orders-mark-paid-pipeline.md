@@ -7,7 +7,7 @@ aliases: ["Mark-paid side effects", "Post-paid pipeline", "Mark-paid cascade", "
 tags: [orders, payment, manual-payment, pipeline, side-effects]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -34,8 +34,8 @@ The cascade reads (it does not write) these merchant settings:
 | Setting | Source | Effect on the cascade |
 |---------|--------|-----------------------|
 | `invoice_generate` | [[settings-invoicing]] | When `auto` and no number exists yet, an invoice number is generated. |
-| Receipt auto-generation | [[settings-invoicing]] | Same conditions as the invoice number. |
-| Status-change mail active flag + store-wide `customer_email_notifications` | [[marketing-omnichannel-mails-list]] | Together with the order's `notify_customer` flag, decide whether the customer notification email fires. There is no per-status toggle. |
+| Receipt auto-generation | [[apps-n18-audit]] | N18 Audit app installed; the order-state test of the invoice, without the invoicing switch, billing-address or `invoice_generate` gates ([[orders-receipt-eligibility]]). |
+| Status-change mail active flag (the store-wide `customer_email_notifications` switch is not checked) | [[marketing-omnichannel-mails-list]] | Together with the order's `notify_customer` flag, decide whether the customer notification email fires. There is no per-status toggle. |
 | `order.updated` webhook subscription | [[settings-hooks]] | Decides whether the webhook fan-out reaches an external receiver. |
 
 ## Business rules

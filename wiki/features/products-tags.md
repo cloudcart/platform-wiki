@@ -3,11 +3,11 @@ type: feature
 nav_path: "Products → Tags"
 route_name: products.tags
 route_path: /admin/products/products/edit/:id (Tags section)
-aliases: ["Product Tags", "Tags", "Тагове", "Етикети", "Продуктови тагове"]
+aliases: ["Product Tags", "Tags", "Тагове", "Продуктови тагове"]
 tags: [products, tags, classification, taxonomy]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 8
 ---
 

@@ -7,7 +7,7 @@ aliases: ["Landing pages by visits data source", "Landing pages attribution mode
 tags: [analytics, ccanalytics, landing-pages, traffic, top-landing-pages]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -58,7 +58,7 @@ The Dashboard aggregation has a special case: in the `$addFields` stage, if `id 
 
 The `landingPagesPerDay` ingest job performs a two-stage `$group`:
 
-1. Matches raw `events` with `event ∈ {homePageView, viewPage}` within the job's hour window, excluding `uuid_id` matching `/^admin-.*/i` (admin previews never inflate this box).
+1. Matches raw `events` with `event ∈ {homePageView, viewPage}` within the job's hour window, (a browser signed in to the store's admin sends no such events, see [[analytics-visit-counting]]).
 2. First `$group` by `(uuid_id, stringDate-hour, external_id, device)` — collapses repeat views by the same visitor on the same page within the same hour-bucket on the same device into one `totalForUuidInDate`.
 3. Second `$group` by `(stringDate-hour, page_id, device)` — sums all per-UUID hourly counts into `total`, and counts distinct UUIDs into `unique`. `page_id` becomes `0` for homepage events.
 

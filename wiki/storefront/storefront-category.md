@@ -5,7 +5,7 @@ route_path: /category/{slug}
 themes_using: [all]
 tags: [storefront, category, listing, filters, seo]
 created: 2026-06-08
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -26,18 +26,18 @@ The category page is the primary catalogue-browsing entry point: the storefront'
 
 If the URL slug does not exactly match the category's current `url_handle` (e.g., the merchant renamed the category and an old slug variant is hit), the controller 301-redirects to the canonical URL.
 
-If the slug resolves to no active category, the controller throws a 404 with the translated message `sf.global.err.category_no_longer_exists`.
+If the slug resolves to no category, the controller throws a 404 with the translated message `sf.global.err.category_no_longer_exists`.
 
 ## How it loads
 
-1. The controller resolves the slug via the category model's filter scope (the platform code) — returns the active, visible, non-archived category whose `url_handle` matches.
+1. The controller resolves the slug by its URL handle — returns the category whose `url_handle` matches (categories have no active or hidden state); no match gives 404.
 2. Sets the filter module's "current category" so downstream filter rendering knows which category to scope to.
 3. Calls `$this->loadProducts('category', ['category_ids' => $category->child_by_path->pluck('category_id')->all])` — the abstract listing pipeline (see [[products-list]]) paginates the catalogue scoped to this category and every descendant category.
 4. Returns the platform code — the SAME Smarty template as `/products` itself.
 
 ## What the customer sees
 
-- **Breadcrumb** — full category path (e.g., "Home → Electronics → TVs → 4K TVs") rendered from the platform code. Includes microdata (`microdata/breadcrumb.tpl`) for SEO.
+- **Breadcrumb** — full category path (e.g., "Home → Electronics → TVs → 4K TVs") with breadcrumb microdata.
 - **Category header block** — `<h1>` with the category name, and (only on page 1):
   - Category image (if uploaded), 600x600 srcset, with lazy-load.
   - Category description (HTML, `nofilter` so the merchant's WYSIWYG output renders raw).
@@ -51,7 +51,7 @@ If the slug resolves to no active category, the controller throws a 404 with the
 
 - Same AJAX behaviour as [[products-list]] — filter toggles, sort changes, per-page changes, and pagination all swap the product grid via AJAX without a full page reload.
 - The category header (image + description) only renders on page 1 (the platform code) — paginated pages 2+ hide it to keep the URL-canonical version slim.
-- Sub-category tile strip is shown (Display subcategories on, children present) regardless of pagination page — verify.
+- The sub-category tile strip, unlike the header, shows on every page of the listing.
 
 ## JavaScript behaviour
 
@@ -67,7 +67,7 @@ If the slug resolves to no active category, the controller throws a 404 with the
 | Aspect | Where to configure |
 |--------|--------------------|
 | Category name, description, image, parent, SEO meta | [[products-categories]] → category edit |
-| Whether the category shows at all | No publish / hidden switch: a category with no active product in it or its subcategories is left out of storefront category lists, though its page still opens by address |
+| Whether the category shows at all | No publish / hidden switch. With the CloudCart Catalog Search Engine ([[apps-listing-engine]]), the `/categories` list shows a category when at least one product the listings show (active, published, not hidden, available in the shopper's zone, in stock unless sold-out products are listed) sits in it or in any of its subcategories — so a parent whose products are all in subcategories is shown; without the engine every category is listed. The category's own page opens by address either way |
 | URL handle (slug) | [[products-categories]] (changing it makes the old address 301 to the new one for 30 days — see [[seo-301-redirects-auto-tracking]]) |
 | Which filters appear in the sidebar | [[design-module-product-filters-sidebar]] |
 | Per-page choices, sort options | [[design-module-product-filters]], [[design-module-product-filters-sorting]] |
@@ -78,9 +78,10 @@ If the slug resolves to no active category, the controller throws a 404 with the
 
 ## Theme variations
 
-- All themes render `products.list` for this route, so the page structure is consistent. Theme overrides change cosmetics (breadcrumb position, sub-category tile aspect ratio, image lazy-load library).
+- All themes render `products.list` for this route; theme overrides change cosmetics (breadcrumb position, tile aspect ratio).
 - The `wonderland`, `properties`, `jobs` themes have radically different "category" surfaces — e.g., `properties` shows a search-by-location form first.
-- Themes that disable the sub-category tile strip do so by editing their own `products/list.tpl` — there is no admin toggle.
+- **Category name heading**: no setting hides or renames it; it is the category's name in every theme that prints it.
+- **Sub-category tiles** show, under the category's **Display subcategories** switch, in the flair, echappe, Knowledge, Motivation and Summer families, jobs and technoarena; happydreams shows them whenever the category has subcategories, without reading the switch; the other themes have no tile strip, whatever the switch says. Tile names are the subcategories' names.
 - See [[storefront-themes-catalog]].
 
 ## Known issues / by-design vs bug
@@ -110,5 +111,4 @@ If the slug resolves to no active category, the controller throws a 404 with the
 
 ## Open questions
 
-- Does the sub-category tile strip render on pages 2+ as well, or is it hidden there to match the header? (`category_childs` is loaded unconditionally in the template — verify the per-page logic.)
 - Which JSON-LD microdata does the category page emit besides breadcrumbs? (`microdata/breadcrumb.tpl` is included; product-list microdata may be too.)

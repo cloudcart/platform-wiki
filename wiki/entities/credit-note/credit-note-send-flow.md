@@ -4,7 +4,7 @@ nav_path: "Entity → Credit Note → Send flow"
 aliases: ["Send credit note", "Credit Note send", "Credit Note email", "Credit Note notify_customer bypass", "Issue-and-send", "Credit Note re-send", "Credit Note rate-limit"]
 tags: [entity, finance, invoicing, refund, credit-note, notifications]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -78,7 +78,7 @@ Merchant operational consequence: if the customer didn't receive the first email
 
 The Send action uses the configured Credit Note email template — the merchant doesn't compose the email content per-Order. The customer receives a **PDF attachment** plus the **templated email body**. To customise wording, the merchant edits the Credit Note email template in the platform notification settings.
 
-The email subject, body, and reply-to address all come from the merchant's per-store template configuration — not from anything on the Order or the Credit Note itself.
+The email subject and body come from the merchant's per-store template configuration, not from anything on the Order or the Credit Note itself. The sender is the same as for every customer notification: the store's name, with Reply-To the store's email ([[notification-delivery-email-accounts]]).
 
 ## No dedicated `credit_note.*` webhook event
 
@@ -101,7 +101,7 @@ See [[settings-hooks]] for the available webhook event taxonomy.
 ## Where it appears
 
 - [[orders-credit]] — the per-order Credit Note generation + download + send flow.
-- [[orders-details]] — the order detail hub; the **View credit note** dropdown lives in the header toolbar.
+- [[orders-details-returns]] — the Returns & exchanges box where credit notes are issued, viewed and re-sent.
 - [[orders-notify-customer]] — the `notify_customer` flag this Send action bypasses.
 - [[notification-delivery]] — the platform's customer-notification queue/pipeline.
 - [[settings-hooks]] — the webhook event taxonomy (no dedicated `credit_note.*` event).

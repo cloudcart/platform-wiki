@@ -7,7 +7,7 @@ aliases: ["Subscriber details", "Subscriber detail modal", "Subscriber view", "S
 tags: [marketing, subscribers, detail, modal]
 plan_gates: ["subscribers"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -32,7 +32,6 @@ Adjacent server-side routes (used by the modal cards):
 - `admin.subscribers.details.statistic` — engagement totals.
 - `admin.subscribers.details.channelStatistic` — per-channel breakdown.
 - `admin.subscribers.log` — Activity log (per subscriber).
-- `admin.subscribers.rfm.log` — global RFM recalculation history.
 
 ## What the merchant can do here
 

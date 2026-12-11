@@ -7,7 +7,7 @@ aliases: ["Facebook feed", "Meta catalog feed", "Facebook product catalog", "Fac
 tags: [apps, exports, xml, feed, facebook, meta, catalog, capi]
 plan_gates: []
 created: 2026-06-11
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -48,7 +48,12 @@ Product filter (category / vendor / product / tag / selection / all), in-stock-o
 
 ### What the Facebook feed includes
 
-Title, link, description, price, image, and the **`g:google_product_category`** element. Prices carry the store's own currency; the sub-feed has no currency field. Rows: one `<item>` per product when CloudCart defines this feed as main-only (verify); otherwise, with the `variants.listing` plan feature, one per combination of the options shown in listings, with an item-group id.
+Title, link, description, price, image, and the **`g:google_product_category`** element. Prices carry the store's own currency; the sub-feed has no currency field. Rows: one `<item>` per product when CloudCart defines this feed as main-only (verify); otherwise, with the `variants.listing` plan feature, one per combination of the values of the parameters switched to **Show each variant as a separate product in the product listing** ([[products-variants-listing-toggle]]). A row's `g:id` is the product ID on a per-product row and `{product}_{v1}_{v2}_{v3}` on a per-variant row; the feed writes no item-group element.
+
+**Bundles** are included like any product, with their product ID as `g:id`.
+
+### Which rows "in stock only" keeps
+With **Filter products** set to **Include only available products** (the default), a row stays when its variant can be sold: stock is not tracked, **continue selling** is on, the quantity is empty, or the quantity reaches the variant's minimum order. On per-combination rows a combination drops out when none of its variants can be sold, while the other combinations of the product stay; a one-row-per-product feed keeps the product while any of its variants can be sold. With **All products**, stock leaves nothing out. Hidden products are left out unless **Append hidden products** is on ([[apps-xml-feed]]).
 
 ## Business rules
 
@@ -56,7 +61,7 @@ Title, link, description, price, image, and the **`g:google_product_category`** 
 Like the [[apps-xml-feed-google|Google]] feed, the Meta catalog reads each **category's Google Product Taxonomy** (`taxonomy_id`, set on the category — see [[products-categories-taxonomy]]); there is no per-feed category-mapping tab.
 
 ### Pixel vs feed vs CAPI
-Three distinct things share this screen: the **catalog feed** (product data for ads), the **Pixel** (browser-side events), and **CAPI** (server-side events, paid). See [[apps-facebook-pixel]] for the standalone Pixel app.
+Three distinct things share this screen: the **catalog feed** (product data for ads), the **Pixel** (browser-side events), and **CAPI** (server-side events, paid). They are one configuration: the Pixel fields on this Settings tab are the ones documented on [[apps-facebook-pixel-settings]], under the same app key.
 
 ### Why a product might be missing
 Hidden product, the included-product filter, plan gating, a plan cap on this sub-feed, a stopped task, or the feed not yet regenerated (every 2 hours). What Meta does with the catalog afterwards (review, ad approval) is decided in Meta Commerce Manager, not by CloudCart. See [[apps-xml-feed]].
@@ -67,10 +72,10 @@ Per-consumer (app key `app.xml_feed.facebook`); CAPI is separately paid — see 
 ## Related
 
 - [[apps-xml-feed]] — the XML Feed app hub.
-- [[apps-facebook-pixel]] — the storefront Facebook Pixel app.
+- [[apps-facebook-pixel]] — the Pixel and CAPI of this same app (one app key, no separate Pixel app).
 - [[products-categories-taxonomy]] — where `g:google_product_category` comes from.
 - [[plan-gates]] — per-consumer gating; CAPI is paid.
 
 ## Open questions
 
-- Whether the Pixel set here and [[apps-facebook-pixel]] are the same configuration or independent (verify).
+- None.

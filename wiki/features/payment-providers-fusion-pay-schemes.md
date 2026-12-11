@@ -7,14 +7,14 @@ aliases: ["Fusion Pay Schemes", "TBI Pay schemes", "TBI free leasing schemes", "
 tags: [paymentproviders, payment-providers, fusion-pay, tbi-bank, bnpl, schemes]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-28
+updated: 2026-12-11
 source_count: 1
 ---
 # Schemes
 
 ## Purpose
 
-The Schemes tab for Fusion Pay lists TBI Bank's **free-leasing schemes** (the 0%-interest installment plans TBI defines on their side) and lets the merchant map each scheme to a filter so it applies to specific products. Without a mapping, all free-leasing schemes TBI returns apply to any qualifying order; with a mapping, a scheme is scoped to carts that match the merchant's filter — typically "products in category X" or "products from manufacturer Y".
+The Schemes tab for Fusion Pay lists TBI Bank's **free-leasing schemes** (the 0%-interest installment plans TBI defines on their side) and lets the merchant map each scheme to a filter so it applies to specific products. A free-leasing scheme is offered only for products that match its mapping, typically "products in category X" or "products from manufacturer Y"; a scheme without a mapping is not offered, and the shopper sees TBI's ordinary interest-bearing plans.
 
 The merchant also picks **one free-leasing scheme as the "free scheme"** — the one highlighted at storefront as the default 0% offer. This is a single-select toggle across all the merchant's promo schemes.
 
@@ -75,7 +75,7 @@ The list is fetched from TBI with no price and no category, then filtered to TBI
 
 ### How the merchant's filter translates to storefront behavior
 
-When the storefront requests pricing schemes, it sends the cart's category to TBI, which returns all matching schemes. The `mapping` from this tab is consulted only at display time — schemes that have a mapping show the merchant's filter as additional context for the customer.
+For each cart product, the storefront checks every active free-leasing scheme that has a mapping and keeps the schemes whose filter matches the product. The plans offered are TBI's ordinary plans plus the plans of the matched schemes; schemes with no mapping, or whose filter matches no cart product, are left out. The mapping therefore decides where a 0% scheme is offered, not just how it is labelled.
 
 ### "Free scheme" — the single default
 

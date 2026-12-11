@@ -7,7 +7,7 @@ aliases: ["Smart UCF invoice", "Send invoice to UCF", "UCF down-payment invoice"
 tags: [paymentproviders, payment-providers, smart-ucf, ucfin, bulgaria, credit, unicredit, invoicing, orders]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -44,7 +44,7 @@ UCF pays out after it has the invoice. Once the customer has signed, the store's
 
 ### Notices UCF receives
 
-For stores in **live** mode, UCF's support is e-mailed (by default at UCF's own CloudCart support mailbox, the address UCF gave; CloudCart can change the addresses) when a cart within the store's amount limits finds no code (at most once a day per store), and when a call to SMART fails (at most once an hour). Test-mode stores are not reported. A rejected Smart UCF username or password is not reported to UCF either: it is the store's own setup, to fix on the Settings tab.
+For stores in **live** mode, UCF's support is e-mailed (by default at UCF's own CloudCart support mailbox, the request handler.BG`, the address UCF gave; CloudCart can change the addresses) when a cart within the store's amount limits finds no code (at most once a day per store), and when a call to SMART fails (at most once an hour). Test-mode stores are not reported. A rejected Smart UCF username or password is not reported to UCF either: it is the store's own setup, to fix on the Settings tab.
 
 ## Related
 

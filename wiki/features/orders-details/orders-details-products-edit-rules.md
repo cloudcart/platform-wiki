@@ -7,7 +7,7 @@ aliases: ["Why can't I edit order products", "Invoiced order line lock", "Order 
 tags: [orders, order-details, products, line-edit, invoice-lock, inventory]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-When the order's line items can still be edited (and why an invoiced order cannot be edited at all), what adding or removing a line does to stock, and what every line save triggers.
+When the order's line items can still be edited (and why an invoiced order's lines and discounts cannot), what adding or removing a line does to stock, and what every line save triggers.
 
 ## Where to find it
 
@@ -34,11 +34,13 @@ Edit, add or remove lines only while the conditions below hold; after an invoice
 
 ## Business rules
 
-### 🔴 An INVOICED order can no longer be edited — at all
+### An INVOICED order's lines and discounts can no longer be edited
 
-**Once an invoice number has been issued for the order, the line-item editing UI disappears entirely** — no per-row cog, no **Add product**. This is a fiscal rule (Наредба Н-18): the fiscal document is already out, so quantities, prices, and discounts can no longer be changed on the order itself. **It applies regardless of the order's status (paid or unpaid) and regardless of fulfilment** — so **un-fulfilling / marking the order as not shipped does NOT re-open editing**, because the block is the invoice, not the fulfilment state.
+**Once an invoice number has been issued for the order, the line-item editing UI disappears entirely** — no per-row cog, no **Add product**, no **Add order discount** / **Remove order discount** (the order-level discount sits in the same **+** menu). The customer's name / email and the shipping address stay editable under their own gates; the billing address locks with the invoice ([[orders-details-editability]]). This is a fiscal rule (Наредба Н-18): the fiscal document is already out, so quantities, prices, and discounts can no longer be changed on the order itself. **It applies regardless of the order's status (paid or unpaid) and regardless of fulfilment** — so **un-fulfilling / marking the order as not shipped does NOT re-open editing**, because the block is the invoice, not the fulfilment state.
 
-To change what the customer actually receives after an invoice exists, the correction goes through a **credit note / return** ([[orders-returns]] → [[orders-credit]]), not an order edit. To sell an additional item, create a **new order** for it (it gets its own invoice).
+The same lock applies to line and discount changes made through the admin API or GraphQL: they are refused with *"The order is invoiced and can no longer be edited. Correct it with a credit note or a return."*
+
+To change what the customer actually receives after an invoice exists, the correction goes through a **credit note / return** ([[orders-returns]] → [[orders-credit]]), not an order edit. An overcharge with no goods coming back is refunded with **Refund an amount** ([[orders-returns-amount-refund]]). To sell an additional item, create a **new order** for it (it gets its own invoice).
 
 ### Line edit is otherwise gated on status + fulfilment
 

@@ -7,7 +7,7 @@ aliases: ["Fast Order Pixel events", "Fast Order meta flag", "Fast Order filter"
 tags: [apps, others, conversion, checkout, conversion-rate]
 plan_gates: ["checkout"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -31,14 +31,21 @@ The Facebook Pixel event selectors are on [[apps-fast-order-settings]]. The resu
 ## Settings & fields
 
 Facebook Pixel event selectors (on [[apps-fast-order-settings]]):
-- **Start event** — `InitiateCheckout` (default) or `InitiateFastCheckout`.
-- **Complete event** — `Purchase` (default) or `FastPurchase`.
+- **Name of the Facebook Pixel event when customer starts the Quick order** (start event) — `InitiateCheckout` (default) or `InitiateFastCheckout`.
+- **Name of the Facebook Pixel event when customer ends the Quick order** (complete event) — `Purchase` (default) or `FastPurchase`.
 
 ## Business rules
 
 ### Facebook Pixel event configuration
 
 The merchant can configure WHICH Facebook Pixel event names fire when Fast Order is used (start = `InitiateCheckout` / `InitiateFastCheckout`; complete = `Purchase` / `FastPurchase`). This lets the merchant separate Fast Order conversions from regular checkout in their Pixel analytics if they wish — for example, keeping `Purchase` for full-checkout conversions and switching Fast Order to `FastPurchase` so the two funnels can be reported separately.
+
+### Where each event fires
+
+- The **start event** fires when the Fast Order panel opens.
+- The **complete event** fires when the order is placed and the success panel replaces the form. A Fast Order never reaches the regular thank-you page, so it sends one purchase event: the name chosen here. With `FastPurchase` selected, no standard `Purchase` is sent for that order.
+
+Both go through the Facebook Pixel app's browser pixel, and its Conversions API leg when that is on, under the same consent rule as every other Pixel event ([[apps-facebook-pixel-events]]).
 
 ### Order flagged in meta for filtering
 

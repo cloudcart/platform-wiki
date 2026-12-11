@@ -5,7 +5,7 @@ aliases: ["Import validation", "Silent skip on import", "Import failed rows", "I
 tags: [ops, imports, validation, errors, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -48,7 +48,7 @@ The validation outcomes apply during **Stage 4 — Background processing** ([[im
 | Importer behaviour | Triggered by |
 |---------------------|------|
 | **Silent skip** — row is dropped, no inline error to merchant | Missing required field (e.g., empty email on customer CSV), invalid email format, duplicate within-file detection |
-| **Counted error** — row is recorded as failed in import-history with reason | Required CSV columns missing entirely from the mapping, foreign-key resolution failure (e.g., category not found), business-rule violation (e.g., duplicate SKU) |
+| **Counted error** — row is recorded as failed in import-history with reason | Required CSV columns missing entirely from the mapping, business-rule violation (e.g., duplicate SKU) |
 | **Abort the import** — the entire batch fails | Critical errors during file upload (corrupt CSV), database connectivity loss mid-batch |
 
 ### Per-importer behaviour

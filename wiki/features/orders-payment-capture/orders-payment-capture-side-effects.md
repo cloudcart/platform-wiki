@@ -7,7 +7,7 @@ aliases: ["Capture side effects", "Cancel side effects", "Capture cascade", "Cap
 tags: [orders, payment, capture, authorization, side-effects, webhook, history]
 plan_gates: ["authorize_payment"]
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -64,9 +64,9 @@ The capture handler updates the payment status and runs the standard payment-syn
 
 The customer's gateway-side notifications (a card processor's receipt email, etc.) may still arrive based on the customer's own gateway settings, independent of CloudCart.
 
-### Btepos and BoricaWay4 split the call when loyalty was used
+### Btepos splits the call when loyalty was used
 
-For **Btepos / BoricaWay4** specifically, if the original purchase used a loyalty / points portion (recorded in the provider's `merchantOrderParams` + `attributes` data), the capture / cancel makes **TWO sequential gateway calls** — one for the loyalty order, one for the cash portion. If one succeeds and the other fails, the platform throws the second-call error; the loyalty portion may already be captured / cancelled while the cash portion isn't. When the outcome looks partial, the merchant should check the gateway's own dashboard to reconcile.
+For **Btepos** (BT ePOS) specifically, if the original purchase used a loyalty / points portion (recorded in the provider's `merchantOrderParams` + `attributes` data), the capture / cancel makes **TWO sequential gateway calls** — one for the loyalty order, one for the cash portion. If one succeeds and the other fails, the platform throws the second-call error; the loyalty portion may already be captured / cancelled while the cash portion isn't. When the outcome looks partial, the merchant should check the gateway's own dashboard to reconcile.
 
 ### Retry behaviour — BoricaWay4 has built-in idle retry
 

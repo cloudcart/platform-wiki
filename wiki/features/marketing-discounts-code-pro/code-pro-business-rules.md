@@ -7,7 +7,7 @@ aliases: ["Code PRO business rules", "Code PRO save flow", "Code PRO barcode mod
 tags: [marketing, discounts, code-pro, business-rules, save-flow]
 plan_gates: ["discount-code-pro"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -64,7 +64,7 @@ The code text, its **Uses** count and its limits stay as they are; a save never 
 5. The save runs inside a single DB transaction:
    - If the code exists, **all `targets` and `customer_groups` rows are deleted first** (then re-inserted from the submitted data).
    - The cascading save persists the code and its sub-records.
-6. Response: success with a redirect to the codes list for the parent discount.
+6. After saving a new code the admin opens that code's edit page; saving an existing code keeps the merchant on its edit page. The save bar confirms with *"All settings are saved successfully"*.
 
 ### Date validation uses store-format
 

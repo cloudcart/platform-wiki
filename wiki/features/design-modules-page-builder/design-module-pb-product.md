@@ -7,7 +7,7 @@ aliases: ["Product module", "Product detail block", "Single product block", "М�
 tags: [design, modules, page-builder, product, marketing]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,21 +21,20 @@ The **Product** block renders a full product detail view inline on a Dynamic pag
 
 ## Where to find it
 
-Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** → pick **Product** from the block picker.
+Open a Dynamic page in [[marketing-landing-pages]] → in a column click **+ Add new widget** (*+ Добави нов модул*) → pick **Product** from the block picker.
 
 ## What the merchant can do here
 
 - Pick the product the block surfaces (autocomplete search by name / SKU) via the `filter_value` picker.
 - Pick a theme-shipped colour highlight (when the theme advertises `functions.product_showcase.color.status`).
 - Pick a theme-shipped icon (when the theme advertises `functions.product_showcase.icon.status`).
-- Configure the product-details panel below the main view (merged in from the global product-details module settings).
+- Switch the parts of the product view on or off for this block: the same switches as the product-page module ([[design-module-product-details-info]]).
 - Toggle the master enable switch.
 
 ## What the merchant cannot do here
 
 - The merchant cannot bind the block to a customer-picked product — the product is fixed at design time.
 - The merchant cannot change the gallery layout, button placement, or variant picker style — those are controlled by the active theme.
-- The merchant cannot disable specific sections (gallery / description / reviews) per-block — the surfaces are theme-defined.
 
 ## Settings & fields
 
@@ -46,11 +45,11 @@ Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** →
 | `color` | text input (hex) | `''` | Theme-shipped colour highlight. Only renders when theme advertises `functions.product_showcase.color.status`. |
 | `icon` | select | `''` | Theme-shipped icon overlay. Only renders when theme advertises `functions.product_showcase.icon.status`. |
 
-The block ALSO merges in the global product-details module restrictions and defaults — meaning the side panel may include extra fields (e.g., "show short description", "show reviews count", etc.) sourced from the global `product.productsDetails` module. The exact list depends on what the global module exposes.
+The panel also carries the product-page module's switches, saved on this block: price (`show_price`), Buy button (`details_show_buy`), product status and stock number (`show_product_status`, `show_product_quantity_in_status`), SKU, brand, category, quantity selector (`choose_quantity`), compare, wishlist, short and full description (`short_product_description`, `show_product_description`), all images in the gallery (`show_images_in_gallery`), characteristics, and the link to a static page (`show_page`, `details_page_id`, `show_link_as_popup`).
 
-### Save / Reset / Cancel
+### Saving the block
 
-Page-builder side panel — see [[marketing-landing-pages]].
+The block's settings open in a modal with **Откажи** (*Cancel*) and **Запази** (*Submit*). **Запази** puts the change on the canvas, which is auto-saved as a draft until **Публикувай** — see [[landing-pages-builder-rules]].
 
 ## Business rules
 
@@ -58,13 +57,13 @@ Page-builder side panel — see [[marketing-landing-pages]].
 
 The bound product (`filter_value`) is picked when the merchant builds the page. To swap to a different product, the merchant edits the block. There is no runtime / customer-driven product selection.
 
-### Inherits product-details settings
+### Its switches are its own
 
-The Product module's `_default_settings` and `_restrictions` are merged at construct time with the global `product.productsDetails` module — so settings like "show short description" or "show vendor" are available here even though they live on the global module by default. This keeps the inline block visually consistent with the standalone product detail page.
+The block starts from the product-page module's switches and saves its own copy. On the storefront the block renders with its own values; a switch changed in the block's panel changes this block only, and the product pages keep the module's values ([[design-module-product-details-info]]).
 
-### Sets the product-details module context
+### The product's main area only
 
-When the block renders on the storefront (non-sitecp namespace), the module call also pushes its `_settings` into the platform code global context — so any product-details sub-renders pick up the same settings as the parent block.
+The block shows the main area of the theme's product page, the part most themes also use for their quick-view window: the images with the theme's gallery and zoom, the name, the short description and the buying area (price, status, variants, quantity, Buy, and a countdown where the theme's buying area has one). The product page's own sections below that area, such as the tab strip with the full description and product tabs, and Linked products in the recommended section ([[design-module-product-linked]]), are not part of the block.
 
 ### Helper card when no product is picked
 
@@ -89,5 +88,4 @@ When the bound product has variants, the variant picker renders inside the block
 
 ## Open questions
 
-- 📡 **Full field list.** The block merges in `product.productsDetails` settings — the exact merged catalogue depends on the global module's restrictions. (verify against the global module)
 - 📡 **Out-of-stock behaviour.** When the bound product is out of stock, does the block hide the add-to-cart button, render disabled, or show a "notify me" toggle? (verify per theme)

@@ -7,7 +7,7 @@ aliases: ["Segment type", "One-time segment", "Automated segment", "regular segm
 tags: [marketing, segments, types, automation]
 plan_gates: ["segments"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -27,7 +27,7 @@ Chosen on the [[segments-create-popup]] (sub-card under "New segment from scratc
 
 - Pick **One-time** for a snapshot at a moment in time (e.g., "everyone who matched last Friday at 18:00").
 - Pick **Automated** for a continuously-synced audience (e.g., "anyone who currently fits 'cart abandoner'").
-- Re-generate a One-time segment manually any time — see [[segments-rebuild-mechanics]] § One-time rebuild.
+- Refresh a One-time segment by saving it again — see [[segments-rebuild-mechanics]].
 
 ## Settings & fields
 
@@ -36,16 +36,15 @@ Chosen on the [[segments-create-popup]] (sub-card under "New segment from scratc
 - **One-time** — frontmatter / API value: `regular`. Constant label: `TYPE_REGULAR`. UI label: "One-time".
 - **Automated** — frontmatter / API value: `automated`. Constant label: `TYPE_AUTOMATED`. UI label: "Automated".
 
-Both types live in the same `subscribers_segments` table; the difference is whether event listeners (`SubscribersAddedToSegment`, `SubscribersRemovedFromSegment`, `SetCustomerToSegment`, etc.) re-evaluate per event or wait for manual regeneration.
+Both types live in the same `subscribers_segments` table; the difference is whether membership is re-evaluated per event and by the 5-minute sweep (Automated) or only when the segment is saved (One-time).
 
 ## Business rules
 
 ### One-time (`regular`)
 
-The segment is computed when the merchant clicks "Generate" (or the platform's background sweep runs). It produces a snapshot — subscribers who qualified at that moment. New qualifying subscribers do not automatically join unless the merchant re-generates.
+The segment is computed when it is saved. It produces a snapshot — subscribers who qualified at that moment. New qualifying subscribers do not join until the segment is saved again; the segments list has no separate Generate button.
 
-- Manually re-generating runs the same single-segment job again (`set_subscribers_to_single_segment`).
-- Saving a conditions edit ALSO triggers an immediate rebuild — there is no separate manual "Generate" trigger needed after editing. See [[segments-rebuild-mechanics]].
+- Saving the segment (with or without a conditions change) runs a fresh rebuild. See [[segments-rebuild-mechanics]].
 - One-time segments are **excluded** from the 5-minute Automated sweep entirely.
 - Does **not** count toward the `segments` plan-feature cap (which limits Automated only). See [[segments-api-and-plan-gates]].
 

@@ -7,7 +7,7 @@ aliases: ["Buy Button", "Buy button", "Embeddable buy button", "Embed module", "
 tags: [marketing, sales-channels, embed, headless, module]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 4
 ---
 # Buy Button
@@ -46,7 +46,7 @@ The page presents two starting choices:
 This feature is split into 5 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
 
 - [[buy-button-builder]] — the visual builder: three templates (Simple / Basic / Full), the **Action on click** dropdown (`cart` vs `checkout`), customization accordions, and the read-only generated-code screen.
-- [[buy-button-checkout-link]] — the pasteable direct-checkout-link side-panel flow: `{site_url}/embed/{variant_id}` URL format, per-variant tile selection, and why bundles are excluded.
+- [[buy-button-checkout-link]] — the pasteable direct-checkout-link side-panel flow: `{site_url}/checkout-link/{variant_id}` URL format, per-variant tile selection, and why bundles are excluded.
 - [[buy-button-embed-runtime]] — the storefront-side embed runtime: the `<script>` snippet shape, CDN-served assets, the embedded cart panel, the admin-builder vs storefront-runtime split, CORS, and rate-limit posture.
 - [[buy-button-parameters]] — the full customization-parameter reference table, the default-stripping (`array_filter`) behaviour, and the hidden `font` control.
 - [[buy-button-attribution]] — where Buy Button orders surface and how they're attributed (`meta.referer = buy_button` / `checkout_link`), the no-persistence model, permissions, the headless angle, and stale-/deleted-product behaviour.

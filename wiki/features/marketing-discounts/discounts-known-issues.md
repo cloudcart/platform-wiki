@@ -3,11 +3,11 @@ type: feature
 nav_path: "Marketing → Discounts → Known issues"
 route_name: ""
 route_path: ""
-aliases: ["Discount gotchas", "Discount edge cases", "Discount validation messages", "Container codes reusable", "Order_over strict greater", "Free shipping tie-break", "Highest threshold wins", "Negative discount total", "Грешки при отстъпки"]
+aliases: ["Discount gotchas", "Discount edge cases", "Discount validation messages", "Container codes reusable", "Order_over strict greater", "Free shipping tie-break", "Highest threshold wins", "Negative discount total", "Discount larger than the cart", "Грешки при отстъпки"]
 tags: [marketing, discounts, promotions, known-issues, edge-cases, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -61,7 +61,7 @@ Several **no-code `order_over`** Flat / Percent discounts: the highest threshold
 
 ### Amount larger than what it comes off
 
-A flat amount is not capped at the subtotal. A code with an Orders-over target checks only the threshold, and a code on every product or a specific target has no lower limit once accepted, so a line and the total can go below zero. See [[discount-stacking-amount-by-target]].
+A code never takes a line below zero, and discounts never take the order total below zero. A code on every product or a specific target saves on each line at most what the line costs; a code with an Orders-over target checks only the threshold and is then cut to the subtotal; several order-level discounts together are cut to what is left of the subtotal, one after another. Shipping is still charged. See [[discount-stacking-amount-by-target]].
 
 ### Container codes
 

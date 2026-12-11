@@ -3,11 +3,11 @@ type: feature
 nav_path: "Design → Modules → Content → Banners"
 route_name: admin.storefront.widgets
 route_path: /admin/storefront/widgets
-aliases: ["Banner module", "Banner grid", "Homepage banners", "Sidebar banner", "Single banner", "Promo banner module", "Banner showcase", "Script banner", "Модул банери", "Модул банер"]
+aliases: ["Banner module", "Banner grid", "Homepage banners", "Sidebar banner", "Single banner", "Promo banner module", "Banner showcase", "Модул банери", "Модул банер"]
 tags: [design, modules, content, banners]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-The banner module family renders **grids of 1-24 image banners** (or scripts) used for secondary promotional placements: homepage banner rows, sidebar banners, banners between product showcases, banners on static pages. Each banner links to a product / category / vendor / blog / article / page / section / external URL — or carries raw HTML / JS for third-party embed code.
+The banner module family renders **grids of 1-24 image banners** used for secondary promotional placements: homepage banner rows, sidebar banners, banners between product showcases, banners on static pages. Each banner links to a product / category / vendor / blog / article / page / section / external URL.
 
 Banners are the workhorse of secondary marketing. Where the `carousel` hero owns the above-the-fold campaign slot, banners populate every other promotional surface the theme provides.
 
@@ -30,10 +30,9 @@ All banner instances share the same underlying module map: `extra.banner`.
 ## What the merchant can do here
 
 - Open any banner card to edit its grid (1-24 slots).
-- Switch a slot between **image** banners and **script** banners.
 - Link each banner to one of 8 destinations.
 - Toggle slider mode (`enable_slider`) to convert the grid into a horizontal slider.
-- Toggle lightbox mode (`enable_gallery`) so clicking opens an image gallery.
+- Toggle lightbox mode (`enable_gallery`) so clicking an image without a link opens an image gallery.
 - Save / Reset / Cancel — full pipeline in [[design-modules-content-storage]].
 
 The merchant CANNOT add a NEW banner instance — only the named instances the active theme ships are exposed. For a brand-new banner slot, build a Dynamic page in [[marketing-landing-pages]].
@@ -59,23 +58,22 @@ Each instance is independent — `bannersHomePage` and `bannerInSidebar` are com
 | `enabled` | toggle | Master on/off | on |
 | `amount` | dropdown 1-24 | How many banner slots to render | 1 |
 | `per_row` | dropdown 1-12 | Banners per row (responsive grid) | 1 |
-| `title` | text (0-100 chars) | Optional heading shown above the banner grid | empty |
+| `title` | text (0-100 chars) | Accepted on save; the current editor has no field for it | empty |
 | `enable_slider` | toggle | Treat the banners as a slider instead of a static grid | off |
-| `enable_gallery` | toggle | Open the banner image in a lightbox gallery on click | off |
+| `enable_gallery` | toggle | Clicking an image without a link opens it in a lightbox gallery; linked images open their link | off |
 | `banners[]` | repeater (1-24 slots) | Per-banner config — see below | empty |
 
 ### Per-banner fields (1-24 slots)
 
 | Field | Description |
 |-------|-------------|
-| `type` | **image** (default) or **script** — switches the form between an image picker and a raw HTML / JS textarea |
+| `type` | Every slot is saved as **image**: the editor has no type switch and no field for raw HTML / JS |
 | `img_type` | **Internal** (file manager) / **External** (URL) — only when `type=image` |
 | `src` | Image URL |
 | `link_type` | 8 options: **(no link)**, **Product**, **Product Category**, **Vendor**, **Blog**, **Blog Article**, **Page**, **Section**, **External** |
 | `link_value` | The target (autocomplete or select varying by `link_type`) |
-| `caption` | Short text overlay (≤200 chars) shown on hover or below the banner |
+| `caption` | Text (≤200 chars) printed with the image and used as its alt text; its position (over, below, on hover) is the theme's |
 | `blank` | Open in new tab toggle (`_blank`) |
-| `script` | Only when `type=script` — raw HTML / JS pasted into a 6-row textarea. Useful for embedding third-party banner scripts |
 
 ## Business rules
 
@@ -89,11 +87,11 @@ Each instance is independent — `bannersHomePage` and `bannerInSidebar` are com
 
 ### Lightbox / gallery mode
 
-`enable_gallery` makes clicking a banner open it in a lightbox gallery — useful for image-heavy banners where the click destination is the image itself rather than a product page.
+`enable_gallery` makes clicking a banner **without a link** open it in a lightbox gallery cycling through the block's unlinked images; a linked banner still opens its link. Useful for image-heavy banners where the click destination is the image itself rather than a product page.
 
-### Script banners — no sanitisation
+### Image slots only
 
-The `script` banner type accepts raw HTML / JS with **no server-side sanitisation**. Useful for Google Ads, third-party affiliate modules, or custom JavaScript embeds — but a broken script can break the page. The merchant is fully responsible for valid markup.
+A new banner slot is always an image banner: the type is fixed to **image** in the editor, so a script (raw HTML / JS) slot cannot be created there. A slot saved as a script in the past keeps its code until the module is saved again; a save stores every slot as an image slot, so each slot then needs an image. Third-party embed code goes in the Code module ([[design-module-code]]) or [[design-custom-assets]].
 
 ### Image source — Internal vs External
 
@@ -112,7 +110,6 @@ All banner modules are universally available — no plan feature required.
 - Upload all banners in the same aspect ratio — the grid renders cleanly when sizes match. The platform sets no recommended pixel size: the theme's layout and `per_row` decide how wide a banner shows. An upload can be up to 1024 MB ([[settings-files]]), but smaller files load faster.
 - The same banner module map (`extra.banner`) powers multiple instances — picking the right INSTANCE matters more than picking the right module type.
 - For mobile-responsive layouts, set `per_row` to a number that divides evenly into 12 (the underlying responsive grid).
-- The `script` type is the right escape hatch for affiliate networks, A/B-test snippets, and one-off third-party embeds.
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Aura Search searches", "search analysis", "search analytics", "search
 tags: [apps, search, analytics, reports]
 plan_gates: ["advanced_search"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -78,9 +78,9 @@ Turning it on also starts **click tracking**: the storefront reports each result
 
 The switch to turn analytics **off** is on the older Analytics page (`/admin/apps/advanced_search/analytics`), which is still reachable by its address. **Switching it off there deletes every term recorded for the store**, not only future ones. Turning it back on starts again from empty.
 
-### What is recorded, and why partial words appear
+### What is recorded, and how typing is counted
 
-Terms are recorded from **both** the dropdown under the search box and the full `/search` results page. A headless (Nitrogen) storefront's suggestions and results page are recorded the same way, the results page once per search, on its first page ([[headless-search]]). The dropdown searches at every pause in typing, so a shopper typing *маратонки* slowly can leave *мар* and *марато* in the table next to the full word. That is the record of what was sent, not a fault.
+Terms are recorded from **both** the dropdown under the search box and the full `/search` results page. A headless (Nitrogen) storefront's suggestions and results page are recorded the same way, the results page once per search, on its first page ([[headless-search]]). The dropdown searches at every pause in typing. Since 20.11.2026 a search continuing the shopper's previous one within **10 seconds** (longer, or shorter after a backspace) replaces it, and the same term again (results page after the dropdown) is not counted twice: typing *маратонки* slowly counts once. This follows the browser session on the store's own theme; a headless storefront's searches have none and each count. A term searched on a phone and a computer the same day counts on both. The billed count is separate and unchanged ([[apps-advanced-search-usage]]).
 
 A term counts as **finding something** on a day if any of its searches that day returned products.
 

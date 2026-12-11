@@ -7,7 +7,7 @@ aliases: ["Paid Out", "Pending Payout", "Paid Out On", "Paid Out Amount", "Filte
 tags: [paymentproviders, payment-providers, cloudcart-pay, transactions, payouts, refunds]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -41,9 +41,9 @@ Settings → Payment methods → CloudCart Pay → **Transactions** tab: the **P
 
 | Field | What it shows |
 |---|---|
-| **Payout** column | **Paid Out** (green): paid out to the bank. **Pending Payout** (amber): captured and not refunded in full, no payout yet. Empty: never captured, refunded in full, or nothing to say yet. |
-| **Paid Out On** column | The day of the payout, as CloudCart Pay gives it (a calendar day, not moved to the store's time zone). |
-| **Paid Out Amount** (opened row) | The payment less its fee: what the payout brought for it. A later refund does not reduce it. |
+| **Payout** column | **Paid Out** (green): paid out to the bank. **Pending Payout** (amber): captured and not refunded in full, no payout yet. Empty: never captured, refunded in full before any payout, or nothing to say yet. A payment refunded in full after its payout stays **Paid Out**. |
+| **Paid Out On** column | The payout's bank day once the payout's lines are read: the day the money reaches the bank account, or the day the payout was made when CloudCart Pay gives no arrival day. Before that, the day CloudCart Pay gives with the payment. A calendar day, not moved to the store's time zone. |
+| **Paid Out Amount** (opened row) | The payment less its fee: what the payout brought for it. A later refund does not reduce it, and a payment refunded in full after its payout still shows it (the captured amount less the fee). |
 | **Refunds** (opened row) | Each refund of the payment, with its amount and time. |
 
 ### On a refund line
@@ -65,11 +65,11 @@ The other statuses describe a payment: **Refunded** lists the payments with a re
 
 ### When a payout shows
 
-CloudCart Pay does not announce a payment's payout, so CloudCart reads it: the last 7 days of payments every 6 hours, and the last 35 days once a day. These read windows are built on the working assumption that a payment is paid out about a business day after it is made; when a payment is actually paid out is decided by Paypercut, not by CloudCart, and the day of each payout shows in **Paid Out On** and on [[cloudcart-pay-payouts-history]]. **Paid Out** can appear some hours after the money actually left. Opening the tab does not fetch payouts on the spot, and these reads run only while CloudCart Pay is switched on (**Active**) in a store on the account.
+CloudCart Pay does not announce a payment's payout, so CloudCart reads it: the last 7 days of payments every 6 hours, and the last 35 days once a day. When a payment is paid out is decided by Paypercut, not by CloudCart ([[cloudcart-pay-payouts-schedule-limits]]), and the day of each payout shows in **Paid Out On** and on [[cloudcart-pay-payouts-history]]. **Paid Out** can appear some hours after the money actually left. Opening the tab does not fetch payouts on the spot, and these reads run only while CloudCart Pay is switched on (**Active**) in a store on the account.
 
 ### Paid-out dates and totals
 
-With **Filter Dates By** → **Paid Out**, the [[cloudcart-pay-transactions-totals|totals]] add up the payments paid out on those days and the refunds deducted on them, so **Net** comes close to what those payouts brought. The exact bank transfer, including anything else in it, is on [[cloudcart-pay-payouts-history]].
+The payments and the refunds of one payout carry the same day, the payout's bank day, as **Paid Out On** in the [[cloudcart-pay-payouts-history|payout history]] does. With **Filter Dates By** → **Paid Out**, the [[cloudcart-pay-transactions-totals|totals]] add up the payments paid out on those days and the refunds deducted on them, so **Net** comes close to what those payouts brought, and the export's **Paid out amount** adds up to them. Anything else in a payout (**Other Movements**) is only on [[cloudcart-pay-payouts-history]].
 
 ### Needs the store's copy
 
@@ -77,7 +77,7 @@ The payout columns, the **Paid Out** / **Pending Payout** statuses, the paid-out
 
 ### The same in the export
 
-The CSV export carries the payout value, the paid-out day and amount of every line ([[cloudcart-pay-transactions-export]]).
+The CSV export carries the payout value, the paid-out day and amount of every line, and the payout's **Arrives on** day and **Gross** at the end ([[cloudcart-pay-transactions-export]]). A payout's own **Download CSV** is the same export narrowed to that payout.
 
 ## Related
 
@@ -92,5 +92,4 @@ The CSV export carries the payout value, the paid-out day and amount of every li
 
 ## Open questions
 
-- How long after a payment CloudCart Pay pays it out: the payout schedule is Paypercut's; the CloudCart code holds no schedule (only its own one-business-day assumption), and neither the Payouts tab ([[cloudcart-pay-payouts-schedule-limits]]) nor the merchant terms ([[cloudcart-pay-merchant-terms]]) state one.
 - Bulgarian labels of the badges and filters on screen (**Paid Out**, **Pending Payout**, **Deducted**, **To Be Deducted**, **Not Deducted**, **Filter Dates By**, **Show**): not in the code nor in the CloudCart Pay translation seed, so they live only in the admin's production translation table. The Bulgarian aliases are the CSV export's labels, which the code does hold.

@@ -7,7 +7,7 @@ aliases: ["Percent discount", "Percentage discount", "% off discount", "Cart per
 tags: [marketing, discounts, percent]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 # Percent discount (`-X% off`)
@@ -102,7 +102,7 @@ Cross-cutting summary; detail lives on the aspect pages:
 - [[products-vendors]] — target via `vendors[]`.
 - [[products-smart-collections]] — target via `selections[]`.
 - [[settings-hooks]] — `discount.*` webhooks; [[percent-discount-programmatic-access]] says when they fire.
-- [[settings-statuses]] — `discounts_used_statuses` determines what counts toward `max_uses`.
+- [[discounts-lifecycle]] — `discounts_used_statuses` determines what counts toward `max_uses`.
 - [[analytics-top-order-discounts]] — analytics: most-used order-level discounts.
 - [[discount]] — entity page.
 - [[discount-stacking]] — cross-type stacking ladder.

@@ -7,7 +7,7 @@ aliases: ["Gift card settings", "Gift card amounts", "Gift card validity", "Gift
 tags: [apps, gift-card, settings]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 # Gift Card — Settings tab
@@ -48,7 +48,7 @@ Sidebar → Apps → **Gift Card** → **Settings**, at `/admin/apps/gift_card/s
 
 ### Validity limits the code, not the money
 
-**Gift cards expire** sets the window for **redeeming the code**. It is fixed when the card is issued, so changing the setting later does not affect cards already issued. Once a code is redeemed, the wallet credit never expires ([[virtual-wallet-expiry]]).
+**Gift cards expire** sets the window for **redeeming the code**. The window starts at the moment the card is issued (when its order is paid, [[apps-gift-card-purchase]]) and runs for the set number of days, calendar months or calendar years; the expiry date and time is stored on the card then, so changing the setting later does not affect cards already issued. From that moment on the code is refused. **Valid for** 0 with the switch on also means no expiry. Once a code is redeemed, the wallet credit never expires ([[virtual-wallet-expiry]]).
 
 The help text cites EU consumer-protection guidance of at least 12 months for paid vouchers. The app's catalog description speaks of "how long a redeemed balance stays valid". That is not what this setting does.
 
@@ -60,11 +60,13 @@ The app keeps one internal gift card product, and each amount is a hidden varian
 
 ### The app and its product switch together
 
-The header toggle activates the app and the product together. Activating also saves the settings, so the hidden product is created if missing and its amounts are synced. While the app is shown as deactivated in the header, [[storefront-gift-card]] returns 404, and no redeem form is offered.
+The header toggle activates the app and the product together. Activating also saves the settings, so the hidden product is created if missing and its amounts are synced. The switch works with a product image or PDF logo saved: it keeps the saved images as they are. While the app is shown as deactivated in the header, [[storefront-gift-card]] returns 404, and no redeem form is offered.
 
 ### Which images are accepted
 
-The server accepts **JPG, PNG, GIF, BMP and WebP**, judged by the file's content, not its name. Anything else is refused on save with `The image field must be an image.` / `Полето image трябва да бъде изображение.` (for the logo, the field name reads `pdf logo`). The picker's hint lists SVG, but an SVG is refused here, and so are HEIC, AVIF and TIFF. Convert the file to PNG or JPG and save again.
+The server accepts **JPG, PNG, GIF, BMP and WebP**, judged by the file's content, not its name. Anything else is refused on save with `The Product image must be an image.` / `Полето Снимка на продукта трябва да бъде изображение.` (for the logo the field is named **PDF logo** / **Лого за PDF**). The picker's hint lists SVG, but an SVG is refused here, and so are HEIC, AVIF and TIFF. Convert the file to PNG or JPG and save again.
+
+Each file may be up to 1024 MB, the same per-file cap as the file manager ([[settings-files-allowed-types]]); no pixel size is checked. The file is picked from the computer and uploaded with **Save**: the Product image becomes the hidden product's image, the PDF logo is stored as the gift card's own logo, separate from the store logo. Neither appears in the file manager.
 
 ### Validity and a scheduled send
 
@@ -80,4 +82,4 @@ If a card's code lapses before its **Send on** date, the recipient email is not 
 
 ## Open questions
 
-- Code-read, not reproduced: the header Activate / Deactivate switch resends the settings with the saved image's address as text, which the image check refuses. With a custom product image or PDF logo saved, the switch may fail with the same `image` message. (verify)
+None.

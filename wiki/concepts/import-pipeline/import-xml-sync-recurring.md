@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Import pipeline → XML Sync (recurring)"
-aliases: ["Recurring XML import", "XML Sync schedule", "Feed hash short-circuit", "Per-field update policy", "Update for existing checkbox", "XML Sync delta threshold", "Discontinued product handling", "XML sync transport", "xml_sync-interval"]
+aliases: ["Recurring XML import", "XML Sync schedule", "Feed hash short-circuit", "Per-field update policy", "Update for existing checkbox", "XML Sync delta threshold", "Discontinued product handling", "XML sync transport", "xml_sync-interval", "Disable missing products", "Спиране на липсващите продукти"]
 tags: [ops, imports, xml, sync, feeds, concepts]
 plan_gates: [xml_sync_limit, "xml_sync-interval"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -25,7 +25,7 @@ Covered:
 
 - Recurring schedule mechanics — default 12-hour cadence + `xml_sync-interval` plan cap.
 - The per-field Update checkbox — on (overwritten every run) or off (never changed by the sync).
-- Discontinued-product handling — "Disable missing items" toggle.
+- Discontinued-product handling — "Disable missing products" switch.
 - Feed-hash short-circuit — skipping insertion when feed unchanged.
 - HTTP / HTTPS transport constraints — no FTP, no SFTP, no S3, no Basic Auth headers, no gzip.
 - One-time mapping reuse — sync tasks don't re-map every run.
@@ -43,7 +43,7 @@ Not covered here:
 - **Recurring XML Sync vs one-time XML Import** — [[apps-xml-import]] is fire-and-forget. [[apps-xml-sync]] is recurring — same feed URL, runs every 12 hours (or shorter). Both share `import1` queue.
 - **One-shot mapping vs reused mapping** — for one-time imports the mapping lives only on that task. For XML Sync, the mapping is reused on every scheduled run — the merchant doesn't re-map every 12-hour pull.
 - **Per-field Update checkbox vs full upsert** — most importers do a blanket upsert on mapped fields. XML Sync adds a per-field on/off Update checkbox, so the merchant can pin certain fields against feed-driven changes (e.g. keep the merchant's price, sync quantity).
-- **Feed-hash short-circuit vs always-process** — XML Sync hashes the parsed feed content and skips downstream insertion when the hash matches the last sync. Most other importers process every run.
+- **Feed-hash short-circuit vs always-process** — XML Sync and XML Import checksum the downloaded feed file and skip insertion when it matches the last run. A CSV import processes every file it is given.
 
 ## Where it applies
 
@@ -59,7 +59,7 @@ The XML Sync flow has three configuration screens + ongoing scheduled runs:
 2. **First run fires immediately** after save — re-initialises the parser queue and pulls the feed.
 3. **Subsequent runs** fire every 12 hours by default (or per the store's `xml_sync-interval`). A task read less than 1 hour ago is skipped, so a 20-minute cadence is never possible — see [[apps-xml-sync-job-pipeline]].
 4. **Each run** writes a row to [[settings-import-history]] with stats (`created_count`, `updated_count`, `skipped_count`, `failed_count`).
-5. **No "Run now" button** — re-saving Step 3 forces a re-read; the Active switch or the Status page Start only enqueue the tick, still behind the 1-hour gate.
+5. **No "Run now" button** — re-saving Step 3 forces a re-read; the task's Active switch or the Status page's **Activate** button only enqueue the tick, still behind the 1-hour gate.
 
 ### Per-field Update checkbox
 
@@ -72,7 +72,7 @@ There is **no percentage / "only if the change is under N%" option**. A bad feed
 
 ### Discontinued-product handling
 
-The "Disable missing items" toggle on the sync task decides what happens when an SKU that was previously in the feed disappears (the supplier discontinues it):
+The **Disable missing products** switch (*Спиране на липсващите продукти*) on the sync task decides what happens when an SKU that was previously in the feed disappears (the supplier discontinues it):
 
 - **ON** — the product is auto-deactivated (visibility = inactive). The product still exists in the database; it just stops showing on the storefront. The merchant decides later whether to delete it permanently.
 - **OFF** — the product stays as-is. The merchant's stock and visibility are not touched.
@@ -81,7 +81,7 @@ ON is the safer default for syncing-only catalogues (no manually-added products 
 
 ### Feed-hash short-circuit
 
-After parsing the feed, XML Sync computes a hash of the parsed content. If the hash matches the previous sync's hash, **downstream insertion is skipped entirely** — no upsert runs, no webhooks fire, no the search index re-indexes. The history row still gets written (with `skipped_count` reflecting all rows), but no actual database writes occur.
+After downloading the feed, XML Sync computes a checksum of the downloaded file. If it matches the checksum stored from the previous run, **downstream insertion is skipped entirely** — no product is created, updated or disabled. [[apps-xml-import]] does the same for a one-time XML import task run again ([[apps-xml-import-fetch-transport]]).
 
 The short-circuit dramatically reduces cost on syncs against feeds that change infrequently. A daily feed that's only updated weekly will skip the upsert 6 days out of 7.
 
@@ -96,7 +96,7 @@ These constraints are why some supplier integrations need a thin proxy to transl
 
 ### Example — daily supplier XML sync
 
-Merchant installs [[apps-xml-sync]] → creates a sync task → enters feed URL `https://supplier.com/feed.xml`, picks "Match by SKU" as `product_map`, maps XML fields, leaves Update checked on price + quantity and unchecks status, enables "Disable missing items". The first sync fires immediately on save; subsequent syncs run every 12 hours (or shorter per `xml_sync-interval`). Each run writes a history row in [[settings-import-history]] with stats. The merchant verifies recent runs via [[apps-xml-sync-status]]; history rows are kept only briefly (verify) — see [[import-history-and-recovery]].
+Merchant installs [[apps-xml-sync]] → creates a sync task → enters feed URL `https://supplier.com/feed.xml`, picks "Match by SKU" as `product_map`, maps XML fields, leaves Update checked on price + quantity and unchecks status, enables "Disable missing products". The first sync fires immediately on save; subsequent syncs run every 12 hours (or shorter per `xml_sync-interval`). Each run writes a history row in [[settings-import-history]] with stats. The merchant verifies recent runs via [[apps-xml-sync-status]]; history rows are kept only briefly (verify) — see [[import-history-and-recovery]].
 
 ## Related
 

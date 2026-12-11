@@ -3,7 +3,7 @@ type: entity
 aliases: ["Queue families", "Queue names", "Worker groups", "system queue", "import queue", "order-events queue", "analytics queue", "campaigns queue", "Per-site vs platform-wide"]
 tags: [settings, ops, jobs, queue, background, families, workers, entity]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -59,7 +59,7 @@ Each family covers a coherent category of work and is processed by exactly one w
 | `analytics` / `analytics2` | Per-order denormalisation + per-day aggregations (sales, sessions, traffic, top products / vendors / categories, conversion rates, abandoned checkouts) | `worker-analytics` |
 | `product-images` / `product-images3` / `product-images9` | Image processing (image-from-url download + S3 upload, variant images, primary-image update, image color extraction) | `worker-product-images` |
 | `install` | Site provisioning (DB seed, translations install, default templates) | `worker-install` |
-| `export` / `export6` / `export9` | Customer / order / product exports + ERP exports | `worker-export` |
+| `export` / `export6` / `export9` | Customer, order, ordered-products, invoice and return exports + ERP exports (no product-catalogue export) | `worker-export` |
 | `segments` / `segments9` | RFM + customer-segment aggregation, site-level segments | `worker-segments` |
 | `subscribers` / `subscribers9` | Newsletter subscriber import + segment assignment | `worker-subscribers` |
 | `campaigns` / `campaigns9` | Marketing campaign workflow (the population poller dispatching per-target jobs) | `worker-campaigns` |

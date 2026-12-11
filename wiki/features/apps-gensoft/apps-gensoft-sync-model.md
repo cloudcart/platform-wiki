@@ -7,7 +7,7 @@ aliases: ["Gensoft sync model", "Gensoft incremental import", "Gensoft last_impo
 tags: [apps, erp, gensoft, sync, soap, orders]
 plan_gates: []
 created: 2026-06-25
-updated: 2026-06-25
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -39,22 +39,31 @@ Unlike the XML-push ERPs, CloudCart **calls Gensoft's SOAP web service** to fetc
 
 ### Date-based incremental import (the `last_import` watermark)
 
-The catalogue import is **incremental**: it asks Gensoft for articles **changed since the last import** (a stored `last_import` watermark; the paid fast sweep keeps its own `last_import_fast`). After a successful run the watermark advances, so each run only carries the delta. A first run (no watermark) pulls from the beginning. Clearing the watermark forces a full re-fetch — that is exactly what [[apps-gensoft-reset-import|Reset import]] does.
+The catalogue import is **incremental**: it asks Gensoft for articles **changed since the last import** (a stored `last_import` watermark; the paid fast sweep keeps its own `last_import_fast`). After a successful run the watermark advances, so each run only carries the delta. Which articles count as changed since that time is decided by Gensoft; a stock change reaches the store with the first run after Gensoft reports the article as changed. A first run (no watermark) pulls from the beginning. Clearing the watermark forces a full re-fetch — that is exactly what [[apps-gensoft-reset-import|Reset import]] does.
+
+### Where the store quantity comes from
+
+A variant's quantity is the **sum of its quantities across all Gensoft warehouses**; a negative sum is stored as 0. A product without batches takes the article's own warehouse sum. An article whose warehouse figure is 0 therefore imports quantity 0.
+
+With the [[apps-stores]] app installed, each Gensoft warehouse is also written as a store of that app (created by name when missing) with its own quantity, so the per-store stock follows Gensoft's warehouses.
+
+Which runs write the quantity: with **Import products and update**, every article in the run gets its price, quantity and weight from Gensoft; with **Update variant**, only if **Quantity** is ticked under **Fields to be updated on change in the ERP** ([[apps-gensoft-settings]]). A quantity edited by hand in the admin stays until Gensoft next reports that article as changed (or a [[apps-gensoft-reset-import|reset]] re-fetches everything); that run overwrites it.
 
 ### Sync frequency
 
 - **Products** (`gensoft_products`) + **categories** (`gensoft_categories`) — every **4 hours**.
-- **Fast paid sweep** (`gensoft_products_paid`) — every **10 minutes**, only on the dedicated plan (the `ten_minute_update` option) — typically to catch price/stock changes on subscriber-flagged products.
+- **Fast sweep** (`gensoft_products_paid`) — every **10 minutes**, when **Update in 10 minutes** is on. It takes the place of the 4-hour product run (not in addition) and needs the plan feature `gensoft_update`.
 - **Order resend** (`gensoft_resend_orders`) — every **6 hours**, resubmits orders that failed to push.
 
 ### Action mode
 
-- **Import** — full catalogue import (+ order push).
+- **Import products and update** — create new products and update matched ones (+ order push).
+- **Update variant** — update matched variants only, create nothing (+ order push).
 - **Send orders only** — push orders, do **not** import the catalogue.
 
 ### Order export follows the order lifecycle (increment / decrement)
 
-The order-event listener sends **decrement** instructions when the order is `pending`, `paid`, or `completed` (reduce Gensoft stock for items now sold), and **increment** for other statuses (e.g. `cancelled`, `refunded` — return stock). This is unusual among CloudCart ERPs (most push only final-state orders), so Gensoft stock tracks CloudCart's lifecycle closely. **Send all products** (on [[apps-gensoft-settings]]) decides whether every order line is sent or only Gensoft-imported ones. An order can also be **cancelled** in Gensoft from CloudCart (failure: *"Could not cancel order [order] in Gensoft."*).
+The order-event listener sends **decrement** instructions when the order is `pending`, `paid`, or `completed` (reduce Gensoft stock for items now sold), and **increment** for other statuses (e.g. `cancelled`, `refunded` — return stock). This is unusual among CloudCart ERPs (most push only final-state orders), so Gensoft stock tracks CloudCart's lifecycle closely. These statuses are fixed: the store's own **I want to decrease product quantity when the status is** setting (`order_status_for_quantity_decrease`, [[settings-cart-limits-and-decrement]]) governs only the store quantity, not what is sent to Gensoft. The reduced Gensoft stock comes back to the store through the import, once Gensoft reports the article as changed. **Send all products** (on [[apps-gensoft-settings]]) decides whether every order line is sent or only Gensoft-imported ones. An order can also be **cancelled** in Gensoft from CloudCart (failure: *"Could not cancel order [order] in Gensoft."*).
 
 ### Double-decrement guard
 

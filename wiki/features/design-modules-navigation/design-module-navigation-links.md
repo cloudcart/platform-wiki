@@ -7,7 +7,7 @@ aliases: ["Navigation links module", "navigationLinks", "footerLinks1", "footerL
 tags: [design, modules, navigation, footer, header, links]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -17,7 +17,7 @@ source_count: 5
 
 ## Purpose
 
-The **Navigation links** module type (`navigation.links`) renders a SIMPLE, FLAT list of links — no nesting, no mega-menu, no banners. Used to fill secondary navigation slots that don't need the richness of the main / footer menu trees:
+The **Navigation links** module type (`navigation.links`) renders a SIMPLE, FLAT list of links — no nesting. Used to fill secondary navigation slots that don't need the richness of the main / footer menu trees:
 
 - `navigationLinks` — top-bar shortcuts above the header (Blog, Brands, Contacts).
 - `footerLinks1` / `footerLinks2` / `footerLinks3` — extra footer columns next to [[design-module-navigation-footer]].
@@ -95,19 +95,19 @@ On save, every link row is validated independently. Validation errors:
 
 ### Flat lists only — distinct from `main` / `footer` menu trees
 
-`navigation.links` is a flat list with 8 link types and no nesting. The `main` / `footer` trees in [[design-navigation]] nest 4 levels and add Snippet, Mega-menu, Banner and Heading links.
+`navigation.links` is a flat list with 8 link types and no nesting. The `main` / `footer` trees in [[design-navigation]] nest 4 levels and add Smart Collection, Group menu, newsletter subscription and snippet links ([[design-navigation-item-types]]).
 
 ### Saving is destructive — no partial update
 
-Each instance is stored independently. On **Save module**, the platform deletes ALL existing links for that instance and re-inserts the rows currently in the form. There is no partial update and no undo: if the merchant removes one row and saves, that link is gone. Pages rendered afterwards show the new links; guests may get a cached page for up to 20 minutes ([[storefront-arch-caching-invalidation]]).
+Each instance is stored independently. On **Save widget**, the platform deletes ALL existing links for that instance and re-inserts the rows currently in the form. There is no partial update and no undo: if the merchant removes one row and saves, that link is gone. Pages rendered afterwards show the new links; guests may get a cached page for up to 20 minutes ([[storefront-arch-caching-invalidation]]).
 
 ### Empty `links[]` array on save → error
 
 Saving with no link rows fails with *"Invalid request"*; to hide the module, switch `enabled` off instead.
 
-### Per-language captions via multylang
+### Languages
 
-When the `multylang` app is installed, `link_caption` accepts per-language entries via the language switcher. Without it, only one caption is stored per row.
+Each row stores one caption. With the Multilang app each language is a sister store with its own module settings, edited in that sister's admin ([[multi-language-sister-site-model]]).
 
 ### No plan-gating
 

@@ -7,7 +7,7 @@ aliases: ["Offers", "My offers", "Offer page", "Partner offer", "Offer from a pa
 tags: [account, billing, offers, partners, subscriptions]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 # Offers
@@ -21,9 +21,11 @@ The **Offers** screen lists every offer made to this store, and opens each one t
 
 One offer can hold a plan, apps, plan features, services and a theme, each with its own price, billing cycle and discount. All prices are shown without VAT ("* The quoted prices are exclusive of VAT").
 
+A CloudCart offer sent by e-mail opens **as that e-mail**, with a tick box per item and the manager's card: see [[offers-email-view]]. Partner offers, contract offers and offers without an e-mail use the layout below.
+
 ## Where to find it
 
-Profile menu → **Offers** (`/admin/offers`). The entry is in the store owner's profile menu, with the other billing entries ([[subscription-support-flow]]).
+Profile menu → **Offers** (`/admin/offers`), with the other billing entries ([[subscription-support-flow]]).
 
 - One offer has its own address, `/admin/offers/{number}` (route `offers-details`). The **View offer** button on the [[dashboard]] opens it.
 - The list and the offer pages stay reachable while the subscription is expired, so an offer can be paid then ([[expired-subscription-redirect]]).
@@ -39,7 +41,7 @@ Profile menu → **Offers** (`/admin/offers`). The entry is in the store owner's
 
 ## Settings & fields
 
-### On the offer page
+### On the offer page (usual layout)
 
 | Block | What it shows |
 |---|---|
@@ -55,9 +57,9 @@ Profile menu → **Offers** (`/admin/offers`). The entry is in the store owner's
 |---|---|---|
 | **Proceed to checkout** | Every offer | Anything except Paid, Expired and Declined |
 | **Accept offer** | A partner's offer | Sent, Opened, Failed, or a sales stage (Confirmed, Good Will, Soft Decline, Not Interested, Change Offer) |
-| **Decline offer** | Every offer, CloudCart's own included | Sent, Opened, Failed, a sales stage, or Accepted |
+| **Decline offer** | Every offer | Sent, Opened, Failed, a sales stage, or Accepted |
 
-On a **Paid**, **Expired** or **Declined** offer the plan and service choices are locked, for reading only, and the button shows the status instead of **Proceed to checkout**.
+On a **Paid**, **Expired** or **Declined** offer the plan and service choices are locked and the button shows the status instead of **Proceed to checkout**.
 
 ### The Client Terms box
 
@@ -66,7 +68,6 @@ On a partner's offer that can still be paid, a tick box reads "I have read and a
 ## Business rules
 
 - **Paying is what starts the work.** Accepting a partner's offer sets it to **Accepted**, and the page then says: "You accepted this offer. Pay it to get the work started." An accepted offer can still be paid or declined. The partner is told about the answer.
-- **A CloudCart offer has no Accept step.** It is accepted by paying it.
 - **Declining asks first:** "Are you sure you want to decline this offer? You will not be able to pay it afterwards." **Declined** is final, and stays so after the offer's date has passed.
 - **Offers expire on their date** and become **Expired**. A paid, part-paid or declined offer keeps its status.
 - **A partner's offer also arrives by e-mail.** The store owner receives the partner's own offer document as the whole e-mail, sent in the name of the partner. **Replying to it writes to the partner**, not to CloudCart (to the sender address the partner chose, otherwise the partner's account e-mail). The offer is paid, accepted or declined here as usual. Questions about the work itself go to the partner; payment and checkout problems are CloudCart's.
@@ -93,16 +94,17 @@ The [[dashboard]] shows the newest offer that is still open, with "The offer is 
 
 - **Offers vs the Services catalogue.** [[services]] is the list a merchant orders from unprompted. An offer is made to this store by someone, with its own items and prices.
 - **Offers vs My subscriptions.** Paying an offer creates the plan, app or service; recurring items then show in [[subscriptions]].
+- **Offers vs the Marketplace.** Partners' offers also show in the [[marketplace]], with the partner chat and the stage of the work ([[marketplace-offers]]).
 
 ## Related
 
+- [[offers-email-view]] — a CloudCart offer shown as its e-mail.
 - [[subscription-support-flow]] — the billing entries of the profile menu.
 - [[expired-subscription-redirect]] — what stays reachable on an expired subscription.
 - [[dashboard]] — the offer panel.
 - [[services]] — the services catalogue.
 - [[subscriptions]] — recurring items after paying.
 - [[contracts]] — long-term contracts.
-- [[account]] — the admin profile.
 - [[terms-of-use-third-parties-data]] — the Terms of Use on Experts and partner work.
 
 ## Open questions

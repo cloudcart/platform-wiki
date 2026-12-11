@@ -7,7 +7,7 @@ aliases: ["Stores Sync model", "Multi-store sync mesh", "Stores Sync N-way mesh"
 tags: [apps, administration, multi-store, sync]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ This page answers the two questions every merchant asks first about Stores Sync:
 
 ## Where to find it
 
-Sidebar → Apps → install → **Stores Sync** → settings. The participating-stores list and match-key picker live on [[apps-stores-sync-settings]]. Stores Sync depends on the multi-store concept — see [[apps-stores]].
+Sidebar → Apps → install → **Stores Sync** → settings. The participating-stores list and match-key picker live on [[apps-stores-sync-settings]]. The participating stores are the other CloudCart stores owned by the same account ([[site-entity-tenancy-resolution]]).
 
 ## What the merchant can do here
 
@@ -33,7 +33,7 @@ Sidebar → Apps → install → **Stores Sync** → settings. The participating
 
 - Sync product names, descriptions, prices, images, categories, customers, or tags — **only `quantity` syncs**.
 - Sync orders / payments (each store keeps its own orders).
-- Use Stores Sync without the multi-store setup — see [[apps-stores]].
+- Sync with stores owned by a different account; only the account's own stores are listed.
 - Designate a "master" store — there isn't one (see Business rules).
 
 ## Settings & fields
@@ -71,7 +71,7 @@ The sync writes `quantity` only when **both** sides have the product's `tracking
 
 ### Per-site pricing is unaffected
 
-Because only `quantity` syncs, prices stay fully independent per store. The merchant can set BGN 100 on store A and BGN 90 on store B for the same SKU without the sync overriding anything. The same independence holds for names, descriptions, images, and categories.
+Because only `quantity` syncs, prices stay fully independent per store. The merchant can set EUR 100 on store A and EUR 90 on store B for the same SKU without the sync overriding anything. The same independence holds for names, descriptions, images, and categories.
 
 ### Same-SKU collision on the target side
 
@@ -85,7 +85,7 @@ Standard apps permission scope.
 
 - [[apps-stores-sync]] — hub.
 - [[apps-stores-sync-settings]] — the settings screen where `compare_by` + `selectedSites` are configured.
-- [[apps-stores]] — multi-store concept (Stores Sync depends on it).
+- [[site-entity-tenancy-resolution]] — several stores under one account.
 - [[apps-multilang]] — different concept (multi-language sister sites within ONE store).
 - [[inventory-tracking]] — the `tracking` master switch that gates whether a synced quantity is honoured.
 - [[products-products]] — the catalog whose `quantity` is synced.

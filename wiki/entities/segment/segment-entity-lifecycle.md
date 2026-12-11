@@ -5,7 +5,7 @@ aliases: ["Segment lifecycle", "Segment states", "Segment rebuild", "segments qu
 tags: [entity, marketing, segments, lifecycle, queue]
 plan_gates: ["segments"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -28,9 +28,9 @@ A [[segment|Segment]] moves through a sequence of states from creation to deleti
 ### The state sequence
 
 1. **Created** — the merchant clicks Add Segment on [[marketing-segments]], picks a type, names it, and starts building the rule on [[marketing-segments-editor]]. At create time, `subscribers_count = 0` and `last_generated_at = null` ("Not generated yet").
-2. **Built** — the merchant has finished the rule tree. For an Automated segment, the platform immediately enqueues a full rebuild job; for a One-time segment, the merchant clicks Generate to start the rebuild. (Type semantics: [[segment-entity-types-onetime-automated]].)
+2. **Built** — the merchant has finished the rule tree. For an Automated segment, the platform immediately enqueues a full rebuild job; a One-time segment is rebuilt when it is saved, too. (Type semantics: [[segment-entity-types-onetime-automated]].)
 3. **Building** (async) — the rebuild job runs on the `segments` queue, evaluating the rule tree against the subscriber population in 500-row chunks. While `processing = 1` the list shows the *"Your subscribers are currently being filtered, please check again later"* placeholder. Progress is visible in [[marketing-segments-log]]. For large stores, this can take seconds to minutes.
-4. **Ready** — `last_generated_at` is set and `subscribers_count` reflects the current matching membership. Automated segments stay in this state and update incrementally on subscriber-side events; One-time segments stay frozen until the next Generate click.
+4. **Ready** — `last_generated_at` is set and `subscribers_count` reflects the current matching membership. Automated segments stay in this state and update incrementally on subscriber-side events; One-time segments stay frozen until they are saved again.
 5. **Updated** — conditions or membership changed. Conditions edits trigger a full rebuild on save. Subscriber-side events that match an Automated segment's rule trigger an incremental attach (add the subscriber) or detach (remove the subscriber if they no longer match — but only if the row is NOT manual). Manual hand-adds and hand-removes are immediate — see [[segment-entity-membership]].
 6. **Inactive** — `active = no`. Rebuild jobs skip this segment; campaign target pickers exclude it; existing campaign references see the frozen membership. The merchant can toggle back to Active to resume.
 7. **Archived / Deleted** — deletion is blocked when `campaigns_count > 0` with the message "You cannot delete a segment that has a campaign attached to it. To delete a segment, you must first delete a campaign". Detach or delete the campaigns first; then the segment can be removed — see [[segment-entity-relationships]].

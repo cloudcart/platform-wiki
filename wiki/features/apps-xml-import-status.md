@@ -7,7 +7,7 @@ aliases: ["XML Import Status", "XML Import progress", "Xml Import per-task statu
 tags: [apps, imports, xml, status, progress, monitoring, plan-gated]
 plan_gates: ["xml_import_limit"]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 # XML Import → Status
@@ -90,7 +90,7 @@ Triggers via the upgrade CTA:
 
 ### Per-task active / inactive
 
-When `active = true`, the task is running. The merchant can stop it — useful when a bad import is running.
+One task is stopped with its **Active** switch in the task list ([[apps-xml-import-settings]]): product batches still queued check the switch and stop, and rows already written stay. The header Start / Stop acts on the whole app (below).
 
 ### Recurring task scheduling
 
@@ -127,7 +127,7 @@ These are the behaviours specific to the Status screen. For the parse → insert
 
 ### History link opens a separate per-task records grid
 
-The History link routes to the **shared Importer history page** (`admin.importer.history.list.items`) — a separate page, not an in-place expansion. It lists every product record this task processed, with the task's name in the header. Each row links to a per-record details panel that opens inline, showing the imported product's data plus any exception captured during processing. Failed records appear in the same grid with their exception text. The Status page itself does NOT show per-row errors — the merchant drills in via History.
+The History link opens `/admin/import/history/items/<id>` (`admin.importer.history.list.items`) for the task's **latest run** — a separate page, not an in-place expansion, and not the Settings → Import history screen at `/admin/settings/import-history/items/:id` ([[settings-import-history-details-view]]), which lists the same runs. It shows every product record of that run, with the task's name in the header. Each row links to a per-record details panel that opens inline, showing the imported product's data plus any exception captured during processing. Failed records appear in the same grid with their exception text. The Status page itself does NOT show per-row errors — the merchant drills in via History.
 
 ### Next-run timestamp is the whole-app parser tick
 

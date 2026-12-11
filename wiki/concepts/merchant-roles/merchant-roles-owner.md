@@ -5,7 +5,7 @@ aliases: ["Owner role", "Store owner", "Root admin account", "Owner unique", "Ow
 tags: [access, staff, owner, admin, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -15,7 +15,7 @@ source_count: 1
 
 ## Definition
 
-The **Owner** is the account that **registered the store on CloudCart**. The `type` field on the admin record is set to `owner` at registration and never changes. There is exactly **one Owner per store**. The Owner is the store's root admin — they can do everything, see everything, change billing, switch plans, manage staff, and force-sign-out everyone. The Owner cannot be deleted, cannot be demoted, and cannot be transferred to a different account without CloudCart support intervention.
+The **Owner** is the account that **registered the store on CloudCart**. The `type` field on the admin record is set to `owner` at registration and cannot be changed from the admin. There is exactly **one Owner per store**. The Owner is the store's root admin — they can do everything, see everything, change billing, switch plans, manage staff, and force-sign-out everyone. The Owner cannot be deleted, cannot be demoted, and cannot be transferred to a different account without CloudCart support intervention.
 
 ## Scope
 
@@ -36,6 +36,7 @@ Not covered here:
 ## Contrasts
 
 - **Owner `type = owner` vs Moderator `type = moderator`** — the `type` field on the admin record is set at registration and is not editable through the admin UI. The PATCH endpoint rejects type changes.
+- **Owner in the admin vs owner in the Terms of Use** — in the admin, the Owner is the admin record with `type = owner`, and the Owner's rights follow that record. The Terms of Use name the holder of the payment card as the owner of the account (§5.8, §6.1), a contractual rule covered on [[terms-of-use-account-support]]. Saving or changing a card does not change which admin record is the Owner.
 - **Owner has every permission vs Moderator has granted subset** — the permission check for `type = owner` short-circuits the gate and returns full access without a lookup. Moderators go through the normal intersection check. See [[merchant-roles-permissions-tree]].
 - **Owner-only Profile dropdown vs Moderator-visible sidebar** — Plan / Billing / Invoices / My subscriptions are role-gated to Owner only and not exposed through any permission. No combination of Moderator permissions reveals them.
 
@@ -45,7 +46,7 @@ The Owner role surfaces across:
 
 ### Full Profile dropdown (Owner only)
 
-In the admin top-right Profile dropdown, the Owner sees:
+In the profile menu (the name at the bottom of the left menu), the Owner sees:
 
 - **Plan** — current plan + upgrade flow ([[plans]]).
 - **Billing** — invoices, payment methods.
@@ -85,7 +86,7 @@ No combination of Moderator permissions overrides these. The guards run after th
 
 ## Ownership transfer — not self-service
 
-There is no UI control to flip the `type` field from `moderator` to `owner` on a different account. The only transfer path is via **CloudCart support** — used when:
+There is no UI control to flip the `type` field from `moderator` to `owner` on a different account. The only transfer path is a request to **CloudCart support**, which is reached through the ticket system (Terms §10.1, [[terms-of-use-account-support]]) — used when:
 
 - A business is sold to a new operator.
 - The original Owner leaves the company and the account email is no longer accessible.

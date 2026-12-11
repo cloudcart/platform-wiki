@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Order details → Payment → Refund"
 route_name: admin.orders.payment.refund
 route_path: /admin/orders/action/payment/refund/:payment_id
-aliases: ["Refund order", "Refund payment", "Issue refund", "Order refund", "Възстановяване на плащане", "Реверсиране"]
+aliases: ["Refund order", "Refund payment", "Issue refund", "Order refund", "Възстановяване на плащане", "Реверсиране", "Възстанови сумата"]
 tags: [orders, payment, refund, gateway, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 14
 ---
 
@@ -15,17 +15,15 @@ source_count: 14
 
 ## Purpose
 
-The **Refund payment** action reverses a completed payment through the payment provider's own API. The merchant clicks the red **Refund payment** button on the order details page; the platform calls the configured payment gateway (Stripe / CloudCart Pay / PayPal / Mokka / Klear / Borica WAY4 / etc.) with the refund request. On success, the customer is credited at the gateway, the local payment record flips to `refunded`, the order may auto-flip to `refunded`, stock is auto-restored, and an entry lands in [[orders-history]].
+The **Refund** button (*Възстанови сумата*) on the order's Payment row reverses a completed payment through the payment provider's own API. On a **returnable** order (invoiced, or paid / completed / fulfilled / digital, and not in a negative status) it opens the **Issue return** modal pre-set to **By card**, so the refund is recorded as a return ([[orders-details-returns]]). Otherwise it runs the direct refund described here: the platform calls the configured payment gateway (Stripe / CloudCart Pay / PayPal / Mokka / Klear / Borica WAY4 / etc.) with the refund request. On success, the customer is credited at the gateway, the local payment record flips to `refunded`, the order may auto-flip to `refunded`, stock is auto-restored, and an entry lands in [[orders-history]].
 
-This is the canonical way to reverse a **charged** payment. It is NOT the same as cancelling an order (cancellation might occur without any money having moved — e.g., a Cash-on-Delivery order). Authorized-but-not-captured payments use Cancel Authorization instead — see [[orders-payment-capture]].
-
-This page is the **hub** for the refund flow. Each provider's exact wire-call, each side-effect, and each business rule lives on a dedicated aspect page below — the Assistant should drill into the aspect that matches the merchant's question.
+It reverses a **charged** payment; cancelling an order is different (no money may have moved, e.g. Cash on Delivery). Authorized-but-not-captured payments use Cancel Authorization instead — see [[orders-payment-capture]].
 
 ## Sub-pages (in this cluster)
 
 The refund flow is split into 7 aspect pages. Drill into the one that matches the question.
 
-- [[orders-payment-refund-visibility]] — when the **Refund payment** button appears (payment status, provider capability, `orders.refund` permission grant); two surfaces (primary red button + cog-dropdown); terminal-state hiding.
+- [[orders-payment-refund-visibility]] — when the **Refund** button appears (completed payment, provider capability, `orders.refund` grant); two surfaces.
 - [[orders-payment-refund-provider-matrix]] — provider-by-provider matrix of refund support (Stripe / CloudCart Pay / PayPal / Mollie / PayU / Borica WAY4 / DSK Bank / iBank / Monri / CIB Bank / Mokka / Klear / etc. supported; COD / bwt / EasyPay / Iute / FusionPay unsupported).
 - [[orders-payment-refund-gateway-quirks]] — per-provider quirks: Mokka's always-throws-error pattern, Klear's email-to-staff manual flow, Stripe's `pi_*` vs `ch_*` handling, Borica WAY4's idle-retry helper, network-failure 504 + log entry, no auto-retry.
 - [[orders-payment-refund-side-effects]] — what fires when a refund succeeds: payment flips to `refunded`, stock auto-restore via PaymentSync, customer income aggregate decrement, `order.updated` webhook, history action 20, NO customer email by default.
@@ -37,19 +35,19 @@ The refund flow is split into 7 aspect pages. Drill into the one that matches th
 
 From [[orders-details]] → in the **Payment action row** under the order summary, when the payment is in `completed` state, the provider supports programmatic refunds, and the staff member has the `orders.refund` grant.
 
-Route: `/admin/orders/action/payment/refund/{payment_id}` (GET — the action runs on click). The button appears in **two surfaces**: a primary red **Refund payment** button (`payment/action.tpl`) and a cog-dropdown secondary action (`payment/details_action.tpl`) next to the payment status badge. Both call the same route. The cog dropdown also lists **Sync payment** for gateways that support it. See [[orders-payment-refund-visibility]] for the full visibility matrix.
+Route: `/admin/orders/action/payment/refund/{payment_id}` (GET — the action runs on click). The button appears in **two surfaces**: a primary red **Refund** button and a cog-dropdown action next to the payment status badge; both behave the same. The cog dropdown also lists **Sync payment** for gateways that support it. See [[orders-payment-refund-visibility]] for the full visibility matrix.
 
 ## What the merchant can do here
 
-### Click Refund payment
+### Click Refund
 
-A browser-style confirmation dialog appears (*"Refund payment?"* — translation key `order.payment.confirm.refund`). On accept, the platform looks up the payment, resolves the gateway by `provider`, calls the gateway's refund API with the full payment amount, and reports back to the merchant via toast — *"Refund successful"* or the gateway's error message.
+On a returnable order the click opens the return modal instead ([[orders-details-returns]]). Otherwise a confirmation dialog appears (*"Are yo sure you want to refund this payment?"* / *"Потвърждавате ли, че искате да възстановите плащането?"*). On accept, the platform looks up the payment, resolves the gateway by `provider`, calls the gateway's refund API with the full payment amount, and reports back to the merchant via toast — *"Refund successful"*, or for a refused refund *"The refund failed and the payment is unchanged: <gateway message>"* (*Възстановяването не успя и плащането не е променено: …*). A refund the gateway finishes in the background (CloudCart Pay) reports that instead.
 
 For per-provider behaviour, see [[orders-payment-refund-provider-matrix]] and [[orders-payment-refund-gateway-quirks]].
 
 ### What the merchant CANNOT do here
 
-- Specify a partial refund amount via this UI — the button always sends the **full payment amount**. For partial refunds, see [[orders-payment-refund-partial-refunds]].
+- Specify a partial amount in the direct refund — it sends the **full payment amount**. A partial card refund goes through a partial return or **Refund an amount** ([[orders-payment-refund-partial-refunds]]).
 - Refund a non-completed payment — the button is hidden for Pending / Failed / Authorized states. Authorized payments use Cancel Authorization (see [[orders-payment-capture]]).
 - Refund a payment from an unsupported provider (Cash on Delivery, manual bank transfer, EasyPay, Iute, FusionPay). The merchant records the refund offline and uses [[orders-credit]] to issue a credit note for tax compliance.
 - Refund without the `orders.refund` permission grant (see [[settings-staff]]).
@@ -68,7 +66,7 @@ This page documents an **action**, not a configuration form — there are no mer
 
 The full business-rule set is distributed across the aspect pages. The cross-cutting rules in one place:
 
-- **Full payment amount only** from this UI — see [[orders-payment-refund-partial-refunds]].
+- **Full payment amount only** in the direct refund — see [[orders-payment-refund-partial-refunds]].
 - **`orders.refund` permission** is required at BOTH button-render and route-handler — direct URL access is also denied without the grant.
 - **No customer email** is sent by the refund flow itself. The credit-note flow ([[orders-credit]]) has its own email action.
 - **Stock is auto-restored** regardless of `settings-cart` stock-restore flags — always on. See [[orders-payment-refund-side-effects]].
@@ -83,7 +81,6 @@ The full business-rule set is distributed across the aspect pages. The cross-cut
 - [[orders-payment-capture]] — Authorize-related flows (for orders in Authorized status).
 - [[orders-payment-mark-paid]] — for offline payments without programmatic refund support.
 - [[orders-credit]] — credit note flow (typically issued alongside / after a refund for tax compliance).
-- [[orders-invoice]] — original invoice that the refund / credit note references.
 - [[orders-history]] — refund actions land here (action codes 20, 21, 43, 44).
 - [[orders-status-change]] — manual status override (blocks the refund-driven auto-flip).
 - [[settings-payment-providers]] — payment provider list + refund-support indicators.
@@ -91,8 +88,6 @@ The full business-rule set is distributed across the aspect pages. The cross-cut
 - [[settings-cart]] — stock auto-restore on refund.
 - [[settings-hooks]] — `order.updated` webhook on refund.
 - [[api-order-payment]] — read-only JSON-API v2 resource.
-- [[json-api-v2]] — API overview.
-- [[orders]] — parent list (refunded orders appear with Refunded status badge).
 - [[order-processing-pipeline]] — refund triggers the negative-status side-effects (stock restock, auth cancel, discount counter decrement).
 
 ## Open questions

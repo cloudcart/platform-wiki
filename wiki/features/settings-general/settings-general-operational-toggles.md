@@ -7,7 +7,7 @@ aliases: ["Lock orders", "Order locking", "Lock time", "Product image proportion
 tags: [settings, general, order-locking, admin-bar, image-proportions, operational]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -30,7 +30,7 @@ Sidebar → Settings → **Store settings** → three separate boxes near the bo
 ## What the merchant can do here
 
 - Turn order-locking on/off and set the lock duration.
-- Choose whether product images render with their original aspect ratio or are forced into a square.
+- Choose whether product images render with their original aspect ratio or padded into a square.
 - Show or hide the admin overlay bar on the storefront for logged-in Administrators.
 
 ## Settings & fields
@@ -78,7 +78,7 @@ Backend requires `lock_orders_time` to be a **positive integer** when `lock_orde
 
 ### Image proportions are a global render setting
 
-`product_image_type` applies to every product image across the storefront and admin previews. There is no per-product override — choosing `square` crops every image into a square; choosing `original` preserves uploaded aspect ratios. Merchants who switch between modes after uploading lots of product images should expect a visual change everywhere — there's no migration / re-crop step.
+`product_image_type` applies to every product image across the storefront and admin previews. There is no per-product override. With `square`, each product image is fitted whole into a square canvas, centred, and the empty sides are filled (white for JPEG, transparent for other formats); nothing is cut off. Images that are already square, and SVG files, are served unchanged. With `original` the uploaded proportions are kept. The stored files are never changed: the setting only changes how the image addresses ask the image service to render them, so switching back and forth needs no re-upload ([[file-asset-cdn-transforms]]).
 
 ### Admin bar appears as a top banner on the storefront
 

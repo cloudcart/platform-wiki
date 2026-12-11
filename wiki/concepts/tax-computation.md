@@ -7,7 +7,7 @@ aliases: ["Tax computation", "VAT computation", "Tax calculation", "How taxes ar
 tags: [taxes, vat, finance, invoicing, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -27,10 +27,10 @@ This concept is the **tax-engine** (runtime behaviour). The **Tax / Fee manageme
 
 This concept is split into 7 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
 
-- [[tax-rate-selection]] — VAT rule matching engine; single-winner picker; country-only restriction; regional-beats-RoW; newest-zone-wins tie-breaker.
+- [[tax-rate-selection]] — VAT rule matching engine; single-winner picker; country-only restriction; regional-beats-RoW; newest-zone-wins tie-breaker; Bulgarian VAT group letters (А / Б / Г).
 - [[tax-pricing-models]] — `price_with_vat = 1` (GROSS) vs `price_with_vat = 0` (NET); storefront display + invoice arithmetic.
 - [[tax-overrides]] — per-region + per-category override precedence ladder (combined → category-only → region-only → base).
-- [[tax-oss-semantics]] — `oss_registration` flag (B2B reverse-charge suppressor, NOT auto destination-rate lookup); manual per-country setup; VIES / APIS validation; *"without VAT reasons"* invoice wording.
+- [[tax-oss-semantics]] — `oss_registration` flag (exempt buyers — VIES-validated EU businesses, non-EU buyers — still charged the rule's VAT; NOT a destination-rate lookup); manual per-country setup; VIES validation; *"without VAT reasons"* invoice wording.
 - [[tax-address-resolution]] — billing-vs-shipping priority via `invoicing_address`; the under-documented per-order address-priority snapshot.
 - [[tax-order-snapshot]] — frozen-on-order `orders_taxes` snapshot; `vat_included`; recompute-on-edit carve-out for `pending` / `paid` / `authorized` orders.
 - [[tax-fees-vs-vat]] — `vat = yes` (one winner) vs `vat = no` (additive); VAT applies to fees too; fees before shipping, VAT after.
@@ -53,7 +53,7 @@ What this concept covers (across the 7 sub-pages):
 - Per-region + per-category overrides (precedence ladder).
 - Fees — additive stacking, payment/shipping scoping, VAT-on-fee behaviour.
 - EU OSS semantics + B2B reverse charge via VIES-validated VAT numbers.
-- VAT validation against APIS (BG), VIES (EU), and format-check for GB / CH.
+- VAT validation against VIES for every EU country (Bulgaria included); non-EU numbers are not checked.
 - *"Without VAT reasons"* wording on invoices for EU vs non-EU zero-rated sales.
 - Order snapshot — frozen at creation; later edits don't retroactively re-tax.
 - Currency interaction (percentage vs flat; FX rate at order-creation time).
@@ -71,9 +71,9 @@ What it does NOT cover:
 - **Tax vs Fee** — `vat = yes` is a jurisdiction-bound VAT rule (one winner); `vat = no` is a fee (all matching stack). See [[tax-fees-vs-vat]].
 - **Tax-zone matching vs shipping-zone matching** — VAT only sees country rules; [[shipping-calculation]] sees the full geo-zone scope. See [[tax-rate-selection]].
 - **Newest-zone-wins vs most-specific-zone** — there is NO most-specific logic. See [[tax-rate-selection]].
-- **OSS on vs OSS off** — suppresses B2B reverse-charge, does NOT swap to destination-country rates. See [[tax-oss-semantics]].
+- **OSS on vs OSS off** — on charges exempt buyers the rule's VAT; does NOT swap to destination-country rates. See [[tax-oss-semantics]].
 - **GROSS vs NET pricing** — the entire storefront-display layer hinges on `price_with_vat`. See [[tax-pricing-models]].
-- **B2C vs B2B EU sale** — B2B EU with valid VIES → reverse charge zero-rating (unless OSS on). See [[tax-oss-semantics]].
+- **B2C vs B2B EU sale** — B2B EU with valid VIES → reverse charge zero-rating (unless OSS is on for the matched rule). See [[tax-oss-semantics]].
 - **Tax computation vs tax snapshot** — the engine recomputes at every cart/checkout render; once the order is placed, the result is SNAPSHOTTED. See [[tax-order-snapshot]].
 
 ## Where it applies

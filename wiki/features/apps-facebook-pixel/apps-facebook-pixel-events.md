@@ -7,7 +7,7 @@ aliases: ["Facebook Pixel events", "Meta standard events", "Facebook event vocab
 tags: [apps, facebook, meta, pixel, capi, events, tracking]
 plan_gates: ["facebook.capi"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -30,7 +30,7 @@ The events fire automatically from the storefront once the Pixel is configured. 
 ## What the merchant can do here
 
 - Verify that events are firing via Meta Events Manager (browser + server) — not inside CloudCart.
-- Use a **Test Event Code** ([[apps-facebook-pixel-settings]]) to route events to Meta's Test Events panel for live verification.
+- Use a **Test Event Code** ([[apps-facebook-pixel-settings]]) to route server (Conversions API) events to Meta's Test Events panel.
 - **Test from a browser that is NOT logged into the store's admin panel** — events are suppressed while an admin-panel session is active (see Business rules), so a logged-in admin sees no events even when the Pixel is configured correctly.
 
 ### What the merchant CANNOT do here
@@ -53,21 +53,21 @@ The integration fires Meta's standard ecommerce events at storefront user action
 |---|---|---|---|
 | `PageView` | Any storefront page view | Yes | Yes (when `data.url` set) |
 | `ViewContent` (product) | Product detail page view | Yes | Yes |
-| `ViewContent` (product_group) | Category / collection page view | Yes | Yes |
+| `ViewContent` (product_group) | Category, collection, vendor or tag page view, only with **Enable Extended ViewContent** on ([[apps-facebook-pixel-settings]]) | Yes | Yes |
 | `Search` | Storefront search results page | Yes | Yes (see [[apps-facebook-pixel-event-source-url]]) |
-| `AddToCart` | Customer adds item to cart | Yes | Yes (see [[apps-facebook-pixel-event-source-url]]) |
+| `AddToCart` | A successful add through the storefront cart (the store's add-to-cart event, from any button that uses it); a quantity change in the cart does not fire it | Yes | Yes (see [[apps-facebook-pixel-event-source-url]]) |
 | `AddToWishlist` | Customer adds item to favourites | Yes | Yes (see [[apps-facebook-pixel-event-source-url]]) |
-| `InitiateCheckout` / `InitiateFastCheckout` | Customer enters checkout | Yes | Yes |
+| `InitiateCheckout` / `InitiateFastCheckout` | The checkout page loads with the cart (fired from the page's data); a cart turned away before the page renders fires nothing | Yes | Yes |
 | `Purchase` / `FastPurchase` | Order successfully placed | Yes | Yes |
 
-Anything outside this list is silently ignored. There is no UI to add custom events — for that the merchant has to use [[apps-google-tags]] (GTM).
+When the store sends the shopper to checkout right after an add ([[settings-cart-ui-behavior]]), the add completes and fires `AddToCart` first; the checkout page then fires `InitiateCheckout`.
 
 ### Dedup via `event_id`
 
-The browser pixel and the server CAPI call both carry the same `event_id`. Meta dedupes when both arrive within ~24h:
+The browser pixel and the server CAPI call both carry the same `event_id`. Meta dedupes them within 48 hours, Meta's rule ([[apps-facebook-pixel-meta-side-checks]]):
 
 - `AddToCart`, `AddToWishlist`, `ViewContent`, `PageView`, `Search` — `event_id` is generated client-side per event (`generateEventId` — hex hash).
-- `InitiateCheckout`, `Purchase` (and their `Fast*` variants) — `event_id` is deterministic: `md5(cart_id + ':' + product_ids_joined)`. So if the same Purchase event accidentally fires twice on the same cart, Meta dedupes it because `event_id` is identical.
+- `InitiateCheckout`, `Purchase` (and their `Fast*` variants) — `event_id` is deterministic: an md5 of the cart id (checkout) or order id (purchase) with the product ids ([[apps-facebook-pixel-payload-reference]]), so a repeat for the same order carries the same id and Meta dedupes it.
 
 ### Events in Events Manager that look like duplicates
 
@@ -77,8 +77,8 @@ Meta's pixel records some events by itself (for example **`SubscribedButtonClick
 
 For each event the `custom_data` object includes:
 
-- `currency` (defaults to site currency).
-- `value` (numeric — cart value / order total / line item price).
+- `currency` (defaults to site currency; `AddToCart` sends the currency the shopper is viewing).
+- `value` (numeric; per event on [[apps-facebook-pixel-payload-reference]]). `AddToCart` carries the sum of the added products' unit prices, not multiplied by quantity.
 - `contents[]` (array of `{ id, quantity, item_price, title, brand, category }`).
 - `content_ids[]` (string IDs).
 - `content_name` (joined product titles for multi-item events).
@@ -86,11 +86,11 @@ For each event the `custom_data` object includes:
 - `search_string` (Search event only).
 - `num_items` (InitiateCheckout / Purchase only).
 
-Currency defaults to the site's primary currency ([[multi-currency]]) when the browser doesn't supply one.
-
 ### `Purchase` fires from the storefront, not the order pipeline
 
-`Purchase` / `FastPurchase` fire from the storefront thank-you page after the order is successfully placed — it is a storefront client action, not a server-side hook off the [[order-processing-pipeline]]. This is why an order created via admin or API does not fire a `Purchase` event.
+`Purchase` / `FastPurchase` fire from the storefront thank-you page after the order is successfully placed — it is a storefront client action, not a server-side hook off the [[order-processing-pipeline]]. This is why an order created via admin, API or any other channel that skips the storefront thank-you page (a point-of-sale sale included) does not fire a `Purchase` event.
+
+It fires whenever the thank-you page renders, whatever the payment status (pending, cash on delivery, bank transfer, paid), for a test order placed on the storefront too, with no setting to exclude orders; the only exception is a return with status `cancel` (the customer cancelled at the payment page), which carries the cart and sends nothing. Its `value` is the order's grand total, what the customer pays (subtotal + shipping + tax − discounts), and its `currency` is the order's own currency, both read from the thank-you page's order data ([[apps-datalayer]]).
 
 ### Events are suppressed while an admin-panel session is active (a safeguard)
 
@@ -106,7 +106,7 @@ Standard apps permission scope (any admin with Apps access can edit the Pixel co
 
 - [[apps-facebook-pixel]] — hub.
 - [[apps-facebook-pixel-capi]] — the server-side leg that sends these events (gating + PII).
-- [[apps-facebook-pixel-event-source-url]] — the bug affecting `AddToCart` / `AddToWishlist` / `Search` server events.
+- [[apps-facebook-pixel-event-source-url]] — the page address on server events (the June 2026 issue is closed).
 - [[apps-facebook-pixel-settings]] — Test Event Code + Pixel ID.
 - [[apps-facebook-pixel-events-duplicates]] — events that look duplicated in Events Manager.
 - [[apps-google-tags]] — GTM alternative for custom events.
@@ -116,5 +116,4 @@ Standard apps permission scope (any admin with Apps access can edit the Pixel co
 
 ## Open questions
 
-- **PCM plugin event_id mismatch** — when Meta's PCM (Privacy-enhanced Conversions Measurement) plugin is active in the merchant's Meta config, the browser-side `event_id` gets overridden to `pcm_plugin-set_<hash>` format, which never matches CloudCart's hex `event_id` sent server-side → Meta cannot dedupe → events double-count. Distinct issue from the `event_source_url` bug ([[apps-facebook-pixel-event-source-url]]); track separately.
-- **(verify)** Whether the deterministic `md5(cart_id + ':' + product_ids_joined)` `event_id` for `Purchase` survives a cart edit between `InitiateCheckout` and order placement (changed product IDs → different `event_id` → no dedup across the two events, which is expected since they are different event types).
+- **Meta's "PCM" plugin and deduplication.** CloudCart sends each event to the browser pixel and to the Conversions API with the same event ID, as Meta's deduplication rule requires (https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events). A report says a Meta-side plugin ("PCM") replaces the browser event ID with `pcm_plugin-set_…`; nothing on Meta's public pages read on 18.11.2026 describes such a plugin, so whether and when it does this is open. CloudCart's code sets the same ID on both sides.

@@ -5,7 +5,7 @@ aliases: ["Subscription states", "Subscription status enum", "Active / Past due 
 tags: [billing, subscription, plan, lifecycle, states, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -19,10 +19,10 @@ Every paid recurring item on the merchant's CloudCart account — plan, feature 
 
 | State | Merchant-visible badge | Meaning | Renew button | Cancel button |
 |-------|------------------------|---------|--------------|---------------|
-| `Active` | green | Paid and renewing. `next_billing_date > today`, `failed_attempts < 5`. | hidden | visible |
+| `Active` | green | Paid and renewing. `next_billing_date > today`, no failed renewal attempt. | hidden | visible |
 | `Past due` | red | A renewal charge failed. The merchant still has the option to fix it before [[subscription-expiration|expiration]]. `failed_attempts >= 1`. | visible | visible |
 | `Canceled` | grey | Merchant clicked Cancel. Auto-renewal is OFF but access continues until `next_billing_date`. | visible (free reactivation if still inside paid period) | hidden |
-| `Expired` | red | 1 month past `next_billing_date` (failed renewals) OR 1 day past `next_billing_date` (cancelled). For plan subscriptions, the merchant hits the [[expired-subscription]] takeover on login. | visible | hidden |
+| `Expired` | red | 10 days past `next_billing_date` (failed renewals; 1 month for long-term contracts) OR on `next_billing_date` (cancelled). For plan subscriptions the [[expired-subscription]] takeover (already on since Past due) stays, and the storefront goes offline. | visible | hidden |
 | `Once` | grey | One-time purchase (e.g., a one-off Expert Service or theme-setup pack) that never renews. Effectively "Completed". | hidden | hidden |
 
 ## Scope
@@ -41,8 +41,8 @@ What it does NOT cover:
 
 ## Contrasts
 
-- **Past due vs Expired** — Past due is recoverable (the merchant can click **Renew** OR update [[billing-cards|the saved card]] and wait for the next auto-retry). Expired means the auto-retry loop has ended AND the 1-month grace ran out; for plan subscriptions, the [[expired-subscription]] takeover is active.
-- **Canceled vs Expired** — Canceled means the merchant chose to stop auto-renewal but they still have paid time. Expired means access is OVER. A Canceled subscription becomes Expired the day after `next_billing_date` (not after a 1-month grace — see [[subscription-cancellation]]).
+- **Past due vs Expired** — Past due is recoverable (the merchant can click **Renew** OR update [[billing-cards|the saved card]] and wait for the next auto-retry). Expired means the auto-retry loop has ended AND the 10-day grace ran out. For plan subscriptions the [[expired-subscription]] takeover is active in both states.
+- **Canceled vs Expired** — Canceled means the merchant chose to stop auto-renewal but they still have paid time. Expired means access is OVER. A Canceled subscription becomes Expired on `next_billing_date` (no grace — see [[subscription-cancellation]]).
 - **Active vs Past due** — Active = renewal charges have all succeeded. Past due = the most recent renewal charge failed and `failed_attempts >= 1`. The transition happens automatically inside the daily renewal pipeline (see [[subscription-renewal-retry]]).
 - **`Once` vs `Canceled`** — `Once` is a one-time purchase that was never recurring (one-off services / packs). `Canceled` is a previously-recurring subscription whose auto-renewal was turned off. Neither charges further, but the `Once` row never had a `next_billing_date` to begin with.
 
@@ -60,14 +60,14 @@ The state appears in multiple merchant surfaces:
 Every state transition is driven by one of three sources:
 
 1. **The daily `renew:subscriptions` job** (the `subscription_payments` daily job) — drives Active ↔ Past due transitions on every renewal attempt. See [[subscription-renewal-retry]] for the retry schedule.
-2. **The daily `expire:subscriptions` job** (the `expire_subscriptions` daily job) — drives Past due → Expired (after 1-month grace) and Canceled → Expired (next day after `next_billing_date`). See [[subscription-expiration]].
+2. **The daily `expire:subscriptions` job** (the `expire_subscriptions` daily job) — drives Past due → Expired (10 days after `next_billing_date`) and Canceled → Expired (on `next_billing_date`). See [[subscription-expiration]].
 3. **The merchant clicking Cancel / Renew** on a [[subscriptions]] row — immediate state transition via the `admin.subscriptions.cancel` / `admin.subscriptions.renew` endpoints.
 
 LTA-contract subscriptions follow a separate step ([[contracts]]) and free Start Up inactivity expiry uses its own `expire:free-sites` sweep with by-issuer thresholds (see [[expired-subscription]]).
 
 ### Free reactivation (`canActivate`)
 
-If the subscription was Canceled but the merchant still has paid time remaining (`next_billing_date > today end-of-day`), clicking **Renew** DOES NOT make a new charge — it just flips the state back to Active for free. This handles "I cancelled by mistake, restore me". Once `next_billing_date` passes, `canActivate` returns false and Renew fires a real charge against [[billing-cards|the saved card on file]]. See [[subscription-cancellation]] for the full restoration playbook.
+If the subscription is not Active, no renewal attempt has failed AND the renewal date is still after today (dates compared in UTC, the calendar the daily renewal job bills by), clicking **Renew** DOES NOT make a new charge — it just flips the state back to Active for free. This handles "I cancelled by mistake, restore me". Once a renewal attempt has failed, or the renewal date is today or earlier, Renew fires a real charge against [[billing-cards|the saved card on file]]. See [[subscription-cancellation]] for the full restoration playbook.
 
 ### Site status mirrors the plan subscription
 
@@ -81,7 +81,7 @@ When a past-due add-on is **paid** (Renew or a successful retry) or later **expi
 - [[subscription-lifecycle]] — the canonical state machine + full transition table at the developer level.
 - [[subscriptions]] — the list where Status is rendered.
 - [[subscriptions-detail]] — per-subscription detail with the Status info card.
-- [[expired-subscription]] — the admin-blocking takeover that fires when a plan-type subscription becomes Expired.
+- [[expired-subscription]] — the admin-blocking takeover while a plan-type subscription is Past due or Expired.
 - [[background-queue-inventory]] — catalogue of the daily jobs (`subscription_payments`, `expire_subscriptions`) that drive state transitions.
 
 ## Open Questions

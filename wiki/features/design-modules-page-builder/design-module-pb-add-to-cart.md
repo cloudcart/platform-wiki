@@ -3,11 +3,11 @@ type: feature
 nav_path: "Design → Static pages → Dynamic page → Page-builder modules → Add to cart"
 route_name: admin.pages.builder
 route_path: /admin/marketing/pages/builder/{page_id?}
-aliases: ["Add to cart module", "Add-to-cart block", "Buy button block", "Модул добави в количка"]
+aliases: ["Add to cart module", "Add-to-cart block", "Buy button block", "Button \"add to cart\"", "Бутон \"добави в количката\"", "Модул добави в количка"]
 tags: [design, modules, page-builder, add-to-cart, marketing]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,59 +21,55 @@ The **Add to cart** block renders a standalone "Add to cart" button bound to a s
 
 ## Where to find it
 
-Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** → pick **Add to cart** from the block picker.
+Open a Dynamic page in [[marketing-landing-pages]] → in a column click **+ Add new widget** (*+ Добави нов модул*) → pick **Button "add to cart"** (*Бутон "добави в количката"*) from the block picker.
 
 ## What the merchant can do here
 
-- Pick the product the button adds to the cart (autocomplete search by name / SKU).
-- Pick the button colour (theme-shipped colour variants).
-- Pick the button size (small / normal / large; depends on theme support).
-- Pick the button position (left / center / right).
-- Toggle full-width.
-- Set an override text (custom button label) — if blank, the global "Add to cart" translation is used.
-- Add custom HTML attributes (`data-*`, `id`, etc.) for analytics / styling hooks.
-- Toggle the master enable switch.
+- **Filters** (*Филтри*) — pick the product (search box *Select products* / *Избери продукти*, by name or SKU).
+- **Color** (*Цвят*) — **Default** (*По подразбиране*), **Active** (*Активен*) or **Secondary** (*Вторичен*): the theme's button styles.
+- **Position** (*Позиция*) — **Left** / **Center** / **Right** (*Ляво* / *Центриран* / *Дясно*).
+- **Full width** (*Разпънат по ширина*) — the button stretches to the column width.
+- **Override button text** (*Презапис на текста на бутона*) with **Text** (*Текст*) — a label of its own in place of *Add to cart*.
+- The block's on/off switch.
 
 ## What the merchant cannot do here
 
-- The merchant cannot bind the block to a customer-picked product — the product is fixed at design time.
-- The merchant cannot adjust the global "Add to cart" translation here — that lives in [[settings-translations]] / [[settings-general]].
-- The merchant cannot add VAT / quantity selectors from this block — it's a single-click add only. Use the full Product block ([[design-module-pb-product]]) for variant pickers.
+- Bind the block to a product the shopper picks — the product is fixed when the page is built.
+- Add a quantity or variant picker — use the Product block ([[design-module-pb-product]]).
 
 ## Settings & fields
 
-| Field | Type | Default | Notes |
-|-------|------|---------|-------|
-| `enabled` | toggle | `true` | Master on/off. |
-| `filter_value` | product picker (autocomplete) | `null` | Product ID the button adds to the cart. Source: `admin.autocomplete.products` route. |
-| `color` | image-preview select | `_button` | Theme-shipped colour variant — applied via CSS class on the button. |
-| `size` | select | `''` | Theme-shipped size variant. |
-| `position` | select | `text-center` | Horizontal position: `text-left` / `text-center` / `text-right`. |
-| `full_width` | toggle | `''` | When ON, the button stretches to the row width. |
-| `override_text` | text input | `''` | Custom button label — overrides the global "Add to cart" translation when set. |
-| `text` | text input | `''` | (verify — set via override) |
+| Field | Default | Notes |
+|-------|---------|-------|
+| `enabled` | on | Master on/off. |
+| `filter_value` | empty | The product. Saving a product that no longer exists is refused. |
+| `color` | Default | Theme button style. |
+| `position` | Center | Horizontal position. |
+| `full_width` | off | Stretch to the column. |
+| `override_text` + `text` | off, empty | Custom label for the *Add to cart* state only. |
 
-### Save / Reset / Cancel
-
-Page-builder side panel — see [[marketing-landing-pages]] for the builder's save flow (auto-save + history).
+Save, history and publishing are the page builder's ([[marketing-landing-pages]]).
 
 ## Business rules
 
-### Product is fixed at design time
+### The block is the listing card's Buy button
 
-The bound product (`filter_value`) is picked when the merchant builds the page. If the merchant later wants a different product, they edit the block. There is no dynamic / runtime product selection here.
+The block shows the same Buy button as a product card in a listing, for the bound product ([[products-list-card-buttons]]), so the product's own state decides what the shopper sees:
 
-### Picks up global button radii
+- **A product without variants, in stock** — **Add to cart** (or the override text). A click adds the product through the same request as a listing card, and the shopper gets the same confirmation as on a listing card; the cart's quantity and size limits apply as for any add ([[settings-cart-ui-behavior]]).
+- **A product with variants** — a button that opens the product's details window, where the shopper picks the variant.
+- **Out of stock** — a grey *Out of stock* label, not clickable.
+- **Status Show as request / Show as subscribe** — that status's button and form ([[product-status-actions-buy-button]]).
+- **A product without a price** — a quick-view button that opens its details.
+- **Prices shown only to signed-in customers**, for a guest ([[settings-cart-accounts-registration]]) — no button.
 
-The block uses the same `<a class="_button...">` HTML as every other button on the storefront — meaning it inherits the global button corner-radius from [[design-module-buttons-settings]] and the theme's button colour palette.
+### No product, no button
 
-### Helper: empty product = helper card
+With no product picked, or when the product cannot be loaded for the storefront (deleted, or not visible to shoppers), the block shows nothing on the storefront.
 
-If the merchant hasn't picked a product yet (or the merchant has no products at all), the block renders a helper card pointing to the product create flow — `getHelperData` returns the helper title / text / action URL. This keeps the builder from rendering a broken button.
+### Button look
 
-### Falls back to global "Add to cart" translation
-
-When `override_text` is blank, the button label uses the global `sf.product.add_to_cart` translation. The merchant can override per-language via [[settings-translations]] if they want a custom label without using `override_text`.
+The button uses the storefront's `_button` styles, so it follows the theme's colours and the corner radius set in [[design-module-buttons-settings]].
 
 ## Related
 
@@ -83,8 +79,8 @@ When `override_text` is blank, the button label uses the global `sf.product.add_
 - [[design-module-buttons-settings]] — global button radii applied to this block.
 - [[marketing-landing-pages]] — Dynamic pages — the surface this module appears in.
 - [[products-products]] — the product the button binds to.
+- [[products-list-card-buttons]] — the listing card's Buy button this block reuses.
 
 ## Open questions
 
-- 📡 **Variant handling.** When the bound product has variants, the block may default to the first variant or require the customer to pick on the cart page. Confirm exact behaviour. (verify)
-- 📡 **Out-of-stock UX.** When the bound product is out of stock, does the block hide itself, render disabled, or render with an "out of stock" label? (verify)
+None.

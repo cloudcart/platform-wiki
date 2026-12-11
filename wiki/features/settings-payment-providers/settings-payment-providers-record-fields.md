@@ -7,7 +7,7 @@ aliases: ["Payment provider record fields", "Payment provider min_price", "Store
 tags: [settings, payments, providers, record-fields, permissions, api]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -25,7 +25,7 @@ The fields are exposed across several surfaces: the per-provider settings page (
 
 ## What the merchant can do here
 
-- Set a per-provider minimum-order-value (`min_price`) — e.g., "Bank transfer only on orders > 100 BGN".
+- Set a per-provider minimum-order-value (`min_price`) — e.g., "Bank transfer only on orders > 100 EUR".
 - Override the customer-facing label (`storefront_name`) — e.g., internal "CloudCartPay" → storefront "Pay with card".
 - Configure BNPL terms (`initial` + `installment`) — initial-payment % and installment count for BNPL providers.
 - Grant `store.payment_providers` permission to a Moderator via [[settings-staff]] so subordinate staff can manage payment methods.
@@ -46,8 +46,8 @@ Each provider's configuration carries these fields (stored as a per-provider con
 | `map` | Provider config / mapping data — generic per-provider blob (e.g., scheme references, gateway-specific settings that don't fit other fields). | Per-provider settings page (varies). |
 | `type` | Provider classification (card / bank / wallet / BNPL / cash / etc.). Used by checkout to group providers. | Platform-managed. |
 | `active` | Active flag (`yes`/`no` in storage, true/false in UI). Whether the provider is shown at checkout. | Activation toggle on [[settings-payment-providers-list]]; full mechanics on [[settings-payment-providers-activation]]. |
-| `storefront_name` | Customer-facing label (may differ from internal `name`). E.g., internal "CloudCartPay" → storefront "Pay with card". | Per-provider settings page → shared shell `description` slot (see [[settings-payment-providers-credentials-shell]]). |
-| `min_price` | Minimum order value (in cents) to expose this provider at checkout. Filters out for small carts. | Per-provider settings page → shared shell `amount` slot. |
+| `storefront_name` | Customer-facing label (may differ from internal `name`). E.g., internal "CloudCartPay" → storefront "Pay with card". | The provider's saved configuration; when empty, the provider's own name. |
+| `min_price` | Minimum order value to expose this provider at checkout, saved in the store's currency in whole units (`100` = 100.00). Filters out small carts. | The provider's saved configuration. The shell's order-amount box is a separate check (**Amount from** / **Amount to**, [[settings-payment-providers-credentials-shell]]). |
 | `group` | Grouping for display ordering / categorisation at checkout. | Per-provider settings page (where exposed). |
 | `initial` | **BNPL only** — initial-payment percentage at checkout. | Per-provider settings page (BNPL providers). |
 | `installment` | **BNPL only** — number of installments. | Per-provider settings page (BNPL providers). |
@@ -71,11 +71,11 @@ Each provider's configuration carries these fields (stored as a per-provider con
 
 ### `min_price` is per-provider, not store-wide
 
-Different providers can have different thresholds. A store can have "Bank transfer only on orders > 100 BGN" and simultaneously "BNPL only on orders > 50 BGN" without conflict.
+Different providers can have different thresholds. A store can have "Bank transfer only on orders > 100 EUR" and simultaneously "BNPL only on orders > 50 EUR" without conflict.
 
 ### `storefront_name` decouples internal identity from customer label
 
-The internal `name` is used in audit logs and integration debugging; `storefront_name` is what the customer sees at checkout. Renaming `storefront_name` does NOT affect the provider's identifier elsewhere — orders that completed using this provider still reference the internal `name`, and JSON-API v2 returns both. Useful for "Pay with card" / "Card payment" / "Bank card" — same gateway, different label per merchant taste.
+The internal `name` is used in audit logs and integration debugging; `storefront_name` is what the customer sees at checkout. Renaming `storefront_name` does NOT affect the provider's identifier elsewhere — orders that completed using this provider still reference the internal `name`, and JSON-API v2 returns both.
 
 ### BNPL terms are per-provider, not per-promotion
 
@@ -94,15 +94,11 @@ The installed-providers list is consumed in two places beyond this page:
 
 So adding, removing, or renaming a provider here immediately changes what the merchant sees as options in those Cart settings on next page load. The renaming is the `storefront_name` field above.
 
-### Saving fields does NOT flush the platform Settings cache
-
-Provider configuration rows are NOT Setting rows. Editing `min_price`, `storefront_name`, BNPL terms, etc. does NOT flush the platform Settings cache, does NOT dispatch queued jobs, and does NOT fire admin notifications. Changes are effective on next page load (and next API call).
-
 ## Related
 
 - [[settings-payment-providers]] — hub.
 - [[settings-payment-providers-list]] — the table that surfaces the `active` and `storefront_name` fields.
-- [[settings-payment-providers-credentials-shell]] — the shared shell whose `amount` / `description` slots map to `min_price` / `storefront_name`.
+- [[settings-payment-providers-credentials-shell]] — the shared shell boxes (order-amount range, discount, descriptions).
 - [[settings-payment-providers-activation]] — the toggle that flips the `active` field.
 - [[settings-payment-providers-uninstall]] — what destroys these fields.
 - [[settings-payment-providers-filtering]] — UI filters NOT applied by the JSON-API.

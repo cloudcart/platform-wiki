@@ -7,7 +7,7 @@ aliases: ["Storefront tracker", "CCE tracker", "Analytics event capture", "uuid_
 tags: [analytics, pipeline, tracker, storefront, data-ingest]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 3
 ---
 
@@ -17,20 +17,20 @@ source_count: 3
 
 ## Purpose
 
-This page covers the **front edge** of the analytics pipeline — how a shopper's browser activity on the storefront becomes a tracked record. Two pieces of machinery live here:
+How a shopper's activity on the storefront becomes a tracked record. Two pieces:
 
 1. The browser-side tracker script that fires a tracking event on each storefront route.
 2. The two visitor-identity steps (`uuid_generate` and `subscriber_uuid`) that mint and bind the anonymous-visitor identifier (the `uuid` cookie).
 
-Everything downstream — raw event storage, per-order denormalisation, hourly aggregation, dashboard reads — depends on these capture-side pieces firing correctly. If an ad blocker prevents the tracker from reaching the analytics service, or the `uuid` cookie is never set, the visit silently disappears from **Total Visits**, **Cart Conversion Rate**, and every traffic-source box.
+If an ad blocker stops the tracker or the `uuid` cookie is never set, the visit disappears from **Total Visits**, **Cart Conversion Rate** and every traffic-source box.
 
 ## Where to find it
 
-This is invisible to the merchant — no admin screen. The tracker script is injected automatically into every storefront page by the platform. The `uuid` + `_ccases` cookies are set in the visitor's browser; the merchant never sees these directly. The analytics service runs on a separate hostname (`cca.ccdev.info` by default), independent of the storefront.
+No admin screen. The tracker is part of every full storefront page; the `uuid` and `_ccases` cookies live in the visitor's browser. The analytics service runs on its own hostname.
 
 ## What the merchant can do here
 
-Nothing directly — this is automatic capture. The merchant's actions that pass through this stage:
+Nothing directly. What passes through this stage:
 
 - Open a storefront page → the tracker fires a tracking event with the route-specific event type.
 - Land via a marketing campaign link (`?cc_subscriber.id=...`) → the campaign-binding step links the visitor UUID to the subscriber, enabling attribution in **Sales by Traffic Source**.
@@ -78,6 +78,12 @@ On every page that renders the analytics-events placeholder, the platform emits 
 
 Routes explicitly NOT initialising the tracker: `site.account`, `site.account.address.shipping.default`, `site.account.address.billing.default`, `datalayer.js`.
 
+### One script, and its calls
+
+The "CloudCart Analytics setup" in the page head ([[design-custom-assets-injection]]) **is** the tracker: it loads the analytics library and creates the global `CCE` object; the code does not expand the name. It then calls `CCE.init` (with the store's language and currency) when the visitor has no analytics ID yet. The page's events are fired near the end of the page as `CCE.event(type, data)`. For a signed-in customer the server also adds, into the page, a second `CCE.init` with the customer's data and a `CCE.event('updateCustomer', …)`, so the customer snapshot is refreshed.
+
+**Who is not tracked.** Nothing is fired for crawlers (the scripts are not rendered), and nothing for a browser signed in to the store's admin: the event calls check the storefront's admin flag (`cc_settings.cpadm`) and the customer data is not added to admin sessions. The events and the customer data go only into full storefront pages (the page layout carries their placeholder).
+
 ### `uuid_generate` — visitor identity
 
 The UUID-minting step runs on GET requests to `/`, `/category/*`, `/selection/*`, `/showcase/*`, `/vendors/*`, `/tag/*`, `/page/*`, and `/product/*`. Behaviour:
@@ -94,16 +100,12 @@ The campaign-binding step runs on the same storefront routes as the UUID-minting
 
 This is what makes campaign click-throughs land in **Sales by Traffic Source** correctly attributed — see [[analytics-event-processing]] for how subsequent purchases on that UUID inherit the attribution at order time.
 
-### AI listing-engine counter — NOT analytics
-
-The AI-listing-engine usage counters that run on the home / category / product storefront routes are a **separate usage counter** for the AI-powered listing engine — they are NOT part of the analytics pipeline. They increment an internal usage counter for billing / quota purposes, not for merchant-visible analytics. Easy to confuse with the UUID-minting step because both run on the same routes; they're independent.
-
 ## How the capture stage fails (and shows up downstream)
 
 - **Ad blockers / corporate proxies blocking `cca.*`** — the tracking call never reaches the analytics service, so the visit / cart / purchase event is never recorded. The visit silently disappears from **Total Visits** and every event-driven box.
 - **Crawler detection false positives** — if the platform's bot detection misclassifies a real visitor, no `uuid` cookie is set and no events fire. The visitor is invisible to the pipeline.
-- **2-second UUID-mint timeout** — if the analytics service's `/init` call doesn't respond within 2 seconds, no UUID is minted on that request. The next page-load retries; transient analytics-service outages produce gaps for the visitor's session start, not the whole session.
-- **Tracker NOT initialised on `site.account*` routes** — visits to a logged-in customer's account pages produce no events. This is by design (account pages aren't shopping activity), but it means session length can look shorter than the actual visit.
+- **2-second UUID-mint timeout** — a slow analytics service means no visitor ID on that request; the next page load retries.
+- **Account pages do not initialise the tracker** — by design (not shopping activity); session length can look shorter than the visit.
 
 ## Related
 

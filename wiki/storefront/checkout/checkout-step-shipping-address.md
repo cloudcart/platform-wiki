@@ -4,11 +4,11 @@ nav_path: "Storefront → Checkout → Shipping → To address"
 route_name: checkout.shipping.address
 route_path: /checkout/shipping-address
 themes_using: [all]
-aliases: ["Checkout to-address", "Checkout address form", "Saved shipping address list", "Add new shipping address inline", "Доставка до адрес"]
+aliases: ["Checkout to-address", "Checkout address form", "Saved shipping address list", "Add new shipping address inline", "Доставка до адрес", "Localize me!", "Локализирай ме!"]
 tags: [storefront, checkout, shipping, address, customer-address]
 plan_gates: []
 created: 2026-06-12
-updated: 2026-06-12
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -60,34 +60,35 @@ Field set + visibility per `checkout_hide_*` settings (from [[settings-cart]]):
 | Phone | yes | `checkout_hide_phone` |
 | Country | yes | (always shown) |
 | State / region | depends | (driven by selected country) |
-| City | yes | (typeahead) |
-| Post code | depends | `checkout_hide_post_code` |
-| Street + number | yes | `checkout_hide_address_line1` / `_line2` |
-| Floor + apartment | optional | (extra address fields) |
+| City | yes | (always shown) |
+| Post code | depends | `post_code_not_required` (switch **Require postal/zip code at checkout**, inverted) |
+| Street name | yes | `checkout_hide_street_name` |
+| Street number | yes | `checkout_hide_street_number` |
+| Additional information: Apt, suite, etc. | optional | `checkout_hide_additional_information` |
 | Custom fields (`type=shipping`) | per-field | [[customers-custom-fields]] |
 
 Each `checkout_hide_*` setting takes one of three values: `hidden` (field removed), `optional` (rendered but not required), or `required` (rendered + required). Default for missing keys is `required`.
 
 ### Google Maps integration
 
-When a Google Maps API key is configured (`hasGoogleMapKey` returns true) AND the `checkout_hide_address_map` setting is not set:
+The store uses Google Maps when it has a Google Maps key **and** the **Show Google Map** switch is on (the switch off works as if no key were set) — see [[settings-cart-google-maps]]. Then:
 
-- An interactive map appears alongside the city + street fields.
-- The address-autocomplete writes back country / region / city / lat / lng to the form fields.
-- A "localize me" affordance lets the customer pin their current location.
+- The customer types into one address search field. Picking a suggestion, dragging the map pin, or the **Localize me!** / **Локализирай ме!** button beside the field sends the address parts to the platform (a POST to `/api/v1/geo-zones/format/{language}`), and the standardised answer fills country, region, city, street, street number, post code and coordinates. A point outside the store's delivery countries shows the country error and clears the fields.
+- **Localize me!** asks the browser for the customer's location, so the browser's permission prompt appears; when the customer refuses, the button disappears.
+- An interactive map appears below the search field, unless **Show Google map in addresses** is off (`checkout_hide_address_map`); that switch removes only the map, the search field and **Localize me!** stay.
 
-When NO Maps key OR `checkout_hide_address_map = yes`:
+Without a key, or with **Show Google Map** off:
 
-- Only the input fields are rendered — no map, no place autocomplete.
-- The country / region / city pickers use CloudCart's static dataset (the same backing data as the rest of the platform — see [[geo-targeting-address-resolution]]).
-- City is a typeahead-search box backed by the city dataset; the customer types and picks.
+- Only the input fields are rendered — no map, no place autocomplete, no **Localize me!**.
+- Country is a dropdown; region (State) and city are free-text fields. The address is saved as typed: there is no list to pick a city from, so any city name is accepted. Without a key the store's geo zones hold only country and post-code rules ([[geo-targeting-address-resolution]]), so the typed city does not decide a zone.
 
 ## Settings & fields
 
 | Setting key | Where set | Effect on this step |
 |---|---|---|
-| `checkout_hide_first_name` / `_last_name` / `_phone` / `_post_code` | [[settings-cart]] | `hidden` / `optional` / `required` per field. |
-| `checkout_hide_address_map` | [[settings-cart]] | Hides the Google Map even when the API key is set. |
+| `checkout_hide_first_name` / `_last_name` / `_phone` / `_street_name` / `_street_number` / `_additional_information` | [[settings-cart-checkout-fields]] | `hidden` / `optional` / `required` per field. |
+| `post_code_not_required` | [[settings-cart-checkout-fields]] | Whether the post code is required. |
+| `show_google_map`, `checkout_hide_address_map` | [[settings-cart-google-maps]] | Master switch for map and autocomplete; the map alone on this step. |
 | `checkout_hide_billing_address` / `checkout_require_billing_address` | [[settings-cart]] | Controls the billing-address checkbox below the address (see [[checkout-step-shipping]]). |
 | `default_country` | [[settings-general]] | Default country in the country picker. |
 | Custom fields (type `shipping`) | [[customers-custom-fields]] | Adds extra fields to the form. |
@@ -95,14 +96,14 @@ When NO Maps key OR `checkout_hide_address_map = yes`:
 ## Business rules
 
 - **Address selection writes to the cart immediately on submit.** The form POSTs to `checkout.shipping.address.save`; the controller binds the chosen address (or saves the new one) to `cart.customer_shipping_address_id` and advances the step machine.
-- **Auto-heal of geo fields on save.** Addresses save through the `HealMissingGeo` trait — see [[customers-details-shipping-addresses|customer-shipping-address-save-hooks]]. So even a manually-typed address without map interaction gets a lat / lng backfilled if Geonames can resolve it.
+- **Coordinates filled on save.** With a Google Maps key (and **Show Google Map** on), a manually-typed address without map interaction gets its lat / lng looked up from its post code, city and country when it is saved; without a key it is saved without coordinates — see [[customer-shipping-address-save-hooks]].
 - **Editing a saved address opens a side panel, NOT inline edit.** The customer's edit interactions don't disrupt the checkout DOM; on save the address card refreshes via ajax and the customer continues.
 - **Guest customers without a saved address see ONLY the form** — no "saved addresses" list. The form fields render directly inside `js-checkout-shipping-address-holder`.
-- **Country/state/city dependency.** Changing the country re-fetches the region picker; changing the region re-fetches the city typeahead. JS event `cc.place.change` may fire on each — see [[checkout-page-javascript]].
+- **Checks on save.** The address passes the storefront's address checks: the fields required by the settings above, a post code valid for the country, a phone number valid for the country. Each error shows under its field and the step stays open. With Google Maps, a filled place fires `cc.place.change` ([[checkout-page-javascript]]).
 
 ## Storefront behaviour
 
-See [[checkout-flow-storefront-backend-bridge]] for the DOM → endpoint → cart-attribute → reload-fragment full map. This section's specific form/click handlers + reload arrays are documented inline in the sections above.
+See [[checkout-flow-storefront-backend-bridge]] for the DOM → endpoint → cart-attribute → reload-fragment map.
 
 ## JavaScript behaviour
 
@@ -114,11 +115,11 @@ Merchant-controlled settings affecting this section are listed under "Settings &
 
 ## Theme variations
 
-The template is shared from the theme templates — every theme inherits the same DOM. Themes can override individual sub-templates for per-theme tweaks, but the structure documented here applies to the default `flair` theme and every variant unless explicitly overridden.
+The template is shared from the theme templates — every theme inherits the same DOM unless it overrides a sub-template.
 
 ## Known issues / by-design vs bug
 
-None recorded for this section. Any merchant-facing surprises specific to this step are noted inline in the sections above (Business rules / Open questions).
+None recorded.
 
 ## Related
 
@@ -131,8 +132,8 @@ None recorded for this section. Any merchant-facing surprises specific to this s
 - [[settings-cart]] — `checkout_hide_*` settings catalogue.
 - [[settings-general]] — `default_country`.
 - [[customers-custom-fields]] — custom fields on the shipping form.
-- [[geo-targeting-address-resolution]] — static country / region / city dataset behind the pickers when no Maps.
+- [[geo-targeting-address-resolution]] — how a saved address is matched to countries, regions and cities.
 
 ## Open questions
 
-- Whether the `cc.place.change` JS event fires on every level (country → state → city) or only on the leaf-most change. (verify)
+None. (`cc.place.change` fires once per filled place, after the platform's answer.)

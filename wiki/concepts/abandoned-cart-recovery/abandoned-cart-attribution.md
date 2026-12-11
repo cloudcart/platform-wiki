@@ -5,7 +5,7 @@ aliases: ["Recovered order attribution", "abandoned = 1", "restore_source", "Rec
 tags: [orders, cart, abandoned, recovery, attribution, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -38,7 +38,7 @@ Not covered here:
 ## Contrasts
 
 - **Recovered order vs normal order** — identical workflow and statuses. The only differences are the `abandoned = 1` flag and `restore_source` value on the recovered order, which drive the banner + filter. Lifecycle, fulfillment, payment, refunds — all identical.
-- **Recovery attribution vs marketing-campaign attribution** — `restore_source` is the recovery channel (`email` / `messenger`); `campaign_id` is the marketing-campaign attribution (set if the customer's session had UTM / cookie data from a campaign). The two can co-exist on the same order — a campaign-driven visit can later turn into a recovery if the customer abandons and comes back via the link.
+- **Recovery attribution vs marketing-campaign attribution** — `restore_source` is the recovery channel (`email` for the platform's email); `campaign_id` is the marketing-campaign attribution (set if the customer's session had UTM / cookie data from a campaign). The two can co-exist on the same order — a campaign-driven visit can later turn into a recovery if the customer abandons and comes back via the link.
 - **Link-recovery vs direct re-submission** — if the customer somehow bypasses the link and submits the cart directly (e.g. they typed in the storefront URL, found their cart still in the session, and checked out), the order does NOT get tagged `abandoned = 1`. The tag is set **only via the link path**.
 
 ## Where it applies
@@ -48,7 +48,7 @@ Not covered here:
 When the customer completes checkout from a restored cart, the resulting order carries:
 
 - **`abandoned = 1`** — flag that this order came via the recovery path.
-- **`restore_source`** = `email` or `messenger` — which channel delivered the link (see [[abandoned-cart-channels]]).
+- **`restore_source`** = the `{source}` of the link, `email` for the platform's recovery email (see [[abandoned-cart-channels]]).
 - **`cart_id`** = the original cart ID (preserved across the lifecycle).
 - **`campaign_id`** — set if the customer's session had marketing-attribution data (UTM / cookie) at checkout time; independent of the `restore_source` value.
 
@@ -56,7 +56,7 @@ These fields are set during the restore handler's stamping step (see [[abandoned
 
 ### Recovery banner on [[orders-history]]
 
-The recovered order's audit log shows a banner: *"Order was recovered through `<source>`"* where `<source>` is the value of `restore_source` (`email` or `messenger`). This appears as one of the timeline events on the order's history view. (verify)
+The recovered order's audit log shows a banner: *"Order was recovered through `<source>`"* where `<source>` is the value of `restore_source` (`email`). This appears as one of the timeline events on the order's history view. (verify)
 
 ### Recovered source filter on [[orders]]
 
@@ -96,7 +96,7 @@ This order is NOT shown under the Recovered source filter and does NOT show the 
 
 - [[abandoned-cart-recovery]] — hub.
 - [[abandoned-cart-restore-link]] — where the link click stamps `abandoned = true` + `restore_source` onto the active session cart, which the order then inherits.
-- [[abandoned-cart-channels]] — the delivery channel that determines whether `restore_source` is `email` or `messenger`.
+- [[abandoned-cart-channels]] — the delivery channel that determines the `restore_source` value.
 - [[order]] — the order entity that carries `abandoned`, `restore_source`, `cart_id`, `campaign_id`.
 - [[cart]] — the cart entity referenced via `cart_id`.
 - [[orders]] — placed-orders list with the Recovered source filter.

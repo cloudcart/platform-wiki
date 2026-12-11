@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → Product Reviews → Settings"
 route_name: apps.product_review.settings
 route_path: /admin/apps/product_review
-aliases: ["Product Review settings", "Review policy settings", "Reviews configuration", "max_days", "accept_star", "added_reviews_conditions"]
+aliases: ["Product Review settings", "Review policy settings", "Reviews configuration", "max_days", "accept_star", "added_reviews_conditions", "Максимален период за оставяне на отзив", "Скрии рейтинг ако няма отзиви", "Покажи рейтинг в списък с продукти", "Одобряване на отзив преди публикуване", "Добавяне на отзиви от"]
 tags: [apps, others, reviews, qa, settings, configuration]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -21,7 +21,7 @@ The Settings tab is the store-wide review-policy control panel. Every field here
 
 ## Where to find it
 
-Sidebar → Apps → install → **Product Reviews** → **Settings** tab (`apps.product_review.settings`).
+Sidebar → **Marketing** → **Apps** → **CloudCart Reviews** → **Settings** tab (`apps.product_review.settings`).
 
 ## What the merchant can do here
 
@@ -37,8 +37,8 @@ Sidebar → Apps → install → **Product Reviews** → **Settings** tab (`apps
 | Field | Type | Notes |
 |-------|------|-------|
 | **Show product list rating** | Switch | Display stars on category listing cards (vs only on product detail page). |
-| **Hide rating if no reviews** | Switch | When product has zero reviews, hide the star module entirely (avoids "0 stars" misleading). |
-| **Approve before publish** | Switch | When ON, reviews are Pending until merchant approves (default for spam protection). |
+| **Hide rating if no reviews** (`hidden_rating`) | Switch | Off by default. When on, a product with no reviews shows no rating summary; when off, its reviews tab shows the rating summary with empty bars. |
+| **Approve before publish** (`accept_review`) | Switch | Off by default. When ON, reviews are Pending until the merchant approves. |
 | **Add reviews from** (`added_reviews_conditions`) | Select | "All users" OR "Only purchased the product" — gates who CAN leave a review. |
 | **Automatic approval of responses** | Switch | Auto-approve customer replies to existing reviews. |
 | **Automatically approve a review with a score above** (`accept_star`) | Select (1-5 stars) | When `approved_answers` is ON: reviews ≥ this threshold auto-publish. (Useful for not slowing down 4-5 star reviews while still moderating 1-3 stars.) |
@@ -46,7 +46,7 @@ Sidebar → Apps → install → **Product Reviews** → **Settings** tab (`apps
 | **Allow replies** (`accept_answers`) | Switch | Customers can reply to existing reviews. |
 | **Add answers from** (`accept_answer_condition`) | Select | When replies enabled: "All users" OR "Administrators" only. |
 | **Sort feedback by** (`order_by`) | Select | "Date" (`created_at`) OR "Rating". |
-| **Maximum period for leaving a review** (`max_days`) | Number | Days after purchase a customer can leave a review (1-365). |
+| **Maximum period for leaving a review** (`max_days`) | Number | Days after the order date a review is accepted (1-365): on the product page only with **Only purchased the product**, on the campaign review page always ([[apps-product-review-submission]]). |
 | **Questions and Answers** (`question`) | Switch | Master toggle for the Q&A feature. |
 | **Approve question before publishing** (`question_approved`) | Switch | When Q&A is ON: gate questions through moderation. |
 
@@ -74,13 +74,9 @@ Beyond `added_reviews_conditions = 'all'` and `max_days = 7`, the platform seeds
 - `accept_answer_condition = 'all'` — when replies are later enabled, anyone can answer by default. The merchant tightens to admin-only as needed.
 - `order_by = 'created_at'` — newest first by default.
 
-### Max-days range is 1-365
+### Stars on the product page
 
-The settings validation enforces `max_days` — required, integer, min 1, max **365**. So the merchant can set the review window from 1 day (very tight) up to **365 days post-purchase** (a full year). Beyond 365 the setting is rejected. The default after install is **7 days** — the merchant typically extends to 30 / 60 / 90 days depending on product type. The time-window's effect on the storefront form is described in [[apps-product-review-submission]].
-
-### `isConfigured` requires 4 always-required settings
-
-The integration considers itself configured when `added_reviews_conditions`, `accept_star`, `order_by`, and `max_days` all have values. These are the minimum-required settings for the integration to function. Q&A toggles and reply settings are optional refinements.
+No setting switches the product page's rating on or off: while the app is installed and active, the product page carries the reviews tab with its rating summary, subject only to **Hide rating if no reviews**. **Show product list rating** governs the stars on listing cards. Where else stars appear on the product page is decided by the theme.
 
 ### Settings save requires 5 fields (two conditional)
 

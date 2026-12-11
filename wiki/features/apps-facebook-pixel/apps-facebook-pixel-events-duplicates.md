@@ -7,7 +7,7 @@ aliases: ["SubscribedButtonClick", "Meta automatic events", "double AddToCart", 
 tags: [apps, facebook, meta, pixel, capi, events, tracking]
 plan_gates: ["facebook.capi"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -48,6 +48,8 @@ So an event appearing in Events Manager is **not** proof that CloudCart sent it.
 
 The storefront fires a **single** `AddToCart` per add. (An earlier defect in which two listeners — the product-added and the product-updated hooks — each fired one has been fixed; the deployed listener is single and idempotent.)
 
+Every CloudCart `AddToCart` carries `content_ids`, `contents[]` (with `item_price` and `title`), `value`, `currency`, `content_type` = `product` and an `eventID` ([[apps-facebook-pixel-payload-reference]]). An `AddToCart` in Events Manager without product IDs or value was therefore not sent by CloudCart; it comes from Meta's own pixel features or from another pixel on the page.
+
 When judging a suspected duplicate, note that `AddToCart` carries a **per-event generated** `event_id`, not a deterministic one like `Purchase` (see *Dedup via `event_id`* on [[apps-facebook-pixel-events]]). Two `AddToCart` calls therefore carry two different ids, and Meta cannot dedupe them — so a real double-fire would genuinely double-count, while Meta's own automatic events are simply a different event type and never dedupe against `AddToCart` at all.
 
 ## Related
@@ -59,4 +61,4 @@ When judging a suspected duplicate, note that `AddToCart` carries a **per-event 
 
 ## Open questions
 
-- The Meta PCM plugin `event_id` mismatch, which does make events double-count, is tracked on [[apps-facebook-pixel-events]].
+- A reported Meta PCM plugin `event_id` mismatch is an open question on [[apps-facebook-pixel-events]].

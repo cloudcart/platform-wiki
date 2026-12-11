@@ -7,7 +7,7 @@ aliases: ["Fulfillment status gate", "Fulfilled / Not fulfilled dropdown", "Exte
 tags: [orders, status, fulfillment, shipping, payment-authorization]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-18
 source_count: 4
 ---
 
@@ -52,7 +52,7 @@ If the order has BOTH digital products AND an external shipping provider, the dr
 
 ### Payment-authorization auto-release on negative-status transitions
 
-If the order has a held payment authorization (e.g., Stripe two-phase capture) AND the merchant moves the order to ANY negative status, the platform automatically calls the payment gateway to RELEASE the authorization. The merchant doesn't have to manually void the authorization first via [[orders-payment-capture]].
+If the order has a held payment authorization (one of the card gateways with a separate capture: BORICA Way4, BT ePOS, DSK Bank, Monri, Raiffeisen, Revolut, [[orders-payment-capture-provider-matrix]]) AND the merchant moves the order to ANY negative status, the platform automatically calls the payment gateway to RELEASE the authorization. The merchant doesn't have to manually void the authorization first via [[orders-payment-capture]].
 
 This is part of the standard negative-status side-effect chain — see [[orders-status-change-side-effects]] for the full chain. The release happens synchronously as part of the status change; if the gateway call fails, the status change ABORTS and the merchant sees a gateway error.
 

@@ -1,65 +1,61 @@
 ---
 type: feature
 nav_path: "Apps → Local Pickup → Settings"
-route_name: apps.stores.settings
+route_name: apps.stores.config
 route_path: /admin/apps/stores/settings
-aliases: ["Stores Settings", "Local Pickup Settings"]
-tags: [apps, administration, stores, local-pickup, settings]
-plan_gates: []
+aliases: ["Stores Settings", "Local Pickup Settings", "Sum the store quantities into the product quantity", "Sum the quantities in the product", "Store quantities sum"]
+tags: [apps, administration, stores, local-pickup, settings, inventory]
+plan_gates: ["stores"]
 created: 2026-05-21
-updated: 2026-05-27
-source_count: 1
+updated: 2026-12-11
+source_count: 2
 ---
 # Local Pickup → Settings
 
 ## Purpose
 
-The **Settings** route for [[apps-stores]] (Local Pickup) — currently REDIRECTS to the legacy `/admin/stores` URL via the `RedirectOldApp` Vue wrapper. The actual management UI is Smarty-based at `/admin/stores`. See [[apps-stores]] for the full feature set.
+The **Settings** tab of [[apps-stores]] (Local Pickup). It holds the app's one store-wide setting: whether each product's quantity is kept equal to the sum of its quantities in the merchant's physical stores. Everything else in the app is per store, on the **Stores** tab ([[apps-stores-main-locations]]).
 
 ## Where to find it
 
-Sidebar → Apps → Local Pickup → **Settings**. Route: `/admin/apps/stores/settings`. Redirects to `/admin/stores`.
+Sidebar → Apps → **Local Pickup** → **Settings** tab. Address: `/admin/apps/stores/settings` (route `apps.stores.config`). The app's tabs are **Overview**, **Stores** and **Settings**.
 
 ## What the merchant can do here
 
-The redirect lands the merchant on the legacy `/admin/stores` management page where they:
-- Add new physical store locations.
-- Edit existing locations (Title / URL / Address / Email / Phone / Work time per [[apps-stores]]).
-- Configure SEO per store.
-- Manage per-store product inventory.
-- View / edit the Local Pickup shipping method + Pay on place payment method (auto-installed by [[apps-stores]]).
-
-### What the merchant CANNOT do here
-- Stay in the modern Vue UI — Settings auto-redirects to legacy.
+- Turn **Sum the store quantities into the product quantity** on or off. The switch saves at once (*"Settings saved successfully"*); there is no Save button.
 
 ## Settings & fields
 
-Settings are handled by the legacy `/admin/stores` page. See [[apps-stores]] for the comprehensive list of per-store fields.
+| Field | What it controls |
+|---|---|
+| **Quantities** card → **Sum the store quantities into the product quantity** (switch, off by default) | Helper text: *"When on, the quantity of each product variant is kept equal to the sum of its quantities in your stores. Turning it on recalculates them at once."* |
 
 ## Business rules
 
-### Modern Vue placeholder
+### Turning it on recalculates at once
 
-The modern Vue at `/admin/apps/stores/settings` is a redirect wrapper — actual functionality has not been migrated to modern Vue yet. The merchant works in the legacy UI.
+Switching it on sets, right away, the quantity of every variant that has store quantities to the sum of those store quantities. Variants with no store quantity keep their own quantity.
 
-### Modern URL routes to legacy via wrapper
+### While it is on, the sum follows the stores
 
-The route exists in modern Vue but its component is a `RedirectOldApp` wrapper — it doesn't render any UI; it just redirects to the legacy `/admin/stores` URL where the Smarty-based stores management lives. So opening the settings URL from modern admin causes a full page navigation, not a Vue-internal route change.
+While the switch is on, adding, changing or removing a variant's quantity in a store recalculates that variant's quantity. A whole-product quantity on a product with options is not tied to one variant, so it is not summed. Turning the switch off stops the recalculation; the quantities stay as they are. See [[apps-stores-main-stock]] for where store quantities come from.
 
-### Settings UI is the per-store add/edit form, not a global settings panel
+### The only store-wide setting
 
-Unlike other app Settings pages, this page does NOT host a global settings form (translate toggles, AI keys, etc.). All "settings" for Local Pickup are per-store records (title, address, work time, products) plus one global setting: the *"Sum the quantities in the product"* checkbox documented on [[apps-stores]]. There's no other store-wide config.
+Unlike other apps' Settings tabs, this one has no translations, API keys or display options. Store names, addresses, hours and per-store products are set per store on the **Stores** tab.
 
 ### Permission
-Standard apps permission scope.
+
+Installing and uninstalling the app needs the **Apps** permission. The Stores and Settings tabs need **Settings** or its **Stores** row ([[settings-staff-permissions-tree]]); the same row shows **Settings → Stores** in the menu.
 
 ## Related
 
 - [[apps-stores]] — Local Pickup hub.
+- [[apps-stores-main-stock]] — per-store products and quantities.
+- [[apps-stores-main-locations]] — the Stores tab.
+- [[inventory-variant-model]] — the variant quantity this setting writes.
 - [[apps-store-locations]] — distinct concept (multi-warehouse inventory).
-- [[shipping]] — Local Pickup appears as shipping method.
-- [[settings-payment-providers]] — Pay on place appears as payment method.
 
 ## Open questions
 
-No outstanding questions.
+- Bulgarian labels of the Vue screens are in the production translation table (verify).

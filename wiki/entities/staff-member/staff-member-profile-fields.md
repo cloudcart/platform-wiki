@@ -3,7 +3,7 @@ type: entity
 aliases: ["Staff member profile", "Staff member fields", "Username email password", "Staff avatar", "Staff contacts", "Connected social accounts", "Профил на персонал"]
 tags: [settings, access, staff, admin, entity]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 # Staff Member — Profile Fields
@@ -43,7 +43,6 @@ This page catalogues the editable profile fields on a [[staff-member|Staff Membe
 
 ### When the login mailbox is lost
 
-Because a login email changes without a code, whoever can still sign in fixes it: the owner changes a moderator's address on their Edit modal, and anyone signed in changes their own. While CloudCart's email sign-in switch is on, every sign-in (password or Google too) asks for a code sent to the login address; only an authenticator app set up on the account replaces it. An owner locked out by a lost mailbox without one needs CloudCart staff, whose console sign-in skips the emailed code, to change the address.
 
 ### Password change is constrained by role
 

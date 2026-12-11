@@ -7,7 +7,7 @@ aliases: ["Order editability", "Why can't I edit this order", "Order edit gates"
 tags: [orders, details, edit, invoice-lock, state-gates]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 23
 ---
 
@@ -37,12 +37,12 @@ The page does **not** have one "is this order editable" rule. Three different su
 
 ### The invoice lock arrives earlier than merchants expect
 
-With **default** invoicing settings the platform issues the invoice number **by itself** as soon as the order becomes `paid` or `completed`, as soon as it is fulfilled, or immediately for a fully-digital order. Nothing is clicked. So a `paid` order — nominally an "editable" status — is in practice **already invoiced and already locked**. Un-fulfilling does not re-open it; corrections go through a return / credit note ([[orders-details-returns]]) or a new order. Full detail and the setting that changes it: [[orders-details-known-issues]].
+With **default** invoicing settings the platform issues the invoice number **by itself** as soon as the order becomes `paid` or `completed`, as soon as it is fulfilled, or immediately for a fully-digital order. Nothing is clicked. An order buying a wallet top-up or a gift card never gets an invoice ([[virtual-wallet-vat-documents]]). So a `paid` order — nominally an "editable" status — is in practice **already invoiced and already locked**. Un-fulfilling does not re-open it; corrections go through a return / credit note ([[orders-details-returns]]) or a new order. Full detail and the setting that changes it: [[orders-details-known-issues]].
 
 ## Settings & fields
 
 - [[settings-invoicing]] — invoice numbering (auto / manual / external), `print_body`.
-- [[settings-hooks]] — `order.updated` / `order.deleted` webhook events fired on save.
+- [[settings-hooks]] — the `order.updated` webhook fired on save.
 
 ## Business rules
 

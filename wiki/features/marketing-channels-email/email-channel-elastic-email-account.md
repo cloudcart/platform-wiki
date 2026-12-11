@@ -7,7 +7,7 @@ aliases: ["Elastic Email sub-account", "Email channel master account", "account_
 tags: [marketing, channels, email, elastic-email, sub-account, credentials, reset]
 plan_gates: ["campaign.channel.email"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -21,12 +21,12 @@ CloudCart owns the relationship with Elastic Email centrally — merchants do **
 
 ## Where to find it
 
-- **Sub-account provisioning** happens transparently during Step 2 of the [[email-channel-setup-wizard]] (Domain selection). The merchant never sees their `account_token`.
+- **Sub-account provisioning** happens transparently when Step 1 of the [[email-channel-setup-wizard]] (Profile) is saved. The merchant never sees their `account_token`.
 - **Reconnect** and **Reset configuration** appear on the Email card when Elastic Email rejects the store's key — see [[email-channel-reconnect]].
 
 ## What the merchant can do here
 
-- (Transparently) Have the sub-account provisioned on first domain pick — no merchant action required.
+- (Transparently) Have the sub-account provisioned when the profile is first saved — no merchant action required.
 - View live reputation / spam% / bounce% / open% / click% — values that come from the sub-account via `Account.LoadReputationImpact` (see [[email-channel-suspend-thresholds]]).
 - **Reconnect** — the non-destructive repair for a rejected key — see [[email-channel-reconnect]].
 - **Reset configuration** — nuclear wipe of the entire Elastic Email binding; only when Reconnect fails. Confirmation prompt: *"Are you sure?"* (via `data-confirm`).
@@ -75,7 +75,7 @@ This makes the Reset action safe — the audit copy is not wiped, so support can
 
 ### Per-store isolation of reputation and bounce list
 
-Per-store sub-accounts mean: one merchant's bad sending behaviour does not pollute another merchant's sender reputation. The reputation thresholds in [[email-channel-suspend-thresholds]] apply per-store. The bounce / unsubscribe list is per-store.
+Per-store sub-accounts mean: one merchant's bad sending behaviour does not pollute another merchant's sender reputation. The reputation thresholds in [[email-channel-suspend-thresholds]] apply per-store. The recipient statuses Elastic Email records from campaign email (unsubscribed, bounced, complaint) are kept in the store's own account. Notification email is different: it goes through CloudCart's shared accounts, where one recipient status applies to every store — see [[notification-delivery-email-accounts]] and [[notification-delivery-provider-suppression]].
 
 ### Reset configuration wipes selectively — two settings persist across reset
 
@@ -89,12 +89,12 @@ When loading the card's live check against Elastic Email fails with an "expired"
 
 In contrast to the API account (CloudCart-owned), the **sender domain** must be a domain the merchant owns and has added to [[settings-domains]]. The merchant cannot send from `*.cloudcart.com` for campaigns — that would damage CloudCart's shared reputation. See [[email-channel-dns-records]] for the verify flow that proves ownership.
 
-If the merchant adds a new domain to the store later but wants to send from it, they go back to **Edit Domain**, pick the new domain, and re-run verification. The old domain's verification stays intact in Elastic Email but the channel switches to send from the new one.
+To send from a domain added later, the merchant picks it under **Edit Domain** and then saves the sender again under **Edit Email**; CloudCart does not re-run verification for it, and Elastic Email decides whether the new address may become the default sender ([[email-channel-setup-wizard]]). The old domain stays on the sub-account.
 
 ## Related
 
 - [[marketing-channels-email]] — hub.
-- [[email-channel-setup-wizard]] — provisioning happens transparently during Step 2; Reset returns the merchant to Step 1.
+- [[email-channel-setup-wizard]] — provisioning happens when Step 1 is saved; Reset returns the merchant to Step 1.
 - [[email-channel-dns-records]] — the sender domain attached to the sub-account.
 - [[email-channel-suspend-thresholds]] — reputation reads use the sub-account's API key.
 - [[email-channel-send-pipeline]] — every send goes through `API_URL` with the sub-account `account_token`.

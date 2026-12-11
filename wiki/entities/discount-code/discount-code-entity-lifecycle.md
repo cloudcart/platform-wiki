@@ -4,7 +4,7 @@ nav_path: "Entity → Discount Code → Lifecycle & redemption"
 aliases: ["Code lifecycle", "Code states", "Code redemption", "Case-insensitive code matching", "Coupon field redemption", "Жизнен цикъл на код", "Осребряване на код"]
 tags: [entity, marketing, discounts, codes]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -32,7 +32,7 @@ A Discount Code moves through these states:
 2. **Active** — `active = yes` and the Discount is also `active = yes`. On a Code PRO code, the per-code end date is also in the future (or `null`), and the uses counter is under `max_uses` (or `max_uses = null`). The code is valid at checkout — customers entering it see the discount attach to their cart.
 3. **Exhausted** — the uses counter has reached `max_uses`. The code stops working at checkout. Whether the counter can drop back down is covered on [[discount-code-entity-usage-limits]]. A Container code has no counter and is not used up by an order.
 4. **Expired** — the per-code end date is in the past. The code stops working at checkout regardless of the uses counter. The row stays in the database for audit and reporting.
-5. **Inactive** — `active = no`. The code is manually disabled even if not exhausted / expired. Useful when the merchant wants to retract a code prematurely.
+5. **Inactive** — `active = no`. The code is manually disabled even if not exhausted / expired: typing it is refused. A Container code switched off on its own stays in carts that already hold it; switching off the discount itself stops it in every cart at the next cart read ([[discounts-codes-redemption]]).
 6. **Deleted** — hard-deleted. Historical orders that used the code retain their per-order discount snapshot (the code string is preserved in the order row).
 
 ### Case-insensitive matching at checkout

@@ -7,7 +7,7 @@ aliases: ["Segments API", "Segments plan gates", "segments feature key", "subscr
 tags: [marketing, segments, api, plan-gates, rfm]
 plan_gates: ["segments", "subscribers", "subscribers-rfm"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,13 +17,13 @@ source_count: 3
 
 ## Purpose
 
-This aspect documents the **programmatic access surface** (JSON-API v2, read-only) and the **three plan-feature gates** that control segments — `segments`, `subscribers`, `subscribers-rfm` — plus the server-side validation rules for the segment-wide settings panel (`rfm_interval`, `bestseller_period`).
+This aspect documents the **programmatic access surface** (JSON-API v2, read-only) and the **three plan-feature gates** that control segments — `segments`, `subscribers`, `subscribers-rfm` — plus the validation rules of the RFM and bestseller windows (`rfm_interval`, `bestseller_period`).
 
 ## Where to find it
 
 - Programmatic access: [[api-segments]] under [[json-api-v2]].
 - Plan-feature settings: admin → **Plan** → **Feature packs** (see [[plan-features]], [[plan-vs-feature-pack]]).
-- RFM / bestseller settings panel: adjacent to the segments list on [[segments-list-page]].
+- RFM / bestseller windows: the Subscribers Settings modal ([[subscribers-settings]]).
 
 ## What the merchant can do here
 
@@ -45,9 +45,9 @@ This feature is gated by three plan-features (see [[plan-gates]], [[plan-vs-feat
 
 When over cap, the merchant is redirected to the per-feature upsell at [[plan-features]]. Numeric gates (`segments`, `subscribers`) extend via packs ([[plan-vs-feature-pack]]); boolean gates (`subscribers-rfm`) require a plan upgrade. App-provided conditions (e.g., `apps.others.product_review.subscriber_segments.*`) appear in the picker only when the owning app is installed and active — that is an app-availability filter, NOT a plan gate.
 
-### Per-segment subscriber-limit caveat
+### Subscriber cap and every segment
 
-Each segment that uses the `planLimit` condition will only process the first:limit of:total subscribers (help text: *"This segment will use the first:limit of the:total subscribers."*).
+The subscriber cap is not a condition the merchant picks or one attached to some segments: it applies to every segment. When the store has more subscribers than the plan's `subscribers` value, the segment editor shows *"You have reached your subscriber limit. At the moment, the system can process the first {limit} subscribers from your list, the rest are not processed and are not included in your segments. The total number of subscribers you have is {total}."*, where `{limit}` is the plan's `subscribers` value (packs included). The cut-off itself is described on [[segments-rebuild-mechanics]].
 
 ### "Remaining" counter
 
@@ -58,14 +58,12 @@ The plan's segment-count cap is shown next to the "Add segment" button as a "rem
 - **`channel`** — required, must equal the literal value `cloudcart`. The platform stores segments tagged with a channel string so future channel-specific segment types can coexist; today the only allowed value is `cloudcart`.
 - **`conditions.conditions`** — required, must be a non-empty array, AND must pass the custom `conditionsValidate` extension. Empty body returns *"You must have at least one row with conditions"*. See [[marketing-segments-editor]] § "Validation lifecycle" for the full per-field error map.
 
-### Server-side validation rules — settings panel
+### Server-side validation rules — RFM and bestseller windows
 
-The segment-wide settings endpoint controls RFM and bestseller windows, surfaced as a small settings panel adjacent to the segments list:
+Both values are saved in the Subscribers Settings modal (Marketing → Subscribers → Settings, [[subscribers-settings]]):
 
-- **`rfm_interval`** — required, integer, **min 7, max 360 days**. This is the lookback window the RFM analyzer uses when bucketing subscribers (Recency / Frequency / Monetary). Less than 7 days gives noisy buckets; more than 360 days is rejected because the platform's RFM math doesn't smooth long-tail decay correctly.
-- **`bestseller_period`** — required, integer, **min 7, max 360 days**. The window used to compute "bestseller" tagging when bestseller-based segment conditions are present.
-
-Both values default to platform-wide defaults on a fresh store. The merchant changes them only when explicitly tuning RFM cohorts or bestseller cadence — the defaults work for most catalogs.
+- **`rfm_interval`** — required, integer, **min 30, max 3652 days**, default 90. The lookback window of the RFM buckets ([[subscribers-rfm]]).
+- **`bestseller_period`** — required, integer, **min 7, max 360 days**, default 7. The lookback of the best-selling products shown in emails.
 
 ## Business rules
 

@@ -5,7 +5,7 @@ aliases: ["Variant pricing", "Per-Variant price", "Price override", "price_from 
 tags: [catalog, variants, parameters, options, concepts, pricing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -82,11 +82,11 @@ Auto-fill on save: if `unit_id` is set but `base_unit_id` is empty it copies `un
 
 ### Bulk-managing Variant prices
 
-Bulk price management across a product's Variants is done in the Variants matrix on [[products-products]] — the merchant edits prices in the grid and selects rows for bulk-edit. There is no separate per-Variant bulk-price tool outside the matrix. For cross-product bulk updates (e.g. raise every Variant of a category by 10 %), use [[apps-csv-import]] CSV import with the price columns populated, or the Products-list bulk-edit tooling.
+Bulk price management across a product's Variants is done in the Variants matrix on [[products-products]] — the merchant edits prices in the grid and selects rows for bulk-edit. There is no separate per-Variant bulk-price tool outside the matrix. For cross-product bulk updates (e.g. raise every Variant of a category by 10 %), use the [[apps-google-sheets]] round-trip (edit the price columns, sync back), or, to put one price on many variants, the **Change price** bulk action on Products → Inventory ([[products-inventory-price-editing]]). The Products list's Tools menu has no price action. CSV import does not fit: it only creates new products, it never updates existing ones ([[apps-csv-import-mapping-fields]]).
 
 ### What a price save triggers
 
-Saving a Variant price (even a no-change save) re-indexes the parent product for storefront search, clears the cached product / category listings, and sends the `product.updated` webhook to receivers configured on [[settings-hooks]]. Receivers should be idempotent. Bulk updates de-duplicate by parent product — saving 50 Variants of one product fires these once, not 50 times.
+Saving a Variant price (even a no-change save) re-indexes the parent product for storefront search (guests served a full-page copy see it when that copy expires, up to 20 minutes ([[storefront-arch-caching-invalidation]])), and sends the `product.updated` webhook to receivers configured on [[settings-hooks]]. Receivers should be idempotent. Bulk updates de-duplicate by parent product — saving 50 Variants of one product fires these once, not 50 times.
 
 ## Related
 

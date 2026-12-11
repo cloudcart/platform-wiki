@@ -5,7 +5,7 @@ aliases: ["Terms of Use termination", "How to close my CloudCart account", "Clos
 tags: [legal, terms-of-use, termination, cancellation, data-retention, suspension, concepts]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -61,6 +61,8 @@ Whatever the reason, ending the contract and closing the account means:
 
 After that the information is deleted, unless CloudCart must keep it to meet legal or contractual obligations. CloudCart is not liable for the loss.
 
+The platform has no single whole-store download, and backup files cannot be downloaded ([[backup-restore-retention]]). Data leaves the platform through each section's own export, such as [[orders-export]] and [[customers-export]] ([[site-entity-maintenance-data]]). These exports run in the admin, which an expired store cannot reach beyond its billing pages ([[expired-subscription-redirect]]).
+
 ### Ending it as CloudCart
 
 - **With notice (§19.4):** at any time, with **one month's written notice**, which may be by e-mail. If a prepaid period is still running, CloudCart chooses one of two options: the termination takes effect when the prepaid period ends, or CloudCart refunds the part of the payment for the unexpired period.
@@ -102,4 +104,3 @@ If nothing is paid within those 30 days to restore the service, CloudCart delete
 ## Open Questions
 
 - Whether the paid archiving and storage service in §11.11 exists in the catalogue (verify).
-- How the merchant downloads "their database" within the 30 days. The Terms do not say which export is meant. The platform's own exports include [[orders-export]] and [[customers-export]] (verify).

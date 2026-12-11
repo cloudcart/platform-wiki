@@ -5,7 +5,7 @@ aliases: ["Payment provider checkout visibility", "Payment provider filtering", 
 tags: [payments, payment-providers, checkout, plan-gates, currency, concepts]
 plan_gates: [authorize_payment]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -15,7 +15,7 @@ source_count: 2
 
 ## Definition
 
-A payment provider being **Active** in [[settings-payment-providers]] is necessary but not sufficient for it to appear at checkout. Whether the customer actually SEES the provider as a payment-method row depends on a stack of filters: cart subtotal vs `min_price` / `max_price`, currency match, the selected shipping method's allowed-payments list, plan-feature gating (`authorize_payment` for manual-capture mode), and a few per-provider runtime checks. This aspect documents the full visibility chain — the canonical "why isn't my payment provider showing at checkout?" support topic.
+A payment provider being **Active** in [[settings-payment-providers]] is necessary but not sufficient for it to appear at checkout. Whether the customer actually SEES the provider as a payment-method row depends on a stack of filters: cart subtotal vs `min_price` / `max_price`, the selected shipping method's allowed-payments list, plan-feature gating (`authorize_payment` for manual-capture mode), and a few per-provider runtime checks. This aspect documents the full visibility chain — the canonical "why isn't my payment provider showing at checkout?" support topic.
 
 ## Scope
 
@@ -36,10 +36,10 @@ Not covered here:
 
 ## Contrasts
 
-- **Provider-level activation vs provider-method visibility at checkout** — the Active toggle on [[settings-payment-providers]] turns the WHOLE provider on/off. Whether it APPEARS at checkout also depends on `min_price` / `max_price`, currency match, and the selected shipping method's allowed-payments list.
+- **Provider-level activation vs provider-method visibility at checkout** — the Active toggle on [[settings-payment-providers]] turns the WHOLE provider on/off. Whether it APPEARS at checkout also depends on `min_price` / `max_price` and the selected shipping method's allowed-payments list.
 - **Inactive vs filtered out** — inactive providers are excluded entirely (the customer just doesn't see them, no greyed-out option). Filtered-out providers are also invisible to the customer but for a different reason — cart doesn't match the filter criteria. Both look the same to the customer; the merchant tells them apart in admin.
 - **`authorize_payment` plan gate vs provider plan-gating** — `authorize_payment` is a feature gate on **the manual-capture flow** (a single mode on supported providers). Separately, **some providers themselves** (advanced BNPL) are restricted to higher plans.
-- **Storefront currency match vs gateway-side currency configuration** — CloudCart does NOT validate at save time that the provider supports the store's currency. Misconfiguration fails at the gateway (live transaction), not in admin.
+- **Checkout list vs gateway-side currency configuration** — the checkout list is not filtered by currency, and the admin does not check on save that the provider accepts the store's currency. A provider whose gateway account does not accept that currency is still shown at checkout; the payment fails at the gateway (live transaction), not in admin.
 
 ## Where it applies
 
@@ -49,8 +49,8 @@ The customer sees a provider at checkout only if ALL of the following pass:
 
 1. **Active = yes** in [[settings-payment-providers]].
 2. **Cart subtotal within `min_price` / `max_price`** range configured per-provider.
-3. **Currency match** — the cart's currency is in the provider's supported set.
-4. **No country or geo-zone check** — a payment method takes no geo zone, and checkout does not filter methods by the customer's country (an individual integration's own check: verify). The verified filter order is on [[checkout-step-payment]].
+3. **No currency check** — the list is not filtered by the cart's currency, for cash on delivery or any other provider. A provider set up for a currency its gateway account does not accept is shown and fails when the customer pays.
+4. **No country or geo-zone check** — a payment method takes no geo zone, and checkout does not filter methods by the customer's country (an individual integration's own check: verify). The verified filter order is on [[checkout-step-payment-filtering]].
 5. **Selected shipping method allows this payment** — the shipping method has an allowed-payments list; this provider must be on it.
 6. **Plan-gating passes** — for plan-gated providers / modes (see below).
 7. **Runtime credential check passes** — strict-validation providers (Stripe) may self-deactivate at runtime if credentials are invalid; see [[payment-provider-configuration]].
@@ -73,7 +73,7 @@ Inactive providers are excluded entirely — no greyed-out option, the customer 
 | **Bulgarian bank gateways** (Borica Way4, iCard, ePay) | Typically BGN or EUR (each terminal at the bank is provisioned for one currency at a time). |
 | **Global card gateways** (Stripe, PayPal, Braintree, Authorize.Net) | 100+ currencies — the merchant's gateway account determines which subset is enabled. |
 | **Country-specific bank gateways** (Cardlink GR, CIB Bank HU, EuPlatesc / MobilPay RO, NestPay TR) | One or two currencies, matching the country. |
-| **BNPL providers** | Domestic-currency-only (Mokka BG = BGN; Mokka RO = RON; Mokka GR = EUR; Klarna by country; Iute by country). |
+| **BNPL providers** | Domestic-currency-only (Mokka BG = BGN; Mokka RO = RON; Mokka GR = EUR; Iute by country). |
 
 The platform does NOT validate that a provider supports the store's current currency at save time. If the merchant misconfigures (e.g., enables a BGN-only provider on an EUR store), the transaction fails at the gateway, not in the admin UI.
 

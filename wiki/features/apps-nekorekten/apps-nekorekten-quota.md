@@ -7,7 +7,7 @@ aliases: ["nekorekten plan limit", "nekorekten quota", "Lookups used", "API requ
 tags: [apps, nekorekten, quota, limits, troubleshooting]
 plan_gates: []
 created: 2026-10-05
-updated: 2026-10-05
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -93,6 +93,10 @@ A refusal is remembered for up to **a week** and cleared by the next successful 
 | The 10-a-minute limit, a timeout, or nekorekten.com unreachable | Not checked with a date. |
 
 Not checked never hides cash on delivery and never blocks anyone.
+
+### No retry, no pending state
+
+A failed lookup is not queued or tried again later: the order stays **Not checked** until **Check again** is pressed, and a checkout lookup that fails simply leaves cash on delivery in place. An answer from nekorekten.com that cannot be read counts as a failure in the same way. A report is sent the moment **Report** is pressed and is not queued either; when it fails, the message shows and the button stays for another try ([[apps-nekorekten-blocklist]]).
 
 ## Related
 

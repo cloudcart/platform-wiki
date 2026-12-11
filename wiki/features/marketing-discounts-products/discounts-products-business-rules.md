@@ -7,7 +7,7 @@ aliases: ["Discount products business rules", "Fixed discount type guard", "Defa
 tags: [marketing, discounts, fixed, products, business-rules, customer-groups, plan-gates]
 plan_gates: ["discount_fixed"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -18,8 +18,6 @@ source_count: 3
 ## Purpose
 
 This page catalogues the **cross-cutting rules** that affect what the merchant sees on the Discount products page but don't fit cleanly into list, modal, fields, or save-flow scopes: the discount-type guard, the picker's search source, the default Fixed discount singleton, customer-group + date inheritance from the parent discount, plan-gating, and permissions.
-
-These rules are the most common source of support tickets where the merchant says "I don't understand why my discount shows X" — most of the time the answer lives here, not in the modal or list views.
 
 ## Where to find it
 
@@ -46,17 +44,13 @@ The parent record must be of type `fixed` — the controller hard-filters to tha
 
 The Add-modal product picker queries `/admin/api/core/products/search` with the typed string, by product name, SKU or barcode. It finds inactive and unpublished products too; it leaves out wallet and gift-card items.
 
-### Product picker search source
-
-The same `/admin/api/core/products/search` endpoint is used by other discount targets, cart rules, and the campaign builder — so the merchant sees a **consistent product result set across all of marketing**.
-
 ### Per-render price formatting
 
 The list cell renders `discount.price` (cents) ÷ 100 as `final`, and `discount.price + discount.save` (cents) ÷ 100 as `total`. The `save` column is precomputed at save time — see [[discounts-products-save-replace]] for the exact formula — so this page does no per-render computation. Saving the product recalculates the saving automatically while the discount is active and unexpired.
 
 ### Single-source-of-truth for the product's discount data
 
-The list endpoint returns rows grouped by `product_id` (one row per product, not per variant) — the single row carries an `items` array with each variant's `discount_price`. The edit-modal opens this same payload (via the per-product `getProductDiscountById` endpoint), so the list and the modal stay in sync without a separate per-variant fetch.
+The list shows one row per product (not per variant), carrying each variant's discount price; the edit modal opens the same data, so the two stay in sync.
 
 ### Plan-gating
 
@@ -72,7 +66,10 @@ The discount block on the product form (the **On Sale** switch, a **Discount** a
 
 - **A percent is turned into a price** before saving: the regular price minus that percent, rounded to the cent. The discount stores only the resulting fixed price per variant, so a later change of the regular price does not re-apply the percent.
 - **Each save of the product form replaces** the product's prices in this discount with what the form shows; switching **On Sale** off removes them. A sale price not below the regular price is refused: *"The discounted price must be lower than the regular price!"* (BG *"Намалената цена трябва да е по ниска от редовната цена!"*).
-- **It shows in the Discounts list** as *Default Fixed Discount* (type Fixed). Its **Active** switch there is greyed out; the bulk status action still switches it.
+- **It shows in the Discounts list** as *Default Fixed Discount* (type Fixed; the name is stored in English and is not translated). Its **Active** switch there is greyed out; the bulk status action still switches it.
+- **Its settings are those of a Fixed discount.** Its row opens the Fixed discount form, where its Date range can be set, and its **Products** link lists the product-form sale prices as its rows. The rows take the discount's dates, so an end date ends every product-form sale price at once; the product form has no end date of its own. After the end date the hourly sweep switches it off like any discount ([[discounts-lifecycle]]). Its rows follow the Fixed rules, including the switch-off when the catalog price falls to or below the sale price ([[fixed-discount-row-writes-after-save]]).
+- **No plan check.** Creating it on first use and saving sale prices into it from the product form are not checked against `discount_fixed`.
+- **Two messages on the sale price.** In the variant matrix the merchant enters the reduction; a reduction above the price would give a negative sale price, which the column refuses with *"Sale price must be greater than or equal to 0"* and clears. A sale price that reaches the server not below the regular price is refused with the message above.
 - **When it is inactive**, a price entered on the product form is still saved into it, without any warning, but the storefront never applies it. After a reload the form shows no discount, because it reads only active prices, and the next save of the product deletes the saved price. Switching the container back on brings back the prices still stored in it.
 
 Merchants should not delete it; it is recreated on the next use, empty.

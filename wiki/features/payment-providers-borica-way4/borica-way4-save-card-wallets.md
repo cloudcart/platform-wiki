@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Payment Providers → Borica Way4 → Save card & Wallets"
+nav_path: "Settings → Payment methods → Borica Way4 → Save card & Wallets"
 route_name: apps.borica_way4.overview
 route_path: /admin/payment-providers/borica_way4
 aliases: ["Borica Save customer card", "Borica MERCH_TOKEN_ID", "Borica tokenisation", "Borica MERCH_TRAN_STATE", "Borica Google Pay", "Borica Apple Pay", "Borica MPay", "MPay BG", "Pay with token"]
 tags: [paymentproviders, payment-providers, borica-way4, save-card, tokenisation, google-pay, apple-pay, mpay]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -26,15 +26,15 @@ Both features are independent toggles on the same settings page and both must al
 
 ## Where to find it
 
-- **Save Customer Card** switch — Payment Providers → Borica Way4, the second of the four settings cards (`Save customer card settings`).
-- **Enable Google Pay / Apple Pay** switch — Payment Providers → Borica Way4, the third card (`Google Pay / Apple Pay settings`).
+- **Save Customer Card** switch — Settings → Payment methods → Borica Way4, the second of the four settings cards (`Save customer card settings`).
+- **Enable Google Pay / Apple Pay** switch — Settings → Payment methods → Borica Way4, the third card (`Google Pay / Apple Pay settings`).
 - Both toggles are documented as fields in [[borica-way4-settings-fields]].
-- The customer-facing **Cards on file** panel lives on [[customers-details-payments]].
+- The customer picks a saved card at the checkout's payment step ([[checkout-step-payment]]).
 
 ## What the merchant can do here
 
 - **Enable Save Customer Card** — signed-in customers can save their card after their first purchase and reuse it on subsequent purchases without re-entering details.
-- **See saved cards per customer** — on the customer details page → Payments tab — see [[customers-details-payments]].
+- **Saved cards per customer** are not shown in the admin; the customer details Payments tab ([[customers-details-payments]]) lists payment transactions.
 - **Let customers remove a saved card** — the storefront account panel exposes a remove action via `/site.payment.remove-card/borica_way4`.
 - **Enable Google Pay / Apple Pay** — adds wallet buttons on storefront checkout that route through Borica's MPay surface.
 - **Verify wallet activation on Borica's side** — the merchant must contact their bank / Borica to enable Google Pay / Apple Pay on the terminal too.
@@ -62,7 +62,7 @@ The platform follows Borica's MERCH_TOKEN flow:
    - `MERCH_RN_ID` — a reference number Borica uses to look up the token server-side.
    - `CARD` — masked PAN for display.
    - `CARD_BRAND` — card scheme (Visa / Mastercard / etc.) for display.
-2. **Platform stores** these on the customer-card record and on the customer's *Cards on file* panel. See [[customers-details-payments]].
+2. **Platform stores** these on the customer-card record; the customer sees them at the checkout's payment step.
 3. **Subsequent purchases** — when the customer chooses Borica again at checkout, the platform calls Borica's pay-by-token endpoint server-to-server with `MERCH_TRAN_STATE=M` + the stored `MERCH_TOKEN_ID` + `MERCH_RN_ID`. The customer does not see Borica's page (depending on whether the issuer challenges 3DS).
 4. **Customer-initiated removal** — the customer can delete a saved card via `/site.payment.remove-card/borica_way4` from the storefront's account panel.
 
@@ -72,7 +72,7 @@ Flipping **Save Customer Card** ON also changes the **EGW_TERM_GROUP** value dis
 
 ### Save Customer Card vs Authorize — pick one
 
-When both **Save Customer Card** is ON and **Authorization mode = Manual** (authorize), the runtime picks the **authorize** branch — the token-save call is skipped on the authorize transaction. The two flags can coexist in configuration but the merchant should pick one for clarity. Auto-capture + Save Customer Card is the most common pairing. See [[borica-way4-authorize-capture]].
+When both **Save Customer Card** is ON and **Authorize payment** set to Automatic or Manual capture (authorize), the runtime picks the **authorize** branch — the token-save call is skipped on the authorize transaction. The two flags can coexist in configuration but the merchant should pick one for clarity. Auto-capture + Save Customer Card is the most common pairing. See [[borica-way4-authorize-capture]].
 
 ### Google Pay / Apple Pay (MPay) flow
 
@@ -100,7 +100,7 @@ Apple Pay only renders on supported Apple devices in Safari (or on macOS desktop
 - [[borica-way4-settings-fields]] — the two toggles + the EGW_TERM_GROUP display field.
 - [[borica-way4-payment-lifecycle]] — base purchase flow that this aspect extends with `MERCH_TRAN_STATE=S` / `MPAY=G|A|N`.
 - [[borica-way4-authorize-capture]] — interaction with Authorize mode (pick one).
-- [[customers-details-payments]] — saved-card management for individual customers.
+- [[customers-details-payments]] — the customer's payment transactions.
 - [[checkout-flow]] — storefront checkout where the wallet buttons render.
 
 ## Open questions

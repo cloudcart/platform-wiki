@@ -7,7 +7,7 @@ aliases: ["Merchant roles", "Owner vs Moderator", "Administrator vs Moderator", 
 tags: [access, staff, permissions, admin, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -31,7 +31,7 @@ This concept is split into 7 aspect pages. Drill into the aspect that matches th
 - [[merchant-roles-moderator]] — Moderator creation flow (3 gates: plan-limit, 2FA, server hash), Edit modal sections, dynamic 2FA gate on edit, what Moderators can and cannot do.
 - [[merchant-roles-permissions-tree]] — the hierarchical permission tree (Products / Orders / Marketing / Settings / Apps), plan-gated row auto-hide, greyed-out nodes, flat storage of granted section IDs, runtime permission check on every page load + API endpoint.
 - [[merchant-roles-api-access]] — API Keys (long-lived, integrations) vs PAT Tokens (short-to-mid-lived, development); scopes are NOT Moderator permissions; do NOT count toward the `administrators` cap; revocation is per-credential.
-- [[merchant-roles-force-signout-2fa]] — Owner-only Force sign out vs `sessionKeyGuard` rotation; email two-factor (always-on after first login) vs authenticator-app TOTP; which sensitive actions trigger a 2FA challenge.
+- [[merchant-roles-force-signout-2fa]] — Owner-only Force sign out vs `sessionKeyGuard` rotation; email two-factor (follows CloudCart's e-mail sign-in switch) vs authenticator-app TOTP; which sensitive actions trigger a 2FA challenge.
 - [[merchant-roles-notifications-audit]] — the four admin lifecycle email notifications (`new_admin_account`, `admin_account_changes`, `admin_account_password_change`, `admin_account_password_reset`); internal audit log with no merchant-facing view; Forgot-password reset flow.
 - [[merchant-roles-storefront-contrast]] — Customers and Subscribers are storefront users, NOT admin accounts; a Moderator who also buys from the store has a separate Customer record; cross-reference to [[subscriber-vs-customer]].
 

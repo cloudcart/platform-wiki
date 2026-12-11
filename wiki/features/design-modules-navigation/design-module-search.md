@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Design → Modules → Navigation → Search"
+nav_path: "Design → Modules → Others (Други) → Search"
 route_name: admin.storefront.widgets
 route_path: /admin/storefront/widgets
 aliases: ["Search module", "search", "extra.search", "Storefront search bar", "Header search module", "Autocomplete module", "Модул търсене", "Лента за търсене"]
 tags: [design, modules, navigation, search, header]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -40,7 +40,7 @@ The underlying module mapping is `extra.search`; the instance name is usually `s
 - **Toggle search-add-utm** — append UTM tags to clicked search-result links. (Only visible when the Algolia integration is installed and enabled. Stored in global settings.)
 - **Save / Reset / Cancel** standard buttons.
 
-What the merchant CANNOT do from this module: change the per-page result count, choose which result sections appear, reorder section priority, set the autocomplete row count, or change the result-link target. All of these live in the module JSON but have no form control — see the table below. To adjust them, contact support or install the Advanced Search app, which exposes its own settings UI.
+What the merchant CANNOT do from this module: change the per-page result count, the result sections, their order, the autocomplete row count or the result-link target; these have no form control (table below). Aura Search ([[apps-advanced-search]]) has its own settings for its search bar.
 
 ## Settings & fields
 
@@ -70,30 +70,31 @@ These fields live in the saved module JSON but have no form control. They can be
 ### Theme-specific notes
 
 - **Whether the disable toggle is shown.** The `enabled` switch only renders if the theme allows disabling; many themes hard-code their header to always render the search bar regardless. Verify per theme.
-- **Search-engine routing.** The form auto-selects its template by active engine: Advanced Search if enabled, else Algolia if installed and enabled, else native search.
-- **Theme-specific icon.** Most themes use a regular search icon; the `knowledge-freedom` theme uses a light-weight variant. This is hard-coded in the theme, not configurable.
 
 ## Business rules
 
-### Search-engine selection is global, not per-module
+### Which search bar and dropdown the storefront shows
 
-The module renders whatever search engine the storefront has globally enabled (Advanced Search, Algolia, native search). Switching engines is done in the corresponding app's settings, not here.
+The theme's search bar is replaced as a whole when another search engine takes over: with the Aura Search bar active the storefront shows Aura Search's own search field and dropdown, set in Aura Search ([[apps-advanced-search]]); else, with the Algolia app active, Algolia's; otherwise the theme's own bar, whose suggestion dropdown follows this module's **autocomplete** switch. So while Aura Search's bar is active, the autocomplete switch here has no effect.
+
+### How the search matches words
+
+Which matching applies depends on the store's listing engine ([[apps-listing-engine]]):
+
+- **Basic database engine:** a product is found when a typed word appears in its name (or in its descriptions, with search in description on), or when the typed text equals a variant's SKU, barcode or option value, or matches a tag. Words are matched as typed: no typo tolerance and no synonyms.
+- **Search-index engine:** tolerates typos automatically (one wrong letter in words of 5-7 letters, two from 8 letters; [[apps-advanced-search-vocabulary]]) and uses the synonyms set in Aura Search.
 
 ### `search_in_product_description` is GLOBAL across the store
 
-Despite being in the module form, this toggle writes to a global setting. Turning it on/off affects every search across the storefront, including future modules or API calls. There is no per-module override. On stores with thousands of long descriptions it measurably slows the native search (it scans a larger column); Algolia is unaffected — it indexes descriptions natively.
+Despite being in the module form, this toggle writes to a store-wide setting: it affects every search on the storefront.
 
 ### `search_add_utm` is GLOBAL across the store and Algolia-specific
 
-The UTM toggle is only meaningful when Algolia is the search engine, and it writes to a global setting. When the customer clicks a search result, Algolia's tracking appends `utm_source=algolia` etc. to the URL.
-
-### Autocomplete is JS-driven on the storefront
-
-The dropdown is rendered by the theme's JavaScript and depends on the storefront's JS bundle loading correctly. If it doesn't appear despite the toggle being ON, check the browser's JS console for errors first.
+The UTM toggle applies only with Algolia and writes to a store-wide setting: a clicked result link gets Algolia's UTM tags.
 
 ### Save, cache, and reset
 
-Save updates the module JSON and (for the two global toggles) the global settings; the module cache renews and the new behaviour applies to pages rendered afterwards (guests within 20 minutes). **Reset module** restores the module JSON to the defaults shown above but does NOT roll back the two global settings — those keep their prior value.
+Save updates the module JSON and (for the two global toggles) the global settings; the module cache renews and the new behaviour applies to pages rendered afterwards (guests within 20 minutes). **Reset widget** restores the module JSON to the defaults shown above but does NOT roll back the two global settings — those keep their prior value.
 
 ### No plan-gating
 
@@ -108,6 +109,5 @@ Save updates the module JSON and (for the two global toggles) the global setting
 
 ## Open questions
 
-- 📡 **Active search engine.** Determines whether the module uses native search, Algolia, or Advanced Search — resolvable by checking which search apps are installed and enabled.
 - 📡 **Hidden fields accessibility.** The module-JSON fields not exposed in the form can be inspected via the JSON API for the `search` instance.
 - ⏸️ **Disable toggle per theme.** Verify in each theme whether the disable toggle is honoured or the search bar is hard-rendered.

@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Headless storefronts → Customer Account API"
-aliases: ["Customer Account API", "Headless login", "Email-code login", "Passwordless headless login", "customerLoginCodeSend", "customerLoginCodeVerify", "customerCreate", "TOKEN_INVALID", "CUSTOMER_DISABLED", "PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID", "Customer JWT", "Вход с код", "Регистрация през API"]
+aliases: ["Customer Account API", "Headless login", "Email-code login", "Passwordless headless login", "customerLoginCodeSend", "customerSignInCodeSend", "customerLoginCodeVerify", "customerCreate", "TOKEN_INVALID", "CUSTOMER_DISABLED", "PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID", "Customer JWT", "Вход с код", "Регистрация през API"]
 tags: [nitrogen, headless, customer, authentication, oauth, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -24,7 +24,8 @@ The customer's underlying account, addresses, orders, and saved data are the **s
 Covered:
 
 - The 6-digit-email-code login flow, its limits and refusals.
-- The `customerLoginCodeSend` and `customerLoginCodeVerify` mutations against `/api/sf`.
+- The `customerSignInCodeSend` (or older `customerLoginCodeSend`) and `customerLoginCodeVerify` mutations against `/api/sf`.
+- Other ways in (e-mailed links, Google, e-mail confirmation, sign-out) are on [[headless-sign-in-methods]].
 - Registration through `customerCreate`.
 - How customer auth interacts with the Storefront API.
 
@@ -50,12 +51,14 @@ Sign-in by email code needs nothing set up in the admin. The admin no longer has
 The active login flow is passwordless:
 
 1. Customer enters their email on the merchant's Nitrogen storefront.
-2. Storefront calls `customerLoginCodeSend` with the email. The call always succeeds, so it does not reveal who has an account. A code is mailed only to an active, non-guest customer.
-3. Customer enters the code from the e-mail.
+2. Storefront calls `customerSignInCodeSend` with the email, which answers whether a code went out. The older `customerLoginCodeSend` is deprecated: it always succeeds, so it does not reveal who has an account. Either way a code is mailed only to an active, non-guest customer.
+3. Customer enters the code from the e-mail. It is the same customer code e-mail the checkout sends ([[checkout-code-popup]]): the same sender and template. It is not sent while the store is in maintenance or its plan has expired.
 4. Storefront calls `customerLoginCodeVerify` with `email + code`; CloudCart returns a **customer access token** (a JWT) and its expiry. The token's lifetime is the same for every storefront.
 5. Storefront stores the token (typically in an HttpOnly cookie) and sends it with later calls — as the `customerAccessToken` argument of the customer operations, or as `Authorization: Bearer <token>`.
 
-This is the **only** customer sign-in flow of the Storefront API, by design: it has no password sign-in and no password reset (the classic storefront keeps both).
+The CloudCart starter's sign-in page is `/auth/login`. The classic `/customer/auth/login` is a page of the store's theme, so on a domain routed to the storefront it reaches the storefront instead ([[headless-legacy-vs-nitrogen]]).
+
+The Storefront API has no password sign-in, by design, and sets no password: a storefront would otherwise have to collect and pass on the shopper's password, and a one-time code is the stronger check. A customer who has a password signs in like any other: with a code, by the store's e-mail confirmation or password link, or with Google's prompt — see [[headless-sign-in-methods]].
 
 ### Limits and refusals
 
@@ -106,6 +109,7 @@ Despite per-storefront token isolation, the underlying [[customer]] record is th
 
 - [[headless-storefront]] — hub.
 - [[headless-storefront-api]] — `/api/sf` GraphQL endpoint where customer-bound queries are made.
+- [[headless-sign-in-methods]] — sign-in by link, with Google, e-mail confirmation and sign-out.
 - [[headless-environment-variables]] — the two older read-only variables.
 - [[headless-storefront-limits]] — the per-visitor limits.
 - [[headless-cart-rules]] — who the buyer of a cart is.

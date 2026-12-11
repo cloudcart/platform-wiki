@@ -7,7 +7,7 @@ aliases: ["OLX Configuration", "OLX Category mapping", "OLX category map"]
 tags: [apps, olx, marketplace, category-mapping, taxonomy]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 2
 ---
 # OLX → Configuration (Category mapping)
@@ -52,7 +52,7 @@ Click **+ Add category** (`translations['Add category']`) — opens the `TableEd
 
 ### Edit a category mapping
 
-Clicking an existing row opens the same modal pre-filled. The merchant can change the OLX category, which typically resets the parameter mapping (different OLX categories have different required parameters).
+Clicking an existing row opens the same modal pre-filled. The merchant can change the OLX category; the parameter mapping that then applies is the one stored for the new OLX category (see Cascade behavior).
 
 ### Delete a category mapping
 
@@ -93,9 +93,11 @@ Once the merchant picks the OLX category, the platform fetches its required para
 
 ### Cascade behavior
 
-Changing a CloudCart category's mapping:
-- Re-syncs the parameter list (new OLX category may have different required parameters).
+Parameter and value mappings are stored per **OLX category**, not per CloudCart category. Changing a CloudCart category's mapping:
+- Deletes no parameter or value mapping. The parameters shown are those of the new OLX category, with whatever mappings were already saved for it; the old OLX category's mappings stay stored and apply again if it is mapped back.
 - Existing OLX adverts in that mapping STAY active (they keep their original category) but new publishes use the new mapping.
+
+The monthly refresh replaces the OLX category tree and its attribute lists only; the store's category, parameter and value mappings are not touched by it. A mapping that points to an OLX category or attribute OLX has since removed stays stored, and OLX's refusal at publish shows in [[apps-olx-history]].
 
 ### Side effects on save
 - The new mapping is persisted.
@@ -116,7 +118,7 @@ Standard apps permission scope.
 
 ### OLX category tree auto-refreshes every 30 days
 
-The OLX category-populate interval is 2,592,000 seconds = 30 days. The OLX category tree is fetched via a background populate job and only re-fetched after the 30-day interval lapses. Categories added on OLX's side mid-month do not appear immediately.
+The OLX category-populate interval is 2,592,000 seconds = 30 days. The tree is re-fetched by a background job only after the interval lapses (there is no manual refresh), so categories added on OLX's side mid-month do not appear immediately.
 
 ### Each OLX country has its own category tree
 
@@ -130,13 +132,9 @@ Per the lang key `err.invalid_category` — "This category requires additional p
 
 Per the lang key `err.parent_category` — "Choose a subcategory". OLX only accepts leaf-category mappings. Picking a parent (non-leaf) category triggers this error.
 
-### Category list refreshable
-
-The `PopulateCategories` / `PopulateCategoryAttributes` jobs can be triggered through the queue mapping (`olx_categories`, `olx_categories_attribute`). The merchant cannot manually re-trigger from the UI — refresh happens monthly via the populate jobs.
-
 ### No bulk import for category mappings
 
-There is no CSV / file import for category mappings. Every CloudCart category that the merchant wants to publish has to be mapped one at a time using the **+ Add category** modal. For a store with 100 categories, that means 100 separate save operations.
+There is no CSV / file import for category mappings. Every CloudCart category that the merchant wants to publish has to be mapped one at a time using the **+ Add category** modal.
 
 ### No auto-suggest by category name
 
@@ -150,8 +148,6 @@ The `CategoryMap` model uses an `Endpoint` scope — every query is automaticall
 
 Each OLX category has its own `picture_limit` (the max number of photos allowed for an advert in that category). This is fetched as part of the OLX category metadata and stored locally. The product formatter respects this limit when uploading images — different categories accept different counts (e.g., real estate may allow more than electronics).
 
-### Mapping save is per-mapping — no transactional batch
-
-Each "Add category" submission saves one mapping at a time. There is no transactional batch where the merchant configures 50 mappings client-side and submits them in one go. Bigger catalogs require sequential save operations, which makes initial onboarding slow.
-
 ## Open questions
+
+(none)

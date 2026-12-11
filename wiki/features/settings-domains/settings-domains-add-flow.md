@@ -7,7 +7,7 @@ aliases: ["Add domain", "Buy a domain", "Add existing domain", "Purchase new dom
 tags: [settings, domains, namecom, whois, idn, registrar]
 plan_gates: ["domains", "custom_hostname"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -68,9 +68,9 @@ A CloudCart-purchased domain has a **Registered through CloudCart** strip with *
 
 - Domain format must be a valid hostname.
 - The domain must NOT already exist anywhere on the platform's `hosts` table — see [[settings-domains-deletion]] for the platform-wide uniqueness rule (one domain → one store; the `www.` variant matches the bare form and vice versa).
-- The merchant's plan-feature quota must have headroom. See [[settings-domains-plan-gates]].
+- No plan allowance is checked at this step ([[settings-domains-plan-gates]]).
 
-On success the new row appears with DNS status **Pending** — the merchant must complete the nameserver change to activate it. See [[settings-domains-dns-cloudflare]] for the activation flow.
+On success the new row appears with the **Inactive** badge and **Activate DNS Records** in its DNS Records column; the zone, and its **Pending** status, come when the merchant picks a method in the Activate Domain modal ([[settings-domains-dns-cloudflare]]).
 
 ### Buy new — what happens on confirm
 
@@ -111,7 +111,7 @@ Transfers go only the other way: the store owner can move a domain bought here *
 - [[settings-domains]] — hub.
 - [[settings-domains-renewal]] — renewal, expiry alert, WHOIS contacts.
 - [[settings-domains-dns-cloudflare]] — what happens after a domain is added: Cloudflare zone activation, nameserver change.
-- [[settings-domains-plan-gates]] — `domains` + `custom_hostname` quotas and the upsell flow when Add is blocked.
+- [[settings-domains-plan-gates]] — the `custom_hostname` allowance and its upsell flow.
 - [[settings-domains-deletion]] — platform-wide `hosts` uniqueness check that drives the "already exists" error.
 - [[plan-vs-feature-pack]] — the pack-checkout UX used by `CheckoutExternal`.
 - [[billing-cards]] — the stored payment method that funds the purchase.

@@ -5,7 +5,7 @@ aliases: ["Bulk import pipeline", "Import pipeline", "CSV import", "XML import",
 tags: [ops, imports, csv, xml, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -15,7 +15,7 @@ source_count: 2
 
 The **import pipeline** is the platform-wide pattern for loading bulk data into CloudCart from an external file or feed — CSV uploads for products, customers, blog articles, redirects, and subscribers; XML feeds from suppliers (one-time imports and recurring syncs); JSON payloads from app-specific integrations; and ERP / accounting connectors that pull data over their own protocols. Despite the variety of entry-points, every import path follows the same shape: **upload → preview → map columns → process asynchronously on a background queue → audit in [[settings-import-history]]**. The merchant kicks off the import from a specific source screen, then walks away — the heavy lifting happens behind the scenes and the merchant returns to verify the result.
 
-The pipeline is **single-tenant locked**: only one import can be running per store at any time, across ALL importer types (customers, products, redirects, subscribers, blog articles, XML feeds). The block surfaces as HTTP 409 with *"There cannot be more than {N} imports running simultaneously."* — see [[import-concurrency-lock]].
+The pipeline is **single-tenant locked**: only one file import can be running per store at any time, across the importers started from the imports screens (customers, products, redirects, subscribers, blog articles). XML Import and XML Sync run on their own schedules and do not check this lock. The block surfaces as HTTP 409 with *"Another import is already running. Please cancel it before starting a new one."* — see [[import-concurrency-lock]].
 
 Imports are **asynchronous**: the merchant's session does NOT block while rows are processed. The upload, mapping, and submit steps run synchronously (taking seconds), but the actual row-by-row processing happens on dedicated background queues (e.g., `import1` for XML, `import2` for customer CSV). A 10,000-row CSV typically completes in a few minutes; a 100,000-row XML feed might take 30+ minutes depending on store load. The merchant tracks progress in [[settings-queue-view]] (live queue counters) or [[settings-import-history]] (historical record + per-record drill-in).
 
@@ -26,7 +26,7 @@ There is **no built-in undo / rollback** for any import. Once products are creat
 This concept is split into 7 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
 
 - [[import-pipeline-stages]] — the standard wizard shape (Upload → Map → Submit), background chunked processing, queue names (`import1`, `import2`), the three main import pathways.
-- [[import-concurrency-lock]] — the single-import-at-a-time rule; HTTP 409 *"There cannot be more than {N} imports running simultaneously."*; why parallelism would corrupt state; cancel via [[settings-queue-view]].
+- [[import-concurrency-lock]] — the single-import-at-a-time rule; HTTP 409 *"Another import is already running. Please cancel it before starting a new one."*; why parallelism would corrupt state; cancel via [[settings-queue-view]].
 - [[import-validation-and-errors]] — silent-skip vs counted-error vs abort per importer; failed-row tracking; how the merchant discovers skipped rows; re-import workflow.
 - [[import-upsert-and-provenance]] — upsert match-by-identifier semantics (email / SKU / `product.id`); per-record provenance tags (`app_import`, `xml_import_id`); the "Imported with" filter on [[products-products]].
 - [[import-plan-gates-and-2fa]] — plan-feature keys (`customer_import`, `xml_import_limit`, `xml_sync_limit`, `xml_sync-interval`); 2FA-gated customer CSV; file-format constraints (CSV/TXT, UTF-8, auto-delimiter); row-count caps.

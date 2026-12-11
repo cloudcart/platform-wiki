@@ -8,7 +8,7 @@ tags: [settings, emails, disambiguation, transactional, marketing, discontinued]
 plan_gates: []
 status: DISCONTINUED
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -87,12 +87,12 @@ All three can use the same domain but they are independent setups. Changing one 
 
 `site_email` in [[settings-general]] is the **Reply-To** of the store's notifications to customers (their From is noreply@cloudcart.com), and their **From** only when the [[apps-smtp|SMTP app]] sends them; then the domain's SPF / DKIM must cover that server. It does NOT need to be a hosted mailbox — it can be any address the merchant controls.
 
-If the merchant uses a hosted mailbox address (e.g., `no-reply@mystore.bg`) as `site_email`, the transactional mail still goes through CloudCart's transactional infrastructure — NOT through the hosted-mailbox SMTP. The address is only the Reply-To.
+If the merchant uses a hosted mailbox address (e.g., `no-reply@mystore.bg`) as `site_email`, the transactional mail still goes through CloudCart's transactional infrastructure — NOT through the hosted-mailbox SMTP. The address is only the Reply-To. Mail sent **to** that address, admin notifications included, is delivered like any other mail to it: into the hosted mailbox's Inbox while the domain's MX points at `mail.cloudcart.com` and the mailbox is active.
 
 ## Related
 
 - [[settings-emails]] — hub (this disambiguation table's primary subject).
-- [[settings-general]] — `site_email` (the transactional From address); two-step double-confirmation flow on change.
+- [[settings-general]] — `site_email` (Reply-To of customer notifications, admin recipient); two-step double-confirmation flow on change.
 - [[settings-admin-notifications]] — which transactional events fire; admin-recipient gating.
 - [[marketing-channels-email]] — campaign email delivery through the store's Elastic Email sub-account.
 - [[apps-smtp]] — notifications through the store's own mail server.

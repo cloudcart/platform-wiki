@@ -5,7 +5,7 @@ aliases: ["Translation engine", "Google Cloud Translation API", "multilang_produ
 tags: [i18n, multi-language, multilang, translation, plan-gates, concepts]
 plan_gates: [multilang_product_translate, multilang_product_copy]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -57,6 +57,9 @@ Per entity, Multilang's translate task runs Google's API on every translatable f
 - Blog article: title, body, excerpt, SEO title, SEO description.
 - Custom field: per-field translatable content where the custom-field definition flagged it as translatable.
 - CMS page: page title, body.
+- Menu (navigation) item names: when the initial copy includes **Menu** (Меню) with **Artificial Intelligence Translation** (Превод с изкуствен интелект).
+
+Theme module texts (banners, text blocks, captions) are not translated: the initial copy's **Design** option copies them as they are ([[multi-language-sync-fallback]]).
 
 SEO meta is translated **alongside** content — the merchant doesn't have to separately translate meta tags. URL slugs are also auto-generated per language using Google's transliteration / translation; the merchant can override the resulting slug per sister via the per-sister product editor (see [[multi-language-sync-fallback]] for the per-site slug rule).
 

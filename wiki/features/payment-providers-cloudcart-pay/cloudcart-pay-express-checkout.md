@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay express checkout", "Express checkout", "Express checkou
 tags: [paymentproviders, payment-providers, cloudcart-pay, express-checkout, apple-pay, google-pay]
 plan_gates: []
 created: 2026-10-06
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-Express checkout puts **Apple Pay and Google Pay buttons** on the product page, in the cart, on the checkout page, and in the gift card and wallet top-up forms, so a shopper pays in one tap from the wallet sheet without filling in the checkout. This page covers when the buttons appear, who can buy, what the wallet sheet asks, and how the order and the payment are made. What each placement pays for is on [[cloudcart-pay-express-placements]]; the switches and the look of the buttons are on [[cloudcart-pay-express-button-settings]].
+Express checkout puts **Apple Pay and Google Pay buttons** on the product page, in the cart, on the checkout page, and in the gift card and wallet top-up forms, so a shopper pays in one tap from the wallet sheet without filling in the checkout. What each placement pays for is on [[cloudcart-pay-express-placements]]; the switches and the look of the buttons are on [[cloudcart-pay-express-button-settings]].
 
 ### Aspect pages
 
@@ -31,10 +31,7 @@ Express checkout puts **Apple Pay and Google Pay buttons** on the product page, 
 ## What the merchant can do here
 
 - **Turn express checkout on or off** for product pages, the cart and the checkout.
-- **Set the look of the buttons**: wallet order, layout, height, corner radius, theme.
-- **Choose which wallets appear** with **Google Pay express button** and **Apple Pay express button**, apart from the card form's wallets.
-- **Limit the delivery countries** of the wallet sheet.
-- **Ask for the checkout's agreements** before the buttons pay.
+- **Choose the wallets, the look, the delivery countries and the agreements prompt** ([[cloudcart-pay-express-button-settings]]).
 
 ## Settings & fields
 
@@ -44,7 +41,7 @@ Express checkout puts **Apple Pay and Google Pay buttons** on the product page, 
 | **Express checkout in the cart** | On | Cart page and cart side panel. |
 | **Express checkout in the checkout** | Off | Checkout page. |
 
-The wallet switches, **Delivery countries**, **Ask for the checkout agreements before paying** and the look settings are on [[cloudcart-pay-express-button-settings]].
+The other settings are on [[cloudcart-pay-express-button-settings]].
 
 ## Business rules
 
@@ -56,7 +53,7 @@ All of these must hold:
 - the placement's switch is on;
 - at least one wallet is usable: **Google Pay express button** switched on, or **Apple Pay express button** switched on and usable on the store's domain ([[cloudcart-pay-apple-pay-domain]]). The card form's own wallet switches do not count; with no usable wallet the settings show a **Not shown** notice.
 
-On the page, the buttons hide themselves when the shopper's device or browser offers no wallet.
+On the page, the buttons hide themselves when the shopper's device or browser offers no wallet; which devices and browsers offer Google Pay or Apple Pay is the wallet's decision. Google Pay has no domain registration step in CloudCart; only Apple Pay does.
 
 ### Who can buy
 
@@ -70,7 +67,7 @@ The sheet always asks for an e-mail and a phone number, and a shipping address w
 
 ### The checkout's agreements
 
-With **Ask for the checkout agreements before paying** on, and the store having terms or policies the checkout asks for, the buttons take no payment until the shopper accepts them. A wallet sheet opens on the tap itself, so it cannot wait for a box to be ticked: the first tap shows, under the buttons, the checkout's own boxes (the terms pages, or the GDPR app's **Completing an order** policies, and the marketing opt-in) with *"Please accept the terms below, then tap Apple Pay or Google Pay again to pay."* (Моля, приемете условията по-долу и натиснете отново Apple Pay или Google Pay, за да платите.), and scrolls them into view. Ticking the required boxes unlocks the buttons; unticking one locks them again. The order step refuses an order without them, before anything is created or charged. What the shopper accepted is recorded with the paid order, as at checkout: the GDPR app's acceptance log, or the marketing opt-in on the customer ([[apps-gdpr-policy-forms]], [[settings-cart-marketing-consent]]).
+With **Ask for the checkout agreements before paying** on, and the store having terms or policies the checkout asks for, the buttons take no payment until the shopper accepts them. A wallet sheet opens on the tap itself, so it cannot wait for a box to be ticked: the first tap shows, under the buttons, the checkout's own boxes (the terms pages, or the GDPR app's **Completing an order** policies, and the marketing opt-in) with *"Please accept the terms below, then tap Apple Pay or Google Pay again to pay."* (Моля, приемете условията по-долу и натиснете отново Apple Pay или Google Pay, за да платите.), and scrolls them into view. Ticking the required boxes unlocks the buttons; unticking one locks them again. The order step refuses an order without them, before anything is created or charged. What the shopper accepted is recorded as at checkout: a row in the GDPR app's acceptance log (form `submit_payment`, tied to the customer, e-mail and time, not to an order number), or the marketing opt-in on the customer ([[apps-gdpr-policy-forms]], [[settings-cart-marketing-consent]]).
 
 With the switch off (the default), or a store with no agreements, the buttons pay at once and nothing is recorded.
 
@@ -78,11 +75,11 @@ With the switch off (the default), or a store with no agreements, the buttons pa
 
 When the shopper confirms in the wallet:
 
-1. The order is created with the chosen courier option, and the address is saved on the customer.
+1. The order is created with the chosen courier option, and the address is saved on the customer. As with a checkout order, it then counts as a new order: the `order.created` webhook ([[settings-hooks]]), the merchant's new-order e-mail and the installed apps that act on new orders (invoicing, ERP, couriers) all receive it, before the charge.
 2. The payment is taken on the merchant's connected account. If the card issuer asks for 3-D Secure, the check is completed there.
 3. The shopper is sent to the order's confirmation page.
 
-An express session stays payable for 2 hours, like other CloudCart Pay payments. If something fails, the wallet shows the payment as failed and the shopper sees the error. The payment status then updates like any other CloudCart Pay payment ([[cloudcart-pay-refunds-webhooks]]).
+An express session stays payable for 2 hours, like other CloudCart Pay payments. If something fails, the wallet shows the payment as failed. A refusal by the store shows the store's own message; an error raised by the wallet itself (Google's or Apple's sheet) or by CloudCart Pay's payment component is shown with that party's own text, which CloudCart does not write. An express payment saves the card only for a selling-plan order ([[cloudcart-pay-save-card]]). The payment status then updates like any other CloudCart Pay payment ([[cloudcart-pay-refunds-webhooks]]).
 
 ### Headless storefronts
 
@@ -97,7 +94,7 @@ Headless storefronts show the same buttons through the Storefront API, with some
 - [[payment-providers-cloudcart-pay-settings]] — the Settings tab.
 - [[cloudcart-pay-checkout-flow]] — the regular checkout with CloudCart Pay.
 - [[cloudcart-pay-apple-pay-domain]] — Apple Pay domain registration.
-- [[cloudcart-pay-save-card]] — selling plans and the card that paid.
+- [[cloudcart-pay-save-card]] — which payments save the card.
 - [[headless-cloudcart-pay]] — express and wallets on headless storefronts.
 
 ## Open questions

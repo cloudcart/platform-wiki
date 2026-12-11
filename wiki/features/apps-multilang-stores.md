@@ -7,7 +7,7 @@ aliases: ["Multilang Stores", "Sister sites", "Language sites", "Multilang sites
 tags: [apps, administration, multilang, stores, sister-sites]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -33,7 +33,7 @@ Sidebar → Apps → Multilang → **Stores tab**. Route: `/admin/apps/multilang
 
 - [[apps-multilang-stores-table]] — the sister-sites list view: columns, status / progress-state badges, empty state, the footer "Show language versions" toggle, row actions, per-site flag iconography.
 - [[apps-multilang-stores-config-modal]] — the per-sister Configuration modal: the products copy toggle, 9 AI-translation field toggles, price multiplier + rounding, approval method, automatic delete, URL manipulation; instant save semantics; the two plan-quota gates.
-- [[apps-multilang-stores-network]] — network mechanics: master-vs-sister identification (`main_site`), ownership-gated linking, per-sister currency / theme / catalog separability, auto-installed prerequisite apps, DNS/SSL provisioning, cross-site SSO, hard delete, and the master-uninstall cascade.
+- [[apps-multilang-stores-network]] — network mechanics: master-vs-sister identification (`main_site`), ownership-gated linking, per-sister currency / theme / catalog separability, the apps offered for a new sister, DNS/SSL provisioning, cross-site SSO, hard delete, and the master-uninstall cascade.
 
 ## Settings & fields
 

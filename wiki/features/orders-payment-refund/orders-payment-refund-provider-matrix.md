@@ -7,7 +7,7 @@ aliases: ["Refund provider matrix", "Refund supported gateways", "Refund unsuppo
 tags: [orders, payment, refund, providers, gateway]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-10-06
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -71,7 +71,7 @@ All of these implement a `refund` method in their gateway class. Most send the f
 | **EasyPay** (epay) | No programmatic refund flow available. |
 | **Iute** (BNPL) | No programmatic refund flow available. |
 | **FusionPay** | Excluded from the regular refund flow ("lease" exclusion). |
-| **Paynetics** | Refund hook is a TODO stub — no automated refund surface. Refunds initiate from Paynetics's own merchant portal; the merchant may still mark the order as refunded via [[orders-payment-refund]]. |
+| **Paynetics** | Refund hook is a TODO stub — no automated refund surface. Refunds initiate from Paynetics's own merchant portal; the merchant then sets the order's status to Refunded ([[orders-status-change-pill]]). |
 
 For all of the above, the merchant handles the refund offline (returns the cash, initiates a bank transfer back, requests reversal in the provider's portal, etc.) and uses [[orders-credit]] to issue the credit note for tax compliance.
 

@@ -7,7 +7,7 @@ aliases: ["Code PRO checkout", "Code PRO active scope", "Code PRO uses counter",
 tags: [marketing, discounts, code-pro, checkout, redemption]
 plan_gates: ["discount-code-pro"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -75,7 +75,7 @@ The per-customer limit is compared with all of that customer's uses under the wh
 
 ### Uses counter — incremented only on counted statuses, via async recompute
 
-The `uses` column on each Code PRO code counts only orders that reach one of the store's **counted statuses** (default `paid`, `completed`, `fulfilled` — configurable via the `discounts_used_statuses` setting; see [[settings-statuses]]). Pending orders don't count yet; cancelled / refunded orders never count.
+The `uses` column on each Code PRO code counts only orders that reach one of the store's **counted statuses** (default `paid`, `completed`, `fulfilled` — configurable via the `discounts_used_statuses` setting; see [[discounts-lifecycle]]). Pending orders don't count yet; cancelled / refunded orders never count.
 
 When the status of an order using a Code PRO code changes, the platform **recomputes** the `uses` counter — for both the per-code row and the parent Code PRO discount's aggregated count — at once, and again about 10 seconds later as a safety net.
 
@@ -102,7 +102,7 @@ The same active-scope rules apply whether the code comes from a customer typing 
 - [[code-pro-business-rules]] — admin-panel save flow that produces those fields.
 - [[code-pro-overview]] — store-wide uniqueness on `discounts_code_pro.code`.
 - [[marketing-discounts-codes]] — Container codes (the alternative for stacking multiple codes in one cart).
-- [[settings-statuses]] — `discounts_used_statuses` setting drives the counted-status set.
+- [[discounts-lifecycle]] — `discounts_used_statuses` setting drives the counted-status set.
 - [[cart-vs-order-lifecycle]] — cart-stage vs order-stage handoff that the lookup runs in.
 - [[marketing-campaigns]] — `{$dynamic_discount_code}` issues one new Code PRO code per recipient.
 - [[marketing-segments]] — segment conditions referencing Code PRO usage.

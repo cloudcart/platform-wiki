@@ -7,7 +7,7 @@ aliases: ["Review moderation", "Approve review", "Verified buyer", "Reviews tab"
 tags: [apps, others, reviews, qa, moderation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -95,9 +95,7 @@ The review row stores `title`, `comment`, `user_name`, `user_email` only. There 
 
 ### Plan-cap behaviour: new reviews are REJECTED with a message
 
-The integration exposes the `product_reviews_added_rating` plan feature. The merchant's plan tier may cap how many reviews can be CREATED per period — higher plans accept more reviews. When the merchant's plan tier does not include `product_reviews_added_rating`, the create-review endpoint returns the error: *"To add a product review you need to purchase additional functionality."* The customer's submission is dropped — no queue, no pending state. The same gate applies to Q&A submissions.
-
-This means **for high-review-volume stores, plan tier matters** — the merchant may need to upgrade if reviews are flowing in faster than the plan allows.
+The integration exposes the `product_reviews_added_rating` plan feature, an on / off gate on adding a review or question **by hand** in the admin. When the plan does not include it, the admin's add returns *"To add a product review you need to purchase additional functionality."* and nothing is saved. Customers' reviews and questions from the storefront are not checked against it and reach the queue on any plan ([[marketing-reviews-plan-cap]]).
 
 ### Permission
 

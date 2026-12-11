@@ -7,7 +7,7 @@ aliases: ["Navigation", "Menus", "Storefront menu", "Header menu", "Footer menu"
 tags: [design, navigation, menus]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 # Storefront Navigation
@@ -22,7 +22,7 @@ This page is the **navigation pivot** for the cluster. The screen-level mechanic
 
 Sidebar → **Design** → **Navigation**.
 
-The address is `/admin/design/navigation`, so the full link is `https://<store-domain>/admin/design/navigation`. The older address `/admin/storefront/navigation` belonged to the previous version of this screen, which was replaced by the new admin in July 2026: it no longer exists and does not redirect, so a direct link to it lands on a 404 page.
+The address is `/admin/design/navigation`, so the full link is `https://<store-domain>/admin/design/navigation`; it opens the screen for staff whose role allows the Navigation section. The older address `/admin/storefront/navigation` belonged to the previous version of this screen, which was replaced by the new admin in July 2026: it no longer exists and does not redirect, so a direct link to it lands on a 404 page.
 
 The screen (title **Navigation**, breadcrumb **Design → Navigation**) shows one menu at a time, with a tab per menu: **Main menu** and **Footer menu** on every store, plus any custom menus on a Liquid-theme store. Each tab shows that menu's tree with an **Add link** button.
 
@@ -57,13 +57,16 @@ On the **Navigation** screen the merchant can:
 - Nest items more than 4 levels deep — the form rejects with *"Maximum depth is 4"*. See [[design-navigation-tree-editing]].
 - Reuse the same name twice within the same parent — the form rejects with *"Name is taken"*. See [[design-navigation-item-fields]].
 
+## Menus on other storefronts and languages
+
+- **Nitrogen storefront** — the same **Main menu** and **Footer menu** are available to it through the storefront API (`menu(handle: "main")` / `"footer"`), with each item's title, address, type, image and sub-items. Whether a Nitrogen storefront shows them depends on its own code ([[nitrogen-vs-themes]]).
+- **Several languages** — a menu item has one **Link name**. With the Multilang app each language is a sister store with its own menus — they can be copied from the main store when the sister is created, then are edited on that sister's Navigation screen ([[multi-language-sister-site-model]]).
+
 ## Settings & fields
 
 The Navigation screen has no page-level settings — every configurable value lives on an individual menu item via the **Add link** / **Edit link** form. The full field list, defaults, and validation-message table are on [[design-navigation-item-fields]]. The per-type picker field that each item type surfaces is on [[design-navigation-item-types]]. The menu group keys and their storefront placement are on [[design-navigation-menu-groups]].
 
 ## Business rules
-
-The cluster's business rules are documented on the aspect that owns each one:
 
 - **Menus per theme type**: `main` + `footer` on Smarty themes, plus custom menus on Liquid themes; an unknown menu key returns 404 — [[design-navigation-menu-groups]].
 - **Max nesting depth 4**, three drop modes, no-cycle rule, recursive delete — [[design-navigation-tree-editing]].

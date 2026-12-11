@@ -5,7 +5,7 @@ aliases: ["Terms of Use account owner", "Who owns the store", "Account owner is 
 tags: [legal, terms-of-use, account, owner, staff, support, communications, concepts]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -41,7 +41,7 @@ Everything done from the account, accepting the Terms included, is treated as do
 
 ### Several stores, one card (§6.2)
 
-- One account can hold one or more stores, managed from **„Моите магазини“** in the admin.
+- One account can hold one or more stores, managed from **„Моите магазини“** in the admin. On the platform, that list is on the CloudCart account at my.cloudcart.com, where the owner opens each store ([[admin-login]]).
 - **Only one payment card** can be linked to an account, and every payment for every store on it uses that card.
 - A merchant who wants to pay for different stores with different cards must create **separate accounts** for them.
 - Each store may be invoiced to a different company ([[terms-of-use-billing-renewal]]).
@@ -72,6 +72,7 @@ The merchant may not assign their rights (§22.4), but the Terms bind a successo
 
 - **Tickets only.** Technical support is given **only through the ticket system**. Each ticket has a priority and a response time, and the priority levels depend on the merchant's plan (§10.1).
 - **Phone support** is offered on certain plans only. The pricing pages for each country say which (§10.2).
+- **Support meetings.** Separately from tickets, a plan that includes the `support_meetings` feature shows a card on the [[dashboard]] to book a meeting with the technical support team in a calendar („Резервирай среща с екипа за техническа поддръжка“ in the mobile admin app). Booked meetings count against the plan's allowance; once it is used, the card reads *You have reached your plan limit of support meetings* and its button opens the purchase of a support-meetings pack ([[plan-features]]).
 - **Who may write.** Only the merchant's administrators and moderators may open tickets or otherwise communicate with CloudCart. Messages from anyone else are not answered (§10.3, §21.2).
 - **Channels.** The merchant may use the communication channels listed on CloudCart's website for their country (§21.1).
 

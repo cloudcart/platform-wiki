@@ -4,7 +4,7 @@ aliases: ["Subscribe form display", "When does the subscribe form show", "Why is
 tags: [marketing, subscribers, forms, popup, triggers, targeting, storefront, concepts]
 plan_gates: []
 created: 2026-06-30
-updated: 2026-06-30
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -22,7 +22,7 @@ The **display engine** decides, for each storefront visitor, **whether a subscri
 
 ## Scope
 
-Covered: the five display dimensions and how they combine into a single show/hide + when + where decision; the **≤ 5 popup forms loaded at storefront startup** (the storefront picks/rotates among them); the popup-vs-embedded split; why a configured form may never appear. NOT covered: the visual styling of the form (colors/fonts/media — see [[subscribe-forms-builder]]); what happens *after* submit (see [[lead-capture-lifecycle]] / [[subscribe-forms-submission-flow]]); the field set (see [[subscribe-forms-fields]]).
+Covered: the five display dimensions and how they combine into a single show/hide + when + where decision; the **≤ 5 popup forms loaded at storefront startup** (each shown on its own trigger); the popup-vs-embedded split; why a configured form may never appear. NOT covered: the visual styling of the form (colors/fonts/media — see [[subscribe-forms-builder]]); what happens *after* submit (see [[lead-capture-lifecycle]] / [[subscribe-forms-submission-flow]]); the field set (see [[subscribe-forms-fields]]).
 
 ## Contrasts
 
@@ -44,9 +44,13 @@ For a popup form, the storefront module shows it only when **all** of these hold
 
 Then `layoutPosition` (for the visitor's device) decides where it renders.
 
-### Startup load + rotation
+### Startup load: up to 5 popups, each on its own trigger
 
-Up to **5** popup forms load at storefront startup; the storefront selects or rotates among the eligible ones (so stacking many overlapping popups does not show them all at once). Embedded forms load independently, per page where their snippet runs.
+On each page load the storefront asks the store for its popup forms and receives **at most 5**: active, not drafts, not embedded, and, for a visitor already known as a subscriber, only those with `displayForAll` on. A form the visitor closed while its stop-displaying rule is in force (a per-form `popup-subscription-displayed_…` cookie set to `false` for the rule's period, up to "forever") is left out. This limit is applied **before** the page's URL rules are checked, and the request sets no order, so a store with more than 5 active popup forms has no defined choice of which 5 load.
+
+There is no rotation and no priority between popups. The storefront checks each loaded form on its own: URL rules first, then its triggers. Every form that passes opens when its own trigger fires, once per page view. Two popups whose URL rules and triggers both match the same page therefore **both open**, each in its own position (for example two `auto` popups on the home page open together on load). To show only one popup on a page, give the others excluded URLs or leave only one active.
+
+Embedded forms load independently, per page where their snippet runs.
 
 ### The "why isn't my form showing?" checklist
 
@@ -64,4 +68,4 @@ Walk the five dimensions: is it embedded (so only on its snippet page)? is the c
 
 ## Open Questions
 
-- (verify) The exact selection / rotation rule when more than one eligible popup form qualifies on the same page.
+- None.

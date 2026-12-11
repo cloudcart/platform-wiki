@@ -7,7 +7,7 @@ aliases: ["Customer shipping address save hooks", "Address phone E.164 normalisa
 tags: [customers, addresses, shipping, hooks, side-effects]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -33,7 +33,7 @@ These hooks are not UI-visible — they run on the server after a successful sav
 The merchant doesn't interact with these hooks directly — they're side effects of saving. But the merchant CAN observe them:
 
 - Phone field is reformatted to E.164 after the panel closes.
-- Lat/lng populated (visible on the map next time the panel opens for that address) even when the merchant only typed manually.
+- Lat/lng populated (visible on the map next time the panel opens for that address) even when the merchant only typed manually, if the store has a Google Maps key.
 - Save takes longer on stores with many active couriers — the post-save courier-mapping regeneration dominates the wall-clock time.
 
 ### What the merchant CANNOT do here
@@ -67,7 +67,7 @@ Bad phones fail **silently** — the original value is kept, no exception is rai
 
 When `latitude` + `longitude` are empty AND `post_code` + `city_name` + `country_iso2` are present, the platform queries Google Maps geocoding with the string `"<post_code> <city_name> <country_iso2>"` and stores the first match's coordinates.
 
-This is why even manually-typed addresses (no autocomplete, no map interaction in the UI) end up with a map pin the next time the panel opens. The auto-fill runs even on stores without a Google Maps API key in the UI — the server uses its own geocoder credentials. `(verify)` whether the platform has a server-side Google credential separate from the merchant's UI key.
+This is why manually-typed addresses (no autocomplete, no map interaction in the UI) can end up with a map pin the next time the panel opens. The lookup uses the store's own Google Maps key ([[settings-cart]]). Without a key, or with **Show Google Map** off, the lookup gets no answer and the address is saved without coordinates; the save itself never fails on it. CloudCart's own key is used only for demo and sandbox stores on a CloudCart subdomain, and for addresses saved by a background task (for example an import), which can therefore get coordinates on a store without a key.
 
 ### 3. Country ISO normalisation
 
@@ -82,7 +82,7 @@ When the saved address is NOT an office address (no `office_id`) AND any field c
 1. **Deletes** ALL existing rows in the address's mapping table — every cached "this address resolves to courier X's zone Y / office Z" mapping is wiped.
 2. **Loops** over every active courier on the store to recompute the mapping row for THIS address against THIS courier.
 
-Each active courier gets one mapping row recomputed. For merchants with many active couriers (Speedy + Econt + DPD + EuShipment sub-couriers + ...) this is a substantial per-save operation — easily the largest single cost of every shipping-address edit.
+Each courier that supports address mapping gets one row: that courier's own IDs for the address's country, region and city (for Bulgarian addresses also the quarter and street) that it could match by post code and names. The row carries no valid / invalid verdict and never refuses the save; a part the courier could not match is left empty. For merchants with many active couriers (Speedy + Econt + DPD + EuShipment sub-couriers + ...) this is a substantial per-save operation — easily the largest single cost of every shipping-address edit.
 
 **Skipped on office addresses.** When the address has an `office_id` (pickup point at a courier's office, e.g. Speedy office), the mapping regeneration does NOT run — the office is already tied to the courier's office record, so re-mapping it across every other courier is meaningless. See [[customer-shipping-address-storage]] for the pickup-point discriminator scheme.
 
@@ -93,7 +93,7 @@ A side effect that's not technically a numbered hook but runs every save: the fo
 ### Side effects (visible)
 
 - Phone in the list shows the E.164 format after save (e.g., `+359888123456`).
-- Lat/lng pin appears on next open of the panel, even for manually-typed addresses.
+- Lat/lng pin appears on next open of the panel, even for manually-typed addresses, when the store has a Google Maps key.
 - Save can take 1-5+ seconds on stores with many active couriers — for support tickets like *"why does the save spinner take so long?"*, this is the answer.
 - The address text snapshot updates across every place that renders it: the list table's Address column, the [[customers-details]] Default address card, JSON-API v2 responses, past order labels (for new orders only — past orders carry their own snapshot from order-placement time; see [[customer-shipping-address-storage]]).
 
@@ -108,4 +108,4 @@ A side effect that's not technically a numbered hook but runs every save: the fo
 
 ## Open questions
 
-- Does the lat/lng auto-fill (hook #2) use the merchant's `google_maps_api_key` from [[settings-cart]], a platform-wide server credential, or neither (skipped when no key)? `(verify)`
+None.

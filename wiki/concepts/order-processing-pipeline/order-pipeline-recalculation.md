@@ -5,7 +5,7 @@ aliases: ["Order recalculation", "Paid amount after order edit", "Payment amount
 tags: [orders, lifecycle, recalculation, totals, payment, shipping, freeze, concepts]
 plan_gates: []
 created: 2026-06-13
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -17,7 +17,7 @@ source_count: 7
 
 When the merchant edits an **already-placed** order, the platform re-derives the order's lines, discounts, fees, shipping quote, **payer side**, and totals from the order's current state — **unless recalculation is locked**. This page answers the recurring question *"I changed X on the order — why did (or didn't) the total / fee / shipping change?"*
 
-The part that surprises merchants most: **changing the payment method is NOT an inert provider swap** — it re-derives a whole bundle of payment-inherited conditions (the fee, a per-provider discount, payment-tied free shipping, the payer side, payment-targeted Cart Rules, and cash-on-delivery mode). The tax *rate*, by contrast, is snapshotted at placement and never re-derived — see [[tax-order-snapshot]].
+The part that surprises merchants most: **changing the payment method is NOT an inert provider swap** — it re-derives payment-inherited conditions (the fee, the payer side and cash-on-delivery mode) and asks the admin what to do with the method's own discount ([[order-pipeline-recalculation-payment-method]]). The tax *rate*, by contrast, is snapshotted at placement and never re-derived — see [[tax-order-snapshot]].
 
 ## Scope
 
@@ -37,7 +37,7 @@ Not covered here:
 ## Contrasts
 
 - **Recalculated vs frozen-snapshot** — lines, discounts, fees, shipping (when unlocked) and the payer side are re-derived on edit; the **tax rate** is a frozen snapshot ([[tax-order-snapshot]]) and never moves.
-- **Payment-method change vs shipping-method change** — a shipping change re-quotes only shipping; a **payment** change re-derives a whole bundle (fee + per-provider discount + payment-free-shipping + payer side + payment Cart Rules) AND re-quotes shipping.
+- **Payment-method change vs shipping-method change** — a shipping change re-quotes only shipping; a **payment** change re-derives the fee, payer side and COD mode, settles the method's discount at the admin's answer, AND re-quotes shipping.
 - **Locked vs unlocked** — an unpaid order recalculates freely; a paid order is frozen by default (shipping price kept), overridable via the `recalculate_locked` meta.
 
 ## Where it applies
@@ -46,7 +46,7 @@ Not covered here:
 
 - **Default:** locked once the order's payment status is `completed` (paid); unlocked before that. An unpaid order recalculates freely; a paid order is frozen by default.
 - **Override:** the merchant can flip the `recalculate_locked` order meta from [[orders-details]] to force-lock an unpaid order or force-unlock a paid one.
-- **What it gates:** **only the shipping-price re-quote.** When locked, the courier integrations keep the order's **stored shipping / courier amount** (`provider_amount`, the figure that goes on the waybill) instead of asking the carrier for a fresh quote. Everything else still re-derives — line/discount edits recompute the totals, and a payment-method change still re-derives the payment-linked fee, the per-provider discount, and the payer side **regardless of the lock**; only the shipping price stays frozen. One exception: manually **changing the payer side** force-re-quotes shipping even on a locked order, because who-pays-shipping changes the collected amount.
+- **What it gates:** **only the shipping-price re-quote.** When locked, the courier integrations keep the order's **stored shipping / courier amount** (`provider_amount`, the figure that goes on the waybill) instead of asking the carrier for a fresh quote. Everything else still re-derives — line/discount edits recompute the totals, and a payment-method change still re-derives the payment-linked fee and the payer side, and settles the method's discount, **regardless of the lock**; only the shipping price stays frozen. One exception: manually **changing the payer side** force-re-quotes shipping even on a locked order, because who-pays-shipping changes the collected amount.
 - **Auditable + toggleable:** flipping the lock writes a `lock_order` entry to the order History, so the change is visible on [[orders-history]].
 
 ### When a recalculation runs (triggers)
@@ -57,11 +57,11 @@ Not covered here:
 | Add / remove a discount | order total |
 | Change shipping method / address (`admin.orders.shipping.change`) | re-quotes shipping for the new method/address — subject to the lock |
 | **Change payment method (`admin.orders.payment.change`)** | re-derives every payment-inherited condition below + re-quotes shipping (subject to the lock) + recomputes totals |
-| Status change to `paid` / `completed` | engages the lock by default + forces the payer side to **sender** |
+| Status change to `paid` / `completed` | engages the lock by default; while the payment covered the delivery, the waybill form no longer offers **Receiver** ([[waybill-payer-side]]) |
 
 ### What the payment method carries into the recalculation
 
-Switching the payment method re-derives six payment-inherited conditions from the *new* provider (fee, per-provider discount, payment-tied free shipping, payer side, payment-targeted Cart Rules, COD mode) — the full list, and why the visible effect varies, is on [[order-pipeline-recalculation-payment-method]].
+Switching the payment method re-derives the fee, the payer side and COD mode from the *new* provider, applies, replaces or removes the method's discount at the admin's answer, and leaves a payment-tied free-shipping row as it was — the full list, and why the visible effect varies, is on [[order-pipeline-recalculation-payment-method]].
 
 ### What does NOT recalculate (frozen)
 
@@ -79,7 +79,7 @@ Switching the payment method re-derives six payment-inherited conditions from th
 - [[order-pipeline-recalculation-payment-method]] — what a payment-method change re-derives.
 - [[order-processing-pipeline]] — hub.
 - [[order-pipeline-stage-5-edit]] — the per-edit side-effect matrix (line / discount / shipping / note / archive).
-- [[order-pipeline-stage-2-status]] — status change engages the lock + forces the payer side.
+- [[order-pipeline-stage-2-status]] — status change engages the lock.
 - [[tax-order-snapshot]] — the frozen-at-placement tax snapshot.
 - [[tax-fees-vs-vat]] — how payment-linked fees stack (the COD surcharge).
 - [[shipping-provider-mech-cod]] — COD fee + per-provider COD toggle + COD-only checkout filter.

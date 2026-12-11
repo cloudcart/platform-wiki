@@ -5,7 +5,7 @@ aliases: ["Cash on delivery", "COD", "COD surcharge", "10000 BGN cap", "COD-paid
 tags: [shipping, couriers, providers, payments, cod, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -66,7 +66,7 @@ This is the "Automatically set order status to paid when we get information from
 For COD to work end-to-end, the merchant must:
 
 1. **Have the carrier's COD agreement** — a contractual setup with the carrier's bank that authorises the carrier to collect cash on the merchant's behalf and remit it via bank transfer.
-2. **Configure the COD agreement number in the carrier's settings** (e.g., Econt's `cod_account` field, Speedy's equivalent).
+2. **Configure the COD agreement number in the carrier's settings** where it has one (Econt's agreement number, sent as `cod_account`). DPD Bulgaria (Speedy) has no such field ([[apps-dpdbulgaria-speedy-settings]]).
 3. **Enable the COD-sync toggle** in the carrier's app settings (the "automatically set order status to paid…" option).
 4. **Test with a real order** — the carrier's COD account is validated against the merchant's registered carrier-side clients before each quote — outdated configs are silently dropped to prevent failed transactions.
 
@@ -86,8 +86,7 @@ For COD to work end-to-end, the merchant must:
 - [[payment-providers-cod]] — standalone COD payment provider (no carrier collection).
 - [[payment-provider-mechanism]] — sister concept for payment integrations.
 - [[multi-currency]] — currency rules that make the 10,000 BGN cap currency-aware.
-- [[apps-econt]] / [[apps-dpdbulgaria-speedy|Speedy]] / [[apps-dpdbulgaria-speedy]] — top carriers with COD support in BGN.
-- [[apps-cart-rules]] — Cart Rules can hide / add the COD surcharge.
+- [[apps-econt]] / [[apps-dpdbulgaria-speedy|Speedy]] / [[apps-dpdbulgaria-speedy]] — top Bulgarian carriers with COD support.
 
 ## Open Questions
 

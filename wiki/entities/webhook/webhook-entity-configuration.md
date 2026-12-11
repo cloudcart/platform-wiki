@@ -3,7 +3,7 @@ type: entity
 aliases: ["Webhook configuration", "Webhook setup", "Webhook fields", "Webhook destination URL", "Webhook custom headers", "Конфигурация на уебхук", "Настройка на уебхук"]
 tags: [settings, developer, webhooks, integrations, configuration, entity]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -35,7 +35,7 @@ source_count: 4
 Configuration rules:
 
 - **One Webhook = one event.** A single Webhook subscribes to exactly one event. Each row has its own URL, API key, custom headers, and Active toggle. To listen to multiple events, create one row per event.
-- **Plan-included — no per-Webhook quota.** There is no plan-gate on the number of Webhooks; every plan (including the free Start Up) can configure unlimited Webhooks. The only constraint is the shared delivery infrastructure (5-second timeout, 15-minute retry window — see [[webhook-entity-delivery]]), not a per-store quota. Failed attempts do NOT consume any merchant-visible rate-limit.
+- **Plan-included — no per-Webhook quota.** There is no plan-gate on the number of Webhooks; every plan (including the free Start Up) can configure unlimited Webhooks. The only constraint is the shared delivery infrastructure (5-second timeout, six attempts over 20 minutes — see [[webhook-entity-delivery]]), not a per-store quota. Failed attempts do NOT consume any merchant-visible rate-limit.
 - **Site ID chip in the page header.** [[settings-hooks]] shows the store's Site ID as a chip — most receivers want it to identify which CloudCart store an event came from (useful for receivers serving multiple stores).
 - **Deleting a linked API Key is blocked.** Deleting an API Key referenced by a Webhook fails with a clear error; the merchant must reassign or delete the Webhook first.
 

@@ -5,7 +5,7 @@ aliases: ["Payment provider confirmation", "Webhook callback", "Sync action", "P
 tags: [payments, payment-providers, webhooks, sync, status-mapping, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -22,7 +22,7 @@ After the customer completes payment at the gateway, CloudCart needs to know the
 Covered:
 
 - Webhook-based providers — callback URL pattern (`/return/provider/<provider-key>`), signature validation, the `EGW_MERCH_BACKREF` field for Borica Way4.
-- Pull-based providers — periodic Sync + on-return Sync.
+- Pull-based providers — periodic Sync + on-return Sync, and which providers time an unfinished payment out.
 - The universal Sync recovery button on [[orders-details]] when a webhook is lost.
 - The 13-value canonical [[payment-status]] enum (`initiated`, `requested`, `pending`, `authorized`, `held`, `completed`, `failed`, `refunded`, `voided`, `cancelled`, `timeouted`, `chargebacked`, `disputed`).
 - Status-mapping examples per major provider.
@@ -37,8 +37,8 @@ Not covered here:
 ## Contrasts
 
 - **Webhook-based vs pull-based** — webhook providers push results on their own schedule (latency = network only); pull-based providers depend on CloudCart calling the gateway, so latency = polling interval. The merchant doesn't see this difference in normal operation — both produce the same `completed` end state.
-- **Webhook lost vs status genuinely pending** — when a customer's webhook never arrives (network issue, gateway outage), the payment sits in `initiated` / `requested` longer than expected. The fix is to click **Sync** on the order's payment row — the universal recovery action across providers. Sync is also what pull-based providers use as their normal confirmation method.
-- **Canonical enum vs provider-native codes** — every provider has its OWN response codes (Borica `00` / TRTYPE numbers, Stripe `succeeded` / `requires_action`, Cardlink `isSuccessful`, etc.). The platform translates them into the 13-value [[payment-status]] enum the rest of CloudCart understands. Two different gateways' "success" both land at `completed`.
+- **Webhook lost vs status genuinely pending** — when a webhook never arrives, the payment sits in `initiated` / `requested` longer than expected; **Sync** on the order's payment row re-reads it (see below).
+- **Canonical enum vs provider-native codes** — every provider has its own response codes; the platform translates them into the 13-value [[payment-status]] enum, so two gateways' "success" both land at `completed`.
 
 ## Where it applies
 
@@ -55,6 +55,23 @@ The merchant gives the gateway the callback URL during onboarding (e.g., the **`
 ### Pull-based (sync) providers
 
 The gateway doesn't push results; CloudCart calls the gateway's status-fetch API to check. Used when the provider sends no notification ([[payment-providers-fibank|Fibank]] is one). The platform calls Sync on the customer's return and again through a background check for still-open payments. [[payment-providers-stripe|Stripe]] now has both: a webhook ([[stripe-webhook]]) plus the same checks.
+
+### Unfinished online payments: background checks and time-out
+
+A payment the shopper started and never finished stays open (`initiated` / `requested` / `pending`) until something closes it. Which background check runs, and whether it ever times the payment out, depends on the provider:
+
+| Provider | Background check after the shopper leaves for the payment page | Still open at the end |
+|---|---|---|
+| [[payment-providers-fibank\|Fibank]], [[payment-providers-stripe\|Stripe]], [[payment-providers-cloudcart-pay\|CloudCart Pay]], [[payment-providers-revolut\|Revolut]], PayPal card payments, [[payment-providers-simple-pay\|SimplePay]] | Every 5 minutes | Payment set to `timeouted` after 3 hours |
+| Fusion Pay (Bulgaria and Romania) | Every 5 minutes for 3 hours, hourly for 2 days, then every 6 hours | `timeouted` after 14 days |
+| Smart UCF | Every 10 minutes for the first hour, hourly for a day, then every 4 hours | `timeouted` after 30 days |
+| CIB Bank | Every minute | Checks stop after 45 minutes; no automatic time-out |
+| BNP | Every 30 minutes on the first day, every 3 hours to day 7, then twice a day | Checks stop after 30 days; no automatic time-out |
+| Borica Way4 | A platform-wide pass re-asks the bank about payments started in the last 2 hours | No time-out of its own; the status follows the bank's answer |
+| Fibank BNPL | An hourly pass over all open payments | No time-out of its own |
+| Every other online provider | None | No automatic time-out |
+
+A timed-out payment moves its order to `cancelled` through the normal status mapping, with the history row, customer status email and `order.updated` of any status change ([[order-status-auto-transitions]]); a Fusion Pay (Bulgaria) time-out sends the customer no email. An order the merchant already cancelled keeps its status. Where no time-out runs, the order stays `pending` until the provider reports, the merchant clicks **Sync**, or the merchant changes the status. Offline methods (cash on delivery, bank transfer) are never timed out.
 
 ### The Sync recovery button (universal)
 
@@ -101,9 +118,7 @@ Each per-provider page documents its specific mapping in a "Status code mapping"
 - [[settings-payment-providers]] — where the merchant gives the callback URL (e.g., `EGW_MERCH_BACKREF`) to the gateway.
 - [[order-status-workflow]] — order-level status driven partly by these transitions.
 - [[order-processing-pipeline]] — downstream side-effects when a payment-status flip occurs.
-- [[payment-providers-borica-way4]] / [[payment-providers-stripe]] / [[payment-providers-cardlink]] / [[payment-providers-cod]] — providers with documented mappings.
 
 ## Open Questions
 
-- ⏸️ Exact per-provider sync polling intervals (verify) — schedule may vary per integration; documented on individual provider pages.
 - ⏸️ Full per-provider list of webhook vs pull-based classification (verify) — confirmed for Borica Way4 (webhook), CloudCart Pay (webhook), Stripe (webhook plus checks), Fibank (checks); others vary.

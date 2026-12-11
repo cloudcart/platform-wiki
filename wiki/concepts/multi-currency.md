@@ -3,7 +3,7 @@ type: concept
 aliases: ["Multi-currency", "Multi-currency pricing", "Store currency", "Currency handling", "FX rates", "Exchange rates", "Валута на магазина", "Множество валути"]
 tags: [finance, currency, store-currency, fx, bgn-eur, concepts]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -37,7 +37,7 @@ Multi-currency is one of the few platform topics where the **wrong mental model*
 
 - **Changing the currency setting does NOT re-price products.** A `19.99` EUR product becomes a `19.99` USD product — almost never what the merchant intends. (The one currency change that *is* re-priced is the fixed-rate BGN → EUR Convert, line below.) See [[multi-currency-store-currency-model]] + [[multi-currency-price-storage]].
 - **The BGN → EUR Convert action is the only safe path** through a real currency change, and only for Bulgarian merchants. It is sticky — once run, no revert. See [[multi-currency-bgn-eur-transition]].
-- **Orders freeze the currency they were placed in.** Historical orders are never re-priced; analytics shows mixed-currency revenue streams after a Convert. See [[multi-currency-order-snapshot]] + [[multi-currency-taxes-analytics]].
+- **Orders freeze the currency they were placed in.** The store-wide Convert does not re-price them; a single BGN order can be converted on its own page. Analytics adds BGN and EUR amounts into one figure for periods spanning the switch. See [[multi-currency-order-snapshot]] + [[multi-currency-taxes-analytics]].
 - **Payment providers are currency-specific**, and CloudCart does NOT validate the pairing on save. A single-currency provider (e.g. a USD-only gateway) enabled on an EUR store fails at the gateway, not in the admin. See [[multi-currency-payment-providers]].
 - **No customer-facing currency switcher** ships with the platform. Per-market pricing is approximated through [[apps-multilang]] sister sites, not through a runtime switcher. See [[multi-currency-store-currency-model]].
 - **FX rates are NOT merchant-editable.** They sync from Fixer.io every 12 hours and only serve internal conversions (shipping APIs, plan billing). See [[multi-currency-fx-rates]].

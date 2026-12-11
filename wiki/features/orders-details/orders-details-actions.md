@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Details → Right-rail actions"
 route_name: admin.orders.details
 route_path: /admin/orders/details/:order_id
-aliases: ["Order sidebar", "Customer card", "Notify customer toggle", "Admin note", "Recalculate lock", "Convert to EUR", "Banned IP add", "ERP rows", "Fiscal printer rows", "SmartBill", "FGO", "Profisc"]
+aliases: ["Order sidebar", "Информация за източника", "Customer card", "Notify customer toggle", "Admin note", "Recalculate lock", "Convert to EUR", "Banned IP add", "ERP rows", "Fiscal printer rows", "SmartBill", "FGO", "Profisc"]
 tags: [orders, order-details, sidebar, notify-customer, admin-note, recalculate-lock, eur-conversion, erp]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -40,7 +40,7 @@ Free-form textarea at the bottom-left of the order summary, saved via `admin.ord
 
 ### Recalculate-lock toggle (totals → shipping row)
 
-A small lock icon next to the shipping subtotal, toggled via `admin.orders.recalculatele.lock` (`value=0` / `value=1`). When LOCKED (red filled lock) the platform's auto-recalculation of order totals is suppressed on save — used after a manual price adjustment to stop it reverting. Default is locked (=1) when the order's payment is `completed`, unlocked otherwise. Toggling writes a history entry: `order_lock` (action code 54) or `order_unlock` (action code 55) — see [[orders-details-history]].
+A small lock icon next to the shipping subtotal, toggled via `admin.orders.recalculatele.lock` (`value=0` / `value=1`). When LOCKED (red filled lock) the **shipping price** is not re-quoted on save — used after a manual shipping-price adjustment to stop it reverting. Lines, discounts, fees, VAT and the order total are still recomputed on every edit ([[order-pipeline-recalculation]]). The icon's tooltips: *"Allow recalculation of shipping price"* (*"Разреши преизчисляване на цената за доставка"*) / *"Disallow recalculation of shipping price"* (*"Забрани преизчисляване на цената за доставка"*). Default is locked (=1) when the order's payment is `completed`, unlocked otherwise. Toggling writes a history entry: `order_lock` (action code 54) or `order_unlock` (action code 55) — see [[orders-details-history]].
 
 ### Banned-IP add (sidebar — IP info card)
 
@@ -48,7 +48,7 @@ Visible only when the order has a `customer_ip`. Each IP-info row has a **Banned
 
 ### Order source / Customer IP info / Other info / Cart time life
 
-Read-only info cards: **Order source** (UTM source / medium / campaign + referer), **Customer IP info** (IP + geo-lookup), **Other info** (miscellaneous fields), and **Cart time life** (how long the session was active before checkout).
+Read-only info cards: **Order source**, headed *"Source information"* (*"Информация за източника"*) (UTM source / medium / campaign + referer), **Customer IP info** (IP + geo-lookup), **Other info** (miscellaneous fields), and **Cart time life** (how long the session was active before checkout).
 
 ### Nekorekten card (app, cash-on-delivery orders)
 
@@ -67,8 +67,8 @@ Settings that affect this surface:
 - [[settings-general-operational-toggles]] — `lock_orders` + `lock_orders_time`, on **Settings → General** (moderator-lock: [[orders-details-known-issues]]).
 - [[settings-invoicing]] — invoice numbering mode (auto / manual / external), driving the manual-number modal.
 - [[settings-banned-ip]] — banned-IP form panel for the Banned-IP add button.
-- [[settings-statuses]] — the order-status taxonomy. There is no per-status notification toggle; the gates are this order-level Notify-customer flag, the mail template's own Active flag, and the store-wide customer-email setting.
-- [[settings-hooks]] — `order.updated` webhook fired by every sidebar action.
+- [[settings-statuses]] — the order-status taxonomy. There is no per-status notification toggle; the gates are this order-level Notify-customer flag and the mail template's own Active flag (the store-wide *Send notifications to customers* switch does not stop order emails — [[omnichannel-mails-toggles-gating]]).
+- [[settings-hooks]] — `order.updated` webhook fired by the note and address edits.
 
 ## Business rules
 
@@ -80,9 +80,9 @@ Notify-customer gates future emails and never re-sends; customer-info edit has i
 
 Every save of the order — even editing just the admin note — runs the full save pipeline. So editing the note on a `paid + fulfilled` order can inadvertently trigger auto-promotion to `completed` and its customer email. See [[orders-details-known-issues]].
 
-### `order.updated` webhook fires on every sidebar action
+### Which sidebar actions fire `order.updated`
 
-Every sidebar action (Notify-customer toggle, admin-note save, recalculate-lock toggle, customer-edit, address-edit) fires the `order.updated` webhook via [[settings-hooks]]. Receivers must be idempotent.
+The admin-note save and the address edits fire the `order.updated` webhook ([[settings-hooks]]). The Notify-customer toggle and the customer edit ([[orders-customer-change]]) do not. Receivers must be idempotent.
 
 ## Related
 
@@ -99,7 +99,7 @@ Every sidebar action (Notify-customer toggle, admin-note save, recalculate-lock 
 - [[orders-details-returns]] — the Returns box, which now issues credit notes.
 - [[orders-archive]] — archived orders reject the customer-info and admin-note saves.
 - [[settings-invoicing]] — invoice numbering mode.
-- [[settings-statuses]] — per-status customer-email toggle.
+- [[settings-statuses]] — status names; the customer email is one shared template ([[order-status-side-effects-customer-email]]).
 - [[settings-hooks]] — `order.updated` webhook.
 - [[orders-add]] — manual-order-add (drafts default to `notify_customer = 0`).
 

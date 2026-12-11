@@ -7,7 +7,7 @@ aliases: ["Separator module", "HR module", "Divider block", "Horizontal line blo
 tags: [design, modules, page-builder, separator, marketing]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ The **Separator** block renders a horizontal rule between sections of a Dynamic 
 
 ## Where to find it
 
-Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** → pick **Separator** from the block picker.
+Open a Dynamic page in [[marketing-landing-pages]] → in a column click **+ Add new widget** (*+ Добави нов модул*) → pick **Separator** from the block picker.
 
 ## What the merchant can do here
 
@@ -53,9 +53,9 @@ Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** →
 | `margin_top` | number (px) | `0` | Space above the line in pixels. |
 | `margin_bottom` | number (px) | `0` | Space below the line in pixels. |
 
-### Save / Reset / Cancel
+### Saving the block
 
-Page-builder side panel — see [[marketing-landing-pages]].
+The block's settings open in a modal with **Откажи** (*Cancel*) and **Запази** (*Submit*). **Запази** puts the change on the canvas, which is auto-saved as a draft until **Публикувай** — see [[landing-pages-builder-rules]].
 
 ## Business rules
 

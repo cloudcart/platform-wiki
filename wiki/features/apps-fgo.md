@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → FGO"
 route_name: apps.fgo.overview
 route_path: /admin/apps/fgo
-aliases: ["FGO", "FGO invoicing", "FGO accounting", "Българско счетоводство FGO", "enable disable button", "app active toggle"]
+aliases: ["FGO", "FGO invoicing", "FGO accounting", "enable disable button", "app active toggle"]
 tags: [apps, erp, invoicing, romania, accounting]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 # FGO (Romanian invoicing)
@@ -35,15 +35,7 @@ Sidebar → Apps → install → **FGO**.
 
 ## Settings & fields
 
-The Manager exposes:
-- `appInfo` — Returns metadata about the FGO integration.
-- the configured check — Checks whether FGO credentials are valid + ready to use.
-- `getClient($credentials)` — Returns FGO API client for direct API calls.
-- `generateDocument(Order $order)` — Issues an invoice for the given order.
-- `cancelDocument(Order $order, $number, $seria)` — Cancels a previously-issued document by FGO number + series identifier.
-- Geographic lookups: `getCountryByCode(iso2)`, `getStateByCode(iso2)`, `getCityCode`.
-
-FGO uses a **number + series** identification model, unlike Szamlazz's single-number approach.
+Connection, document and automation fields are on [[apps-fgo-settings]]. FGO identifies a document by **series + number**, unlike Szamlazz's single number.
 
 ## Business rules
 
@@ -61,7 +53,13 @@ Before issuing documents, the platform calls the configured check to verify cred
 
 ### Side effects
 
-Activation does not touch `invoicing_provider`. Document generation stores FGO's number, series, type and link on the order.
+Activation does not touch `invoicing_provider`: FGO never becomes the store's invoicing provider, and CloudCart's own invoices keep being issued. Document generation stores FGO's number, series, type and link on the order.
+
+### What the FGO document carries
+
+- One line per invoice row of the order, with its price including VAT, quantity, SKU and the **VAT rate of that row** as recorded on the order (the same rates as CloudCart's own invoice, so a category's own rate, for example 9 % on books, travels per line). FGO prints its document from these values.
+- Discount and other before-tax totals as separate lines at 0 % VAT.
+- The store's currency, the series and document type from Settings, and the buyer from the billing address (or the shipping address when there is none), always sent as a private person.
 
 ### Permission
 
@@ -110,12 +108,10 @@ So **failures appear in [[orders-history]]** as ERP errors — same pattern as o
 
 When cancelling a document:
 1. The platform calls FGO's invoice-delete endpoint with the number, series, and platform URL.
-2. **On success**: DELETES the 4 meta keys (`fgo_document_number`, `_seria`, `_type`, `_link`) entirely — the order looks as if FGO was never invoked. FGO's own portal retains the audit trail per Bulgarian/Romanian tax law — but the merchant must visit FGO directly to see cancelled documents.
+2. **On success**: DELETES the 4 meta keys (`fgo_document_number`, `_seria`, `_type`, `_link`) entirely — the order looks as if FGO was never invoked. Cancelled documents are seen in FGO itself.
 3. **On failure**: throws exception.
 
-**Important distinction from Szamlazz**: FGO cancellation REMOVES the document metadata entirely (no credit-note counter-document). This is different from Szamlazz's `credit_note.active` behaviour. Verify whether FGO's API requires the merchant to issue a credit-note separately for legal compliance OR whether the delete IS the legally-valid cancellation in Romanian/Bulgarian context.
-
-(Note: FGO's response keys are in Romanian/Bulgarian — `Factura` = invoice, `Numar` = number, `Serie` = series, `PlatformaURL` = platform URL. This confirms FGO is a Romanian-language API, even though used by Bulgarian merchants.)
+Unlike Szamlazz, FGO cancellation removes the document data from the order and issues no credit-note counter-document in CloudCart.
 
 ### PDF stored as link, not base64
 
@@ -145,7 +141,7 @@ The merchant picks ONE document type at the global level from FGO's taxonomy lis
 | `c` | Receipt with tax code |
 | `b` | Receipt |
 
-(These labels are Romanian-tax-code-aware — FGO is a Romanian platform serving the cross-border Bulgarian/Romanian market.)
+(The types follow the Romanian tax code.)
 
 ### Auto-trigger conditions (4 cases)
 
@@ -160,23 +156,14 @@ FGO auto-fires when ALL of these are true:
 
 The merchant can disable auto-generation entirely (`automate_generate = 0`) and trigger document creation manually from the order page.
 
-### Settings persisted (per `the platform code::$only`)
+### Settings saved
 
-Exactly these 11 keys are accepted on save:
-- Connection: `password`, `unique_code`, `merchant_name`, `platform_url`, `environment`.
-- Document: `invoice_type` (one of the 13 types), `seria` (single series prefix), `text` (text appended to invoice body), `additional_text` (extra body text).
-- Automation: `automate_generate` (0/1), `order_status` (which CloudCart status triggers), `is_billing_address` (when 1, skip orders without billing address).
-
-Any other field POSTed is silently dropped.
-
-### Throws after writing `send_erp_error`
-
-When `generateDocument` catches a failure, it both writes a `send_erp_error` history entry AND re-throws the exception. So upstream callers (the platform code for auto-generation, or the manual route from the order page) see the exception bubble up — useful for the merchant-facing error toast on manual click, and for retry logic in queued contexts.
+Connection (`password`, `unique_code`, `merchant_name`, `platform_url`, `environment`), document (`invoice_type`, `seria`, `text`, `additional_text`) and automation (`automate_generate`, `order_status`, `is_billing_address`); see [[apps-fgo-settings]].
 
 ### No scheduled jobs
 
-FGO has no recurring queue mapping — it's purely event-driven. Document creation fires only on the platform code triggers (`OrderCreated` with `new_order` status, `OrderStatusChange` to `completed`/`paid`, `FulfillmentAdd`) or on manual click. There is no cron-based "issue all unbilled orders" sweep.
+Documents are issued only by the automatic triggers above (order created, status changed to completed / paid, fulfillment added) or by a manual click; there is no scheduled sweep of unbilled orders.
 
 ## Open questions
 
-(none — questions about merchant-facing behaviour have been resolved against backend)
+None.

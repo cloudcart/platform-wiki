@@ -8,7 +8,7 @@ aliases: ["Customers API", "JSON-API v2 customers", "API клиенти", "/cust
 tags: [api, json-api-v2, customers]
 plan_gates: ["customers"]
 created: 2026-05-26
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 4
 ---
 # Customers (JSON-API v2)
@@ -38,7 +38,7 @@ Auth, headers, content negotiation, pagination, rate limits, error envelope — 
 
 ## Attributes
 
-`email` is the only POST-required attribute (valid, unique, max 191). The rest of the identity / state fields (`first_name`, `last_name`, `alternative_phone`, `password`, `active`, `banned` + `banned_reason`, `is_activated`, `marketing`, `newsletter`, `email_confirmed`, `note`, `timezone_id`, `imported`) are optional and writable on both POST and PATCH. A set of read-only attributes (`group_id`, `default_address_id`, `default_billing_address_id`, `date_added`, `updated_at`, `date_banned`) are returned by GET but rejected with 422 on write, and the saved-payment-token / `remember_token` fields are always hidden. Six aggregate KPI columns are returned but maintained by a queued recalc job.
+`email` is the only POST-required attribute (valid, unique, max 191). A POST whose email already belongs to a customer is refused with 422 `The email has already been taken.` and changes nothing; to change an existing customer, look it up with `filter[email]` and PATCH it by id. The rest of the identity / state fields (`first_name`, `last_name`, `alternative_phone`, `password`, `active`, `banned` + `banned_reason`, `is_activated`, `marketing`, `newsletter`, `email_confirmed`, `note`, `timezone_id`, `imported`) are optional and writable on both POST and PATCH. A set of read-only attributes (`group_id`, `default_address_id`, `default_billing_address_id`, `date_added`, `updated_at`, `date_banned`) are returned by GET but rejected with 422 on write, and the saved-payment-token / `remember_token` fields are always hidden. Six aggregate KPI columns are returned but maintained by a queued recalc job.
 
 Full attribute table (types, per-method writability, validation, the read-only / hidden / KPI groupings) — see [[api-customers-crud]].
 

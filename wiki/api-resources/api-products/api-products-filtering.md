@@ -8,7 +8,7 @@ aliases: ["Products API filtering", "products sorting", "products include paths"
 tags: [api, json-api-v2, products]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 # Products API — filtering, sorting & includes
@@ -45,6 +45,8 @@ Special cases:
 - `filter[property_id]` / `filter[property_option_id]` — joined against the property-options pivot. Returns products carrying that property / option value.
 
 **Allowed sort parameters** — `id`, `name`, `date_added`, `date_modified`, `sort_order`, `views`. Prefix with `-` for descending (e.g., `sort=-date_added`). Sorting on any other column returns **422**.
+
+**Changed-since reads.** Products have no date-range filter: column filters match one exact value, so `filter[date_modified]` cannot ask for "changed after". A sync that wants recent changes sorts by `-date_modified` and pages until it reaches products older than its last run. `date_modified` is stamped when the product record itself is saved. Deleted products are no longer returned at all, so a listing does not report deletions; a full read of the ids, compared with the previous one, shows them.
 
 **Allowed include paths** — auto-allowed from schema relationships: `variants`, `variant`, `images`, `image`, `category`, `categories`, `vendor`, `parameter1`, `parameter2`, `parameter3`, `property-options`, `linked-products`, `product-to-discount`. Additional nested paths allowed by the validator: `variant.images`, `variants.images`, `property-options.property`. Requesting an include path outside this set returns 422.
 

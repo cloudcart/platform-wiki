@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Subscribers → Subscribe Forms"
+nav_path: "Marketing → Campaigns → Popup forms"
 route_name: subscribe-forms.list
 route_path: /admin/marketing/subscribers/subscribe-forms
-aliases: ["Subscribe Forms", "Subscription forms", "Newsletter popup", "Lead-capture forms", "Форми за абонамент", "Поп-ъп форми"]
+aliases: ["Popup forms", "Subscribe Forms", "Subscription forms", "Newsletter popup", "Lead-capture forms", "Форми за абонамент", "Поп-ъп форми"]
 tags: [marketing, subscribers, forms, popup, storefront]
 plan_gates: ["subscriber_forms"]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 10
 ---
 
@@ -21,7 +21,7 @@ The form's stated purpose is *"By using this form, you will be able to collect s
 
 ## Where to find it
 
-Sidebar → **Marketing** → **Subscribers** → **Subscribe Forms**.
+Sidebar → **Marketing** → **Campaigns** → **Popup forms** (under the menu's Subscribers heading).
 
 Routes:
 
@@ -60,7 +60,6 @@ Headline rules (full rules on the aspect pages):
 - **Inverted `cookies_consent` semantic** — `true` is the BYPASS, not the gate. See [[subscribe-forms-gdpr-consent]].
 - **Verify-action precedence** — `markAsVerified` checked before `emailConfirm`. See [[subscribe-forms-submission-flow]].
 - **Plan-gating + soft-delete** — `subscriber_forms` feature key; deleted forms set `deleted_at` and free a quota slot but keep counters. See [[subscribe-forms-list]].
-- **Unique form ID in the URL** — each form has its own identifier, embedded verbatim in the public form URL and the embed snippet.
 
 ## Sub-pages (in this cluster)
 
@@ -85,11 +84,9 @@ Subscribe forms are the platform's primary **pre-conversion lead-capture surface
 - **Channel-identifier merge.** A submission whose email matches an existing Customer or Subscriber merges into that row instead of duplicating, so a visitor can submit many forms without bloating the audience. See [[subscribe-forms-submission-flow]].
 - **Form-attribution segmentation.** The `subscriber.from_form = <form-id>` segment condition slices downstream orders by capture source — the closest thing to per-form revenue attribution. See [[marketing-segments]].
 
-Out of scope here (see Related): where captured subscribers live, the legal terms pages, the targeting-cookie group, the campaign-send pipeline, and custom-field definitions.
-
 ## Where it applies
 
-Storefront-wide. Visibility is filtered at render time per the eligibility query (see Business rules; limit 5). Once dismissed, the per-form cookie `popup-subscription-displayed_<form-id> = false` suppresses re-display on that browser; the encrypted-cookies middleware whitelists this prefix so the module JS can read it cleartext.
+Storefront-wide on a theme storefront. Visibility is filtered at render time per the eligibility query (see Business rules; limit 5); once dismissed, a per-form cookie stops re-display on that browser. A Nitrogen storefront gets the same forms through the storefront API (the forms with their triggers, pages and design, the submit and the view count); they show there when the storefront's code renders them.
 
 The form **definition** is admin-panel-only (no JSON-API v2 resource for its multi-page layout JSON), but the **subscribers it captures** are readable/writable via [[api-subscribers]]. API-created subscribers get `subscribed_from = 'API'` and `form_id = NULL`, so they won't match the `subscriber.from_form` segment — tag them and segment on tag to attribute external captures.
 

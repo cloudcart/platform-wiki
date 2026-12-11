@@ -4,7 +4,7 @@ nav_path: "Entity → File / Asset → CDN transforms"
 aliases: ["CDN transforms", "the image delivery service", "Image transforms", "Image playground", "Image resize", "Image crop", "Pad to square", "SVG bypass", "Обработка на изображения", "Преоразмеряване", "Кадриране"]
 tags: [entity, settings, media, storage, files, cdn, the image delivery service, images]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -33,7 +33,7 @@ source_count: 0
 | **Format** | jpg / png / webp / avif | Auto-negotiated from the browser's `Accept` header by default. |
 | **Quality** | `q` (1–100) | Lower = smaller file, lower fidelity. |
 | **Pad colour** | `bg:HEX` (e.g., `bg:FFFFFF`) | Fills letterbox areas. |
-| **Pad-to-square** | (store option) | When the store opts into square product images, the image delivery service pads to 1:1. |
+| **Pad-to-square** | (store option) | When the store opts into square product images, the image delivery service fits the whole image into a 1:1 canvas, centred, padding white (JPEG) or transparent (other formats); already-square images and SVG are left as they are. |
 | **SVG** | — | Bypasses the image delivery service entirely; served as-is from S3. |
 
 ## Relationships
@@ -66,6 +66,12 @@ The image delivery service backend supports a documented set of transforms used 
 ### SVG files bypass the image delivery service entirely
 
 **SVG files are served as-is from S3** — no resize / format conversion happens on SVG. This is why SVG is the recommended format for logos and icons that must stay crisp at any size.
+
+### Upload size cap and images printed without transforms
+
+Before upload, the admin scales down any photo whose longer side is over **5760 px** to 5760 px, keeping its format (JPEG and WebP at 95 % quality). SVG and GIF are uploaded untouched, and smaller images unchanged ([[settings-files-upload-flow]]).
+
+The **Banner** (Images) and **Carousel** (slider) blocks of the built-in themes print the stored file's own address, with no transform parameters — desktop and mobile slides alike. Their images are therefore the uploaded files at their uploaded size and format; only the 5760 px upload cap applies.
 
 ## Related
 

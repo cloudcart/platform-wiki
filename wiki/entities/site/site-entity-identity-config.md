@@ -4,7 +4,7 @@ nav_path: "Entity → Site → Identity & configuration"
 aliases: ["Site identity", "Store identity", "Site settings", "Store name", "site_name", "site_email", "Store currency", "Storefront language", "language_cp", "Site handle", "Site ID", "Store country", "Store timezone", "unit_system", "Settings cascade", "Идентичност на магазина"]
 tags: [multistore, settings, entity, core, identity]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -35,7 +35,7 @@ The values split into two groups: **assigned-at-signup-and-fixed** (Site ID, han
 | **Primary email** (`site_email`) | Editable on [[settings-general]] via two-step confirmation | The store's outgoing email From address and recipient of admin notifications. Changing it goes through a double-code confirmation flow. |
 | **Currency** (`currency`) | Editable on [[settings-general]] | The Site's display currency (ISO code). New orders snapshot this; existing orders keep their original currency. |
 | **Storefront language** (`language`) + **admin-panel language** (`language_cp`) | Editable on [[settings-general]] | Storefront language drives the customer experience; admin language drives the merchant's UI. Independent. |
-| **Country of operation** (`country`) | Editable on [[settings-general]] | Affects regional defaults (date format, weights, tax behaviour), payment-provider availability, [[plan|Plan]] catalog filter, invoicing entity. |
+| **Country of operation** (`country`) | Editable on [[settings-general]] | Affects regional defaults (date format, weights, tax behaviour) and payment-provider availability. The [[plan|Plan]] catalog and the invoicing entity follow the owner's account instead ([[plans-country-partner-filter]]). |
 | **Timezone** (`timezone`) | Editable on [[settings-general]] | All stored timestamps are interpreted in this zone for display. |
 | **Unit system** (`unit_system`) | Editable on [[settings-general]] | `metric` or `imperial`. Drives weight / dimension display. |
 

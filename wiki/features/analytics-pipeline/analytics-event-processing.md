@@ -7,7 +7,7 @@ aliases: ["Analytics event processing", "Per-order analytics job", "Raw events s
 tags: [analytics, pipeline, queue, orders]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-11
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -31,6 +31,8 @@ Nothing directly — this is the data plumbing behind the order-driven dashboard
 - **Edit an order's lines, discounts, or shipping** (add / edit / remove a product line, add / remove a line discount, remove a line modification, change shipping) → a per-order task runs after a 5-second delay → the records are re-written.
 - **Update an order's payment** (e.g. mark a bank-transfer order paid) → re-write after a 5-second delay.
 - **Change an order's status** (e.g. to Paid / Completed / Pending), **add or remove a fulfilment line**, or **run a payment-provider sync** → the per-order task runs **immediately**, with no delay.
+
+**Convert prices to EUR** on an order ([[orders-details-actions-accounting]]) is not among them: it writes the converted amounts straight into the order without re-writing its analytics records. Those keep the BGN amounts until the order's next edit, payment update, status change or fulfilment change re-writes them in EUR.
 
 ## Settings & fields
 

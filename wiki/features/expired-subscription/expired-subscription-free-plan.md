@@ -7,7 +7,7 @@ aliases: ["Expired subscription free plan", "Start Up plan inactivity", "Free pl
 tags: [base, core, expired-subscription, subscriptions, billing, blocking-screen]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,15 +17,15 @@ source_count: 3
 
 ## Purpose
 
-This aspect explains how the **free Start Up plan** funnels into the same takeover screen — but driven by **inactivity** rather than payment failure. There is nothing to charge on a free plan, so the platform expires it after a country-specific number of days with no admin login / no sandbox disable. Crucially, unlike the paid path, the free-plan takeover is **not permanent**: logging in during the warning window automatically reactivates the store.
+This aspect explains how the **free Start Up plan** funnels into the same takeover screen — but driven by **inactivity** rather than payment failure. There is nothing to charge on a free plan, so the platform expires it after a country-specific number of days with no admin login, or with the store still in the test environment (counted from its creation). Crucially, unlike the paid path, the free-plan takeover is **not permanent**: an admin login reactivates the store, before or after it has expired.
 
 ## Where to find it
 
-Reached via the standard redirect — see [[expired-subscription-redirect]]. The merchant sees the identical *"You have unpaid subscriptions!"* modal documented on the hub. For free-plan merchants the path back to normal access is simply to log in / disable sandbox (which auto-reactivates), or to buy a paid plan from [[plans]].
+Reached via the standard redirect — see [[expired-subscription-redirect]]. The merchant sees the identical *"You have unpaid subscriptions!"* modal documented on the hub. For free-plan merchants the path back to normal access is to log in (which reactivates a store expired for no login), or to buy a paid plan from [[plans]]. The test environment ends only with Go live, from a paid plan ([[site-entity-lifecycle]]).
 
 ## What the merchant can do here
 
-- **Return to normal by logging in / disabling sandbox** during the warning window — this auto-reactivates the store with no payment.
+- **Return to normal by logging in** — this reactivates a store expired for no login, with no payment, at any time until the store is destroyed.
 - **Buy a paid plan** from [[plans]] to leave the free tier entirely.
 - A free-plan merchant who is **reseller-onboarded** does not see this screen at all — the middleware sends them to [[plans]] instead (see [[expired-subscription-redirect]]).
 
@@ -52,9 +52,9 @@ For the free `startup` plan, expiry is driven by **inactivity** instead of payme
 
 The platform sends graduated warning emails as the inactivity window elapses: a `notify_count` advances at 1/3 then 2/3 of the threshold, then the actual EXPIRED transition fires. So a BG merchant (30-day window) is warned at roughly day 10 and day 20 before the takeover on day 30.
 
-### Logging in auto-reactivates during the warning window
+### Logging in reactivates, before or after expiry
 
-When the merchant returns to log in / disables sandbox during the warning window, the site is **automatically reactivated** — the free-plan-expiry check flips status back to ACTIVE and clears the `notify_count`. So the takeover is not permanent for free-plan merchants: logging in resets the timer. This is the key difference from the paid path, where recovery requires a successful charge (see [[expired-subscription-paid-timing]]).
+Every admin login re-runs the free-plan check with the login counted from that moment. If no condition is over its limit, a store that is already **Expired** flips straight back to Active (warnings reset), so the login itself lifts the takeover, even after the full threshold has passed. The exception is the test-environment condition, which counts from the store's creation: a free store still in the test environment past the limit stays Expired after a login, and leaves it only through a paid plan and Go live. Logging in during the warning window simply resets the timer. This is the key difference from the paid path, where recovery requires a successful charge (see [[expired-subscription-paid-timing]]).
 
 ### Reseller free-plan merchants never see this screen
 

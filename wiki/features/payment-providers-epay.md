@@ -7,7 +7,7 @@ aliases: ["ePay", "ePay.bg", "EPay", "Epay", "ePay e-wallet", "ePay карта",
 tags: [paymentproviders, payment-providers, epay, wallet, bulgaria, online]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-22
+updated: 2026-12-11
 source_count: 0
 ---
 # ePay
@@ -85,7 +85,7 @@ An `enable_iframe` (boolean) flag exists but is NOT exposed as a toggle in the s
 
 ### Order-ID format
 
-The integration sends CloudCart's internal payment ID (an integer) as the ePay transaction ID — NOT the merchant-facing order ID. The customer's ePay receipt and any ePay support ticket reference this internal payment ID. The order's customer-facing increment hash (e.g., `2024-11-0042`) is NOT visible on the ePay side.
+The integration sends CloudCart's internal payment ID (an integer) as the ePay transaction ID — NOT the merchant-facing order ID. The customer's ePay receipt and any ePay support ticket reference this internal payment ID. The order's customer-facing increment hash (7 letters and digits, e.g. `kD3fx9Q` — [[order-entity-identifiers]]) is NOT visible on the ePay side.
 
 ### Refund
 
@@ -115,7 +115,7 @@ Saving the settings updates the provider configuration immediately. No queued ba
 
 - [[payment-providers]] — parent hub; the payment record gets `provider=epay` and advances `requested → pending → completed`.
 - [[payment-providers-epay-one-touch]] — ePay's one-click "saved card" variant (separate provider in the platform).
-- [[payment-providers-epay-worldwide]] — Borica-acquired international card processor branded under ePay (separate provider).
+- [[payment-providers-epay-worldwide]] — international card payments through Piraeus Bank's Paycenter page (separate provider).
 - [[settings-payment-providers]] — install/uninstall, master Active toggle.
 - [[discount]] — per-provider fee/discount.
 - [[orders-payment-refund]] — manual Refund flow after ePay-side refund.

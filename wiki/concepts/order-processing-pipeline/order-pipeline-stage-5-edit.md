@@ -5,7 +5,7 @@ aliases: ["Order edit side-effects", "Stage 5 manual edits", "productAdd product
 tags: [orders, lifecycle, edits, side-effects, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -71,7 +71,7 @@ Every editable surface on [[orders-details]] enters here:
 
 **The order's total is recalculated synchronously on every line-item or discount edit** (the platform's order-total recalculator). The merchant sees the new total immediately on [[orders-details]]. The latest payment follows the new total only while it is still open; a completed or refunded payment keeps the amount actually paid ([[order-pipeline-recalculation]]).
 
-**Changing the payment method is a distinct recalculation path** — not an inert provider swap. It re-derives the payment-linked fee (COD surcharge), the per-provider discount, payment-tied free shipping, the payer side, and any payment-targeted Cart Rules, and re-quotes shipping — unless the order is recalc-locked (paid by default). The full set of conditions the payment method carries into the total, and the lock, are documented on [[order-pipeline-recalculation]].
+**Changing the payment method is a distinct recalculation path** — not an inert provider swap. It re-derives the payment-linked fee (COD surcharge) and the payer side, asks the admin whether to apply, replace or remove the method's discount, and re-quotes shipping unless the order is recalc-locked (paid by default); a payment-tied free-shipping row is left as it was ([[order-pipeline-recalculation-payment-method]]). The full set of conditions the payment method carries into the total, and the lock, are documented on [[order-pipeline-recalculation]].
 
 ### Aspect pages
 

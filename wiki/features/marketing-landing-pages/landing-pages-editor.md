@@ -7,7 +7,7 @@ aliases: ["Edit page", "Add page", "Page editor", "Page form", "URL handler", "S
 tags: [marketing, content, pages, editor, validation, seo]
 plan_gates: ["static_pages"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -32,64 +32,42 @@ For builder-type pages, the editor is a separate route — `/admin/marketing/pag
 
 ## What the merchant can do here
 
-- Enter or change the page's **Page name** (internal-use label).
-- Enter or change the **URL handler** — the `/page/<slug>` URL on the storefront.
-- Set an optional **Canonical** URL (regular / faq / builder only).
-- Edit **type-specific content** — TinyMCE rich text (regular), Q&A pair list (faq — see [[landing-pages-faq-editor]]), `<textarea>` raw HTML (landing), or page-builder JSON (builder — see [[landing-pages-builder-rules]]).
-- Upload a **Featured image** (regular / faq / builder only) — used as the page's Open Graph image when shared on social media.
-- Enter **SEO title** and **SEO description** with a live Google-snippet preview (regular / faq / builder only — landing skips SEO fields).
-- Toggle **Active** (top-right of the form).
-- Toggle **Private** (only when the [[apps-membership]] app is installed) — restricts the page to customers who have purchased certain products.
+- **Page title** card, field **Title** — the page's name. Themes show it to shoppers as the page heading and the breadcrumb, and it is the fallback for the SEO title and the share title.
+- Content, by type: **Content** (rich-text editor, Regular), **Questions and answers** (FAQ — see [[landing-pages-faq-editor]]), **Content (raw HTML)** (code editor, External). A Dynamic page opening here is sent to the builder ([[landing-pages-builder-rules]]).
+- **Advanced settings** (collapsed; not on External pages): **SEO page title**, **SEO meta description** and **URL** (after `/page/`) with a **Google view** preview, and **Canonical URL**.
+- **Status** card: **Active** — the same flag as the list's **Published** switch ([[landing-pages-list-view]]); an inactive page's address returns not found. **Private (Membership)** appears only when the [[apps-membership]] app is installed.
+- **Open Graph image** card (not on External pages) — the image used when the page is shared on social media.
+- **System page assignment** card, **Assign to system page** — shows the system slot the page holds. Slots are assigned from the list's **System page** column ([[landing-pages-system-slots]]).
+
+On a new page, typing the **Title** fills the **URL** with the slug of the title. On an existing page, changing the Title leaves the URL as it is; the URL changes only when edited in **Advanced settings**.
+
+In the rich-text editor the toolbar's **link** button opens the editor's link dialog (address, text to display, title, and whether it opens in a new window), in the admin's language; select linked text and press it again to change the link. On an External page a link is written as an HTML `<a href="…">` tag in the code.
 
 ## Settings & fields
 
 ### Validation
 
-| Field | Validation | Error message |
-|-------|------------|---------------|
-| `name` | Required, max 191 chars, case-insensitive unique | *"The field 'name' is required"* / *"That name is already taken"* / *"The maximum allowed characters are X"* |
-| `url_handle` | Required + lowercase regex (`address_name_sanitize_trim_js`) + unique across ALL types | *"URL is required."* / *"Invalid URL format"* / *"The provided title for the URL is already taken"* / *"The maximum allowed characters for the 'URL handler' are X"* |
-| `seo_title` | Max chars cap | *"The maximum allowed characters for the 'SEO title' are X"* |
-| `seo_description` | Max chars cap | *"The maximum allowed characters for the 'SEO description' are X"* |
-| `content` | Max 10 000 000 chars; required on every type except FAQ, where each row needs a question and an answer | *"You have to provide any content"* / *"The maximum allowed characters for the content are X"* |
+| Field | Check | Message under the field |
+|-------|-------|-------------------------|
+| **Title** | Required, at most 191 characters, not used by another page | *"Field is required"* / *"Field may not be greater than {max} characters"* / *"This name is already in use"* |
+| Content (Regular, External) | Required, at most 10 000 000 characters | *"Field is required"* / *"Field may not be greater than {max} characters"* |
+| **Question** / **Answer** (FAQ) | Each required, each at most 10 000 000 characters | *"Field is required"* |
 
-The current editor shows these as *"Field is required"*-style messages. Pages a theme seeded follow the same rules: they open in the editor of their type, and their placeholder text is replaced here ([[design-themes-switch-effects]]).
+Pages a theme seeded follow the same rules: they open in the editor of their type, and their placeholder text is replaced here ([[design-themes-switch-effects]]).
 
-### Name uniqueness is case-INsensitive
+### Name and URL
 
-The "name already taken" check uses `WHERE name LIKE ?` — so "About Us" and "about us" are considered duplicates. This is in addition to the URL-handle uniqueness check, which is exact-match.
-
-### URL handle is normalised on the fly
-
-Typing into the URL handler field runs the `address_name_sanitize_trim_js` client-side regex — lowercase letters + dashes only. Typing "About Us" produces `about-us` on the fly. Trailing / leading dashes are trimmed.
-
-### URL preview popover
-
-The form shows a popover preview of the final URL as the merchant types:
-
-- Standard page: `{site_url}/page/<typed-handle>`
-- Private page: `{site_url}/private-page/<typed-handle>` (the prefix changes when **Private** is toggled on)
-- Canonical: `{site_url}/<typed-canonical>` (no `/page/` prefix — the canonical is the full path override)
-
-### Featured image semantics
-
-The featured image on a regular / faq / builder page is the page's **Open Graph image** — when the page is shared on Facebook, LinkedIn, or other OG-aware platforms, this image is rendered alongside the link preview. The image is uploaded via the standard image-upload pipe and served at multiple sizes (e.g. `150x150`).
-
-`landing`-type pages do NOT have a featured image (no upload widget on the form).
+The name check ignores case: "About Us" and "about us" count as the same name. The URL is a slug of lowercase letters and dashes ("About Us" → `about-us`). A page lives at `/page/<url>`, or `/private-page/<url>` when Private is on; the Canonical URL is a full path without the `/page/` prefix.
 
 ### Private toggle (membership app only)
 
-When the [[apps-membership]] app is installed, an extra **Private page** switch appears next to **Active**. Private pages live at `/private-page/<slug>` (not `/page/<slug>`) and are only accessible to customers who have purchased the products defined in the page's membership rules. Tooltip text: *"The page will be available to users only when purchasing certain products."* Toggling Private = yes on a store without the app installed only changes the URL prefix — the route is unreachable to customers without the membership app active.
+When the [[apps-membership]] app is installed, an extra **Private (Membership)** switch appears under **Active**. Private pages are only accessible to customers who have purchased the products defined in the page's membership rules. Toggling Private = yes on a store without the app installed only changes the URL prefix — the route is unreachable to customers without the membership app active.
 
 ## Business rules
 
-### URL handle conflict detection spans all types
+### Saving the form
 
-Saving a page with a `url_handle` that already exists on another page returns *"The provided title for the URL is already taken"* and the form does not save. The check is **across all four types** — the merchant can't have `/page/about-us` as both a regular page and a builder page; only one can claim the slug.
-
-### Content storage rewrites image URLs
-
-Page content is piped through the platform code on save (swapping fully-qualified storage URLs with internal placeholders) and the platform code on read (re-resolving them). The stored page content is portable across CDN URL changes. JSON content (builder pages) gets the same treatment recursively. The merchant does not see this — content with embedded images keeps working after CDN domain changes.
+Any change opens the save bar at the bottom with **Save changes** and **Discard changes**; a successful save shows *"All settings are saved successfully"*, and saving a new page opens its edit form. Images embedded in the content keep working if the store's file-storage address changes, since stored content does not depend on it.
 
 ### Cache invalidation on every save
 
@@ -97,7 +75,7 @@ Every page save flushes the `private-shop:redirect_page` cache (always) and the 
 
 ### Defensive fallback for unknown page types at edit time
 
-If a page's stored `type` is unexpected (`custom`, `legacy`, blank), the editor falls back to the `regular` type — the page opens in TinyMCE rather than crashing with a template-not-found error. This is by design: creation is strict, editing is lenient — see [[landing-pages-types]] for the contrast.
+A page with an unknown stored type opens as a Regular page — see [[landing-pages-types]].
 
 ### Permission
 
@@ -108,7 +86,7 @@ The Landing Pages screen is part of the Marketing pillar. Visibility is gated by
 - [[marketing-landing-pages]] — hub.
 - [[landing-pages-types]] — the four page types and what each renders in this form.
 - [[landing-pages-list-view]] — the list screen that opens this form.
-- [[landing-pages-faq-editor]] — FAQ-specific shifting-rows editor.
+- [[landing-pages-faq-editor]] — the FAQ questions-and-answers editor.
 - [[landing-pages-builder-rules]] — builder-specific save / history / module rules.
 - [[landing-pages-system-slots]] — `home` / `thank_you` / `error.404` assignment (sets cache flushes).
 - [[apps-membership]] — Private-page gate (only renders when this app is installed).
@@ -117,4 +95,4 @@ The Landing Pages screen is part of the Marketing pillar. Visibility is gated by
 
 ## Open questions
 
-- 📡 **Exact char caps per field.** `name`, `url_handle`, `seo_title`, `seo_description`, and `content` all enforce max-char caps; the validation messages reference "X" for the cap. Verify the exact numeric cap per field from the validator. (verify — name confirmed at 191, content at 10 000 000)
+- 📡 **SEO field caps.** Character limits of SEO page title and SEO meta description in this form. (verify)

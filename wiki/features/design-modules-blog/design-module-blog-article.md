@@ -7,7 +7,7 @@ aliases: ["Article module", "Single article module", "blog.article", "Article pa
 tags: [design, modules, blog, article, comments, system]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -30,7 +30,7 @@ This module has **no admin surface**. It is invoked automatically by the storefr
 | `/article/{slug}` | `article.view` | The customer-facing article page |
 | Article create-comment | `article.create.comment` | POST endpoint hit by the comment form |
 
-To configure what the customer sees, the merchant edits the underlying article in [[marketing-blog-articles]] (title, body, image, tags, blog category, SEO metadata, comment-allowed flag).
+To configure what the customer sees, the merchant edits the underlying article in [[marketing-blog-articles]] (title, body, image, tags, blog category, SEO metadata). Whether comments are allowed is set on the article's blog category, not on the article ([[blog-category-comment-policy]]).
 
 ## What the merchant can do here
 
@@ -55,7 +55,7 @@ The module has no enable / disable toggle, the comment-form fields are fixed (na
 | Tags | [[marketing-blog-tags]] + per-article tag picker |
 | Blog category | [[marketing-blog-category]] |
 | Author | Per-article author select in [[marketing-blog-articles]] |
-| Comment-allowed flag | Per-blog setting in [[marketing-blog-category]] (`comments` enum: `no` / `all` / `customers-only` — verify) |
+| Comment policy | Per blog category ([[blog-category-comment-policy]]): `no` (off), `moderator` (comments need approval) or `automatic` (published at once) |
 | Per-comment moderation status | [[marketing-blog-comment]] |
 
 ## Theme dependencies
@@ -113,5 +113,4 @@ Installing Disqus or Facebook Comments replaces the COMMENT FORM + THREAD sectio
 
 ## Open questions
 
-- 📡 **`comments` enum on the blog category.** Confirm the exact allowed values (`no`, `all`, `customers-only` — verify) and whether the customers-only state hides the form from anonymous visitors. Current behaviour reads as two-state (comments on / off), but the underlying field may include more values (verify).
 - 📡 **Comment form JS.** Confirm the inline comment-form script still runs (it does — the `cc.blog.article.comment.posted` event is observable today).

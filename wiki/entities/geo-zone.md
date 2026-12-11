@@ -4,7 +4,7 @@ nav_path: "Entity → Geo Zone"
 aliases: ["Geo Zone", "Geographic zone", "Shipping zone", "Tax zone", "Delivery zone", "Region", "Гео зона", "Географска зона", "Зона", "Регион"]
 tags: [entity, geo, zones, shipping, tax, settings]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -81,7 +81,7 @@ This entity is split into 6 aspect pages. The Assistant should drill into the as
 ### Cross-cutting concepts
 
 - [[geo-targeting]] — the canonical concept page on how zones / polygons / distances work end-to-end.
-- [[geo-targeting-address-resolution]] — which customer address feeds zone matching (shipping vs invoicing); Google Maps Places autocomplete; static dataset; zone-name behaviour.
+- [[geo-targeting-address-resolution]] — which customer address feeds zone matching (shipping vs invoicing); Google Maps Places autocomplete; region and city codes from GeoNames; zone-name behaviour.
 - [[geo-targeting-ip-detection]] — pre-login IP-to-country defaults via MaxMind.
 - [[shipping-calculation]] — how zones gate shipping quotes (and the per-feature resolution).
 - [[tax-computation]] — how zones gate tax matching (country-only rule + most-recent-wins tie-breaker).
@@ -100,7 +100,7 @@ This entity is split into 6 aspect pages. The Assistant should drill into the as
 
 ## Open Questions
 
-- ⏸️ **Geocoding fallback when Google Maps is unset** — polygons and distances require coordinates for the customer's address. Without a Google Maps API key, the platform falls back to a CloudCart-bundled coordinate dataset, but the exact coverage / accuracy isn't documented.
+- ✅ Resolved: no geocoding fallback; polygons and distances need the address's map coordinates ([[geo-targeting-address-resolution]]).
 - ⏸️ **Tax country-only rule UI hint** — tax consumes ONLY country rules in zones. Whether the zone form or tax form warns merchants when they build a zone with no country rule but try to use it for tax is unclear. See [[geo-zone-matching-rules]].
 - ⏸️ **Customer-group geo restriction format** — [[customers-custom-groups]] mentions region restrictions but the exact zone-reference format (single zone, list, or arbitrary geo logic) isn't documented.
 - ⏸️ **Bulk import of zones** — there's no UI for importing zones from CSV / JSON. How a merchant migrating from another platform loads many country-specific zones efficiently is not documented.

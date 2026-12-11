@@ -7,7 +7,7 @@ aliases: ["Segment editor plan gates", "Segment editor plan-limit banner", "Buy 
 tags: [marketing, segments, editor, plan-gates, paywall]
 plan_gates: ["segments", "subscribers", "subscribers-rfm"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -41,7 +41,7 @@ The plan-feature interactions surface in two places:
 | Mapping | Shape | What it controls |
 |---|---|---|
 | `segments` | Numeric (max Automated segments) | Same store-wide Automated-segment cap as [[marketing-segments]]. The editor's "Create segment" → Automated path is blocked when at cap; the precursor popup shows *"Automated (X of Y)"* and clicking Automated opens the per-feature purchase modal at [[plan-features]] instead of the editor. One-time (`regular`) segments do NOT count toward the cap and can always be created. Verified via the meta endpoint's `getFeatures` returning `current` + `used` for the `segments` mapping. |
-| `subscribers` | Numeric (max marketable subscribers) | When the store is at or over the `subscribers` cap, the editor renders a **red plan-limit banner** at the top with the localised *"You have reached your subscriber limit"* message + a **Buy package** button linking to `/admin/plan/feature?mapping=subscribers`. The banner is hidden for One-time segments (only Automated count toward the limit). After purchase, the meta query refetches and the banner clears. The cap also affects what the segment will MATCH — see the `subscribers.max_id` mechanism documented on [[marketing-segments]]. |
+| `subscribers` | Numeric (max marketable subscribers) | When the store has more subscribers than the `subscribers` limit, the editor shows a **plan-limit warning** at the top with the *"You have reached your subscriber limit..."* message + a **Buy package** button that opens the plan-feature purchase panel, for every segment type. After purchase, the meta query refetches and the banner clears. The cap also affects what the segment will MATCH — see the `subscribers.max_id` mechanism documented on [[marketing-segments]]. |
 | `subscribers-rfm` | Boolean | Whether the `subscriber.rfm` condition is offered in the editor's condition picker. When off (default on lower-tier plans), the condition simply does not appear in the searchable dropdown — no inline upgrade prompt on the picker itself. The merchant must upgrade plan to use RFM-bucket targeting. |
 
 When over cap, the merchant is redirected to the per-feature upsell at [[plan-features]]. Numeric gates (`segments`, `subscribers`) extend via packs ([[plan-vs-feature-pack]]); the boolean `subscribers-rfm` gate requires a plan upgrade.
@@ -52,10 +52,10 @@ When over cap, the merchant is redirected to the per-feature upsell at [[plan-fe
 
 The red banner shown at the top of [[segments-editor-modal-layout]]:
 
-- Shows ONLY for Automated segments (`type !== 'regular'`). One-time segments don't count toward the segment limit; they don't trigger the banner.
-- Disappears when the merchant has at least one Automated slot available (`used < current`).
-- Contains the localised *"You have reached your subscriber limit"* copy with the substituted limit + total counts.
-- Includes a **Buy package** button linking to `/admin/plan/feature?mapping=subscribers`.
+- Shows for every segment type, One-time and Automated, while the store's subscriber total is above the plan's `subscribers` limit; it is not about the number of segments.
+- Disappears once the limit covers the subscriber total (after a purchase the panel reloads the figures).
+- Text: *"You have reached your subscriber limit. At the moment, the system can process the first {limit} subscribers from your list, the rest are not processed and are not included in your segments. The total number of subscribers you have is {total}."*
+- Includes a **Buy package** button that opens the plan-feature purchase panel.
 
 The editor reads the merchant's `subscribers` plan-feature `used` and `current` counts from the meta endpoint (see [[segments-editor-validation]] for the 5-minute cache). After a successful purchase via the linked `/admin/plan/feature?mapping=subscribers` flow, the meta data refetches to clear the banner.
 

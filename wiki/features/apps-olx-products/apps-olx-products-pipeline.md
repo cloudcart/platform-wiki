@@ -7,7 +7,7 @@ aliases: ["OLX Products pipeline", "OLX products data table", "OLX Add advert mo
 tags: [apps, olx, marketplace, products, publishing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # OLX → Products — the publishing pipeline UI
@@ -42,12 +42,16 @@ After a successful publish, the listing refreshes via the `@upload="updateTable"
 
 | Column | Source component |
 |---|---|
-| **Product name** (`ProductName` / `TableProductName`) | CloudCart product name + thumbnail. |
-| **Created date** (`ProductCreated` / `TableProductCreated`) | When the OLX advert was created. |
-| **Valid** (`ProductValid` / `TableProductValid`) | Whether the product passes OLX's validation rules — checkmark / X icon. See [[apps-olx-products-validation]]. |
-| **Status** (`ProductUpdateStatus` / `TableProductChangeStatus`) | OLX advert status — Active / Pending / Rejected / Expired, with a toggle action. |
-| **Actions** (`ProductAction` / `TableProductActions`) | Re-publish, edit, view on OLX, delete. |
-| **Delete** (`TableDelete`) | Remove from the OLX publishing pipeline. |
+| **Product** | CloudCart product name + thumbnail. |
+| **OLX category** | The OLX category of the advert. |
+| **Created** | When the OLX advert was created. |
+| **Valid until** | The advert's expiry date on OLX. |
+| **Status** | The advert's OLX status: **Active** (green) or, greyed with a tooltip, **New**, **Limited**, **Outdated**, **Unconfirmed**, **Unpaid**, **Moderation**, **Blocked**, **Disabled**, **Removed by user**, **Removed by moderator** — see [[apps-olx-adverts]]. |
+| Actions | The advert's OLX statistics (advert views, phone number views, users observing it), **Update product info on OLX** (the per-row Sync), **Download advert to your store**, and a switch **Activate the ad on OLX** / **Deactivate the ad on OLX**. |
+
+### Limits set by OLX
+
+CloudCart sets no publish quota of its own. Limits of the merchant's OLX account show up per advert: an advert OLX accepted but is not showing gets a non-Active status — **Limited** when the account's category limit has been reached — and a History entry; a refused advert gets a History entry with OLX's reason ([[apps-olx-history]]).
 
 ### Filter / search
 
@@ -61,7 +65,6 @@ When no products are added yet, the tab shows a friendly empty state with a prom
 
 - Add products without category mapping ([[apps-olx-configuration]]) — they are pre-filtered from the picker.
 - Add products in an OLX-restricted category (alcohol, weapons, etc. — varies by country).
-- Bulk-publish more products than OLX's daily publish-limit allows (verify rate limits per country).
 - Override an OLX rejection — the merchant must fix the underlying issue and re-publish.
 
 ## Settings & fields
@@ -98,4 +101,4 @@ Standard apps permission scope.
 
 ## Open questions
 
-- Per-country OLX daily publish-limit / rate limits (verify).
+(none)

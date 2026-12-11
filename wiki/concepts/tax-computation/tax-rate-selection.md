@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Tax computation → Rate selection"
-aliases: ["Tax rate selection", "VAT rule matching", "Tax rule picker", "Newest-zone-wins", "Country-only tax matching", "VAT single-winner"]
+aliases: ["Данъчна група", "ДДС група А Б Г", "VAT group letters", "Tax rate selection", "VAT rule matching", "Tax rule picker", "Newest-zone-wins", "Country-only tax matching", "VAT single-winner"]
 tags: [taxes, vat, finance, matching, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -82,6 +82,21 @@ Result:
 
 - The tax NEVER matches any customer — the tax engine only evaluates country-level rules in zones.
 - To fix: **add** a country rule (operation 1: includes Bulgaria) to the same zone, or use a separate "Bulgaria" zone for the tax and keep "Sofia city only" for shipping / discounts.
+
+## Bulgarian VAT group letters (А, Б, Г)
+
+The rule matched for a line decides its rate; two Bulgarian documents also print the rate as a VAT group letter:
+
+| Rate | Group |
+|---|---|
+| 0% | А |
+| 20% | Б |
+| 9% | Г |
+
+- The order receipt of the N-18 audit app prints the letter after each product name, as `* Б` ([[apps-n18-audit]]).
+- The DPD Bulgaria (Speedy) waybill sends the letter with each line of the courier's fiscal receipt for cash on delivery ([[apps-dpdbulgaria-speedy]]). An order with another rate gets no fiscal receipt from the courier, and the waybill preview says so.
+
+Group В is not used. A line under any rate other than 0%, 9% or 20% gets no letter.
 
 ## Where it applies
 

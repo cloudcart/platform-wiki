@@ -4,7 +4,7 @@ nav_path: "Entity → Marketing Campaign → Relationships"
 aliases: ["Campaign relationships", "CampaignAction", "CampaignChannelLog", "subscriber_to_campaigns pivot", "Campaign and Segment", "Campaign and Order back-reference", "Campaign plan cap", "Връзки на кампания"]
 tags: [entity, marketing, campaigns, relationships]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -20,7 +20,7 @@ A Campaign sits at the centre of a small graph of related records: the Segment i
 
 - **Action** = the per-channel per-step message body. The merchant edits actions as "Email content", "SMS content", "Viber content", "Web Push content" tabs (Regular) or as step-cards (Automated).
 - **Channel log** = the per-(subscriber, action, delivery-attempt) record. Stored separately from the main campaign data.
-- **Subscriber funnel row** = `subscriber_to_campaigns` = the in-funnel association record. One per (subscriber, campaign, re-enrolment cycle).
+- **Subscriber funnel row** = `subscriber_to_campaigns` = the in-funnel association record. One per subscriber and campaign.
 
 ## Key Attributes
 
@@ -49,7 +49,7 @@ The M:N relation between Campaign and Subscriber is mediated by the `subscriber_
 - **`times_completed`** — counter incremented each time the subscriber finishes the flow. Used for Automated re-enrolment cycles.
 - **Step / delay state** — Automated campaigns track which step the subscriber is at and when the next step fires.
 
-For Automated campaigns with re-enrolment enabled, a subscriber accumulates one association record per cycle through the flow.
+For Automated campaigns with **Repeat** on, a subscriber keeps one association record: a new run restarts it (progress cleared, `times_completed` kept).
 
 ## Where it appears
 
@@ -85,7 +85,7 @@ See [[plan-gates]] for the broader plan-feature framework and [[campaign-entity-
 
 A subscriber receives a Regular campaign's message **once** per channel — even if they enter the Segment multiple ways or the Segment includes them more than once. The per-recipient channel-log record is created with a uniqueness rule per (campaign_id, subscriber_id, channel).
 
-For Automated campaigns with re-enrolment, each cycle through the flow creates a new funnel row on `subscriber_to_campaigns` but the per-cycle action deliveries dedup per (campaign, subscriber, channel, cycle).
+For Automated campaigns with **Repeat** on, each new run restarts the subscriber's one funnel row on `subscriber_to_campaigns`; no second row is created ([[campaigns-subscribers-enrolment]]).
 
 ## Related
 

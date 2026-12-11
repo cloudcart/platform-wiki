@@ -7,42 +7,42 @@ aliases: ["Share a product", "Social sharing", "AddThis", "AddThis share", "Shar
 tags: [marketing, seo, sharing, distribution]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 # Social sharing module & default Open Graph image
 
 ## Purpose
 
-> **The Sharing card is no longer part of the Marketing → SEO screen.** It was removed when the [[marketing-seo-llms|Llms.txt]] card took its place. The default Open Graph image is now uploaded on **Settings → Brand** ([[settings-brand]]). Where the social-share toolbar is configured today is unconfirmed — see *Open questions*. The behaviour described below still applies to the storefront; only the admin location changed.
+> **The Sharing card is no longer part of the Marketing → SEO screen.** The screen shows the [[marketing-seo-llms|Llms.txt]] card in its place. The default Open Graph image is uploaded on **Settings → Brand** ([[settings-brand]]). The social-share toolbar has no admin screen: its saved settings stay as they were, and current themes do not show the toolbar. The behaviour described below still applies to the storefront.
 
 This was the **"Share a product"** card on the [[marketing-seo]] screen. It bundles two unrelated outcomes into one admin card and one save call:
 
 1. A built-in **social-sharing toolbar** (an AddThis-style module that historically sat on product detail pages) — visual layout, which counters/buttons show, custom HTML override. **Disabled on every modern theme** — see [[seo-sharing-toolbar]].
 2. The **default `og:image`** — the fallback Open Graph cover image used in link previews on Facebook / LinkedIn / X / Viber when a shared storefront page has no image of its own. **This is the only field that matters on modern themes** — see [[seo-sharing-og-image]].
 
-Practical guidance: on any modern storefront theme, ignore every toolbar toggle on this card and just set the **Main sharing picture** (the `og:image`) and Save. The toolbar toggles are stored but do nothing on the storefront.
+On current themes only the default `og:image` has a storefront effect; the toolbar settings are stored but do nothing.
 
 ## Where to find it
 
-Sidebar → Marketing → **SEO** → scroll to the **"Share a product"** card. Route is `/admin/marketing/seo`. The card has its own inline Save / Revert bar that appears only after the merchant changes a field.
+The card is no longer on Marketing → **SEO** (`/admin/marketing/seo`). The default sharing image is set on **Settings → Brand** ([[settings-brand]]); the toolbar settings have no screen.
 
 ## What the merchant can do here
 
-- Upload, replace, or delete the **Main sharing picture** (default `og:image`) via the Filemanager picker — see [[seo-sharing-og-image]].
-- Toggle the social-share module on/off and configure its layout, visual options, and custom HTML — see [[seo-sharing-toolbar]].
+- Upload, replace, or delete the default `og:image` on [[settings-brand]] — see [[seo-sharing-og-image]].
+- The toolbar's on/off switch, layout, visual options and custom HTML are kept as last saved and cannot be changed in the admin — see [[seo-sharing-toolbar]].
 
 What the merchant CANNOT do here: pick which networks appear in the toolbar; set a per-product `og:image` (that lives on the [[product]] editor); set an AddThis pubid; set `og:title` / `og:description` defaults (those come from [[marketing-seo-meta]]); change the module colour palette or `ui_language` (stored with defaults but not exposed in the UI). Details per aspect.
 
 ## Settings & fields
 
-The card has three groups separated by horizontal rules: the master enable + visual switches, the layout selects, and the cover-image picker. The full field reference is split by concern:
+The card had three groups: the master enable + visual switches, the layout selects, and the cover-image picker. The field reference is split by concern:
 
 - **Cover-image field** (`Main sharing picture` → `og_image_url`) — see [[seo-sharing-og-image]].
 - **Toolbar fields** (`Share product`, `Format`, `Show share count`, `Show button for other social networks`, `Show top networks`, `UI click`, `Dropdown direction`, `Toolbar code`) — see [[seo-sharing-toolbar]].
 - **Where each field is persisted + the validation map** — see [[seo-sharing-storage-save]].
 
-The card uses the shared **Save / Revert** wrapper — both buttons appear in an inline action bar at the bottom of the card only after the merchant changes any field. Save toast: "Saved Successfully".
+
 
 ## Business rules
 
@@ -73,6 +73,4 @@ The card uses the shared **Save / Revert** wrapper — both buttons appear in an
 
 ## Open questions
 
-- Where the product social-share toolbar is configured now that the card has been removed from the SEO screen — whether it moved to another screen, or the toolbar is driven only by the theme.
-
-No outstanding questions.
+None.

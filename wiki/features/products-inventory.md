@@ -7,7 +7,7 @@ aliases: ["Inventory", "Stock management", "Quantity management", "Наличн�
 tags: [products, inventory, stock, quantity]
 plan_gates: ["products", "multi_variants", "digital_products", "hidden_products"]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 10
 ---
 # Inventory
@@ -52,7 +52,7 @@ The Inventory screen sits on top of the platform-wide [[inventory-tracking]] mod
 
 - **Only TRACKED products appear** — the grid hard-filters `tracking = yes` AND non-NULL quantity; untracked / unlimited SKUs are invisible. See [[products-inventory-table]].
 - **All edits clamp at 0** — the inline / bulk quantity editor cannot drive a Variant negative; only the order-decrement path moves stock, and that clamps at 0 too. See [[products-inventory-quantity-editing]] and [[inventory-oversell]].
-- **Every save ripples downstream** — search re-index, storefront cache flush, `product.updated` webhook; but NOT the low-stock email. See [[products-inventory-side-effects]].
+- **Every save ripples downstream** — search re-index, `product.updated` webhook (a guest's cached page shows it when that copy expires, up to 20 minutes); but NOT the low-stock email. See [[products-inventory-side-effects]].
 
 ## Sub-pages (in this cluster)
 

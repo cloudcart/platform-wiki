@@ -5,7 +5,7 @@ aliases: ["Storefront architecture", "Smarty themes", "Theme system", "Storefron
 tags: [storefront, smarty, themes, architecture, frontend]
 plan_gates: []
 created: 2026-06-08
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 9
 ---
 
@@ -13,7 +13,7 @@ source_count: 9
 
 ## Definition
 
-CloudCart's storefront is a **server-rendered, multi-tenant, theme-templated Smarty 4.x application**. Every customer-facing page on every CloudCart-hosted store (`/`, `/category/...`, `/product/...`, `/cart`, `/checkout`, `/account`, `/blog/...`, etc.) is produced by the same platform: an incoming request's host name resolves to the store, the store's active theme is looked up, the request is dispatched to the matching storefront page, and a Smarty template is rendered — first looking under the theme's own templates, then falling back to a shared `_global` template when the theme hasn't overridden it.
+CloudCart's storefront is a **server-rendered, multi-tenant, theme-templated Smarty 4.x application**. Every customer-facing page on every CloudCart-hosted store (`/`, `/category/...`, `/product/...`, `/cart`, `/checkout`, `/account`, `/blog/...`, etc.) is produced by the same platform: an incoming request's host name resolves to the store, the store's active theme is looked up, the request is dispatched to the matching storefront page, and a Smarty template is rendered — first looking under the theme's own templates, then falling back to a shared `_global` template when the theme hasn't overridden it. A theme can instead be set to the **Liquid engine**: on a store with such a theme the listing pages — all products, category, search, tag, vendor, smart collection and bundle pages — are rendered from the theme's Liquid templates by a separate path, with their own wording; every other page still goes through Smarty.
 
 Each theme ships **its own compiled JS and CSS bundle** (`scripts.min.js`, `styles.min.css`) built by a per-theme build pipeline, on top of a **shared platform layer** every theme page loads: jQuery 3.2.1 with its plugins in the head and `site/js/build.js` at the end of the page. The cross-theme contract is that layer plus conventions: `.js-*` hook classes, a handful of `cc.*` custom events on `document`, and platform-managed AJAX endpoints under `/ajax/*`, `/ajax-products/*`, `/filters-ts/*`, `/module/*`, `/cart/*`, `/wishlist/*`, `/checkout/*`. Per-merchant visual customisation happens in three layers ([[theme-customization-layers]]) — most notably **Theme Editor variables** substituted into the theme's pre-built `theme.css` at save time, producing a merchant-specific `theme.css` served from storage.
 
@@ -21,7 +21,6 @@ Storefront pages sit behind the platform edge ([[platform-rate-limits]]) for the
 
 ## Sub-pages (in this cluster)
 
-This concept is split into 8 aspect pages. Drill into the aspect that matches the question.
 
 - [[storefront-arch-request-lifecycle]] — host name → rendered HTML; store resolution, route dispatch, page rendering, Smarty compile, response; the three parallel AJAX product-listing endpoint trees.
 - [[storefront-arch-search-read-side]] — why catalogue surfaces read from the search index not the database; the sync pipeline (live-sync vs full re-index); the `searchable-import4` / `searchable-import8` / `cc-system7` queues; the "queue lag, not bug" operational rule.
@@ -58,11 +57,10 @@ What it does NOT cover:
 
 ## Contrasts
 
-- **Smarty storefront vs Vue admin panel** — server-rendered Smarty for customers; Vue 3 SPA at `/admin/*` backed by [[json-api-v2]] for staff. Same the application framework monolith, different render layers.
+- **Smarty storefront vs Vue admin panel** — server-rendered Smarty for customers; Vue 3 SPA at `/admin/*` backed by [[json-api-v2]] for staff.
 - **Smarty storefront vs Nitrogen headless** — Smarty is the default (works out of the box at `<store>.cloudcart.com`). [[headless-storefront]] is a separate optional product using Storefront GraphQL at `/api/sf`. A merchant can run **both at once** on different hostnames. Choosing between them: [[nitrogen-vs-themes]].
-- **JSON-API v2 vs Storefront GraphQL** — `/api/v2/*` is admin-side (API key); `/api/sf` is customer-side (one storefront's token).
 - **Per-theme JS bundle vs shared platform layer** — each theme ships its own `js/scripts.min.js`; jQuery and the shared plugins come from the platform. See [[storefront-arch-js-bundles]].
-- **Theme override vs per-merchant override** — the **theme** is the file-system layer (merchants don't edit the theme templates directly). The **per-merchant override** is the [[theme-customization-layers]] stack (Theme Editor variables, Custom CSS/JS, dynamic Page-Builder pages).
+- **Theme override vs per-merchant override** — the **theme** is the file-system layer. The **per-merchant override** is the [[theme-customization-layers]] stack (Theme Editor variables, Custom CSS/JS, dynamic Page-Builder pages).
 
 ## Where it applies
 

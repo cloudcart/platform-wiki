@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Cart and checkout → Payment and shipping defaults"
 route_name: cart.settings
 route_path: /admin/settings/cart
-aliases: ["Default payment provider", "Default shipping type", "Default shipping provider", "Auto-select single shipping", "Payment description on checkout", "Manual order payment methods", "manual_order_payments", "default_payment_provider", "default_shipping_type", "default_shipping_provider"]
+aliases: ["Default payment provider", "Default shipping type", "Default shipping provider", "Auto-select single shipping", "Payment description on checkout", "Manual order payment methods", "manual_order_payments", "default_payment_provider", "default_shipping_type", "default_shipping_provider", "Default courier first", "isDefault"]
 tags: [settings, cart, checkout, payments, shipping, manual-orders]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -42,7 +42,7 @@ The two boxes are visually separate. The first sets storefront defaults; the sec
 
 | Field / Control | What it does | Notes |
 |-----------------|--------------|-------|
-| **Ask for shipping address for digital products** (`checkout_digital_shipping`) | Whether digital-only orders still go through the shipping-address step. | |
+| **Ask for shipping address for digital products** (`checkout_digital_shipping`; BG "Да се изисква адрес за доставка при дигитални продукти") | Whether digital-only orders still go through the shipping-address step. | Default **OFF** (a new store has never saved it). |
 | **Automatically select the shipping option if it is only one** (`checkout_hide_single_shipping`) | UX optimisation — skip the radio button when there's only one shipping method. | |
 | **Show a description of payment methods** (`payment_description`) | Under each payment method on checkout, show the merchant-configured description text. | Customer-facing only; admin order-details view shows the description separately regardless. |
 | **Choose a default payment provider** (`default_payment_provider`) | Pre-selected payment option at checkout. | Options from `meta.payment_providers`. Clearable. |
@@ -76,6 +76,10 @@ This is the description shown UNDER each payment method on the **checkout page**
 ### Defaults are pre-selections, not restrictions
 
 Setting `default_payment_provider` does NOT hide the other payment options at checkout — the customer can still change the selection. It is purely a UX pre-fill. To restrict which payment methods appear, the merchant uses the storefront payment options configured in [[settings-payment-providers]] (and for admin-created orders, the `manual_order_payments` multi-select in this same screen).
+
+### Headless checkouts read the same defaults
+
+Checkouts built on the Storefront API ([[headless-storefront-api]]), such as a Nitrogen storefront, read these settings too. The default shipping provider is listed **first** among the couriers that can serve the cart, marked `isDefault`, and the other couriers keep the store's order; a default that cannot serve the cart leaves the order as it is. The default payment provider is marked `isDefault`: it is the method the store's checkout chooses before the buyer does, so its discount shows from the start. Payment descriptions are shown unless **Show a description of payment methods** is turned off: a store that never saved the setting shows them. The classic checkout shows the default courier chosen, in its usual place in the list.
 
 ### Single-shipping auto-pick interacts with shipping rules
 

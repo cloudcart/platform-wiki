@@ -7,7 +7,7 @@ aliases: ["COD sync manual override", "COD sync no per-order button", "Manually 
 tags: [orders, cod, sync, manual, courier-integration]
 plan_gates: ["shipping_payment_sync"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # COD sync — manual alternatives
@@ -20,12 +20,11 @@ Explains that there is **no per-order Sync button** on the COD sync page and doc
 
 ## Where to find it
 
-The COD sync page itself (`/admin/orders/sync/cod`) has no manual trigger. The alternatives live on other surfaces — the order's payment row ([[orders-payment-mark-paid]]) and the background-queue trigger ([[settings-queue-view]]).
+The COD sync page itself (`/admin/orders/sync/cod`) has no manual trigger, and the COD-sync job is not shown on **Settings → Queue** ([[settings-queue-view]]), which has no run-now action either. The merchant's manual lever is the order's payment row ([[orders-payment-mark-paid]]).
 
 ## What the merchant can do here
 
 - Manually mark a COD payment as paid from the order detail page.
-- Fire the global COD-sync job from the queue surface (affects all eligible orders, not one).
 - Wait for the next scheduled run.
 
 ## Settings & fields
@@ -34,8 +33,8 @@ The COD sync page itself (`/admin/orders/sync/cod`) has no manual trigger. The a
 
 There is no per-order Sync control on the COD sync page. To trigger a one-off sync the merchant must either:
 
-1. Use the queue-trigger surface ([[settings-queue-view]]) to fire the platform's COD-sync job. This applies **globally** — the merchant cannot pick a single order; it runs the normal eligibility filter over the whole pool. See [[orders-sync-cod-eligibility]].
-2. Or wait for the next scheduled run (typically several hours between runs — see [[orders-sync-cod-polling-job]]).
+1. Wait for the next scheduled run: the job runs every 20 minutes and checks each order at most once a day ([[orders-sync-cod-polling-job]]).
+2. Or mark the order paid or completed by hand ([[orders-payment-mark-paid]]).
 
 ### Manual override — Mark as paid
 
@@ -45,11 +44,11 @@ If the merchant is impatient or the courier hasn't reported back, they can manua
 
 ### Manual mark-paid can still race the auto-sync
 
-The background COD-sync job queries by waybill, not by payment status. The job's first check ("is the order already completed?") skips orders already `completed`. But if the merchant marked the order `paid` (not `completed`), the order may still be in the polling pool — so the auto-sync can later fire for the same order. To be safe, the merchant should mark it in a way that lands the order at `completed`, or accept that a later sync may overwrite the recorded amount with the courier-reported figure (see [[orders-sync-cod-status-flip]]).
+The COD-sync job polls only orders in `pending` status ([[orders-sync-cod-eligibility]]). An order the merchant marked `paid` or `completed` by hand leaves the polling pool, so a later sync does not touch it.
 
 ### Global trigger, not surgical
 
-Firing the job from [[settings-queue-view]] processes up to 100 eligible orders across the whole store — it is not a way to sync one specific order ahead of the others. An order that fails eligibility won't sync no matter how often the job is fired; check [[orders-sync-cod-eligibility]] first.
+Each scheduled run processes up to 100 eligible orders across the whole store; there is no way to sync one specific order ahead of the others. An order that fails eligibility does not sync; check [[orders-sync-cod-eligibility]] first.
 
 ### Pre-3-month orders are manual-only
 
@@ -63,7 +62,7 @@ When the COD-sync quota is exhausted, manual Mark as paid is the merchant's inte
 
 - [[orders-sync-cod]] — hub.
 - [[orders-payment-mark-paid]] — the manual Mark-as-paid action on the order detail page.
-- [[settings-queue-view]] — the only way to fire the COD-sync job on demand (globally).
+- [[settings-queue-view]] — the Queue page; read-only, and the COD-sync job is not listed there.
 - [[orders-sync-cod-eligibility]] — the eligibility filter that a manual job run still applies.
 - [[orders-sync-cod-status-flip]] — what a later auto-sync writes if it races a manual mark-paid.
 

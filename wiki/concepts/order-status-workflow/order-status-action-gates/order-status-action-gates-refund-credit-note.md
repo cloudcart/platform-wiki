@@ -5,7 +5,7 @@ aliases: ["Refund gate", "Credit note gate", "When can I issue a credit note", "
 tags: [orders, statuses, gates, refund, credit-note, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -15,7 +15,7 @@ source_count: 4
 
 ## Definition
 
-The two gates that govern reversing a sale: the **refund** button, which follows the payment status rather than the order status, and the **credit note**, which needs both a `cancelled` / `refunded` status and an issued invoice number.
+The two gates that govern reversing a sale: the **refund** button, which follows the payment status rather than the order status, and the **credit note**, which needs an issued invoice number and, for the whole-order note, a `cancelled` / `refunded` status.
 
 ## Scope
 
@@ -26,7 +26,7 @@ Not covered here: the full action-availability table and worked examples — see
 ## Contrasts
 
 - **Order-status-driven gate vs payment-status-driven gate** — Edit / Cancel / Mark as Completed / Issue credit note are gated by **order** status; **Refund** is gated by **payment** status ([[payment-status]]).
-- **Credit-note gate (compound)** — requires BOTH the order to be in `cancelled` / `refunded` AND `invoice_number` to be populated. Either condition alone is insufficient.
+- **Credit-note gate** — every credit note requires `invoice_number` to be populated; the whole-order note (Full return) also requires the order in `cancelled` / `refunded`. A partial return's note does not depend on the order status.
 
 ## Where it applies
 
@@ -45,12 +45,9 @@ After a successful refund:
 
 ### Credit-note gate
 
-Credit notes ([[orders-credit]]) can only be issued when:
+Credit notes ([[orders-credit]]) are issued per return, and only when the order has an `invoice_number` already populated (an invoice was issued earlier). The whole-order note (Full return) also needs the order's `status` to be `cancelled` OR `refunded`; a partial return's note does not ([[orders-credit-eligibility]]).
 
-1. The order's `status` is `cancelled` OR `refunded`, **AND**
-2. The order has an `invoice_number` already populated (i.e., an invoice was issued earlier).
-
-Typical flow: issue the invoice while `paid` (populates `invoice_number`) → refund the order (status moves to `refunded`) → issue the credit note (gate now open). The credit note re-uses the order's invoice number as its credit-number reference per the [[settings-invoicing]] credit-note numbering scheme.
+Typical flow: issue the invoice while `paid` (populates `invoice_number`) → refund the order (status moves to `refunded`) → issue the credit note (gate now open). The credit note takes the next number of the store's own credit-note series, separate from invoice numbers ([[orders-credit-numbering]]).
 
 Once the credit note is issued, the order can no longer be re-marked `paid` at all — the reversal lock closes it to everything except a `cancelled` ↔ `refunded` toggle. See [[order-status-negative-semantics]].
 

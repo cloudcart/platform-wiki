@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Design → Modules → Engagement → Product reviews (product_review)"
-route_name: admin.storefront.widget
-route_path: /admin/storefront/widgets/{product_review_instance}
+nav_path: "Design → Static pages → Dynamic page → Page-builder modules → Product reviews"
+route_name: admin.pages.builder
+route_path: /admin/marketing/pages/builder/{page_id?}
 aliases: ["Product review module", "product_review module", "Reviews showcase module", "Review carousel module", "Модул ревюта на продукти"]
 tags: [design, modules, engagement, product-review, reviews, page-builder]
-plan_gates: []
+plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -25,7 +25,7 @@ The block requires the **Product Review** app ([[apps-product-review]]) to be in
 
 This is a **page-builder block** — it appears in the **Add module** picker when the merchant is editing a **Dynamic** page in [[marketing-landing-pages]]. After drop, clicking the block opens its settings panel with the fields below.
 
-The block does NOT appear on the **Design → Modules** tab list directly; it is only added via page-builder drag-and-drop.
+The block does NOT appear on the **Design → Modules** tab list directly; it is only added via page-builder drag-and-drop. The builder is open on plans with the `storefront_builder` feature ([[landing-pages-builder-rules]]).
 
 ## What the merchant can do here
 

@@ -4,7 +4,7 @@ nav_path: "Entity → Product Option → Order-line storage"
 aliases: ["Product Option order storage", "Option order-line snapshot", "orders_products_options", "Option value on order", "Option rename immutability", "Option file-upload value"]
 tags: [catalog, products, options, orders, snapshot, entity]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -46,6 +46,10 @@ Snapshots are **immutable** — renaming an Option does NOT update existing orde
 ### File-upload values reference an uploaded asset
 
 When the input type is `file`, the snapshot `value` is a reference to a [[file-asset]] the customer uploaded at cart-add time — not the file contents inline. The merchant downloads the customer's upload from the order details (the Order's Files tab) when fulfilling print-on-demand work. The file-upload caps and the deletion cascade behaviour are documented in [[product-option-entity-scoping-and-edge-cases]].
+
+### What the buyer sees
+
+Every option on an order line is shown back to the buyer as **name: value** — typed text and textarea values, picked values and measurements alike. A file-upload option shows the file name as a link instead. This appears on the thank-you page after checkout, on the order in the customer's account, and in the order emails that carry the product list (built-in templates of the platform; a theme that ships its own templates may differ).
 
 ## Where it appears
 

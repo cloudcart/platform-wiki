@@ -5,7 +5,7 @@ aliases: ["Inventory restock", "Stock return on cancel", "Stock return on refund
 tags: [catalog, inventory, stock, orders, cancellation, refund, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -44,7 +44,7 @@ Not covered here:
 
 Every status transition out of a decrementing state runs the re-credit check. Concrete examples:
 
-- **Merchant cancels a `paid` order** → stock returned (the order WAS decrementing, so the cancel triggers re-credit).
+- **A `paid` order is not cancelled** — Cancelled is refused for it with *"Only open orders can be canceled."* ([[orders-status-change-transition-rules]]); refunding it returns the stock instead.
 - **Merchant cancels a `pending` order whose setting is "decrement at `paid`"** → no stock movement (nothing was ever decremented, nothing to return — the per-line flag stays `false`).
 - **Merchant refunds a `completed` order** → stock returned.
 - **Merchant re-marks a `cancelled` order as `paid`** → stock decrements again (the re-decrement path is symmetric — the per-line flag flips back to `true`).
@@ -69,6 +69,10 @@ Conversely, transitions BETWEEN these statuses (e.g. `cancelled → refunded`) d
 ### Order-edit deletes a line — also restocks
 
 When the merchant removes a line item from an order on [[orders-details]] (the "Remove" action on a product row), the platform restocks that Variant's quantity if the line had been decremented. Same per-line flag mechanism. See [[orders-products]] for the full per-line edit flow (`productRemove`, `productEdit`, `productAdd`) — each writes a corresponding entry to the product's [[products-change-log|Change log]] with `action = order` so investigations can trace the source.
+
+### Mark as unfulfilled — restocks only under the `paid` setting
+
+Removing the fulfilment (**Mark as unfulfilled**, [[waybill-remove-void]]) returns the stock of the decremented lines only when the order was placed under the `paid` setting and is not `paid`, `authorized` or `completed` — the case where marking it fulfilled was what took the stock. An order placed under the `pending` setting, or one that is paid, keeps its stock taken.
 
 ### Refund vs partial refund — both restock
 

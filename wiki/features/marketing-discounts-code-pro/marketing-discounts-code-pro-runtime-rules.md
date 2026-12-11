@@ -7,7 +7,7 @@ aliases: ["Code PRO checkout rules", "Code PRO plan gating", "Code PRO uses coun
 tags: [marketing, discounts, coupons, code-pro, checkout, plan-gates]
 plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -30,11 +30,11 @@ From the [[marketing-discounts]] list, click the "Codes management (N)" link on 
 
 ## Settings & fields
 
-The counted statuses come from the store's `discounts_used_statuses` setting ([[settings-statuses]]); the per-code fields are on [[code-pro-fields]].
+The counted statuses come from the store's `discounts_used_statuses` setting ([[discounts-lifecycle]]); the per-code fields are on [[code-pro-fields]].
 
 ## Business rules
 
-- **Uses counter recomputes async on counted statuses.** Orders contribute to `uses` only on the store's `discounts_used_statuses` (default `paid` / `completed` / `fulfilled` — see [[settings-statuses]]); cancels / refunds free the code back up. See [[code-pro-checkout]].
+- **Uses counter recomputes async on counted statuses.** Orders contribute to `uses` only on the store's `discounts_used_statuses` (default `paid` / `completed` / `fulfilled` — see [[discounts-lifecycle]]); cancels / refunds free the code back up. See [[code-pro-checkout]].
 - **Checkout active-scope** combines the campaign's active flag, dates and usage limit with the code's active flag, date window, `max_uses > uses`, customer-group match, and `geo_zone_id` match. Any failure yields *"Invalid discount code"*. See [[code-pro-checkout]].
 - **One Code PRO code per cart.** Typing a second replaces the first; combining codes requires Container codes ([[marketing-discounts-codes]]). Lookup is **case-insensitive** (`summer25` / `SUMMER25` match). See [[code-pro-checkout]].
 - **JSON-API v2 has its own validation.** It writes the same codes and conditions as the admin save; neither path writes an audit-log entry. Generate is capped, like the admin generator, at the plan's `discount-code-pro-generator` value (5,000 when the plan sets none), never more than **10,000** per call, in random and range mode alike; without Code Pro on the plan it answers 402. See [[code-pro-endpoints-api]].
@@ -47,7 +47,7 @@ The counted statuses come from the store's `discounts_used_statuses` setting ([[
 - [[code-pro-checkout]] — checkout active-scope, case-insensitive lookup, one code per cart, `uses` recompute.
 - [[code-pro-endpoints-api]] — admin endpoints, JSON-API v2, the generate cap.
 - [[code-pro-overview]] — the `discount-code-pro` plan-gate.
-- [[settings-statuses]] — `discounts_used_statuses`.
+- [[discounts-lifecycle]] — `discounts_used_statuses`.
 - [[marketing-discounts-codes]] — Container codes for several codes per cart.
 
 ## Open questions

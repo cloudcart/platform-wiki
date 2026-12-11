@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Order details → Address → Form fields"
 route_name: admin.orders.address.shipping.edit
 route_path: /admin/orders/address/{shipping|billing}/{order_id}/edit
-aliases: ["Order address form fields", "Address form panels", "Address edit field list", "Billing company fields", "Shipping address fields"]
+aliases: ["Order address form fields", "Област", "ИН по ЗДДС", "Булстат/ЕИК или ЕГН", "Address form panels", "Address edit field list", "Billing company fields", "Shipping address fields"]
 tags: [orders, address, fields, forms]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -21,7 +21,7 @@ The address-edit feature opens THREE distinct panel templates depending on the a
 
 ## Where to find it
 
-All three panels open as slide-from-right side-panels (`side-panel` chrome — Cancel + Save buttons in the header). The merchant reaches them from [[orders-details]] → Customer sidebar card → settings cog. See [[orders-address-edit-flows]] for the exact entry-point matrix.
+All three panels open as slide-from-right side-panels (`side-panel` chrome — Cancel + Save buttons in the header). The merchant reaches them from the address blocks in the [[orders-details]] sidebar. See [[orders-address-edit-flows]] for the exact entry-point matrix.
 
 ## What the merchant can do here
 
@@ -42,7 +42,7 @@ ONE field only — a dropdown of the customer's saved addresses. No typing. See 
 
 ### Panel C — Office (`address/office.tpl`)
 
-Reached via the explicit "Office" submenu link (`admin.orders.address.office.edit`) — distinct from Panel A's office radio. This panel re-uses the same standard address `_form.tpl` include, NOT a dedicated office picker. So the merchant filling in the Office panel gets the regular address-form layout. (This is a minor template artefact — for actual office picking, Panel A's office-radio path is the dominant flow. See [[orders-address-edit-office-locker]].)
+Route `admin.orders.address.office.edit`; the order page shows no link to it. It re-uses the standard address form, not an office picker; office picking goes through Panel A's Office radio ([[orders-address-edit-office-locker]]).
 
 ## Settings & fields
 
@@ -52,8 +52,9 @@ Reached via the explicit "Office" submenu link (`admin.orders.address.office.edi
 |-------|----------|-------|
 | First name | Yes | Recipient name. |
 | Last name | Yes | Recipient name. |
-| Country | Yes | Autocomplete + flag. |
-| City | Yes | Autocomplete via Google Places when configured per [[settings-cart]]. |
+| Country (*Държава*) | Yes | Autocomplete + flag. |
+| State (*Област*) | Yes | Region; filled by the address lookup and saved with the address. |
+| City (*Град*) | Yes | Autocomplete via Google Places when configured per [[settings-cart]]. |
 | Postal code | Yes | |
 | Street | Yes | |
 | Street number | Yes | |
@@ -66,10 +67,10 @@ The address-fields block is included from the SAME partial template that drives 
 
 | Field | Required | Notes |
 |-------|----------|-------|
-| Company name | No | |
-| Company VAT identification number | No | VAT ID for invoicing. |
-| Company registration number | No | BULSTAT in Bulgarian context. |
-| Company owner | No | MOL in Bulgarian context. |
+| Company name (*Име на фирма*) | Per checkout setting | |
+| Company VAT identification number (*ИН по ЗДДС*) | Per checkout setting | VAT ID for invoicing. |
+| Company registration number (*Булстат/ЕИК или ЕГН*) | Per checkout setting | |
+| Company owner (*МОЛ на фирма*) | Per checkout setting | |
 
 Billing addresses do NOT have a shipping-method radio row and do NOT support office / locker. Billing is always "to address".
 
@@ -77,7 +78,7 @@ Billing addresses do NOT have a shipping-method radio row and do NOT support off
 
 | Field | Element | Notes |
 |-------|---------|-------|
-| Office / Locker picker | Select2 AJAX-loaded | Live-queries `apps.<courier>.offices` or `.lockers` — see [[orders-address-edit-office-locker]] for the full mechanics. |
+| Office / Locker picker | Select2 AJAX-loaded | Searches through `apps.<courier>.offices` or `.lockers` — see [[orders-address-edit-office-locker]]. |
 | Office name | Hidden input | Auto-set when picker selection changes. |
 | First name | Required text input | Recipient name. |
 | Last name | Required text input | Recipient name. |
@@ -91,13 +92,13 @@ Billing addresses do NOT have a shipping-method radio row and do NOT support off
 
 POSTs to `admin.orders.address.{shipping|billing}.change` with `customer_address_id`. See [[orders-address-edit-side-effects]] for what happens on save.
 
-### Update-in-profile toggle (Panel A — shipping only)
+### Update-in-profile toggle (Panel A)
 
 A checkbox at the bottom of the Panel A form:
 
 - **Field name**: `update_address_in_profile`, value `1`.
-- **Default**: unchecked. The platform reads this via a presence check (request.has) — an unchecked checkbox is not submitted at all.
-- **Effect**: when checked AND the order's shipping address has a saved-profile link, the changes also propagate to the customer's saved shipping address; when unchecked, only the order's snapshot updates.
+- **Default**: unchecked.
+- **Effect** (shipping): when checked, the address is also written to the customer's saved shipping addresses; when unchecked, only the order changes. The billing form shows the same checkbox, but a billing save ignores it.
 
 See [[orders-address-edit-propagation]] for the full propagation rules (including the asymmetric automatic billing propagation).
 
@@ -109,7 +110,7 @@ The two shapes diverge in three places:
 
 - Shipping has the shipping-method radio row (when the courier supports offices / lockers); billing never does.
 - Billing has four extra company fields (name, VAT, registration number, owner); shipping does not.
-- Shipping has the update-in-profile checkbox; billing does not need one — propagation is automatic.
+- Both show the update-in-profile checkbox; only a shipping save reads it (billing propagates automatically).
 
 ### Phone field is the same widget as the customer profile
 
@@ -121,13 +122,12 @@ The City field has Google Places autocomplete when the merchant has configured a
 
 ### Required vs optional
 
-The required fields (First name, Last name, Country, City, Postal code, Street, Street number, Phone) match the storefront's checkout requirements. Optional fields (Additional info, all four billing company fields) can be left empty without blocking save. For non-Bulgarian merchants the company fields may not apply at all; for Bulgarian merchants, the VAT + Registration number + Owner triplet is normally required for VAT-registered B2B invoicing — but the form does NOT enforce this at the field level. The merchant verifies completeness against the invoice rules separately.
+First name, Last name, Country, State, City, Postal code, Street, Street number and Phone are required. **Additional info** and the four company fields follow the store's checkout field settings ([[settings-cart-checkout-fields]]): Company name and Company VAT identification number are required unless set to optional or hidden; Company registration number and Company owner only when set to required.
 
 ### Smarty + jQuery + AJAX panels
 
 - Forms open as slide-from-right panels (`data-ajax-panel`).
 - Submission uses `ajaxForm`.
-- The update-in-profile toggle uses the jQuery `switchButton` plugin for the visual switch UI.
 - After save, the platform auto-cascades reload of the address card, summary, and history — see [[orders-address-edit-side-effects]].
 
 ## Related

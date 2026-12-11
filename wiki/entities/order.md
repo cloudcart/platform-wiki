@@ -4,7 +4,7 @@ nav_path: "Entity → Order"
 aliases: ["Order", "Order record", "Sale", "Purchase", "Поръчка", "Продажба"]
 tags: [orders, entity]
 created: 2026-05-21
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 8
 ---
 
@@ -24,7 +24,7 @@ This page is the **hub** for the Order entity. The substantive content lives in 
 - "Order record" — used internally when distinguishing the persisted entity from the in-progress cart.
 - "Sale" / "Purchase" — informal merchant language; "Top sales" reports and "Recent purchases" modules all surface Orders.
 - Bulgarian: "Поръчка" (the standard label), "Продажба" (used in some analytics labels).
-- Order numbers in the admin and emails are formatted as `#<id>` (e.g., `#12345`). The platform also stores a per-order `usn` (Unique Sale Number) used for store-specific identifiers (POS / external accounting) and an `increment_hash` used in the secure customer-facing order URL.
+- The admin shows orders as `#<id>` (e.g., `#12345`); customer emails, storefront order pages and invoices show the `id` or the `increment_hash`, per the **Order number** setting ([[settings-cart-limits-and-decrement]]). The platform also stores a per-order `usn` (Unique Sale Number) used for store-specific identifiers (POS / external accounting) and an `increment_hash` used in the secure customer-facing order URL.
 
 ## Key Attributes
 
@@ -35,7 +35,7 @@ Five aspect pages own the substantive attribute detail. This hub gives the top-l
 - [[order-entity-identifiers]] — the three identifiers (`id`, `usn`, `increment_hash`), the frozen-at-create snapshots (`currency`, `locale`, `unit_system`, `customer_geoip`, `customer_ip`), the customer-fields-as-snapshot rule, notes, and source attribution (`cart_id`, `campaign_id`, `manual`, `abandoned`).
 - [[order-entity-lifecycle]] — the 11 canonical statuses (4 positive + 7 negative), `status_fulfillment` independence, the `is_draft` sub-state, the three `validateChangeStatus` guards, auto-promotion to `completed`, banned-IP auto-cancel, fulfillment-removal walk-back, archive status gating.
 - [[order-entity-money]] — totals (`price_subtotal`, `price_products_subtotal`, `price_total`, `weight`, `vat_included`), payment records (zero-or-more with their own status), manual "Mark paid" semantics, invoice / credit / receipt issuance and numbering, currency lock at create time, discount uses-counter rule.
-- [[order-entity-side-effects]] — `order.created` / `order.updated` / `order.deleted` webhook fan-out, `notify_customer` flag (and the digital-products exception), moderator lock (7 minutes via `lock_orders_time`, on Settings → General), archive as the only cleanup (orders are never deleted), address-edit as snapshot, open-ended meta-keys (`is_draft`, `is_admin`, `integration`, `restore_source`).
+- [[order-entity-side-effects]] — `order.created` / `order.updated` webhook fan-out, `notify_customer` flag (and the digital-products exception), moderator lock (7 minutes via `lock_orders_time`, on Settings → General), archive as the only cleanup (orders are never deleted), address-edit (shipping a snapshot, billing propagates), open-ended meta-keys (`is_draft`, `is_admin`, `integration`, `restore_source`).
 - [[order-entity-api-access]] — JSON-API v2 `/api/v2/orders` endpoint: read + limited mutation (PATCH `status` / `note_administrator` / `notify_customer`, POST/DELETE `order-fulfillment`), forbidden operations (POST order, DELETE order, payment actions), same-side-effects principle, `api2` acting namespace on history rows.
 
 ### Top-level shape (orientation only)
@@ -74,7 +74,7 @@ The order also has **meta-data rows** (`order_meta`) keyed by string — used fo
 - [[orders-subscriptions]] — recurring orders.
 - [[customers-details-orders]] — per-customer order list (same data, different filter).
 - [[analytics-orders-by-country]] / [[analytics-orders-by-social-source]] / [[analytics-percentage-of-orders]] / [[analytics-average-order-value]] — analytics dashboards aggregating orders.
-- [[settings-statuses]] — the taxonomy that defines status / payment-status / fulfillment-status labels and customer-notification toggles.
+- [[settings-statuses]] — the taxonomy that defines status / payment-status / fulfillment-status labels.
 
 ## Related
 
@@ -103,7 +103,7 @@ The order also has **meta-data rows** (`order_meta`) keyed by string — used fo
 ### Settings & integrations
 
 - [[settings-statuses]] — taxonomy + counted-status configuration (a status carries only a name — no per-status notification toggle).
-- [[settings-hooks]] — `order.created` / `order.updated` / `order.deleted` webhook events.
+- [[settings-hooks]] — `order.created` / `order.updated` webhook events.
 - [[settings-banned-ip]] — auto-cancel rules that act on incoming offline-payment orders.
 - [[settings-staff]] — moderator lock + per-staff order visibility rules.
 - [[settings-cart]] — `order_complete`, `order_status_for_quantity_decrease`.

@@ -7,7 +7,7 @@ aliases: ["Vendor rules", "Vendor deletion", "Vendor landing page", "One vendor 
 tags: [products, vendors, manufacturers, brands, business-rules, plan-gates, api]
 plan_gates: ["vendors"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 10
 ---
 
@@ -39,7 +39,9 @@ Each product is assigned to **exactly one** vendor (a single-select on the produ
 
 ### Vendor landing page on the storefront
 
-CloudCart auto-generates a vendor landing page at `/vendor/<url-handle>` listing every product assigned to that vendor, with the vendor's name, description, and logo at the top. The page is SEO-indexed; the SEO title and description from [[products-vendors-editor]] control its meta tags. See [[storefront-vendor]] for the public page.
+CloudCart auto-generates a vendor landing page at `/vendor/<url-handle>` listing the vendor's products that are visible in the store, with the vendor's name, description, and logo at the top. The page is SEO-indexed; the SEO title and description from [[products-vendors-editor]] control its meta tags. See [[storefront-vendor]] for the public page.
+
+A vendor has no active / hidden switch of its own. Its page answers as long as the vendor exists, also when all its products are hidden (the page then lists no products); only a deleted vendor or an unknown handle gives the page-not-found error. Whether the vendor appears in the storefront vendors directory depends on its products and the store's listing engine; the rules are on [[vendors-list]].
 
 ### Deletion is blocked while products are attached
 
@@ -59,11 +61,10 @@ Two vendors cannot share a URL handle. A handle already in use is either auto-su
 
 When a vendor's **name** changes — and only the name — the listing engine runs a batched background patch that re-syncs the vendor field on every product variant tied to that vendor. Purely visual edits (logo, SEO) skip this heavy re-index. Because the re-sync is queued, a renamed vendor can take a short while to appear updated across storefront listings and search.
 
-When a vendor is **deleted**, a delayed background patch zeroes out the vendor reference on any orphaned product rows in the search index, keeping storefront search consistent — though in practice the merchant cannot delete a vendor that still has products attached.
+When a vendor is **deleted**, a delayed background patch clears the vendor from any leftover search-index rows.
 
 ### Side effects on save / delete
 
-- **Search re-index** — the storefront search reflects vendor changes after the queued re-index runs.
 - **Vendor landing-page cache** — flushed on save / delete so the next customer visit sees the new content.
 - **Lifecycle events** — every create / edit / delete fires the vendor lifecycle events that downstream consumers subscribe to (webhooks, audit log, integration sync). See [[settings-hooks]].
 
@@ -79,7 +80,7 @@ This feature is gated by one plan-feature (see [[plan-gates]], [[plan-vs-feature
 |---|---|---|
 | `vendors` | Numeric (max vendors) | Per-plan cap on the total number of vendor records the merchant can own. Creating a vendor counts toward this cap; hitting it surfaces the pack-purchase upsell at [[plan-features]] with *"You reached the limit of feature Vendors - <N>"*. Per-plan add-on packs can stack on the plan base. |
 
-Because the cap is numeric, exhausting it surfaces the per-feature upsell modal at [[plan-features]]. Editing or deleting existing vendors is unaffected — only **creates** are blocked. See [[plan-vs-feature-pack]] for the pack-vs-upgrade decision.
+Editing or deleting existing vendors is unaffected — only **creates** are blocked.
 
 ## Programmatic access (JSON-API v2)
 

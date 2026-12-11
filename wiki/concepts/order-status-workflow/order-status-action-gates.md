@@ -5,7 +5,7 @@ aliases: ["Order action gates", "What can I do per status", "Edit gate", "Refund
 tags: [orders, statuses, gates, actions, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -38,7 +38,7 @@ Not covered here:
 ## Contrasts
 
 - **Action gate vs transition rule** — transitions ([[order-status-transitions]]) are blocked by five specific rules; actions are gated per current status, which is the tighter constraint.
-- **Order-status-driven gate vs payment-status-driven gate** — Edit / Cancel / Mark as Completed / Issue credit note are gated by **order** status; **Refund** is gated by **payment** status ([[payment-status]]).
+- **Order-status-driven gate vs payment-status-driven gate** — Edit / Cancel / Mark as Completed / Issue credit note are gated by **order** status; **Refund** and **Mark as Paid** are gated by **payment** status ([[payment-status]]).
 - **Credit-note gate (compound)** — requires BOTH the order to be in `cancelled` / `refunded` AND `invoice_number` to be populated. Either condition alone is insufficient.
 - **UI bulk action vs underlying endpoint** — the bulk ribbon exposes only "Mark as completed"; the endpoint behind it accepts the same merchant-pickable set the dropdown shows, and rejects the 5 gateway-driven statuses.
 - **Cancel that restocks vs cancel that doesn't** — Cancel is never refused for stock reasons; but a deleted product / `tracking = no` line is skipped silently, so the cancel succeeds with no stock returned.
@@ -51,14 +51,16 @@ Action gates apply on every order-management surface — the per-order action bu
 
 | Action | Status required |
 |--------|----------------|
-| **Edit line items / customer / address** | `pending`, `paid`, `authorized` |
-| **Mark as Paid** | Any non-paid status (typically `pending` / `authorized`); subject to payment-gateway readiness |
+| **Edit line items** | `pending`, `paid`, `authorized`, while the order has no invoice number |
+| **Edit customer info** | `pending`, `paid`, `disputed`; an invoice does not block it — see [[orders-customer-change]] |
+| **Edit addresses** | Shipping: until the order is `completed` or fulfilled. Billing: also blocked once an invoice number exists — see [[orders-details-addresses]] |
+| **Mark as Paid** | Gated by the **payment**: an offline method whose payment is still `requested` / `pending` — see [[orders-payment-mark-paid]] |
 | **Capture authorisation** | `authorized` |
 | **Refund** | `paid` (or any status where a payment record is in `completed` state — see [[order-status-action-gates-refund-credit-note]]) |
 | **Mark as Completed** | `paid` **OR** `status_fulfillment = fulfilled` — either one is enough. Only an order that is *neither* is refused (auto-promotion handles the `paid` + `fulfilled` case if `order_complete = 1` — see [[order-status-auto-transitions]]) |
 | **Cancel order** | Status pill: any status except `paid` / `completed`, never stock-gated. One-click menu item: `pending` with enough stock only — see [[order-status-transitions]] |
-| **Issue invoice** | Any status with payment captured (varies by store invoicing settings on [[settings-invoicing]]) |
-| **Issue credit note** | `cancelled` OR `refunded` AND `invoice_number` is populated — see [[orders-credit]] |
+| **Issue invoice** | Order is `paid` / `completed`, fulfilled, or digital-only, with invoicing on ([[settings-invoicing]]) — see [[orders-invoice-single-eligibility]] |
+| **Issue credit note** | `invoice_number` is populated; the whole-order note also needs `cancelled` OR `refunded` — see [[orders-credit-eligibility]] |
 | **Issue receipt** | Any status with payment captured |
 | **Any status change at all** | Blocked outright while the order is archived, and while it is a cancelled / refunded order carrying a return or credit number (the reversal lock) — see [[order-status-negative-semantics]] |
 | **Bulk status change (from list)** | UI ribbon exposes "Mark as completed"; the endpoint accepts the merchant-pickable set only |
@@ -73,7 +75,7 @@ Once the order is `completed` or in a negative status ([[order-status-negative-s
 ### Useful examples
 
 - **Credit note for a refunded order.** Order is `paid` with an invoice issued → merchant clicks **Refund** → status flips to `refunded` → the **Issue credit note** button on [[orders-credit]] is now enabled (status `refunded` + invoice number present).
-- **Line-item edit lockout.** Adding a line to a `completed` order is refused (edits need `pending`, `paid`, or `authorized`). The merchant either moves the order back to `paid` (allowed — no rule blocks `completed → paid`, see [[order-status-transitions]]), edits, and re-marks `completed`; or cancels and creates a new order for the extra items. Note that "cancel and redo" is not available once a credit note or return exists on the order — the reversal lock has closed it.
+- **Line-item edit lockout.** Adding a line to a `completed` order is refused (edits need `pending`, `paid`, or `authorized`, and no invoice number). The merchant either moves the order back to `paid` (allowed — no rule blocks `completed → paid`, see [[order-status-transitions]]), edits (only if the order has no invoice number yet), and re-marks `completed`; or cancels and creates a new order for the extra items. Note that "cancel and redo" is not available once a credit note or return exists on the order — the reversal lock has closed it.
 - **Refund without invoice.** A refund on an order that never had an invoice succeeds (the refund gate is payment-driven), but the credit-note button stays disabled — the gate requires `invoice_number` populated. The merchant must issue an invoice first (itself possibly blocked per [[settings-invoicing]]), then the credit note.
 
 ## Related

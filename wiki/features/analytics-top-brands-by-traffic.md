@@ -7,7 +7,7 @@ aliases: ["Manufacturers by traffic", "Vendors by traffic", "Top vendors by traf
 tags: [analytics, ccanalytics, brands, vendors, traffic, top-brands-by-traffic]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
 # Manufacturers by traffic
@@ -89,9 +89,9 @@ Traffic boxes have **no status-filter alert** (no order data involved).
 ### Export flow
 
 1. Click **Export** → if compare ≠ `no`, a modal opens with an *"Include comparison data (separate csv file)"* checkbox; otherwise straight to 2FA.
-2. **CC2FaAction modal** ([[account-cc2fa]]) — 6-digit code (email/TOTP); if 2FA is off on the account, it auto-submits with code `cc`.
+2. **CC2FaAction modal** ([[account-cc2fa]]) — a code only while CloudCart's code step is on ([[csv-exports]]).
 3. The export is queued; a toast shows *"The export is being processed. You will receive an email with the download link."*
-4. The merchant gets an email with the CSV(s); the file also appears in [[settings-import-history]].
+4. The merchant gets an email with the CSV(s); the file also appears in Settings → Files ([[settings-files-tabs]]).
 
 Export limit: **150 000 rows**.
 

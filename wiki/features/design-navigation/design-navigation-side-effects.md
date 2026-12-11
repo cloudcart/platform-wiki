@@ -7,7 +7,7 @@ aliases: ["Navigation side-effects", "Menu cache invalidation", "boarding_menus"
 tags: [design, navigation, menus]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 # Navigation — save-time side-effects
@@ -16,7 +16,7 @@ source_count: 1
 
 ## Purpose
 
-Every save / edit / delete / reorder on the Navigation screen triggers a set of side-effects that the merchant does not see directly but that explain behaviour they DO observe — the storefront menu updating within seconds, the onboarding checklist ticking off, and the theme-gated icon picker appearing or disappearing. This page collects those side-effects plus the access requirement for the screen.
+Every save / edit / delete / reorder on the Navigation screen triggers a set of side-effects that the merchant does not see directly but that explain behaviour they DO observe — the storefront menu changing on the next freshly built page, the onboarding checklist ticking off, and the theme-gated icon picker appearing or disappearing. This page collects those side-effects plus the access requirement for the screen.
 
 ## Where to find it
 
@@ -24,7 +24,7 @@ These behaviours fire automatically on any change under Sidebar → **Design** �
 
 ## What the merchant can do here
 
-- Rely on the storefront menu reflecting any change within seconds, with no manual cache-clear step.
+- Rely on every page rendered after a change showing the new menu, with no manual cache-clear step (guests on a cached copy: up to 20 minutes).
 - Complete the "set up your menus" onboarding step simply by adding or editing one menu item.
 - Attach a Font Awesome icon to a menu item — but only on themes that advertise icon support.
 
@@ -43,7 +43,7 @@ This aspect surfaces no merchant-editable fields. The only user-visible control 
 
 ### Cache invalidation on every save
 
-Every save / delete / reorder regenerates the merchant's site cache key, so every page rendered afterwards shows the new menu. There is no clear-cache button, and guests may get a cached page for up to 20 minutes ([[storefront-arch-caching-invalidation]]).
+Every save / delete / reorder regenerates the merchant's site cache key, which renews the cached menu and theme fragments, so every page built afterwards shows the new menu (a signed-in admin or customer sees it at once). The full-page copies already stored are not cleared: a guest served one sees the new menu when it expires (up to 20 minutes), a crawler within 1–2 days. There is no clear-cache button; the Admin GraphQL `purgeStorefrontCache` mutation drops the stored copies ([[storefront-arch-caching-invalidation]]).
 
 ### Onboarding flag side-effect
 
@@ -51,7 +51,11 @@ Successfully adding or editing a menu item sets the merchant-level setting `boar
 
 ### Icon support is theme-gated
 
-The **Icon** picker only appears in the form when the active theme advertises `functions.navigations.icon.status = true` in its theme config. Themes that don't advertise this (e.g., a theme using only text menus) hide the field entirely. The icon catalogue is the platform's bundled Font Awesome library (Pro / Regular). Theme choice is set on [[design-themes]].
+The **Icon** picker only appears in the form when the active theme advertises `functions.navigations.icon.status = true` in its theme config. Among the catalogue themes, Themex, Virtuoso and Happydreams declare it; Motivation (`knowledge-freedom`) and the other catalogue themes do not, and hide the field. The Add link form of the store's own admin shows whether the active theme offers it. The icon catalogue is the platform's bundled Font Awesome library (Pro / Regular). Theme choice is set on [[design-themes]].
+
+### What a menu item shows on the storefront
+
+The shared storefront menu template, and Motivation's own, render each item as its name, preceded by its icon when one is set, with a down-arrow on items that have children. They render no image of the linked category: a category's image appears on category cards and listings, not in the main menu.
 
 ### Permission
 
@@ -66,4 +70,4 @@ Access to the Navigation screen requires the storefront-design permission within
 
 ## Open questions
 
-- 📡 **Multi-language menus.** With `multylang` installed, each menu item carries per-language `name` translations via the language switcher. GraphQL-resolvable: query whether the `multylang` app is installed on this merchant's store.
+- None.

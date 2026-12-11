@@ -5,7 +5,7 @@ aliases: ["Theme customization plan gating", "Theme Editor plan gate", "Custom C
 tags: [design, theme, customization, plans, permissions, concepts]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -27,8 +27,8 @@ The two relevant control surfaces:
 Covered:
 
 - The plan-feature surface for each layer (free vs paid themes; what `storefront_builder` actually gates).
-- The staff-permission surface (`store.builder` for Editor + Custom CSS/JS).
-- The "no application-layer size cap" rule for Custom CSS/JS.
+- The staff-permission surface (`store.builder` for the Theme Editor).
+- The 60,000-character size cap for Custom CSS/JS.
 - Where the gates DO and DO NOT bite.
 
 Not covered here:
@@ -50,7 +50,7 @@ The gates apply across these surfaces:
 
 - [[design-themes]] — paid themes go through the theme purchase flow.
 - [[design-theme-editor]] — `store.builder` permission required to reach `/admin/builder`.
-- [[design-custom-assets]] — `store.builder` permission required to reach `/admin/design/custom-assets`.
+- [[design-custom-assets]] — no permission of its own; reachable by every staff member who sees the Design menu.
 - [[plan-features]] — the `storefront_builder` feature gates the page-builder type on Landing pages, NOT the Theme Editor.
 - [[marketing-landing-pages]] — where `storefront_builder` actually bites.
 
@@ -71,11 +71,11 @@ The `unpaid_template` flag on the merchant's site tracks an installed-but-unpaid
 - **The Theme Editor's variable values save endpoint** has no server-side range check — the merchant is trusted to stay within reasonable values. `(verify)` — exact validation behaviour.
 - Whether any plan tier hides the Editor entirely is **`(verify)`** — the controller-level check is the staff permission, not a plan feature.
 
-### Layer 3 — Custom CSS/JS — `store.builder` permission
+### Layer 3 — Custom CSS/JS — no permission of its own
 
 - **No plan-feature check** at the controller level.
-- **Open to every staff member** with `store.builder` (the same permission as Layer 2).
-- **No size cap** is enforced at the application layer; the underlying database column is `longText` (up to ~4 GB). The practical limit is whatever the storefront can deliver without performance regressions — large blobs add bytes to every storefront page.
+- **Open to every staff member who sees the Design menu**: the screen has no staff permission of its own, and its sidebar link shows whenever the Design menu does ([[design-custom-assets-storage]]).
+- **Size cap: 60,000 characters**, from the screen and from the admin GraphQL API alike; past 3,000 characters the screen recommends a linked file instead, because the code adds bytes to every storefront page ([[theme-customization-custom-assets]]).
 - **Concurrent editing** uses last-write-wins (no locking) — two staff editing the Custom CSS/JS textarea simultaneously will lose one of their changes when saving.
 
 ### The `storefront_builder` plan feature — what it actually gates
@@ -94,7 +94,7 @@ See [[plan-gates]] for the full feature catalogue and how it's enforced.
 
 ### Rule: Neither the Theme Editor nor Custom CSS/JS is plan-gated at the controller level
 
-Both surfaces are open to any staff member with the `store.builder` permission. Plan-tier gating is not enforced by the controllers — the merchant's plan does not directly hide these screens.
+The Theme Editor is open to any staff member with the `store.builder` permission, Custom CSS/JS to any staff member who sees the Design menu. Plan-tier gating is not enforced by the controllers — the merchant's plan does not directly hide these screens.
 
 ### Rule: `storefront_builder` gates Landing pages, not the Theme Editor
 

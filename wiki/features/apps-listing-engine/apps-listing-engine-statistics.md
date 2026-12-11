@@ -7,7 +7,7 @@ aliases: ["Listing Engine Statistics", "Search index statistics", "Out of sync b
 tags: [apps, search, infrastructure, the search index, indexing, statistics]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -27,7 +27,7 @@ Sidebar → Apps → **Listing Engine** → Settings/Statistics (`/admin/apps/li
 
 - **Read the indexed-vs-database counts** per entity type.
 - **See the sync status badge** (Synced / Out of sync) per entity type.
-- **Decide whether a re-index is needed** — the dashboard is the signal; the action lives on [[apps-listing-engine-reindex]].
+- **Re-sync categories or vendors** — the **Synchronize {type}** icon on the Categories or Vendors card, shown only while that card is Out of sync, re-sends that type at once (*"{type} synchronized successfully"*). Variants have no icon; a full re-index is described on [[apps-listing-engine-reindex]].
 
 ### What the merchant CANNOT do here
 
@@ -41,18 +41,16 @@ Sidebar → Apps → **Listing Engine** → Settings/Statistics (`/admin/apps/li
 Each indexed entity type displays a card with:
 
 - **Indexed count** — number of records in the CC Search Engine index. Display format: *"CC Search Engine: {count}"*.
-- **Database count** — number of records in the CloudCart database. Display format: *"CC db storage: {count}"*.
+- **Database count** — the number of the store's records of that type in the database, counted as a whole, not product by product. Display format: *"CC db storage: {count}"*.
 - **Status badge**:
-  - **Synced** (green) — counts match; search engine reflects current DB state.
-  - **Out of sync** (orange) — counts diverge; a re-index is needed to bring search results current.
+  - **Synced** (green) — the two numbers are equal.
+  - **Out of sync** (orange) — the two numbers differ.
 
-### Indexed entity types — exactly three
+The badge compares totals only. **Synced** does not mean that one product's or one category's indexed data is current, and a single product's change does not alter the totals.
 
-The product-listing config registers **three** searchable model types and no others:
+### Indexed entity types
 
-- `categories`
-- `vendors`
-- `variants`
+The cards are `categories`, `vendors` and `variants`, plus `search_pins` (the pinned search results) on stores with the search app ([[apps-advanced-search]]).
 
 **Products are NOT indexed directly** — they are represented through their variants, the leaf-level entity that is actually searched. Tags, properties, blog articles, and smart collections are NOT separately indexed; they are searched via the variant's denormalised data (tags appear ON variants for filtering). So the dashboard shows counts for variants, categories, and vendors — that is the complete list.
 
@@ -69,7 +67,7 @@ The Statistics page constantly compares indexed-count vs database-count per enti
 - A batch job failed partway.
 - the search index was down during an update.
 
-Critically, the badge is **informational only**. There is **no automatic full re-index** triggered when divergence is detected. The platform does keep the index current reactively per change (see [[apps-listing-engine-reindex]] for the event-driven jobs), but reconciling a drift shown here requires the merchant to click "Re-index".
+The badge is **informational only**: no full re-index starts when the numbers differ. The index is kept current per change ([[apps-listing-engine-reindex]]); a drift shown here is reconciled by the card's Synchronize icon (categories, vendors) or by a full re-index.
 
 ### Per-site scoping — isolated indexes for multi-store
 

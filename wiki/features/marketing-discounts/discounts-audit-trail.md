@@ -7,7 +7,7 @@ aliases: ["Discount audit trail", "Discount webhook events", "discount.created",
 tags: [marketing, discounts, promotions, webhooks, audit, change-log]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -46,9 +46,9 @@ The merchant's only option for change tracking is to subscribe to `discount.upda
 
 | HookEvent | When it fires | Payload | Plan-gating |
 |-----------|---------------|---------|-------------|
-| `discount.created` | A discount is created through the form or JSON-API (any type). | The Discount record. | Via [[settings-hooks]]. |
-| `discount.updated` | A discount record is saved through the form or JSON-API. The Active switch, bulk status, the expiry sweep and the uses recount send none. | The updated Discount. | Via [[settings-hooks]]. |
-| `discount.deleted` | A discount is deleted through JSON-API. A list delete sends none. | The deleted Discount's last state. | Via [[settings-hooks]]. |
+| `discount.created` | A discount is created through the form, JSON-API or the Admin GraphQL API (any type). | The Discount record. | Via [[settings-hooks]]. |
+| `discount.updated` | A discount record is saved through the form, JSON-API or the Admin GraphQL API. The Active switch, bulk status, the expiry sweep and the uses recount send none. | The updated Discount. | Via [[settings-hooks]]. |
+| `discount.deleted` | A discount is deleted from the admin list (one row or bulk), through JSON-API or with the Admin GraphQL `discountsBulkDelete`. One event per discount. | The deleted Discount's last state. | Via [[settings-hooks]]. |
 
 ### Order discount records (per-redemption)
 
@@ -87,11 +87,11 @@ The counter counts an order only when it is in one of the **counted statuses** (
 
 ### Deleting keeps historical order-discount rows
 
-Deleting does NOT delete historical order-discount rows (preserved for accounting + analytics — [[analytics-top-order-discounts]] continues to show the deleted discount's redemptions, cached by name or shown as "Unknown discount #ID"). Its targets, customer_groups, customers, per-variant fixed rows and Code PRO codes go with it (verify).
+Deleting does NOT delete historical order-discount rows (preserved for accounting + analytics — [[analytics-top-order-discounts]] continues to show the deleted discount's redemptions, cached by name or shown as "Unknown discount #ID"). Its targets, customer_groups, customers, per-variant fixed rows and Code PRO codes go with it (verify), and a Quantity discount's tiers are removed, so the product can take a new Quantity discount.
 
 ### Status-change event side-effect chain
 
-Saving a discount through the form or JSON-API fires more than just the webhook — it triggers a side-effect chain. The Active switch, bulk status and list delete run none of it:
+Saving a discount through the form or JSON-API fires more than just the webhook — it triggers a side-effect chain. The Active switch and bulk status run none of it; a list delete sends `discount.deleted` and runs no rebuild:
 
 1. The webhook (`discount.created` / `discount.updated`) is dispatched.
 2. The per-product attachment regen job is queued — see [[discounts-storefront-display]].
@@ -116,7 +116,6 @@ The webhook receivers do NOT block any of these — webhooks fire in the same tr
 - [[json-api-v2]] — programmatic CRUD that fires the same events.
 - [[analytics-top-order-discounts]] — top order-level discount redemptions.
 - [[analytics-top-order-product-discounts]] — top product-level discount redemptions.
-- [[settings-statuses]] — `discounts_used_statuses` setting.
 - [[order-processing-pipeline]] — status transitions that drive `uses` ticking.
 
 ## Open questions

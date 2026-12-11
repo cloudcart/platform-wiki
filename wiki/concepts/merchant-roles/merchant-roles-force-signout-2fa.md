@@ -5,7 +5,7 @@ aliases: ["Force sign out", "Mass logout", "sessionKeyGuard rotation", "Two-fact
 tags: [access, security, 2fa, sessions, admin, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -20,27 +20,18 @@ Two mechanisms protect admin sessions from credential leaks and unauthorised acc
 1. **Force sign out** — an Owner-only button on [[settings-staff]] that mass-invalidates **every** admin session in one click. Immediate, audit-friendly. Deletes session records, invalidates the 2FA session layer, and signs the Owner out as a side effect.
 2. **Two-factor authentication (2FA)** — per-admin-account verification on sensitive actions. Two channels: **email two-factor** (sent while CloudCart's platform switch is on) and **authenticator-app TOTP** (opt-in).
 
-A third, lower-friction option — `sessionKeyGuard` cookie-name rotation on [[settings-general]] — achieves a similar end-result by making existing cookies stop being recognised. Less immediate, but useful when the merchant doesn't want to sign the Owner out.
+A third option — `sessionKeyGuard` rotation on [[settings-general-security-key]] — ends every admin session too, the rotating admin's own included.
 
 ## Scope
 
-What this page covers:
-
-- Force sign out — what it kills, what it doesn't.
-- `sessionKeyGuard` rotation as a softer alternative.
-- The two 2FA channels (email vs authenticator app).
-- Which sensitive actions trigger a 2FA challenge.
-- The 2FA check that lets a fresh challenge cover the next action.
-
-Not covered here:
+Covered: Force sign out, `sessionKeyGuard` rotation, what the admin does with a session it no longer recognises, the two 2FA channels and the actions that trigger a challenge. Not covered here:
 
 - The 2FA setup UI (QR code scan, recovery codes) — see [[account-cc2fa]], [[account-cc2fa-email]], [[account-cc2fa-codes]].
-- The Moderator Edit modal's dynamic 2FA gate — covered in [[merchant-roles-moderator]] (the contrast between self / Owner-on-other / Moderator-on-Moderator).
 - API-Key / PAT revocation (not affected by Force sign out) — see [[merchant-roles-api-access]].
 
 ## Contrasts
 
-- **Force sign out vs `sessionKeyGuard` rotation** — both invalidate admin sessions. Force sign out is **Owner-only, immediate, audit-friendly** (button on [[settings-staff]] header). Session key rotation is on [[settings-general]] (Security box) and **rotates the cookie name pattern** so existing cookies stop being recognised — less immediate but doesn't require signing the Owner out.
+- **Force sign out vs `sessionKeyGuard` rotation** — both end admin sessions: Force sign out is Owner-only and immediate on [[settings-staff]]; the rotation on [[settings-general-security-key]] also signs out the admin who rotates the key.
 - **Force sign out vs API-Key revocation** — Force sign out only kills human-facing browser sessions. It does **NOT** revoke API Keys or PAT Tokens — those are separate credentials with their own revocation surfaces ([[settings-api-keys]] / [[settings-pat-tokens]]). See [[merchant-roles-api-access]].
 - **Email two-factor vs authenticator-app TOTP** — email two-factor follows a CloudCart platform switch, not a merchant setting. Authenticator-app TOTP is **opt-in** via the Configure button in the Edit modal; once configured, login defaults to the authenticator-app code (faster than email).
 - **Fresh 2FA check vs every-action challenge** — once an admin passes a 2FA challenge in the current session, the 2FA check lets the next sensitive action consume the flag instead of triggering a new challenge.
@@ -55,7 +46,7 @@ The Owner clicks Force sign out on [[settings-staff]] header. The action:
 - Invalidates the 2FA session layer (every admin must re-pass 2FA on next login).
 - Forces a page reload that signs the Owner out too — they re-enter the login flow on next click.
 
-This is the right button to use after a suspected credential leak, when a Moderator leaves the company in a hurry, or after a shared-laptop scenario. The audit signal is clean — one timestamp, all sessions gone.
+It fits a suspected credential leak, a Moderator leaving in a hurry, or a shared laptop.
 
 **What Force sign out does NOT do:**
 
@@ -65,13 +56,10 @@ This is the right button to use after a suspected credential leak, when a Modera
 
 ### `sessionKeyGuard` rotation — softer alternative
 
-[[settings-general]] has a Security box with a session-key-rotation action (`sessionKeyGuard`). This rotates the cookie name pattern so any existing session cookie on a remote browser stops being recognised by the server. Effect:
+[[settings-general-security-key]] has a session-key-rotation action (`sessionKeyGuard`). After it, the admin no longer recognises any existing admin session. Effect:
 
-- Existing sessions silently stop working on the next request.
-- The acting Owner can keep their current session (depending on which path the rotation flow takes — verify).
+- Existing sessions stop working on their next request, the rotating admin's own session included: their next request goes to the login screen.
 - No "everyone is signed out right now" page-reload event.
-
-Use this when the merchant wants to invalidate stray sessions without the disruption of the Owner getting kicked out.
 
 ### 2FA channels — email vs authenticator app
 
@@ -86,18 +74,19 @@ The configuration screens live on [[account-cc2fa]], [[account-cc2fa-email]], [[
 
 Certain actions trigger an extra 2FA prompt above the standard login challenge:
 
-- **Creating a Moderator** — action `create_moderator`. The Owner must pass a 2FA challenge; on success, a one-time hash is issued and the create endpoint verifies it. See [[merchant-roles-moderator]] for the full 3-gate Create flow.
-- **Editing a Moderator** (in many cases) — the gate is decided dynamically based on who's editing whom. See [[merchant-roles-moderator]] § Edit modal — 2FA gate decided dynamically.
+- **Creating a Moderator** — action `create_moderator`. Where CloudCart's e-mail sign-in is on, the Owner passes a 2FA challenge (no code where it is off); a one-time hash is issued and the create endpoint verifies it. See [[merchant-roles-moderator]] for the full 3-gate Create flow.
 - **Changing an admin's password** — typically gated by 2FA on the acting user's side if they have an authenticator app configured.
 
 If the acting user has a fresh 2FA check (just passed a challenge in the current session), the gate is consumed and skipped for the immediately-following sensitive action.
 
+### When a session is no longer recognised
+
+However the session ended (Force sign out, a session-key rotation, a session that lapsed, or a browser that no longer sends its session cookie), the admin answers the next request the same way. Opening or reloading an admin page goes to the login screen (`admin.login`), and after signing in the admin is taken back to that page. A request that an open screen makes in the background is refused, usually with HTTP 401 and the text `handle unauthorized`; an error reading *Request failed with status code 401* on an admin screen is that refusal.
+
 ## Why this matters to the merchant
 
-- **Operating without 2FA configured on the Owner account is risky for routine staff management.** Without an authenticator-app on the Owner, every Moderator-create / Moderator-edit falls back to email-only 2FA — slower, and vulnerable to a compromised email account.
-- **Force sign out is the right blast-radius for credential leaks.** Don't rely on telling staff to "log out and back in" — use the button.
-- **After Force sign out, walk the API-Key + PAT-Token lists too.** Programmatic credentials are unaffected by the button. See [[merchant-roles-api-access]].
-- **`sessionKeyGuard` rotation is the low-friction periodic-hygiene option.** Rotate it on a schedule (e.g., quarterly) to invalidate stale sessions without disrupting the Owner.
+- Without an authenticator app on the Owner, the Moderator-create code comes by email.
+- Force sign out leaves API Keys and PAT Tokens working; they are revoked on their own lists ([[merchant-roles-api-access]]).
 
 ## Related
 
@@ -111,4 +100,4 @@ If the acting user has a fresh 2FA check (just passed a challenge in the current
 
 ## Open Questions
 
-- ⏸️ Whether the Owner's own session survives a `sessionKeyGuard` rotation depends on which path the rotation flow takes (verify).
+- ✅ Resolved: a `sessionKeyGuard` rotation also ends the session of the admin who rotates the key.

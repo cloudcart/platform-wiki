@@ -7,7 +7,7 @@ aliases: ["Fast Order COD", "Fast Order payment", "Fast Order customer creation"
 tags: [apps, others, conversion, checkout, conversion-rate]
 plan_gates: ["checkout"]
 created: 2026-06-10
-updated: 2026-10-21
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -38,7 +38,7 @@ There is no separate screen for this logic — it runs server-side when a custom
 
 ### Strictly COD — no online-payment support
 
-The order is force-set to the COD payment provider. If COD isn't configured / active, the order doesn't get created. The merchant CANNOT use Fast Order with Stripe / PayPal / other online providers — the flow is hard-coded to COD. If the store has no active COD payment provider configured in [[settings-payment-providers]], Fast Order won't work.
+The order is force-set to the COD payment provider. The submission looks only for the active `cod` provider; other active providers (Stripe, PayPal, Borica…) are never used. With no active COD provider in [[settings-payment-providers]] no order is created, and the panel shows *"Order failed"* (*"Неуспешна поръчка"*).
 
 ### Payment flow: COD with full payment-gateway invocation
 
@@ -49,10 +49,6 @@ Even though the payment is COD, the platform still:
 4. Fires the `OrderCreated` event (which triggers downstream listeners: AdScout tracking, ERP push, email notifications, etc.).
 
 If the COD gateway throws an exception, the order is auto-CANCELLED with the exception message stored in `note_administrator`. The merchant sees these failures in the [[orders]] list.
-
-### Stripe / PayPal / other online providers — hard-blocked
-
-The submission specifically queries for the active `cod` provider only. Even if the merchant has Stripe / PayPal / Borica activated, Fast Order won't use them. If COD isn't configured, the save-order step returns null silently — the customer sees the success-but-failed view.
 
 ### Plan-tier gate: `checkout` feature must be enabled
 
@@ -73,6 +69,10 @@ The guest customer is created BEFORE the order — so an attempt that stops befo
 
 Through the Storefront API ([[headless-storefront-api]]), `fastOrderSubmit` does not look the entered e-mail up among existing accounts: a signed-in customer orders as themselves, and anyone else orders as a guest — an earlier guest record with the same e-mail is reused, as at the regular checkout.
 
+### Customer profiles and guest conversion
+
+The popup has no sign-in or registration step: it matches the e-mail as above. The submission runs the same pre-order step as the checkout, so with **Convert guests into members** (`guest_to_customer`) on and Customer profiles not set to guests only, the guest is converted as at the regular checkout ([[settings-cart-accounts-registration]]).
+
 ### Required-field defaults: name fallback is "anonymous"
 
 When the merchant has the `require_first_name` / `require_last_name` toggles OFF and the customer doesn't fill them in, the platform stores `first_name = 'anonymous'` and `last_name = 'anonymous'` on the new guest customer. This creates a pile of "anonymous anonymous" customers in [[customers]] for stores that only require email + phone. The merchant should turn ON these toggles if they need real names for fulfillment.
@@ -90,7 +90,7 @@ The Fast Order popup itself only captures email + (optional) phone + (optional) 
 - `phone` from the form.
 - `first_name` / `last_name` from the matched / created customer.
 
-There is NO street / house-number / city captured up-front — the courier's pickup or delivery flow downstream is expected to capture the precise address (e.g., the courier calls the customer on the phone number provided, or COD-on-delivery confirms address at handover). Merchants using couriers that require a complete address before pickup (Econt, DPD Bulgaria, etc.) should NOT rely on Fast Order alone — the order will be created with only a country + post-code + lat / lng address.
+There is NO street / house-number / city captured up-front, and the order is created with no shipping method ([[apps-fast-order-popup-flow]]). No courier is asked anything at submission, so a courier's own address matching (for example DPD Bulgaria finding the town from the post code and town name) and its cash-on-delivery cap play no part in creating the order. Both apply when the merchant completes the address and picks the courier on the order's page in the admin.
 
 Through the Storefront API ([[headless-storefront-api]]), `fastOrderSubmit` does not geolocate the visitor: the address holds the store's own country with the phone and name — no post code or coordinates.
 

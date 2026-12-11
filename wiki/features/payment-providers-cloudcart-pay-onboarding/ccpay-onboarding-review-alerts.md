@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay approval time", "CloudCart Pay case number", "Escalate 
 tags: [paymentproviders, payment-providers, cloudcart-pay, onboarding, review, notifications]
 plan_gates: []
 created: 2026-10-06
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -65,7 +65,7 @@ The compliance team is told when the account is submitted, when a request is ans
 
 ### No case number; asking about a long review
 
-The review has no case or ticket number. The account's reference is its **Connected Account ID** (ID на свързания акаунт), copied in step 1 ([[ccpay-onboarding-account-business-fields]]); the merchant quotes it to CloudCart support. The review is done by hand by the payment service provider's compliance team. The admin offers no contact with that team, no deadline and no review stage beyond the **Status** step ([[ccpay-onboarding-status-capabilities]]); CloudCart chases a waiting account itself, as above. What the reviewers need before activating card payments or payouts is their decision.
+The review has no case or ticket number. The account's reference is its **Connected Account ID** (ID на свързания акаунт), copied in step 1 ([[ccpay-onboarding-account-business-fields]]); the merchant quotes it to CloudCart support. The review is done by hand by the compliance team of Paypercut, the payment institution that runs CloudCart Pay; a request is cleared only once that team has looked at the answer. The admin offers no contact with that team, no deadline and no review stage beyond the **Status** step ([[ccpay-onboarding-status-capabilities]]); CloudCart chases a waiting account itself, as above. What the reviewers need before activating card payments or payouts is their decision.
 
 ### Account alerts
 

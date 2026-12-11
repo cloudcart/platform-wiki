@@ -5,7 +5,7 @@ aliases: ["Storefront request lifecycle", "Host to HTML", "Site resolver lifecyc
 tags: [storefront, smarty, lifecycle, routes, ajax, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-11
+updated: 2026-11-18
 source_count: 4
 ---
 
@@ -41,7 +41,7 @@ Not covered here:
 
 ## Contrasts
 
-- **`main`-layout dispatch vs raw template render** — most pages route through the page-dispatch helper, which always wraps the supplied view inside the `main` layout. The `/embed/*` routes may bypass this to render bare templates (verify).
+- **`main`-layout dispatch vs raw template render** — most pages route through the page-dispatch helper, which always wraps the supplied view inside the `main` layout. The `/embed/*` pages do not: they render in a layout of their own for the iframe, without the store's `main` layout.
 - **Three AJAX product-listing trees** — three parallel routes the merchant doesn't choose between (the active theme decides which it consumes):
   - `/ajax/<entity>/<slug>` — full HTML fragment (products + filters + pagination).
   - `/ajax-products/<entity>/<slug>` — products-only HTML fragment.
@@ -64,7 +64,7 @@ Customer: `/account`, `/account/orders`, `/account/order-view/{order_id}`, `/acc
 
 Static: `/page/{slug}`, `/blog`, `/blog/{filter}/{slug}`, `/article/{slug}`, `/contacts`, `/about`, `/stores`, `/store/{handle}`.
 
-Embedded: `/embed/product/{id}` (Buy Button), `/embed/checkout`, `/checkout-link/{variant_id?}`, `/restore-abandoned/{code}/{source}/{discount_code?}`, `/tracking/{hash}`.
+Embedded: `/embed/product/{id}` (Buy Button, [[buy-button-embed-runtime]]), `/embed/checkout`, `/checkout-link/{variant_id?}` ([[buy-button-checkout-link]]), `/restore-abandoned/{code}/{source}/{discount_code?}`, `/tracking/{hash}`.
 
 ### AJAX endpoints (XHR-only, no direct URL-bar entry)
 
@@ -106,4 +106,3 @@ Checkout sidebar:
 
 - **Whether the storefront request-stage order is documented as a canonical sequence** — per-route stages such as `uuid_generate`, `subscriber_uuid`, `TSStatistic`, `cart_cookie`, `XSS`, `robots`, `gdpr_policy_acceptances`, `postThrottle` are visible per-route but there's no single document listing the full sequence and what each does (verify).
 - **Whether the three parallel AJAX product-listing endpoint trees** (`/ajax/*`, `/ajax-products/*`, `/filters-ts/*`) are a deprecation path or a forever-three-flavours design (verify).
-- **Whether the embed routes (`/embed/*`) bypass the `main`-layout wrapping** and render bare templates (verify).

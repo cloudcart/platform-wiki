@@ -5,7 +5,7 @@ aliases: ["Import upsert", "Import provenance tags", "Imported with filter", "ap
 tags: [ops, imports, upsert, provenance, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -38,9 +38,8 @@ Not covered here:
 
 ## Contrasts
 
-- **Upsert vs create-only vs update-only** — most importers do upsert, with NO "update only" or "create only" toggle. Product CSV Import has no mode selector either and always creates; re-importing existing products makes duplicates.
-- **Per-task mapping vs reusable preset** — the column-to-field mapping is stored on the task row itself for resume support, but there is NO "save this mapping for next month's import" affordance. Each new import starts from scratch. Workaround: keep the source spreadsheet with the SAME column order across imports.
-- **Products provenance vs customer provenance** — the "Imported with" filter is currently implemented on [[products-products]] only. Customers list does NOT have an equivalent one-click filter today (verify).
+- **Upsert vs create-only vs update-only** — most importers do upsert, with NO "update only" or "create only" toggle. XML Import is the exception: its Step 1 **Action** is *Import and update* or *Update*, the latter skipping rows that match no product ([[apps-xml-import-wizard]]). Product CSV Import has no mode selector either and always creates; re-importing existing products makes duplicates.
+- **Per-task mapping vs reusable preset** — the mapping lives on the task; see *Field-mapping persistence* below.
 
 ## Where it applies
 
@@ -55,7 +54,7 @@ Provenance and upsert apply during **Stage 4 — Background processing** ([[impo
 ### Provenance fields per importer
 
 - **Products via CSV** — `app_import = 'csv-{taskId}-<source>'` is set on each imported product.
-- **Products via XML import / sync** — `xml_import_id` (the task ID), `xml_import_product_id` (the source-feed identifier), `xml_import_name` (the feed's product name) are set on each imported product.
+- **Products via XML import** — `xml_import_id` (the task ID), `xml_import_product_id` (the source-feed identifier), `xml_import_name` (the feed's product name) are set on each imported product. [[apps-xml-sync]] writes no provenance: a product it updates keeps the tags it already had (for example those of the XML Import task that created it), so "Imported with" cannot isolate products by sync task.
 - **Customers via CSV** — import-source fields are set on the customer record (verify per importer).
 - **Other entities** — carry similar provenance hints depending on the importer.
 
@@ -85,8 +84,8 @@ With no "update only" / "create only" toggle, the merchant who wants to ONLY add
 
 ### Example — re-running with corrected data
 
-1. Merchant runs a 500-row product CSV import. 487 succeed, 13 fail with "category not found".
-2. Merchant fixes the category slugs on the 13 failing rows.
+1. Merchant runs a 500-row product CSV import. 487 succeed, 13 fail.
+2. Merchant fixes those 13 rows. (A category name that does not exist is not a failure: the product CSV import creates the missing category — [[apps-csv-import-mapping-fields]].)
 3. Re-uploading the SAME 500-row CSV would NOT update anything: the new task matches nothing from the first one, so the 487 products would be created again as duplicates.
 4. Instead, the merchant imports a file holding only the 13 corrected rows. If the full file was already re-imported, filter the products list by the second task ("Imported with") and bulk-delete its duplicates.
 5. Both runs are visible in [[settings-import-history]] with their own task IDs and `app_import` provenance markers.

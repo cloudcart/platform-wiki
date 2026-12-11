@@ -4,7 +4,7 @@ nav_path: "Entity → Discount Code → Usage limits"
 aliases: ["Code usage cap", "max_uses", "uses counter", "Code redemption limit", "Counted-status increment", "Лимит на употреба на код", "Брояч на код"]
 tags: [entity, marketing, discounts, codes]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -38,7 +38,7 @@ The `uses` counter counts an order only when it is in one of the **counted statu
 
 The `uses` counter is **NOT incremented** on each new order. Instead it is **recomputed** on every order-status change by counting all counted-status orders that currently reference the discount or Code PRO code. Practical effect: cancelled or refunded orders **auto-decrement** the counter under the default statuses, on Container discounts too.
 
-An individual Container code has no counter: an order does not use it up, and it stays reusable until turned off or deleted, or until the Container's own `max_uses` is reached. `maxused_user` is counted separately: a cancelled order that was already fulfilled still counts there.
+An individual Container code has no counter: an order does not use it up, and it stays reusable until turned off or deleted, or until the Container's own `max_uses` is reached (a Container's caps are set only through the JSON-API v2 or the Admin GraphQL API; the admin's Container form has none). `maxused_user` is counted separately: a cancelled order that was already fulfilled still counts there.
 
 ### The interacting caps
 

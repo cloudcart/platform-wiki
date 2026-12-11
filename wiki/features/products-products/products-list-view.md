@@ -7,7 +7,7 @@ aliases: ["Products list", "Product list view", "Product table", "Product filter
 tags: [catalog, products, list, filters, table]
 plan_gates: ["products"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -31,7 +31,7 @@ Sidebar → Products → **Products**. URL `/admin/products` (the default route 
 
 ### Header
 
-The header shows the **counts** (*"Products: `<count>` / `<plan-allowed-max>`"*, *"Variants: `<count>`"*; tooltip *"Number of products you can create"*) with a green progress bar when the plan has a hard limit. **Add product** and **Import** (cloud-upload icon) open their popups (see [[products-list-view-create-and-import]]).
+The header shows the **counts** (*"Products: `<count>` / `<plan-allowed-max>`"*, *"Variants: `<count>`"*; tooltip *"Number of products you can create"*) with a green progress bar when the plan has a hard limit. Only the products figure is a plan limit; the variants figure is a count with no cap of its own, and variants never use up the products allowance. **Add product** and **Import** (cloud-upload icon) open their popups (see [[products-list-view-create-and-import]]).
 
 ### Search and filters
 
@@ -43,13 +43,13 @@ Above the table, the **Search and Filter** box takes a keyword (Enter) and opens
 
 | Filter | Options |
 |--------|---------|
-| **Quantity** / **Price** | Numeric / currency: Exactly / Not equal to / More than / Less than |
+| **Quantity** / **Price** | Numeric / currency: Exactly / Not equal to / More than / Less than. **Price** compares the product's lowest regular variant price; discounts are not taken into account, and no filter finds products on sale |
 | **SKU** / **Barcode** | Free-text contains |
 | **Tagged with** | Tag search, one tag |
 | **Manufacturer** | Multi-select, Includes / Does not include — searches [[products-vendors]] |
 | **Variant** | Single-select of a variant parameter (e.g. "Color") |
 | **Variant with parameter** | Pair: parameter + option (e.g. "Color" + "Red") — finds a specific variant value |
-| **Category** | Multi-select, Includes / Does not include — searches [[products-categories]] |
+| **Category** | Multi-select, Includes / Does not include — searches [[products-categories]]; a category also matches its subcategories |
 | **Product** | Single-product search (Includes / Does not include) |
 | **Brand** + **Brand model** | Brand-Model app — pair search for brand + model |
 | **Suppliers** | Suppliers app — single-select from supplier list |
@@ -69,7 +69,7 @@ Filters combine; the table reloads when one is applied.
 | **Added** / **Updated at** | Dates. |
 | **Actions** | Inline per-row quick actions (see below). |
 
-The list opens newest first, 25 rows per page; **Product**, **Qty**, **Sort**, **Added** and **Updated at** sort on click. **Modify columns** adds or removes columns (**Product** and **Actions** always stay). Selecting rows via the checkboxes enables the **Tools** button with the bulk actions — see [[products-bulk-actions]].
+The list opens newest first, 25 rows per page; **Product**, **Qty**, **Sort**, **Added** and **Updated at** sort on click. **Modify columns** shows or hides the listed columns (Variants, Qty, Sort, Added, Updated at; **Product** and **Actions** always stay) — there is no column for weight, status, price, banners or labels. The page size can be set to 10, 15, 20, 25, 50 or 100 rows. Selecting rows via the checkboxes enables the **Tools** button with the bulk actions; the header checkbox selects the rows of the current page only — see [[products-bulk-actions]]. No filter lists products by their custom status ([[products-statuses]]).
 
 ### Per-row inline actions
 

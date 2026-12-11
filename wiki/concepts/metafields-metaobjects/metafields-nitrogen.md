@@ -5,7 +5,7 @@ aliases: ["Metafields on Nitrogen", "Metafields Storefront API", "metafield(name
 tags: [metafields, metaobjects, custom-data, nitrogen, headless, storefront-api, concepts]
 plan_gates: []
 created: 2026-10-20
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -104,7 +104,7 @@ Nitrogen's `<Image data={…}>` takes the `MediaImage`'s `image`, and `url(trans
 
 ## Contrasts
 
-- **Owners**: products, categories and customers, plus metaobject entries. Variants and pages are reached through references.
+- **Owners**: metafields belong to products, categories and customers ([[metafields-definitions]]); a metaobject entry carries its own fields. Variants and pages are reached through references.
 - **Languages**: a store serves one language, and each field holds one value. A multi-language business runs sister sites ([[apps-multilang]]), each defining and filling its own metafields; the Multilang sync does not copy them. One Nitrogen storefront serving two languages from one store keeps one field per language (`title_bg`, `title_en`). See [[metafields-use-case-multilanguage]].
 - **Entry pages**: the Nitrogen storefront builds routes from `type` + `handle` and sets each entry page's SEO itself.
 - **Listing filters** work by category properties ([[products-property]]). A metafield shapes a listing through a smart collection.
@@ -125,7 +125,8 @@ Nitrogen's `<Image data={…}>` takes the `MediaImage`'s `image`, and `url(trans
 - [[nitrogen-vs-themes]]: Nitrogen compared with a standard theme.
 - [[headless-starter]]: the starter a storefront is made from.
 - [[headless-storefront]]: Nitrogen and headless storefronts.
-- [[headless-storefront-api]]: endpoint, tokens and scopes.
+- [[headless-storefront-api]]: endpoint and tokens.
+- [[headless-storefront-api-scopes]]: the `read_metaobjects` scope these reads need.
 - [[headless-legacy-vs-nitrogen]]: other things that differ between classic themes and Nitrogen.
 - [[metafields-use-cases]]: what to build with these queries.
 

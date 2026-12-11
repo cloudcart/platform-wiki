@@ -5,9 +5,9 @@ route_name: (none)
 route_path: (none)
 aliases: ["Abandoned cart recovery", "Cart recovery", "Cart recovery flow", "Abandoned cart pipeline", "Restore link", "Restore link flow", "Send restore link", "Cart restoration", "Recovery email", "Abandoned cart email", "Възстановяване на изоставена количка", "Изоставена количка", "Имейл за изоставена количка", "Линк за възстановяване"]
 tags: [orders, cart, abandoned, recovery, marketing, concepts]
-plan_gates: ["abandoned_notification"]
+plan_gates: ["abandoned_orders", "abandoned_notification"]
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -15,11 +15,13 @@ source_count: 7
 
 ## Definition
 
-**Abandoned cart recovery** is the end-to-end flow CloudCart uses to bring back customers who added products to their cart, sat idle past a configurable timer, but never placed an order. The merchant has two trigger paths — an **automated reminder** that fires after the timer expires (driven by an every-3-minute platform sweep), and a **manual bulk Send restore link** action on [[orders-abandoned]] to nudge specific carts on demand. Both paths produce the same outcome: a recovery message containing a unique restore-link URL goes to the customer's email (or Facebook Messenger inbox), the customer clicks the link, the cart contents are restored into a fresh checkout session, and the customer either completes the purchase (producing an order tagged `abandoned = 1` + `restore_source`) or drops off (the cart eventually ages out).
+**Abandoned cart recovery** is the end-to-end flow CloudCart uses to bring back customers who added products to their cart, sat idle past a configurable timer, but never placed an order. Two trigger paths exist — an **automated reminder** after the timer (an every-3-minute platform sweep) and a **manual Send restore link** on [[orders-abandoned]]. Both send a unique restore link; the click restores the cart into a fresh checkout, and a completed purchase produces an order tagged `abandoned = 1` + `restore_source`.
 
-Recovery is a **two-channel** pipeline — **email** (the default, powered by the merchant's [[marketing-channels-email|Email channel]]) and **Facebook Messenger** (currently paused in code; see [[abandoned-cart-channels]]). SMS, push, and other channels are NOT supported. Both channels share the same eligibility filter, the same per-plan-year `abandoned_notification` plan-feature quota, and the same restore-link URL format — what differs is the delivery medium and the value stored as `restore_source` on the recovered order (`email` / `messenger`).
+Recovery is a **two-channel** pipeline — **email** (the default, sent through the platform's notification mailer: the store's SMTP app when active, otherwise CloudCart's shared account, not the [[marketing-channels-email|Email channel]]) and **Facebook Messenger** (currently paused in code; see [[abandoned-cart-channels]]). The `abandoned_orders` plan feature decides whether the flow runs at all; `abandoned_notification` is the per-plan-year cap on sends. The restore link stores its `{source}` as `restore_source` on the recovered order (`email`).
 
-The single most-misunderstood detail: **the "abandoned" state is inferred, not stored.** `AbandonedCart` is an alias model extending `Cart`; the same cart row alternates between Active and Abandoned by virtue of `updated_at`'s age against the `abandoned_remainder_interval` threshold. See [[abandoned-cart-threshold]].
+A guest becomes reachable once they enter an email at checkout: the cart is tied at once to a Guests-group customer record of that email, and a subscriber record follows within a few minutes, its marketing taking the consent the guest gave ([[cart-state-machine]], [[abandoned-cart-eligibility]]).
+
+**The "abandoned" state is inferred, not stored:** a cart counts as abandoned once its `updated_at` is older than the `abandoned_remainder_interval` threshold. See [[abandoned-cart-threshold]].
 
 ## Sub-pages (in this cluster)
 
@@ -67,8 +69,8 @@ What it does NOT cover:
 
 - **Merchant surfaces** — [[orders-abandoned]] (the list + bulk Send action), [[settings-cart]] (master switch + timer + channel picker), [[orders]] (Recovered source filter), [[orders-history]] (recovery banner).
 - **Analytics** — [[analytics-abandoned-carts]] (trend dashboard), [[analytics-abandoned-checkout]] (checkout-funnel drop-off).
-- **Marketing / consent** — [[marketing-channels-email]] (Email channel must be installed + verified), [[subscriber-vs-customer]] (two-layer consent gating the recovery email).
-- **Plan gating** — [[plan-gates]] (`abandoned_notification` feature governs whether the flow runs at all).
+- **Marketing / consent** — [[subscriber-vs-customer]] (the consent that gates a subscriber-only cart's recovery email).
+- **Plan gating** — [[plan-gates]] (`abandoned_orders` runs the flow and the list; `abandoned_notification` caps the sends per plan year).
 - **Entities** — [[cart]] (transitions to abandoned, carries the recovery `key` token), [[order]] (created with `abandoned = 1` on recovery), [[customer]] / [[subscriber]] (the recipient is one of these).
 
 ## Related
@@ -82,7 +84,7 @@ What it does NOT cover:
 - [[cart-vs-order-lifecycle]] — the full Cart and Order state machines, of which recovery is one transition.
 - [[checkout-flow]] — the cross-entity journey the customer re-enters after restore.
 - [[subscriber-vs-customer]] — the two-layer marketing consent that gates the recovery email.
-- [[marketing-channels-email]] — the Email channel that delivers the recovery email.
+- [[marketing-channels-email]] — the Email channel, whose consent flags gate a subscriber-only cart (it does not send the email).
 - [[marketing-omnichannel-mails-list]] — Email notifications template editor (recovery email body).
 - [[notification-delivery]] — the platform's event → queued-job pattern that drives the email dispatch.
 - [[orders]] — placed-orders list with the Recovered source filter.
@@ -90,7 +92,7 @@ What it does NOT cover:
 - [[order-status-workflow]] — the normal order-status lifecycle the recovered order runs through.
 - [[order-processing-pipeline]] — the full status-transition pipeline that handles the recovered order from `pending` onward.
 - [[marketing-discounts]] — discount codes that can be attached to the restore link as a recovery incentive.
-- [[plan-gates]] — `abandoned_notification` plan feature that gates the flow.
+- [[plan-gates]] — `abandoned_orders` (the flow) and `abandoned_notification` (the send cap).
 - [[plan-features]] — paywall screen for purchasing more `abandoned_notification` quota.
 - [[analytics-abandoned-carts]] — abandoned-cart trend analytics.
 - [[analytics-abandoned-checkout]] — checkout-funnel drop-off analytics.

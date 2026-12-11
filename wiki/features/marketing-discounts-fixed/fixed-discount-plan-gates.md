@@ -7,7 +7,7 @@ aliases: ["Fixed discount plan gates", "discount_fixed quota", "total_discounts"
 tags: [marketing, discounts, fixed, plan-gates, permission]
 plan_gates: ["discount_fixed", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -58,6 +58,10 @@ Fixed discounts count toward the `discount_fixed` quota one **per discount**, no
 - Creating 5 Fixed discounts each with 20 products consumes **5 slots**.
 
 Each Fixed discount can attach an unlimited number of products. This makes Fixed-type the cheapest plan-wise when many products need the same effective campaign price — the merchant rolls them all under one parent Fixed discount.
+
+### The Default Fixed Discount behind On Sale
+
+The **Default Fixed Discount** that holds sale prices set in the product form's On Sale block ([[discounts-products-business-rules]]) is created on first use without the plan check, so a store at its `discount_fixed` limit can still save an On Sale price. Once it exists, it is a Fixed discount like any other and counts as one slot in the usage figure.
 
 ### `discount_fixed` is independent of `discount_global` and `discount_coupon`
 

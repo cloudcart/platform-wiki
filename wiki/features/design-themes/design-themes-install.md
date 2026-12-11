@@ -7,7 +7,7 @@ aliases: ["Install theme", "Change theme", "Theme switch", "Apply theme"]
 tags: [design, themes, templates, install]
 plan_gates: ["change_theme"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -88,6 +88,10 @@ After the gate/site update + CSS recompile, the install runs `db:translation --s
 ### Plan-gate on the install path
 
 The install path is gated by the `change_theme` plan-feature at `storefront/templates/action/change/%`. Lower plans see HTTP 402 / redirect to the upsell when clicking Install — they CAN browse the catalogue but cannot switch. See [[design-themes-plan-gates]].
+
+### Switching the theme through the Admin GraphQL API
+
+The [[admin-graphql-api]] mutation `changeStorefrontTemplate` (argument `template`: the theme key) runs the same install as the Install button, with the same checks and side effects. It is refused when the plan lacks `change_theme`; for a paid theme the store does not own, it returns `redirect` pointing to the purchase flow instead of switching. It needs the staff permission **My store** or My store → **Themes**; a personal access token needs the `settings` scope and Full Access or Custom Permissions, since it is a change ([[admin-graphql-api-permissions-scopes]]).
 
 ## Related
 

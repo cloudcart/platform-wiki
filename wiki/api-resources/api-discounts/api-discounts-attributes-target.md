@@ -8,7 +8,7 @@ aliases: ["Discounts API target object", "discounts target.type", "target.produc
 tags: [api, json-api-v2, discounts, target]
 plan_gates: ["discount_global", "discount_coupon", "discount_fixed"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 8
 ---
 # Discounts API — target object
@@ -41,6 +41,8 @@ The `target` object is required for `flat`, `percent`, and `shipping` discounts.
 | `category_vendor` | `target.categories[]` + `target.vendors[]` | Products matching BOTH a category AND a vendor. |
 | `selection` | `target.selections[]` (Smart Collection IDs — see [[products-smart-collections]]) | Products in these merchant-curated selections. |
 | `order_over` | (uses top-level `order_over`) | One amount off the order (*Orders over*), when the subtotal is strictly above the threshold. Free shipping without a code applies at or above it. |
+
+On `PATCH`, `target` is optional. A PATCH without it (only a new `date_start`, a name, …) keeps the discount's current target with its ids and per-product prices. A PATCH that does not send `customer_groups` or `customers` keeps the current ones.
 
 A `fixed` discount IGNORES `target` entirely (per-variant overrides live on [[api-product-to-discount]]), so sending a `target` block on a `fixed` parent does not error — it is silently dropped at save time.
 

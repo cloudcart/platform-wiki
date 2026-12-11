@@ -7,7 +7,7 @@ aliases: ["Request review module", "Leave a review form", "Review submission for
 tags: [design, modules, page-builder, product-review, marketing, reviews]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ The **Request review** block renders a form / CTA that invites the customer to s
 
 ## Where to find it
 
-Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** → pick **Request review** from the block picker.
+Open a Dynamic page in [[marketing-landing-pages]] → in a column click **+ Add new widget** (*+ Добави нов модул*) → pick **Request review** from the block picker.
 
 The block only appears in the picker when the Product Review app is installed AND enabled. On stores without it, the picker hides the block; if already added, the storefront renders the "Application not installed" notice.
 
@@ -51,9 +51,9 @@ The block only appears in the picker when the Product Review app is installed AN
 | `color` | colour picker (hex) | `#bab1b1` | Accent colour for icon / borders. |
 | `per_row` | number | `3` | Forms per row when stacked. |
 
-### Save / Reset / Cancel
+### Saving the block
 
-Page-builder side panel — see [[marketing-landing-pages]]. The `saveSettings` method coerces `enabled` and `enable_slider` to `int(0|1)` and parses the icon picker into a JSON blob if set.
+The block's settings open in a modal with **Откажи** (*Cancel*) and **Запази** (*Submit*). **Запази** puts the change on the canvas, which is auto-saved as a draft until **Публикувай** — see [[landing-pages-builder-rules]]. On save, `enabled` and `enable_slider` are stored as `0` / `1`, and the block parses the icon picker into a JSON blob if set.
 
 ## Business rules
 

@@ -7,7 +7,7 @@ aliases: ["UpSell plan budget", "UpSell remaining slots", "UpSell plan cap", "up
 tags: [marketing, upsell, plan-gates, permissions, limits]
 plan_gates: ["upsells"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 4
 ---
 
@@ -43,7 +43,7 @@ Each UpSell offer counts against the cap. (Legacy multi-step chains counted ever
 
 ### `upsells` is a separate counter from `cross_sells`
 
-The numeric `upsells` plan-feature is independent of Cross-Sell's `cross_sells` counter — UpSell and Cross-Sell offers draw from separate budgets (see [[marketing-cross-sell]]). The `upsells` mapping is also listed in `restrict.creating`; when over the cap the merchant is redirected to the per-feature upsell at [[plan-features]]. The numeric cap extends via packs ([[plan-vs-feature-pack]]).
+The numeric `upsells` plan-feature is independent of Cross-Sell's `cross_sells` counter — UpSell and Cross-Sell offers draw from separate budgets (see [[marketing-cross-sell]]). The `upsells` mapping is also listed in `restrict.creating`; when over the cap, saving a new up-sell is refused, but the current screen shows only the generic *"Unexpected error. Please try again later"* (HTTP 400): the save catches the plan refusal, as on Cross-Sell ([[cross-sell-list-plan-budget]]). The plan's page for the feature is [[plan-features]]. The numeric cap extends via packs ([[plan-vs-feature-pack]]).
 
 ### Permission — the Up/Cross-Sell app gate
 

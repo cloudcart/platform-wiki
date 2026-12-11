@@ -7,7 +7,7 @@ aliases: ["Abandoned cart eligibility", "Abandoned send rules", "Restore link el
 tags: [orders, abandoned, eligibility, validation, cart-recovery]
 plan_gates: ["abandoned_notification"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -58,7 +58,7 @@ A cart qualifies for the Send restore link action ONLY when ALL of these are tru
 6. No prior order's metadata references this cart.
 7. The cart is not soft-deleted.
 
-If any condition fails when the merchant clicks Send, **the cart is silently deleted from the abandoned list instead** — the merchant sees a successful "email sent" toast but the cart is removed. This is intentional cleanup: invalid carts are flushed rather than left to clutter the list.
+The checks run in two stages. A cart without items, not yet idle past the threshold, or with neither a registered customer nor an identified (and, where required, verified) email subscriber is simply not in the abandoned selection: it is not offered to any Send and is not deleted. A cart that is in the selection but fails a check at send time (no recipient email, no `key`, no products, an order already made from it, already deleted) is **soft-deleted instead of sent**. This happens the same way on every path: per-cart Send (the merchant still sees the success toast), bulk Send and the automatic sweep.
 
 ### Subscriber email-confirmation requirement
 
@@ -72,14 +72,14 @@ For subscriber-only carts (no registered customer), the platform resolves the re
 
 The 7-rule gate runs on every Send entry point. Where bulk and per-cart Send diverge is the **`date_sent` skip behaviour**, not the eligibility gate:
 
-- Bulk Send → silently skips carts with a `date_sent` value (filtered out of the bulk query). Carts that fail the 7-rule gate are silently deleted.
-- Per-cart Send (from [[orders-abandoned-detail-view]]) → does NOT skip by `date_sent` (allows re-send) but still applies the 7-rule gate. Carts that fail the gate are silently deleted.
+- Bulk Send and the automatic sweep → leave out carts with a `date_sent` value. Selected carts that fail a send-time check are deleted.
+- Per-cart Send (from [[orders-abandoned-detail-view]]) → does NOT skip by `date_sent` (allows re-send). A cart that fails a send-time check is deleted.
 
 See [[orders-abandoned-restore-link]] for the `date_sent` mechanics.
 
 ### Bulk send — partial success counting
 
-When the merchant bulk-sends to many carts, the platform reports *"X emails sent"* (`order.succ.abandoned_%d_emails_sent`). Carts that fail the eligibility check (no items, no email, no key, soft-deleted, etc.) are silently skipped AND silently deleted. If zero emails were sent, the merchant sees *"No emails were sent"* (`order.err.abandoned_no_emails_sent`).
+When the merchant bulk-sends to many carts, the platform reports *"X emails sent"* (`order.succ.abandoned_%d_emails_sent`). Selected carts that fail a send-time check (no email, no key, no products, already ordered, already deleted) are deleted and not counted. If zero emails were sent, the merchant sees *"No emails sent. You can send only 1 email per customer per day!"* (`order.err.abandoned_no_emails_sent`).
 
 ### Carts already linked to an order
 

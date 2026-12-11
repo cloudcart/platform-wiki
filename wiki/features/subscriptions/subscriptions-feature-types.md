@@ -7,7 +7,7 @@ aliases: ["Subscription types", "Plan App Feature Service Theme", "LTA contract 
 tags: [subscriptions, types, plan, app, feature-pack, service, theme, lta]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -83,11 +83,11 @@ Cancelling the **Plan** subscription is the closest action to closing the store.
 - All plan-gated features become unavailable.
 - The [[expired-subscription]] takeover screen surfaces if the Plan subscription transitions to Expired.
 
-For Plan subscriptions only, the **legacy Smarty UI** shows a consultation modal before cancelling — see [[subscriptions-feature-notifications-pricing]] for the UX divergence.
+For Plan subscriptions, Cancel first asks for the reason and a short comment — see [[subscriptions-feature-actions]].
 
-### Cancelling an Application uninstalls the app at next_billing_date
+### Cancelling an Application uninstalls the app after next_billing_date
 
-When a paid Application subscription is cancelled, the app continues to function until `next_billing_date`. After that date, the app is **uninstalled automatically** — the merchant loses access to the app's UI in the admin panel and any storefront features the app added. To restore, the merchant must re-install + re-subscribe from [[plan-apps]].
+When a paid Application subscription is cancelled, the app continues to function until `next_billing_date`. After that date the storefront stops showing it, and the unpaid-apps clean-up (about every 12 hours) **uninstalls it** — see [[plan-gates-paid-apps]]. Its settings and data stay. To restore, the merchant renews the subscription, which installs the app again.
 
 ### Cancelling a Feature pack shrinks the plan limit at next renewal
 
@@ -111,7 +111,7 @@ Premium templates / themes are billed via their own subscription rows (`model_ty
 - [[plan-apps]] — Application subscriptions are bought from here.
 - [[plan-features]] — Feature pack subscriptions are bought from here.
 - [[plan-services]] — Service subscriptions are bought from here.
-- [[expired-subscription]] — takeover screen after Plan subscription expires.
+- [[expired-subscription]] — takeover screen while the Plan subscription is Past due or Expired.
 
 ## Open questions
 

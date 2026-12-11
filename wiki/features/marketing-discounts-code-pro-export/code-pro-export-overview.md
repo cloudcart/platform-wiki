@@ -7,7 +7,7 @@ aliases: ["Code PRO export button", "Export codes button", "Export toolbar ancho
 tags: [marketing, discounts, code-pro, export, csv]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -49,7 +49,7 @@ Clicking the button kicks off an immediate streamed download in a new tab — th
 - **Choose which columns to include** — the column set is fixed (16 base columns + 5 × 8 condition columns = 56 total columns). See [[code-pro-export-columns]].
 - **Export multiple Code PRO discounts in one file** — each export is scoped to one discount. To get every Code PRO campaign in the store, the merchant runs the export per discount and merges the files manually.
 - **Re-import the CSV via the admin UI** — the export is one-way (CSV out, not in). To re-create codes, use [[marketing-discounts-code-pro-generator]] or the per-code form.
-- **Export Container codes via this engine** — this exporter is for Code PRO rows only. Container codes ([[marketing-discounts-codes]]) use the standard table-grid export of their listing.
+- **Export Container codes via this engine** — this exporter is for Code PRO rows only. The Container codes list ([[marketing-discounts-codes]]) has no export; those codes can be read through the JSON-API v2.
 
 ## Settings & fields
 
@@ -66,7 +66,7 @@ There are no merchant-adjustable settings on the export — clicking the toolbar
 - [[marketing-discounts-code-pro-export]] — hub.
 - [[marketing-discounts-code-pro]] — parent list where the Export button lives.
 - [[marketing-discounts-code-pro-generator]] — produces the codes; export is the natural follow-up.
-- [[marketing-discounts-codes]] — Container codes' standard table-export (different surface).
+- [[marketing-discounts-codes]] — Container codes; their list has no export (they can be read through the JSON-API v2).
 - [[marketing-discounts]] — parent feature.
 - [[discount]] — entity page for the parent Code PRO discount.
 

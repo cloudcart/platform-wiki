@@ -5,7 +5,7 @@ aliases: ["Geo zone routing", "Shipping geo gating", "Multi-currency carrier con
 tags: [shipping, couriers, providers, geo, multi-currency, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,7 +17,7 @@ source_count: 2
 
 **Geo routing** is the per-method filter that decides whether a shipping option is even shown to a particular customer based on their delivery address. **Multi-currency conversion** is the per-API-call FX step that translates monetary amounts into whatever currency the carrier bills in. Both are *gating* concerns — they decide before pricing whether a method participates in the customer's checkout, and they ensure the carrier receives amounts in a currency it understands.
 
-For custom methods, the merchant picks a Geo Zone per method. For carrier-integration methods, the carrier's API decides coverage, within an optional Geo Zone the merchant sets on the courier's **Ships to** box. For multi-currency stores, the platform converts COD / insurance / subtotal amounts on the fly when calling carriers like Speedy (BGN) or Cargus (RON).
+For custom methods, the merchant picks a Geo Zone per method. For carrier-integration methods, the carrier's API decides coverage, within an optional Geo Zone the merchant sets on the courier's **Ships to** box. For multi-currency stores, the platform converts COD / insurance / subtotal amounts on the fly when calling carriers like DPD Bulgaria / Speedy (EUR) or Cargus (RON).
 
 ## Scope
 
@@ -63,7 +63,7 @@ The "Deliver to" column in [[settings-shipping]] still reads *"Regions are deter
 
 For multi-currency stores, the platform converts amounts to the carrier's billing currency at the time of the API request. Common cases:
 
-- **Speedy** requires amounts in BGN (Speedy's billing currency); for a store in EUR or RON, the platform converts COD / insurance / subtotal to BGN using the internal Fixer.io-synced FX rate before calling Speedy.
+- **DPD Bulgaria (Speedy)** takes amounts in EUR, or in the recipient country's currency where DPD gives one (RON for Romania); the platform converts COD and the declared value from the store currency with its internal exchange rate before each call ([[apps-dpdbulgaria-speedy]]).
 - **Cargus** requires amounts in RON; for a non-RON store, the platform converts to RON.
 - **DHL** typically supports multi-currency directly — no platform-side conversion needed.
 - **BoxNow, GLS, DPD** — verify per carrier.
@@ -80,7 +80,7 @@ A method is excluded from the checkout candidate list when:
 
 - **Custom method**: the customer's address doesn't match the assigned Geo Zone.
 - **Integration method**: the address is outside its **Ships to** zone, or the carrier's API rejects the destination (silent drop).
-- **Either**: Cart Rules ([[apps-cart-rules]]) explicitly hide it; the customer's [[customers-custom-groups|customer group]] isn't in the allowed list; the method is toggled Inactive in [[settings-shipping]].
+- **Either**: the method is toggled Inactive in [[settings-shipping]]. A customer group does not filter shipping methods ([[shipping-provider-checkout-filters]]).
 
 See [[shipping-calc-cascade]] for the full filter sequence the cart runs through.
 

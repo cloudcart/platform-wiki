@@ -7,7 +7,7 @@ aliases: ["Refund side effects", "Refund cascade", "Refund stock restock", "Refu
 tags: [orders, payment, refund, side-effects, webhook, inventory]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -75,7 +75,7 @@ The PaymentSync listener emits `order.updated` per [[settings-hooks]]. Receivers
 
 | Action | When |
 |--------|------|
-| 20 (`order_payment_refunded`) | This Refund button clicked + gateway returns full refund. |
+| 20 (`order_payment_refunded`) | Full refund accepted by the gateway — the direct Refund or a full return's card refund. |
 | 21 (`order_payment_partially_refunded`) | Gateway webhook reports a partial refund (initiated outside CloudCart) — see [[orders-payment-refund-partial-refunds]]. |
 | 43 (`order_refunded`) | Order status changed to Refunded (only when the conditional auto-flip succeeds — see [[orders-payment-refund-status-flip-rules]]). |
 | 44 (`chargebacked`) | Separate flow — gateway-initiated via webhook, NOT this button. See [[orders-payment-refund-api-access]]. |

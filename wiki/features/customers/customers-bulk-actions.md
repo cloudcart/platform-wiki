@@ -7,7 +7,7 @@ aliases: ["Customers bulk actions", "Tools menu customers", "Bulk ban customers"
 tags: [customers, list, bulk-actions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -41,6 +41,7 @@ Sidebar → **Customers** → tick rows → **Tools** button above the table (di
 - Title *"Ban customer/s"*, text *"Please enter a reason for banning the selected customer/s."*
 - A text area with the placeholder *"Enter the reason for blocking the client. Please note that the customer will see the reason you describe in the automated email they receive."*
 - **Cancel** and **Save**. Saving with no reason shows *"Reason is required"*.
+- Despite the placeholder, the ban sends no email: the customer sees the reason in the message shown when they try to log in or check out ([[customers-ban]]).
 - Success toast: *"Banned successfully"*. The rows' **Status** turns to *Banned*.
 
 ### Tags window

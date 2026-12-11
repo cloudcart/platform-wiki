@@ -3,12 +3,12 @@ type: feature
 nav_path: "Apps → FanCourier"
 route_name: apps.fancourier.overview
 route_path: /admin/shipping/fancourier, /admin/shipping/fancourier/settings, /admin/shipping/fancourier/shipments, /admin/shipping/fancourier/shipments-return
-aliases: ["FanCourier", "Fan Courier", "Fan Courier Romania", "FanCourier post code", "cod poștal FanCourier"]
+aliases: ["FanCourier", "Fan Courier", "Fan Courier Romania", "FanCourier post code", "cod poștal FanCourier", "FanCourier county", "județ", "Адресът за доставка няма окръг", "The shipping address has no county"]
 tags: [apps, shipping, courier, romania, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-17
-source_count: 5
+updated: 2026-12-11
+source_count: 6
 ---
 # FanCourier (Romania)
 
@@ -74,11 +74,11 @@ FAN Courier delivers to **address**, to **office** and to **locker** — each of
 - `fixed_weight` — a **Fixed value by weight** rate table: rows keyed by **total weight**.
 - `price_and_weight` — a combined table keyed by **both cart subtotal and weight**.
 
-The calculator-based types also expose an optional **Fallback price** rate table, used only when the live quote can't return a price; the `fixed_*` types need no fallback (their table **is** the price). **Every** type also adds a **per-category** sub-table ("Set different pricing conditions for products in category/ies") for charging chosen categories differently. Full field mechanics + rate-row semantics: [[shipping-calc-rate-card-fields]] and [[shipping-calc-rate-models]].
+Calculator-based types add an optional **Fallback price** table for when the live quote returns no price; every type adds a **per-category** sub-table. Field mechanics: [[shipping-calc-rate-card-fields]] and [[shipping-calc-rate-models]].
 
 ## Related
 
-- [[shipping-calc-rate-models]] — rate-table semantics: when a method uses a from/to rate table (по тегло / по цена), an **empty upper bound (`до` / `to`) means no upper limit — the bracket runs to infinity** (both bounds inclusive). A blank top row is intended, not invalid, and never hides the method at checkout.
+- [[shipping-calc-rate-models]] — rate-table semantics; an empty upper bound (`до` / `to`) means no upper limit.
 - [[apps]] — App Store.
 - [[apps-sameday]] / [[apps-cargus]] / [[apps-dpdromania]] — alternative RO couriers.
 - [[shipping]] — shipping landing.
@@ -91,21 +91,13 @@ The calculator-based types also expose an optional **Fallback price** rate table
 
 The fallback allowed countries list is `['RO']` — Romanian-only courier.
 
-### Three delivery channels
-
-Supported delivery channels are `['address', 'office', 'locker']` — full 3-channel support (address, office pickup, locker).
-
 ### 3 required credentials
 
-Three credential fields: Username, Password, Client ID — heavier than the 2-credential providers (Cargus, Econt, Speedy, DPD Bulgaria, DPD Romania, all of which use just username + password) but lighter than BoxNow's `client_id + client_secret + partner_id` triple or DHL's 5-credential stack.
+Three credential fields: Username, Password, Client ID (most other couriers use just username + password).
 
 ### Default — receiver pays
 
-Default settings: receiver-pays (typical RO COD pattern — customer pays courier), door delivery enabled by default, real-time calculator pricing, 0.1 kg default weight when products lack a configured weight. Same architecture as Cargus + DPD Romania defaults.
-
-### Per-setting channel toggles
-
-Each channel (Address, Office, Locker) has its own enable toggle in settings.
+Default settings: receiver-pays, door delivery enabled, real-time calculator pricing, 0.1 kg default weight when products lack a configured weight.
 
 ### COD supported with same family rules
 
@@ -115,13 +107,13 @@ COD support is the standard OmniShip family check (merchant's COD toggle + amoun
 
 When the merchant switches the customer's payment method on an order with FanCourier shipping, shipping cost recalculates — FanCourier's COD fee disappears when payment moves online.
 
-### Three pickup-point types — office + locker + address
-
-FanCourier covers door delivery, pickup from FanCourier offices, and locker pickup; the merchant enables the channels their contract includes via the "Allowed methods" picker.
-
 ### Place data and post codes
 
-A scheduled background task refreshes FanCourier's cities, streets, offices and lockers. A Romanian map address without a post code gets one from this data: the street's (its first, if several), else the city's.
+A background task refreshes FanCourier's cities, streets, offices and lockers **once a day**, updating changed points, adding new ones and removing the ones FanCourier no longer lists ([[shipping-provider-mech-pickup-points-stale]]). A Romanian map address without a post code gets one from this data: the street's (its first, if several), else the city's.
+
+### The waybill needs the recipient's county
+
+FanCourier needs the county (județ) of the recipient. A waybill for a shipping address without a county is not created; the form shows *"The shipping address has no county. Please edit the order's shipping address and choose its county."* / *"Адресът за доставка няма окръг (județ). Редактирайте адреса за доставка на поръчката и изберете окръга."* When the store's checkout does not require the county (the **State** field under Settings → Cart and checkout, [[settings-cart-checkout-fields]]), the message says so: *"The shipping address has no county, and your checkout does not ask for it (Settings → Cart: the county field is hidden or optional). FAN Courier needs the county: edit this order's shipping address, and make the county required in the checkout settings."* The order's address is edited from the order ([[orders-address-edit]]).
 
 ### Service tier list comes from FanCourier's API
 
@@ -129,7 +121,7 @@ The integration doesn't hardcode service tiers (Standard / Express). Available s
 
 ## Settings tab — full layout (deep audit 2026-05-27)
 
-### 1. Credentials box (custom `CourierCredentialsSection.vue`)
+### 1. Credentials box
 Three required fields:
 - **Client ID** (`client_id`) — text input. Required.
 - **Password** (`password`) — masked. Required.
@@ -139,7 +131,7 @@ On Save the platform validates credentials against FanCourier's API; failure sho
 
 ### 2. Name & logo (Visualization)
 
-### 3. Sender data box — slide-down editor (`SenderDataSection.vue`)
+### 3. Sender data box — slide-down editor
 - **Sender name** (`sender_name`) — single input, full width. No phone/address/office fields exposed here — FanCourier doesn't surface a full sender form, just the sender label.
 
 Pickup keys: `sender_name`.
@@ -170,7 +162,7 @@ Standard three-channel modals with full pricing-mode options. When `pricingType 
 ### 9. Submit-changes sticky footer.
 
 ## Shipments / Shipments return tabs
-Shared `Shipments.vue`. Bulk-print goes through `PrintFormatSelectModal` (A4/A6).
+The shared shipments list. Bulk print asks for the label format (A4 / A6).
 
 ## Overview tab — standard.
 

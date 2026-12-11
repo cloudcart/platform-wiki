@@ -3,11 +3,11 @@ type: feature
 nav_path: "Marketing → Campaigns → Edit → Step 3 (Actions)"
 route_name: campaigns-edit
 route_path: /admin/marketing/campaigns/edit/:type(regular|automated)/:id
-aliases: ["Campaign action step", "Action type", "Execute after", "Set message", "Per-channel state preservation", "Funnel builder", "Channel credit banner"]
+aliases: ["Campaign action step", "Action type", "Execute after", "Set message", "Change campaign step channel", "Per-channel state preservation", "Funnel builder", "Channel credit banner"]
 tags: [marketing, campaigns, edit, action-step, step-3]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -28,12 +28,12 @@ Third box on the **Edit campaign** screen ([[marketing-campaigns-edit]]). The bi
 ## What the merchant can do here
 
 - **Add an action step** via the **Next action** dropdown (`step` option) at the bottom of the funnel.
-- **Pick the action type** from the channel dropdown — fed by `apiMarketingChannels.configured` so only **configured** channels appear. A new campaign opened through a link with `?action_type=email` / `sms_nth_message` / `viber_message` / `web_push` (e.g. `/admin/marketing/campaigns/create/regular?action_type=viber_message`) starts with the first step's channel already chosen (since 13.11.2026); an existing campaign ignores it.
-- **Set the execute-after delay** — *Immediately* or *After N hours/days/weeks/months*. Regular campaigns are always immediate (picker disabled).
+- **Pick the action type** from the channel dropdown — configured channels and the tag / customer-group actions appear. A new campaign opened through a link with `?action_type=email` / `sms_nth_message` / `viber_message` / `web_push` (e.g. `/admin/marketing/campaigns/create/regular?action_type=viber_message`) starts with the first step's channel already chosen (since 13.11.2026); an existing campaign ignores it.
+- **Set the execute-after delay** — *Immediately* or *After N hours/days/weeks/months*, counted from when the previous step ran for that subscriber (for the first step, from when the subscriber entered the campaign, which is never before the campaign's start time). Regular campaigns are always immediate (picker disabled).
 - **Attach a message template** via **Set message** — opens the per-channel editor ([[campaigns-edit-message-modals]]) or the Email template picker ([[marketing-campaigns-message-template]]).
 - **Edit / delete** a saved message via the links on the saved-template card.
 - **Save the step** — runs validators and collapses to saved state.
-- **Edit / delete** a saved step via hover overlay / trash icon (confirm dialogs warn when downstream steps would be lost).
+- **Edit / delete** a saved step (confirm dialogs warn when downstream steps would be lost).
 
 ## Settings & fields
 
@@ -49,27 +49,27 @@ Third box on the **Edit campaign** screen ([[marketing-campaigns-edit]]). The bi
 | `set_tags` / `remove_tags` | Set / Remove tags | Tag picker inline |
 | `remove_from_campaign` | Remove from campaign | Hard-exits subscriber |
 | `remove_from_campaign_and_set_tags` | Set tags and remove from campaign | Tag + exit |
-| `set_customer_group` | (Set Customer Group) | Reassigns subscriber's [[customer-group]] |
+| `set_customer_group` | Set customer group | Moves the customer accounts linked to the subscriber into the chosen [[customer-group]]; a subscriber with no customer account is skipped |
 
-**Important — the dropdown lists ONLY message channels** (Email / SMS / Viber / Web Push), fed by `apiMarketingChannels.configured` (only **configured** + **active** channels appear). The non-delivery action types (`set_tags`, `remove_tags`, `remove_from_campaign`, `remove_from_campaign_and_set_tags`, `set_customer_group`) are NOT selectable from the dropdown — they only appear on steps pre-set from a predefined-template clone, where the tag-picker / customer-group-picker renders inline. Once a message is configured, the Action-type select is **locked** (`isActionTypeLocked = true`). Tooltip: *"To change the action type, remove the current message first (use Delete on the message card)."*
+**The dropdown lists every configured channel** — the message channels set up in [[marketing-channels]] plus the actions that need no setup: **Set tags**, **Remove tags** and **Set customer group**. A message channel that is configured but switched off is still listed; the campaign then fails to start with *"Channel ':name' is not active"* ([[campaigns-edit-validation-rules]]). `remove_from_campaign` and `remove_from_campaign_and_set_tags` are not in the dropdown; they appear only on steps that come from a predefined template. The Action type can be changed while the step has a message (since 23.11.2026; before, it stayed locked until the message was deleted).
 
 ### Action step fields
 
-Each step is a card with a `Step N` badge (orange `#FF9059`) on the top edge.
+Each step is a card with a **Step N** badge.
 
-| Field | v-model | Type / Notes |
-|-------|---------|--------------|
-| **Execute after** | `internalAction.complete_time_type / _interval / _interval_type` | `MarketingCampaignExecuteActionSelect`: **Immediately** radio OR **After N hours/days/weeks/months** radio + number + unit. Disabled for Regular. |
-| **Action type** | `internalAction.action_type` | `CcSelect` fed by `apiMarketingChannels.configured`. Locked once a message is set. |
-| **Configuration column** | (varies by `action_type`) | See per-channel rendering below |
+| Field | Notes |
+|-------|-------|
+| **Execute after** | **Immediately** OR **After N hours/days/weeks/months** (number + unit). Disabled for Regular. |
+| **Action type** | Configured channels plus Set tags / Remove tags / Set customer group. Can be changed while a message is set. |
+| **Configuration column** | Varies by action type — see below. |
 
 ### Configuration column per action type
 
 - **Email / Viber / SMS / Web Push** (`requiresMessageTemplate`):
-  - **No message set** → **Set message** button. Opens `CampaignEmailTemplateModal` (Email) or `CampaignMessageSettingsModal` (others).
-  - **Message saved** → renders a `CampaignActionCard` with channel icon + internal title + **Edit** / **Delete** links. Delete calls `POST /admin/api/core/marketing/campaigns/message/delete/{template_row_id}` (toast *"Template deleted successfully."*). The delete uses the `campaign_action_templates` linkage row id (`_template_row_id` / `template.id`), never the saved-template library id.
-- **Set tags / Remove tags**: `CcSelect` in `tags` mode wired to `/admin/autocomplete/customer-tags?key=tag` — v-model `internalAction.customers_tags`.
-- **Set customer group**: `CcSelect` wired to `/admin/api/core/customers/groups` — v-model `internalAction.customer_group`.
+  - **No message set** → **Set message** button. Opens the Email template picker or the channel's message editor.
+  - **Message saved** → a card with the channel icon, internal title and **Edit** / **Delete** links. Delete removes the step's own message (toast *"Template deleted successfully."*), never the template in the saved-templates library.
+- **Set tags / Remove tags**: a customer-tag picker.
+- **Set customer group**: a customer-group picker. A group is required (since 30.11.2026): saving the campaign without one shows *"Field is required"* under the picker.
 
 ### Credit / channel-limit banner
 
@@ -82,37 +82,35 @@ A red banner shows below the row when the action type's last save returned a cre
 | `email` | *"You have reached your email sending limit"* |
 | `web_push` | *"You have reached your web push limit"* |
 
-Carries a **Purchase credits** button (links to `campaigns-channels`). For `viber_messages`-typed errors the button opens a `PlanFeature` modal instead.
+Carries a **Purchase credits** button to the channels page; for Viber it opens the plan-feature purchase modal instead.
 
 ### Save step validators
 
-Clicking **Save step** runs: *"Please select an action type."* / *"Please specify the time interval."* (interval mode) / *"Please select a message template."* (message channels) / *"Please select tags."* / *"Please select a customer group."*
+Clicking **Save step** runs: *"Please select an action type."* / *"Please specify the time interval."* (interval mode) / *"Please select a message template."* (message channels) / *"Please select tags."* / *"Please select a customer group."* (Set customer group).
 
-On pass: card collapses to saved state and the **Next action** skeleton appears below.
+On pass the card collapses and **Next action** appears below.
 
 ### Edit / delete affordances + "Next action" skeleton
 
 - **Edit step overlay**: dark backdrop with **Edit step** button on hover/tap. For steps with downstream steps, confirm reads *"Are you sure you want to edit the step? If you change the action type, or delete the step, the next steps will be deleted!"*.
 - **Delete step**: trash icon → confirm *"Remove step?"*.
-- **"Next action" skeleton**: dropdown with `step` (*"Action step"*) and `condition` (*"Condition"*, only when last block is an action step — see [[campaigns-edit-step-3-conditions]]). Hidden whenever any step / condition is in editing state; **always visible** when the actions array is empty.
+- **"Next action"**: *"Action step"* or *"Condition"* (only after an action step — see [[campaigns-edit-step-3-conditions]]). Hidden while any block is being edited.
 
-### Per-channel state preservation
+### Switching channel on a step with a message
 
-When the merchant switches **Action type** between Email / SMS / Viber / Web Push, the previous channel's message state is snapshotted into a `messageStateByType` ref. Switching back restores `condition`, `has_chosen_template`, `template_id`, `internal_title`, and `template`. The snapshot persists across changes **within the editor session only** — it does NOT survive a page reload.
+When the merchant switches **Action type** between Email / SMS / Viber / Web Push, the editor keeps the previous channel's message, so switching back before saving a new one restores it. The new channel starts with no message. Once the new channel's message is saved, it replaces the old one on the server and the kept copies are dropped: switching back then starts a fresh message. The kept copies do not survive a page reload.
 
 ### Dynamic-tags toggle
 
-Automated campaigns whose segment uses *Segment triggered products* can toggle **Dynamic generated tags from segment condition** — templates can reference dynamic tags resolved from segment-matched products (e.g., the abandoned-cart product). The toggle is hidden when the segment doesn't support dynamic tags. Even if ticked, the save endpoint forces the value to 0 when the segment lacks supporting conditions — see [[campaigns-edit-validation-rules]].
+Automated campaigns whose segment uses *Segment triggered products* can toggle **Dynamic generated tags from segment condition**, so templates can show the segment-matched products (e.g. the abandoned-cart product). Hidden, and saved off, when the segment has no such condition — see [[campaigns-edit-validation-rules]].
 
 ## Business rules
 
-- **Action-type dropdown lists only configured + active channels.** Installed-but-unconfigured / inactive channels are absent. The merchant completes channel setup in [[marketing-channels]] first.
-- **Action-type locks once a message is saved.** Delete the saved message to switch channel.
-- **Regular campaigns hardcode Execute-after to Immediately.** The picker is disabled.
+- **One message per step.** Switching channel and saving the new channel's message replaces the old message; the step sends on the channel it shows.
 - **Max action steps cap** — Regular: **1**, Automated: **5**. See [[campaigns-edit-validation-rules]].
 - **Deleting a step cascade-deletes downstream steps.** Confirm dialog warns explicitly.
-- **Channel credit pre-check happens on Start, not on Save draft** — see [[campaigns-edit-launch-flow]].
-- **Saved-email-template linkage auto-creates on save.** A step carrying a `template_id` from the [[marketing-campaigns-message-template|saved templates library]] but no `campaign_action_templates` row triggers the save endpoint to bootstrap one (name, subject, HTML, Unlayer JSON copied). If the row already exists, only `template_id` + `template_type` linkage is synced — previously-customised content is preserved. See [[campaigns-edit-validation-rules]].
+- **The channel credit check runs on every save, Save draft included** — see [[campaigns-edit-validation-rules]].
+- **A template picked from the [[marketing-campaigns-message-template|saved templates library]] is copied into the step on save**; a step that already has its own copy keeps its customised content. See [[campaigns-edit-validation-rules]].
 
 ## Related
 

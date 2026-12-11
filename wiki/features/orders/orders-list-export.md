@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → List → Export"
 route_name: admin.orders
 route_path: /admin/orders/list
-aliases: ["Orders list export", "Async order export", "Order export queue", "Order export 2FA", "Export orders CSV", "Експорт на списък с поръчки"]
+aliases: ["Orders list export", "Async order export", "Order export queue", "Order export 2FA", "Export orders CSV", "Експорт на списък с поръчки", "Експортирай"]
 tags: [orders, list, export, async, background-job, two-factor, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -23,7 +23,7 @@ For the per-order export of line-item products see [[orders-ordered-products-exp
 
 ## Where to find it
 
-`/admin/orders` header → **Export** button (next to **+ Add order**). The button is absent on a store that has never taken an order (the whole header region is replaced by the empty state — see [[orders]]).
+`/admin/orders` header → **Export** button (*Експортирай*, next to **Create an order** / *Създай поръчка*). The button is absent on a store that has never taken an order (the whole header region is replaced by the empty state — see [[orders]]).
 
 ## What the merchant can do here
 
@@ -34,7 +34,7 @@ Clicking **Export** does not start the download. It opens a confirmation modal a
 - Admins with an authenticator app configured enter the **current TOTP code** — valid for about 2 minutes.
 - Everyone else gets a **one-time code emailed** to their admin address — valid for 60 minutes.
 
-Only after a valid code is submitted does the export run. A wrong or expired code returns a validation error and the merchant re-requests it. (If the store's 2FA-by-email functionality is switched off platform-side, the confirmation step degrades to a formality.)
+Only after a valid code is submitted does the export run. A wrong or expired code returns a validation error and the merchant re-requests it. Whether the window opens at all is the store's code-step switch (`2fa_email`): with it off, no window opens for any admin. The window's field reads *"Enter your authentication code here"* (*"Въведете вашия код за удостоверяване тук"*), placeholder *"XXX XXX"* ([[orders-export-trigger-2fa]]).
 
 ### The two outcomes
 
@@ -73,9 +73,9 @@ So a merchant reconciling *"the list shows 42 orders but the export has 47 rows"
 
 The export builds on the same query as the list, so filters carry over one-to-one — including the two filter combinations that silently misbehave (see [[orders-list-filters]]). A filter that is wrong on the list is wrong in the export too.
 
-### Plan gates inherit from the parent Orders page
+### Plan gates
 
-The export trigger is gated by the same plan-features as the list itself (`orders_amount`, `orders_revenue`, `users_traffic`). When a path gate is hit, the merchant cannot reach the Orders list — and therefore cannot trigger an export.
+The export itself has no plan gate ([[orders-export-permissions-plan]]). Its button sits on the Orders list, and the list is under the plan's usage caps (`orders_amount`, `users_traffic`): when one is reached the list redirects to the upsell screen, so the button is out of reach until the cap is lifted. The **Ordered Products** export is on its own page, which these caps do not cover ([[ordered-products-export-permissions-plan]]).
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Monri", "Monri Payments", "Balkans card gateway", "Croatian card paym
 tags: [paymentproviders, payment-providers, monri, balkans, croatia, slovenia, bosnia, card, redirect, save-card, authorize-capture]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # Monri
@@ -81,8 +81,8 @@ When **Save customer card = yes**:
 
 - If the signed-in customer already has a Monri card on file, the platform **bypasses the hosted page** and pays directly with the saved token (`pan_token`); status flips to Completed (or Authorized) immediately.
 - If no saved card exists, the request adds `tokenize_pan_offered=true` so Monri's page asks the customer whether to save the card.
-- On success, the platform reads `pan_token`, `masked_pan`, `expiration_date` from the IPN, infers the brand from the BIN ([[customers-details-payments]]), and stores the token against the customer. Guests are skipped — only signed-in shoppers get cards saved.
-- If a saved-card auto-charge errors, a generic "Monri saved card error" is logged and the order falls back to the standard redirect next attempt.
+- On success, the platform reads `pan_token`, `masked_pan`, `expiration_date` from the IPN, infers the brand from the BIN, and stores the token against the customer. Guests are skipped — only signed-in shoppers get cards saved.
+- If a saved-card charge errors, "Monri saved card error" is logged and the next attempt uses the standard redirect.
 
 ### Authorize-then-capture workflow
 
@@ -98,7 +98,7 @@ Refund on a completed payment (see [[orders-payment-refund]]) calls Monri's refu
 - [[settings-payment-providers]] — global list where Monri is installed / uninstalled.
 - [[orders-payment-refund]] — refund initiation for Monri payments.
 - [[orders-payment-capture]] — manual capture / cancel-authorization for Authorized Monri payments.
-- [[customers-details-payments]] — saved customer cards on the customer profile.
+- [[customers-details-payments]] — the customer's payment transactions.
 - [[payment-provider]] — entity definition.
 - [[payment-status]] — status mapping (Completed / Authorized / Canceled / Refunded / Failed).
 - [[checkout-flow]] — storefront checkout concept.

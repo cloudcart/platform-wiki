@@ -7,8 +7,8 @@ aliases: ["Subscriptions app", "Subscription products", "Recurring orders", "Rep
 tags: [apps, subscriptions, recurring, billing, retention]
 plan_gates: ["subscriptions"]
 created: 2026-08-28
-updated: 2026-11-17
-source_count: 6
+updated: 2026-12-11
+source_count: 7
 ---
 
 # Subscriptions (recurring orders)
@@ -39,21 +39,22 @@ Sidebar → **Apps → Subscriptions** (`/admin/apps/subscriptions`). The screen
 - [[apps-subscriptions-billing-cycle]] — how a renewal happens, cash on delivery, older prepaid contracts, and when stock is taken.
 - [[apps-subscriptions-failed-payments]] — what happens when a card is declined: the retry schedule, `past_due`, and when a contract is given up on.
 - [[apps-subscriptions-customer-controls]] — what the customer may do with their own subscription, and which of those the merchant can switch off.
-- [[apps-subscriptions-managing]] — the merchant's list and detail view, the actions available on a contract, and the four e-mails.
+- [[apps-subscriptions-change-products]] — changing a running subscription's products, by the customer or the merchant, and the lock before a delivery.
+- [[apps-subscriptions-managing]] — the merchant's list and detail view, the actions available on a contract, and the customer e-mails.
 
 ## What the merchant can do here
 
 - **Create subscription options** and attach them to a product, a category, a collection or a brand ([[apps-subscriptions-plans]]).
 - **Choose which payment methods** may carry a subscription ([[apps-subscriptions-setup]]).
-- **Decide what the customer may do alone** — skip a delivery, pause, cancel, change the address ([[apps-subscriptions-customer-controls]]).
-- **Act on an individual contract** — pause, skip, charge now, resume, cancel ([[apps-subscriptions-managing]]).
+- **Decide what the customer may do alone** — skip or move a delivery, pause, cancel, change the products ([[apps-subscriptions-customer-controls]]).
+- **Act on an individual contract** — charge now, skip or move a delivery, pause, resume, cancel, change its products ([[apps-subscriptions-managing]]).
 - **Set the failure policy** — how many declined attempts before a subscription is given up on ([[apps-subscriptions-failed-payments]]).
 
 ### What the merchant CANNOT do here
 
 - **Sell a subscription without a capable payment method** (one that charges a saved card, or cash on delivery). No capable method means no plan is offered at all — this is the first thing to check when plans do not appear on the storefront. See [[apps-subscriptions-setup]].
 - **Pay a subscription cart from the [[virtual-wallet-checkout|Virtual Wallet]].** A subscription needs a card that can recur, so the wallet box is not offered on a cart with a subscription line.
-- **Change an existing contract's plan.** Terms are fixed at purchase; a different schedule means a new subscription.
+- **Change an existing contract's plan.** Terms are fixed at purchase; a different schedule means a new subscription. Its products can be changed ([[apps-subscriptions-change-products]]).
 - **Bill a subscription manually outside its schedule**, other than the one-off **Charge now** action on a contract.
 
 ## Business rules
@@ -96,7 +97,7 @@ Five boxes on the Settings screen, saved through the unsaved-changes bar; the fu
 |---|---|
 | **Payment methods** | Which methods may carry a subscription — [[apps-subscriptions-setup]] |
 | **Product page** | Whether the options show, and whether the subscription is preselected over the one-time purchase — [[apps-subscriptions-plans]] |
-| **What customers can do themselves** | Skip, move a delivery, pause, cancel, change address — [[apps-subscriptions-customer-controls]] |
+| **What customers can do themselves** | Skip, move a delivery, pause, cancel, change address, change products and the lock before a delivery — [[apps-subscriptions-customer-controls]] |
 | **Failed payments** | Attempts before giving up, refused parcels, and merchant alerts — [[apps-subscriptions-failed-payments]] |
 | **Customer notifications** | Which e-mails go out, and **Days before the renewal** (0 to 30) for the reminder — [[apps-subscriptions-managing]] |
 

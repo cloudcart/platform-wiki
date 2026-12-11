@@ -7,7 +7,7 @@ aliases: ["Checkout link", "Direct checkout link", "Buy Button checkout link", "
 tags: [marketing, sales-channels, embed, checkout-link, module]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 4
 ---
 # Buy Button — Checkout link
@@ -24,7 +24,7 @@ This is the right tool when the merchant just wants a pasteable link, not an emb
 
 Reached from the hub: Sidebar → **Marketing** → **Sales Channels** → **Buy Button** → **Create a checkout link**. This opens a **side panel** (the builder flow uses a modal instead).
 
-The admin side-panel route is `admin.checkout_link`. The link it produces points at the storefront-side `checkout_link` route under the `/embed/` prefix.
+The admin side-panel route is `admin.checkout_link`. The link it produces points at the storefront address `/checkout-link/{variant_id}`.
 
 ## What the merchant can do here
 
@@ -45,12 +45,12 @@ The admin side-panel route is `admin.checkout_link`. The link it produces points
 For products **without variants**:
 
 ```
-{site_url}/embed/{variant_id}
+{site_url}/checkout-link/{variant_id}
 ```
 
-For products **with variants**: the URL is built incrementally — `{site_url}/embed/` plus the active variant ID — and updates each time the merchant clicks a different variant tile.
+For products **with variants**: the URL is built incrementally — `{site_url}/checkout-link/` plus the active variant ID — and updates each time the merchant clicks a different variant tile.
 
-The `/embed/` prefix maps to the storefront `checkout_link` route, which the storefront treats as "add this variant to a fresh cart, then jump to checkout". The only "field" on this screen is the variant tile selector that determines `{variant_id}`.
+Opening the link adds **one** of that variant to the shopper's **current** cart (not a fresh one: anything already in the cart stays), marks the cart as coming from a checkout link, and opens the checkout. The add goes through the same checks as the storefront's add-to-cart (the variant must exist and its product be active). An address without a variant ID only opens the checkout. The only "field" on this screen is the variant tile selector that sets `{variant_id}`.
 
 ## Business rules
 

@@ -3,12 +3,12 @@ type: feature
 nav_path: "Orders → Order details → Invoice → PDF rendering"
 route_name: admin.orders.invoice
 route_path: /admin/orders/invoice/:order_id
-aliases: ["Invoice PDF rendering", "Invoice template", "invoice_body", "Invoice watermark", "Invoice language", "Рендиране на фактура PDF"]
+aliases: ["Invoice PDF rendering", "Invoice template", "invoice_body", "Invoice watermark", "Invoice language", "Tax base row", "Данъчна основа", "Междинна сума", "Към проформа", "Рендиране на фактура PDF"]
 tags: [orders, invoice, pdf, mpdf, smarty, rendering]
 plan_gates: ["invoices"]
 created: 2026-06-10
-updated: 2026-11-09
-source_count: 8
+updated: 2026-12-11
+source_count: 9
 ---
 > Part of [[orders-invoice]]. See the hub for the other aspects (action surfaces, numbering, eligibility, customer email).
 
@@ -53,6 +53,21 @@ A centred *"Page X of Y"* line is the page footer. What pushes the last block ov
 
 The preview on Settings → Invoicing is a drawing of the sections, not the PDF: it has no page boundaries, so it cannot show where a page will break ([[settings-invoicing-template-editor]]).
 
+### Totals: subtotal and tax base
+
+The totals under the product lines name the **tax base** (*Данъчна основа*), the amount the VAT is charged on:
+
+- **Nothing between the subtotal and the VAT** (no discount): the subtotal row itself reads *Данъчна основа* on a Bulgarian invoice (*Subtotal* in English).
+- **A discount between the subtotal and the VAT:** the subtotal reads *Междинна сума* (*Subtotal*), and a **bold** *Данъчна основа* (*Tax base*) row with the amount after the discounts comes right before the VAT. Shipping and fees are lines of the table, so they are already in the subtotal.
+- **Several VAT rates:** one *Данъчна основа 20%* (*Tax base 20%*) row per rate before the VAT rows, with or without a discount, each the rate's VAT divided by the rate; any rounding goes to the largest, so they add up to the tax base.
+- **No VAT on the invoice:** the subtotal reads *Междинна сума* and there is no tax base row.
+
+The accounting apps and exports read the order's own totals and are not affected. The credit note prints its totals the same way ([[orders-credit-document]]).
+
+### Reference to a proforma
+
+When a proforma was sent for the order before it was invoiced, the standard invoice prints *"Към проформа № <number> от <date>"* (*Related to proforma no. … of …*) under its number and date ([[proforma-invoice]]).
+
 ### Custom template via `invoice_body`
 
 When `invoice_body` on [[settings-invoicing]] is EMPTY, the platform renders the standard invoice Smarty template. When `invoice_body` has content, the platform renders the merchant's custom HTML template — supporting placeholder substitutions for invoice fields (variables resolved through the platform's order-print helper). So the merchant CAN customise the template via the Invoicing settings page, but with HTML knowledge required.
@@ -87,6 +102,7 @@ The route accepts an `output` parameter (`I` inline, `D` download), but the plat
 - [[orders-invoice-single-numbering]] — the rendered (formatted) number that appears on the PDF.
 - [[orders-invoice-single-surfaces]] — the View-invoice link that triggers rendering.
 - [[order]] — entity carrying the order locale that drives render language.
+- [[proforma-invoice]] — the proforma an invoice refers to.
 
 ## Open questions
 

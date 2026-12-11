@@ -7,7 +7,7 @@ aliases: ["Algolia", "Algolia search", "Algolia integration"]
 tags: [apps, search, algolia, external-search, alternative]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
 # Algolia
@@ -62,7 +62,7 @@ Validation error strings (full handling on [[apps-algolia-credentials]]):
 
 ### Replaces default search
 
-When Algolia is active and credentials are validated, storefront search routes to Algolia instead of [[apps-listing-engine]] + [[apps-advanced-search]]. The internal index becomes inactive.
+When Algolia is active and credentials are validated, storefront search routes to Algolia instead of [[apps-listing-engine]] + [[apps-advanced-search]]. The internal index becomes inactive. Category, brand and other product listings stay on the store's own catalogue: Algolia serves the search only.
 
 ### Credentials-based auth, not OAuth
 

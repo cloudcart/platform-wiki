@@ -7,7 +7,7 @@ aliases: []
 tags: [products, hub]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 # Products
@@ -24,6 +24,10 @@ Products (top-level sidebar entry).
 
 - Navigate to any sub-screen listed in `## Related`.
 
+## What the merchant cannot do here
+
+- **Export the product catalogue to a file.** The admin has no export of products to CSV, Excel or PDF: not on the products list, not among its bulk actions, and not as a background task. To get catalogue data out, the merchant uses the Google Sheets app ([[apps-google-sheets]]), which fills a Google spreadsheet with the products, or an XML product feed ([[apps-xml-feed-cloudcart]], [[apps-xml-feed-generator]]). The file exports that do exist cover other records and are listed in [[csv-exports]]; the closest by name, [[orders-ordered-products-export]], exports the products that were *ordered*, not the catalogue.
+
 ## Settings & fields
 
 Not applicable — this is a navigation hub, not a screen with its own settings.
@@ -32,23 +36,20 @@ Not applicable — this is a navigation hub, not a screen with its own settings.
 
 ### Permission
 
-All Products endpoints are gated by `hasApiPermission:products,products.*` — moderators need either the broad **Products** permission OR a granular child permission from [[settings-staff]]. The child permissions in the platform's permission tree are:
+All Products endpoints are gated by `hasApiPermission:products,products.*` — moderators need either the broad **Products** permission OR a child row of it in [[settings-staff-permissions-tree]]. The tree's child rows under Products are:
 
 - `products.products` — main products list / CRUD.
-- `products.categories` — Categories sub-screen.
-- `products.vendors` — Vendors sub-screen.
+- `products.categories` — Categories.
+- `products.vendors` — Vendors.
 - `products.selections` — Smart Collections.
-- `products.inventory` — Inventory adjustments.
+- `products.inventory` — Inventory.
 - `products.statuses` — Product Statuses.
-- `products.variants` — Variants management.
+- `products.variants` — Variants.
 - `products.properties` — Category Properties.
-- `products.parameters` — Parameter values.
-- `products.banners` — Banners (sliders).
-- `products.labels` — Labels.
-- `products.bundles` — Product Bundles.
 - `products.favorite-products` — Favorite products.
 - `products.missing-products` — Expected (missing) products.
-- `products.options` — Product Options app.
+
+The tree has no row of its own for Banners & Labels: a moderator opens that screen with the whole **Products** right ([[products-banners-labels-scheduling]]).
 
 Owners always pass. Moderators with only the broad `products` grant can access every sub-screen; granting only a specific child (e.g., `products.categories`) restricts the moderator to that sub-screen plus the hub.
 
@@ -72,7 +73,7 @@ Each import flow stamps a fixed identifier on the products it creates (e.g., `cs
 - [[products-options-overview]] — per-product custom Options the customer picks at the cart row (without producing extra SKUs).
 - [[products-property]] — define product properties used for filters and structured-data SEO.
 - [[products-inventory]] — stock tracking, low-stock thresholds, and bulk inventory edits.
-- [[products-statuses]] — merchant-defined custom statuses for products (active / archive / promo / etc.).
+- [[products-statuses]] — product availability labels customers see: Conditional (by stock quantity) and Non-conditional (assigned by hand).
 - [[product-visibility]] — the "why isn't my product showing?" checklist (active / draft / hidden / publish-window / stock / geo / category / index-sync).
 - [[products-banners-labels]] — image and text labels overlaid on product cards on the storefront.
 - [[products-favorite-products]] — analytics of which products customers have added to their wishlist.

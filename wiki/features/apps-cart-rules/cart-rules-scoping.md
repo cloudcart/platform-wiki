@@ -7,7 +7,7 @@ aliases: ["Cart rule scoping", "Cart-level vs product-level rules", "Rule target
 tags: [apps, cart-rules, marketing, promotions, scoping]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -64,7 +64,7 @@ For the action-trigger filter taxonomy and the extras (`product_lowest_price`, e
 
 ### Customer-group scoping
 
-Targeting customers is done **only through the customer-group filter** at the row-trigger level. Membership in [[customers-custom-groups|custom customer groups]] is the proxy for any audience segmentation Cart Rules can do. The auto-created **Guests** group is the proxy for "is guest checkout" — `IN Guests` targets guests, `NOT IN Guests` targets registered customers.
+Targeting customers is done **only through the customer-group filter** at the row-trigger level. Membership in [[customers-custom-groups|custom customer groups]] is the proxy for any audience segmentation Cart Rules can do. The auto-created **Guests** group is the proxy for "is guest checkout" — selecting Guests targets guests; to target registered customers, select every group except Guests (the filter only matches the selected groups and has no "not in" — [[cart-rules-conditions-filters]]).
 
 For audience definitions that depend on behaviour (last-order-recency, AOV, abandon history), the merchant builds a [[marketing-segments|Segment]], assigns its members to a custom group, then triggers the rule on that group. Cart Rules don't read segment membership directly.
 

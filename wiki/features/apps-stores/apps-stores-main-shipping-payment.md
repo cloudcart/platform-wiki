@@ -1,76 +1,71 @@
 ---
 type: feature
-nav_path: "Apps → Local Pickup (Stores) → shipping & payment"
-route_name: apps.stores.overview
-route_path: /admin/apps/stores
-aliases: ["Local Pickup shipping method", "Pay on place", "Click-and-Collect", "Pickup payment", "Public stores page"]
+nav_path: "Settings → Shipping → Add shipping method → Local Pickup"
+route_name: apps.stores.settings
+route_path: /admin/apps/stores/list
+aliases: ["Local Pickup shipping method", "Взимане на място", "Add Local Pickup", "Stores are not offered at checkout", "You have to install the app Stores to configure this shipping method.", "Click-and-Collect", "Pickup payment", "Public stores page"]
 tags: [apps, stores, local-pickup, shipping, payment, click-and-collect, storefront]
 plan_gates: ["stores"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
-# Local Pickup — shipping & payment methods
+# Local Pickup — shipping method and public stores page
 
 ## Purpose
 
 > Part of [[apps-stores]]. See the hub for the other aspects (managing locations, per-store stock).
 
-Documents what installing the Local Pickup app **plugs into the storefront**: a new **Local Pickup** shipping method, a new **Pay on place** payment method, and an auto-generated public stores page. Together these let a customer choose to collect at a physical store and pay cash on pickup — or, combined with online payment, build a true Click-and-Collect flow.
+How the stores of the Local Pickup app reach checkout and the storefront: the **Local Pickup** shipping method that offers them at checkout, how payment works for a pickup order, and the public stores page.
 
 ## Where to find it
 
-The methods are created automatically on install (Sidebar → Apps → install → **Local Pickup**). After install:
-
-- The **Local Pickup** shipping method appears in [[shipping]] config.
-- The **Pay on place** payment method appears in [[settings-payment-providers]].
-- The public stores page is reachable on the storefront (per-store pages at `/stores/<handle>`).
+- **Settings → Shipping → Add shipping method → Local Pickup** creates the method ([[settings-shipping-list-and-add]]); once created it is edited like any other method ([[settings-shipping-edit-panel]]).
+- **Apps → Local Pickup → Stores** (`/admin/apps/stores/list`): while no Local Pickup method exists, the list shows the warning **Stores are not offered at checkout** — *"Add a Local Pickup shipping method so customers can collect their orders from your stores."* — with the button **Add Local Pickup**, which opens the add-method window on the Shipping page.
+- The storefront pages are `/stores` (all active stores) and `/store/{handle}` (one store).
 
 ## What the merchant can do here
 
-- Offer **Local Pickup** as a checkout shipping method (customer picks a specific store from the list).
-- Offer **Pay on place** (cash on pickup at the chosen store).
-- Combine Local Pickup shipping with any existing online payment method to offer Click-and-Collect (pay online, collect in store).
-
-### What the merchant CANNOT do here
-- Use Local Pickup without these methods being auto-installed — the app installs them.
-- Configure courier-based shipping here — Local Pickup is for collection at the merchant's own physical locations only.
-- Edit the public stores page layout — it's auto-generated.
+- Create the Local Pickup shipping method and choose which stores it offers.
+- Switch **Check warehouse availability** on, so checkout offers only the stores holding every product of the cart ([[apps-stores-main-stock]]).
+- Combine Local Pickup with any of the store's payment methods (Click-and-Collect).
 
 ## Settings & fields
 
-The app installs, per the install description (`info.install`):
+The Local Pickup method has the usual name and active settings of a shipping method plus:
 
-- A new shipping method called **Local Pickup** (`action.depending_on_marketplace`: "Add shipping: Local Pickup"). It is configured like any other method in [[shipping]] — per-store shipping rates are keyed on the store id (see [[apps-stores-main-locations]] for the delete cascade).
-- A new payment method called **Pay on place**, configured in [[settings-payment-providers]].
-- A new public page listing all physical locations with Working hours, Address, Email, Telephone, Google Map.
+| Field | What it does |
+|---|---|
+| **Marketplaces** (the stores) | The stores offered at checkout. Only active stores with an address can be chosen. |
+| **Check warehouse availability** | Off by default. On: only stores holding every cart product are offered ([[apps-stores-main-stock]]). |
+| **Add stores** | Opens the new-store form of the Stores app ([[apps-stores-main-locations]]). |
 
-There are no dedicated configuration fields beyond what the standard shipping / payment screens expose.
+Without the Stores app installed the method's settings show *"You have to install the app Stores to configure this shipping method."* with **Install Stores**.
 
 ## Business rules
 
-### Auto-installs the shipping + payment methods
+### The method is created by the merchant
 
-When the app installs, the platform auto-creates the Local Pickup shipping method and the Pay on place payment method. They are standard methods afterward — the merchant manages them from the normal [[shipping]] and [[settings-payment-providers]] screens.
+Installing Local Pickup adds the stores list, the stores pages and the per-store stock; it does not create a shipping method. The merchant creates it from the **Local Pickup** card in the **Custom** section of the add-method window. Checkout offers the stores of one active Local Pickup method.
 
-### Auto-creates the public stores page
+### Uninstall and reinstall
 
-The storefront gains a new public page listing all **active** physical stores with a Google Map (derived from each store's GPS coordinates — see [[apps-stores-main-locations]]). No design work is needed by the merchant; the page is auto-generated.
+The app has no uninstall step of its own: uninstalling it deletes neither the stores, their addresses and working hours, nor their per-store quantities, nor the Local Pickup shipping method. The method stays in Settings → Shipping with its active switch as it was; while the app is uninstalled its store settings show the install message above. A reinstall brings the same stores and quantities back, and the existing Local Pickup method is used again; nothing is created anew.
 
-### Click-and-Collect: shipping and payment are independent
+### Payment for a pickup order
 
-"Pay on place" is one payment method created by this app. Other payment methods (online card, PayPal, etc.) still apply — the merchant can build true Click-and-Collect (pay online, pick up later) by allowing Local Pickup shipping with any online payment method. There is **no** built-in "Pay-online-pickup-in-store" mode flag — it is just the combination of Local Pickup shipping + the merchant's existing online payment.
+The app adds no payment method. A Local Pickup order is paid with the store's own payment methods ([[settings-payment-providers]]), online or offline. There is no separate "pay online, pick up in store" mode: Click-and-Collect is Local Pickup shipping with an online payment method.
 
-### Pickup eligibility depends on per-store stock
+### The public stores page
 
-A customer can only select Local Pickup for a store that has the product in stock at that location. The eligibility check is part of the per-store stock model — see [[apps-stores-main-stock]] for how the platform blocks the selection when the chosen store has zero quantity.
+`/stores` lists every **active** store with its working hours, address, phone, email and a Google Map from its GPS coordinates; `/store/{handle}` shows one store ([[apps-stores-main-locations]]). The pages are generated; their layout is not edited in the app.
 
 ## Related
 
 - [[apps-stores]] — hub.
-- [[shipping]] — Local Pickup appears here as a shipping method.
-- [[settings-payment-providers]] — Pay on place appears here as a payment method.
-- [[apps-store-locations]] — multi-warehouse inventory routing (different concept; affects online shipping, not pickup).
+- [[settings-shipping-edit-panel]] — the Marketplaces field of the Local Pickup method.
+- [[settings-payment-providers]] — the payment methods a pickup order can use.
+- [[checkout-step-shipping]] — how the customer picks a store at checkout.
 
 ## Open questions
 

@@ -3,7 +3,7 @@ type: concept
 aliases: ["Admin alerts", "The bell icon", "Alerts feed", "Admin-panel notifications", "MakeAlert surface"]
 tags: [notifications, alerts, admin-panel, concepts]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -41,16 +41,16 @@ What it does NOT cover:
 
 - [[settings-admin-notifications]] — which alerts also trigger an email-to-merchant, and the recipient addresses.
 - [[settings-hooks]] — webhook auto-disable surfaces here AND on the bell.
-- [[analytics-pipeline]] — async export-complete raises an alert with the download URL.
+- [[analytics-pipeline]] / [[orders-export-delivery]] — a finished async export raises an alert with the download link, alongside the download e-mail.
 - [[settings-general]] — the store email used as the default recipient for escalated alerts.
 
 ## Typical alert sources
 
 - **Webhook auto-disable** — a `Settings → Webhooks` row was deactivated because the receiver returned a permanent failure code (e.g. 404) or DNS failed. Surfaces here AND on [[settings-hooks]]. The mechanics of *why* it auto-disabled live on [[notification-delivery-retry]].
 - **Webhook final give-up** — all retries exhausted on a delivery.
-- **Export complete** — an async report export finished; the alert carries the download URL (the platform deliberately uses an admin alert here instead of an email).
+- **Export complete** — an async export (an analytics report, an orders or other import/export file) finished; the alert carries the download link. The same finish also sends the merchant the download e-mail, subject to the admin's notification preferences ([[orders-export-delivery]]).
 - **App install / uninstall** — an app was added to or removed from the store.
-- **Plan / subscription warnings** — billing or plan-limit notices.
+- **Plan limits** — an action refused because the store's plan does not include it. A failed renewal charge of the store's own plan writes no alert ([[subscription-renewal-retry]]).
 
 **No alert for visitor submissions.** A storefront contact-form message raises no alert and is not stored in the admin; it reaches the merchant only as the **Contact request** email ([[contacts]]). A subscribe-form signup raises no alert and sends the merchant no email; it shows only as a new subscriber and in the form's counters ([[subscribe-forms-submission-flow]]).
 
@@ -58,7 +58,7 @@ What it does NOT cover:
 
 Every alert appears at the bell icon. Whether an alert ALSO escalates to an **email to the merchant** is controlled per alert type by the admin's notification preferences on [[settings-admin-notifications]] — for example, low-stock and out-of-stock notices can be set to email the store address on top of appearing in-panel. The recipient defaults to the store email from [[settings-general]] unless overridden.
 
-The `alert_notification` mail label is one of three labels that bypass the per-mail Active toggle, but it is still gated by the global `customer_email_notifications` master switch — see [[notification-delivery-email-inventory]] for the gating rules. In practice this means a merchant cannot accidentally turn off critical alert emails by toggling an individual template, but a global notifications kill at the platform level would still suppress them.
+The `alert_notification` mail label is one of three labels that bypass the per-mail Active toggle, and it is an admin mail, sent to the store's own address: the customer switch `customer_email_notifications` does not apply to it. In practice a merchant cannot turn off critical alert emails by toggling a template.
 
 ## No "mute the bell" switch
 

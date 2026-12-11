@@ -7,7 +7,7 @@ aliases: ["Mark as paid", "Mark order paid", "Manual payment confirmation", "Rec
 tags: [orders, payment, manual-payment, offline, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 10
 ---
 # Mark as paid (offline payment confirmation)
@@ -16,7 +16,7 @@ source_count: 10
 
 The merchant's way to **manually record an offline payment** as completed — used when the customer has paid via a method the platform cannot automatically detect: cash-on-delivery received by the courier, a bank transfer that landed on the merchant's account, in-person cash, voucher, etc. The merchant inputs an optional **provider reference ID** (bank-transfer reference, COD receipt number, etc.) and clicks Save; the platform marks the payment completed and fires the standard post-payment hooks.
 
-The button shows only for **offline-type payments** in **Pending** state (the order is awaiting bank transfer / COD confirmation). For online payments, the platform tracks status automatically via the gateway's webhooks — no manual mark-paid needed.
+The button shows only for **offline-type payments** in **Pending** state, or in **Requested** state when the Payment lease action does not apply (the order is awaiting bank transfer / COD confirmation); see [[orders-mark-paid-form]]. For online payments, the platform tracks status automatically via the gateway's webhooks — no manual mark-paid needed.
 
 This page is the **hub** for the mark-as-paid flow. The form mechanics, the heavyweight post-paid cascade, the order-status auto-flip rules, the adjacent payment buttons, and the API/plan-gate position each live on a dedicated aspect page below — the Assistant should drill into the aspect that matches the merchant's question rather than read all five.
 

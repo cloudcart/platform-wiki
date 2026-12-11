@@ -4,11 +4,11 @@ nav_path: "Storefront → Checkout → Shipping step"
 route_name: checkout.shipping.address
 route_path: /checkout/shipping-address
 themes_using: [all]
-aliases: ["Checkout shipping step", "Shipping type radio", "Address vs office vs locker vs marketplace", "Стъпка доставка", "Тип доставка"]
+aliases: ["Checkout shipping step", "Shipping type radio", "Address vs office vs locker vs marketplace", "Стъпка доставка", "Тип доставка", "Доставка до адрес", "Доставка до офис на куриер", "Доставка до автомат на куриер", "На място от наш магазин"]
 tags: [storefront, checkout, shipping, address, office, locker, marketplace]
 plan_gates: []
 created: 2026-06-12
-updated: 2026-06-12
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -18,7 +18,7 @@ source_count: 4
 
 ## Purpose
 
-The customer picks **how** they want the order delivered: to their home address, to a courier office, to a self-service locker, or pickup at the merchant's physical store ("marketplace" — see [[apps-stores]]). This is the single most-customised checkout step — the merchant's installed shipping apps + customer's geo determine which channels appear and how each channel collects the address.
+The customer picks **how** they want the order delivered: to their home address, to a courier office, to a self-service locker, or pickup at the merchant's physical store ("marketplace" — see [[apps-stores]]). The installed shipping apps and the customer's zone decide which channels appear.
 
 ## URL & route
 
@@ -26,11 +26,11 @@ See `route_name` and `route_path` in frontmatter. This is a sub-section of [[che
 
 ## How it loads
 
-Loaded as a sub-region of the `/checkout` page (see [[checkout-page-routing]] for the parent route + middleware stack). On step transitions, the container is GET-reloaded via its `data-ajax-box` URL — see [[checkout-flow-storefront-backend-bridge]] for the full reload-fragment map.
+A sub-region of `/checkout` ([[checkout-page-routing]]), GET-reloaded on step transitions.
 
 ## Where to find it
 
-Below the customer step on `/checkout`. DOM: `<div class="cc-checkout-step cc-checkout-step-shipping-address js-checkout-shipping-address">`. Container reloads via `data-ajax-box="{route('checkout.shipping.address')}"`.
+Below the customer step on `/checkout` (`.js-checkout-shipping-address`).
 
 ## The 4 shipping channels
 
@@ -51,7 +51,16 @@ The controller passes a `$types` collection where each entry has `{key, name, ac
 
 - **If `$types->count > 1`**: an accordion with one radio per type. Selecting a radio opens that type's `html` sub-accordion (the inner form). Form name = `checkout[shipping][type]`.
 - **If exactly one type**: the type's `html` is rendered directly inside a `cc-form-section` wrapper; the type key goes into a hidden input.
-- **If zero types**: a notification message *"sf.widget.checkout.nfy.no_shipping_types_available"* — the customer cannot proceed.
+- **If zero types**: the notice `sf.widget.checkout.nfy.no_shipping_types_available` — *"We can not find any shipping type available for your address…"* / *"Не намираме подходяща услуга за изпращане на вашата поръчка. Въведете друг адрес за доставка"* — and the customer cannot proceed. The empty-method message of the next step is a different one ([[checkout-step-shipping-method]]): `sf.widget.checkout.nfy.no_shipping_method_available`, *"There are no shipping methods available"*, whose Romanian text reads *"Nu există nicio adresa de livrare"*.
+
+The radio labels are platform labels, renamed per language in [[settings-translations]]:
+
+| Channel | Label (EN / BG) | Key |
+|---|---|---|
+| `address` | Shipping address / Доставка до адрес | `sf.checkout.shipping_items_to_customer_address` |
+| `office` | Pickup from an office of the shipping provider / Доставка до офис на куриер | `sf.checkout.get_items_from_shipping_provider_office` |
+| `locker` | Delivery to a courier machine / Доставка до автомат на куриер | `sf.checkout.get_items_from_shipping_provider_locker` |
+| `marketplace` | Pickup from our store / На място от наш магазин | `sf.checkout.get_items_from_our_store` |
 
 The `html` for each type comes from a per-type sub-template:
 
@@ -66,13 +75,7 @@ The `office` and `locker` sub-templates are the SAME file (`_office_locker.tpl`)
 
 ### Billing-address checkbox (below the type accordion)
 
-When the merchant has NOT forced the billing address (`checkout_hide_billing_address = no` AND `checkout_require_billing_address = no`), a checkbox appears below the shipping type:
-
-```
-☐ Use a different billing address
-```
-
-Checking it triggers the billing-address sub-accordion to expand. The platform stores the choice on the cart (`cart.hide_billing_address` becomes `0`). If the merchant forces *"always require billing"* (`checkout_require_billing_address = yes`), a `<input type="hidden" name="checkout[billing][has]" value="1">` is rendered instead — the checkbox is gone and the billing-address step is always visible.
+When the merchant has NOT forced the billing address (`checkout_hide_billing_address = no` AND `checkout_require_billing_address = no`), a checkbox **Use different billing address** appears below the shipping type ([[checkout-step-billing-address]]). Checking it triggers the billing-address sub-accordion to expand. The platform stores the choice on the cart (`cart.hide_billing_address` becomes `0`). If the merchant forces *"always require billing"* (`checkout_require_billing_address = yes`), a `<input type="hidden" name="checkout[billing][has]" value="1">` is rendered instead — the checkbox is gone and the billing-address step is always visible.
 
 If the merchant hides billing entirely (`checkout_hide_billing_address = yes`), no checkbox + no billing-address step.
 
@@ -92,10 +95,12 @@ The `marketplace` channel is **not** a courier — it's the merchant's own physi
 - **Zone-aware filtering happens here too.** the platform code filters by the customer's resolved zone — see [[geo-targeting-zones]].
 - **A bumper-offer block can inject below the type accordion.** When the `bumper_offer` app is installed + enabled with eligible products, the block renders inside the form (`hidden-lg` on desktop — it's a mobile affordance).
 - **The "Save & continue" button is disabled if no type is active** (`{if !$hasActive} disabled{/if}`). The customer must explicitly pick one.
+- **Which carts get this step.** Every cart with a line that is not a digital product, whatever that product's **Requires shipping** switch says ([[checkout-page-routing]]).
+- **After saving**, the step collapses to a summary row: the channel label, the address or office, a pencil icon and **Edit** / **Редактирай**. Edit reopens the step in a side panel, where the customer can change the channel, the address or the office; there is no separate "change address" control. Saving it again asks for the shipping method again ([[checkout-page-steps]]).
 
 ## Storefront behaviour
 
-See [[checkout-flow-storefront-backend-bridge]] for the DOM → endpoint → cart-attribute → reload-fragment full map. This section's specific form/click handlers + reload arrays are documented inline in the sections above.
+See [[checkout-flow-storefront-backend-bridge]] for the reload-fragment map.
 
 ## JavaScript behaviour
 
@@ -107,11 +112,11 @@ Merchant-controlled settings affecting this section are listed under "Settings &
 
 ## Theme variations
 
-The template is shared from the theme templates — every theme inherits the same DOM. Themes can override individual sub-templates for per-theme tweaks, but the structure documented here applies to the default `flair` theme and every variant unless explicitly overridden.
+Shared from the global checkout templates; every theme shows the same step unless it overrides it.
 
 ## Known issues / by-design vs bug
 
-None recorded for this section. Any merchant-facing surprises specific to this step are noted inline in the sections above (Business rules / Open questions).
+None recorded.
 
 ## Related
 
@@ -130,4 +135,4 @@ None recorded for this section. Any merchant-facing surprises specific to this s
 
 ## Open questions
 
-None — all channel rendering verified against the theme templates + per-type sub-templates on 2026-06-12.
+None.

@@ -7,7 +7,7 @@ aliases: ["PAT owner-only", "Only store owners can manage CLI tokens", "PAT 403"
 tags: [settings, security, tokens, permissions, owner-only]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -105,4 +105,5 @@ This is worth highlighting: not only Create / Update / Delete are owner-gated â€
 
 ## Open questions
 
-- If ownership of a store is transferred (rare), are the previous owner's PAT tokens migrated, cascaded, or orphaned? `(verify)`
+
+None.

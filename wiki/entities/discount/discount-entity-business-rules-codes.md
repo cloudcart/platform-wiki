@@ -4,7 +4,7 @@ nav_path: "Entity → Discount → Business rules → Codes"
 aliases: ["Discount code rules", "Container code pool", "Stand-alone XOR Container code", "Barcode as discount code", "Case-insensitive discount code"]
 tags: [marketing, discounts, entity, validation, codes]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -25,7 +25,7 @@ The business rules that govern discount codes on a Discount row: Container codes
 
 ### Container codes — one store-wide pool
 
-A Container discount (`flat` or `percent` with `is_container = 1`) takes its value from [[discount-code|Container codes]]. The codes are one store-wide pool attached to no Container, each string unique in the pool, and an order does not use a code up: it stays reusable until turned off or deleted.
+A Container discount (`percent` with `is_container = 1`) takes its value from [[discount-code|Container codes]]. The codes are one store-wide pool attached to no Container, each string unique in the pool, and an order does not use a code up: it stays reusable until turned off or deleted.
 
 ### Container code application
 
@@ -63,4 +63,4 @@ The cart's code-validation flow does a case-insensitive match on the code plus a
 
 ## Open Questions
 
-The Container-code bulk-export question is tracked on [[discount-entity-business-rules]].
+None. The Container codes list has no export; the codes are read through the JSON-API v2 ([[discounts-codes-list-view]]).

@@ -7,7 +7,7 @@ aliases: ["Viber system messages", "Viber templates", "Viber transactional messa
 tags: [marketing, channels, viber, system-messages, templates]
 plan_gates: ["viber_messages"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -42,7 +42,7 @@ Sidebar → **Marketing** → **Channels** → **Channels setup** → **Viber** 
 | `bank_wire_transfer` | Order placed with bank-wire payment method. |
 | `credit_card` | Order placed with credit-card payment method (successful). |
 | `order_status_change` | Order's status changes (cancel, refund, etc.). |
-| `order_status_fulfillment_change` | Fulfillment status changes (shipped, delivered, etc.). |
+| `order_status_fulfillment_change` | The order is fulfilled (a fulfillment is recorded on it, e.g. by Fulfill products or a waybill); sent about 30 seconds later. |
 
 The list is restricted at runtime to rows with a non-empty event for the current site language, with fallback to the platform default if no rows exist for that language. See [[channels-system-messages-catalog]] for the catalog reference shared across channels.
 
@@ -70,13 +70,19 @@ System messages are fired by platform events — the merchant does not "send" th
 
 A merchant who wants to send a marketing-style Viber message uses the campaign editor's **"Viber message"** action type instead — see [[marketing-campaigns]].
 
+### Who receives a system message
+
+The order messages go only to orders placed with a customer account. The number is the phone of the order's shipping address (the billing address when there is no shipping address); an order with no phone there gets no message. The new-account message (`customer_create`) uses the phone of the customer's shipping or billing address, otherwise the customer's alternative phone.
+
+Every one of these messages needs the **customer's** marketing consent (the customer account's marketing flag set to yes) and the template switched on. The subscriber's Phone channel, its verified state and the campaign pre-flight play no part: system messages are addressed from the order or the customer account, not from the subscriber list.
+
 ### Per-template counter increments on DLR success
 
 Each Viber system message tracks its `sent_count` — incremented when a DLR moves the log row to `DELIVERED`, `SENT`, `SEEN`, or `CLICKED`. Failures (`REJECTED`, `UNDELIVERED`, `EXPIRED`, `NOT_SENT`) don't increment the counter. The counter is shown in the outer list as *"Send messages (**N**)"*.
 
 ### Image + Button cards are gated on the merchant's contract
 
-The `allow_promo_messages` flag is server-computed (currently isZora OR `site_id 30585`) `(verify — special-client carve-out)`. Without it, the editor shows only the message-text field even though the underlying campaign-editor template format supports image / button. This matches the InfoBip-side service-vs-promo routing — see [[viber-channel-send-pipeline]].
+The `allow_promo_messages` flag is set by CloudCart per merchant contract. Without it, the editor shows only the message-text field even though the underlying campaign-editor template format supports image / button. This matches the InfoBip-side service-vs-promo routing — see [[viber-channel-send-pipeline]].
 
 ### Per-row toggle PATCH
 

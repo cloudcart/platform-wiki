@@ -4,11 +4,11 @@ nav_path: "Storefront → Checkout → Shipping method step"
 route_name: checkout.shipping
 route_path: /checkout/shipping
 themes_using: [all]
-aliases: ["Checkout shipping method", "Shipping provider radio", "Shipping quotes", "Delivery date picker", "COD allowance", "Стъпка метод доставка"]
+aliases: ["Checkout shipping method", "Shipping provider radio", "Shipping quotes", "Delivery date picker", "COD allowance", "Стъпка метод доставка", "Доставчик", "Запази и продължи напред"]
 tags: [storefront, checkout, shipping, providers, quotes, delivery-date]
 plan_gates: []
 created: 2026-06-12
-updated: 2026-06-12
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -26,7 +26,7 @@ See `route_name` and `route_path` in frontmatter. This is a sub-section of [[che
 
 ## How it loads
 
-Loaded as a sub-region of the `/checkout` page (see [[checkout-page-routing]] for the parent route + middleware stack). On step transitions, the container is GET-reloaded via its `data-ajax-box` URL — see [[checkout-flow-storefront-backend-bridge]] for the full reload-fragment map.
+A sub-region of `/checkout` ([[checkout-page-routing]]), GET-reloaded on step transitions.
 
 ## Where to find it
 
@@ -37,8 +37,8 @@ Below the shipping-address step on `/checkout`. DOM: `<div class="cc-checkout-st
 A radio accordion — one row per available provider × service. Each row carries:
 
 - **Provider icon** (`$m->getImage('150x150')`).
-- **Provider + service name** (e.g. *"Speedy — economy 3-day"*).
-- **Computed price** for this cart on this address (from [[shipping-calculation]]).
+- **Method name**, and when the courier returns one service, that service's name in brackets after it: *Method name (Service name)*. The method name is the one the merchant sets for the method; the service name is the courier's own, with no rename field in the admin. A custom method shows its **Description** under the name ([[settings-shipping-edit-panel]]); a courier row shows no description, only the courier's note when it sends one. With several services the row shows *"from"* and the lowest price, and the services open below it.
+- **Computed price** for this cart on this address (from [[shipping-calculation]]). A free delivery, whether from a zero rate or from the free-delivery threshold, shows as a zero amount in the store's money format here and in the summary's shipping row; there is no "Free" label.
 - **Delivery date / window** (e.g. *"Tomorrow"*, *"Tue 18 June"*, *"3–5 business days"*).
 - **COD-allowance hint** when the provider supports COD AND the cart is COD-eligible — surfaces in the per-row description.
 
@@ -60,10 +60,10 @@ The full per-stage calculation (geographic eligibility, rate model, cart-tier ma
 
 Each quote carries a boolean `allowance_cash_on_delivery` flag, returned by the carrier or set by the merchant's per-method config. The flag drives two downstream behaviours:
 
-- **The "Cash on delivery" payment method** appears on the next step ONLY when at least one of: the chosen quote has `allowanceCashOnDelivery = true` OR the merchant's shipping manager `supportsCashOnDelivery = true`. If both are false, COD is dropped from the payment list — see [[checkout-step-payment]] for the filter pipeline.
+- **The "Cash on delivery" payment method** appears on the next step only when BOTH the chosen method supports cash on delivery (`supportsCashOnDelivery`) AND its quote allows it (`allowanceCashOnDelivery`). If either is false, COD is dropped from the payment list — see [[checkout-step-payment-filtering]].
 - **The per-row COD hint** in the description shows the customer they can pay on delivery if they pick this method.
 
-The same flag logic applies to "Pay on place" (POP) via `getAllowancePayOnPlace`.
+"Pay on place" (POP) needs `supportsPayOnPlace` and a quote for the chosen method.
 
 ## Settings & fields
 
@@ -75,14 +75,15 @@ The same flag logic applies to "Pay on place" (POP) via `getAllowancePayOnPlace`
 ## Business rules
 
 - **Re-quote on every address change.** The controller re-runs the quote pipeline whenever the shipping address step submits — so changing the city OR the channel (address → office) re-fetches every method's quote.
-- **Re-quote on payment change too** (for some providers). Payment providers can flag `supports_recalculate_shipping = true` (e.g. COD changes the COD-handling fee on Speedy). When such a payment is picked, the `data-shipping-recalculate` attribute on the payment radio triggers `checkout.shipping.recalculate` which re-runs the pipeline. See [[checkout-step-payment]].
+- **Re-quote on payment change too.** Every payment pick asks the chosen courier (Speedy, Econt and the others alike) for a new quote of the chosen service for that payment; the row and the summary reload. See [[checkout-step-payment]].
 - **A method that returns no quote is silently dropped.** Carriers that error out (API down, address not serviceable, etc.) don't surface an error to the customer — their row simply doesn't appear. Support tickets *"this carrier is missing"* often trace to a carrier-API failure logged in the platform error log.
-- **The "Save & continue" button is disabled if no method is active.** The customer must explicitly pick one. The platform never picks a default — the merchant cannot pre-select a "preferred" provider on this step.
-- **Auto-pick when single method.** When `checkout_hide_single_shipping = yes` AND only one method survived the pipeline, the platform auto-selects + auto-advances past this step without rendering the radio.
+- **The "Save & continue" button is disabled if no method is active.** When the cart has no shipping method yet, the provider set as **Choose a default shipping provider** on [[settings-cart-payment-shipping-defaults]] starts out selected; otherwise the customer picks one.
+- **One method left.** When only one courier remains, it is saved on the cart as the shipping provider (except when it has delivery dates from the Delivery time app). With `checkout_hide_single_shipping` on, the browser also ticks that method and submits the step by itself when the step opens in the normal flow with one courier and one service, and no delivery dates; it does not happen on a page reload or when the shopper reopens the step with **Edit**.
+- **After saving**, the step collapses to a summary row (method, service and price) with **Edit** / **Редактирай**; Edit reopens it in a side panel headed **Доставчик** (*Shipping method*), which loads the same list again — *Зареждане…* (*Loading*) shows while the prices are fetched — with the button **Запази и продължи напред** ([[checkout-page-steps]]).
 
 ## Storefront behaviour
 
-See [[checkout-flow-storefront-backend-bridge]] for the DOM → endpoint → cart-attribute → reload-fragment full map. This section's specific form/click handlers + reload arrays are documented inline in the sections above.
+See [[checkout-flow-storefront-backend-bridge]] for the reload-fragment map.
 
 ## JavaScript behaviour
 
@@ -94,11 +95,11 @@ Merchant-controlled settings affecting this section are listed under "Settings &
 
 ## Theme variations
 
-The template is shared from the theme templates — every theme inherits the same DOM. Themes can override individual sub-templates for per-theme tweaks, but the structure documented here applies to the default `flair` theme and every variant unless explicitly overridden.
+Shared from the global checkout templates; every theme shows the same step unless it overrides it.
 
 ## Known issues / by-design vs bug
 
-None recorded for this section. Any merchant-facing surprises specific to this step are noted inline in the sections above (Business rules / Open questions).
+None recorded.
 
 ## Related
 
@@ -117,4 +118,4 @@ None recorded for this section. Any merchant-facing surprises specific to this s
 
 ## Open questions
 
-None — quote pipeline, COD/POP flag flow, re-quote on payment change all verified against the platform code + `_shipping_provider_quotes.tpl` on 2026-06-12.
+None.

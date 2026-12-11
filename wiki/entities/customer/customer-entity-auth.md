@@ -5,7 +5,7 @@ aliases: ["Customer authentication", "Customer password", "Customer email confir
 tags: [entity, customers, auth, password, email, security]
 plan_gates: ["customers"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -66,18 +66,18 @@ No other gate values are supported. Validation errors:
 
 ### Email-change re-confirmation flow
 
-When the merchant changes `email` on an existing customer via admin edit (or the customer changes it on the storefront), the platform:
+When the **customer** changes their email on the storefront (account page or Storefront API), the platform:
 
 1. Stores the **NEW** email in `email_for_confirmation` and keeps the **ORIGINAL** `email` in place (so the customer can still log in with the old address until they confirm the new one).
-2. Sets `email_confirmed = no` and triggers a new confirmation email.
+2. Sets `email_confirmed = no` and sends a confirmation email.
 3. When the customer clicks the confirmation link, the `email_for_confirmation` value is **promoted to** `email` and the field is cleared.
 
 **Edge cases**:
 
-- If the merchant changes the email a second time **BEFORE** the first confirmation lands, the new value overwrites `email_for_confirmation`.
-- If the merchant re-saves the SAME email as `email_for_confirmation` (i.e. the customer hasn't confirmed yet), the platform **re-sends the confirmation email** instead of issuing a new pending change.
+- Changing the email a second time **before** confirming overwrites `email_for_confirmation`.
+- Re-saving the same pending email re-sends the confirmation email instead of starting a new change.
 
-The two original-vs-confirmation paths converge automatically.
+When the **merchant** changes the email in the admin panel, the new address applies at once: no pending address, no confirmation email, and the verification state is not changed by the edit ([[customer-details-email-verification]]).
 
 ### Forgot-password / reset-link flow
 
@@ -108,6 +108,10 @@ Empty for guest customers (guests do not have a checkout flow that stores tokens
 The `SocialAccount` relation links the customer to Facebook / Google / Apple login bindings. A customer can have multiple social accounts. The `is_activated` flag is used in social-account / magic-link flows to mark when activation completed end-to-end.
 
 Customers who registered exclusively via social login may have an **empty password** field — they can only log in via the social provider until the merchant or the customer sets a password (see [[customers-change-password]]).
+
+### Accounts saved without a password
+
+**+ Add customer** on [[customers]] leaves the password optional. A record saved without one in any group other than Guests is a registered account, and its owner can get in two ways: **Forgot password** on the storefront sends the reset link to any registered, non-banned email, and the link sets a password; at checkout, typing the email opens the code popup and the emailed 6-digit code signs them in ([[checkout-code-popup]]). Either way they can then buy what requires an account, such as a subscription. A record in the Guests group gets no reset link (the form answers as for an unknown email); registering on the storefront with that email turns it into an account ([[customer-entity-lifecycle]]).
 
 ### Remember-me cookie
 

@@ -7,7 +7,7 @@ aliases: ["Abandoned threshold", "Abandoned cart inactivity window", "abandoned_
 tags: [orders, abandoned, cart-lifecycle, cleanup, threshold]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -40,7 +40,7 @@ The settings live on store settings (sidebar → Settings → Cart). The cleanup
 | Setting | Default | Where | Notes |
 |---|---|---|---|
 | `abandoned_remainder_interval` | `60` minutes | [[settings-cart]] | Inactivity threshold before a cart appears in the abandoned list. Has an effective floor of 30 minutes — see clamp rule below. |
-| `abandoned_remainder` | `no` (?)`(verify)` | [[settings-cart]] | Master switch for the auto-recovery job. Off by default. See [[orders-abandoned-auto-recovery]]. |
+| `abandoned_remainder` | `yes` for a new store | [[settings-cart]] | Master switch for the auto-recovery job. A new store is created with it ON; a store with no stored value reads as OFF. See [[orders-abandoned-auto-recovery]]. |
 | `cart.lifetime` | `7` days | Platform config | Maximum cart-record lifetime. Cleanup runs hourly. |
 
 ## Business rules
@@ -88,11 +88,11 @@ This is why a cart can leave and re-enter the abandoned list multiple times over
 
 ### Soft-delete vs hard-delete
 
-The hourly cleanup performs a **soft-delete** — the cart record remains in the database but is marked deleted. Soft-deleted carts:
+The hourly cleanup performs a **soft-delete**: the cart record remains in the database but is marked deleted. The same pass soft-deletes carts that an order was made from. The merchant's **Delete** on [[orders-abandoned-list-view]] is the same soft-delete. Soft-deleted carts:
 
 - No longer appear in the abandoned list (eligibility rule 7 — see [[orders-abandoned-eligibility]]).
 - Cannot be restored by the customer clicking an old restore link (rule 7 again).
-- Eventually get hard-deleted by a deeper cleanup pass (timing not exposed to merchants).
+- Have their contents (products, options, bundles) cleared by a second hourly clean-up pass.
 
 ### The threshold does not apply to the cart-cleanup job
 
@@ -114,4 +114,4 @@ None — these timing rules apply uniformly across all plans.
 
 ## Open questions
 
-- Confirm the `abandoned_remainder` default value — whether `yes` or `no` out of the box across all plans. `(verify)`
+_None._

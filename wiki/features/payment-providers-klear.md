@@ -7,7 +7,7 @@ aliases: ["Klear", "Klear Lending", "Klear installment", "Klear BNPL", "Klear Pa
 tags: [paymentproviders, payment-providers, klear, bnpl, installments, bulgaria]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 # Klear
@@ -92,7 +92,7 @@ Klear refunds are handled via email — CloudCart sends refund requests to a fix
 
 ### Promo button on product page
 
-When the **promo button** is enabled (Settings), CloudCart renders a Klear-branded "pay with Klear" button on each product page, with a preview helper that lets the merchant pick the button style. The merchant doesn't write any HTML themselves. When the button opens the credit calculator with a term, the calculator starts on that term even if the shopper's cart already holds a credit plan from another product.
+When the **promo button** is enabled (Settings), CloudCart renders a Klear-branded "pay with Klear" button on each product page, with a preview helper that lets the merchant pick the button style. The switch governs only this button, not the store's generic **Кредитен калкулатор** link ([[product-detail-layout]]). When the button opens the credit calculator with a term, the calculator starts on that term even if the shopper's cart already holds a credit plan from another product.
 
 ### Plan-gating
 

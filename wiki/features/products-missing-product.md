@@ -7,14 +7,14 @@ aliases: ["Missing products", "Back in stock subscribers", "Expected products", 
 tags: [products, missing, subscribers, restock, insights]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 8
 ---
 # Missing products
 
 ## Purpose
 
-A read-only **insight page** showing products with **back-in-stock subscribers** — customers who clicked the "Notify me when in stock" button on a product whose status was set to "Show as subscribe for quantity" (see [[products-statuses]]). Each row shows how many subscribers are waiting, the current stock, and what action to take: a queue of **unmet demand** for **restock priority**. Notification is NOT automatic; see the two button states below.
+A read-only **insight page** showing products with **back-in-stock subscribers** — customers who clicked the "Notify me when in stock" button on a product whose status was set to "Show as subscribe for quantity" (see [[products-statuses]]). Notification is NOT automatic; see the two button states below.
 
 ## Where to find it
 
@@ -34,7 +34,7 @@ Sidebar → Products → **Missing products**. Route `/admin/products/missing-pr
 
 The per-row Actions column renders the same button used on [[products-favorite-products]]. No modal opens — both states are navigations, and which one shows depends on the Variant's current stock:
 
-- **Variant quantity 0 / NULL (out of stock)** — ghost button *"Subscribers ({count})"* opens `/admin/subscribers?filters[subscribe_for_missing_product]={variant_id}` in a new tab — the merchant lands in [[marketing-subscribers]] filtered to that variant's pending subscribers. No inline popover.
+- **Variant quantity 0 / NULL (out of stock)** — ghost button *"Subscribers ({count})"* opens `/admin/marketing/subscribers?filters[subscribe_for_missing_product][]={variant_id}` in the same tab — the merchant lands in [[marketing-subscribers]] filtered to that variant's pending subscribers. No inline popover.
 - **Variant quantity > 0, or NULL = unlimited (restocked)** — primary button *"Create a campaign ({count})"* opens the new-campaign dialog; choosing a Regular campaign creates a draft with that variant's back-in-stock segment already picked (an existing one is reused, otherwise a One-time segment is created). Nothing is sent automatically (see Business rules).
 
 ## Settings & fields
@@ -64,7 +64,7 @@ Once a campaign sends, the platform records each subscriber-notification pair in
 
 ### Signups are verified; marketing consent depends on the popup
 
-A back-in-stock signup stores the email as **verified**, with no confirmation email. **Marketing consent** is set only when the GDPR app is active and the visitor ticks its marketing consent in the popup; otherwise a new address is stored without it (an address the store already had keeps its consent). Campaigns skip an address without marketing consent (log *"Not accepts marketing"*), and the back-in-stock campaign is no exception.
+A back-in-stock signup stores the email as **verified**, with no confirmation email, and sends the merchant no email or alert; it shows only as a count here and on [[marketing-subscribers]]. **Marketing consent** is set only when the GDPR app is active and the visitor ticks its marketing consent in the popup; otherwise a new address is stored without it (an address the store already had keeps its consent). Campaigns skip an address without marketing consent (log *"Not accepts marketing"*), and the back-in-stock campaign is no exception.
 
 ### Message content
 
@@ -84,11 +84,7 @@ The message is the campaign's own, on whichever channel the campaign uses. There
 
 ### Subscriptions are variant-specific
 
-Per the `subscribe_for_missing_product` table fields (`subscriber_id`, `product_id`, `variant_id`): each subscription is tied to a SPECIFIC variant, not the product as a whole. A customer subscribing to "Red Large" is tracked separately from "Blue Small" — when the merchant restocks "Red Large" but "Blue Small" stays at 0, only the Red-Large subscribers become campaign-eligible.
-
-### Subscribers are merged with the Subscribers table
-
-Each subscription belongs to a general Subscriber — a registered customer or a guest who only left an email.
+Each subscription is tied to a SPECIFIC variant, not the product as a whole. A customer subscribing to "Red Large" is tracked separately from "Blue Small" — when the merchant restocks "Red Large" but "Blue Small" stays at 0, only the Red-Large subscribers become campaign-eligible.
 
 ### Page list rule: subscribers grouped per Variant, not per Product
 
@@ -96,7 +92,7 @@ The grid is grouped by `variant_id` — so a Product with two out-of-stock Varia
 
 ### Variant `quantity = NULL` reads as infinite stock (∞)
 
-If a Variant's quantity is NULL (the storefront treats this as unlimited stock — common for digital goods with `tracking = no`), the Quantity column renders the infinity symbol `∞`. A NULL-quantity row is also treated as "restocked", so the action button flips to "Create a campaign" — once tracking is turned off on a Variant, any pending subscribers immediately become campaign-eligible.
+If a Variant's quantity is NULL (the storefront treats this as unlimited stock), the Quantity column renders the infinity symbol `∞`. A NULL-quantity row is also treated as "restocked", so the action button flips to "Create a campaign" — once tracking is turned off on a Variant, any pending subscribers immediately become campaign-eligible.
 
 ### A hidden product still notifies its subscribers
 

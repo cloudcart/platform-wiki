@@ -3,7 +3,7 @@ type: entity
 aliases: ["Backup identity", "What a Backup is", "Daily backup vs safety backup", "Backup flavors", "Restore point definition", "Backup not retroactive"]
 tags: [settings, ops, backups, restore, entity]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -65,7 +65,7 @@ Merchants planning a risky migration (theme switch, big bulk-import, mass-edit) 
 
 A Backup is distinct from:
 
-- **Manual exports** (Orders → Export, Customers → Export, and the per-order ordered-products export) — merchant-initiated CSV / XLSX files covering ONE entity type, downloadable, NOT usable for restore. (There is no product-catalogue CSV export screen; to get the catalogue out, the merchant builds an [[apps-xml-feed|XML product feed]] or uses the [[apps-google-sheets|Google Sheets app]].)
+- **Manual exports** (Orders → Export, Customers → Export, and the per-order ordered-products export) — merchant-initiated CSV files covering ONE entity type, downloadable, NOT usable for restore. (There is no product-catalogue CSV export screen; to get the catalogue out, the merchant builds an [[apps-xml-feed|XML product feed]] or uses the [[apps-google-sheets|Google Sheets app]].)
 - **CSV import re-upload** — recreating products from the original CSV restores the data shape but NOT the original IDs, historical order / cart references to those products, SEO URL handles, or anything else tied to row IDs. Only a Backup restore recovers the exact pre-state.
 - **Order / product change logs** — change logs ([[products-change-log]]) record what changed but cannot reverse a change; only a Backup restore can roll back the underlying record.
 

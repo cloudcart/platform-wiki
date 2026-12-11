@@ -5,7 +5,7 @@ aliases: ["Order pipeline edge cases", "Order pipeline known issues", "Gateway c
 tags: [orders, lifecycle, edge-cases, troubleshooting, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -44,7 +44,7 @@ Some failures are designed never to block the customer but may surprise the merc
 
 | Symptom merchant reports | Likely cause | Where to verify |
 |---|---|---|
-| "Customer didn't get the confirmation email" | `notify_customer` off, the status-change template deactivated, the store-wide `customer_email_notifications` off, email queue backlogged, spam, or the `test_mail` kill switch active | [[orders-notify-customer]] + [[marketing-omnichannel-mails-list]] + [[background-queue-inventory]] + plan check |
+| "Customer didn't get the confirmation email" | `notify_customer` off, the status-change template deactivated, email queue backlogged, spam, or the `test_mail` kill switch active | [[orders-notify-customer]] + [[marketing-omnichannel-mails-list]] + [[background-queue-inventory]] + plan check |
 | "My ERP didn't receive the webhook" / "Order missing from my external system" | Hook delivery failed all 5 retries; logged, but merchant must check the delivery log | [[settings-hooks]] → delivery log |
 | "The discount usage counter doesn't match" | Discount sync hit a duplicate-key conflict 15× — extremely rare | Support ticket; CloudCart reconciles |
 | "Invoice number not assigned" | No invoicing provider active, or plan excludes invoicing | [[settings-invoicing]] |
@@ -77,5 +77,4 @@ Some failures are designed never to block the customer but may surprise the merc
 
 ## Open Questions
 
-- The open questions on duplicate gateway webhooks and on `SITE_PLAN_EXPIRED` replay live on [[order-pipeline-edge-cases-gateway-webhooks]] and [[order-pipeline-edge-cases-background-jobs]].
-- **`order.deleted` webhook** — currently disabled (commented out); is this permanent (orders are never hard-deleted, only soft-deleted via `cancelled`) or planned for a future release (verify).
+- The open question on `SITE_PLAN_EXPIRED` replay lives on [[order-pipeline-edge-cases-background-jobs]].

@@ -7,7 +7,7 @@ aliases: ["Plan feature cache", "Plan cache TTL", "Plan cache flush", "Demo plan
 tags: [plans, pricing, cache, plan-gates, demo]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -41,7 +41,7 @@ These are backend behaviours — no merchant-editable fields. The pipeline data 
 | Signal | Source | Effect |
 |--------|--------|--------|
 | **Cached plan-feature value** | Per (feature, plan) pair, TTL **1 week** | Returned by gate-check lookups; layered with active subscriptions |
-| **Plan cache tag** | All plan-feature cache entries are tagged `plan` | Flushed via the platform code on any change |
+| **Plan cache tag** | All plan-feature cache entries are tagged `plan` | Flushed on any change |
 | **Active feature subscription** | Per-feature pack subscriptions from [[plan-features]] | Added on top of base plan value at lookup time |
 | **`cc-demo` plan slug** | Site record's plan field | Internal feature lookup uses Enterprise restrictions; profile dropdown still shows *Demo* |
 
@@ -71,9 +71,11 @@ The cache stores the **base plan value** only; the active-subscription delta is 
 
 ### Cache flushes on any plan / subscription change
 
-When a merchant's plan changes — purchase, downgrade, cancellation — OR any subscription is created / updated / cancelled, the **entire `plan` cache tag is flushed** (the platform code). All cached feature values for that merchant become invalid and the next gate-check recomputes from the catalog + active subscriptions.
+When a merchant's plan changes — purchase, downgrade, cancellation — OR any subscription is created / updated / cancelled, the **entire `plan` cache tag is flushed**. All cached feature values for that merchant become invalid and the next gate-check recomputes from the catalog + active subscriptions.
 
 This is why a newly-purchased plan or pack is **effective immediately** — there's no stale-cache window the merchant has to wait through. The next click after checkout sees the new entitlement.
+
+What is immediate is the access. Data that a feature builds on a schedule starts with that schedule's next run: the subscribers' RFM scores behind the RFM analysis ([[marketing-dashboard-rfm-discounts]]) are recalculated for each store every 12 hours, and an upgrade starts no calculation of its own. That run skips a store whose plan has expired, a store in maintenance mode, a plan without the subscribers-RFM feature, and a store with no subscribers.
 
 ### Demo accounts (`cc-demo`) → Enterprise tier internally
 

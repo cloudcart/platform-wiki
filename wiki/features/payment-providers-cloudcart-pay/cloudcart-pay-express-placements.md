@@ -7,7 +7,7 @@ aliases: ["Express checkout placements", "Express checkout in the cart", "Expres
 tags: [paymentproviders, payment-providers, cloudcart-pay, express-checkout, apple-pay, google-pay, storefront]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -42,13 +42,13 @@ The placements are on the storefront. Their switches are in Settings → Payment
 
 ### Product page
 
-The buttons sit under the add-to-cart block, after Fast Order. A product with variants shows them once a variant is chosen, and hides them while a choice the add-to-cart needs is missing from the form, such as an option combination that sold out. A product with no variants works from the first tap, also while the page is still loading. A bundle's buttons wait until every component is filled in. The shopper's own cart is not touched: the form becomes a single-use cart, through the same checks as the add-to-cart button (stock, cart limits, options, plan).
+The buttons sit under the add-to-cart block, after Fast Order. The [[design-module-pb-product|Product block]] of a Dynamic page renders the product page's own buy block, so the buttons show there too, under the same **Express checkout on product pages** switch. A product with variants shows them once a variant is chosen, and hides them while a choice the add-to-cart needs is missing from the form, such as an option combination that sold out. A product with no variants works from the first tap, also while the page is still loading. A bundle's buttons wait until every component is filled in. The shopper's own cart is not touched: the form becomes a single-use cart, through the same checks as the add-to-cart button (stock, cart limits, options, plan).
 
 They are not offered for a product with a file option, as a wallet sheet cannot carry a file, or for a bundle without components. Nor are they offered where the product page shows a stock status with **Show as request** or **Show as subscribe for quantity** in place of the add-to-cart button ([[products-statuses-operators-actions]]): no buttons for a product or bundle with such a status, or when every variant has one, and the buttons hide while a variant with such a status is chosen. A tap from a page cached before the status changed is refused. Cross-sell and up-sell popups have no buttons, because an offer joins the cart the shopper is building.
 
 ### Cart page and side panel
 
-The buttons pay for the whole cart, read at the moment of the tap, so changes to quantities and discount codes carry over. The cart is emptied once its order is paid.
+The buttons pay for the whole cart, read at the moment of the tap, so changes to quantities and discount codes carry over. The same switch, **Express checkout in the cart**, also shows them at the top of the [[checkout-v2|new checkout]] ([[checkout-v2-cloudcart-pay]]). The cart is emptied once its order is paid.
 
 ### Checkout page
 
@@ -85,6 +85,7 @@ While the form cannot be paid (a refused amount, a missing required option), the
 - [[product-detail]] — the product page.
 - [[wallet-gift-instrument-checkout]] — gift card and top-up checkouts.
 - [[products-statuses-operators-actions]] — the stock statuses that replace the add-to-cart button.
+- [[checkout-v2-cloudcart-pay]] — the buttons in the new checkout.
 
 ## Open questions
 

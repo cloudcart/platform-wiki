@@ -7,7 +7,7 @@ aliases: ["CloudCart feed", "CloudCart native XML", "CloudCart full catalogue ex
 tags: [apps, exports, xml, feed, native, cloudcart]
 plan_gates: []
 created: 2026-06-11
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -34,18 +34,28 @@ The native feed exposes **no consumer-specific settings** — only the shared su
 
 - **Product filter** — category / vendor / product / tag / selection / all.
 - **In-stock only** vs all products.
-- **Include / exclude hidden products.**
+- **Include / exclude hidden products.** Hidden here means a product hidden from the storefront listings. Inactive products, **draft** products and products outside their publish window are never in any feed, whatever the settings; gift card and wallet products are never in it either.
 
 (Common to every XML-Feed consumer — see [[apps-xml-feed]].)
 
 ### What the CloudCart feed includes
 
-The fullest field set of any feed: id, title / name, SKU, barcode, model(s), price + original price + discounted price, quantity, weight, manufacturer / brand, **category** (store path), category properties, variant **options + values**, meta title / meta description, short description, tags, unit / unit step / unit text, minimum order, shop, and product code.
+The fullest field set of any feed. **Per product:** id, product code, SKU, barcode, title, short description, description, minimum order, manufacturer (the vendor), weight, meta title and meta description, **category** (store path), category properties, tabs, tags, price and original price, quantity, images, and the Brand-Model brands and models when that app is installed. Unit, unit step and unit text are added with the Grocery Store app.
+
+**Per option value** (nested under each option): name, SKU, barcode, quantity, price, discounted price and image. Weight is written once per product, from its main variant, in the store's weight unit (kg or lb, as the product form shows it, e.g. 0.25); option values carry none.
+
+**Per store** (with the Local Pickup app, [[apps-stores]]): `quantitiesPerShop` holds one `quantity` entry per store, with `shop` (the store's name) and its quantity; each option value carries the same in `quantity_per_shops` (`shop` → `name`, `quantity`).
+
+Custom metafield values (Settings → Metafields) are not part of the feed.
 
 ## Business rules
 
 ### Most complete export
 Because it mirrors the native product record, this feed is the right choice when the **receiving system is another CloudCart store** or a tool that can consume rich product data — not when a marketplace expects its own narrow schema (use that marketplace's dedicated sub-feed).
+
+### Prices
+
+`price` is the price the storefront shows: the discounted price when the product has a product discount, otherwise the regular price; `original_price` is the regular price. When the discount is set to *Display discounted price as a regular price*, or carries an MSRP, both carry the discounted price. Each option value has its own `price` and `discounted_price`. Prices are those entered in the admin, in the store currency; the feed adds or removes no VAT ([[settings-taxes-pricing-display]]). Discount codes and cart-level discounts are applied in the cart, so they are not in the feed.
 
 ### One record per product
 Each product is one record with its variants nested, and `<id>` is always the plain product id, so importers matching by id stay stable.
@@ -54,7 +64,7 @@ Each product is one record with its variants nested, and `<id>` is always the pl
 The `category` element is the store's own category breadcrumb; there is no external taxonomy mapping.
 
 ### Why a product might be missing
-Hidden product, the included-product filter, plan gating, or the feed not yet regenerated (~every 4 hours). See [[apps-xml-feed]].
+An inactive or draft product, one outside its publish window, a hidden product with hidden products excluded, the included-product filter, plan gating, or the feed not yet regenerated (every 4 hours). See [[apps-xml-feed]].
 
 ### Plan gating
 Per-consumer (app key `app.xml_feed.cloudcart`) — see [[plan-gates]].

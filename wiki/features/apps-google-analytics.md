@@ -7,14 +7,14 @@ aliases: ["Google Analytics", "GA", "GA4", "Universal Analytics", "Google Analyt
 tags: [apps, google, analytics, tracking, measurement]
 plan_gates: ["google_analytics"]
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 9
 ---
 # Google Analytics
 
 ## Purpose
 
-**Google Analytics** integration — tracks visitor behaviour, traffic sources, conversions, and ecommerce metrics on the storefront. CloudCart injects the appropriate tracking script (GA4 by default; legacy Universal Analytics — UA — also supported through a version flag) and emits the platform's ecommerce events (view_item, add_to_cart, begin_checkout, purchase, etc.) so the merchant sees rich ecommerce reporting in the GA console.
+**Google Analytics** integration — tracks visitor behaviour, traffic sources, conversions, and ecommerce metrics on the storefront. CloudCart injects the tracking script (GA4, or legacy Universal Analytics, chosen by the code's prefix) and sends the platform's ecommerce events to the GA console.
 
 Google Analytics itself is free; CloudCart provides the integration.
 
@@ -26,8 +26,7 @@ Sidebar → Apps → install → **Google Analytics**. See [[apps-google-analyti
 
 ## What the merchant can do here
 
-- Configure the GA measurement ID (GA4) OR tracking ID (legacy UA). There is no version toggle — the platform auto-detects GA4 vs UA from the prefix (`G-` = GA4, otherwise UA).
-- Toggle the `debug` switch to fire events to GA's DebugView for testing.
+- Enter the GA4 Measurement ID (the version follows from the prefix), the optional API secret and the debug switch.
 - Activate / deactivate the app.
 
 ### What the merchant CANNOT do here
@@ -38,18 +37,17 @@ Sidebar → Apps → install → **Google Analytics**. See [[apps-google-analyti
 
 ## Settings & fields
 
-Only two fields are saved by this app (configured via [[apps-google-analytics-settings]]):
+Three fields are saved by this app, all on [[apps-google-analytics-settings]]:
 
-- `code` — the GA4 Measurement ID (`G-XXXXXXXXXX`) or legacy UA Tracking ID (`UA-XXXXXX-Y`). Required once the app is active (`required_if:active,1`); error when missing: *"Google analytics tracking ID is required"*. The merchant can install without configuring, but activation forces a valid ID.
+- `code` — the GA4 Measurement ID (`G-XXXXXXXXXX`) or legacy UA Tracking ID (`UA-XXXXXX-Y`). Required once the app is active (`required_if:active,1`); error when missing: *"Google analytics tracking ID is required"*. Its format is not checked.
+- `api_secret` — optional Measurement Protocol API secret, for server-side reporting by Storefront API clients.
 - `debug` — debug toggle; enables GA's DebugView.
-
-No other GA fields exist here. Cross-domain linkers, send-to multiple property IDs, sub-domain config, and per-product custom dimensions are all handled in Google's UI or via [[apps-google-tags]] (GTM) reading from the storefront data layer.
 
 ## Business rules
 
 ### GA4 default + UA legacy mode (auto-detected from the code prefix)
 
-Google retired Universal Analytics in July 2023. New properties default to GA4 (Measurement ID format `G-XXXXXXXXXX`). Some legacy stores may still need the older UA mode (`UA-XXXXXX-Y`). The merchant sets no version toggle — the platform routes to the correct tag implementation purely from the prefix: `G-` → GA4, otherwise UA. A **single store** running BOTH GA4 + UA at once is not supported by this one-field design — the merchant uses [[apps-google-tags]] to manage both tags in GTM.
+Google retired Universal Analytics in July 2023; new properties are GA4 (`G-XXXXXXXXXX`). There is no version toggle — the platform routes to the correct tag implementation purely from the prefix: `G-` → GA4, otherwise UA. A **single store** running BOTH GA4 + UA at once is not supported by this one-field design — the merchant uses [[apps-google-tags]] to manage both tags in GTM.
 
 ### Ecommerce events
 
@@ -61,6 +59,8 @@ CloudCart sends these GA4 events client-side, via the browser's `gtag.js`:
 - `add_shipping_info`, `add_payment_info`.
 - `purchase` — the thank-you page (below).
 - `login` (Google, Facebook or the login form) and `sign_up` (registration form).
+
+The product fields, `value` and `currency` of each event: [[apps-google-analytics-event-parameters]].
 
 ### Listing events: `view_item_list` and `select_item`
 
@@ -82,11 +82,11 @@ On the classic storefront the integration is client-side. Storefront API clients
 
 ### Cookie consent (Google Consent Mode v2)
 
-When [[apps-gdpr-overview]] is active with its "Google Consent Mode" cookie group, the storefront emits **Google Consent Mode v2** signals (all `denied` on load, `granted` once the visitor accepts that group), and the Google tag and its events wait for that group. With the GDPR app active but that group inactive, no consent signals are sent and GA waits for the Performance group. Until the visitor answers, each group counts as its saved Default state: Consent Mode "no" and Performance "yes" as shipped ([[apps-gdpr-cookies-groups]]). Without the GDPR app GA always fires.
+When [[apps-gdpr-overview]] is active with its "Google Consent Mode" cookie group, the storefront emits **Google Consent Mode v2** signals; in Basic mode the Google tag waits for that group, in Advanced mode it loads at once, cookieless ([[apps-gdpr-cookies-consent-mode]]). With that group inactive, GA waits for the Performance group ([[apps-gdpr-cookies-groups]]). Without the GDPR app GA always fires.
 
-### Crawler and admin-preview traffic is excluded
+### Crawler and admin traffic is excluded
 
-The storefront tag loader skips crawler requests (so Googlebot's visits don't fire `gtag` events) and admin "View as customer" preview sessions, keeping the merchant's GA stats clean of bot and staff noise. CloudCart's own admin UI uses a separate, CloudCart-managed GA property — the merchant's GA only ever receives storefront events.
+The storefront tag loader skips crawler requests (so Googlebot's visits don't fire `gtag` events) and pages viewed in a browser where an admin of the store is logged in (the page's admin flag `cpadm` follows the admin session, preview or not), keeping the merchant's GA stats clean of bot and staff noise. CloudCart's own admin UI uses a separate, CloudCart-managed GA property — the merchant's GA only ever receives storefront events.
 
 ### Changing the code requires a JS rebuild before it takes effect
 
@@ -94,7 +94,7 @@ The code lives in the shared storefront apps file every page loads. Saving, inst
 
 ### Two tabs: Overview + Settings
 
-**Overview** (`/admin/apps/google_analytics`) and **Settings** (`/admin/apps/google_analytics/settings`), as on [[apps-google-tags]] and [[apps-google-dynamic]].
+**Overview** (`/admin/apps/google_analytics`) and **Settings** (`…/settings`).
 
 ## Plan gates
 
@@ -108,12 +108,13 @@ Behaviour: lower plans cannot install the app. Existing installs continue workin
 
 ## Related
 
+- [[apps-google-analytics-with-gtm]] — page views, GA with Tag Manager, consent.
 - [[apps]] — App Store.
 - [[apps-google-analytics-settings]] — settings sub-page.
 - [[apps-google-analytics-purchase-event]] — the purchase event: payload, value, consent, why purchases go missing.
+- [[apps-google-analytics-event-parameters]] — the parameters of the other ecommerce events.
 - [[apps-google-tags]] — Tag Manager for managing multiple tracking scripts in one place.
 - [[apps-google-dynamic]] — dynamic remarketing tags.
-- [[apps-google-connect]] — OAuth Connect (some GA features may use it).
 - [[apps-google-shopping]] — sister product feed integration.
 - [[apps-gdpr-overview]] — cookie consent gates analytics tracking.
 - [[apps-tiktok-pixel]] / [[apps-facebook-comments]] — alternative tracking pixels.

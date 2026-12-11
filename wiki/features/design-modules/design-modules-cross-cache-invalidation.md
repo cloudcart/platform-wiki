@@ -7,7 +7,7 @@ aliases: ["Module cache", "Module cache invalidation", "Per-site cache key", "St
 tags: [design, modules, cache, storefront]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -23,7 +23,7 @@ Use this aspect when investigating: *"I clicked Save but the storefront still sh
 
 ## Where to find it
 
-The cache layer is **invisible** to the merchant — no admin screen manages it directly. Through the [[admin-graphql-api]], `purgeStorefrontCache` clears the store's cached pages so the next visit renders fresh; it needs the `store`, `store.templates` or `store.builder` staff permission. Without it, guests get cached pages for up to 20 minutes after any change (module, theme, custom code, page, menu) and crawlers for 1–2 days. Save and Reset renew the module data, not the cached pages — see [[design-modules-cross-save-reset]].
+The cache layer is **invisible** to the merchant — no admin screen manages it directly. Through the [[admin-graphql-api]], `purgeStorefrontCache` clears the store's cached pages so the next visit renders fresh; it needs the **My store** or My store → **Themes** staff permission, and a token with the `settings` scope ([[admin-graphql-api-permissions-scopes]]); it carries no charge and no plan limit. Without it, guests get cached pages for up to 20 minutes after any change (module, theme, custom code, page, menu) and crawlers for 1–2 days. Save and Reset renew the module data, not the cached pages — see [[design-modules-cross-save-reset]].
 
 ## What the merchant can do here
 
@@ -53,7 +53,7 @@ Both Save and Reset call into a single per-site cache-key regenerator:
 
 1. Write the new settings (Save) or delete the saved row (Reset). See [[design-modules-cross-storage]].
 2. Write a new microtime + site_id value into the per-site cache tag.
-3. Return success — *"Module successfully edited"* or *"Module successfully reset"*.
+3. Return success — *"Widget successfully edited"* or *"Widget successfully reset"*.
 
 On the next request that renders a page (not one served from the full-page cache):
 

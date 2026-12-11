@@ -7,7 +7,7 @@ aliases: ["Cookie groups", "Cookie group editor", "Cookie groups taxonomy", "sys
 tags: [apps, gdpr, compliance, cookies, consent, storefront]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 # GDPR — Cookies: groups
@@ -40,7 +40,7 @@ The platform ships **5** standard groups (not 4). Defaults shipped with EN, BG, 
 | Group key (`mapping`) | Default state | Admin box title | Visitor label (seed, EN / BG) | Notes |
 |---|---|---|---|---|
 | `system` | yes | Necessary cookies | Strictly Necessary Cookies / Строго необходими | Always yes — cannot be rejected. Session, cart, login. |
-| `performance` | yes | Efficiency | Performance Cookies / Ефективност | Counts visits / traffic sources. |
+| `performance` | yes | Efficiency | Performance Cookies / Ефективност | The group for visit and traffic measurement. CloudCart's own Analytics visit count does not depend on it or on any other group ([[analytics-visit-counting]]). |
 | `functional` | yes | Functionality | Functional Cookies / Функционалност | Videos, live chats, language preference. |
 | `targeting` | yes | Targeting | Targeting Cookies / Таргетиране | Advertising-partner cookies. |
 | `consent_mode_for_traffic` | **no** | Google Consent Mode | Google Consent Mode / Режим на съгласие за трафик | Consent Mode v2 signals — explicit opt-in. See [[apps-gdpr-cookies-consent-mode]]. |
@@ -62,7 +62,7 @@ The per-group editor collects exactly four fields. The per-cookie list is manage
 
 ### Default state sets the switch and the state before an answer
 
-**Default state** decides whether the group's switch starts on or off when a visitor first opens the dialog, so a visitor who presses **Save settings** without touching it stores that value. It also decides what the group counts as until the visitor answers: on = accepted, so its tracking apps load from the first page; off = refused, so they wait for consent (e.g. `targeting` off keeps the Meta and TikTok pixels silent). A Google Consent Mode group saved on counts as granted before an answer. Until 09.11.2026 this setting moved only the switch. See [[apps-gdpr-cookies-consent-state]] and [[apps-gdpr-overview-script-gating]].
+**Default state** decides whether the group's switch starts on or off when a visitor first opens the dialog, so a visitor who presses **Save settings** without touching it stores that value. It also decides what the group counts as until the visitor answers: on = accepted, so its tracking apps load from the first page; off = refused, so they wait for consent (e.g. `targeting` off keeps the Meta and TikTok pixels silent). A Google Consent Mode group saved on counts as granted before an answer. Until 09.11.2026 this setting moved only the switch on the platform's own storefront; the Storefront API followed on 10.11.2026 ([[headless-analytics-consent]]). See [[apps-gdpr-cookies-consent-state]] and [[apps-gdpr-overview-script-gating]].
 
 ### A switched-off group counts as accepted
 

@@ -7,19 +7,19 @@ aliases: ["Social Feed", "Social Feed — Instagram, Facebook & TikTok", "Social
 tags: [apps, marketing, social, instagram, facebook, tiktok, storefront, widget]
 plan_gates: []
 created: 2026-10-05
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 49
 ---
 
 # Social Feed (Instagram, Facebook and TikTok posts in the store)
 
-> **Installed is not switched on.** A freshly installed Social Feed app is **Disabled**. Nothing appears on the storefront until the merchant connects at least one account on the **Accounts** tab **and** clicks **Enable** in the app header. The page-builder block is offered only once the app is enabled.
+> **Installed is not switched on.** A freshly installed Social Feed app is **Disabled** until the merchant connects an account on **Accounts** and clicks **Enable** in the app header.
 
 ## Purpose
 
 **Social Feed** shows the store's latest posts from **Instagram**, **Facebook** and **TikTok** in a section of the storefront. The section has the profile picture, the account name, the number of posts and followers, a **Follow** button (Следвай), and a band of post tiles that open in a popup over the store. With several networks connected, each one gets its own tab.
 
-The merchant connects each network by logging in to it and approving access. There are no codes, keys or embed snippets to copy. The merchant then picks a look on the **Style** tab and chooses where the section appears.
+Each network is connected by logging in to it and approving access; there are no codes or embed snippets to copy.
 
 In the App Store it is listed as **Social Feed — Instagram, Facebook & TikTok** (Bulgarian: **Social Feed — Instagram, Facebook и TikTok**), in the Marketing category. The app record is created at **€4.99 per month** with no trial (verify the current App Store price).
 
@@ -29,7 +29,7 @@ Sidebar → **Apps → Social Feed** (`/admin/apps/social_feed`). The page heade
 
 | Tab | Address | Aspect |
 |---|---|---|
-| **Overview** | `/admin/apps/social_feed` | What the app offers. This text stays visible after the app is installed. |
+| **Overview** | `/admin/apps/social_feed` | What the app offers. |
 | **Accounts** | `/admin/apps/social_feed/settings` | [[apps-social-feed-accounts]] |
 | **Style** („Стил“) | `/admin/apps/social_feed/design` | [[apps-social-feed-style]] |
 | **Placement** | `/admin/apps/social_feed/placement` | [[apps-social-feed-placement]] |
@@ -40,12 +40,12 @@ Outside the app, **Social Feed** is a page-builder block: **Design → Static pa
 
 ## Sub-pages (in this cluster)
 
-- [[apps-social-feed-accounts]] — connecting Facebook (with its Instagram) and TikTok, what each network needs, choosing a Page, reconnecting, disconnecting, and the messages shown after a login.
-- [[apps-social-feed-style]] — the Style tab: network, layout, theme, effect, button colour, number of posts, which details show, and the live preview.
-- [[apps-social-feed-placement]] — the automatic section above the footer of the homepage and product pages, **Full width**, and how long changes take to show.
-- [[apps-social-feed-page-block]] — the Social Feed block for any spot on a Dynamic page, its own choices, and why it hides the automatic section.
-- [[apps-social-feed-storefront]] — what shoppers see: tabs, the profile header, tiles, the popup, the phone layout, languages, and when the section disappears.
-- [[apps-social-feed-refresh]] — how often posts update, what happens when a network refuses the connection, and how the merchant notices.
+- [[apps-social-feed-accounts]] — connecting Facebook (with its Instagram) and TikTok, choosing a Page, disconnecting, and the messages after a login.
+- [[apps-social-feed-style]] — network, layout, theme, effect, button colour, number of posts, details shown, live preview.
+- [[apps-social-feed-placement]] — the automatic section on the homepage and product pages, **Full width**, when changes show.
+- [[apps-social-feed-page-block]] — the block for any spot on a Dynamic page, and why it hides the automatic section.
+- [[apps-social-feed-storefront]] — what shoppers see, on desktop and phone, and when the section disappears.
+- [[apps-social-feed-refresh]] — how often posts update and what happens when a network refuses the connection.
 
 ## What the merchant can do here
 
@@ -58,13 +58,11 @@ Outside the app, **Social Feed** is a page-builder block: **Design → Static pa
 
 ### What the merchant CANNOT do here
 
-- **Connect a personal Facebook profile.** Only a Facebook Page that the logging-in person manages.
-- **Connect Instagram on its own.** It comes only through the Facebook Page it is linked to.
-- **Connect two accounts of the same network.** One Page, one Instagram account and one TikTok account per store.
+- **Connect a personal Facebook profile** (only a Page), or **Instagram on its own** (it comes through its Facebook Page).
+- **Connect two accounts of the same network.**
 - **Choose or hide individual posts**, or filter by hashtag. The newest posts are shown.
 - **Play a video inside the store.** A video opens on the network.
-- **Show likes and comments for Facebook posts.**
-- **Get the automatic section on other pages**, such as categories. Elsewhere, only the block on Dynamic pages.
+- **Get the automatic section on other pages**, such as categories; elsewhere, use the block on Dynamic pages.
 
 ## Business rules
 
@@ -74,11 +72,11 @@ Outside the app, **Social Feed** is a page-builder block: **Design → Static pa
 2. **At least one network is connected**, and that network is currently giving posts.
 3. There is a **place** for it: the automatic section on the homepage or product pages, or a block on a Dynamic page.
 
-If any of these is missing, the section is simply absent. Shoppers never see an error message ([[apps-social-feed-storefront]]).
+Otherwise the section is simply absent, with no error for shoppers ([[apps-social-feed-storefront]]).
 
 ### Posts update about every half hour
 
-Posts are fetched when someone views a page with the feed and the stored copy is older than **30 minutes**; there is no background schedule. If a network refuses, the last good posts stay on show for up to **24 hours**, and the **Accounts** tab keeps saying **Connected** ([[apps-social-feed-refresh]]).
+Posts are fetched when a page with the feed is viewed and the stored copy is older than **30 minutes**. If a network refuses, the last good posts stay on show for up to **24 hours** ([[apps-social-feed-refresh]]).
 
 ### Disabled, uninstalled
 
@@ -88,7 +86,7 @@ Posts are fetched when someone views a page with the feed and the stored copy is
 
 ### Plans and access
 
-The app has no plan feature of its own; it is a paid app. The page-builder block needs the page builder, which is gated by the `storefront_builder` plan feature ([[plan-gates]]). Moderators need Apps access to open the app ([[merchant-roles]]).
+The app has no plan feature of its own; it is a paid app ([[plan-gates-paid-apps]]). A running free trial and a **Past due** subscription count as paid, so every tab and **Connect** work then. While the subscription is unpaid, the app page shows its overview with the price and **Buy** in place of the **Accounts**, **Style** and **Placement** tabs, the app's calls are refused, and the section leaves the storefront at once. The page-builder block needs the page builder, which is gated by the `storefront_builder` plan feature ([[plan-gates]]). Moderators need Apps access to open the app ([[merchant-roles]]).
 
 ## Settings & fields
 

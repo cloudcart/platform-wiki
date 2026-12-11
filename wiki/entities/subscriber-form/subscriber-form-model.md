@@ -3,7 +3,7 @@ type: entity
 aliases: ["Subscribe form model", "Subscribe form fields", "Popup vs embedded form", "Subscribe form storage", "Subscribe form counters", "Модел на форма за абонамент"]
 tags: [marketing, customers, entity]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -27,7 +27,7 @@ The **model** of a [[subscriber-form|Subscribe Form]] is the bundle of configura
 | Attribute | What the merchant controls | Notes |
 |-----------|----------------------------|-------|
 | **`id`** | (auto) | 24-character hex identifier. Used in route params, embed-snippet JSONP callback names (`CcForm_<id>`), and the `subscriber.from_form` segment condition value. The route regex enforces 24 hex chars to avoid JSONP injection. |
-| **Name** (`name`) | The form's admin label | Shown on the list, in segment-condition pickers, and on the subscriber's "subscribed by" attribution. Optional — the list falls back to the form id when empty. |
+| **Name** (`name`) | The form's admin label | Shown on the list and in the `subscriber.from_form` segment-condition picker. The subscriber's **Subscribed from** column shows the source, not the form name. Optional — the list falls back to the form id when empty. |
 | **Active** (`active`) | On/Off | Boolean. Inactive forms aren't returned by the storefront queries. The list toggle hits `/admin/api/core/marketing/subscribe-forms/:id/status`. See [[subscriber-form-lifecycle]]. |
 | **Draft** (`draft`) | True = unfinished | Boolean. Forms in draft state aren't served to the storefront even if `active = true`. The list shows a save icon instead of the Active switch for drafts. Auto-set to `false` on every save if it was previously null — see [[subscriber-form-submission]]. |
 | **Type** (`type`) | Always `'form'` for storefront-rendered subscribe forms | The query layer filters `type = 'form'` — leaving room for non-storefront form types. |

@@ -5,7 +5,7 @@ aliases: ["Where customer vs subscriber shows", "Subscriber vs customer admin sc
 tags: [customers, subscribers, marketing, navigation, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -71,7 +71,7 @@ Not covered:
 
 - [[checkout-flow]] — where the marketing-consent checkbox at checkout decides whether a Subscriber row is auto-created with Email-channel `marketing = yes` or `marketing = no`.
 - [[marketing-subscribers-subscribe-forms]] — popup / signup forms that create newsletter-only Subscribers.
-- Storefront account → preferences — where Customers self-toggle their `marketing` flag, syncing the linked Subscriber's per-channel flag (per the cascade rule documented in [[subscriber-vs-customer-consent]]).
+- Customer self-service — the platform storefront's account page edits name and email only, with no marketing switch; a headless storefront can set the flag through the Storefront API (`customerUpdate` with `acceptsMarketing`). Consent is otherwise given at checkout ([[subscriber-vs-customer-consent]]).
 
 ### Settings that govern the distinction
 

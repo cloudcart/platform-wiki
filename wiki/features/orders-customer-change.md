@@ -7,7 +7,7 @@ aliases: ["Edit customer on order", "Change order customer", "Update customer in
 tags: [orders, customer, edit, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-10-21
+updated: 2026-12-11
 source_count: 6
 ---
 # Customer edit (on order)
@@ -51,7 +51,7 @@ Routes:
 
 What the merchant CANNOT do here:
 - Change which customer the order belongs to. To reassign, contact CloudCart support (only draft orders can be moved, through the Admin GraphQL API — [[settings-pat-tokens]]; see Purpose).
-- Edit phone — phone lives on the address records, edited via [[orders-address-edit]].
+- Edit phone — on the order, the phone lives on the address records, edited via [[orders-address-edit]] (the customer record's own Phone is separate).
 - Edit on an **archived** order — blocked with *"Cannot perform this operation on archived order"* (unarchive via [[orders-archive]] first).
 - Edit on an order in any status other than `pending`, `paid` or `disputed` (e.g. `cancelled`, `completed`, `refunded`) — the sidebar cog hides the action. A `paid` order keeps the action after it is fulfilled.
 - Add / remove customer tags, change password, or create a new customer record (use [[customers-details]] / [[customers]] / [[orders-add]]).

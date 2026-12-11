@@ -4,7 +4,7 @@ aliases: ["Double opt-in", "Single opt-in", "Subscriber verification", "Verify s
 tags: [marketing, subscribers, forms, opt-in, verification, deliverability, concepts]
 plan_gates: []
 created: 2026-06-30
-updated: 2026-06-30
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -14,7 +14,7 @@ source_count: 2
 
 Every captured subscriber is, per channel, either **verified** or **unverified**. **Verification is the platform's proof that the email (or phone) really belongs to the person — and it is the deliverability gate: campaign sends only go to `verified = 1` subscribers.** A [[marketing-subscribers-subscribe-forms|subscribe form]] decides the *starting* verification state through two **mutually-exclusive** toggles in the builder:
 
-- **Mark as verified** (`markAsVerified`) — **single opt-in**: trust the capture and set `verified = 1` immediately on submit.
+- **Don't verify subscribed users** (`markAsVerified`; *Без верификация на имейла при абониране*) — **single opt-in**: trust the capture and set `verified = 1` immediately on submit.
 - **Send validation email link** (`emailConfirm`) — **double opt-in**: set `verified = 0`, email the person a confirmation link ("Email confirmation for subscription in store:site_name"), and only flip to `verified = 1` after they click it.
 
 If neither is on, the subscriber is created `verified = 0` and no confirmation email is sent — they sit unverified until something else verifies them. The two toggles are mutually exclusive in the UI; if both were somehow set, **`markAsVerified` wins** (the backend checks it first) — see [[subscribe-forms-submission-flow]].
@@ -50,6 +50,24 @@ What it does NOT cover:
 - **Campaign sending** — every channel filters recipients to `verified = 1`; an unverified subscriber is silently skipped (the SMS channel even logs *"The subscriber has not confirmed his phone number"*). See [[marketing-campaigns]].
 - **Programmatic capture** — subscribers created via [[api-subscribers]] / import set `verified` directly; a bulk import of an existing, already-confirmed list is the usual reason to mark verified without an email step.
 
+### The confirmation mail
+
+- It is sent through the store's **Email channel** ([[marketing-channels-email]]): the channel's sender address, logged among the channel's system messages as `subscriber_email_confirmation`. Store notifications do not carry it.
+- It goes out only while the Email channel is **configured** (connected, with a sender address). The channel's on/off switch is not checked. A subscribe form shows its e-mail field only while the Email channel is configured, so without one no e-mail address is captured there in the first place.
+- When the channel cannot send it, the visitor sees no error; the subscriber stays unverified.
+- Each new submit of an e-mail that is still unverified, on a form with *Send validation email link*, sends the mail again.
+
+### What the verify link does
+
+The link has no expiry date. Opening it:
+
+1. sets `verified = 1` on **every Email channel** of that subscriber;
+2. adds a "confirmed email" entry to the subscriber's activity log;
+3. links the browser's visitor id to the subscriber, when the store has at least one segment;
+4. redirects to the store's home page with *"You have successfully verified your email address"*.
+
+It does not change the `marketing` flag of the subscriber's existing channels, so consent stays as it was captured ([[subscriber-vs-customer-consent]]). Segments pick up the newly verified subscriber through their normal rebuild ([[subscriber-segmentation]]).
+
 ## Related
 
 - [[marketing-subscribers-subscribe-forms]] — the form that sets the initial verification state.
@@ -62,4 +80,4 @@ What it does NOT cover:
 
 ## Open Questions
 
-- (verify) Whether re-submitting an unverified email re-sends the confirmation link, and whether a verify link expires.
+- None.

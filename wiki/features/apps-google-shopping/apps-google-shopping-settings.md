@@ -7,7 +7,7 @@ aliases: ["Google Shopping Settings", "GMC settings", "Google Shopping config", 
 tags: [apps, google, shopping, settings, oauth, merchant-center]
 plan_gates: ["google_shopping"]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 # Google Shopping → Settings
@@ -22,8 +22,6 @@ Aspect pages:
 
 The **Settings** tab is where the merchant **connects their Google account** to the integration, picks the **target Google Merchant Center store**, completes Google **site verification**, and configures the feed-export behaviour (status mapping, product condition, default dimensions, automatic updates).
 
-The OAuth connection is the foundation — without it, every other Google Shopping tab is non-functional. After connecting, the merchant configures the boxes below, then proceeds to [[apps-google-shopping-attributes]].
-
 ## Where to find it
 
 Sidebar → Apps → Google Shopping → **Settings tab**. Route: `/admin/apps/google_shopping/settings`.
@@ -36,14 +34,12 @@ Sidebar → Apps → Google Shopping → **Settings tab**. Route: `/admin/apps/g
 - Map each CloudCart product status to a Google availability value.
 - Set the default product **condition** and **adult-content** flag.
 - Set **default dimensions / weight** used when a product has none.
-- Turn on **Automatic product updates** and pick which fields re-sync on every product save.
+- Turn on **Automatic product updates** so product saves reach Google.
 - **Save** all settings with one Save action.
 
 ### What the merchant CANNOT do here
-- Edit per-product attributes — those are in [[apps-google-shopping-products]] / [[apps-google-shopping-attributes]].
-- Bypass OAuth — without it, none of the Merchant Center operations work.
-- Use multiple Merchant Center accounts simultaneously — single account per CloudCart store.
-- Target multiple countries from one store — see Business rules.
+- Use more than one Merchant Center account or target country per store — see Business rules.
+- Set tax or shipping for the feed — the offer carries neither; both are set in Merchant Center.
 
 ## Settings & fields
 
@@ -54,10 +50,10 @@ The tab shows an **OAuth card** at the top, then **five settings boxes**, each o
 **Sign in with Google** when not connected; the linked account and a **Logout** button when connected. One connection per store, shared by all admins; disconnecting clears all of the app's settings. Details on [[apps-google-shopping-settings-connection]].
 
 ### Box 1 — Google shoppings (`settings`)
-- **Merchant center ID** — text input. **Always required.**
-- **Google API** — select: *"Content API for Shopping — ends 18 Aug 2026"* (the default for older stores) or *"Merchant API — recommended"*. Tooltip: *"Content API for Shopping is discontinued on 18 August 2026. Switch to Merchant API to migrate this store."* Choosing Merchant API and saving also creates the product data source in Merchant Center; if that fails, the admin gets a notification. Which API is selected changes how product updates are sent ([[apps-google-shopping-auto-sync]]).
-- **The site is verified on Google Shopping** — switch (1/0). When OFF, the next field appears.
-- **Insert the HTML tag** — text input, visible only while not yet verified (`is_verified = 0`). The merchant pastes the Google-issued site-verification HTML tag; **required when `is_verified = 0`**. CloudCart injects this tag into the storefront, and on Google's next crawl verification flips to 1, after which the field is hidden and no longer required.
+- **Merchant center ID** — text input. **Always required** (*"Merchant ID is required"*). On save it is checked with Google through the connected account; an ID that Google does not know or that the account cannot reach is refused with *"Invalid Merchant ID"*.
+- **Merchant API only.** Products go to Google through the Merchant API; there is no API choice. Saving the settings with a connected account creates CloudCart's product data source in the chosen Merchant Center account (a new one when the account changed); a product write creates it too when it is missing. If it cannot be created, the admin gets the notification *"The product data source in Merchant Center could not be created: …"* with Google's reason.
+- **The site is verified on Google Shopping** — switch (1/0), set by the merchant; nothing turns it on automatically. When OFF, the next field appears.
+- **Insert the HTML tag** — text input, visible and **required** (*"HTML Tag is required"*) while the switch is OFF. Paste the whole tag Google gives, `<meta name="google-site-verification" content="…">`: it is printed into the `<head>` of the storefront pages exactly as typed, and its format is not checked, so the bare `content` value alone does not work. The tag is printed only while the switch is OFF; turning the switch ON stops printing it.
 
 ### Box 2 — Mapping statuses (`settings_mapping`)
 Four tag-style multi-selects, each mapping one Google availability to one or more **CloudCart product statuses**:
@@ -83,29 +79,31 @@ Dimensions are stored in **millimetres** and auto-converted to **centimetres** w
 
 ### Box 5 — Update settings (`settings_update`)
 - **Automatic product updates** — switch. Marked **Paid service** (gated by plan feature `google_shopping_update_products`).
-- **Select columns to update** — multi-select, visible only when Automatic product updates is ON. Eight fixed options: Product name, Product description, Product images, Product price, Discount, Product availability, Vendor, Category.
+- **Select columns to update** — multi-select, visible only when Automatic product updates is ON. Eight fixed options: Product name, Product description, Product images, Product price, Discount, Product availability, Vendor, Category. Saved, but every update sends the whole product ([[apps-google-shopping-auto-sync-fields]]).
 
 ## Business rules
 
 ### Site verification required before first save
-`merchant_id` is always required; `html_tag` is required while `is_verified = 0`. The merchant must paste the verification tag before the first successful save. Once Google confirms the tag, it is no longer required.
+`merchant_id` is always required; `html_tag` is required while `is_verified = 0`. The merchant must paste the verification tag before the first successful save. Google confirms the site in Merchant Center itself; CloudCart is not told, and the switch stays as the merchant set it. A disconnect clears the Merchant Center ID, the tag and the switch ([[apps-google-shopping-settings-connection]]).
+
+### Content API for Shopping has ended
+Google ended the Content API for Shopping on 18 August 2026. Every store now uses the Merchant API; a store that was still set to the Content API sent nothing to Google after that date until the switch. Products missing in Merchant Center are sent again with the **Re-send already uploaded products** switch of a bulk upload ([[apps-google-shopping-batch-upload]]).
 
 ### One target country per store
-The integration uses the store's primary operating country for every product in the feed. Multiple target countries (or different countries per product group) from one site are not supported. Merchants targeting several countries typically run a separate CloudCart site per country, each with its own Merchant Center connection.
+The integration uses the store's operating country for every product in the feed, and the product data source is created with that country as its target, which Google needs before it evaluates any product. Multiple target countries (or different countries per product group) from one site are not supported.
 
 ### Defaults are store-wide, not per-category
-Condition, adult flag, and the default weight/width/height/depth are single store-level values — there is **no per-category defaults table**. The same default condition/adult/dimensions apply across the whole feed; per-product variation comes from the actual product fields.
+Condition, adult flag, and the default weight/width/height/depth are single store-level values, with no per-category defaults; per-product variation comes from the product's own fields.
 
 ### Automatic product updates — what re-syncs
-Automatic product updates is gated by the `google_shopping_update_products` plan feature. When ON, only the **selected columns** re-push on every product save. Fields **not** in that list — Google product category, item_group_id, GTIN, condition, adult, custom attributes, dimensions, weight — are set only at the initial upload and never re-pushed; to change them the merchant deletes the product from Google and re-uploads it. Without the plan feature, field updates are skipped (only new products and deletions sync automatically).
+Automatic product updates is gated by the `google_shopping_update_products` plan feature. When ON, every product or variant save re-sends the **whole product** to Google: the Merchant API replaces the stored product on each write, so the selected columns do not narrow what is sent ([[apps-google-shopping-auto-sync-fields]]). Without the plan feature, field updates are skipped (only new products and deletions sync automatically).
 
 ### Catalog feed only — no real-time inventory feed
-The integration pushes the **product (catalog) feed** only, including `availability` and `quantity` per variant. There is no separate inventory feed that ships frequent quantity/price-only updates between full pushes. To keep stock current at Google, the merchant re-runs the upload or the per-variant Sync action when stock changes.
+The integration sends the product (catalog) data only, with `availability` and `quantity` per variant; there is no separate inventory feed. Stock reaches Google with the product's next write ([[apps-google-shopping-auto-sync]]).
 
 ## Related
 
 - [[apps-google-shopping]] — Google Shopping hub.
-- [[apps-google-connect]] — shared OAuth foundation.
 - [[apps-google-shopping-settings-connection]] — connecting and disconnecting the Google account.
 
 ## Open questions

@@ -7,7 +7,7 @@ aliases: ["Channel plan caps", "Channel send quota", "Usage alert", "Buy more cr
 tags: [marketing, channels, plan-caps, credits, usage, self-credentials]
 plan_gates: ["campaign.channel.email", "campaign.channel.sms_msghub_message", "campaign.channel.sms_nth_message", "campaign.channel.web_push", "viber_messages"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -41,10 +41,10 @@ Sidebar → **Marketing** → **Channels** → **Channels setup**. Each card sho
 
 Every channel has the plan-feature key documented in [[marketing-channels-cross-catalog]]. The plan defines two layered allowances per key:
 
-- A **one-time allowance** (the platform code) — e.g., emails-included with the plan tier.
-- A **subscription allowance** (the platform code) — e.g., recurring monthly quota.
+- A **one-time allowance** (the plan value of `<key>`, plus active feature packs for it) — e.g., emails included with the plan tier.
+- A **subscription allowance** (the value of `<key>_subscription`, plus active packs for it).
 
-**Effective cap** = one-time + subscription. The merchant's send counter is cumulative (it never resets) and is metered against this combined cap.
+**Effective cap** = one-time + subscription. Neither allowance is a monthly quota: nothing restarts at the start of a month. The send counter is cumulative (it never resets) and is metered against this combined cap; a pack adds its amount to the cap while it is active.
 
 ### Usage-alert threshold
 
@@ -88,7 +88,7 @@ Clicking **Buy more** on the Restrictions band opens the same [[plan-features|Pl
 
 ### The counter is cumulative and never resets
 
-Each channel's send counter is cumulative; renewing the subscription does **not** reset it. The cap is the one-time allowance plus the subscription allowance, so headroom grows only when one of them is raised.
+Each channel's send counter is cumulative; renewing the subscription does **not** reset it, and neither does a new month. The cap is the one-time allowance plus the subscription allowance, so headroom grows only when one of them is raised.
 
 ## Related
 

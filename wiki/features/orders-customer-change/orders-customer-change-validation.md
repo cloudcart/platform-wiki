@@ -7,7 +7,7 @@ aliases: ["Customer edit validation", "Customer email required", "Archived order
 tags: [orders, customer, edit, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-10-21
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -58,7 +58,7 @@ Localised error messages (English UI), shown next to the field:
 
 ### Email is REQUIRED — despite looking optional
 
-Contrary to the form's appearance (the label looks optional), the backend ENFORCES email as required. If the merchant clears the email field intending to remove it from the order, the save fails with *"Customer email is required"* — there is **no way to remove the email entirely** via this form. To work around (e.g., for a guest checkout where the email was wrong and needs removing), the merchant uses [[customers-details]] or the API.
+The label looks optional, but the save requires an email: a cleared field fails with *"Customer email is required"*. An email can be replaced, not emptied. The customer record keeps a required email as well: the customer panel refuses an empty one with *"Customer email is required"* ([[customers-create-modal]]) and JSON-API v2 accepts only a valid address ([[api-customers]]).
 
 ### Archived orders rejected with a specific error
 
@@ -82,7 +82,7 @@ The order's own email is not checked against other customers: several orders can
 - [[orders-details]] — parent page.
 - [[orders-history]] — `order_customer_edit` entry storing the before/after diff.
 - [[orders-archive]] — unarchive an order before it can be edited.
-- [[customers-details]] — the workaround surface for removing an email entirely.
+- [[customers-details]] — the customer record, whose email is edited separately.
 
 ## Open questions
 

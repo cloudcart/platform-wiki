@@ -7,7 +7,7 @@ aliases: ["Code PRO export", "Export codes", "Download codes CSV", "Експор
 tags: [marketing, discounts, code-pro, export, csv]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -64,7 +64,7 @@ The output is a single fixed-shape file — there are no merchant-adjustable set
 - [[marketing-discounts-code-pro]] — parent list (the "Export" button lives here).
 - [[marketing-discounts-code-pro-generator]] — the engine that produces codes; the export is the natural follow-up.
 - [[marketing-discounts]] — parent feature.
-- [[marketing-discounts-codes]] — Container codes' standard table-export (different surface, not this engine).
+- [[marketing-discounts-codes]] — Container codes; their list has no export (they can be read through the JSON-API v2).
 - [[discount]] — entity page for the parent Code PRO discount.
 - [[discount-code]] — entity page for each exported code.
 - [[customers-custom-groups]] — customer-group names referenced in the export (per-code restrictions).

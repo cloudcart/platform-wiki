@@ -7,7 +7,7 @@ aliases: ["Auto-complete on save", "Draft pill only Cancelled", "Order status ch
 tags: [orders, order-details, known-issues, by-design, status, auto-complete]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -17,7 +17,7 @@ source_count: 5
 
 ## Purpose
 
-The by-design entries about **order status on the details page**: the silent auto-promotion to `completed`, the statuses the pill withholds, the draft pill, the **Fulfilled** badge, what a cancellation reverses and clears, why custom statuses do not open canonical gates, the draft flag, and the side effects every transition fires.
+The by-design entries about **order status on the details page**: the silent auto-promotion to `completed`, the statuses the pill withholds, the draft pill, the **Fulfilled** badge, what a cancellation reverses and the lock a credit note or return puts on it, why custom statuses do not open canonical gates, the draft flag, and the side effects every transition fires.
 
 ## Where to find it
 
@@ -30,13 +30,13 @@ Match the merchant's "the status did something unexpected" report to the entry b
 ## Settings & fields
 
 - [[settings-cart]] — `order_complete`, `order_status_for_quantity_decrease`.
-- [[settings-statuses]] — status taxonomy + per-status customer-email toggle.
+- [[settings-statuses]] — status taxonomy (no per-status customer-email switch).
 
 ## Business rules
 
 ### Auto-promotion to `completed` on save (by-design, surprising)
 
-EVERY save — even editing just the admin note — runs through the save pipeline. When **Auto-complete orders when paid & fulfilled** (`order_complete` on [[settings-cart]] — default ON) is enabled AND the order is `paid` + `status_fulfillment = fulfilled`, the status is silently rewritten to `completed`, which can trigger the Completed status's customer email. To prevent it, flip **Notify customer** OFF first — see [[orders-notify-customer]].
+EVERY save — even editing just the admin note — runs through the save pipeline. When **Automatic completion of the order** (`order_complete` on [[settings-cart]] — default ON) is enabled AND the order is `paid` + `status_fulfillment = fulfilled`, the status is silently rewritten to `completed`, which can trigger the Completed status's customer email. To prevent it, flip **Notify customer** OFF first — see [[orders-notify-customer]].
 
 ### Status pill omits five statuses (by-design)
 
@@ -56,13 +56,13 @@ Once the order is fulfilled and is neither `completed` nor `cancelled`, the badg
 
 Moving a previously-fulfilled order to a negative status (cancelled / refunded / failed / voided / chargebacked / disputed / timeouted) resets `status_fulfillment = not_fulfilled`, so it appears "un-fulfilled". The waybill tracking number is preserved. See [[orders-details-shipping]].
 
-### Cancellation clears credit-note linkage (by-design, gotcha)
+### A reversed order with a credit note or return is locked (by-design)
 
-Moving to ANY status that is NOT `cancelled` or `refunded` clears the credit number and date. So if a credit note was issued (refunded order), reverting to `paid` deletes the linkage — the PDF and the number both vanish. See [[orders-credit]].
+Once a `cancelled` or `refunded` order carries a credit note or a return record, any move to another status is refused with *"The order is locked after a cancellation/refund — its status can no longer be changed."*; only switching between `cancelled` and `refunded` is accepted. A plain cancellation with neither can still be reversed. See [[order-status-negative-return-and-reversal-lock]].
 
 ### Custom statuses do NOT replace canonical gates (by-design)
 
-Cancel order requires status `pending`; Mark as completed requires the order to be `paid` **OR** fulfilled (the transition is refused only when it is *neither* — the error string itself reads *"Only paid and/or fulfilled orders can be marked as Completed"*). Merchant-defined custom statuses (per [[settings-statuses]]) layer onto the canonical 11 — they don't replace them. So Cancel / Mark-as-completed stay HIDDEN until the canonical status matches the gate.
+Cancelling through the status pill is refused only for a `paid` or `completed` order (*"Only open orders can be canceled."*); the one-click **Cancel order** menu item shows only for a `pending` order with enough stock. Mark as completed requires the order to be `paid` **OR** fulfilled (the transition is refused only when it is *neither* — the error string itself reads *"Only paid and/or fulfilled orders can be marked as Completed"*). A merchant-defined custom status (per [[settings-statuses]]) replaces the order's status value, with no built-in status underneath, so it is neither `paid` nor `completed` for these gates ([[order-status-custom]]).
 
 ### Draft flag is auto-cleared on first status change (by-design)
 
@@ -86,7 +86,7 @@ Each status change fires the order-event pipeline, which can trigger:
 - [[orders-details-known-issues-editing]] — editing and invoicing entries.
 - [[orders-details-header]] — the status pill and badge.
 - [[orders-notify-customer]] — preventing the Completed email.
-- [[orders-credit]] — cancellation clears credit-note linkage.
+- [[orders-credit]] — credit notes; issuing one locks a reversed order's status.
 - [[settings-statuses]] — canonical 11 vs custom statuses.
 - [[inventory-decrement-timing]] / [[inventory-restock]] — stock effects on transitions.
 - [[order-processing-pipeline]] — chained side-effect pipeline.

@@ -7,7 +7,7 @@ aliases: ["Restore link", "Cart recovery link", "Abandoned restore URL", "Recove
 tags: [orders, abandoned, restore-link, cart-recovery, attribution, utm]
 plan_gates: ["abandoned_notification"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -82,7 +82,7 @@ The Send actions return these messages (verbatim, with translation keys):
 
 - **Per-cart success** → *"Email sent to client"* (`order.succ.abandoned_email_sent_to_client`).
 - **Bulk success** → *"X emails sent"* (`order.succ.abandoned_%d_emails_sent`).
-- **Bulk zero-sent** → *"No emails were sent"* (`order.err.abandoned_no_emails_sent`).
+- **Bulk zero-sent** → *"No emails sent. You can send only 1 email per customer per day!"* (`order.err.abandoned_no_emails_sent`).
 - **Cart no longer exists** (404) → *"Order no longer exists"* (`order.err.order_no_longer_exists`).
 - **Plan limit hit** → a plan-warning message naming the `abandoned_notification` feature and the current usage count, with a link to the plan-features upsell page.
 

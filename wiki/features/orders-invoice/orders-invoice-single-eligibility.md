@@ -7,7 +7,7 @@ aliases: ["Invoice eligibility", "Invoice gates", "When can I issue an invoice",
 tags: [orders, invoice, invoicing, plan-gates, eligibility]
 plan_gates: ["invoices"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
 > Part of [[orders-invoice]]. See the hub for the other aspects (action surfaces, numbering, rendering, customer email).
@@ -48,6 +48,10 @@ The merchant must have an active Invoicing app or built-in provider configured i
 ### Eligibility = `paid` / `completed` OR fulfilled OR digital-only
 
 The platform refuses to issue an invoice number until the order is in one of these states: `status_fulfillment = fulfilled`, `status` IN `paid` / `completed`, or the order contains only digital products. Pending orders cannot be invoiced even manually.
+
+### A return does not block the invoice
+
+An order that already has a return — partial, or still pending — gets its invoice number on the same terms as any other: the gates above are the only ones. A partial return leaves the order `paid` / `completed`, so it stays eligible. Once the number exists, a return already marked received shows **Issue credit note** (*Генерирай кредитно*) in the **Returns & exchanges** box ([[orders-details-returns]]). A full return moves the order to `refunded` (or `cancelled` when unpaid); such an order is still eligible only when it was fulfilled.
 
 ### Billing-address requirement (configurable)
 

@@ -7,7 +7,7 @@ aliases: ["Theme image orientation", "Product image aspect ratio", "Image orient
 tags: [design, theme, customization, images, aspect-ratio]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -23,9 +23,9 @@ The **Images** sub-tab exposes the small set of `image`-type variables the activ
 
 `/admin/builder?images` — the deep-link auto-opens the Images sub-tab.
 
-Otherwise: open `/admin/builder` (sidebar → **Design** → **Colors and typography**) and click the **Images** sub-tab in the sidebar.
+Otherwise: open `/admin/builder` (sidebar → **Design** → **Colors and Fonts**) and click the **Images** sub-tab in the sidebar.
 
-The sub-tab link is rendered **only** if the active theme exposes at least one variable of `type: image`. Most CloudCart themes do not — so this sub-tab is the rarest of the three.
+The sub-tab link is rendered **only** if the active theme exposes at least one variable of `type: image`. Most catalogue themes declare it (Motivation among them); a minority (for example Amber, Delicious, Happydreams, Technoarena) do not, and show no Images sub-tab. The sub-tab's label is *Images* (*Изображения*).
 
 ## What the merchant can do here
 
@@ -83,9 +83,13 @@ The Images sub-tab renders **only** if the active theme declares at least one `i
 
 Image variables are written to `front_theme` rows just like every other variable type. The save handler dispatches on `type` and writes the percentage string. See [[design-theme-editor-save-reset]] for the full save mechanics (including the "save replaces the full customisation set" rule).
 
-### Affects product-listing surfaces, not standalone product photos
+### Which surfaces follow it is set by the theme
 
-The `image-orientation` variable drives the aspect-ratio of product-listing thumbnails — category pages, search results, related-product carousels, brand product lists. The product-detail page's main photo and gallery are typically NOT governed by this variable (those have their own native gallery layout). Themes can theoretically apply the variable to other surfaces by referencing the `_<variable>_` token in their pre-built CSS, but the merchant cannot extend the variable's coverage from the admin.
+The `image-orientation` variable drives the frame of product thumbnails on listings — category pages, search results, related-product carousels, brand product lists. A theme can apply it to more surfaces: Motivation also frames the product page's main image, cart and side-cart lines, the wishlist and compare boxes and order details with it ([[design-theme-editor-motivation]]). The merchant cannot extend the variable's coverage from the admin.
+
+### The picture is fitted, not cropped
+
+The ratio sets the frame, not the picture. In Motivation the photo is scaled down to fit inside the frame and centred, keeping all of its content; a photo of another ratio leaves empty space at the sides or top and bottom, filled with the frame's background.
 
 ### CUSTOM stores the computed percentage, not the raw width / height
 

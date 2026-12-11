@@ -4,7 +4,7 @@ nav_path: "Entity → Order Status → JSON-API v2 access"
 aliases: ["Order Status API", "PATCH order status", "Status code in webhooks", "Webhook payload stable rename", "API status validation"]
 tags: [entity, orders, statuses, api, webhooks]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -50,7 +50,7 @@ The error messages match the UI variants (see [[order-status-entity-side-effects
 Every API-driven status change fires the same 7-step cascade as a UI change:
 
 1. History entry — with `api2` as the acting namespace, rendered as "API" in [[orders-history]].
-2. Customer notification — the single status-change email template, when the order's `notify_customer` flag, the template's own active flag and the store-wide `customer_email_notifications` all allow it. There is no per-status toggle.
+2. Customer notification — the single status-change email template, when the order's `notify_customer` flag and the template's own active flag both allow it (the store-wide `customer_email_notifications` switch is not checked). There is no per-status toggle.
 3. Stock decrement / restore — driven by `order_status_for_quantity_decrease` setting on [[settings-cart]].
 4. Discount uses recount — driven by `discounts_used_statuses` on [[settings-cart]].
 5. Negative-status authorization auto-cancel — see [[order-status-entity-edge-cases]].
@@ -78,15 +78,14 @@ The platform fires each `order.updated` event independently — there is no per-
 |-------|---------------|
 | `order.created` | Order is first created (storefront submission, admin-placed Create order, API POST). Payload carries the initial status (`pending` default, `authorized` for pre-auth). |
 | `order.updated` | ANY status change. Payload carries the new CODE (built-in) or slug (custom). |
-| `order.deleted` | Order is hard-deleted from the system (rare — see [[orders-archive]] for the soft-delete model). |
 
-All three are subscribable in [[settings-hooks]]. See [[json-api-v2]] for authentication and the side-effects principle.
+Both are subscribable in [[settings-hooks]]; `order.deleted` is not in the event list, and orders are archived, not deleted ([[orders-archive]]). See [[json-api-v2]] for authentication and the side-effects principle.
 
 ## Where it appears
 
 - [[api-orders]] — JSON-API v2 endpoint with PATCH semantics, allowed values, and validation.
 - [[json-api-v2]] — API hub with auth + side-effects overview.
-- [[settings-hooks]] — `order.created` / `order.updated` / `order.deleted` webhook subscriptions.
+- [[settings-hooks]] — `order.created` / `order.updated` webhook subscriptions.
 - [[orders-history]] — API-driven changes appear with `api2` namespace ("API" in the UI).
 - [[settings-api-keys]] — PAT tokens for API authentication.
 

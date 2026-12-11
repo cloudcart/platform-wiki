@@ -7,7 +7,7 @@ aliases: ["Card replacement", "Replace card", "Delete card", "One card per merch
 tags: [billing, payment-method, replace, delete, single-card]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -35,7 +35,7 @@ This aspect documents the replacement-only paradigm, the attach-then-detach sequ
 What the merchant **cannot** do here:
 
 - Store multiple cards. There is no "primary card vs. backup card" selector, no card-picker, no "switch which card pays for which subscription", no separate cards-per-product mapping. All active subscriptions are charged against the single default card.
-- Delete the on-file card from the UI without immediately adding a new one — there is no Delete button. If a merchant absolutely needs to remove their card without replacing it, support intervention is currently required.
+- Delete the card from a CloudCart button — the only removal is the gateway's own, inside the card form (below).
 - Edit the cardholder name, address, or any other property of the saved card — to change anything, they must replace the card entirely. See [[billing-cards-3ds-and-security]].
 
 ## Settings & fields
@@ -50,7 +50,7 @@ The current card is always shown as the masked summary string — see [[billing-
 
 Although both gateways' customer records can technically hold multiple payment methods, the CloudCart admin UI **always treats the merchant as having exactly one card on file** — the gateway's *default* payment method. The merchant sees only the *current* default card masked as e.g. `VISA **** 1234 Exp. 05/27` everywhere in the admin (Invoicing screen, Subscriptions list, Services purchase, Checkout).
 
-Replacement is the **only** mutation supported from the UI. There is no:
+Replacement is the only change CloudCart's own screens offer. There is no:
 
 - Card-picker dropdown
 - "Switch which card pays for which subscription" mapping
@@ -71,9 +71,9 @@ If anything fails between attach and detach, the old card stays attached — the
 
 For both gateways this means the merchant always has at least one card on file from the moment the new card is saved.
 
-### No "delete card" UI — replacement only
+### Removal inside the gateway's card form
 
-There is **no Delete control on this panel**. The merchant changes their card by **replacing** it. If a merchant absolutely needs to remove their card without immediately adding a new one (e.g. preparing to close the account, or removing a corporate card after the holder leaves), support intervention is currently required.
+CloudCart's screens have no Delete button; the card is changed by **replacing** it. The card form hosted by the gateway inside the panel lists the saved card and offers its own removal: on Braintree a delete action confirmed with *"Delete {{secondaryIdentifier}} card ending in {{identifier}}?"* (after which the panel shows no card), on Stripe the Payment Element's remove action.
 
 ### Cards auto-clear on expiry
 
@@ -104,4 +104,4 @@ The merchant cannot edit the cardholder name, address, expiry, or any other prop
 
 ## Open questions
 
-None.
+- Whether a card removed inside the gateway's form is also cleared from the card summary CloudCart stores (verify).

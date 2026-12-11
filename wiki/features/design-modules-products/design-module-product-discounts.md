@@ -7,7 +7,7 @@ aliases: ["Discounts module", "Products on sale module", "discounts module", "pr
 tags: [design, modules, products, discounts, sale]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -35,7 +35,7 @@ Renders on the product detail page only — slot is theme-controlled.
 
 ## What the merchant cannot do here
 
-- Cannot pick which products surface — the list is `sale=true` AND same category as the current product, with the current product excluded.
+- Cannot pick which products surface — the list is the discounted products of the current product's category, with the current product excluded.
 - Cannot sort — the row is randomly ordered on every request.
 - Cannot filter by vendor, tag, or any other criterion.
 - Cannot show more than 30 products.
@@ -54,8 +54,8 @@ Renders on the product detail page only — slot is theme-controlled.
 
 | Scenario | Message |
 |----------|---------|
-| Save success | *"Module successfully edited"* |
-| Reset success | *"Module successfully reset"* |
+| Save success | *"Widget successfully edited"* |
+| Reset success | *"Widget successfully reset"* |
 | `products` out of 1-30 | Field-level integer-range error |
 
 ## All themes vs theme-specific
@@ -71,7 +71,7 @@ Themes confirmed to ship a `discounts` instance: a theme that ships it. Older th
 
 ### Source is same-category SALE products
 
-The runtime queries products WHERE `category_ids` contains the current product's category AND `sale=true` AND `id != current product`. The result is randomly ordered, capped at `products`.
+The row takes products from the current product's category that are on sale, leaving out the current product, in random order, capped at `products`. "On sale" is the catalogue's sale flag, which is worked out from discounts: a product counts when an active discount applies to it for the visitor's customer group ([[marketing-discounts]]). The product's old `sale` field, which the product editor always saves as No, plays no part ([[product-entity-business-rules]]).
 
 ### Random order on every request
 
@@ -113,7 +113,7 @@ Standard — save / reset bump the per-site cache key.
 
 ### Source query
 
-Listing driver with `category_ids = [current.category_id]`, `sale = true`, `item_id != current.id`, sort `random-asc` or `random-desc` (coin-flipped), limit `products`.
+Listing driver with `category_ids = [current.category_id]`, `sale = true` (the catalogue's discount-based sale flag, per customer group), `item_id != current.id`, sort `random-asc` or `random-desc` (coin-flipped), limit `products`.
 
 ### Save pipeline
 
@@ -126,4 +126,3 @@ If the registry has no `product.view` (i.e., the module is invoked outside a pro
 ## Open questions
 
 - 📡 **Same-category scope.** The query checks the product's PRIMARY category. Behaviour with multi-category products (where the product belongs to several categories) needs verification — likely only the primary is used.
-- 📡 **Discount expiry filtering.** Whether the SALE flag respects discount validity windows or just the `sale` denormalised column needs verification.

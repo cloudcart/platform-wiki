@@ -7,7 +7,7 @@ aliases: ["Segment editor modal layout", "Segment editor regions", "Segment edit
 tags: [marketing, segments, editor, modal]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -38,7 +38,7 @@ The modal is large (size `xll`). Backdrop-click and Escape are **disabled** — 
 | Region | What it does |
 |--------|--------------|
 | **Title** | "Create segment" (new) or "Edit segment" (existing). |
-| **Plan-limit banner** | Red banner shown when the store is at/over the segment-feature limit. Contains the localised *"You have reached your subscriber limit"* message and a **Buy package** button linking to `/admin/plan/feature?mapping=subscribers`. Hidden for One-time segments (only Automated count toward the cap). See [[segments-editor-plan-gates]]. |
+| **Plan-limit banner** | Warning shown, for every segment type, when the store has more subscribers than its plan's `subscribers` limit. Contains the *"You have reached your subscriber limit..."* message and a **Buy package** button that opens the plan-feature purchase panel. See [[segments-editor-plan-gates]]. |
 | **Conditions banner** | Info banner: *"All conditions have a logical AND"*. |
 | **Header toolbar** (`SegmentHeader`) | Static label "Subscriber" on the left. (The original design called for a live summary line here — the code that renders it is **commented out** in the current build; the header always shows the literal word "Subscriber". An AND/OR toggle is **also commented out** in the same component — the segment engine still only supports AND at the top level.) On the right edge: a green **Add condition** link + plus-circle icon that emits `add-condition`. |
 | **Conditions tree** | The actual condition rows — rendered as `SegmentConditionGroup` instances inside a `<ul class="cc-tree">` with vertical / horizontal connector lines. Empty-state placeholder: *"Add at least one condition to define your segment."*. See [[segments-editor-condition-builder]]. |

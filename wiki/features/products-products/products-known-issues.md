@@ -7,7 +7,7 @@ aliases: ["Products known issues", "Products by-design quirks", "Product edge ca
 tags: [catalog, products, known-issues, edge-cases, support]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,15 +17,15 @@ source_count: 4
 
 ## Purpose
 
-This page is the support agent's catalogue of **by-design quirks** and **known bugs** specific to the Products list / editor. Most surface during triage as "why doesn't this work the way I expect?" — the answer is usually *"by design, here is why"*. A few are genuine bugs worth flagging. Entries are grouped by sub-aspect (list view, editor, variants, save side-effects, deletion, sort ordering).
+This page is the support agent's catalogue of **by-design quirks** and **known bugs** specific to the Products list / editor.
 
 ## Where to find it
 
-Referenced from every other aspect when a rule is "weird but intentional". The support agent reads this page to confirm a behaviour is expected before escalating.
+Referenced from the other Products aspects.
 
 ## What the merchant can do here
 
-Nothing — this is a support-agent reference page. The behaviours described below cannot be toggled or worked around from the admin UI unless a workaround is explicitly listed.
+Nothing — a reference page; the behaviours below are not settings.
 
 ## Settings & fields
 
@@ -34,8 +34,6 @@ Nothing — this is a support-agent reference page. The behaviours described bel
 The `product.created` and `product.updated` webhooks fire from **admin-panel-originated changes only**. **REST API saves**, **background jobs** (XML / CSV / ERP imports, smart-collection re-evaluation), and **storefront-side mutations** (stock decrement on checkout) **DO NOT fire the merchant-visible webhooks**.
 
 The internal search re-index fires from every save regardless of source — so the storefront stays in sync even from ERP imports — but the merchant's webhook receivers (configured in [[settings-hooks]]) see only admin-panel changes.
-
-**Workaround for full coverage:** combine `product.*` webhooks (admin-only) with order-status / inventory webhooks, or poll the JSON-API v2.
 
 ### Webhook payload is chatty
 
@@ -72,9 +70,9 @@ When duplicating (single or bulk via [[products-bulk-actions]]):
 - Copy's name and URL handle = original + `"-Copy"` (each truncated at 191 chars).
 - Copy is set to **Draft** (`active = no`) — never auto-publishes.
 - Copy carries `app_import = duplicate_product-<original-id>` — searchable via the "Imported with" filter on [[products-list-view]] to find or undo duplications.
-- Variants are deduplicated by their `(v1, v2, v3)` combination — older databases with duplicate variant rows get cleaned up in the copy.
 - Categories, tags, tabs, files, brand-model links, smart-collection memberships, and category-property values are all copied.
-- Product files in S3 are server-side-copied in a single round-trip, so duplicating 50 files takes a fraction of a second.
+- Each variant keeps its price, SKU, barcode, weight and quantity.
+- Discounts: the copy is matched against the store's no-code discounts as it is created, so a Flat or Percent discount on its category, vendor or all products covers it at once. A discount that lists the original as a specific product does not cover the copy, and Fixed (wholesale) discount prices are not copied: the copy is added to that discount by hand ([[marketing-discounts-fixed]]).
 
 ### URL handle suffixing for collisions
 
@@ -117,7 +115,7 @@ The **Applied discounts** card on [[products-editor]] LISTS the discounts curren
 
 ## Business rules
 
-The entries above ARE the business rules — this is a known-issues catalogue. Cross-cutting rules spanning multiple aspects live here so the support agent has one place to look.
+The entries above are the business rules.
 
 ## Related
 

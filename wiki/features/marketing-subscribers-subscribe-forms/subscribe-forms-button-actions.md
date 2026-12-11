@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Subscribers → Subscribe Forms → Submit button & confirmation"
+nav_path: "Marketing → Campaigns → Popup forms → Submit button & confirmation"
 route_name: subscribe-forms.form
 route_path: /admin/marketing/subscribers/subscribe-forms/form/:id?
 aliases: ["Subscribe form submit button", "Subscribe form button action", "Submit form and display confirmation info", "Submit form and go to url", "Form button action type", "actionType", "Success page", "Confirmation page", "Subscribe form thank you page", "What the button does", "Бутон на формата за абониране", "Изпрати формата и покажи потвърждение", "Изпрати формата и отиди на url"]
 tags: [marketing, subscribers, forms, button, confirmation, submission]
 plan_gates: ["subscriber_forms"]
 created: 2026-06-30
-updated: 2026-06-30
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -70,7 +70,7 @@ The **`submit`** action shows the form's **success page**. The merchant either d
 ## Business rules
 
 - **Capture happens regardless of action.** Whether the merchant chose `submit` (confirmation) or `url` (redirect), the subscriber is saved before anything is shown — see [[subscribe-forms-submission-flow]].
-- **Confirmation vs email verification are different things.** The on-submit confirmation page is what the visitor *sees*; whether the subscriber is *verified* depends on **Mark as verified** vs **Send validation email link** (double opt-in) — that gate is on [[subscribe-forms-builder]] / [[subscribe-forms-submission-flow]], not the button action. A `submit` confirmation still shows even when the email-validation link is pending.
+- **Confirmation vs email verification are different things.** The on-submit confirmation page is what the visitor *sees*; whether the subscriber is *verified* depends on **Don't verify subscribed users** vs **Send validation email link** (double opt-in) — that gate is on [[subscribe-forms-builder]] / [[subscribe-forms-submission-flow]], not the button action. A `submit` confirmation still shows even when the email-validation link is pending.
 - **No success-page extras out of the box.** No auto-close timeout, no built-in social-share buttons, no copy-to-clipboard discount-reveal — the merchant writes any such interaction as plain HTML/CSS in the success page's title / description (see [[subscribe-forms-known-issues]]).
 - **Deliver a promo code straight on the success page.** The success page's **title / description** accept free text, so a merchant who just wants to reward the sign-up can type a **static, shared discount code** (e.g. `WELCOME10`) directly into the confirmation content. The subscriber sees it **immediately on screen** the moment they submit — no email send, and no automation/campaign delay. Create the matching code on [[marketing-discounts-code-pro]] (or any discount that accepts a code) so it actually applies at checkout, then paste that same code into the success text. Caveat: this is **one shared code for everyone** — for a **unique per-subscriber code** the merchant still needs generated discount codes plus a delivery step (an automated campaign / flow that emails each subscriber their own code), which is the slower path this shortcut avoids. The success page cannot generate or personalise a code on its own.
 

@@ -5,7 +5,7 @@ route_path: /product/{slug}/{cart_key?}
 themes_using: [all]
 tags: [storefront, product, details, add-to-cart, conversion]
 created: 2026-06-08
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -21,6 +21,7 @@ Because the page covers several distinct concerns (server-side loading, on-page 
 
 - [[product-detail-loading]] — route, middleware, the server-side load sequence, 301/404 rules, the `/embed/product/{id}` Buy Button variant, and the cart "edit" mode.
 - [[product-detail-layout]] — what the customer sees region-by-region (gallery, sidebar, price block, tabs, below-the-fold modules) and the per-theme variations.
+- [[product-detail-variant-picker]] — the variant pickers, their labels, sold-out values, the "choose a variant first" notice and the bundle builder.
 - [[product-detail-buying]] — the buying flow: variant selection, Add-to-cart, stock states, the quantity stepper, "Notify me when in stock", and conversion tracking.
 - [[product-detail-javascript]] — the full catalogue of `.js-*` hook classes, `cc.*` jQuery events, `data-uicontrol` bindings, and the merchant-facing module toggles / per-product authoring.
 
@@ -47,11 +48,11 @@ Selecting a variant rewrites the price / SKU / stock / gallery in place; the sur
 
 ## JavaScript behaviour
 
-The page is driven by hook classes (`.add-to-cart-form-js`, `.js-form-submit-ajax`, `.js-status-bar`, `.js-tabs`, the price-block `*-js` elements), `cc.*` jQuery events (`cc.cart.product.updated`), and `data-uicontrol` bindings (`jqueryZoom`, `spinnerMask`, `select2`). The full verbatim catalogue is on [[product-detail-javascript]].
+The page is driven by hook classes (`.add-to-cart-form-js`, `.js-form-submit-ajax`, `.js-status-bar`, `.js-tabs`, the price-block `*-js` elements), `cc.*` jQuery events (an add fires `cc.cart.product.addToCart` and `cc.addToCart.product.added`), and `data-uicontrol` bindings (`jqueryZoom`, `spinnerMask`, `select2`). The full verbatim catalogue is on [[product-detail-javascript]].
 
 ## Customisations available to the merchant
 
-The `productsDetails` module exposes ~12 show/hide toggles (price, SKU, status, description, compare, wishlist, brand, category, etc.), plus globally relevant cart settings and per-product authoring (dynamic tabs, labels/banners, countdown, size chart, linked/related/combine rules, tags). The full list is on [[product-detail-javascript]].
+The **Detail information for product** module (Design → Modules → Products) exposes about two dozen show/hide toggles (price, SKU, status, description, compare, wishlist, brand, category, gallery, etc.), listed on [[design-module-product-details-info]]; cart settings and per-product authoring (dynamic tabs, size chart, linked products, tags) are on [[product-detail-javascript]].
 
 ## Theme variations
 
@@ -61,7 +62,7 @@ Every theme has its own `products/details.tpl`, `details-main.tpl`, `details-sid
 
 - **301 redirect on slug change / 404 on inactive product** — by design; detailed on [[product-detail-loading]].
 - **Quantity-per-shop tab skipped for sites 402 and 8766** — hardcoded per-tenant carve-out (verify); see [[product-detail-loading]].
-- **Bundle products skip the variant picker** — bundles render a dedicated bundle-builder UI; see [[product-detail-layout]].
+- **Bundle products skip the product's own variant picker** — the bundle builder gives each bundled product its own pickers; see [[product-detail-variant-picker]].
 - **Price block can be entirely hidden** — when `show_price` is off or `showPriceForUser` returns false (B2B price-on-login); see [[product-detail-buying]].
 
 ## Related
@@ -80,5 +81,4 @@ Every theme has its own `products/details.tpl`, `details-main.tpl`, `details-sid
 ## Open questions
 
 - The site-ID exclusion `[402, 8766]` in the quantity-per-shop branch — still needed, or should it become a setting? (verify) — tracked on [[product-detail-loading]].
-- A documented list of all `cc.*` events the product page fires (`cc.cart.product.updated` is verified; others referenced in the task brief are not visible in the default `flair` template). (verify) — tracked on [[product-detail-javascript]].
 - ✅ Resolved: the up-sell modal is the **Marketing UpSell** system (the platform code), not BumpCart — see [[product-detail-buying]] + [[upsell-list-storefront-firing]].

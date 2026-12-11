@@ -7,7 +7,7 @@ aliases: ["SSL modal", "Manage SSL", "Install SSL", "Let's Encrypt SSL", "Extern
 tags: [settings, domains, ssl, lets-encrypt, certificates]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -29,8 +29,6 @@ Settings → Domains → per-domain row → **SSL** (or **Manage SSL** / **Insta
 - **Install a new certificate** — opens the modal in install mode with two tabs: **Automatic** (Let's Encrypt — generates a fresh cert via ACME) and **Manual** (upload the certificate + private key + intermediate chain).
 - **Replace an existing certificate** — only after **Remove**: both install tabs work only on a domain with no certificate ([[settings-ssl-manual-install]]). Replacing a Let's Encrypt cert with an external one ends auto-renewal for this domain; the reverse restores it.
 
-Full SSL screen behaviour (both "Manage existing cert" mode and "Install new" mode) is documented at [[settings-ssl]].
-
 ## Settings & fields
 
 | Field / Label | Meaning |
@@ -46,33 +44,31 @@ Full SSL screen behaviour (both "Manage existing cert" mode and "Install new" mo
 
 **Nothing is issued when a domain is added** (Add existing or Buy new — [[settings-domains-add-flow]]). The merchant installs a certificate from the row's **Install SSL** link (before the DNS is Active it carries the hint *"To secure your domain, first set up DNS records."*):
 
-1. **Automatic install** issues a free Let's Encrypt certificate on that click; it needs the paid Let's Encrypt Manager app ([[apps-lets-encrypt]]) and is then auto-renewed by the daily sweep (below).
+1. **Automatic install** issues a free Let's Encrypt certificate on that click; it needs the Let's Encrypt Manager app, paid in some countries ([[apps-lets-encrypt]]) and is then auto-renewed by the daily sweep (below).
 2. **Manual install** takes an **external SSL** (e.g., a paid wildcard cert). **CloudCart does NOT renew external certs** — the merchant must replace them before expiry or the storefront breaks with browser security warnings.
 
 The SSL modal clearly labels which mode the current certificate is in: *"Managed by Let's Encrypt"* or *"Managed by external provider. You should change it manually before the expiration date."*
 
 ### Let's Encrypt auto-renewal sweep — 25 days before expiry
 
-A daily platform-wide sweep renews Let's Encrypt certificates whose `valid_to < now + 25 days`. It skips inactive domains, stores whose plan has expired, and stores whose Let's Encrypt Manager subscription is unpaid (error *"Renew error: no active subscription"*). This is INDEPENDENT of the **domain registration** renewal warning (which surfaces at 1 month before `expire_date` for CloudCart-purchased domains — see [[settings-domains-add-flow]]).
-
-A merchant whose domain has 28 days till **registration** expiry sees the renewal CTA but no SSL action is triggered yet (the cert renew sweep activates at 25 days).
+A daily platform-wide sweep renews Let's Encrypt certificates whose `valid_to < now + 25 days`. It skips inactive domains, stores whose plan has expired, and, where the Let's Encrypt Manager app is paid in the store's country, stores without a paid subscription to it (error *"Renew error: no active subscription"*). This is INDEPENDENT of the **domain registration** renewal warning (from one month before `expire_date`, CloudCart-purchased domains only — see [[settings-domains-renewal]]).
 
 ### SSL certificate expiry — automatic fallback + admin alert
 
-The same daily sweep also handles expired certificates on active domains (stores whose plan has expired are skipped). A different, staff-run command, `hosts:deactivate-expired`, deactivates the custom domains of stores whose plan has expired; it is not part of the SSL sweep.
+The same daily sweep also handles expired certificates on active domains (stores whose plan has expired are skipped). Deactivating the custom domains of stores whose plan has expired is a separate step that CloudCart staff run, not part of the SSL sweep: it is not scheduled, runs only when CloudCart staff start it, and posts no admin alert; the domain's row then shows it inactive.
 
 When a domain's certificate expires:
 
-- If the expired domain was the **primary** of its store, the platform switches the primary back to the store's `*.cloudcart.net` main host so the storefront keeps serving (with a HTTPS-warning-free CloudCart-managed cert), and the custom domain is deactivated. The merchant sees an alert: *"The SSL certificate for domain X is expired. Switched to main host: <mystore.cloudcart.net>."*
-- If the expired domain was a non-primary additional domain, it is simply deactivated. Alert: *"The SSL certificate for domain X is expired. Domain is deactivated."*
+- If the expired domain was the **primary** of its store, the platform switches the primary back to the store's `*.cloudcart.net` main host so the storefront keeps serving (with a HTTPS-warning-free CloudCart-managed cert), and the custom domain is deactivated. The merchant sees an alert: *"The ssl certificate for domain X is expired. Switched to main host: <mystore.cloudcart.net>"*
+- If the expired domain was a non-primary additional domain, it is simply deactivated. Alert: *"The ssl certificate for domain X is expired. Domain is deactivated."*
 
-These alerts surface in the admin notification panel (Let's Encrypt app namespace) and are flagged as `allow_send_notification=true`, so the merchant also gets an email/notification per the [[settings-admin-notifications]] gates.
+These alerts surface in the admin notification panel (Let's Encrypt app namespace) and are flagged as `allow_send_notification=true`, so the merchant also gets them by e-mail at the store email, through the mandatory alert e-mail that cannot be switched off ([[admin-notifications-mandatory-three]]).
 
 For free Let's Encrypt certificates the auto-renewal sweep usually keeps them current, so this fallback should fire only when renewal is blocked (e.g., the domain no longer points at CloudCart, or DNS verification fails). For external (paid) certificates the merchant supplied themselves, this fallback is the merchant's main signal that they forgot to upload a renewed cert before expiry.
 
 ### `DeletedCertificate` paper trail
 
-When a Certificate model is deleted (via the SSL modal Remove button or otherwise), a row is inserted into a `deleted_certificates` table recording the site_id and domain. When a new certificate is later created for the same site/domain pair, that record is deleted. Effect: there's an internal audit trail of cert removal/reinstallation that CloudCart support can consult, but it's not exposed to the merchant in the UI.
+Removing a certificate leaves an internal record of the removal for the store and domain, cleared when a new certificate is installed for the same domain. It is not shown to the merchant.
 
 ### SSL issuance — apex + `www` variant both go in the SAN
 
@@ -94,7 +90,7 @@ Setting a domain as primary requires a valid SSL certificate in place — see [[
 - [[settings-domains-primary]] — the set-as-primary gate that requires an installed SSL.
 - [[settings-domains-add-flow]] — domain-registration renewal warning (different from SSL renewal).
 - [[settings-domains-deletion]] — domain delete also cascades the certificate row.
-- [[settings-admin-notifications]] — gates the SSL-expiry alerts.
+- [[admin-notifications-mandatory-three]] — the SSL-expiry alert e-mail is mandatory.
 
 ## Open questions
 

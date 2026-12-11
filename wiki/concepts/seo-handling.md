@@ -7,7 +7,7 @@ aliases: ["SEO", "Search engine optimization", "SEO handling", "Storefront SEO",
 tags: [marketing, seo, sitemap, robots, canonical, meta-tags, indexing, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 15
 ---
 
@@ -49,7 +49,7 @@ This concept is split into 10 aspect pages; drill into the one that matches the 
 
 ## Critical merchant-facing realities (verified)
 
-- **Sitemap per-file cap is 1,000 URLs** (verify) — not 20,000 → [[seo-sitemap-robots]].
+- **Sitemap per-file cap is 1,000 URLs** — not 20,000 → [[seo-sitemap-robots]].
 - **Robots.txt save bumps `Last-Modified` on every save**, even no-op → [[seo-sitemap-robots]].
 - **Sharing card's save route** `/admin/api/core/seo/settings/add-this` has no handler on 2026-10-21 (verify) → [[seo-sharing-rss]].
 - **RSS item body** includes 300-char-truncated description + store contact / social block (verify) → [[seo-sharing-rss]].
@@ -64,10 +64,10 @@ Not covered:
 
 - Per-card admin UI (button copy, modal labels) — see the dedicated [[marketing-seo-canonical]] / [[marketing-seo-deindex]] / [[marketing-seo-robots]] etc. feature pages.
 - Merchant's external work in Google Search Console, Bing Webmaster Tools, audit tools.
-- AI meta / description generation — see [[apps-seo-spinner]].
+- Bulk meta title / description generation from merchant-written templates (spin syntax, no AI) — see [[apps-seo-spinner]].
 - Cross-domain redirects between the merchant's **own** CloudCart stores — see [[apps-domain-redirect]] (geo-routing, 302, lands at target root; **not** an external-domain forwarder).
 - Google Shopping / Skroutz / Pricerunner full product feeds — `/feed` RSS is a coarse fallback only.
-- **Path-preserving whole-domain forward to an arbitrary EXTERNAL domain** — there is no self-serve native feature for this. The per-URL `external` redirect is a fixed target per rule (no path preservation), and [[apps-domain-redirect]] is own-stores only — see the boundary on [[seo-301-redirects-types]]. A full external migration path-by-path needs per-path rules or an infrastructure / edge-level (the platform edge / CDN / DNS) redirect.
+- **Path-preserving whole-domain forward to an arbitrary EXTERNAL domain** — there is no self-serve native feature for this. The per-URL `external` redirect is a fixed target per rule (no path preservation), and [[apps-domain-redirect]] is own-stores only — see the boundary on [[seo-301-redirects-types]]. A full external migration path-by-path needs per-path rules or a redirect outside CloudCart (the merchant's own CDN / DNS in front of the store).
 
 ## Contrasts
 
@@ -94,7 +94,7 @@ Not covered:
 - [[marketing-seo-meta]] — Per-section meta titles and descriptions.
 - [[marketing-seo-301-redirects]] — Per-URL 301 redirects manager.
 - [[apps-domain-redirect]] / [[apps-domain-redirect-settings]] — cross-domain redirects.
-- [[apps-seo-spinner]] / [[apps-seo-spinner-settings]] — AI content + meta generation.
+- [[apps-seo-spinner]] / [[apps-seo-spinner-settings]] — template-based meta generation.
 - [[apps-google-search-console]] — sitemap submission to Google.
 - [[product]] / [[category]] / [[vendor]] / [[blog-article]] — per-entity meta + OG image overrides.
 - [[settings-domains]] — primary domain used in sitemap / RSS / canonical / redirect targets.

@@ -5,7 +5,7 @@ aliases: ["Variant Parameter", "Parameter entity", "Parameter definition", "Па
 tags: [catalog, variants, parameters, options, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -40,7 +40,7 @@ Not covered here:
 
 - **Parameter vs Option** — a Parameter is the dimension definition ("Colour"); an [[variants-option|Option]] is a value of that dimension ("Red"). Both are catalogue-level, but the Parameter contains the Options.
 - **Parameter vs Property** — Parameters split SKUs (Variant); [[products-property|Properties]] are category-scoped descriptive specs that don't split SKUs. See the contrast section on [[variants-model]].
-- **Parameter Active OFF vs deletion** — Active OFF hides the picker from storefront and product editors but **preserves** the Variant data on every product using it. Re-activating restores the picker without re-attaching Variants. Deletion is blocked while any product references the Parameter.
+- **Parameter Active OFF vs deletion** — Active OFF **preserves** the Variant data on every product using it and hides very little (see below). Deletion is blocked while any product references the Parameter.
 
 ## Where it applies
 
@@ -57,7 +57,7 @@ Parameters surface on:
 |-------|-----------|
 | **Name** | "Colour", "Size", "Material", … 1–191 chars (validation: *"parameter must be between 1 and 191 characters long"*). Cascade-renames every Variant's denormalised `v1` / `v2` / `v3` label catalogue-wide. |
 | **Display type** | One of 6 — Select option (dropdown), Radio button, Image sample, Colour sample, 2D schema, Numeric alpha. **Locked after creation.** |
-| **Active** | yes / no. When `no`, the Parameter disappears from product editors and storefront pickers. Variants already using it keep their data. |
+| **Active** | yes / no. The product editor's parameter picker still lists an inactive Parameter; on the storefront only the filter reads the flag. Variants already using it keep their data. |
 | **Sort priority** | integer. Controls the picker order on both the product editor and the storefront product page. |
 | **Show in listing** (premium) | yes / no. Plan-gated by `variants.listing` — see [[plan-gates]]. When ON, each [[variant|Variant]] of products using this Parameter appears as a separate storefront category card. |
 

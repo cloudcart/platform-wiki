@@ -7,7 +7,7 @@ aliases: ["Top campaigns row", "Recent campaigns row", "Favorite products dashbo
 tags: [marketing, dashboard, campaigns, products, favorites, expected, restock]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -87,7 +87,7 @@ Both rows read pre-collected snapshots from the `dashboard` table, refreshed by 
 
 ### Expected products mirrors the dedicated subscribers page
 
-The "Expected" tab is the dashboard's read-side view of the same back-in-stock subscription list that [[products-missing-product]] surfaces — both pull from the storefront's "Notify me when available" records. Restocking here triggers the same downstream notifications (low-stock alerts cleared, back-in-stock emails fired) as restocking on [[products-inventory]].
+The "Expected" tab is the dashboard's read-side view of the same back-in-stock subscription list that [[products-missing-product]] surfaces — both pull from the storefront's "Notify me when available" records. Restocking here works like restocking on [[products-inventory]]: no back-in-stock message is sent by itself; the waiting subscribers are reached by a campaign ([[products-missing-product]]).
 
 ### "+ Create campaign" goes to the list, not a modal
 

@@ -7,7 +7,7 @@ aliases: ["Order locking", "Lock orders setting", "Moderator collision protectio
 tags: [orders, list, locking, lock-orders, auto-complete, save-side-effects, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -84,7 +84,7 @@ Every order save (whether from the list's bulk path, the detail page, or the API
 - **Customer income totals recompute** (async).
 - **Discount usage counters** increment / decrement to match the order's discount usage.
 - **Payment-authorisation auto-cancel** on transition INTO a negative status — see [[orders-payment-capture]].
-- **Customer email** — fires when transitioning into a status with the per-status email toggle ON (see [[settings-statuses]]) AND the per-order `notify_customer` flag is ON (see [[orders-notify-customer]]).
+- **Customer email** — the shared status-change email, sent when its template is active AND the per-order `notify_customer` flag is ON (see [[orders-notify-customer]]); there is no per-status switch ([[order-status-side-effects-customer-email]]).
 - **`order.updated` webhook** — see [[settings-hooks]].
 - **Audit log row** — see [[orders-history]].
 
@@ -107,7 +107,7 @@ Lock and auto-promotion behaviours are platform-wide — they apply equally to m
 - [[orders-notify-customer]] — per-order customer-email toggle that gates the auto-promotion email.
 - [[settings-general-operational-toggles]] — `lock_orders` + `lock_orders_time` (**Settings → General**).
 - [[settings-cart]] — `order_complete` setting.
-- [[settings-statuses]] — per-status email toggle.
+- [[settings-statuses]] — status names (no per-status email switch).
 - [[settings-hooks]] — `order.updated` webhook.
 - [[settings-invoicing]] — invoice / receipt numbering on save.
 - [[inventory-debugging-playbook]] — "stock changed unexpectedly" diagnostic.

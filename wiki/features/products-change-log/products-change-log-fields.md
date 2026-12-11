@@ -7,7 +7,7 @@ aliases: ["Change log fields", "What is logged in change log", "Change log diff"
 tags: [catalog, products, audit, history, debugging, support]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -49,7 +49,7 @@ The modal renders a 3-column table:
 
 ### What gets logged
 
-The Change log captures the product master record + all of its variants — `quantity`, `price`, SKU, barcode, tags, options, status, active flag, threshold, tracking, `continue_selling`, vendor, category, images, dimensions, and the per-variant equivalents of each. **Storefront-only fields are NOT logged**: sales counters, view counts, and cache state are excluded.
+The Change log captures the product master record + all of its variants — `quantity`, `price`, SKU, barcode, tags, options, status, active flag, threshold, tracking, `continue_selling`, vendor, category, dimensions, and the per-variant equivalents of each. Adding an image — an upload, or an image fetched from a URL by [[apps-google-sheets]] or an import — makes no entry of its own. **Storefront-only fields are NOT logged**: sales counters, view counts, and cache state are excluded.
 
 ### Single-entry detail modal
 

@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay agreement", "CloudCart Pay contract", "CloudCart Pay te
 tags: [paymentproviders, payment-providers, cloudcart-pay, agreement, chargebacks, compliance]
 plan_gates: []
 created: 2026-10-06
-updated: 2026-10-06
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -45,6 +45,10 @@ Payment Providers → CloudCart Pay → **Onboarding** → step 5, **Спора�
 
 All six are required. The button is **Приемане и изпращане** (Accept and submit). See [[ccpay-onboarding-verification-attestation]] for the rest of the step.
 
+The documents come from CloudCart Pay as a compliance task on the account: until they are accepted, the task stays open on the **Status** step and the onboarding is not complete ([[ccpay-onboarding-status-capabilities]]).
+
+**Who is behind CloudCart Pay.** CloudCart Pay runs on Paypercut's payment platform. The payment service provider named in the merchant's payment arrangement is Paynetics AD; its privacy policy is one of the six documents. This is unrelated to the old Paynetics payment method in the store's payment list ([[payment-providers-paynetics]]).
+
 ## What the merchant can do here
 
 - Read and accept the six documents during onboarding.
@@ -56,7 +60,7 @@ None. The documents are accepted once, in the onboarding.
 
 ## Business rules
 
-**Accurate information, kept current.** The merchant must keep their details accurate and report changes: ownership or control, legal form, products or services sold, main activity and merchant category (MCC), sales channels, trading names, country, approved web addresses and payout account. Some changes need a new review.
+**Accurate information, kept current.** The merchant must keep their details accurate and report changes: ownership or control, legal form, products or services sold, main activity and merchant category (MCC), sales channels, trading names, country, approved web addresses and payout account. Some changes need a new review. The trading name (**Business Name**, step 2 — [[ccpay-onboarding-account-business-fields]]) stays editable after submission and approval, and a save updates the account at once; only country and business type are locked.
 
 **Prohibited activities.** CloudCart Pay may not be used for:
 - illegal, deceptive or harmful activity;

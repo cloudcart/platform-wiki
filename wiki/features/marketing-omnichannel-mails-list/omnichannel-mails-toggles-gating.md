@@ -7,7 +7,7 @@ aliases: ["customer_email_notifications", "Send notifications to customers", "Pe
 tags: [marketing, omnichannel, email, notifications, gating, toggles]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -21,9 +21,9 @@ Two layers of on/off control gate every customer-mail send. This page documents 
 
 ## Where to find it
 
-The global toggle sits in the page header at `/admin/marketing/omnichannel/mails/list`, labelled **"Send notifications to customers"** (BG **"Изпращай известия до клиенти"**).
+The global toggle sits in the page header at `/admin/marketing/omnichannel/mails/list`, labelled **"Send notifications to customers"**.
 
-The per-mail Active flag is the **Active** switch column of the same list; on a locked mail the switch is disabled and stays on.
+The per-mail Active flag is the **Active** switch column of the same list: every row has one, and the merchant switches a mail off or on there (saved at once). On a locked mail the switch is disabled and stays on.
 
 ## What the merchant can do here
 
@@ -48,7 +48,7 @@ Persisted via `POST /admin/api/core/marketing/customer-mails-settings` with body
 
 ### Forced-on labels (cannot be disabled via per-mail Active)
 
-A mail is **locked** when its on/off cannot be changed: it always sends, whatever its Active flag and the global switch say. On the customer list the Aftercare acknowledgement of receipt is locked. The three labels below are merchant-alert mails, locked on [[settings-admin-notifications]]. The customer **two-factor code** email (`cc2fa_email`, used by the withdrawal form) is not locked: switched off, it sends nothing. Which other customer mails are locked is stored per store (verify).
+A mail is **locked** when its on/off cannot be changed: it always sends, whatever its Active flag and the global switch say. On the customer list the Aftercare acknowledgement of receipt is locked. The three labels below are merchant-alert mails, locked on [[settings-admin-notifications]]. The customer **two-factor code** email (`cc2fa_email`, used by the withdrawal form) is not locked: switched off, it sends nothing. Locking is set by the app that owns a mail: on the customer side only the Aftercare app locks its mails. Every other customer mail, the order confirmations, status-change, shipment and invoice mails included, can be switched off with its **Active** switch.
 
 | Label | Why forced-on |
 |---|---|
@@ -67,35 +67,34 @@ Every transactional mail dispatch checks **both**:
 1. Global `customer_email_notifications == 'yes'` (store-wide) — but only for a send that asks for this check.
 2. Per-mail the platform code (per-label), **except** for locked mails, which bypass both checks.
 
-Both checks sit in the customer-notification helper. In the code the global check is off unless a send turns it on: the two-factor code email and the Aftercare emails do not, so the switch does not stop them, and no other customer email was found turning it on; only the wallet-expiry reminder reads the switch itself. What the switch stops in practice is therefore narrower than its label (verify on a store).
+Both checks sit in the customer-notification helper. In the code the global check is off unless a send turns it on: the two-factor code email and the Aftercare emails do not, so the switch does not stop them, and no other customer email was found turning it on; only the wallet-expiry reminder reads the switch itself. What the switch stops in practice is therefore narrower than its label: order confirmations and status changes, invoices, receipts, credit notes, password and account mails and the abandoned-cart mails do not ask for the check, so the switch does not stop them; each is stopped by its own template's Active flag (released code, checked 18.11.2026). The same holds for the shipment email (`order_product_fulfil`): it is stopped by its own Active flag and the order's Notify-customer flag, not by this switch (checked 11.12.2026).
 
 ### The toggle is independent of campaigns
 
 Campaign delivery (see [[marketing-campaigns]]) is governed by **Channels activation state** ([[marketing-channels-email]]) and the per-campaign Active flag — NOT by `customer_email_notifications`. Turning OFF the customer-mail toggle does NOT pause running campaigns; conversely, deactivating the Email channel does NOT block transactional mail. The two systems are wired independently.
 
-### Surprise silent-event scenario
+### A silent mail with the global switch on
 
-A merchant on the Vue page who turns ON the global switch may still find specific events silent. Why: a previous legacy-admin edit set the platform code for a label, and the modern Vue UI doesn't surface that flag. The diagnostic is: confirm in legacy admin (or via direct DB read) that the affected `(site_id, label)` row has `active = 1`.
+A mail whose **Active** switch is off sends nothing whatever the global switch says; the list shows each row's Active state.
 
-### Holiday / migration use case
+### Pausing order emails (holiday, migration)
 
-The intended use of the global toggle: temporary silence during data migration, testing, or holiday closures where the merchant doesn't want order-confirmation emails going out (e.g., orders accepted but fulfilment paused). Production stores should toggle this OFF only briefly.
+The global switch does not hold back order confirmations, status changes or shipment emails. To pause one of them, switch off that mail's own **Active** switch on the list, and switch it back on afterwards.
 
 ### Setting persistence uses the singleton store-settings table
 
-`POST.../customer-mails-settings` writes via `setting->set(['customer_email_notifications' => 'yes'/'no'])->save`. The in-memory cache refreshes for the current request only; other workers / queues read the new value on their next setting fetch. There can be a brief window where in-flight notifications still see the old value.
+The switch is saved as a store setting. The in-memory cache refreshes for the current request only; other workers / queues read the new value on their next setting fetch. There can be a brief window where in-flight notifications still see the old value.
 
 ### Recommended use
 
-- **Don't toggle OFF in production.** Customers think their order failed; password resets break.
-- **Use the per-mail Active flag (legacy admin) for surgical silence** — e.g., disable `customer_newsletter_subscribe` confirmation if the merchant doesn't want subscribe confirmations.
+- **Use the per-mail Active switch on the list for surgical silence** — e.g., switch off **Order status changed** (`order_status_change`) alone while every other mail keeps sending.
 - **Keep the two-factor code email on** — the withdrawal form and the checkout login code depend on it.
 
 ## Related
 
 - [[marketing-omnichannel-mails-list]] — hub.
 - [[omnichannel-mails-labels]] — the catalogue of labels each toggle covers.
-- [[settings-statuses]] — the order-status taxonomy. There is no per-status notification toggle; order-status mails are gated by the order's Notify-customer flag, the mail's own Active flag and the store-wide customer-email setting.
+- [[settings-statuses]] — the order-status taxonomy. There is no per-status notification toggle; order-status mails are gated by the order's Notify-customer flag and the mail's own Active flag.
 - [[settings-admin-notifications]] — analogue switches for merchant-facing notifications, not customer mails.
 - [[notification-delivery]] — platform-wide outbound notification mechanism.
 - [[marketing-channels-email]] — channel activation that gates campaign delivery (independent system).
@@ -103,5 +102,4 @@ The intended use of the global toggle: temporary silence during data migration, 
 
 ## Open questions
 
-- 📡 **Surfacing per-mail Active on the Vue list.** The legacy field is hidden from the modern UI — merchants cannot self-serve per-label silence. Whether a future Vue iteration will expose it (verify roadmap).
 - 📡 **Cache invalidation across worker pools.** The exact propagation lag for `customer_email_notifications` flips across queue workers needs measurement (verify).

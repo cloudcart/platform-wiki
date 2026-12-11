@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Profile → Billing → Invoice details → Country-driven form"
+nav_path: "User menu → Merchant profile → Invoice details → Country-driven form"
 route_name: admin.billing.invoicing
 route_path: /admin/billing/invoicing
 aliases: ["Country drives the form", "disabledMapping", "Readonly mapping", "Country watcher", "EIK watcher", "VAT watcher"]
 tags: [billing, invoicing, country, readonly, ui-behaviour]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 

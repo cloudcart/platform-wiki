@@ -5,7 +5,7 @@ route_path: /cart/add
 themes_using: [all]
 tags: [storefront, cart, add-to-cart, ajax, javascript]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -15,7 +15,7 @@ source_count: 7
 
 ## Purpose
 
-Documents every **cart mutation** (add / update / bulk update / remove / clear / discount-code / proceed-to-checkout / shared-link merge / guest-to-customer merge), the AJAX reload pipeline that keeps the three surfaces in sync, and the complete `.js-*` hook + `cc.*` event inventory the cart code emits. The surfaces these mutations refresh are documented on [[storefront-cart-surfaces]].
+Every **cart mutation** (add, update, remove, clear, discount code, checkout, shared-link and sign-in merges), the AJAX reload that keeps the cart surfaces ([[storefront-cart-surfaces]]) in sync, and the `.js-*` hooks and `cc.*` events the cart code uses.
 
 ## URL & route
 
@@ -33,29 +33,32 @@ The POST (and a few GET) action routes:
 - **Discount-code link** — `cart.discount.code` — `/cart/discount:{code}`.
 - **Option-file download** — `cart.file` — `/cart/file/{option_id}`.
 
-**Middlewares** on POST cart actions: `cart_cookie` (issues / refreshes the cart-key cookie).
+**Middlewares** on POST cart actions: `cart_cookie`, which sets the `ccchc` cookie (60 days, secure, HTTP-only) to a check value of the cart's current content. It does not carry the cart key: a guest's cart key lives in the store session ([[storefront-cart]]).
 
 ## How it loads
 
-These are action endpoints, not page renders. Each POST returns a JSON response (`status`, `msg`, `events`, `reload`, `replaces`) that the AJAX form-submit pipeline consumes — it reloads every matching `[data-ajax-box]` fragment and fires the listed `document` events. The fragments being reloaded are defined on [[storefront-cart-surfaces]].
+Action endpoints, not pages. Each POST returns JSON (`status`, `msg`, `events`, `reload`, `replaces`); the AJAX form-submit pipeline reloads every matching `[data-ajax-box]` fragment and fires the listed `document` events.
 
 ## What the customer sees
 
-After a mutation the customer sees the updated totals and line state appear in place (no full-page reload), plus a toast notification for removes. Visual surface detail is on [[storefront-cart-surfaces]]; the mechanics of each mutation are below.
+Updated totals and lines appear in place (no full-page reload), plus a toast for removes.
 
 ## Storefront behaviour
 
-- **Add to cart** — POST to `cart.add`. Server validates against `cart_max_products` (per-variant cap) and `cart_max_quantity` (per-cart cap); throws translated error messages when exceeded. On success the JSON response contains `events: ['cc.cart.product.updated']`, the formatted cart total to swap into `.js-checkout-total-formatted`, and the storefront then acts per `action_after_add_to_cart` (see [[storefront-cart-customisation]]).
+- **Add to cart** — POST to `cart.add`. Server validates against `cart_max_products` and `cart_max_quantity` before anything is added; a breach is refused with the translated *no more than N allowed in cart* message as an error response — the cart is unchanged and no add events fire. On success the JSON response carries `events: ['cc.cart.product.addToCart', 'cc.addToCart.product.added']` (`…updated` instead of `…added` when the line was already in the cart), the formatted cart total to swap into `.js-checkout-total-formatted`, and the storefront then acts per `action_after_add_to_cart` (see [[storefront-cart-customisation]]).
+- **Which adds make a new line** — a line is one product + variant + its option values (+ bundle, + subscription plan). Adding the same variant again with the same option values raises that line's quantity; with different option values it makes a separate line.
 - **Update quantity** — POST to `cart.update` (or `cart.update-product-quantity/{item_key}`). Re-computes totals server-side; response includes `reload: ['.js-checkout-total-formatted']` and the `cc.cart.product.updated` event. The form-submit-ajax pipeline finds every `[data-module="cart"]` and `[data-module="cart-compact"]` element and reloads them from their `data-ajax-box` URLs — so updating the drawer quantity also updates the full-page total and the header bubble in one round-trip.
-- **Bulk update** — POST to `cart.update-bulk` with `cart[variants][{key}] = qty`. Used when the customer changes several quantities and clicks "Update" once. Runs in a transaction so partial errors roll back.
+- **Bulk update** — POST to `cart.update-bulk` with `cart[variants][{key}] = qty`. One transaction: an error rolls back every change.
 - **Upload a file** — `cart/option-upload`, then `cart/add-upload`, which accepts only a file this session uploaded. Refusal: en *"This file no longer exists"*, bg *"Този файл не съществува"*.
-- **50-line rule** — at 50 lines or more, no bundle goes in, and no new line of a variant the cart already holds. Distinct variants are not capped. Message: en *"You have reached 50 cart items."*, bg *"Достигнахте лимит от 50 артикули в количката."* See [[headless-cart-rules]].
+- **50-line rule** — at 50 lines or more, no bundle goes in, and no new line of a variant the cart already holds. Message: en *"You have reached 50 cart items."*, bg *"Достигнахте лимит от 50 артикули в количката."* See [[headless-cart-rules]].
+- **250-line cap** — since 23 November 2026, a cart with 250 lines takes no new line of any variant, and a bundle only if all its lines fit; quantities of lines already there still change. Same message, with 250.
 - **Remove a line** — GET or POST to `cart.remove/{cart_item_key}`. Returns a toast-style notification (`data-ajax="toast"`) and refires the cart-module reload.
-- **Clear cart** — `cart.clear`. Deletes all items on the cart row. Fires `cc.cart.product.removed` AND `cc.cart.product.deleted` events on `document` (note: NOT `cc.cart.product.updated` — see [[storefront-cart-customisation]]).
-- **Add discount code** — GET `cart.discount.code/{code}`. Looks the code up; if it's a regular discount → applied as the discount; otherwise → treated as a "discount container code". Customer is redirected to `/checkout` (or home if the cart is empty) with a translated "discount accepted" flash. See [[discount-stacking]].
+- **Clear cart** — `cart.clear`. Deletes all items on the cart row. Fires `cc.cart.product.removed` and `cc.cart.product.deleted`, not `cc.cart.product.updated`.
+- **Add discount code** — GET `cart.discount.code/{code}`. Applies the code (a regular discount or a container code); the customer is redirected to `/checkout` (or home if the cart is empty) with a translated "discount accepted" flash. See [[discount-stacking]].
 - **Proceed to checkout** — the `cartForm` form action is `cart.checkout` (POST) which simply redirects to `/checkout`.
-- **Shared cart link** — visiting `/cart/{key}` with a key that doesn't match the resolved cart merges that cart into the current session. This is the mechanism behind "share your cart" links and email/CRM-generated cart links that aren't `restore-abandoned/`.
-- **Customer association** — guests have a cookie-bound cart key; the moment a guest logs in or registers, their guest cart is **merged** into their stored customer cart (see [[cart-vs-order-lifecycle]] for merge semantics).
+- **Shared cart link** — visiting `/cart/{key}` with a key that doesn't match the resolved cart merges that cart into the current session.
+- **A product that stops being sellable after it was added** — at the next cart read, a line whose product was deactivated, moved to draft, is past its **Active to** date or not yet at its publish date, or whose variant was deleted, is removed from the cart with no message. A hidden product stays. A line with more quantity than the stock (stock tracked, no continue-selling) stays and is stopped at checkout ([[checkout-page-routing]]).
+- **Customer association** — a guest's cart key is held in the store session; the moment a guest logs in or registers, their guest cart is **merged** into their stored customer cart (see [[cart-vs-order-lifecycle]] for merge semantics).
 
 ## JavaScript behaviour
 
@@ -64,48 +67,44 @@ Hook classes / data attributes used (verified in `_global/templates/cart/include
 - `.cart-form-js`, `.js-form-submit-ajax` — the AJAX form-submit pipeline. Posts the form, parses the JSON response (`status`, `msg`, `events`, `reload`, `replaces`), reloads matching `[data-ajax-box]` elements, fires `document` events.
 - `.js-cart-clear` — "Clear cart" link binding; sends to `cart.clear` and reloads cart modules.
 - `.js-cart-product-remove` — per-line remove link; `data-ajax="toast"` means the response message is shown as a toast.
-- `.js-cart-product-{key}` — class on each line in the panel template, used for targeted line replacement.
-- `.js-checkout-total-formatted` — span containing the formatted subtotal; included in the standard reload list after every cart mutation.
-- `.js-checkout-hash-reload` — marker class meaning "reload me when the URL hash changes".
+- `.js-cart-product-{key}` — each line in the panel template.
+- `.js-checkout-total-formatted` — the formatted subtotal, reloaded after every mutation.
 
 (Surface-targeting attributes — `[data-ajax-box]`, `[data-module]`, `[data-effect]`, `[data-ajax-panel]`, the spinner controls — are catalogued on [[storefront-cart-surfaces]].)
 
 Custom `cc.*` events fired by cart code (verified in the cart controller + cart templates):
 
-- `cc.cart.product.updated` — fires after add or update.
+- `cc.cart.product.addToCart` + `cc.addToCart.product.added` / `.updated` — fire after an add ([[storefront-cart-script-interface]]).
+- `cc.cart.product.updated` — fires after a quantity update, not after an add.
 - `cc.cart.product.removed`, `cc.cart.product.deleted` — fire after remove / clear.
 - `cc.cart.updated` — fires after a cart-rule modification re-applies.
 - `cc.cart.open.checkout` — fires when the "Continue to checkout" path is triggered.
 
 ## Customisations available to the merchant
 
-Mutations are gated/shaped by a few settings (full detail on [[storefront-cart-customisation]]):
+Settings that shape mutations (full detail on [[storefront-cart-customisation]]):
 
-- `cart_max_products` — per-variant quantity cap enforced by `cart.add`.
-- `cart_max_quantity` — per-cart total quantity cap enforced by `cart.add`.
+- `cart_max_products`, `cart_max_quantity` — caps enforced by `cart.add`.
 - `checkout_min_price` / `checkout_max_price` — do **not** gate the "Proceed to checkout" button; the cart lets the customer through and the checkout page shows a notice instead of the steps ([[checkout-page-routing]]).
 - `action_after_add_to_cart` — what the UI does after a successful `cart.add`.
 
 ## Theme variations
 
-- The action endpoints are identical across themes; only the markup that posts to them varies. Themes differ in whether the discount-code field posts from the cart page or only from checkout, and in where the "Continue to checkout" CTA that triggers `cart.checkout` sits — see [[storefront-cart-surfaces]] for the theme-variation surface.
+- The action endpoints are identical across themes; only the markup that posts to them varies. The discount-code field of the cart page, the drawer and `/checkout` posts to the same `checkout.discount.code` endpoint in every theme ([[checkout-step-discount]]).
 
 ## Known issues / by-design vs bug
 
-- **"Clear cart" doesn't fire `cc.cart.product.updated`** — it fires `removed` and `deleted` instead. Listeners that only bind to `updated` will miss clear events. (Catalogued with the other event quirks on [[storefront-cart-customisation]].)
-- **`action_after_add_to_cart=stay_on_page` still fires the cart-updated event and reloads the cart module** — nothing opens (verify). By design.
+- **`action_after_add_to_cart=stay_on_page` still fires the add events and reloads the cart module** — no page, panel or popup opens; a short *added to cart* notice shows for half a second.
 
 ## Related
 
 - [[storefront-cart]] — hub.
 - [[storefront-cart-surfaces]] — the fragments these mutations reload.
-- [[storefront-architecture]] — the AJAX form-submit pipeline + `data-ajax-box` reload mechanics.
 - [[cart-vs-order-lifecycle]] — guest-to-customer cart merge semantics.
 - [[discount-stacking]] — how line discounts + global discount + discount codes interact in line totals.
 - [[checkout]] — where `cart.checkout` lands.
-- [[headless-cart-rules]] — the same cart through the Storefront API.
+- [[headless-cart-rules]] — the same cart rules through the Storefront API.
 
 ## Open questions
 
-- The exhaustive list of `cc.*` events fired by cart JS isn't easy to enumerate purely from the templates — the per-theme JS bundle is the source of truth. (verify)
 - Whether the `/cart/discount:{code}` short-link mechanism is a merchant-facing feature or only used by marketing-email templates. (verify)

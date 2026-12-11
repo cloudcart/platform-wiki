@@ -5,7 +5,7 @@ aliases: ["Multi-language layers", "Admin language vs storefront language", "Sto
 tags: [i18n, multi-language, admin, storefront, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -19,7 +19,7 @@ Multi-language inside CloudCart is **not one switch** — it is three independen
 
 | Layer | What it controls | Where it lives | Cost |
 |---|---|---|---|
-| 1. Admin panel language | The language of the admin UI itself (sidebar, page titles, form labels, validation messages) | per-staff account setting + store-wide default in [[settings-general]] | free |
+| 1. Admin panel language | The language of the admin UI itself (sidebar, page titles, form labels, validation messages) | one store-wide setting in [[settings-general]] | free |
 | 2. Storefront UI labels | Platform-shipped storefront strings — buttons ("Add to cart"), validation, headings, email subjects | [[settings-translations]] (Settings → Translations) | free |
 | 3. Storefront content | The actual catalog text — product names, descriptions, category names, blog articles, CMS pages, custom fields | [[apps-multilang]] (Multilang app) — separate sister site per language | plan-gated (`multilang_product_translate`, `multilang_product_copy` quotas) |
 
@@ -28,7 +28,7 @@ Multi-language inside CloudCart is **not one switch** — it is three independen
 Covered:
 
 - The three layers and what each layer touches / doesn't touch.
-- Layer 1 — per-staff vs store-wide admin language, and why there is no per-string admin-label override UI.
+- Layer 1 — the store-wide admin language, and why there is no per-string admin-label override UI.
 - Layer 2 — [[settings-translations]] override scoping (`(locale, theme)` pair), reset paths, master toggle, no CSV import.
 - Layer 3 — what kinds of entities the Multilang app translates (product / category / article / custom field / CMS page).
 
@@ -42,20 +42,16 @@ Not covered here:
 
 - **Admin language vs storefront language** — independent. A merchant can run admin in English while the storefront stays Bulgarian, or vice versa. The two never share a setting.
 - **Storefront UI labels vs storefront content** — [[settings-translations]] overrides platform-shipped strings (buttons, validation, headings); [[apps-multilang]] handles full catalog content. UI labels are free; content is plan-gated.
-- **Per-staff admin language vs store-wide default** — the per-staff value wins where set; the store-wide default in [[settings-general]] applies to staff who haven't picked their own.
 
 ## Where it applies
 
 ### Layer 1 — Admin panel language
 
-Set per staff account in their personal settings (the per-staff value wins) **or** as a store-wide default in [[settings-general]]:
-
-- **Admin Panel Language** (per-staff) — language of the admin UI labels for THIS staff member only. Stored on the staff member's user record.
-- **Admin Panel Language** (store default in [[settings-general]]) — default for new staff and for staff who haven't picked their own.
+One store-wide field, **Admin Panel Language** in [[settings-general-language]], sets the admin language for every staff member; no staff account stores its own. The language picker on the admin translations screen switches the admin language for the current browser session only.
 
 Changing the admin language ONLY affects the admin UI — sidebar labels, page titles, form labels, validation messages in the admin. It does NOT affect the storefront, the catalog content, or transactional emails sent to customers.
 
-The admin uses a separate translation pipeline (`admin_translations` setting) controlled by a different endpoint than the storefront's `translations` setting. There is **no merchant-accessible UI for editing admin labels per-row** — admin labels are fixed per language; the merchant can only switch which language they see, not customise specific strings. The available admin-panel languages depend on which languages CloudCart has shipped (typically: Bulgarian, English, and a handful of other regional languages). (verify exact list)
+The admin uses a separate translation pipeline (`admin_translations` setting) controlled by a different endpoint than the storefront's `translations` setting. There is **no merchant-accessible UI for editing admin labels per-row** — admin labels are fixed per language; the merchant can only switch which language they see, not customise specific strings. The picker offers the same 20 languages as the Storefront Language field: English, Български, Deutsch, Ελληνικά, Русский, Français, Română, Türkçe, Italiano, Македонски, Shqip, Español, Polski, Suomi, Magyar, Bosanski, Hrvatski, Српски, Čeština, Nederlands.
 
 ### Layer 2 — Storefront UI labels via [[settings-translations]]
 

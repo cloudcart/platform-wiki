@@ -3,11 +3,11 @@ type: feature
 nav_path: "Products → Product statuses"
 route_name: product-statuses-index
 route_path: /admin/products/statuses
-aliases: ["Add product status modal", "Edit product status modal", "Status modal field visibility", "Continue selling alert"]
+aliases: ["Add product status modal", "Edit product status modal", "Status modal field visibility", "Continue selling alert", "Наименование на статуса"]
 tags: [products, statuses, stock, customer-facing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 8
 ---
 # Product statuses — the Add / Edit modal
@@ -20,7 +20,7 @@ This aspect documents the **Add / Edit modal** the merchant uses to create or ch
 
 ## Where to find it
 
-The modal opens from the Product statuses list (Sidebar → Products → **Product statuses**) — from the Add button to create, or by clicking an existing row to edit.
+The modal opens from the Product statuses list (Sidebar → Products → **Product statuses**) — from the Add button to create, or by clicking an existing row to edit. The **Create new status** link under **Custom statuses** on the product editor's Inventory card opens the same create modal ([[products-variants-matrix-editor-cards]]).
 
 ## What the merchant can do here
 
@@ -34,7 +34,11 @@ The modal opens as an `lg`-sized `CcModal`. The title is *"Add product status"* 
 
 ### Save-enable rule
 
-The Save button stays **disabled until Status name is filled**. Status name is the only hard requirement to save.
+The footer has **Cancel** and **Save**. Save stays **disabled until Status name is filled**; Status name is the only hard requirement to save. A successful save closes the modal with *"Saved successfully"*.
+
+### Defaults on a new status
+
+A new status opens with **If the quantity is** empty (a Non-conditional status) and **Actions** set to **Show "Buy" Button**. A status created from the product editor's **Create new status** link starts the same way and is not picked on the product by itself: the merchant picks it in the **Product status in stock** or **Product status out of stock** picker afterwards.
 
 ### Fields
 

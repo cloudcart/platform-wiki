@@ -7,7 +7,7 @@ aliases: ["Settings hub", "Settings home", "Настройки", "Settings landi
 tags: [settings, hub]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-28
+updated: 2026-12-11
 source_count: 3
 ---
 # Settings
@@ -40,7 +40,9 @@ The grid is responsive (1 column on mobile, 2 on medium screens, 3 on extra-larg
 
 ### Sidebar visibility is permission-gated
 
-The Settings sidebar entry only appears for staff who hold at least one of the following access permissions (see [[settings-staff]] → Access permissions): `settings` (umbrella), or any granular section permission — `settings.general`, `settings.payment_providers`, `settings.shipping`, `settings.regions`, `settings.geo_zones`, `settings.taxes`, `settings.domains`, `settings.sizes`, `settings.labels`, `settings.notifications`, `settings.translations`, `settings.files`, `settings.admins.all`, `settings.admins`, `settings.backups`. A moderator with none of these grants does not see Settings in the sidebar at all.
+The Settings sidebar entry only appears for staff who hold at least one of the following access permissions (see [[settings-staff]] → Access permissions): `settings` (umbrella), or any granular section permission — `settings.general`, `settings.payment_providers`, `settings.shipping`, `settings.regions`, `settings.geo_zones`, `settings.taxes`, `settings.domains`, `settings.sizes`, `settings.labels`, `settings.notifications`, `settings.translations`, `settings.files`, `settings.admins.all`, `settings.admins`, `settings.backups`, plus the permissions that open the metafield and metaobject definitions. A moderator with none of these grants does not see Settings in the sidebar at all.
+
+The Emails sub-entry ([[settings-emails]]) is shown for `settings` or its own grant `settings.emails`. `settings.emails` is not in the list above, so a moderator whose only Settings grant is `settings.emails` does not get the Settings entry.
 
 ### Each sub-screen has its own permission
 
@@ -70,6 +72,7 @@ Sub-screens are individually gated. A merchant who grants a moderator only `sett
 - [[settings-queue-view]]
 - [[settings-staff]]
 - [[settings-statuses]]
+- [[apps-stores-main-locations]] — **Settings → Stores**, shown once the Local Pickup app is installed: the store's physical stores.
 - [[settings-taxes]]
 - [[settings-translations]]
 

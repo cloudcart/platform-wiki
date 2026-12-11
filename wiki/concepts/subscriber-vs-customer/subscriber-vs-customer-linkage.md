@@ -5,7 +5,7 @@ aliases: ["subscriber_to_customer join", "Subscriber to customer linkage", "Subs
 tags: [customers, subscribers, marketing, linkage, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -45,15 +45,14 @@ Not covered:
 ## Contrasts
 
 - **Linked vs unlinked Subscriber** — a Subscriber without a Customer link (newsletter-only signup) has no order history, no RFM activity, no Customer Group; they only appear on Subscriber-side surfaces.
-- **One Subscriber, many Customers** — happens when the same email was used by two different storefront registrations (e.g., guest + later registered). The Subscriber detail's Customers tab lists every linked Customer with their order totals.
-- **One Customer, one Subscriber per channel-identifier** — two Customers sharing an email both link to the same Subscriber; the Subscriber does not split.
 - **Subscriber → Customer conversion vs Customer → Subscriber conversion** — both are normal merchant workflows; "convert subscribers to customers" means *get newsletter signups to buy*, "convert customers to subscribers" means *get buyers to opt into marketing*. They go in different directions and target different records.
 
 ## Where it applies
 
 ### The `subscriber_to_customer` join — cardinality
 
-- **One Subscriber CAN be linked to multiple Customers.** Real-world cause: the same email was used for two different storefront registrations (e.g., one guest order and one registered account later). The Subscriber detail's Customers tab shows every linked Customer + their order totals + their lifetime income.
+- **One Subscriber CAN be linked to multiple Customers.** The Subscriber detail's Customers tab shows every linked Customer + their order totals + their lifetime income.
+- **A Customer's email change does not rewrite the Subscriber.** Changing a Customer's email (customer panel, order-level edit, storefront, API) leaves the linked Subscriber's Email channel on the old address. The customer's next storefront sign-in records the current address as an Email channel linked to that customer, next to the old one. A new Customer created later with the old address links to the Subscriber that holds it.
 - **One Customer is linked to at most one Subscriber per channel-identifier.** Two different Customers sharing an email both link to the same Subscriber; the Subscriber row does not duplicate.
 
 ### Subscriber → Customer (newsletter signup converts to buyer)
@@ -65,12 +64,9 @@ Not covered:
 
 ### Customer → Subscriber (buyer opts into marketing)
 
-1. Person registers / orders without ticking the marketing-consent box → Customer with `marketing = no`, AND a Subscriber row is auto-created with `subscribed_from = customer_creating` / `order_creating`, but the Email-channel `marketing = no`.
-2. Later, the Customer either:
-   - Goes to their storefront Account preferences and ticks "Accept marketing" → Customer-level `marketing` flips to `yes`; the linked Subscriber's Email-channel `marketing` flips to `yes`.
-   - Subscribes to the newsletter via a popup using the same email → the existing Subscriber's Email channel flips to `marketing = yes`.
-   - Is bulk-marked by the merchant via [[marketing-subscribers]] → "Accept marketing" bulk action.
-3. From now on, the Subscriber is reachable on Email campaigns; the Customer is reachable on Customer-level campaigns. The two-layer gate applies — see [[subscriber-vs-customer-consent]].
+1. Person registers or orders without giving marketing consent → a Subscriber is created (`customer_creating` / `order_creating`) with its channels' `marketing = no`.
+2. Later, the Customer's flag turns to `yes` (a ticked consent box on a later order, the merchant's toggle, a bulk *Accept marketing* on [[marketing-subscribers]]) → every linked channel's `marketing` turns to `yes` too; or the person subscribes through a form with the same e-mail, which opts that channel in.
+3. From then on the Subscriber is reachable on those channels — see [[subscriber-vs-customer-consent]].
 
 In both directions the underlying records do **not** merge. They stay independent. Only the join row and the per-channel marketing flag get updated.
 
@@ -78,7 +74,7 @@ In both directions the underlying records do **not** merge. They stay independen
 
 Before a visitor identifies themselves on any channel (no email, no phone, no login), the platform can still track them via a cookie UUID — assigned the first time they visit and persisted client-side. Anchored to that UUID, the platform records pageviews, cart events, and other behavioural signals.
 
-The moment the visitor identifies themselves (typing an email into a subscribe form, logging in, placing an order, ticking "remember me", filling the Contacts form), the UUID-anchored row becomes a **Subscriber**. The Subscriber inherits the prior behavioural history attached to the UUID, so segments that test on UUID-tracked behaviour ("visited 3+ products", "abandoned cart") light up retroactively.
+The moment the visitor identifies themselves (typing an email into a subscribe form, logging in, entering an e-mail at checkout, ticking "remember me", filling the Contacts form), the UUID-anchored row becomes a **Subscriber**. At checkout, the e-mail (on the checkout's e-mail step or in its shipping-address form, depending on the checkout's layout) creates a guest Customer and ties the cart to it at once, so the cart can appear in the Abandoned list from then on ([[abandoned-cart-eligibility]]); the Subscriber for that guest follows within a few minutes (source `customer_creating`). The Subscriber inherits the prior behavioural history attached to the UUID, so segments that test on UUID-tracked behaviour ("visited 3+ products", "abandoned cart") light up retroactively.
 
 Until identification, the row is an **"anonymous subscriber"** — visible to segment conditions that test on UUID-tracked behaviour but **not reachable via any campaign channel** (there's no identifier to send to). This intermediate state is invisible to most merchant-facing screens; it surfaces only via behavioural-trigger segments and [[abandoned-cart-recovery]].
 

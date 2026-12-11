@@ -7,7 +7,7 @@ aliases: ["Page builder utility modules", "Code module", "Store locations module
 tags: [design, modules, storefront-customisation, page-builder]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -21,7 +21,7 @@ These modules do NOT appear on the Modules screen — they only exist inside the
 
 ## Where to find it
 
-Sidebar → **Design** → **Static pages** → open a Dynamic page → click **Add block** → pick the module from the block picker. Availability depends on which apps are installed (see Business rules).
+Sidebar → **Design** → **Static pages** → open a Dynamic page → click **+ Добави нов модул** (*Add new widget*) at the bottom of a column → pick the module from the block picker. Availability depends on which apps are installed (see Business rules).
 
 ## What the merchant can do here
 
@@ -45,7 +45,7 @@ Renders an arbitrary HTML / JavaScript snippet. Used for third-party embeds (cha
 | `enabled` | toggle | — |
 | `code` | textarea (rows: 6) | char:1-3,000,000 — up to 3 million characters of raw HTML / JS |
 
-No input validation beyond the character limit — the merchant is responsible for valid HTML / JS. The snippet runs in an isolated `<iframe srcdoc>` (see Business rules), so DON'T paste analytics tags (Google Analytics, Facebook Pixel) here — those belong in the page `<head>`. For HTML / JS / CSS on EVERY page (not one landing page) or for scripts needing parent-DOM access, use [[design-custom-assets]] instead.
+No input validation beyond the character limit — the merchant is responsible for valid HTML / JS. The snippet is written into the page as typed (see Business rules). Store-wide analytics tags (Google Analytics, Facebook Pixel) belong in their apps or in the page `<head>`; for HTML / JS / CSS on EVERY page (not one landing page), use [[design-custom-assets]].
 
 ---
 
@@ -97,7 +97,7 @@ Renders the customer's order details (products, prices, shipping, billing) on a 
 |-------|------|-------|
 | `enabled` | toggle | Master on/off |
 
-That is the entire form — the block pulls order data from the current customer's most recent order; no further configuration is possible. It only renders in a post-purchase context (a thank-you page with an active order); on any other page it shows empty data. The standard order-confirmation email + page still use the platform's built-in layout — `order-details` is only for CUSTOM thank-you pages in [[marketing-landing-pages]]. Combine with `product-showcase` (cross-sell) and `code` (conversion pixel) for a complete post-purchase page.
+That is the entire form — the block shows the order just placed in this checkout ([[design-module-pb-order-details]]); no further configuration is possible. It only renders in a post-purchase context (a thank-you page with an active order); on any other page it shows empty data. The standard order-confirmation email + page still use the platform's built-in layout — `order-details` is only for CUSTOM thank-you pages in [[marketing-landing-pages]]. Combine with `product-showcase` (cross-sell) and `code` (conversion pixel) for a complete post-purchase page.
 
 ## Business rules
 
@@ -123,9 +123,9 @@ The Page Builder URL is gated by the `storefront_builder` plan feature. Stores o
 
 Each block instance lives on a specific Dynamic page; settings are stored per-block-per-page, not globally. Two `code` instances on the same page each carry their own snippet; two `yotpo-reviews` instances can target different products.
 
-### `code` runs in an isolated iframe
+### `code` is written into the page
 
-The `code` block renders inside an `<iframe srcdoc>` with auto-height adjustment. Scripts run isolated and **cannot reach the parent DOM** unless they use `postMessage`. For globally-scoped scripts needing DOM access, use [[design-custom-assets]] instead.
+On the storefront the `code` block's snippet is part of the page's own HTML, so its scripts run on the page itself. Only the builder's editing canvas shows it inside a frame ([[design-module-pb-code]]). For scripts needed on every page, use [[design-custom-assets]].
 
 ## Related
 

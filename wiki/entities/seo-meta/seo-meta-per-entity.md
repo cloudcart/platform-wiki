@@ -4,7 +4,7 @@ nav_path: "Entity → SEO Meta → Per-entity overrides"
 aliases: ["Per-entity meta", "Per-product meta", "Per-category meta", "Per-vendor meta", "Per-CMS-page meta", "Per-blog-article meta", "Entity column meta", "Meta override on product"]
 tags: [entity, seo, marketing, meta-tags, per-entity]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -45,7 +45,7 @@ Only [[marketing-landing-pages|CMS Pages]] carry `canonical_url`. No entity has 
 | **Save mechanism** | Saves with the parent entity's main Save button. The merchant edits product fields + meta fields together and clicks Save once. No separate API call. |
 | **Per-language behaviour** | In multi-language stores, per-entity meta is typically also per-language — entity translations carry the localised `meta_title` / `meta_description` / `og_image` for each language. The language switcher on the entity editor exposes the multi-language meta fields. |
 | **Fallback** | Blank per-entity field falls back to the section default ([[marketing-seo-meta]]) → language file → English. See [[seo-meta-fallback-chain]]. |
-| **Auto-generation** | When `meta_title` / `meta_description` are blank, the storefront typically derives a meta title from the entity's name (`<Entity Name> | <Store Name>`) and a description from the entity's first paragraph (truncated). Theme-controlled; different themes can override the template. |
+| **Auto-fill** | A blank SEO title is filled with the record's name, and a blank SEO description with its description text (HTML stripped), when the record is saved. The `<title>` tag shows the value alone, with no store name added. See [[seo-meta-fallback-chain]]. |
 | **Bulk edit** | [[apps-seo-spinner]] can bulk-write per-product `meta_title` / `meta_description` variations using `{$name}` and `{$price}` substitution variables. |
 | **Validation** | NONE — no length cap, no character counter, no merge-tag validation. The platform accepts whatever text the merchant types. |
 | **Plan gate** | None — every plan supports per-entity meta. |
@@ -63,7 +63,7 @@ Only [[marketing-landing-pages|CMS Pages]] carry `canonical_url`. No entity has 
 - **[[vendor]] editor** — same 3 fields.
 - **[[blog-article]] editor** — same 3 fields.
 - **[[marketing-landing-pages|CMS Page]] editor** — all 4 fields (meta_title, meta_description, og_image, canonical_url).
-- **[[apps-seo-spinner]]** — bulk-writes per-product `meta_title` / `meta_description` from AI-generated variations using the `{$name}` and `{$price}` substitution variables.
+- **[[apps-seo-spinner]]** — bulk-writes per-product `meta_title` / `meta_description` from merchant-written templates with spin-syntax alternatives (no AI), using the `{$name}` and `{$price}` substitution variables.
 - The language switcher on each entity editor — exposes the per-language meta fields when the multi-language app is installed.
 
 ## Related

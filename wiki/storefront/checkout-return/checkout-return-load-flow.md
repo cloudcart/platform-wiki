@@ -5,7 +5,7 @@ route_path: /checkout/return/{status}/{payment_hash}
 themes_using: [all]
 tags: [storefront, checkout, payment, return, cart-cleanup, draft-order]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -15,7 +15,7 @@ source_count: 7
 
 ## Purpose
 
-The server-side mechanics of the page customers land on after returning from an off-site payment gateway (Stripe Checkout, PayPal, Borica, iCard, ePay, etc.): how the request is routed, how the order-payment is looked up by hash, what cart cleanup runs, how the cancel branch redirects, and how a merchant's custom thank-you page overrides the generic template. It answers "what URL does the gateway send the customer back to?", "why did my cart disappear from other devices?", and "why was I bounced back to `/checkout` after cancelling?". The status-driven message is on [[checkout-return-status-display]]; the email + analytics side-effects are on [[checkout-return-emails-tracking]].
+The server-side mechanics of the page customers land on after returning from an off-site payment gateway (Stripe Checkout, PayPal, Borica, iCard, ePay, etc.): how the request is routed, how the order-payment is looked up by hash, what cart cleanup runs, how the cancel branch redirects, and how a merchant's custom thank-you page overrides the generic template. The status-driven message is on [[checkout-return-status-display]]; the email + analytics side-effects are on [[checkout-return-emails-tracking]].
 
 ## URL & route
 
@@ -36,7 +36,7 @@ Distinct gateway-facing endpoints (not the customer-facing page):
 ## How it loads
 
 1. The customer's browser returns from the gateway to one of the two return endpoints above.
-2. The per-provider return-handler processes the gateway response and redirects to `/checkout/return/{status}/{payment_hash}`.
+2. The per-provider return-handler processes the gateway response and redirects to `/checkout/return/{status}/{payment_hash}`. On the store-domain return, a payment that ended `failed` or `cancelled` is sent to the `cancel` address (back to `/checkout` with the cart kept, so the shopper can pay again); any other result goes to `complete`. When the checkout itself gets a final answer (cash on delivery, bank transfer, an in-page card form), it sends the browser straight to this address with that payment's status.
 3. **Crawler guard** — if the request is from a crawler, abort with 404 + `X-Robots-Tag: noindex`. Order pages must not be indexed.
 4. Look up the order-payment by hash; if not found → 404 with `sf.global.err.order_no_longer_exists`.
 5. Register the order-payment in the request registry under `checkout.order_payment` so modules (analytics pixel, Yotpo) can read it — see [[checkout-return-emails-tracking]].
@@ -44,16 +44,16 @@ Distinct gateway-facing endpoints (not the customer-facing page):
 7. **If `{status}` === `cancel`** — see the cancel branch below.
 8. Send transactional emails + set the analytics tracking flag — both on [[checkout-return-emails-tracking]].
 9. **Membership app** — for digital `page`-type products, compute and attach `days` + `date_expired` so the page-access expiry shows in the receipt.
-10. **Custom thank-you page override** — if a custom thank-you system page is configured, redirect there instead of rendering this template.
+10. **Custom thank-you page override** — if an active page holds the thank-you system slot, that page is rendered at this same address with the order passed to it, in place of this template; there is no redirect. It applies to every non-cancel status, a failed payment included. An order placed in the [[checkout-v2|new checkout]] is forwarded to that checkout's own Thank you just before this step, so the custom page is not used for it ([[checkout-v2-order-thank-you]]).
 11. Render the platform code with the order, payment, and pre-rendered order-details fragment — see [[checkout-return-status-display]].
 
 ### The cancel branch
 
-When `{status}` === `cancel`: compose a `cancel_message` (with extra cib_bank detail — TRID, RC, RT codes from `provider_data`), flash it into the session as `payment_canceled`, then redirect — to `/checkout/order/{order}/{hash}` (the draft-order view) if the order is a draft, otherwise back to `/checkout` where the cancelled-payment banner shows.
+When `{status}` === `cancel`: compose a `cancel_message` (with extra cib_bank detail — TRID, RC, RT codes from `provider_data`), flash it into the session as `payment_canceled`, then redirect — to `/checkout/order/{order}/{hash}` (the draft-order view) if the order is a draft, otherwise back to `/checkout` where the cancelled-payment banner shows. An order of the new checkout is sent back to the new checkout instead.
 
 ## What the customer sees
 
-This aspect is about server-side load mechanics; the visible message is on [[checkout-return-status-display]]. The load flow produces one of three outcomes: the generic `return.tpl` renders (most common, non-cancel statuses); a configured custom system page is rendered instead and the generic template never shows; or on `cancel` the customer is redirected away — to `/checkout` (or the draft-order view if the order is a draft).
+One of three outcomes: the generic `return.tpl` renders (message on [[checkout-return-status-display]]); a custom thank-you page renders in its place; or on `cancel` the customer is redirected away.
 
 ## Storefront behaviour
 
@@ -67,19 +67,19 @@ The load flow is entirely server-side — no client JS participates in routing, 
 
 ## Customisations available to the merchant
 
-- **Custom thank-you page** — admin → Pages → set a page as the "Thank you" system page; this load flow then bypasses the generic template and redirects there.
+- **Custom thank-you page** — admin → Pages → set a page as the "Thank you" system page; this load flow then serves that page in place of the generic template, at the same address.
 - **Draft orders** — admin-initiated invoices generate a draft-order link; the cancel branch routes drafts back to the draft-order view rather than `/checkout`.
 
 Other customisations (per-status copy, Yotpo, AdScout, Membership) sit on the display and tracking aspects.
 
 ## Theme variations
 
-The return template is **rarely overridden** per theme — most themes inherit it verbatim, so the load flow behaves identically across themes. Themes that customise the post-purchase experience usually do so via the Page Builder "Thank you" custom page, which bypasses this template at step 10.
+The load flow is the same for every theme; the template is rarely overridden ([[checkout-return-status-display]]).
 
 ## Known issues / by-design vs bug
 
 - **Webhook vs return-URL race** — for some providers (Stripe, PayPal) the webhook can arrive **before** the browser returns; the order may already be `completed` when this page loads. The load flow still runs correctly because it reads the current order-payment status.
-- **Cancel branch redirects, doesn't render the cancel template** — non-draft cancels bounce back to `/checkout` (with a `payment_canceled` flash); the `cancelled` template branch is mostly dead code (verify) — see [[checkout-return-status-display]].
+- **Cancel address redirects** — non-draft cancels bounce back to `/checkout` (with a `payment_canceled` flash). CIB Bank and SimplePay are the exceptions: their failed or cancelled result is shown on this page, as their banks require. The `cancelled` message of the template shows only for a payment already cancelled when the shopper arrives on another address ([[checkout-return-status-display]]).
 - **Crawler 404** — by design.
 
 ## Related
@@ -94,5 +94,4 @@ The return template is **rarely overridden** per theme — most themes inherit i
 
 ## Open questions
 
-- Whether the `cancel` branch of the template ever actually renders, or whether the redirect-back-to-`/checkout` short-circuit catches all cases. (verify)
-- Whether the `payment_hash` is rotated after first use, or remains valid forever (and therefore re-shareable). (verify)
+None.

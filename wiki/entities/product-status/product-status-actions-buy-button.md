@@ -4,7 +4,7 @@ nav_path: "Entity → Product Status → Actions & Buy button"
 aliases: ["Product Status actions", "Show buy button", "Hide buy button", "Show as request", "Show as subscribe", "Back-in-stock subscribe", "Request Offer", "Product request form", "Запитване относно продукт"]
 tags: [entity, catalog, products, statuses, buy-button, customer-facing]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -38,15 +38,16 @@ The Product Status **action type** dictates what the storefront renders **in pla
 
 No app is involved (the Request an App screen, [[apps-request]], is unrelated). The button opens the store's contact form in a popup (`/contacts/<product URL>`), with the product and the chosen variant attached:
 
-- **Fields** are fixed: first name, last name, email, phone (a signed-in customer's own details are used), **Subject** prefilled *Request for "<product>"* (*Запитване относно продукт "<product>"*), **Message** prefilled with the product name and address, the store's privacy consents, and reCAPTCHA. No custom fields and **no file upload**; option values picked on the product page are not sent.
+- **Fields** are fixed: first name, last name, email, phone (a signed-in customer's own details are used), **Subject** prefilled *Request for "<product>"* (*Запитване относно продукт "<product>"*), **Message** prefilled *Hi, i'm interested in this product "<product> / <product URL>":* (*Здравейте, интересувам се от продукт "<product> / <product URL>":*) followed by an empty line for the shopper's text, the store's privacy consents, and reCAPTCHA. No custom fields and **no file upload**; option values picked on the product page are not sent.
 - **Delivery**: one notification email to the store's main email ([[design-module-contact-form]]), sent in the shopper's name. Nothing is stored in the admin. The shopper is also added as a subscriber, with marketing consent only if they ticked it.
 - The standard themes have no separate "ask about this product" link; this button is the product inquiry.
+- The price stays on the product page; the status only replaces the Add-to-cart button. A `request` status shows this request button, never the Notify-me form, which belongs to `subscribe`.
 
 Typical use case: quote-on-demand items that should not go through checkout.
 
 ### *"Show as subscribe"* connects to back-in-stock email
 
-When a status uses the *"Show as subscribe for quantity"* action, the storefront button collects customer emails. When stock returns (the product becomes in-stock again), the platform sends a **back-in-stock notification email** to all subscribers and clears the subscription. Subscriptions are managed at [[products-missing-product]].
+When a status uses the *"Show as subscribe for quantity"* action, the storefront button collects customer emails. When stock returns, nothing is sent by itself: the subscribers are reached by a campaign on a back-in-stock segment and drop off the waiting list once a campaign has messaged them. Subscriptions and the campaign route are on [[products-missing-product]].
 
 ### Back-in-stock subscriptions are independent of Status
 

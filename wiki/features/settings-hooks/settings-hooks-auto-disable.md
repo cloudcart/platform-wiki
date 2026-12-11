@@ -7,7 +7,7 @@ aliases: ["Webhook auto-disable", "Auto-disable webhook", "Permanent failure", "
 tags: [settings, webhooks, failures, integrations]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,7 +17,7 @@ source_count: 3
 
 ## Purpose
 
-The webhook pipeline tries hard to deliver — see [[settings-hooks-retry]] for the 7-attempt budget — but some failures signal *"this receiver fundamentally cannot handle this request"* and retrying is pointless. In those cases the platform takes a definitive action instead of retrying: either **auto-disable** the webhook (toggled OFF; requires manual re-enable) or **auto-delete** it (the row is removed entirely).
+The webhook pipeline tries hard to deliver — see [[settings-hooks-retry]] for the 6-attempt budget (the first try plus 5 retries over 20 minutes) — but some failures signal *"this receiver fundamentally cannot handle this request"* and retrying is pointless. In those cases the platform takes a definitive action instead of retrying: either **auto-disable** the webhook (toggled OFF; requires manual re-enable) or **auto-delete** it (the row is removed entirely).
 
 ## Where to find it
 
@@ -86,7 +86,7 @@ When the merchant manually toggles an auto-disabled webhook back ON, the platfor
 
 ### Each retry re-evaluates the auto-disable rules
 
-If a transient 503 turns into a 404 mid-retry (e.g. the receiver redeploys with the endpoint removed during the 21-minute retry window), retries stop immediately and the webhook is auto-disabled. The pipeline does NOT keep retrying past a now-permanent failure. See [[settings-hooks-retry]] for the retryable failure catalogue.
+If a transient 503 turns into a 404 mid-retry (e.g. the receiver redeploys with the endpoint removed during the 20-minute retry window), retries stop immediately and the webhook is auto-disabled. The pipeline does NOT keep retrying past a now-permanent failure. See [[settings-hooks-retry]] for the retryable failure catalogue.
 
 ## Business rules
 
@@ -98,7 +98,7 @@ If a transient 503 turns into a 404 mid-retry (e.g. the receiver redeploys with 
 ## Related
 
 - [[settings-hooks]] — hub.
-- [[settings-hooks-retry]] — the alternative path: retryable failures and the 21-minute timeline.
+- [[settings-hooks-retry]] — the alternative path: retryable failures and the 20-minute timeline.
 - [[settings-hooks-delivery]] — initial-attempt timing and the 5-second timeout that produces many retry-class failures.
 - [[settings-hooks-modal]] — where the merchant flips the Active switch back ON after auto-disable.
 - [[settings-admin-notifications]] — the alert surface for auto-disable + final give-up.

@@ -7,7 +7,7 @@ aliases: ["Additional documents requested by our compliance team", "CloudCart Pa
 tags: [paymentproviders, payment-providers, cloudcart-pay, onboarding, documents, compliance]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -48,7 +48,7 @@ When compliance rejects or re-requests a document, the step hides the company an
 
 ### All requested documents go together
 
-Send every requested document in the same submit; a request can otherwise be dropped once one file is attached. An earlier attached file does not count while a document is being requested again, because that is the file that was rejected.
+Send every requested document in the same submit — the Documents step's **Continue** button (it reads **Submit account for review** until the account has been submitted); a request can otherwise be dropped once one file is attached. Clicking **Continue** without choosing a new file sends nothing again. An earlier attached file does not count while a document is being requested again, because that is the file that was rejected.
 
 ### Sent and not yet reviewed
 

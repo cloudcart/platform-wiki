@@ -7,7 +7,7 @@ aliases: ["Category delete", "Cannot delete category", "Discount cascade on dele
 tags: [products, categories, taxonomy, deletion, cascade, support]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -30,13 +30,12 @@ There is no merchant-facing UI for the path-rebuild support tool — it is invok
 
 - Delete a single category that has **no products** (and no descendant subcategory has products), no blocking XML import tasks, via the row Delete button or the tree Delete icon.
 - Bulk-delete multiple categories via the List tab's bulk-delete action (each one must individually pass the same checks).
-- Reassign products to another category before deletion (one product at a time, from the [[products-products]] editor — there is no bulk reassign on this screen).
+- Reassign products to another category before deletion: on the Products list, filter by the category, select the products and use **Tools → Change main category** ([[products-bulk-actions]]), or edit products one at a time. This screen itself has no reassign action.
 - Open a support ticket if storefront breadcrumbs or category-subtree search results look wrong (path-column drift symptom — see below).
 
 ### What the merchant CANNOT do here
 
 - Delete a category with products still inside (or with populated descendant subcategories) — the platform does NOT silently re-parent products.
-- Bulk-reassign products from one category to another — must edit each product individually, or use [[apps-csv-import]].
 - Recover a deleted category — deletion is permanent; the cascade-deleted discounts (see below) are also permanent.
 
 ## Settings & fields
@@ -71,9 +70,9 @@ When a category delete DOES succeed, **all discounts scoped to that category (an
 
 The uploaded category image stays in the file manager as orphan storage — see [[settings-files]]. The merchant must clean up orphan images manually if storage usage is a concern.
 
-### URL-handle 301 redirect entry is NOT auto-removed (verify)
+### Old URL handles stop redirecting
 
-The 301 redirect history entry that was created when the category's URL handle changed is **not** automatically cleaned up on category delete (verify) — the redirect may continue to serve to the now-nonexistent destination (verify storefront behaviour).
+A URL-handle rename keeps the old handle in a hidden 30-day history (no row on [[marketing-seo-301-redirects]]). Deleting the category deletes that history for it and its subcategories, so the old handles answer 404 at once. Category-type rules on [[marketing-seo-301-redirects]] that point to the category are deleted with it; manual, external and section rules stay ([[seo-301-redirects-auto-tracking]]).
 
 ### Side effects on successful delete
 
@@ -117,5 +116,4 @@ In rare cases — bulk DB-level moves from a migration, a corrupted partial-save
 
 ## Open questions
 
-- Whether the URL-handle 301 redirect history entry is cleaned up on category delete (verify storefront behaviour).
 - Exact behaviour when a category is deleted while a discount scoped to it is **active on live carts** — does the discount drop from those carts at the next storefront request, or only on next checkout (verify).

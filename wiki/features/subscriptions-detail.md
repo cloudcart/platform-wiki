@@ -7,7 +7,7 @@ aliases: ["Subscription details", "Subscription view", "Subscription cancel", "S
 tags: [subscriptions, details, cancel, renew, billing, account, modern-vue]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 # Subscription detail
@@ -31,7 +31,7 @@ The breadcrumb reads **Subscriptions → `<unique_id>`**. The page title in the 
 ## Sub-pages (in this cluster)
 
 - [[subscriptions-detail-screen]] — the visible UI: header, the three info cards (Details / Pricing / Next billing), the status badge, the transactions table placement, read-only field list, and the legacy-vs-modern display differences (contract link, service description).
-- [[subscriptions-detail-cancel-renew]] — the Cancel and Renew endpoint behaviour: cancel guards (LTA contract, unpaid turnover), the `canActivate` "free reactivation" rule, the renew matrix per subscription type, charge success/failure handling, price-edit protection, and discount carry-over.
+- [[subscriptions-detail-cancel-renew]] — the Cancel and Renew endpoint behaviour: cancel guards (LTA contract, unfinished plan change), the `canActivate` "free reactivation" rule, the renew matrix per subscription type, charge success/failure handling, price-edit protection, and discount carry-over.
 - [[subscriptions-detail-lifecycle-effects]] — downstream effects after a state change: plan-cancellation site-status cascade, app re-install on late renewal, app-expiry behaviour (data stays, features stop), the audit log, the per-subscription retry slot, and which dunning emails fire in which state.
 
 ## What the merchant can do here
@@ -46,8 +46,8 @@ All fields on this page are read-only. The full per-field table (`unique_id`, `c
 
 The substantive rules live on the aspect pages:
 
-- **Cancel** is blocked for LTA-contract subscriptions and for subscriptions with unpaid plan turnover; otherwise it sets status to Canceled and the service stays usable until `next_billing_date` — see [[subscriptions-detail-cancel-renew]].
-- **Renew** behaves differently for Plan / LTA-contract / other subscription types, and is a free reactivation (no fresh charge) when paid time still remains — see [[subscriptions-detail-cancel-renew]].
+- **Cancel** is blocked for LTA-contract subscriptions and for plan subscriptions with an unfinished automatic plan change ([[subscription-plan-turnover]]); otherwise it sets status to Canceled and the service stays usable until `next_billing_date` — see [[subscriptions-detail-cancel-renew]].
+- **Renew** behaves differently for Plan / LTA-contract / other subscription types, and is a free reactivation (no fresh charge) when paid time still remains and no renewal attempt has failed — see [[subscriptions-detail-cancel-renew]].
 - **`next_billing_amount` cannot be edited** — the platform rejects it with *"Changing the next billing amount is disabled"* — see [[subscriptions-detail-cancel-renew]].
 - **Cancelling a Plan subscription cascades to site status**; non-Plan subscriptions affect only themselves — see [[subscriptions-detail-lifecycle-effects]].
 - **Owner-only access** — same as the list, only store owners reach this screen via the profile dropdown.
@@ -64,7 +64,7 @@ The substantive rules live on the aspect pages:
 - [[plan-services]] — Service-type subscriptions originate here.
 - [[billing-cards]] — saved card used for the renewal charge.
 - [[details-billing]] — invoicing details / recipient applied to each renewal invoice.
-- [[expired-subscription]] — the takeover screen when the Plan subscription expires fully.
+- [[expired-subscription]] — the takeover screen while the plan subscription is Past due or Expired.
 - [[merchant-subscription-lifecycle]] — merchant-question hub for the full billing lifecycle.
 
 ## How it works (verified against backend)

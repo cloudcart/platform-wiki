@@ -7,7 +7,7 @@ aliases: ["Invoice numbering", "Invoice number type", "invoice_generate", "invoi
 tags: [orders, invoice, invoicing, numbering, settings]
 plan_gates: ["invoices"]
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 7
 ---
 > Part of [[orders-invoice]]. See the hub for the other aspects (action surfaces, eligibility, rendering, customer email).
@@ -45,7 +45,7 @@ So `invoice_generate=2` + `invoice_number_type=1` means "no auto-issue, but when
 |------|--------------|
 | **1** | Auto-generate sequentially (the platform picks the next available number from the configured starting sequence). |
 | **2** | Manual — the merchant assigns the number per invoice via the manual-number dialog. |
-| **3** | External — use an installed Invoicing app (e.g., Szamlazz, FGO, SmartBill) to obtain the number from the external accounting system. The platform calls the configured external manager to fetch the invoice. |
+| **3** | External system — the number comes from the app chosen in the **External system** dropdown on [[settings-invoicing]]. That dropdown offers **Gensoft** only, and only while the Gensoft app is installed and active ([[settings-invoicing-external-systems]]). Invoicing apps such as Szamlazz, SmartBill or FGO are not chosen here: they issue their own documents through their own app settings. |
 
 When mode 3 is set, the platform expects the external app to return a usable number; if it fails, an error is shown to the merchant — see [[orders-invoice-single-customer-email]] for failure handling.
 

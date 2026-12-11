@@ -7,7 +7,7 @@ aliases: ["Full statistics dashboard", "All-campaigns dashboard", "Combined camp
 tags: [marketing, campaigns, statistics, kpi, dashboard]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -33,7 +33,7 @@ The Turnover card subtitle differs from the per-campaign page: *"Revenue from or
 
 ## Settings & fields
 
-The dashboard is read-only — nothing is configured here. The one external setting that changes what the Turnover figure includes is the Segments app `revenue_statuses` setting; see [[campaigns-stats-full-revenue-statuses]].
+The dashboard is read-only — nothing is configured here. The one external setting that changes what the Turnover figure includes is the **Revenue statuses** setting of the Subscribers Settings modal (`revenue_statuses`); see [[campaigns-stats-full-revenue-statuses]].
 
 ### KPI formulae (aggregated across all campaigns)
 

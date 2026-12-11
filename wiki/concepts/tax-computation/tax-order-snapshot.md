@@ -5,7 +5,7 @@ aliases: ["Tax order snapshot", "orders_taxes snapshot", "Frozen tax on order", 
 tags: [taxes, vat, finance, snapshot, orders, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -15,7 +15,7 @@ source_count: 1
 
 ## Definition
 
-When an order is persisted, the platform writes the applied tax rules into an **`orders_taxes`** snapshot on the order row. This snapshot is the **authoritative tax record** for that order from then on — later edits to the merchant's [[settings-taxes]] rules do NOT retroactively re-tax this order. Historical invoices, credit notes, and accounting exports all read from the snapshot, not from the live rules.
+When an order is persisted, the platform writes the applied tax rules into an **`orders_taxes`** snapshot on the order row. This snapshot is the **authoritative tax record** for that order from then on — later edits to the merchant's [[settings-taxes]] rules do NOT retroactively re-tax this order. Historical invoices, credit notes, and accounting exports all read from the snapshot, not from the live rules. An invoice PDF is rendered afresh at every download ([[invoices-download-rendering]]), but its VAT lines read this snapshot, so a re-downloaded invoice shows the rates the order was taxed with, whatever the rules say now.
 
 A complementary capture — the per-order **address-priority snapshot** (`invoicing_address`) — protects which address the matcher reads on a re-computation. See [[tax-address-resolution]] for that side.
 
@@ -44,6 +44,7 @@ Each applied tax line on `orders_taxes` carries:
 - `oss_registration` flag — captured for audit / re-computation context.
 - `without_vat_reasons` + `without_vat_reasons_non_eu` — the wording strings that drive invoice rendering even years later (see [[tax-oss-semantics]]).
 - The resulting **amount** — already converted to the order's currency.
+- The tax rule's **geo zone** (`tax_geo_zone_id`) or its *rest of world* target, and the product line it belongs to (`product_id`) for a per-line VAT row. No country is stored on the tax line: the country is the order's shipping or billing address.
 
 The order row itself also carries:
 
@@ -63,10 +64,10 @@ Terminal-status orders (`cancelled`, `refunded`, `completed`, etc.) do not recom
 
 ## Multi-currency in the snapshot
 
-The order's **final tax amount** is snapshotted in the **order's currency**. So an order placed in EUR carries EUR-denominated tax amounts even if the merchant's base currency is BGN. The conversion happened at order-creation time using the live FX rate; later FX-rate drift does not retroactively re-convert the snapshot.
+The order's **final tax amount** is snapshotted in the **order's currency**. So an order placed in USD carries USD-denominated tax amounts even if the merchant's base currency is EUR. The conversion happened at order-creation time using the live FX rate; later FX-rate drift does not retroactively re-convert the snapshot.
 
 - Percentage taxes are currency-independent on the way in (20% of 100 EUR is 20 EUR) — no conversion is needed at compute time.
-- Flat taxes / fees ARE currency-dependent. A 5 BGN flat fee on a EUR order is converted using the latest FX rate from the internal Fixer.io-synced rate table at the moment of order creation, then frozen.
+- Flat taxes / fees ARE currency-dependent. A 5 EUR flat fee on a USD order is converted using the latest FX rate from the internal Fixer.io-synced rate table at the moment of order creation, then frozen.
 
 See [[multi-currency]] for the underlying FX-rate sync.
 
@@ -129,4 +130,4 @@ Saving a tax rule in [[settings-taxes]] flushes the platform's Settings cache so
 
 ## Open Questions
 
-- ⏸️ **Tax bulk-export for accounting is NOT a current feature.** There is no one-click *"export all orders with tax breakdown by country"* report today. Merchants reconcile manually from per-order details, or via [[apps]] accounting integrations (Smart Bill, FGO, Szamlazz).
+None. (No tax-by-country report and no OSS return exist: the Orders export carries a **Tax** column, a per-line **VAT %** and the country only inside the address text, [[orders-export-csv-schema]]; an accounting app's own reports belong to that app.)

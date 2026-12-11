@@ -7,7 +7,7 @@ aliases: ["XML Sync discontinued products", "XML Sync disable_missings", "XML Sy
 tags: [apps, imports, xml, sync, recurring, deactivation, discontinued]
 plan_gates: ["xml_sync_limit"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,51 +17,50 @@ source_count: 3
 
 ## Purpose
 
-When a supplier drops a product from their feed, the merchant needs to decide what happens to the matching CloudCart product. XML Sync's answer is the **`disable_missings`** opt-in: products whose `product_map` value is no longer in the feed get **deactivated** (not deleted). This page documents that behaviour, the deactivate-vs-keep choice, the symmetric "re-activate when it returns" logic, and the `imports` / `imports_active` relations that scope deactivation so one supplier's sync never disables another supplier's products.
+When a supplier drops a product from their feed, the merchant decides what happens to the matching CloudCart product. XML Sync's answer is the **Disable missing products** switch (`disable_missings`): a matching product no longer in the feed is made **inactive** (never deleted). A separate switch, **Enable exists products** (`active_disabled`), makes products in the feed active again. Each switch has its own **XML import** multi-select that limits it to products from chosen [[apps-xml-import]] tasks.
 
 ## Where to find it
 
-- The **"Disable missing items"** toggle (`disable_missings`) is set on Step 1 of the [[apps-xml-sync]] wizard.
-- The cross-feed linkage (`imports` / `imports_active`) is also configured on Step 1, but only appears when the merchant has linked [[apps-xml-import]] tasks in the same store.
-- Resulting deactivations are visible in [[products-products]] (the product flips inactive) and in the run stats on [[apps-xml-sync-status]].
+- Step 1 of the [[apps-xml-sync]] wizard: **Disable missing products** with its **XML import** list (`imports`), and **Enable exists products** (tooltip *"When this option is turned on, all products in the XML feed will be activated"*) with its own **XML import** list (`imports_active`).
+- Deactivations show in [[products-products]] and in the run stats on [[apps-xml-sync-status]].
 
 ## What the merchant can do here
 
-- Choose **Deactivate** (opt-in via `disable_missings`) or **Keep** (default) for products that vanish from the feed.
-- Scope deactivation to specific linked import feeds so a sync only ever disables products it "owns".
-- Have products **automatically re-activate** when they reappear in the feed (subject to the same scoping).
+- Make missing products inactive (switch on) or leave them as they are (default).
+- Have products present in the feed with stock made active again.
+- Limit either switch to products from chosen XML Import tasks.
 
 What the merchant **cannot** do here:
 
-- Choose a **Delete** outcome — there is **no built-in "Delete"** for missing products. The only outcomes are Deactivate (opt-in) and Keep (default).
-- Deactivate products belonging to a different (unlinked) supplier feed — the `imports` scoping prevents cross-feed collateral damage.
+- Delete missing products — the outcomes are inactive or unchanged.
 
 ## Settings & fields
 
 | Field | Where | Effect |
 |-------|-------|--------|
-| `disable_missings` | Step 1 toggle | When ON, products whose `product_map` value is absent from the latest feed are deactivated (variant inventory zeroed, parent product flipped inactive). When OFF (default), missing products are left untouched. |
-| `imports` | Step 1 relation | Which [[apps-xml-import]] tasks the `disable_missings` deactivation is scoped to — only products that came from the LINKED import tasks can be deactivated. |
-| `imports_active` | Step 1 relation | Which import tasks the "re-activate returned products" logic is scoped to — a returning product is reactivated only if it belongs to one of the linked imports. |
+| `disable_missings` | Step 1 switch **Disable missing products** | ON: eligible products absent from the feed are made inactive (rule below). OFF (default): nothing happens to them. |
+| `imports` | **XML import** list under it | Limits the sweep to products created by the chosen import tasks. Empty: every product in the store is in scope. |
+| `active_disabled` | Step 1 switch **Enable exists products** | ON: a product whose feed row has a quantity above 0 is made active. OFF by default. |
+| `imports_active` | **XML import** list under it | Limits reactivation to products created by the chosen import tasks. Empty: every matching product in the store. |
 
 ## Business rules
 
-### `disable_missings` — opt-in deactivate, never delete
+### Disable missing products — which products, and what changes
 
-When enabled (Step 1 switch **Disable missing products**), after each successful run that found products the platform sweeps products whose `product_map` column value is **not** in the latest feed and **deactivates** them: the variant inventory is zeroed out and the parent product is flipped inactive (hidden from the storefront). A failed fetch, an empty feed or invalid XML never triggers the sweep. When the flag is OFF, missing SKUs are **left untouched** in CloudCart. There is **no Delete outcome** — the choice is Deactivate (opt-in) or Keep (default). Each deactivation is a product save and carries the usual downstream cost — see [[apps-xml-sync-side-effects]] for the search index / storefront-lag implications.
+The sweep runs after a run that read a **changed** feed. An unchanged file, a failed download, an empty feed or invalid XML sweeps nothing. It takes every product with a variant whose compare value (SKU or barcode, the task's `product_map`) is not in the feed. A product is made inactive only when all of these hold:
 
-### Cross-feed scoping via `imports` / `imports_active`
+- it is active and published, tracks stock and does not **continue selling**;
+- none of its variants still in the feed has stock (their quantities add up to 0), or it has no variant left in the feed.
 
-When the merchant runs both [[apps-xml-import]] and XML Sync, a sync task can be **linked** to one or more import tasks:
+Only the product's active state changes: **no quantity is written**. The merchant gets a notification linking to the product list filtered to those products. The sweep is not tied to the **Status** row's *Update for existing* box: it runs whenever the switch is on. A feed row dropped by a Step 3 *Check value* rule still counts as present, so its product is neither updated nor swept ([[apps-xml-sync-step3]]). Each deactivation re-indexes the product, with the lag described on [[apps-xml-sync-side-effects]].
 
-- **`imports`** — scopes `disable_missings` deactivation so it only affects products that originated from the linked import tasks. Without this, a sync that didn't see SKU Y in its feed could wrongly deactivate SKU Y even though Y came from a different supplier.
-- **`imports_active`** — scopes the **re-activation** of returned products. When a product reappears in the feed it is reactivated, but only if it belongs to one of the linked imports.
+### Scope when no import task is chosen
 
-The linkage is the safeguard that lets a multi-supplier merchant run several feeds without one feed's "missing items" sweep clobbering another feed's catalog. It is configured on Step 1 when the linked tasks exist in the store.
+With the **XML import** list empty, the sweep and the reactivation look at every product in the store whose variant has a compare value — products created by hand or by another supplier's feed included. Choosing import tasks limits them to products carrying those tasks' Task ID numbers; a list whose tasks no longer exist matches nothing.
 
-### Symmetric re-activation
+### Enable exists products — reactivation
 
-The deactivation is reversible by the feed itself: when a previously-missing product **returns** to the feed on a later run, it is reactivated automatically (scoped by `imports_active`). So a supplier temporarily dropping then restoring a product results in CloudCart deactivating then reactivating it — no manual intervention required, as long as `disable_missings` stays on and the scoping links are set.
+Reactivation is its own switch, not a consequence of the sweep. With **Enable exists products** on, every feed row with a quantity above 0 whose compare value matches a product in scope makes that product **active** at each run that reads a changed feed, whatever made it inactive (the sweep, the merchant or the feed's Status value), and whether or not the Status row's *Update for existing* box is ticked. With the switch off, a product made inactive by the sweep stays inactive when it returns to the feed. A returning product's price and quantity are written like any other matched row's, by the Update boxes ([[apps-xml-sync-update-policy]]); the sweep itself changed neither.
 
 ## Related
 
@@ -72,7 +71,7 @@ The deactivation is reversible by the feed itself: when a previously-missing pro
 - [[apps-xml-import]] — the import tasks that `imports` / `imports_active` link to.
 - [[apps-xml-import-wizard]] — the sibling import's `disable_missings` toggle.
 - [[products-products]] — products deactivated / reactivated.
-- [[inventory-tracking]] — inventory model; variant inventory is zeroed on deactivation.
+- [[inventory-tracking]] — inventory model.
 
 ## Open questions
 

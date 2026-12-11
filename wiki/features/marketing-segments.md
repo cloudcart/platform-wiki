@@ -7,7 +7,7 @@ aliases: ["Segments", "Customer segments", "Subscriber segments", "Сегмен�
 tags: [marketing, segments, subscribers, targeting]
 plan_gates: ["segments", "subscribers", "subscribers-rfm"]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 16
 ---
 
@@ -61,12 +61,9 @@ The editor lives on [[marketing-segments-editor]]; the per-segment subscriber li
 
 List-view columns, the Rename modal rules, and the template list live on [[segments-list-page]] and [[segments-create-popup]].
 
-### RFM / bestseller settings panel (adjacent to the list)
+### RFM / bestseller settings
 
-- `rfm_interval` — required integer, **min 7, max 360 days**. Lookback window for RFM bucketing.
-- `bestseller_period` — required integer, **min 7, max 360 days**. Window used for "bestseller" tagging.
-
-Defaults work for most catalogs — only tune when adjusting RFM cohorts. Full validation on [[segments-api-and-plan-gates]].
+The RFM interval (`rfm_interval`, 30 to 3652 days, default 90) and the bestseller period (`bestseller_period`, 7 to 360 days, default 7) are set in the Subscribers Settings modal (Marketing → Subscribers → Settings), not on the segments screens. See [[subscribers-settings]] and [[subscribers-rfm]].
 
 ## Business rules
 
@@ -74,7 +71,7 @@ Cluster-wide rules; aspect-specific rules live on each sub-page.
 
 ### Type is immutable after create
 
-Picked on [[segments-create-popup]]; to change it, the merchant must duplicate-and-recreate. The difference is whether membership refreshes automatically as subscribers change (Automated) or only on manual regenerate / save (One-time). See [[segments-types]].
+Picked on [[segments-create-popup]]; to change it, the merchant must duplicate-and-recreate. The difference is whether membership refreshes automatically as subscribers change (Automated) or only when the segment is saved (One-time). See [[segments-types]].
 
 ### AND-only composition
 

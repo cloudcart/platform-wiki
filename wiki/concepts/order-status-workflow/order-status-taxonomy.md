@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Order status workflow → Status taxonomy"
-aliases: ["Order status taxonomy", "11 order statuses", "Built-in order statuses", "Positive statuses", "Negative statuses", "Fulfillment status", "status_fulfillment"]
+aliases: ["Order status taxonomy", "11 order statuses", "Статуси на поръчка", "Изчакваща", "Платена", "Изпълнена", "Отказана", "Built-in order statuses", "Positive statuses", "Negative statuses", "Fulfillment status", "status_fulfillment"]
 tags: [orders, statuses, taxonomy, fulfillment, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -52,7 +52,7 @@ Orders in these four statuses are counted in revenue, customer LTV, segment coun
 
 | Status | What it means | Typical predecessor | Typical next step |
 |--------|---------------|---------------------|-------------------|
-| `authorized` | Payment authorisation held but not yet captured. Used by capture-style providers (Klarna, Stripe pre-auth, Borica Way4). | Order placed via a pre-auth provider. | `paid` once captured, or `voided` if released. |
+| `authorized` | Payment authorisation held but not yet captured. Used by the card gateways with a separate capture: BORICA Way4, BT ePOS, DSK Bank, Monri, Raiffeisen, Revolut. | Order placed via a pre-auth provider. | `paid` once captured, or `voided` if released. |
 | `pending` | Order placed, awaiting payment. **The default** for newly-created orders. | Default for new storefront orders and admin-placed orders awaiting payment. | `paid` once payment confirms, or `cancelled` on a declined or timed-out payment. |
 | `paid` | Payment captured / confirmed. Money is in. | `pending` after payment confirmation, or admin manual "Mark as Paid". | `completed` after fulfillment, or `refunded` if returned. |
 | `completed` | Order is "done". Fulfilled and paid. | `paid` + `status_fulfillment = fulfilled`. | Terminal in the positive flow. Merchant may archive. |
@@ -90,6 +90,26 @@ The two combine to produce states like:
 - `completed` + `fulfilled` — done.
 
 When the order flips into any negative status, fulfillment **resets to `not_fulfilled` in the same save** — see [[order-status-negative-semantics]] for the mechanics.
+
+### Bulgarian labels in the admin
+
+When the merchant has not renamed a status on [[settings-statuses]], the Bulgarian admin shows these default labels (a renamed status shows the merchant's own name):
+
+| Order status | Label | Payment status | Label |
+|---|---|---|---|
+| `pending` | Изчакваща | `initiated` | Започната |
+| `authorized` | Оторизирано плащане | `requested` | Заявена |
+| `paid` | Платена | `pending` | Изчакваща |
+| `completed` | Изпълнена | `held` | Задържана |
+| `cancelled` | Отказана | `authorized` | Оторизирано плащане |
+| `refunded` | Възстановена | `completed` | Изпълнена |
+| `voided` | Анулирана | `cancelled` | Отказана |
+| `failed` | Неуспешна | `failed` | Неуспешна |
+| `timeouted` | Изтекла | `timeouted` | Изтекла |
+| `chargebacked` | Chargebacked | `refunded` | Възстановена |
+| `disputed` | Оспорена | `voided` | Анулирана |
+
+Fulfilment: `fulfilled` — Изпратена, `not_fulfilled` — Не е изпратена. A draft order shows Чернова.
 
 ### The 11 are NOT extensible
 

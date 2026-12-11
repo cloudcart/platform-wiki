@@ -3,11 +3,11 @@ type: feature
 nav_path: "Marketing → SEO → Deindex Filtered and Sorted pages"
 route_name: seo-main
 route_path: /admin/marketing/seo
-aliases: ["Deindex filtered pages", "Noindex query limit", "Filtered & sorted noindex", "noindex meta tag", "Деиндексиране", "Деиндексирай филтрираните страници"]
+aliases: ["Deindex filtered pages", "Noindex query limit", "Filtered & sorted noindex", "noindex meta tag", "Деиндексиране", "Деиндексирай филтрираните страници", "listingIndexing"]
 tags: [marketing, seo, deindex, noindex, indexing]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 # Deindex Filtered and Sorted pages (noindex meta tag for parameterized URLs)
@@ -16,9 +16,9 @@ source_count: 5
 
 The Deindex card is the second setting on [[marketing-seo]]. It blocks Google (and other crawlers) from indexing **category, vendor, search, tag, and curated-list pages** when those pages have **more than N "meaningful" query parameters** in the URL — typically pages produced by stacking filters and sort orders.
 
-Why this matters: a category like `/category/shoes` is one URL, but with filters it spawns hundreds of variants — `?vendors=12&price_from=10&sale=1&order_by=price` and so on. Each is the same listing in a different order or subset. Google indexes them all, flags the site for thin / duplicate content, and wastes crawl budget on combinations nobody searches for. The card lets the merchant say "anything past 2 active filters is noindex" — so the bare category and the most useful low-filter variants stay indexed, while the rest are hidden from search but still navigable for customers.
+Why this matters: a category like `/category/shoes` is one URL, but with filters it spawns hundreds of variants — `?vendors=12&price_from=10&sale=1&order_by=price` and so on. Indexing them all adds duplicate content and wastes crawl budget. The card lets the merchant say "anything past 2 active filters is noindex" — so the bare category and the most useful low-filter variants stay indexed, while the rest are hidden from search but still navigable for customers.
 
-It pairs with [[marketing-seo-canonical]]: canonical keeps similar-but-not-duplicate pages from competing; noindex hides truly redundant variants. Most stores use both.
+It pairs with [[marketing-seo-canonical]]; most stores use both.
 
 ## Where to find it
 
@@ -37,6 +37,7 @@ Sidebar → Marketing → SEO → **Main SEO settings** → the second card, lab
 - Set the threshold higher than 5 — the cap is hard-coded.
 - Deindex search results independently — they follow the same global rule.
 - Add a noindex tag to checkout / cart / account pages — those are ALWAYS noindexed regardless of this setting.
+- See when or by whom the setting was changed: the platform keeps no change history for it.
 
 ## Settings & fields
 
@@ -101,6 +102,10 @@ Filter ORDER affects which parameters land in the kept canonical, because it tak
 
 - A corrupt `noindex_query_limit` (non-numeric or outside 0-5 — e.g. a direct DB edit to `99`) is clamped to `1` at render time, not to the max.
 - If the storefront cannot determine the active route (rare fallback), it treats the page as noindex. The merchant cannot trigger this directly.
+
+### Headless storefronts
+
+A Nitrogen storefront follows the same setting through the Storefront API: `listingIndexing` answers, for a listing's filters, sort and search term, whether it may be indexed and which robots tag to write. Parameters count the same way. See [[headless-product-listing-order]].
 
 ### Demo store override
 

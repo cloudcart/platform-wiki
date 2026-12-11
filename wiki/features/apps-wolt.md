@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → Wolt Drive"
 route_name: apps.wolt.settings
 route_path: /admin/shipping/wolt/settings
-aliases: ["Wolt", "Wolt Drive", "Wolt delivery", "Same-day delivery", "On-demand courier", "Wolt venue ID", "Send to Wolt", "Доставка с Wolt", "Волт", "Изпрати към Wolt", "Доставка в същия ден", "Бърза доставка"]
+aliases: ["Wolt", "Wolt Drive", "Wolt delivery", "Same-day delivery", "On-demand courier", "Wolt venue ID", "Send to Wolt", "Доставка с Wolt", "Волт", "Изпрати към Wolt", "Доставка в същия ден", "Бърза доставка", "Mark cash on delivery orders as paid when Wolt delivers them", "Wolt Drive delivered the order"]
 tags: [apps, shipping, on-demand, last-mile, omniship]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -60,7 +60,8 @@ Field **Mode**: Live or Test (`test_mode`). Each store holds two sets of **API k
 | **Default weight for one item** | `default_weight` | Required, above 0. |
 | **Contactless delivery (leave at the door)** | `is_no_contact` | Switch. |
 | **Send the customer an SMS with the Wolt tracking link** | `sms_notifications` | Switch. |
-| **Mark the order as completed when Wolt delivers it** | `complete_on_delivery` | Switch. |
+| **Mark the order as completed when Wolt delivers it** | `complete_on_delivery` | Switch, off by default. A paid order becomes completed when Wolt delivers it. |
+| **Mark cash on delivery orders as paid when Wolt delivers them** | `cod_paid_on_delivery` | Switch, off by default, with a **Paid service** box. A pending cash-on-delivery order is marked paid when Wolt delivers it; uses the plan's payment-sync allowance. |
 | **Note for the courier at pickup** | `pickup_comment` | Up to 500 characters. |
 
 ### Channel and pricing
@@ -74,7 +75,7 @@ Address delivery only. **Pricing** (`pricing_address`):
 | Wolt Drive price + free shipping | Цена на Wolt Drive + безплатна доставка |
 | Own price list by distance | Собствена ценова таблица по разстояние |
 
-The price list uses kilometre bands from the venue, with at least one row and no overlap: *"Add at least one distance range with a price."*
+The price list uses kilometre bands from the venue, with at least one row and no overlap: *"Add at least one distance range with a price."* Bands that meet at the same kilometre, such as 0–5 and 5–10, can be saved.
 
 ## Business rules
 
@@ -98,7 +99,9 @@ An address Wolt refused is remembered for 10 minutes.
 
 ### Delivery status
 
-Status arrives by webhook from Wolt, set up on Save. The order history records the courier receiving, picking up and delivering the order.
+Status arrives by webhook from Wolt, set up on Save. The order history records the courier receiving, picking up and delivering the order (*"Wolt Drive delivered the order"* / *"Wolt Drive достави поръчката"*), and the delivery sets the shipment's delivery date.
+
+- **Delivered:** with the two switches on, a pending cash-on-delivery order becomes paid and then completed; a paid order becomes completed. Rules shared with Glovo and GLS: [[shipping-provider-mech-delivered-order]].
 
 - **Wolt cancels:** the order returns to not shipped: *"Wolt cancelled the delivery of order #:order (:reason). You can send the order again from the order page."*
 - **Customer not there:** an alert: *"The Wolt courier could not hand over order #:order — the customer did not show up."*
@@ -113,6 +116,8 @@ Paid yearly with a 15-day trial. The price is on the app's page.
 - [[shipping]] — shipping landing.
 - [[apps-glovo]] — the other on-demand courier.
 - [[shipping-provider-mechanism]] — the common courier pattern.
+- [[shipping-provider-mech-delivered-order]] — the delivered-order switches.
+- [[orders-sync-cod-quota]] — the payment-sync allowance the cash-on-delivery switch uses.
 - [[orders-shipping-waybill]] — the waybill flow.
 - [[shipping-calc-rate-models]] — rate-table semantics.
 - [[apps]] — App Store.

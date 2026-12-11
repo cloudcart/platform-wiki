@@ -7,7 +7,7 @@ aliases: ["Withdraw from contract", "Withdrawal from contract", "Отказ от
 tags: [apps, compliance, eu, withdrawal, returns, orders, beta]
 plan_gates: ["aftercare_pro"]
 created: 2026-06-24
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 # Withdraw from contract (Aftercare)
@@ -29,7 +29,7 @@ The **free core** covers the legal requirement in full; a paid **`aftercare_pro`
 
 ## Sub-pages (in this cluster)
 
-- [[aftercare-compliance]] — the legal basis (Directives 2023/2673 + 2011/83/EU), the **delivery-based** 14-day window, the exemptions the app does *not* model, and the evidence it captures (acknowledgement, terms snapshot, audit trail).
+- [[aftercare-compliance]] — the legal basis (Directives 2023/2673 + 2011/83/EU), the 14-day window **counted from the order's completion**, the exemptions the app does *not* model, and the evidence it captures (acknowledgement, terms snapshot, audit trail).
 - [[aftercare-withdrawals-admin]] — the admin inbox: the withdrawals list / detail, the `pending → returned / cancelled` lifecycle, resolution types, refund method + scope, the credit-note relationship, and the emails the app sends.
 - [[aftercare-settings-setup]] — the 4-step setup wizard and every setting: the withdrawal window, the Terms / Return-policy pages, the storefront button, and notification channels.
 - [[aftercare-free-vs-pro]] — what the free compliance core covers vs what the paid `aftercare_pro` feature unlocks (and which Pro options are declared but not yet operational).
@@ -52,7 +52,7 @@ The full settings reference — the storefront button, the Terms / Return-policy
 ## Business rules
 
 - **Two things are legally locked and cannot be turned off**: guest access to the withdrawal function, and the email **acknowledgement of receipt** on every new request (both Art. 11a requirements). See [[aftercare-compliance]].
-- **The window defaults to 14 days** (`withdrawal_window_days`) — the legal minimum; the merchant may extend (14–365) but not shorten it, and the clock starts on **delivery** — see [[aftercare-compliance]].
+- **The window defaults to 14 days** (`withdrawal_window_days`) — the legal minimum; the merchant may extend (14–365) but not shorten it, and the clock starts when the order is first **completed** — see [[aftercare-compliance]].
 - **A reason is never mandatory** — the right of withdrawal needs no justification.
 - **Wallet top-up and gift card lines are not withdrawable** — they are not goods ([[wallet-gift-instrument-checkout]]).
 - Installing the app creates its per-site withdrawal tables and seeds the acknowledgement email template; uninstalling drops them.

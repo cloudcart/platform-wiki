@@ -3,11 +3,11 @@ type: feature
 nav_path: "Analytics → Conversion Rate"
 route_name: analytics
 route_path: /admin/analytics
-aliases: ["Conversion Rate", "Cart conversion rate", "Site conversion rate", "Conversion rate over time", "Процент на реализация"]
+aliases: ["Conversion Rate", "Cart conversion rate", "Site conversion rate", "Conversion rate over time", "Процент на реализация", "Коефициент на конверсия"]
 tags: [analytics, ccanalytics, cart, conversion-rate]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 9
 ---
 # Conversion Rate
@@ -39,10 +39,10 @@ This box has **no Details drill-down** (`hasDetails: false`). To see *which* ord
 
 | Surface | When it appears | What it does |
 |---------|-----------------|--------------|
-| **Box title** | Always | "Conversion Rate" (EN) / Bulgarian equivalent. |
+| **Box title** | Always | "Conversion Rate" (BG *„Коефициент на конверсия“*). |
 | **Box tooltip (dotted)** | On hover | "Percentage of visits resulting of orders, depend on selected order statuses in Settings." |
 | **Headline number** (`text1`) | Always | The store-wide conversion rate, `percentFormat`. |
-| **Subtitle** | Below headline | "Conversion rate over time" (EN). |
+| **Subtitle** | Below headline | "Conversion rate over time" (BG *„Коефициент на конверсия с течение на времето“*). |
 | **Previous period delta** (`text3`) | Compare = `period` / `year` | "Previous period: 1.6%". When the previous range begins before `collectDataFrom = 2023-01-13`, the value is replaced with **"N/A"** + a tooltip explaining the cutoff. |
 | **Trend arrow** | Compare set | Up green / down red. |
 | **Industry compare badge** | `hasIndustryCompare: true` AND benchmark loaded | Pill below the chart with "above/below industry" text. |
@@ -73,7 +73,7 @@ This box has **no Details drill-down** (`hasDetails: false`). To see *which* ord
 
 ### Metric definition (verified against backend)
 
-`Conversion rate = (orders in period) ÷ (visitors / sessions in period)`, expressed as a percentage and rounded to one decimal.
+`Conversion rate = (orders in period) ÷ (visitors / sessions in period)`, expressed as a percentage, computed to two decimals.
 
 | Term | Definition |
 |------|------------|
@@ -81,7 +81,7 @@ This box has **no Details drill-down** (`hasDetails: false`). To see *which* ord
 | **Purchase / Orders** | Orders whose status is in the merchant-selected list (see Business rules). |
 | **Rate** | Orders ÷ Visitors, per bucket. |
 
-The headline rate is the per-bucket math summed over the whole period, so the headline always matches the chart-bucket sum.
+The headline is the period's total orders divided by its total sessions, not an average of the buckets' rates. Two ranges with the same totals give the same rate; a different rate means different totals (the order-status setting, or a range over 32 days whose sessions come from the per-day rollup, [[analytics-online-store-sessions]]).
 
 ## Business rules
 
@@ -101,7 +101,7 @@ The denominator (Sessions / Visitors) is the store-session count — the **same 
 
 ### Data freshness
 
-The visitor / cart / checkout figures refresh on a roughly 1-hour cadence; the orders side is updated by the orders pipeline. Admin sessions (UUIDs matching `/^admin-.*/i`) are excluded throughout.
+The visitor / cart / checkout figures refresh on a roughly 1-hour cadence; the orders side is updated by the orders pipeline. A browser signed in to the store's admin sends no events, so the merchant's own browsing is left out ([[analytics-visit-counting]]).
 
 ### Mobile vs desktop categorisation
 

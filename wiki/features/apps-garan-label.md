@@ -7,7 +7,7 @@ aliases: ["GARAN Label", "GARAN", "EU durability label", "Commercial guarantee o
 tags: [apps, compliance, products, guarantee, eu-regulation]
 plan_gates: ["garan_label_quota"]
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -68,7 +68,7 @@ The first save, **Save & activate**, ends set-up (`onboarding_step` becomes 1). 
 
 ## Business rules
 
-- **App Store badge.** The card and intro show **Free for the first 10 products** instead of "Free" (verify) ([[apps-garan-label-quota]]).
+- **App Store badge.** The card and intro show **Free for the first 10 products** instead of the default (**Install** on the card, **Free** on the intro) ([[apps-garan-label-quota]]).
 - **The label is only for a commercial guarantee of durability** over 2 years, in whole or half years, given by the manufacturer. The statutory 2-year guarantee is covered by the legal notice ([[apps-garan-label-storefront]]).
 - **Records live in the app.** Guarantees are managed on the app's **Products** tab.
 - In the administration category.

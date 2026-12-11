@@ -7,7 +7,7 @@ aliases: ["Conversion attribution", "Campaign revenue attribution", "Last-touch 
 tags: [marketing, campaigns, statistics, attribution, revenue]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -29,13 +29,13 @@ This is a reference page — no merchant actions specific to "attribution" itsel
 
 - **Interpret the conversion / revenue numbers correctly** — knowing it is last-touch, session-scoped attribution.
 - **Understand why a cancelled order drops out of revenue** but a refunded subscriber stays attributed.
-- **Configure which order statuses count** as revenue via the `revenue_statuses` setting in the Segments app.
+- **Configure which order statuses count** as revenue via the **Revenue statuses** setting (Marketing → Subscribers → Settings).
 
 ## Settings & fields
 
 - **`cc_campaign_id`** — the per-campaign attribution key. An order is attributed to a campaign when it has an `orders_meta` row with `parameter='cc_campaign_id'` and `value=<campaign_id>`. This drives the campaign's `orders_count` (conversion rate) and the headline Turnover card.
 - **`cc_campaign_action_id`** — the per-step attribution key. Written alongside `cc_campaign_id`, it lets the per-step table identify WHICH step's link led to the order. Per-step Orders / Turnover use an `orders_meta` join on this key — see [[campaigns-stats-step-table]].
-- **`revenue_statuses`** — the order statuses that count toward revenue. Configured in [[marketing-segments]] (the Segments app). Default: `paid`, `completed`, `fulfilled`, `pending`. Orders in `cancelled` / `refunded` / other non-revenue statuses are excluded from the revenue math.
+- **`revenue_statuses`** — the order statuses that count toward revenue. Set in the Subscribers Settings modal ([[subscribers-settings]]). Default while the field is empty: `paid`, `completed`, `fulfilled`, `pending`. Orders in `cancelled` / `refunded` / other non-revenue statuses are excluded from the revenue math.
 
 ## Business rules
 
@@ -54,7 +54,7 @@ The campaign-level `orders_count` is computed by joining the campaign's subscrib
 - [[campaigns-stats-kpi-cards]] — the Conversion-rate KPI + Turnover card driven by attribution.
 - [[campaigns-stats-step-table]] — per-step Orders / Turnover keyed on `cc_campaign_action_id`.
 - [[marketing-campaigns-statistics-full]] — the attributed-orders list + click-time attribution snapshot.
-- [[marketing-segments]] — the `revenue_statuses` setting (Segments app).
+- [[subscribers-settings]] — the `revenue_statuses` setting.
 - [[campaigns-stats-aggregation]] — why deleted campaigns still have a revenue list.
 
 ## Open questions

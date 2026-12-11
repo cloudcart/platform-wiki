@@ -7,7 +7,7 @@ aliases: ["Shipping method edit panel", "Shipping rate config", "Rate rows", "In
 tags: [settings, shipping, edit-panel, rate-rows, geo-zones, payments]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,7 +17,7 @@ source_count: 3
 
 ## Purpose
 
-When the merchant clicks a Custom rate card (from the Add modal — see [[settings-shipping-list-and-add]]) or clicks an existing Custom method's row name from the list, a wide slide-in panel opens for **rate-config**. This aspect documents the panel's layout, every field (with verbatim setting keys), the rate-bracket auto-fill quirk, and the marketplace / N18 Audit conditional sections.
+When the merchant clicks a Custom rate card (from the Add modal — see [[settings-shipping-list-and-add]]) or clicks an existing Custom method's row name from the list, a wide slide-in panel opens for **rate-config**.
 
 For integration-backed methods (Speedy, Econt, DHL, GLS, etc.), clicking the row name opens the integration's own app settings page instead — the Custom edit panel below applies only to the four Custom `type` keys (see [[settings-shipping-custom-rates]]).
 
@@ -64,33 +64,19 @@ This auto-stitching keeps brackets contiguous without the merchant having to typ
 
 ### Free shipping via rate rows
 
-A rate row with `amount = 0` effectively makes that bracket free shipping. See [[settings-shipping-custom-rates]] for the "Free over X" pattern recipe and [[settings-shipping-rate-matching]] for how the cheapest-on-overlap rule resolves edges.
+A rate row with `amount = 0` effectively makes that bracket free shipping. A Custom method has no free-shipping threshold field; a free-delivery minimum order value exists only on courier integrations, per delivery channel ([[shipping-calc-rate-card-fields]]). See [[settings-shipping-custom-rates]] for the "Free over X" pattern recipe and [[settings-shipping-rate-matching]] for how the cheapest-on-overlap rule resolves edges.
 
 ## Settings & fields
 
-The exhaustive field map for the edit panel:
-
-| Setting key | Verbatim | Where rendered | What it does |
-|-------------|----------|---------------|--------------|
-| `provider[name]` | Provider name | Top row | Customer-facing label at checkout. Required. |
-| `provider[description]` | Description | Top row | Short blurb at checkout. Hidden on marketplace. |
-| `has_insurance` | Insurance switch | Insurance row | Toggles the percent input. |
-| `provider[insurance]` | Insurance percent | Insurance row | 0–100, with `%` suffix. Hidden on marketplace. |
-| `provider[target] = restofworld` | The whole world | Regions block | When ON, hides the Geo zone dropdown. |
-| `provider[geo_zone_id]` | Geo zone | Regions block | One zone from [[settings-geo-zones]]. |
-| `payments_all` | Allow all payment methods | Payments block | Switch — when ON the multi-select is disabled. |
-| `payments_providers[]` | Payment providers | Payments block | Multi-select when `payments_all` is OFF. |
-| `provider[use_price_category]` | Different price for categories | Rate rows block | Reveals the second "Category rates" block. |
-| `provider[marketplaces]` | Marketplaces | Marketplace block | Multi-select of [[apps-stores]] locations on `type = marketplace`. |
-| _(N18)_ Use postal money order | Postal money order | Conditional | Only when [[apps-n18-audit]] is installed. |
+The setting keys are given with each field in the layout table above.
 
 ## Business rules
 
-- **One geographic scope per row** — either `provider[target] = restofworld` or a single `geo_zone_id`. The "The whole world" switch hides the dropdown; toggling back OFF re-shows it. (verify whether `target` enum has values beyond `restofworld` / `regions`.)
+- **One geographic scope per row** — either `provider[target] = restofworld` or a single `geo_zone_id`. The "The whole world" switch hides the dropdown; toggling back OFF re-shows it.
 - **Allowed payment methods restricts checkout pairings** — when `payments_all = no` and the merchant picks a subset, the method only appears at checkout if the customer's chosen payment provider is in that subset. This is one of the four storefront-visibility gates (see [[settings-shipping-rate-matching]]).
-- **Rate-row brackets are contiguous by design** — the auto-fill quirk pre-populates `from` from the previous row's `to`. Gaps are still possible if the merchant manually edits the `from` value, but the default click behaviour prevents them.
+- **Rate-row brackets are contiguous by default** — a new row's `from` is pre-filled from the previous row's `to`; a manual edit can still leave a gap.
 - **Category rates ride alongside the default rate set** — when `provider[use_price_category] = yes` and a cart contains products from a category for which a category-specific rate set exists, the category rate applies to those products' contribution; the rest use the default rate set.
-- **`Description` and `Insurance` are hidden for marketplace methods** — the storefront pickup-flow UX doesn't render a description blurb or a percentage insurance, so the merchant doesn't see those fields when `type = marketplace`.
+- **`Description` and `Insurance` are hidden for marketplace methods** (`type = marketplace`).
 - **Postal money order toggle requires N18 Audit** — the field surfaces only on stores with the [[apps-n18-audit]] (Bulgarian fiscalisation) app installed.
 
 ## Related

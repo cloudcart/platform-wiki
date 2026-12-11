@@ -5,7 +5,7 @@ aliases: ["Default customer group", "Guests group", "System customer groups", "R
 tags: [entity, customers, groups, guests, system]
 plan_gates: ["customer_groups"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -33,7 +33,7 @@ Two [[customer-group|Customer Groups]] exist by default on every store and are *
 
 ### Every customer belongs to exactly one group
 
-The customer's `group_id` is a required FK. Newly registered customers default to **Default**; guest checkouts default to **Guests**. The merchant can manually reassign registered customers per-customer via [[customers-details]] or in bulk via the customer-list action — see [[customer-group-segmentation]] for the bulk **Set group** flow.
+The customer's `group_id` is a required FK. Newly registered customers default to **Default**; guest checkouts default to **Guests**. The merchant can manually reassign registered customers per-customer via [[customers-details]] or in bulk via the customer-list action — see [[customer-group-segmentation]] for the bulk **Change customer's group** flow.
 
 ### Guests is a one-way trap
 

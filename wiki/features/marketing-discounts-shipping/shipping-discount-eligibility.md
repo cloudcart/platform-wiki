@@ -7,7 +7,7 @@ aliases: ["Free shipping eligibility", "Shipping discount target", "Shipping dis
 tags: [marketing, discounts, shipping, eligibility, conditions]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -28,7 +28,6 @@ All eligibility fields live on the Create / Edit form at `/admin/marketing/disco
 ## What the merchant can do here
 
 - Pick the **target** — `all` or `order_over`.
-- Set `order_over` (when target is `order_over`).
 - Restrict to **Registered users only** (`only_customer`) and optionally specific customer accounts.
 - Restrict to [[customers-custom-groups|customer groups]] via `customer_groups_target` + `customer_groups[]`.
 - On the **Discount with promo code** form only, restrict to a [[geo-zone]] via `all_regions = no` + `geo_zone_id`.
@@ -43,7 +42,7 @@ All eligibility fields live on the Create / Edit form at `/admin/marketing/disco
 | Value | Means | Required companion |
 |---|---|---|
 | `all` ("For every product in the cart") | No minimum (always-on free shipping). | — |
-| `order_over` ("Orders over") | Total before shipping at or above the amount. A code also has an entry check, see below. | `order_over` (amount in store currency). |
+| `order_over` ("Orders over") | Total before shipping at or above the amount. A code also has an entry check, see below. | `order_over`, the **Amount** field shown under the target (store currency). |
 
 Changing Discount type to `shipping` **forces `settings` to `all`** and hides product / category / vendor / selection options. The merchant can then switch to `order_over` if they want a threshold.
 
@@ -69,8 +68,8 @@ No-code free-shipping discounts use the **Global** form layout, so their Date ra
 | **Customer groups** | `customer_groups[]` | Selected [[customers-custom-groups]] when restricted. |
 | **Make it Global** | `all_regions` | Code form only. `yes` = all regions. |
 | **Region** | `geo_zone_id` | Code form only. When `all_regions = no`, restrict to a [[geo-zone]]. |
-| **Maximum total uses** | `max_uses` | Across all customers. NULL = unlimited. Integer 1-100,000. Counted only on orders reaching the **counted statuses**. |
-| **Maximum uses per customer** | `maxused_user` | On a code, checked when a logged-in customer enters it. NULL = unlimited. Integer 1-100,000. |
+| **Global discount limit** | `max_uses` | Across all customers. NULL = unlimited. Integer 1-100,000. Counted only on orders reaching the **counted statuses**. |
+| **Discount limit for customer** | `maxused_user` | On a code, checked when a logged-in customer enters it. NULL = unlimited. Integer 1-100,000. |
 
 The Registered-users block is shown only when target is `order_over`.
 
@@ -120,7 +119,7 @@ The form refuses an end date before the start date, and asks for one unless **No
 - [[marketing-discounts-shipping]] — hub.
 - [[customers-custom-groups]] — customer-group restriction.
 - [[geo-zone]] — region restriction.
-- [[settings-statuses]] — `discounts_used_statuses` setting.
+- [[discounts-lifecycle]] — `discounts_used_statuses` setting.
 - [[background-queue-inventory]] — hourly UTC sweep that auto-disables expired discounts.
 
 ## Open questions

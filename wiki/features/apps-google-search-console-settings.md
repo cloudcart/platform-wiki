@@ -7,7 +7,7 @@ aliases: ["Google Search Console Settings", "GSC settings", "GSC verification"]
 tags: [apps, google, search-console, seo, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 # Google Search Console → Settings
@@ -32,14 +32,9 @@ The Bulgarian wording of this tab and box comes from the admin's translation tab
 
 The Manager's `getMeta` returns the formatted meta tag string for injection: `<meta name="google-site-verification" content="..." />`.
 
-### Verification methods (alternative)
+### Other verification methods
 
-The meta tag is the only method this app handles. Google also supports the following, done outside the app (a DNS TXT record goes in **Manage DNS** for a domain on CloudCart's nameservers, [[settings-domains-dns-cloudflare]]):
-- HTML file upload.
-- DNS TXT record.
-- Google Analytics property (when GA is already verified).
-
-The merchant typically uses meta-tag (zero DNS work).
+The meta tag is the only method this app handles. The other route Google offers that works for a CloudCart store is a DNS TXT record, required anyway for a Domain property: it goes in **Manage DNS** for a domain on CloudCart's nameservers ([[settings-domains-dns-cloudflare]]). Which property types each method verifies, and why a root verification file is not possible, is on [[apps-google-search-console]].
 
 ### What the merchant CANNOT do here
 - View GSC analytics data (only at search.google.com/search-console).
@@ -60,14 +55,7 @@ Per [[apps-google-search-console]] Manager:
 
 ### Tag injected on all storefront pages
 
-Once configured + active, the platform injects the verification meta tag on every storefront page's `<head>` section. Google's crawler reads it on the next visit + confirms ownership.
-
-### Required for many SEO actions
-
-Without verification, the merchant can't:
-- Submit sitemaps for faster indexing.
-- See search Performance reports.
-- View Coverage / Indexing reports in GSC.
+Once saved and enabled, the tag goes into the `<head>` of every classic storefront page. Google's check is served the cached crawler copy of the home page, so a new tag can take up to 1–2 days to reach it ([[apps-google-search-console]]).
 
 ### Permission
 Standard apps permission scope.
@@ -75,7 +63,6 @@ Standard apps permission scope.
 ## Related
 
 - [[apps-google-search-console]] — hub.
-- [[apps-google-connect]] — OAuth foundation (verify whether GSC uses OAuth here).
 - [[marketing-seo]] — SEO landing.
 
 ## How it works (verified against backend)

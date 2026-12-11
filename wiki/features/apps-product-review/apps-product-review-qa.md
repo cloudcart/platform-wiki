@@ -7,7 +7,7 @@ aliases: ["Questions and Answers", "Q&A", "Product questions", "CreateQuestionRe
 tags: [apps, others, reviews, qa, questions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -60,7 +60,7 @@ The Q&A feature is opt-in via the `question` toggle. When ON:
 
 ### Plan-cap applies to Q&A too
 
-The same `product_reviews_added_rating` plan gate that caps review creation applies to Q&A submissions — when the plan tier does not include the feature, the create endpoint rejects the submission with *"To add a product review you need to purchase additional functionality."* See [[apps-product-review-moderation]].
+The same `product_reviews_added_rating` plan gate applies to adding a question by hand in the admin (customers' questions from the storefront are not checked) — when the plan does not include the feature, the admin's create refuses it with *"To add a product review you need to purchase additional functionality."* See [[apps-product-review-moderation]].
 
 ### Question lifecycle side-effects
 

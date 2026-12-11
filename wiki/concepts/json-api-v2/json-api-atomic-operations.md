@@ -4,7 +4,7 @@ nav_path: "Concept → JSON-API v2 → Atomic Operations (not supported)"
 aliases: ["JSON-API v2 Atomic Operations", "Atomic Operations extension", "Bulk operations JSON-API", "productsBulkCreate", "JSON-API bulk write", "Multi-resource transaction API"]
 tags: [api, json-api, atomic-operations, bulk, integration, concepts]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -39,7 +39,7 @@ Not covered:
 
 - **Atomic Operations extension vs sequential calls** — the extension would let an integrator send multiple resource mutations in one HTTP request with all-or-nothing semantics. CloudCart does not implement this; the closest equivalent is sequential calls (no all-or-nothing guarantee).
 - **Single-request transaction vs multi-request transaction** — the framework wraps each individual write in a DB transaction. A single POST that creates a product and links it to several relationship targets is atomic. But ten sequential POSTs across ten products are NOT atomic — if the fifth one fails, the first four are committed.
-- **JSON-API v2 bulk vs admin GraphQL bulk** — JSON-API v2 has NO bulk-write surface. The admin GraphQL endpoint has `productsBulkCreate` + `bulkOperation` query / cancel mutation; that's the canonical path for catalog-scale imports.
+- **JSON-API v2 bulk vs admin GraphQL bulk** — JSON-API v2 has NO bulk-write surface. The admin GraphQL endpoint has `productsBulkCreate` + the `bulkOperationStatus(jobId)` query and `bulkOperationCancel` mutation; that's the canonical path for catalog-scale imports.
 
 ## What's explicitly not supported
 
@@ -72,8 +72,8 @@ Constraints:
 
 The platform exposes a separate `productsBulkCreate` mutation on the admin GraphQL endpoint (`<host>/api/gql`). This is the **canonical path** for large catalog imports beyond the [[apps-csv-import]] wizard.
 
-- Authentication: `Authorization: Bearer <PAT>` + `X-Site-Id` (NOT an API key) — see [[json-api-auth]] for the contrast and [[settings-pat-tokens]] for the PAT setup.
-- Companion mutations: `bulkOperationCancel`, `bulkOperation` (query) — read / cancel in-flight bulk operations.
+- Authentication: `Authorization: Bearer <PAT>` at the store's own address (NOT an API key) — see [[json-api-auth]] for the contrast and [[settings-pat-tokens]] for the PAT setup.
+- Companions: `bulkOperationStatus(jobId)` (query) and `bulkOperationCancel` (mutation) — read / cancel in-flight bulk operations.
 - Trade-off: GraphQL, not JSON:API; the integrator must build a separate request shape and consume different error semantics.
 
 ### 3. The [[apps-csv-import]] flow

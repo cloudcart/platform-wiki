@@ -7,7 +7,7 @@ aliases: ["Products", "Product list", "Product editor", "Catalog", "Продук
 tags: [products, catalog, editor, core]
 plan_gates: ["products"]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 15
 ---
 # Products
@@ -73,7 +73,7 @@ Aspect-specific rules live on the relevant sub-page. The three rules that span b
 
 - **Draft vs Hidden** — a Draft product is invisible *anywhere* on the storefront (even direct URL → 404); a Hidden one IS published but missing from listings / search, reachable only by direct URL. Useful for private promotion campaigns. Merchants asking *"I sent the link but customer says it doesn't work"* should check both flags.
 - **Category required** — only a draft can be stored without a main category. The editor asks for one on every save, with the **Published** switch on or off ([[products-editor]]). The [[products-bulk-actions|bulk Publish]] action silently drops uncategorised products from the batch.
-- **Side effects on save fire on every save (admin OR API)** — search-index re-index, smart-collection re-evaluation ([[products-smart-collections]]), storefront cache flush. **EXCEPT** the merchant-visible `product.created` / `product.updated` webhooks fire ONLY from admin-panel saves — REST API v2 saves, background imports (CSV / XML / ERP), smart-collection re-evaluation and storefront stock decrement DO NOT fire them. See [[settings-hooks]] and [[products-known-issues]] for the coverage gap.
+- **Side effects on save fire on every save (admin OR API)** — search-index re-index, smart-collection re-evaluation ([[products-smart-collections]]); the storefront full-page cache is not cleared ([[storefront-arch-caching-invalidation]]). **EXCEPT** the merchant-visible `product.created` / `product.updated` webhooks fire ONLY from admin-panel saves — REST API v2 saves, background imports (CSV / XML / ERP), smart-collection re-evaluation and storefront stock decrement DO NOT fire them. See [[settings-hooks]] and [[products-known-issues]] for the coverage gap.
 
 ### Permission
 

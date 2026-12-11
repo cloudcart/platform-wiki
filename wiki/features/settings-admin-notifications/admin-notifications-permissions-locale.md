@@ -7,7 +7,7 @@ aliases: ["Admin notifications permission", "settings.general permission scope",
 tags: [settings, notifications, permissions, i18n]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -29,12 +29,12 @@ Neither rule has its own UI on the [[settings-admin-notifications]] page — the
 - The permission gate is checked at page load. A user without `settings.general` access either doesn't see the navigation entry or gets redirected on direct URL access.
 - The locale filter applies to the table render — rows are dropped silently with no "X rows hidden due to locale" indicator.
 
-The permission itself is granted on [[settings-staff]] when configuring a Moderator account. The admin panel language is set per-user on the admin's own profile menu.
+The permission itself is granted on [[settings-staff]] when configuring a Moderator account. The admin panel language is one store-wide field, **Admin Panel Language** on Settings → Store settings ([[settings-general-language]]).
 
 ## What the merchant can do here
 
 - Grant or revoke `settings.general` access for moderators on [[settings-staff]] — this also grants/revokes their ability to flip admin notification toggles.
-- Change the admin panel language (per-user) and observe whether the rows in the notifications table are affected.
+- Change the admin panel language (store-wide) and observe whether the rows in the notifications table are affected.
 
 The merchant cannot:
 
@@ -46,7 +46,7 @@ The merchant cannot:
 | Aspect | Where it's configured | What it does |
 |--------|----------------------|--------------|
 | **`settings.general` permission scope** | [[settings-staff]] → Edit moderator → Permissions | Grants the moderator access to BOTH [[settings-general]] and [[settings-admin-notifications]]. Cannot be split. |
-| **Admin panel language** | Per-user, in the admin profile dropdown | Determines which notification rows appear in the table (rows without a translation in this language are hidden). |
+| **Admin panel language** | Store-wide, Settings → Store settings → Language settings | Determines which notification rows appear in the table (rows without a translation in this language are hidden). |
 
 ## Modals and sub-flows
 

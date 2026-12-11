@@ -7,7 +7,7 @@ aliases: ["Billing address save hooks", "Billing address validation", "checkout_
 tags: [customers, addresses, billing, validation, save-hooks]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -103,7 +103,7 @@ There is no "admin bypass" — even an admin merchant cannot save an address tha
 
 ### `vat_validation` extension splits across endpoints
 
-The validator extension that emits *"Invalid company tax"* runs on the admin REST endpoint but NOT on JSON-API v2. This is the same gap documented under VIES — see [[customer-billing-address-vies-validation]] for the two-endpoint behaviour comparison.
+The validator extension that emits *"Invalid Company VAT or TAX ID"* runs on the admin REST endpoint but NOT on JSON-API v2. This is the same gap documented under VIES — see [[customer-billing-address-vies-validation]] for the two-endpoint behaviour comparison.
 
 ### Text snapshot is read-only downstream
 

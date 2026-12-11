@@ -7,7 +7,7 @@ aliases: ["GA4 purchase event", "GA4 purchase missing", "purchase event thank-yo
 tags: [apps, google, analytics, purchase, conversion-tracking, thank-you]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -17,7 +17,7 @@ source_count: 1
 
 ## Purpose
 
-How the GA4 `purchase` event leaves the store: what sends it, when it is sent or skipped, what it carries, how `value` is computed, how cookie consent gates it, and why GA4 can show fewer purchases than the store has orders. It also says what the Google Ads app and Google Tag Manager receive on the same page.
+How the GA4 `purchase` event leaves the store: what sends it and when, what it carries, how `value` is computed, how consent gates it, and why GA4 can show fewer purchases than the store has orders; also what Google Ads and Tag Manager receive on the same page.
 
 ## Where to find it
 
@@ -36,7 +36,7 @@ None beyond the code and the debug switch on [[apps-google-analytics-settings]].
 
 ### What sends it
 
-Every storefront page carries a page-data block that is pushed to `dataLayer` as `cc_page_data`. On the thank-you page it holds the order (type `checkout`). The Google tracking script, loaded on every page while Google Analytics or [[apps-google-dynamic]] is active, reads that block and calls `gtag('event', 'purchase', …)`. The Fast Order success panel ([[apps-fast-order]]) carries the same block, so a fast order is reported too. Crawlers and a logged-in admin viewing the store send nothing.
+Every storefront page carries a page-data block that is pushed to `dataLayer` as `cc_page_data`. On the thank-you page it holds the order (type `checkout`). The Google tracking script, loaded on every page while Google Analytics or [[apps-google-dynamic]] is active, reads that block and calls `gtag('event', 'purchase', …)`. The Fast Order success panel ([[apps-fast-order]]) carries the same block, so a fast order is reported too. Crawlers send nothing, and neither does a browser in which an admin of the store is logged in, whether or not the admin opened the store through a preview.
 
 ### Payload
 
@@ -52,19 +52,20 @@ The first time the page data is built for an order, the order is flagged; every 
 
 ### No payment-status gate
 
-The purchase is sent for every return status except `cancel`: `completed`, `pending` and `requested` alike. A bank-transfer or cash-on-delivery order, and an order whose payment the gateway has not confirmed yet, are reported. A `cancel` return sends the buyer back to checkout, and nothing is sent. Only the retired Universal Analytics mode checked the payment status.
+The purchase is sent for every return status except `cancel`: `completed`, `pending` and `requested` alike. Only the status word in the return address counts: any value other than `cancel`, a payment status such as `failed`, `cancelled` or `timeouted` included, renders the thank-you page and sends the purchase and the Google Ads conversion, and the payment status itself is not read. Bank-transfer, cash-on-delivery and not-yet-confirmed orders are reported. A `cancel` return sends the buyer back to checkout, and nothing is sent. Only the retired Universal Analytics mode checked the payment status.
 
 ### Cookie consent
 
 - GDPR app off: the purchase is sent.
-- GDPR app on, with its **Google Consent Mode** cookie group active: the Google tag and its events wait for that group, which counts as its saved Default state until the visitor answers ("no" as shipped). With it off, a visitor who never answers the banner sends no purchase; one who accepts while still on the thank-you page sends it at that moment.
+- GDPR app on, with its **Google Consent Mode** cookie group active, in **Basic** mode: the Google tag and its events wait for that group, which counts as its saved Default state until the visitor answers ("no" as shipped). With it off, a visitor who never answers the banner sends no purchase; one who accepts while still on the thank-you page sends it at that moment.
+- Same group in **Advanced** mode (on for GDPR installs from 03.12.2026): the tag loads at once and the purchase goes out on the thank-you page with consent denied, as a cookieless ping Google uses for conversion modelling. See [[apps-gdpr-cookies-consent-mode]].
 - GDPR app on, that group inactive: Analytics waits for the Performance group, which counts as its saved Default state until the visitor answers ("yes" as shipped: an unanswered banner sends the purchase and only a refusal stops it). See [[apps-gdpr-cookies-groups]].
 
 The Google Ads tag follows the same rule with the Targeting group in place of Performance. See [[apps-gdpr-overview-script-gating]].
 
 ### No fallback when the buyer never reaches the page
 
-The classic storefront sends no GA4 purchase from the server. The payment provider's confirmation reaches the store without any analytics event, so there is nothing to deduplicate and nothing that fills the gap. A buyer who pays and closes the tab, or whose return from the payment page fails, is never reported to GA4. This is the usual reason GA4 shows fewer purchases than the store has orders. Server-side reporting exists only for Storefront API clients such as a Nitrogen storefront; see [[headless-analytics-consent]].
+The classic storefront sends no GA4 purchase from the server; the payment provider's confirmation carries no analytics event. A buyer who pays and closes the tab, or whose return from the payment page fails, is never reported to GA4. This is the usual reason GA4 shows fewer purchases than the store has orders. Server-side reporting exists only for Storefront API clients such as a Nitrogen storefront; see [[headless-analytics-consent]].
 
 ### A custom thank-you page
 

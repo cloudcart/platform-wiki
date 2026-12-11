@@ -3,7 +3,7 @@ type: entity
 aliases: ["Smart Collection discount link", "Discount targeting a collection", "Selection discount scope", "Promotional pricing follows rules", "Отстъпка върху колекция"]
 tags: [catalog, products, collections, smart-grouping, discounts, entity]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -56,9 +56,18 @@ The list is a snapshot, rebuilt by:
 
 - creating a discount, or saving it from its form;
 - the hourly expiry sweep switching an ended discount off;
-- a nightly check at about 00:10 UTC that regenerates every Sale collection whose list differs from the discounts active now. This is how a discount with a future start date joins: not at its start, but at the first nightly run on or after that day.
+- a sync at **00:05 store time** on the discount's first day and on the day after its last day. Creating or saving a switched-on discount schedules it for those dates still ahead, one sync per store and day however many discounts start or end then; a date that no longer applies finds nothing to do. This is how a discount with a future start date joins on the day it starts, and how one leaves the day after it ends;
+- a nightly check at about 00:10 UTC that regenerates every Sale or **Discounts**-rule collection whose list differs from the discounts active now.
 
-The Active switch in the Discounts list and the bulk status action trigger no rebuild; the nightly check picks them up. The nightly check does not cover the **Discounts** rule, so a collection using it does not pick up a discount that starts by date until it regenerates for another reason, such as a save of the collection or of that discount (verify); an ended discount leaves it through the expiry sweep. Re-saving the collection rebuilds either list at once.
+The scheduled sync and the nightly check cover both the **Sale** rule and the **Discounts** rule. The Active switch in the Discounts list and the bulk status action trigger no rebuild of their own; the nightly check picks them up. Re-saving the collection rebuilds either list at once.
+
+### A sale price set on the product form
+
+The **On Sale** block of the product form writes the price into the store's **Default Fixed Discount** ([[discounts-products-business-rules]]), a Fixed discount that is active with no end date — so it is on the Sale list, and a product with an active On Sale price matches **Sale** *is Yes*. Saving the product queues a re-evaluation of that product's collection membership, so the product joins (or, with the sale removed, leaves) a Sale collection after that background update, without waiting for the nightly check.
+
+### A discount aimed at a Sale collection
+
+The check that refuses a discount and a collection pointing at each other covers the **Discounts** rule and the collection-of-collections rule with *is* ([[smart-collections-rules-and-limits]]). The **Sale** rule is not part of it: a discount can target a collection built on **Sale** *is No* or *is Yes*, and the discount, once on the Sale list, counts toward the Sale rule like any other.
 
 ## Where it appears
 
@@ -72,6 +81,7 @@ The Active switch in the Discounts list and the bulk status action trigger no re
 - [[smart-collection-entity-evaluation]] — membership settling drives discount re-evaluation.
 - [[smart-collection-entity-rule-builder]] — Discounts is also a criteria field (the inverse relationship).
 - [[marketing-discounts]] — the discount management feature.
+- [[discounts-products-business-rules]] — the product form's On Sale price and the Default Fixed Discount.
 
 ## Open Questions
 

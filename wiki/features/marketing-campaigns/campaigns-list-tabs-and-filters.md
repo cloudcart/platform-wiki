@@ -7,7 +7,7 @@ aliases: ["Campaigns list tabs", "Campaigns channel filter", "Campaigns table co
 tags: [marketing, campaigns, list, filters]
 plan_gates: ["campaigns"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -95,7 +95,7 @@ Archived is a separate flag (`archived_at`) that takes precedence in the display
 
 | Progress | Value | Meaning |
 |----------|-------|---------|
-| Waiting | `waiting` | Created, no `start_at` set, idle |
+| Waiting | `waiting` | Created, no `start_at` set, idle (BG *„Чакащ“*) |
 | Waiting delayed | `waiting_delayed` | A `waiting` campaign whose start time is in the future — a scheduled start (BG seen on screen: *„Отложено изчакване“*) |
 | Delayed | `delayed` | A `waiting` campaign whose start time has passed — it should have started and its launch never ran |
 | Executing | `executing` | Launched; enrolled subscribers are still pending (BG *„Изпълнение“*) |

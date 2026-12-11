@@ -4,7 +4,7 @@ nav_path: "Entity → Vendor → Key attributes"
 aliases: ["Vendor attributes", "Vendor fields", "Vendor record fields", "Brand fields", "Vendor logo", "Vendor SEO meta"]
 tags: [entity, catalog, vendors, brands, attributes]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -32,7 +32,7 @@ The full per-field schema for the [[vendor|Vendor (Brand)]] record — every att
 | **SEO title** (`meta_title`) | Per-language SEO `<title>` | Falls back to Name + storefront SEO defaults when empty. |
 | **SEO description** (`meta_description`) | Per-language SEO `<meta name="description">` | Falls back to a truncated Description when empty. |
 | **Image dimensions / processing** (`width`, `height`, `max_thumb_size`, `image_processed`) | Optional pixel dimensions + processed marker | Per-vendor display hints that drive how the logo is rendered on cards / vendor page. `image_processed = 1` means the platform has already generated the thumbnail variants for this image. |
-| **Background image** (`background`) | Optional banner image | A second image distinct from the logo, intended as a landing-page banner. Theme support varies — the default template does not render it (see [[vendor-entity-business-rules]]). |
+| **Background image** (`background`) | Not set in the admin | The record has room for a second image beside the logo, but no admin screen or modal sets it: the Add / Edit modal on [[products-vendors-editor]] has the logo upload only. The default template does not render it. |
 | **SEO Spinner marker** (`seo_generated_through_spinner`) | yes / no | Set when [[apps-seo-spinner]] generated the SEO description for this vendor; counts toward that app's plan cap. |
 | **Custom fields** (Options morph) | M2M via `form_field_mapping` | A vendor can have its own custom fields ([[product-option|Product Options]] attached at vendor scope). When attached at vendor scope, the field auto-applies to every product of that vendor. See [[product-option]]'s "Options can be attached at multiple scopes". |
 | **Products count** | Auto-computed | Number of [[product|Products]] currently assigned to this vendor. Shown on the [[products-vendors]] list and used for the **Has products: Yes / No** filter — see [[vendor-entity-business-rules]]. |
@@ -50,7 +50,7 @@ The full per-field schema for the [[vendor|Vendor (Brand)]] record — every att
 
 - [[vendor]] — hub.
 - [[product]] — the entity that references a vendor via `vendor_id`.
-- [[file-asset]] — the logo (and background banner) image is stored as a file asset.
+- [[file-asset]] — the logo image is stored as a file asset.
 - [[product-option]] — vendor-scope custom fields are Product Options attached at vendor scope.
 - [[apps-seo-spinner]] — generates the SEO description and sets `seo_generated_through_spinner`.
 - [[multi-language]] — Name, Description, SEO title, and SEO description are translatable per active storefront language.

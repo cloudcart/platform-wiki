@@ -5,7 +5,7 @@ aliases: ["Theme customization cascade", "CSS specificity cascade", "Render orde
 tags: [design, theme, customization, css, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 This aspect documents two intersecting truths about the three customisation layers:
 
-1. **The render order on the storefront** — the three layers stack in the `<head>` from base to most-targeted, and standard CSS specificity rules decide which wins on equal selector specificity. Layer 3 (Custom CSS/JS) is rendered LAST, so it wins on equal specificity.
+1. **The render order on the storefront** — the three layers stack in the `<head>` from base to most-targeted, and standard CSS specificity rules decide which wins on equal selector specificity. Layer 3 (Custom CSS/JS) is rendered after the theme stylesheet and the Theme Editor values, so it wins over them on equal specificity; the Buttons and Grid settings styles come after it ([[design-custom-assets-injection]]).
 2. **What survives a theme switch vs. a Theme Editor Reset** — both operations affect the visible customisations but with different scope. Theme switch hides all three layers for non-active themes (preserved per-theme by the `template` slug). Reset wipes only the active theme's Layer 2 variables; Layer 3 stays untouched.
 
 These rules drive most of the merchant-facing edge cases — "I switched themes and my CSS disappeared", "I reset the theme but my custom code still shows", "my Layer 3 rule isn't overriding the variable" — and they're shared across all three layers, so they're documented together rather than fragmented across the aspect pages.
@@ -94,10 +94,6 @@ Clicking **Reset theme** in the Editor wipes the active theme's variable rows; t
 ### Rule: Each layer's content survives theme switch, but only for the SAME theme
 
 A merchant who saves Theme Editor variables on Theme A, switches to Theme B for a week, then switches back to Theme A finds Theme A's variables still intact. The variables for Theme B (if any were saved) are invisible while Theme A is active.
-
-### Rule: Reset wipes Layer 2 only — Layer 3 stays
-
-Clicking **Reset theme** in the Theme Editor deletes all variable rows for the active theme but does NOT touch the Custom CSS/JS row. The merchant who wants to fully revert must Reset in the Editor AND clear-and-save an empty Custom CSS/JS editor.
 
 ### Rule: Layer 3 wins on equal CSS specificity
 

@@ -3,11 +3,11 @@ type: feature
 nav_path: "Marketing → Subscribers → Channels"
 route_name: subscribers.channels
 route_path: /admin/marketing/subscribers/:id/channels
-aliases: ["Subscriber channels", "Subscriber channel identifiers", "Channel merge", "Subscriber merge", "Subscriber identity resolution"]
+aliases: ["Subscriber channels", "Subscriber channel identifiers", "Channel merge", "Subscriber merge", "Subscriber identity resolution", "Order subscriber matching", "Cart subscriber matching"]
 tags: [marketing, subscribers, channels, merge, identity]
 plan_gates: ["subscribers"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -17,7 +17,7 @@ source_count: 5
 
 ## Purpose
 
-Every subscriber is a wrapper around 1+ per-channel rows. The channels aspect documents the 4 channel types, the identifier-uniqueness rule per channel, the merge flow that resolves duplicates, and the 4-step identity-resolution cascade that decides whether a new contact merges into an existing subscriber or creates a fresh row.
+Every subscriber is a wrapper around 1+ per-channel rows: the 4 channel types, identifier uniqueness, the merge flow, and the identity-resolution cascade that decides whether a new contact joins an existing subscriber.
 
 ## Where to find it
 
@@ -53,7 +53,7 @@ Per channel, the merchant can edit (subscriber detail → Channels → row):
 - `marketing` (accept-marketing toggle for this channel).
 - `verified` (only meaningful for Email).
 - `bounced` (set by the email subsystem on a hard bounce).
-- `unsubscribed` (set when the subscriber clicks unsubscribe in an email footer).
+- `unsubscribed` (set when the subscriber clicks unsubscribe in an email footer; the merchant can switch it on or off with the **Unsubscribed** toggle).
 
 ## Business rules
 
@@ -63,7 +63,7 @@ Duplicate-identifier collision is caught at save time. In the channel edit modal
 
 > *"This identifier is already in use by another subscriber."*
 
-The modal stays open with the other fields unchanged; it offers no merge link. Until 11.11.2026 this case failed with a server error instead of the message. The older subscriber screen shows the same sentence followed by *„Искате ли да обедините абонатите?“* / *"Do you want to merge the subscribers?"*, a link to the merge flow (`admin.subscribers.channels.merge`). The uniqueness scope is **(channel, channel_identifier)** — meaning the same email address can't appear as Email on two subscribers, but it CAN appear as Email on subscriber A and as some other channel's identifier (unrelated) on subscriber B.
+The modal stays open with the other fields unchanged; it offers no merge link. The older subscriber screen shows the same sentence followed by *„Искате ли да обедините абонатите?“* / *"Do you want to merge the subscribers?"*, a link to the merge flow (`admin.subscribers.channels.merge`). The uniqueness scope is **(channel, channel_identifier)** — meaning the same email address can't appear as Email on two subscribers, but it CAN appear as Email on subscriber A and as some other channel's identifier (unrelated) on subscriber B.
 
 ### The merge flow — duplicate-channel resolution
 
@@ -73,9 +73,9 @@ When the merchant triggers the merge prompt:
 - The merchant picks which fields to keep, including matched-this-subscriber, matched-other-channels, and non-matched-other-channels.
 - The platform folds the second subscriber's history into the first (orders, carts, segments, tags, custom fields, events) then deletes the second row.
 
-**This is the only safe way to combine two records that ended up representing the same person.** Directly editing the duplicate identifier without using the merge UI would lose the second row's history.
+This is the way to combine two records of the same person without losing the second row's history.
 
-A separate **background merge sweep** (runs every 24 hours, one run at a time) identifies and merges duplicate subscribers detected across channels — this is NOT the user-triggered flow above; it catches cases the merchant hasn't manually resolved.
+A separate **background merge sweep** (every 24 hours) merges duplicate subscribers detected across channels that the merchant has not resolved.
 
 ### Identity resolution — 4-step cascade
 
@@ -90,26 +90,34 @@ Only if all four fail does the platform create a brand-new subscriber row.
 
 **Practical implication:** an anonymous visitor browsing with a cookie, who then types an email into a popup, gets merged with the cookie-tracked subscriber row — NOT created as a separate subscriber. The merge fires an `identified_by` log entry with the channel that did the matching.
 
+### How an order or a cart finds its subscriber
+
+Since 18.11.2026 the visitor's device cookie no longer decides whose subscriber an order or cart joins, so two buyers on one browser are not folded into one subscriber.
+
+- **Order** — the subscriber already recognised in the shopper's session; otherwise the subscriber whose Email channel is the order's e-mail; otherwise the subscriber linked to the order's customer.
+- **Cart of a signed-in customer** — the session's subscriber; otherwise the customer's linked subscriber; otherwise a subscriber found by the customer's e-mail or phone.
+- **Guest cart** — gets no subscriber from the device cookie.
+
+Signing out, or signing in with a code, clears the session's subscriber, so the next customer on that browser starts without the previous one's. Abandoned-cart messages go to the subscriber found this way ([[abandoned-cart-eligibility]]).
+
 ### Deleted channel logs an event
 
 Whenever a channel is deleted (single or cascade), the platform writes a `remove_channel` entry to the subscriber's marketing activity log with the channel + identifier + flags. So a hard-delete cascade produces N `remove_channel` events plus the subscriber's own `subscriber.deleted` webhook (see [[settings-hooks]] + [[subscribers-lifecycle]]).
 
 ### Email verification gates campaign sends
 
-When a subscriber's Email channel has `verified = 0`, most campaigns will NOT send to that address. Three ways to verify:
+When a subscriber's Email channel has `verified = 0`, most campaigns will NOT send to that address. Four ways an Email channel becomes verified:
 
 1. Send the verification email via the "Send email with link to verify" action ("Email confirmation for subscription in store:site_name").
 2. Mark verified on import ("Mark all as verified" or "Email verification" on import dialog — see [[subscribers-import]]).
 3. Manually toggling `verified = 1` on the channel edit form.
+4. Engagement: when the recipient opens or clicks an email sent to that address (a campaign email or a store email), the platform sets `verified = 1` on that Email channel by itself.
 
 Clicking the verification email link returns the storefront with the success message *"You have successfully verified your email address."* Unverified addresses show a tooltip on the channel row: *"No message will be sent to this email because it has not been verified."*
 
 ### Ghost subscribers — zero channels
 
-A subscriber with all channels removed becomes a "ghost" — queryable via `no_channels = Yes` on the [[subscribers-list-view]] filter. Ghosts cannot receive any campaign send. They usually arise when:
-
-- A merchant deletes all per-channel rows but not the subscriber.
-- A uuid-tracked anonymous visitor never typed any identifier.
+A subscriber with all channels removed becomes a "ghost" — queryable via `no_channels = Yes` on the [[subscribers-list-view]] filter. Ghosts cannot receive any campaign send. They arise when all per-channel rows are deleted but not the subscriber, or a uuid-tracked anonymous visitor never typed any identifier.
 
 ## Related
 

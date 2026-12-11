@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Products → Banners Labels → Conditions"
+nav_path: "Products → Products labels → Conditions"
 route_name: product-banners.edit
 route_path: /admin/products/banners-labels/edit/banner/:id
 aliases: ["Banner conditions", "Label conditions", "Banner targeting", "Record types", "Auto-population", "Banner product matching", "Условия за банер", "Таргетиране на банер"]
 tags: [marketing, products, banners-labels]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 10
 ---
 
@@ -37,14 +37,18 @@ For more granular targeting than 2 rows allow, the merchant either creates multi
 
 | `record_type` | Badge attaches to products that… |
 |---------------|----------------------------------|
-| `category` | Belong to this category (by `category_id`). See [[products-categories]]. |
+| `category` | Have this category, or one of its subcategories, as their **main** category. A product listed there only as an additional category (Show also in) is not matched. See [[products-categories]]. |
 | `vendor` | Have this vendor (by `vendor_id`). |
 | `product` | Have this exact product ID. |
 | `selection` | Are members of the selected product Selection — see [[products-smart-collections]]. |
-| `discount` | Are linked to the selected Discount — see [[marketing-discounts]] (i.e., the discount affects them). |
+| `discount` | Carry the discount's product prices: the products of a no-code Flat, Percent or Fixed discount (the picker lists Flat, Percent and Fixed discounts, with or without a code, leaving out registered-users-only ones). A no-code discount on every product reaches every product; a promo-code discount, a Code PRO container and an Orders-over discount have no product prices and match no product. See [[marketing-discounts]]. |
 | `tag` | (**Labels only**) Have this tag from [[products-products]] tags. |
 
 The `tag` record type is available on **labels only**; banners do not offer it.
+
+### How conditions combine
+
+The records chosen inside one row are alternatives: a product matching any of them matches the row. Two rows must both match: a product gets the badge only when it matches the first row **and** the second. No condition stands for the whole catalogue; one badge reaches every product only through a record that covers them all, such as a smart collection or a no-code discount on every product.
 
 ## Business rules
 
@@ -57,7 +61,7 @@ When the merchant saves a banner / label, the platform immediately:
 3. **Detaches** product associations that no longer match (e.g., the product was removed from the targeted category).
 4. **Attaches** newly-matched products via the junction table (`products_banners_to_products` / `products_labels_to_products`).
 
-This is why the merchant picks **conditions, not products** — the platform maintains the product list automatically in a single sync.
+This is why the merchant picks **conditions, not products** — the platform maintains the product list automatically in a single sync. The products whose badges changed are then updated in the storefront search and listing index (and the index is re-checked every night).
 
 ### Sync on product save (`ProductSaved` event)
 

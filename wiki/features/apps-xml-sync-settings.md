@@ -7,7 +7,7 @@ aliases: ["XML Sync tasks", "XML Sync list", "Xml Sync settings", "XML Sync inte
 tags: [apps, imports, xml, sync, recurring, tasks, list]
 plan_gates: ["xml_sync_limit", "xml_sync-interval"]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 # XML Sync → Tasks list (Settings)
@@ -138,12 +138,12 @@ The Add task / Edit task modal is the entry to the 3-step sync wizard. Three col
 **"Action" card (revealed after Validate XML succeeds):**
 | Field | Options | Notes |
 |---|---|---|
-| **Compare by** (`xml_sync.product_map`) | `SKU` / `Barcode` / `Official ID` | Variant-match column. Must be NOT NULL on the variant — variants without it populated are silently skipped, even if their SKU is in the feed. |
+| **Compare by** (`xml_sync.product_map`) | `SKU` / `Barcode` | Variant-match column. Must be NOT NULL on the variant — variants without it populated are silently skipped, even if their SKU is in the feed. |
 | **Choose Fixed Discount type** (`xml_sync.discount_id`) | Optional select | Auto-apply a fixed-discount campaign to every synced product. |
 
 Unlike XML Import, XML Sync has NO Action picker (it only updates matched variants and never creates products), no "Publish imported products" toggle, no "Track inventory" / "Continue selling" toggles, and no Supplier / Parent / Task ID number fields.
 
-**"Missing products" card (revealed after Validate XML):** two switches — **Disable missing products** (`meta.disable_missings`) and **Enable exists products** (`meta.active_disabled`), each with an optional **XML import** multi-select (`import_ids` / `import_active_ids`) that scopes the logic to products from linked XML Import tasks only (preventing cross-supplier deactivation/reactivation). Full discontinued + re-activation semantics are on [[apps-xml-sync-step3]].
+**"Missing products" card (revealed after Validate XML):** two switches — **Disable missing products** (`meta.disable_missings`) and **Enable exists products** (`meta.active_disabled`), each with an optional **XML import** multi-select (`import_ids` / `import_active_ids`) that scopes the logic to products from linked XML Import tasks only (preventing cross-supplier deactivation/reactivation). An empty list puts every product in the store in scope. Full rules: [[apps-xml-sync-discontinued]].
 
 Common errors surfaced inline at Validate: *"Unable to find search tag"*, *"Document is empty or is not valid XML"*, *"Unable to open url"*, plus the plan-cap message *"You can have maximum {max} active tasks"*.
 

@@ -7,7 +7,7 @@ aliases: ["Bundle showcase module", "bundleShowcase module", "product.bundleShow
 tags: [design, modules, products, bundles, showcase]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -59,8 +59,8 @@ Renders in the theme's bundle-row slot (typically the homepage).
 
 | Scenario | Message |
 |----------|---------|
-| Save success | *"Module successfully edited"* |
-| Reset success | *"Module successfully reset"* |
+| Save success | *"Widget successfully edited"* |
+| Reset success | *"Widget successfully reset"* |
 | `filter_value` contains an unknown product ID | *"One or more products no longer exist."* (i18n key `module.product.showcase.err.one_or_more_products_no_longer_exist`) |
 | `per_row` out of 1-4 | Field-level integer-range error |
 | `title` longer than 100 chars | Field-level char-range error |

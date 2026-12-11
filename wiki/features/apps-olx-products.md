@@ -7,7 +7,7 @@ aliases: ["OLX Products", "OLX products to publish", "OLX product list"]
 tags: [apps, olx, marketplace, products, publishing]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # OLX → Products
@@ -31,7 +31,7 @@ Sidebar → Apps → OLX → **Products tab**. Route: `/admin/apps/olx/products`
 
 ## What the merchant can do here
 
-Each row shows a product + its OLX state (Pending / Created / Failed / Rejected with reason). From the Products tab the merchant can:
+Each row is an advert OLX created, with its OLX status (**Active**, or a not-shown status such as **Limited**, **Outdated**, **Unpaid**, **Moderation** or **Disabled** — see [[apps-olx-adverts]]) and its **Valid until** date; a product OLX refused has no row and its reason is in [[apps-olx-history]]. From the Products tab the merchant can:
 
 - Add new products to the OLX-publishing pipeline via **+ Add advert** — see [[apps-olx-products-pipeline]].
 - Re-try / re-sync failed or expired publishes — see [[apps-olx-products-sync]].
@@ -46,8 +46,8 @@ The Products tab itself carries no app-level settings — those live on [[apps-o
 ## Business rules
 
 - **Each product publishes as a SEPARATE OLX advert.** There is no native batch endpoint — a bulk Upload action loops the selected product IDs and hits OLX once per product. See [[apps-olx-products-pipeline]].
-- **Adverts have a finite lifetime on OLX** (typically 30 days). After expiry the Status field shows Expired and re-publish is manual. See [[apps-olx-products-sync]].
-- **Publish is blocked until validation passes** — a product can be added but stays un-publishable while the Valid column shows X. See [[apps-olx-products-validation]].
+- **Adverts have a finite lifetime on OLX**, set by OLX and shown per row as **Valid until**; an expired advert shows **Outdated**. See [[apps-olx-products-sync]].
+- **OLX validates each advert when it receives it**; CloudCart pre-checks only price, image, mapped category and duplicates. See [[apps-olx-products-validation]].
 - **The OLX advert always uses the CloudCart product's own data** — there is no separate OLX title / description / image override per product. See [[apps-olx-products-formatting]].
 - **Permission**: standard apps permission scope.
 
@@ -68,4 +68,4 @@ The Products tab itself carries no app-level settings — those live on [[apps-o
 
 ## Open questions
 
-- Per-country OLX daily publish-limit / rate limits (verify).
+(none)

@@ -7,7 +7,7 @@ aliases: ["Order history tab", "Order audit log", "Order activity"]
 tags: [orders, order-details, history, audit-log]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -81,7 +81,7 @@ The **Recalculate lock** toggle (see [[orders-details-actions]]) writes two acti
 
 ### Auto-promotion saves write a status-change row
 
-When the **Auto-complete orders when paid & fulfilled** setting (`order_complete` on [[settings-cart]]) silently promotes `paid + fulfilled → completed` on save, the resulting status change writes a history row — so even silent promotions are traceable.
+When the **Automatic completion of the order** setting (`order_complete` on [[settings-cart]]) silently promotes `paid + fulfilled → completed` on save, the resulting status change writes a history row — so even silent promotions are traceable.
 
 ## Related
 

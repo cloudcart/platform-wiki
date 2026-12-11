@@ -1,10 +1,10 @@
 ---
 type: entity
 nav_path: "Entity → Site → Lifecycle"
-aliases: ["Site lifecycle", "Store lifecycle", "Site suspension", "Suspended store", "Site reactivation", "Account closure", "suspended_reason", "Store status", "Trial expiry", "Жизнен цикъл на магазина", "Спрян магазин"]
+aliases: ["Site lifecycle", "Store lifecycle", "Site suspension", "Suspended store", "Site reactivation", "Account closure", "suspended_reason", "Store status", "Trial expiry", "Past due store", "Expired store", "Delete account", "Жизнен цикъл на магазина", "Спрян магазин"]
 tags: [multistore, lifecycle, entity, core, suspension]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -14,75 +14,57 @@ source_count: 1
 
 ## Identity
 
-This aspect covers **where the Site is in its life** — the phases it travels from signup through active use, suspension, reactivation, and (rarely) account closure. The central rule: **suspension is reversible and preserves all data; account closure is irreversible.** A merchant can lapse, sit suspended for months, then return and reactivate with everything intact. There is no merchant-facing "delete Site" button.
+This aspect covers **where the Site is in its life** — the phases it travels from signup through active use, an unpaid or expired plan, suspension, reactivation, and closure. The central rule: **a lapsed or suspended store keeps all its data and can be brought back; erasure is final.** The test environment before Go live has its own page, [[site-entity-test-environment]].
 
 ## Aliases
 
 - **Suspended** (`status` / `suspended` flag) — the platform-set lapsed state.
 - **`suspended_reason`** — the free-text field describing why a Site was suspended.
 - **Reactivation** — flipping a suspended Site back to active once the cause is cleared.
-- **Account closure** — the support-led, irreversible full deletion of a Site.
+- **Account closure** — the owner's cancellation of every store on the account, followed by erasure.
 
 ## Key Attributes
 
 ### The phases
 
-1. **Signup** — the merchant signs up via the public registration flow. The platform creates the Site, assigns a Site ID, attaches the `<handle>.cloudcart.net` fallback domain, and starts the merchant on the free / Start Up [[plan|Plan]] (or the partner-network equivalent). The first day of the trial begins.
-2. **Active (trial)** — the merchant explores, adds products, configures settings. The free plan's auto-expiry rules apply (30 days inactivity for BG, 14 days for DE) — see [[plan]] lifecycle.
-3. **Active (paid)** — the merchant upgrades to a paid plan via [[plans-purchase]]. The Site is now on a paid subscription cycle (monthly / yearly / 2-year). [[settings-backups]] becomes available if the merchant also subscribes to the backups pack.
-4. **Suspended** — the platform sets the suspended state when the merchant lapses (causes below). Suspended storefronts serve a suspended-store page; the admin panel remains accessible for reactivation flows.
-5. **Reactivated** — the merchant clears the cause (pays the overdue invoice, upgrades the plan, etc.); the platform flips the status back to active and the storefront resumes serving normally. Existing data is intact.
-6. **Account closure** — full deletion of the Site is a CloudCart-support-led process. There is no merchant-facing "delete Site" button.
+1. **Signup** — the merchant signs up through the public registration on cloudcart.com. The platform creates the Site, assigns a Site ID, attaches the `<handle>.cloudcart.net` fallback domain, and starts the store on the free Start Up [[plan|Plan]] (or the partner-network equivalent), in the **test environment**. No plan purchase or card is part of signup.
+2. **Active (free plan)** — the merchant explores, adds products, configures settings. The free plan's inactivity rules apply ([[plans-free-expiry]]).
+3. **Active (paid)** — the merchant buys a plan in [[plans-purchase]] (monthly / yearly / 2-year) and can then **Go live**.
+4. **Past due** — a renewal charge failed. The **storefront keeps selling**; the admin redirects every page except billing, subscriptions, invoices, offers, contracts, settings, payment providers and logout to the Expired Subscription screen ([[expired-subscription-redirect]]). The retry schedule is on [[subscription-renewal-retry]].
+5. **Expired** — the grace after the missed renewal ran out ([[subscription-expiration]]), a cancelled plan reached its end date, or the free plan's inactivity window was reached. The storefront and the Storefront API **stop serving shoppers**; the admin stays behind the same takeover. Data is kept until the erasure date ([[expired-subscription-data-lifecycle]]).
+6. **Reactivated** — the merchant pays or buys a plan; the store serves again with its data intact.
+7. **Closure** — the owner deletes the account from the CloudCart Admin mobile app ([[mobile-admin-app-account-deletion]]): every store the account owns has its plan cancelled, keeps working to the end of the paid period, then expires and is erased later; renewing before the erasure brings the store back. A token with full access can start the same deletion ([[settings-pat-tokens-scopes]]). The web admin has no delete control; there an owner cancels the plan in [[subscriptions]]. Cases the app cannot automate (a contract, unpaid amounts, no subscription) go to the CloudCart team.
 
-### Test environment (sandbox) until Go live
+### Test environment until Go live
 
-A store created through signup starts in the test environment. There, checkout accepts an order only when its email is the **store owner's** email:
+A new store takes orders only from the owner's e-mail until **Go live**, which needs a paid plan, happens once and deletes the test orders and customers. Full rules: [[site-entity-test-environment]].
 
-- **Compared email:** the login email of the owner administrator (not the store's contact email, not a moderator's). The comparison is exact, letter case included; a changed owner email may take up to an hour to apply (verify).
-- **Checked email:** the email submitted with the order form, or else the email of the customer on the cart: a logged-in customer's account email, or the email a guest typed.
-- **Where it applies:** the final checkout step (any payment method, cash on delivery and bank transfer included) and the Fast Order app's order form. Any other email gets, on the email field, *"Този магазин е в тестова среда. Поръчки се приемат само от акаунти с имейла на собственика на магазина."* Orders created in the admin are not checked.
-- **Customer emails** follow the plan's `test_mail` switch, not the test environment ([[order-pipeline-known-edge-cases]]).
+### Suspension
 
-**Go live** ([[dashboard]] → **Go live** step) is allowed once, only from a paid plan, and cannot be undone. It switches the test environment off and deletes the test data: all orders with their payments, history, returns and carts, all customers with their addresses, saved cards, wallet balances and social logins, and the analytics data. Products, categories, content, settings and marketing subscribers are not in the deletion list. The plan's next billing date moves forward by the days since the plan subscription started, up to 30.
+Suspension is separate from an unpaid plan: it is a flag CloudCart sets on a store, with a free-text `suspended_reason`, typically for a terms-of-service violation. A suspended store's storefront shows a store-unavailable page; the admin stays reachable. CloudCart support lifts the suspension, and the store returns with its data intact. There is no automated abuse-detection suspension in the core platform.
 
-### Suspension causes
+An unpaid or expired plan is **not** a suspension: it follows the Past due → Expired path above, where the admin is redirected first and the storefront closes only at Expired.
 
-The platform tracks suspension with a `suspended` flag and a free-text `suspended_reason` string. Documented causes:
+### Carts and data survive
 
-- **Trial expired** — free plan ran past its inactivity window (30 days BG / 14 days DE).
-- **Unpaid plan** — 5 consecutive renewal-payment failures on the active subscription, per [[plan]] lifecycle.
-- **Plan downgrade** — the merchant drops to a plan whose constraints the Site is over (excess products / customers / etc.); new additions are gated but existing data isn't auto-deleted.
-- **Manual admin action** — CloudCart support suspends for terms-of-service violations.
-
-The `suspended_reason` field is free-text, so support can set any custom reason. There is no automated abuse-detection suspension wired into the core platform — abuse / fraud / spam triggers are handled out-of-band by support reviewing alerts and manually suspending.
-
-### Suspension is reversible; deletion is not
-
-Suspension preserves all data — the merchant can return weeks or months later, settle the dispute, and reactivate. Account closure (rare) is irreversible and triggers cascade-deletion of all data tied to the Site.
-
-### Suspension keeps data; the admin remains accessible
-
-A suspended Site does NOT lose data. The storefront serves a suspended-store page (so customers see "this store is currently unavailable"), but the admin remains accessible so the merchant can pay the overdue invoice, upgrade the plan, or contact support to lift the suspension. Reactivation is immediate on cause-clearing — the storefront resumes serving normally.
-
-### Suspension preserves in-flight carts
-
-Carts are NOT deleted on suspension. During the suspension window, customers attempting checkout see the suspended-store page; when the merchant reactivates the Site, customers (if they revisit within the cart's TTL — see [[cart]]) find their cart intact and can complete checkout.
+Nothing is deleted when a plan goes Past due or Expired, or when a store is suspended. Carts stay; a customer who returns after reactivation (within the cart's lifetime — see [[cart]]) finds the cart intact. Data is erased only by the long-term erasure after expiry ([[subscription-expiration]]).
 
 ## Where it appears
 
 - [[plans]] / [[plans-purchase]] — upgrade flow that moves the Site from trial to paid and reactivates after a billing lapse.
-- [[settings-backups]] — backups pack becomes available on the paid phase.
-- [[account]] — billing identity whose lapse triggers suspension.
-- [[settings-general]] — Site identity remains editable while suspended (admin stays accessible).
+- [[account]] — the owner's billing identity.
+- [[expired-subscription]] — the admin takeover for a past-due or expired plan.
 
 ## Related
 
 - [[site]] — hub.
-- [[plan]] — trial-expiry windows + the 5-failed-renewal suspension trigger live on the Plan lifecycle.
+- [[plan]] — free-plan expiry and renewal rules.
+- [[site-entity-test-environment]] — test environment and Go live.
 - [[account]] — the owning Account; closure is account-level.
-- [[cart]] — in-flight carts survive suspension (subject to the cart TTL).
+- [[mobile-admin-app-account-deletion]] — the owner's Delete account action.
+- [[cart]] — in-flight carts survive (subject to the cart lifetime).
 - [[backup]] — closure / migration data is recovered via a support-requested backup snapshot.
-- [[merchant-subscription-lifecycle]] — the subscription states that drive suspension.
+- [[merchant-subscription-lifecycle]] — the subscription states behind Past due and Expired.
 
 ## Open Questions
 

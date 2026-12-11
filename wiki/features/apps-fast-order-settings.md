@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → Fast Order → Settings"
 route_name: apps.fast_order.settings
 route_path: /admin/apps/fast_order/settings
-aliases: ["Fast Order Settings", "Quick Order config"]
+aliases: ["Fast Order Settings", "Quick Order config", "Quick order settings", "Бърза поръчка настройки"]
 tags: [apps, others, fast-order, settings, conversion]
 plan_gates: ["checkout"]
 created: 2026-05-21
-updated: 2026-05-26
+updated: 2026-12-11
 source_count: 4
 ---
 # Fast Order → Settings
@@ -24,13 +24,21 @@ Sidebar → Apps → Fast Order → **Settings tab**. Route: `/admin/apps/fast_o
 
 ### Configuration
 
-| Field | Notes |
-|---|---|
-| **Button title** (`button_title`) | The text shown on the storefront's Fast Order button (default: localised `fast_order.info.title`). |
-| **Display on product pages** | Toggle the button visibility per page type. |
-| **Default order status** | What status to set on new fast-orders (typically Pending). |
-| **Default payment method** | Auto-set on new fast-orders (typically COD). |
-| **Required fields** | Customer fields required in the fast-order popup (Name / Phone / Address minimum). |
+The tab has one box, **Quick order settings**, and saves exactly these fields (English admin labels):
+
+| Field (admin label) | Key | Notes |
+|---|---|---|
+| **Require phone** | `require_phone` | Switch: adds a required phone field to the popup. |
+| **Require first name** | `require_first_name` | Switch. |
+| **Require last name** | `require_last_name` | Switch. E-mail is always asked; there is no address field. |
+| **Title of the quick order start button** | `button_title` | The storefront button on the product page (empty: the localised default `fast_order.info.title`). Required while the app is active. |
+| **Title of the quick order complete button** | `finish_button_title` | The confirm button inside the popup. Required while the app is active. |
+| **Name of the Facebook Pixel event when customer starts the Quick order** | `initiate_checkout_method_name` | `InitiateCheckout` or `InitiateFastCheckout`. |
+| **Name of the Facebook Pixel event when customer ends the Quick order** | `initiate_purchase_method_name` | `Purchase` or `FastPurchase`. |
+| **Text to tell users what is a "Quick order"** | `fast_order_description` | Rich-text intro at the top of the popup. |
+| **The text that will be displayed after the order is finished** | `order_made_message` | Shown in the success panel. |
+
+There is no order-status, payment-method or page-placement setting: every Fast Order is created Pending with cash on delivery ([[apps-fast-order-payment-cod]]), and the button shows on product pages only. The Bulgarian admin labels of these fields are kept in the admin's translations, not in the code; the storefront Bulgarian name of the app is *Бърза поръчка*.
 
 ### Render output
 
@@ -113,9 +121,9 @@ The merchant configures both as rich-text via the settings page; both are saved 
 
 The settings page itself has NO plan check — the merchant can configure Fast Order settings on any plan. The plan gate (the platform code) fires only when a customer attempts to place a Fast Order. So a frozen / suspended store's Fast Order button still renders but submission fails with *"Checkout disabled"*. See [[apps-fast-order]] § "Plan-tier gate".
 
-### No CAPTCHA / anti-spam in this app
+### No CAPTCHA setting
 
-The Fast Order settings page does NOT expose any CAPTCHA toggle, reCAPTCHA configuration, or rate-limit knob. The submit endpoints validate the form fields and the banned-customer state but do not gate on bot-detection. Merchants who need anti-spam protection on this flow should add it upstream (Cloudflare WAF / bot management on their account).
+The Fast Order settings page has no CAPTCHA or reCAPTCHA setting.
 
 ## Open questions
 

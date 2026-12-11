@@ -7,7 +7,7 @@ aliases: ["Subscription renewal retry", "Renewal retry schedule", "Failed renewa
 tags: [subscriptions, renewal, retry, backoff, billing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -17,7 +17,7 @@ source_count: 0
 
 ## Purpose
 
-This aspect documents the **automatic retry pipeline** that fires when a recurring renewal charge fails: the 5-attempt backoff schedule (2 / 3 / 4 / 5 days), the daily renewal-pipeline gating conditions, the daily `expire:subscriptions` sweep that finally flips Past-due rows to Expired, and the important distinction between "auto-retry stopped" and "subscription expired" — they are NOT the same event.
+This aspect documents the **automatic retry pipeline** that fires when a recurring renewal charge fails: the 3-attempt schedule (days 0, 3 and 7), the daily renewal-pipeline gating conditions, the daily `expire:subscriptions` sweep that finally flips Past-due rows to Expired, and the important distinction between "auto-retry stopped" and "subscription expired" — they are NOT the same event.
 
 ## Where to find it
 
@@ -41,19 +41,17 @@ There are no editable fields for retry behaviour. The visible indicator is the *
 
 ## Business rules
 
-### Renewal retry schedule (up to 5 attempts, backoff)
+### Renewal retry schedule (up to 3 attempts)
 
-When a renewal charge fails, the platform increments `failed_attempts` and schedules the next attempt on a fixed backoff. The daily renewal pipeline picks up subscriptions with `failed_attempts < 5`:
+When a renewal charge fails, the platform increments `failed_attempts` and schedules the next attempt on a fixed backoff. The daily renewal pipeline picks up subscriptions with `failed_attempts < 3`:
 
 | `failed_attempts` value after this attempt | Days waited since `last_try_at` |
 |---------------------------------------------|----------------------------------|
 | 1 (initial attempt failed) | (no wait — initial attempt fires the day `next_billing_date <= today`) |
-| 2 | 2 days after attempt 1 |
-| 3 | 3 days after attempt 2 |
-| 4 | 4 days after attempt 3 |
-| 5 | 5 days after attempt 4 |
+| 2 | 3 days after attempt 1 |
+| 3 | 4 days after attempt 2 |
 
-So a subscription that fails on day 0 retries on day 2 (attempt 2), day 5 (attempt 3), day 9 (attempt 4), and day 14 (attempt 5). After the 5th attempt fails (`failed_attempts = 5`), the auto-retry loop **stops** — the subscription stays Past due, NOT Expired.
+So a subscription that fails on day 0 retries on day 3 (attempt 2) and day 7 (attempt 3). After the 3rd attempt fails (`failed_attempts = 3`), the auto-retry loop **stops** — the subscription stays Past due, NOT Expired.
 
 ### Renewal pipeline gating
 
@@ -62,7 +60,7 @@ The background renewal pipeline picks up subscriptions where:
 - `next_billing_amount > 0`
 - `lta_contract_id IS NULL` (reseller-flagged / LTA-contract subscriptions go through a separate pipeline — see [[subscriptions-feature-types]])
 - Status is Active or Past due
-- `failed_attempts < 5`
+- `failed_attempts < 3`
 - `DATE(next_billing_date) <= today`
 - `last_try_at` is null OR last try was at least N days ago (per the retry schedule above).
 
@@ -70,12 +68,12 @@ These constraints mean a subscription that's overdue by exactly 1 day will retry
 
 ### Auto-retry stopping is NOT the same event as Expired
 
-This is the most common merchant confusion. After `failed_attempts = 5`:
+This is the most common merchant confusion. After `failed_attempts = 3`:
 
 1. The auto-retry loop **stops** — the platform will not attempt any more charges automatically.
 2. The status stays **Past due** — NOT yet Expired.
-3. The merchant can still manually click **Renew** (see [[subscriptions-feature-actions]]) to fire a fresh charge — manual Renew bypasses the `failed_attempts < 5` gate.
-4. The status only flips to **Expired** when the daily `expire:subscriptions` sweep finds the subscription with `next_billing_date <= now - 1 month` (typically ~30 days after the first failed renewal).
+3. The merchant can still manually click **Renew** (see [[subscriptions-feature-actions]]) to fire a fresh charge — manual Renew bypasses the `failed_attempts < 3` gate.
+4. The status only flips to **Expired** when the daily `expire:subscriptions` sweep finds the subscription with `next_billing_date` 10 days in the past (1 month for subscriptions under a long-term contract).
 
 Until the sweep runs, the merchant has a window to update [[billing-cards]] and click manual Renew. After the sweep flips Expired, the manual Renew still works (it tries a fresh charge from scratch) — see [[subscriptions-feature-status-state-machine]] for the Expired-to-Active transition.
 
@@ -83,14 +81,14 @@ Until the sweep runs, the merchant has a window to update [[billing-cards]] and 
 
 A daily background sweep checks every subscription and flips terminal-state subscriptions to Expired:
 
-- **For non-Canceled subscriptions** (Past due, Active-but-overdue): Expired when `next_billing_date <= now - 1 month`. The full month grace window gives the merchant time to react after the per-attempt failure emails.
-- **For Canceled subscriptions**: Expired when `next_billing_date <= yesterday`. Cancelled subscriptions don't need a grace window — they expire the day after their paid period ends.
+- **For non-Canceled subscriptions** (Past due, Active-but-overdue): Expired when `next_billing_date` is 10 days in the past. The 10-day window gives the merchant time to react while the subscription shows Past due (the platform sends no email per failed attempt).
+- **For Canceled subscriptions**: Expired when `next_billing_date <= today`. Cancelled subscriptions don't need a grace window — they expire when their paid period ends.
 
-The sweep is daily — there is no merchant-visible "this will expire tonight" warning beyond the per-attempt failure emails and the [[expired-subscription]] takeover screen that appears when the Plan subscription expires.
+The sweep is daily — there is no merchant-visible "this will expire tonight" warning beyond the Past due status on [[subscriptions]] and the [[expired-subscription]] takeover screen, which locks the admin from the Plan subscription's first failed renewal.
 
-### Per-attempt failure emails — one per retry
+### No email after a failed attempt
 
-Each retry attempt that fails fires a notification email (one per attempt, on the 2 / 3 / 4 / 5 / 5-day backoff schedule). There is NO separate "you entered Past Due" status-change notification — the merchant only learns about Past due via the per-attempt failure emails. See [[subscriptions-feature-notifications-pricing]] for the full notification surface.
+The platform sends no email of its own when a retry fails or the subscription turns Past due; the failure shows as the Past due status and the failed-attempt count on [[subscriptions]] and as a declined row on [[details-billing]]. See [[subscriptions-feature-notifications-pricing]] for the full notification surface.
 
 ### Manual Renew bypasses the schedule
 
@@ -105,9 +103,9 @@ When a subscription was bought with promo / first-cycle pricing, the **second** 
 - [[subscriptions]] — hub.
 - [[subscriptions-feature-status-state-machine]] — what Past due and Expired mean.
 - [[subscriptions-feature-actions]] — manual Renew that bypasses the schedule.
-- [[subscriptions-feature-notifications-pricing]] — per-attempt failure emails.
+- [[subscriptions-feature-notifications-pricing]] — subscription notifications.
 - [[billing-cards]] — saved card used for the retry charge.
-- [[expired-subscription]] — takeover screen after the sweep flips Plan subscriptions to Expired.
+- [[expired-subscription]] — takeover screen while a Plan subscription is Past due or Expired.
 
 ## Open questions
 

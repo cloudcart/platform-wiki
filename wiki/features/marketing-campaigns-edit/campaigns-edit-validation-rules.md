@@ -7,7 +7,7 @@ aliases: ["Campaign edit validators", "Pre-flight checks", "Save cascade", "Max 
 tags: [marketing, campaigns, edit, validation, business-rules]
 plan_gates: ["campaigns", "viber_messages"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -76,7 +76,7 @@ On failure the merchant stays on the editor with an error toast; the offending b
 
 ### Pre-start confirmation modal
 
-Before Draft → Active the merchant sees: *"Clicking the 'Start Campaign' button will launch your chosen campaign, and you won't be able to edit it once it's started."* Wording is cautious — Regular campaigns become immutable once started; Automated can be paused (Inactive) and re-edited.
+Before Draft → Active the merchant sees: *"Clicking the 'Start Campaign' button will launch your chosen campaign, and you won't be able to edit it once it's started."*
 
 ### Save-as-draft is always permitted
 
@@ -98,9 +98,9 @@ Any throw rolls back the whole transaction.
 
 ### Trigger-segment swap, auto-archive, banned-reason, permissions
 
-- **Swap rules:** Draft = free; Active = dropdown disabled (segment locked); Inactive = swap allowed but must re-activate. `campaigns.save-trigger-segment` refreshes after the inline side-panel returns. See [[campaigns-edit-step-2-trigger]].
+- **Swap rules:** Draft = free; Active = dropdown disabled (segment locked); Inactive = swap allowed but must re-activate. See [[campaigns-edit-step-2-trigger]].
 - **Auto-archive on completion** — Regular campaigns finish into `progress=completed` + `archived_at=now`; surface in [[marketing-campaigns-archive|Archived]]. Automated campaigns don't auto-archive.
-- **Banned-reason badges block re-save** — suspended channel / deleted segment renders badges that open [[marketing-campaigns-banned-info]]; must fix before re-saving.
+- **Banned-reason badges block re-save** — a suspended or missing channel, or an **inactive trigger segment** (with the segment's own reasons), renders badges that open [[marketing-campaigns-banned-info]]; must fix before re-saving.
 - **Permissions** — the campaign-edit endpoint gates both reading and saving by the campaign-edit permission.
 
 ### Maximum action steps per campaign
@@ -116,15 +116,15 @@ See [[campaigns-edit-step-3-actions]].
 
 ### Repeat / use_exists_subscribers / dynamic_tags tri-state-safe
 
-Save validates these three switches as strict booleans (`true|false|1|0|"1"|"0"`). Anything else returns *"Field accepted only true, false, 1, 0, '1', and '0'"*. Vue UI emits booleans cleanly; custom-API callers must respect this.
+Save validates these three switches as strict booleans (`true|false|1|0|"1"|"0"`). Anything else returns *"Field accepted only true, false, 1, 0, '1', and '0'"*.
 
 ### `dynamic_tags` quietly forces to 0 when the segment doesn't support it
 
 The *Dynamic generated tags from segment condition* switch (see [[campaigns-edit-step-3-actions]]) is cross-checked server-side. If the segment lacks dynamic-tag-capable conditions (e.g., abandoned-cart product conditions), the saved value is **forced to 0** regardless of UI state.
 
-### Channel credit pre-check is on Start, not on Save draft
+### Channel credit check runs on every editor save
 
-**Save draft** skips the channel credit check. **Start** compares the segment's members with that channel type (a phone for SMS / Viber, consent aside) with the credits left. If short: *"You do not have enough credits for {channel name}"* — activation fails, campaign stays Draft.
+**Save draft** and **Start campaign** send the campaign through the same save validation, so the credit check runs on both. For each step on a channel with a numeric allowance, the segment's members that have that channel (a phone for SMS / Viber, consent aside) are compared with the credits left. If short: *"You do not have enough credits for {channel name}"* on the step, and the save stops (the campaign stays as it was).
 
 ### Plan-tier campaign quota enforced on creation, not on edit
 

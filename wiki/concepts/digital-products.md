@@ -7,7 +7,7 @@ aliases: ["Digital products", "Downloadable products", "Virtual products", "Sell
 tags: [digital, downloadable, products, product-type, concepts, hub]
 plan_gates: ["digital_products"]
 created: 2026-06-11
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 # Digital & downloadable products
@@ -32,7 +32,7 @@ A **digital product** is a non-physical item — a downloadable file (e-book, so
 
 ## Contrasts
 
-- **Digital vs physical.** Physical = shipped, has weight / stock / waybill; digital = delivered electronically, no shipping step.
+- **Digital vs physical.** Physical = shipped, has weight and waybill; digital = delivered electronically, no shipping step. Stock works the same for both: a digital product can have **Track inventory** on, and then its quantity (a seat or licence count) goes down with each order like any product's and stops sales at zero unless continue-selling is on ([[inventory-decrement-timing]]).
 - **file vs page mode.** `file` = a downloadable asset; `page` = gated content / access (closer to a membership).
 - **Type vs variants.** "Digital" is a product *type*; a digital product has a single variant and cannot have [[products-variants-options|variants]].
 - **Digital file vs attached file.** Any product can carry attached files (a manual, a data sheet) with a **Publish file** switch. A published one downloads at `/download/product/public/…` (`site.download.public`). An unpublished one shows only on the buyer's order page and thank-you page, through a link carrying the order's hash (`site.download.private.hash`); `site.download.private` without the hash works only for a signed-in buyer of that product. These are not a digital product's download.
@@ -56,5 +56,4 @@ A **digital product** is a non-physical item — a downloadable file (e-book, so
 ## Open Questions
 
 - (Resolved) File limits, types and download access — see [[products-digital]]: up to 5 files, any file-manager type up to 1024 MB, no download cap or expiry.
-- Whether digital products track stock (verify).
 - (Resolved) The "membership" option is **not** a distinct type — it creates a digital product with `type_digital = page` via the [[apps-membership]] app; see [[products-digital]].

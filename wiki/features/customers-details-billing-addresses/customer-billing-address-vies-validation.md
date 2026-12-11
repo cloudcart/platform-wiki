@@ -3,11 +3,11 @@ type: feature
 nav_path: "Customers → Customer details → Billing addresses → VIES validation"
 route_name: customers-billing-addresses
 route_path: /admin/customers/details/:id/billing-addresses
-aliases: ["VIES VAT check", "EU VAT validation", "Company VAT validation", "VIES 7-day cache", "Invalid company tax"]
+aliases: ["VIES VAT check", "EU VAT validation", "Company VAT validation", "VIES 7-day cache", "Invalid Company VAT or TAX ID"]
 tags: [customers, addresses, billing, vat, vies, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,13 +17,13 @@ source_count: 4
 
 ## Purpose
 
-The EU VIES (VAT Information Exchange System) check the platform runs against the `company_vat` field on a billing address. It validates that the supplied VAT number is registered with the customer's EU member state. Despite older docs implying VIES only runs at checkout, the platform actually runs VIES at **save time** on the billing address — when four gating conditions all hold.
+The EU VIES (VAT Information Exchange System) check the platform runs against the `company_vat` field on a billing address. It validates that the supplied VAT number is registered with the customer's EU member state. The check runs whenever a billing address with a company VAT number is saved — in the admin panel, in the storefront account and in the checkout's address step — and every EU country, Bulgaria included, is checked through VIES.
 
 ## Where to find it
 
 The check runs transparently — there is no merchant-facing screen for it. Outcomes surface as:
 
-- A field-level validation error on `company_vat` (e.g. *"Invalid company tax"*) when the save is rejected.
+- A field-level error on the VAT field when the save is refused: *"Invalid Company VAT or TAX ID"* (Bulgarian: *"Невалиден ИН по ЗДДС"*).
 - A successful save with the validated VAT data persisted to the address row (when the check passes).
 - A successful save with `vies.valid = false` persisted to the row (when the platform stores anyway — see Business rules below).
 
@@ -32,7 +32,7 @@ The merchant configures the master switch under [[settings-cart]] → `checkout_
 ## What the merchant can do here
 
 - Turn VIES enforcement ON / OFF globally via the `checkout_validate_company_vat` setting on [[settings-cart]].
-- Save a billing address — the platform decides at save-time whether to call VIES based on the four gating conditions.
+- Save a billing address — the platform decides at save-time whether to call VIES based on the conditions below.
 - Re-save the same address within 7 days — the cached VIES result is reused.
 - Force a VIES refresh — change the VAT number (the validator treats VAT as "dirty") OR wait 7 days and re-save.
 
@@ -52,33 +52,27 @@ The merchant configures the master switch under [[settings-cart]] → `checkout_
 
 ## Business rules
 
-### Four gating conditions (ALL must hold)
+### When the check applies (ALL must hold)
 
-VIES runs at save-time when:
+The check applies when:
 
 1. `checkout_validate_company_vat` on [[settings-cart]] is ON.
 2. `company_vat` has a non-empty value.
-3. The address `country_iso2` is in the EU country list (config `vat.EU`).
-4. The first 2 characters of the VAT number match the country code. **Special case:** Greece uses `EL` as the VAT prefix instead of `GR`.
+3. The address country is in the EU list. Great Britain, Switzerland and other non-EU countries are not checked at all.
 
-If any one of these fails, VIES is skipped silently. A non-EU country, an empty VAT, the setting OFF, or a mismatched prefix all bypass the call.
+If any one of these fails, there is no check. Within the EU, the VAT number must also start with the address country's code (Greece: `EL`); a number with another prefix is not sent to VIES and counts as not confirmed.
 
 ### Outcomes
 
-| VIES result | Persisted `vies.valid` | Save accepted? |
-|-------------|------------------------|----------------|
-| `valid: true` | `true` (plus name + address + checkDate) | Yes — row saves silently. |
-| `valid: false` | `false` | **Depends on endpoint** — see "Two endpoints, two behaviours" below. |
-| Service unreachable (an error) | `false` (defaults) | Yes — exception is swallowed, row saves with default `valid: false`. |
+| VIES result | Address forms (admin panel, storefront account, checkout) | Stored `vies.valid` |
+|---|---|---|
+| Confirmed valid | Saved | `true`, with the registered name and address |
+| Not valid, or wrong prefix | **Refused** with the VAT error | — |
+| VIES unreachable | **Refused** with the same error: a number VIES cannot confirm counts as not confirmed | — |
 
-### Two endpoints, two behaviours
+So with the switch ON, a buyer cannot complete the checkout's address step with an EU company VAT number that VIES does not confirm at that moment; turning `checkout_validate_company_vat` OFF removes the check everywhere. The admin panel and the classic checkout apply the check on every save; the [[checkout-v2|new checkout]] applies it when the number or the country changed since the address was last saved.
 
-The save itself does NOT fail at the saving-hook level when VIES returns invalid — the result is stored and the hook returns. The actual reject behaviour depends on the calling endpoint's form-validator path:
-
-- **Admin REST endpoint** (`POST /admin/api/core/customers/billing-address` from the panel) — runs the `vat_validation` extension, which rejects the save with *"Invalid company tax"* (`sf.err.invalid.company_tax`) when VIES returns invalid.
-- **JSON-API v2** — does NOT run the `vat_validation` extension; stores the data with `vies.valid = false` and returns 200. The merchant can create an invalid-VAT B2B record this way — the block kicks in only at checkout.
-
-So JSON-API v2 still stores invalid VATs, deferring the block to order placement.
+Writes through JSON-API v2 do not run the form check: the address is stored and the platform's own lookup records `vies.valid = false` when VIES does not confirm it.
 
 ### 7-day cache + re-collect rules
 
@@ -92,13 +86,9 @@ If `company_vat` is dirty (changed since last save), OR the previous result was 
 
 Before VIES is called, the validator confirms the VAT number's first 2 characters match the address country code. A French address with a `DE`-prefixed VAT is rejected before VIES is even called. Greece is the lone exception — its VAT prefix is `EL`, not `GR`.
 
-### VIES does NOT run at checkout time anymore (correction)
-
-Earlier docs implied VIES only ran at checkout. The platform now runs VIES at billing-address save when the four gating conditions hold. The setting name `checkout_validate_company_vat` is historical — the actual check is at the address layer, not at order placement. Order placement re-uses whatever the address-level VIES has stored (subject to the 7-day cache rule).
-
 ## Programmatic access
 
-API writes go through the JSON-API v2 path described in [[customer-billing-address-api]]. The four gating conditions and the 7-day cache apply identically to API writes — but the validator path differs between the admin REST endpoint and JSON-API v2 (see "Two endpoints, two behaviours" above).
+API writes go through the JSON-API v2 path described in [[customer-billing-address-api]]. The same conditions and the 7-day cache apply to the stored result; the refusal on save applies only to the address forms (see Outcomes).
 
 ## Related
 

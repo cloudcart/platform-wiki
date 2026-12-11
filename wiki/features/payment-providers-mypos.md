@@ -7,7 +7,7 @@ aliases: ["myPOS", "MyPOS", "Mypos", "myPOS Europe", "myPOS Virtual Checkout", "
 tags: [paymentproviders, payment-providers, mypos, card-gateway, bulgaria, cross-border, popular]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 # myPOS
@@ -77,7 +77,7 @@ Not covered here:
 
 - Wallet balance, payouts, and transaction reporting — these are in myPOS's own portal (`www.mypos.eu`), not in CloudCart.
 - The order details Refund button itself — see [[orders-payment-refund]].
-- The customer's saved-cards panel — see [[customers-details-payments]].
+- The customer's saved cards — shown to the customer at the checkout's payment step ([[checkout-step-payment]]); the admin has no saved-card view.
 - Storefront rendering of the checkout button — see [[checkout-flow]].
 
 ## Related
@@ -86,7 +86,7 @@ Not covered here:
 - [[settings-payment-providers]] — global payment-providers list where myPOS is installed / uninstalled.
 - [[orders-payment-refund]] — initiates a refund through myPOS from the order details page (see [[mypos-refund-sync]]).
 - [[orders-payment-manual]] — manual payment entry (offline / outside myPOS).
-- [[customers-details-payments]] — saved-card management for individual customers (see [[mypos-save-card]]).
+- [[customers-details-payments]] — the customer's payment transactions (saved cards: [[mypos-save-card]]).
 - [[payment-providers-borica-way4]] — alternative for merchants with a traditional Bulgarian bank contract.
 - [[payment-providers-cloudcart-pay]] — CloudCart's own card gateway.
 - [[payment-provider]] — entity definition.

@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Payment Providers → Borica Way4 → Payment lifecycle & 3DS"
+nav_path: "Settings → Payment methods → Borica Way4 → Payment lifecycle & 3DS"
 route_name: apps.borica_way4.overview
 route_path: /admin/payment-providers/borica_way4
 aliases: ["Borica 3DS", "Borica MPI_OW_APGW", "Borica IPN", "Borica return URL", "Borica P_SIGN", "Borica status codes", "Borica RC", "Borica NONCE", "Borica purchase flow"]
 tags: [paymentproviders, payment-providers, borica-way4, lifecycle, 3ds, ipn, status-codes]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 

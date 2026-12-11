@@ -7,16 +7,16 @@ aliases: ["Google Search Console", "GSC", "Search Console", "Google Webmasters"]
 tags: [apps, google, seo, verification, search]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 # Google Search Console
 
 ## Purpose
 
-**Google Search Console (GSC)** integration — connects the storefront to Google's webmaster portal where Google reports indexing status, search queries that drove traffic, crawl errors, mobile usability issues, structured data validation, sitemaps, and security alerts. Essential for SEO monitoring.
+**Google Search Console (GSC)** is Google's portal for a site's indexing status, search queries, crawl errors, sitemaps and security alerts.
 
-The integration's primary function is **site verification** — adding the merchant's storefront to their GSC property so Google trusts the domain ownership.
+The app's one function is **site verification**: it prints Google's verification meta tag on the storefront so Google accepts that the merchant owns the site.
 
 ## Where to find it
 
@@ -24,109 +24,72 @@ Sidebar → Apps → install → **Google Search Console**. See [[apps-google-se
 
 ## What the merchant can do here
 
-- Configure GSC verification.
-- Inject a verification meta tag into the storefront's `<head>` (via the `getMeta` method).
-- View verification status.
+- Install the app, paste Google's verification meta tag on [[apps-google-search-console-settings]], and switch the app on with **Enable** at the top of its screen. A fresh install starts **disabled**, and the tag is served only while the app is installed and enabled.
+- Switch the app off with **Disable**, which removes the tag from the store (and Google then revokes the verification, below).
 
 ### What the merchant CANNOT do here
-- View search analytics data — that's in the GSC console at search.google.com/search-console.
-- Submit sitemaps from here — done in GSC console.
-- Get search-query reports inside CloudCart — read-only outside CloudCart.
+
+- Read Search Console data, submit sitemaps or request indexing in CloudCart: all of that is done at search.google.com/search-console. The app makes no connection to the merchant's Google account and pulls no data.
 
 ## Settings & fields
 
-The Manager exposes:
-- `getMeta` — returns the verification meta tag string (e.g., `<meta name="google-site-verification" content="..." />`) that CloudCart injects into the storefront's `<head>`.
-- the configured check — verification-tag presence check.
-
-### Verification methods
-
-Google Search Console itself supports several verification methods (meta tag, HTML file, DNS TXT, Google Analytics property), but **CloudCart's GSC app only implements the meta-tag method**. The other methods are not supported here — to use DNS or file-upload verification the merchant must do that work outside CloudCart (the file would need to be served by the storefront infrastructure; a DNS TXT goes wherever the domain's DNS is hosted, which is **Manage DNS** for a domain on CloudCart's nameservers, see [[settings-domains-dns-cloudflare]]).
+One field, `meta_tag`: the whole tag Google shows, e.g. `<meta name="google-site-verification" content="ABC123" />`. It is required while the app is enabled (*"Meta tag is required"*) and must parse as HTML in the page head: the bare code (`ABC123`) or random text is refused with *"Code must be a valid HTML"*. The storefront prints exactly what was saved. See [[apps-google-search-console-settings]].
 
 ## Business rules
 
-### Sets the verification tag
+### What the tag verifies
 
-When the merchant configures the verification code (provided by GSC), CloudCart injects it as a meta tag on EVERY storefront page. Google's crawler reads the tag and confirms ownership.
+The tag goes into the `<head>` of every page of the classic storefront. Google's rules for this method: it verifies a **URL-prefix** property (for example `https://www.store.com/`), checking the home page a signed-out visitor reaches; a **Domain** property (`store.com`, all hosts and protocols) can be verified only with a DNS TXT record. A DNS record goes wherever the domain's DNS is hosted: **Manage DNS** for a domain on CloudCart's nameservers ([[settings-domains-dns-cloudflare]]), otherwise at the registrar or DNS provider. That DNS route is the one for a Domain property and for any further property.
 
-### One verification at a time
+### Redirects: which host carries the tag
 
-Each GSC property requires one verification method. Multiple methods can verify the same property (redundancy).
+A request on the `www` variant or any other domain of the store gets a 301 to the same path on the **primary domain** ([[settings-domains-primary]]). Google looks for the tag on the page a signed-out visitor is redirected to, and follows redirects within the same domain (the `www` variant to the bare host and back) but not to another domain. So the tag it finds is the one on the primary domain's home page, and a URL-prefix property for another domain of the store that redirects to the primary is verified by DNS instead. The property that matches the store's pages in Search Console is the primary domain's URL prefix, or a Domain property.
 
-### Required for many SEO actions
+### One tag per store
 
-Once verified, the merchant can:
-- Submit sitemaps to Google for faster indexing.
-- See Performance reports (queries, clicks, impressions).
-- See Coverage / Indexing reports.
-- Set up email alerts for security / manual-action issues.
+The app stores one tag. A further property that needs a different tag is verified by DNS. A verification file at the store's address root is not possible: the store serves only its own fixed root files ([[storefront-arch-root-files-and-pwa]]).
+
+### Google Analytics and Tag Manager methods
+
+Google's Analytics and Tag Manager verification methods look for Google's own snippet in the page, with the same Google account owning both. On a CloudCart store the Analytics and Tag Manager tags are written by the store's shared app script, not as Google's head snippet ([[apps-google-analytics]], [[apps-google-tags]]); the meta tag of this app is the method the platform provides for.
+
+### Which copy of the page Google checks
+
+Google's verifier identifies itself as a crawler, and crawlers get the store's cached **crawler copy** of a page, kept 1–2 days; guests get a 20-minute copy, and a browser signed in to the admin always gets a fresh page ([[storefront-arch-caching-invalidation]]). So right after the tag is saved, or the app enabled, the merchant's own view shows the tag while Google can still be served an older home page without it, until that copy expires. The Admin GraphQL `purgeStorefrontCache` drops the cached copies at once ([[admin-graphql-api]]).
+
+### Keeping the verification
+
+Google re-checks the tag periodically. Disabling or uninstalling the app removes it from freshly rendered pages; when Google can no longer find it, the property's verification lapses after Google's grace period.
+
+### Indexing does not depend on the app
+
+The app only proves ownership to Google. The store's pages, `robots.txt` and sitemap (`/sitemap.xml`) are served whether or not it is installed, and nothing in CloudCart's indexing waits for it. Search Console adds the reports and the sitemap submission on Google's side ([[seo-search-console-indexing]]).
+
+### Nitrogen storefronts
+
+The tag is printed by the classic storefront's page layout. The Storefront API does not hand it out, so a domain served by a Nitrogen storefront carries it only if the storefront's own code adds the tag to its head; otherwise that domain is verified by DNS ([[headless-legacy-vs-nitrogen]]).
+
+### Language sites (Multilang)
+
+Each language site of [[apps-multilang]] is its own store with its own apps and settings. A sister site carries a verification tag only when this app is installed, enabled and filled on that site's own admin; the master's tag is not copied ([[apps-multilang-create-step]]).
+
+### Marketing setup checklist
+
+The Search Console step of the Marketing setup checklist ([[marketing]]) is marked done when a verification is set, even if the merchant did not tick it.
 
 ### Permission
 
-Standard apps permission scope.
+Installing and editing need the **Apps** permission.
 
 ## Related
 
 - [[apps]] — App Store.
-- [[apps-google-search-console-settings]] — settings sub-page.
-- [[apps-google-connect]] — OAuth (verify whether this integration uses it or strictly meta-tag verification).
-- [[apps-google-shopping]] — Shopping has its own site verification flow.
+- [[apps-google-search-console-settings]] — the Meta tag box.
+- [[apps-google-shopping]] — Merchant Center has its own verification field.
+- [[seo-search-console-indexing]] — what Search Console shows for a CloudCart store.
+- [[settings-domains-primary]] — the primary domain and its redirects.
+- [[storefront-arch-caching-invalidation]] — cached copies for guests and crawlers.
 - [[marketing-seo]] — SEO landing.
-- [[marketing-seo-meta]] — per-URL meta tag overrides.
-
-## How it works (verified against backend)
-
-### Single required setting: `meta_tag`
-
-The integration requires only the `meta_tag` field. The merchant pastes Google's whole verification meta tag.
-
-### Meta tag injection gated by install + active
-
-The platform returns the meta tag for injection **only when the app is installed AND active**. Toggling the app inactive removes the tag from freshly rendered pages; a cached guest copy of the home page keeps it for up to 20 minutes and a crawler's copy for 1–2 days ([[storefront-arch-caching-invalidation]]). The same lag applies when the tag is added (verify which copy Google's check gets).
-
-**Confirms: STRICTLY meta-tag-based verification** — no OAuth, no GSC data pulled into CloudCart. The integration is push-only (CloudCart → Google) for verification; reading GSC data requires the merchant to visit search.google.com directly.
-
-### Minimal scope: verification only
-
-The integration is minimal — just an app key, a configured-check, and a getter for the meta tag. NO functionality for:
-- Fetching search-query data.
-- Submitting sitemaps programmatically.
-- Reading indexing status.
-- Pulling Coverage reports.
-
-This is a VERIFICATION-ONLY integration. Full GSC management still happens in Google's own UI.
-
-### Sitemap is generated by CloudCart's own Sitemap helper, exposed via routes
-
-The sitemap is produced by the platform's sitemap helper (split by content module via the `sitemap.included` config) and is exposed on the storefront as `sitemap/<name>/<page>.xml`. The merchant submits this URL to GSC manually inside Google's UI — there is no API call from CloudCart to GSC that says "here's my new sitemap". The Sitemap helper does include ping endpoints (Google webmaster ping, Yahoo, Ask) it CAN call, but submission timing is determined by the Sitemap helper, not by this Search Console app.
-
-### Multi-property support is single-property
-
-The integration stores ONE `meta_tag` value per store. Merchants verifying multiple GSC properties (e.g., `https://store.com` + `https://m.store.com`) typically need one verification method per property; CloudCart's app supports only one tag-based verification at a time. The merchant either uses a different verification method (DNS or HTML file) for additional properties, or verifies them in Google's UI without CloudCart's help.
-
-### HTML validation runs on the meta tag input
-
-When the merchant pastes the verification snippet, the platform parses it as HTML to confirm it's valid. Pasting malformed text fails save with "Code must be a valid HTML". Pure whitespace / empty also fails since the meta tag is required for the app to be configured. Alternative GSC verification methods (HTML file, DNS TXT, GA-based) are NOT handled by CloudCart — only meta tag is supported here.
-
-### No GSC data pulled into CloudCart reports
-
-The integration is strictly outbound (CloudCart presents the verification tag to Google) — there is no OAuth flow that would let CloudCart call GSC's API to read search-query / impressions / clicks data. To see search analytics, the merchant logs into search.google.com directly.
-
-### Marketing Setup checklist queries this app for "configured" state
-
-The Marketing Setup checklist (under [[marketing]] modules) checks for the GSC verification step by reading a separate setting (`google_search_console_verification`) and the merchant's manual checkbox (`marketing_step_status_google_search_console`). The platform DOES auto-detect when GSC verification is set, even if the merchant hasn't manually ticked the checklist item — that auto-detection is what feeds the Marketing Setup wizard's "complete" indicator.
-
-### Paste the full meta tag, not only the code
-
-The storefront emits exactly what was saved. The full tag (e.g. `<meta name="google-site-verification" content="ABC123" />`) saves and verifies. Only the code (`ABC123`) is refused at save with *"Code must be a valid HTML"*: the check parses the text as HTML in the page head, and bare text fails it (checked against the rule's code, not in a store).
-
-### Storefront uses `getMeta` only when the app is installed AND active
-
-Toggling the app off (`active=0`) without uninstalling removes the verification tag from freshly rendered pages (cached copies keep it a while, above). Google's next crawl will see no tag → verification revoked. The merchant should keep the app **active** for verification to remain valid.
-
-### Vue UI is a single Edit box (inline edit)
-
-The Vue Settings page renders a SINGLE settings box via `SettingsBox` with `editMethod: 'inline'` — the merchant clicks Edit inline, the text field appears in-place (no slide-over modal). The box is titled **Meta tag**; the field itself has no label, only the placeholder `<meta name='google-site-verification' content='XXXX_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'>`.
 
 ## Open questions
 

@@ -7,7 +7,7 @@ aliases: ["Payment providers directory", "Payment methods catalogue", "Плат�
 tags: [payment-providers, directory, hub]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 # Payment Providers
@@ -34,7 +34,9 @@ This is a directory — it has no settings of its own. All payment configuration
 
 ## Business rules
 
-- The Payments link is visible to a staff member only if their role grants `settings` or `settings.payment_providers` permission.
+- Staff manage payment methods, CloudCart Pay onboarding included, with the **Payment providers** permission (`store.payment_providers`, in the Settings group of [[settings-staff]]) or the whole `settings` permission; the pages' actions refuse other staff.
+- **Payouts.** Only CloudCart Pay shows payouts in the admin ([[cloudcart-pay-payouts-history-breakdown]]). The money taken by any other provider is paid out, and its payouts are seen, on that provider's or the bank's side under the merchant's own contract.
+- **Borica.** [[payment-providers-borica-way4]] is the platform's only Borica card integration; no older Borica module is offered. A bank with its own module in the list (for example [[payment-providers-dsk-bank]], [[payment-providers-ubb]]) is set up in that module. There is no card module for UniCredit Bulbank (UniCredit's modules here are consumer credit: [[payment-providers-smart-ucf]]).
 - **The merchant contracts each provider directly.** CloudCart is not a party to that contract and is not liable for the payment service (Terms of Use §7.2). Using a third party's service may mean extra fees to that provider (§14.4). CloudCart Pay has its own agreement ([[cloudcart-pay-merchant-terms]]). See [[terms-of-use-third-parties-data]].
 
 ## Programmatic access

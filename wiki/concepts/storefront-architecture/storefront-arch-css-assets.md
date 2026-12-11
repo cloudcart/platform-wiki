@@ -5,7 +5,7 @@ aliases: ["Storefront CSS", "theme.css", "Theme Editor variables", "stylesheet_v
 tags: [storefront, css, assets, theme-editor, cache, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -56,14 +56,14 @@ Not covered here:
 The storefront's `<head>` includes (in this order, per the shared page layout; the theme's own part shown as `knowledge-freedom` orders it):
 
 1. The Google Fonts URL the platform built from the merchant's Theme Editor typography selections.
-2. Font Awesome Pro (`all` and `duotone` styles) — the platform's icon CSS, on every theme. Each theme's own CSS also builds in Font Awesome; icon sets are not a merchant setting.
+2. Font Awesome Pro (`all` and `duotone` styles) — the platform's icon CSS, on every theme. The icons are a **web font**: this CSS maps each icon to a glyph in font files (WOFF2, with TTF as the fallback) served from the platform's asset address, so an icon shows once its font file has loaded; they are not SVG images. Each theme's own CSS also builds in Font Awesome; icon sets are not a merchant setting.
 3. `themes/_global/css/checkout.min.css?<last_build>` — shared checkout and account CSS, on every page.
 4. `themes/<theme>/css/styles.min.css?<last_build>` — the theme's compiled CSS.
 5. `site/css/build.min.css?<last_build>` — platform plugin styles (carousels, galleries, phone field).
 6. `<site_id>/css/theme.css?<stylesheet_version>` — the merchant's Theme-Editor-substituted CSS, hosted on S3.
 7. The merchant's **Custom CSS/JS** payload (rendered verbatim — see [[design-custom-assets]] and [[theme-customization-layers]] Layer 3).
 
-The order matters: later rules win on equal CSS specificity. So Custom CSS/JS overrides everything else, which is intentional — that's the merchant's escape hatch.
+The order matters: later rules win on equal CSS specificity. So Custom CSS/JS overrides the stylesheets above it, which is intentional — that's the merchant's escape hatch. The Buttons and Grid settings styles are printed after it ([[design-custom-assets-injection]]).
 
 ### `theme.css` + Theme Editor variable substitution
 

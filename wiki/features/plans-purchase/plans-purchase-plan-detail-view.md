@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Profile → Plan: {current-plan} → Plan detail"
+nav_path: "Direct URL → Plan detail"
 route_name: admin.plan.show
 route_path: /admin/plan/{mapping}
 aliases: ["Plan detail", "Plan details page", "Plan feature breakdown", "Plan inventory view", "Read-only plan view", "Детайли на плана", "Преглед на план"]
 tags: [plans, pricing, features, read-only, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,15 +17,14 @@ source_count: 2
 
 ## Purpose
 
-The **plan detail** view shows the **full feature breakdown** for a single plan as a read-only inventory — one section per feature group, with the plan's value for each feature listed. There is **no purchase form** on this view. It's the screen the *Plan* badge in the profile dropdown links to ("Plan: Start Up" → click to see what *Start Up* includes), or a deep-link merchants use to compare a target plan against their current limits.
+The **plan detail** view shows the **full feature breakdown** for a single plan as a read-only inventory — one section per feature group, with the plan's value for each feature listed. There is **no purchase form** on this view. It is opened by its direct URL, for example to compare a target plan against the store's current limits. The *Plan: <current-plan-name>* line of the profile dropdown opens the Plans side panel instead ([[plan-details]]).
 
 Both the detail view and the purchase flow share the same Smarty templating + the same currency / VAT formatting, so they're related via the [[plans-purchase]] hub.
 
 ## Where to find it
 
-- **Profile dropdown → Plan badge** — clicking *Plan: <current-plan-name>* opens the detail page for the merchant's current plan (`/admin/plan/{mapping}`).
 - **Direct URL** — `/admin/plan/{mapping}` for any plan, e.g. `/admin/plan/cc-pro`, `/admin/plan/business`, `/admin/plan/startup`.
-- **NOT** linked from the catalog *Upgrade now* button — that button goes to `/admin/plan/{mapping}/purchase` (see [[plans-purchase-billing-cycle]]).
+- **NOT** linked from the catalog's card button — that button opens the plan's side panel on the catalog itself ([[plans-catalog-display]]).
 
 The `{mapping}` segment is the plan's URL slug — stable identifiers: `startup`, `basic`, `cc-pro`, `business`, `enterprise`, `unicorn`.
 

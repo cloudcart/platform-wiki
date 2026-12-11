@@ -8,7 +8,7 @@ aliases: ["Discount Codes API examples", "Container codes curl examples", "disco
 tags: [api, json-api-v2, discounts, container-codes]
 plan_gates: ["discount_global"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 6
 ---
 # Discount Codes API — filtering, examples & testing checklist
@@ -296,7 +296,7 @@ The writes above trigger the no-webhook / no-audit behaviour catalogued on [[api
 
 ## Equivalent UI
 
-- [[marketing-discounts-codes]] — admin-panel Container codes list / bulk-generator form / export (mirrors GET / POST / POST /generate / PATCH / DELETE).
+- [[marketing-discounts-codes]] — admin-panel Container codes list / bulk-generator form (mirrors GET / POST / POST /generate / PATCH / DELETE).
 - [[marketing-discounts]] — parent Discount type picker.
 
 ## Testing checklist

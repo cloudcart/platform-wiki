@@ -7,7 +7,7 @@ aliases: ["Abandoned carts rate", "Abandoned carts", "Cart abandonment", "Изо
 tags: [analytics, ccanalytics, cart, abandoned-carts]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 9
 ---
 # Abandoned carts rate
@@ -56,7 +56,7 @@ The shared dashboard chrome — the cog **Settings panel** (statuses filter, ind
 | **Cart (`unique`)** | Count of distinct `cart_id` values per bucket (`$addToSet` on the cart id). Counted **per cart, not per visitor** — one shopper with two separate carts in the hour counts as 2; one shopper adding 10 items to one cart counts as 1. |
 | **Checkout (`uniqueCheckout`)** | Distinct `cart_id` values that fired `initiatedCheckout` in the bucket. Same per-cart dedup. |
 | **Total (abandoned)** | `unique − uniqueCheckout` — carts that never reached checkout. |
-| **Abandoned carts rate** | `100 − round(checkout / cart × 100, 1)`, rendered by `percentFormat`. Example: cart=200, checkout=125 → `100 − 62.5 = 37.5%`. |
+| **Abandoned carts rate** | `100 − round(checkout / cart × 100, 2)`, shown with two decimals. Example: cart=42, checkout=12 → `100 − 28.57 = 71.43%`. |
 
 ### Device split
 
@@ -97,7 +97,7 @@ The Vue config does **not** set `reverseColoring`, so the trend arrow renders up
 
 ## How it works
 
-The platform stores `addToCart` and `initiatedCheckout` events and aggregates them **once per hour** into precomputed buckets (`date`, `cart`, `checkout`, `total`) per hour × device — so the box can lag a real abandonment by up to an hour. The aggregator excludes admin/test sessions (`uuid_id` matching `^admin-.*`) and skips disabled sites. The box treats all stores uniformly: no per-merchant override of the abandonment definition, device split, or cadence; industry benchmarks aggregate the same metric across the vertical. The hourly read model is shared dashboard-wide — see [[analytics-overview-data-freshness]].
+The platform stores `addToCart` and `initiatedCheckout` events and aggregates them **once per hour** into precomputed buckets (`date`, `cart`, `checkout`, `total`) per hour × device — so the box can lag a real abandonment by up to an hour. Browsing while signed in to the admin is not counted ([[analytics-visit-counting]]). The box treats all stores uniformly: no per-merchant override of the abandonment definition, device split, or cadence; industry benchmarks aggregate the same metric across the vertical. The hourly read model is shared dashboard-wide — see [[analytics-overview-data-freshness]].
 
 ## Related
 

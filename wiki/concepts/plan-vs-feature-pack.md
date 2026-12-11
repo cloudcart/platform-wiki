@@ -7,7 +7,7 @@ aliases: ["Plan vs feature pack", "When to upgrade plan vs buy feature pack", "F
 tags: [plans, plan-features, feature-pack, billing, gating, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -15,7 +15,7 @@ source_count: 1
 
 ## Definition
 
-The **plan-vs-feature-pack** decision is one of CloudCart's most-asked merchant questions: *"I hit a limit — should I upgrade my plan, or buy a feature pack?"* CloudCart's billing model deliberately offers BOTH paths so merchants can pick the cheaper option. A **plan upgrade** ([[plans]]) moves the merchant to a higher tier (Free → Starter → Pro → Business → Enterprise, with country-specific variants) — unlocking MANY features at once: higher product / customer / administrator / storage / channel limits, plus boolean features like SSL certificates, Storefront Builder, customer import/export. A **feature pack** ([[plan-features]]) is the opposite — it buys additional quota for ONE specific feature on top of the merchant's CURRENT plan, leaving everything else unchanged (*+100 products*, *+1000 newsletter sends/month*, *+5 GB storage*).
+The **plan-vs-feature-pack** decision is one of CloudCart's most-asked merchant questions: *"I hit a limit — should I upgrade my plan, or buy a feature pack?"* CloudCart's billing model deliberately offers BOTH paths so merchants can pick the cheaper option. A **plan upgrade** ([[plans]]) moves the merchant to a higher tier (Free → Starter → Pro → Business → Enterprise, with country-specific variants) — unlocking MANY features at once: higher product / customer / administrator / storage / channel limits, plus boolean features like SSL certificates, Storefront Builder, customer import/export. A **feature pack** ([[plan-features]]) is the opposite — it buys additional quota for ONE specific feature on top of the merchant's CURRENT plan, leaving everything else unchanged (*+100 products*, *+1000 newsletter sends*, *+5 GB storage*).
 
 The two are not mutually exclusive — feature packs **stack** on top of the plan's base quota AND survive plan changes. A merchant on Starter (500 products base) who buys a +100 products pack has 600 effective; upgrading to Pro (5,000 base) keeps the pack active (5,100 effective). This cluster covers the trade-off, the stacking rules, the cost heuristic, and the merchant-confusing edge cases (downgrade with active packs, pack-availability restrictions, the `enable_feature_pack` flag, the `max_value` ceiling).
 
@@ -88,7 +88,7 @@ Plan-gate exhaustion lands the merchant on [[plan-features]] for the specific fe
 - [[details-billing]] — invoicing details applied to each renewal's invoice.
 - [[plan-apps]] — paid app subscriptions (a sibling type, distinct from feature packs).
 - [[plan-services]] — Expert-service subscriptions (one-time or recurring).
-- [[expired-subscription]] — the takeover screen when the plan subscription fully expires.
+- [[expired-subscription]] — the takeover screen while the plan subscription is Past due or Expired.
 - [[plan]] — the Plan entity carrying restrictions.
 - [[plan-feature]] — the Plan-Feature entity catalog.
 - [[merchant-subscription-lifecycle]] — merchant-question hub: includes the plan-vs-pack guidance plus all related billing surfaces.

@@ -7,7 +7,7 @@ aliases: ["3D Secure", "3DS", "PSD2 SCA", "PCI-DSS scope", "Tokenisation", "Auth
 tags: [billing, payment-method, 3d-secure, psd2, sca, pci-dss, security]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -43,7 +43,7 @@ Verbatim pre-authorisation notice shown above the module:
 
 > *"In connection with PSD2 SCA regulatory requirements, we will validate your card with 3D Secure validation for the amount of 1 `<currency>`, which will not be debited from the card. After successful validation, the selected card will be charged automatically for all your subscriptions."*
 
-The validation amount (`1 <currency>`) is an authorisation hold, not a real charge. Braintree uses a real `$1`-equivalent hold; Stripe uses its intent-confirmation flow with `off_session` usage type and does not run a separate verification amount in the same way. Both achieve the same outcome: the card is validated as live before being saved.
+The validation amount (`1 <currency>`) is an authorisation hold, not a real charge. Braintree authorises an amount of 1 ([[billing-cards-braintree-flow]]); on Stripe, CloudCart saves the card through a setup with no amount set, so CloudCart places no hold of its own. Both achieve the same outcome: the card is validated as live before being saved.
 
 Verbatim Braintree-side rejection message when 3DS does not liability-shift:
 
@@ -68,7 +68,7 @@ This means a merchant cannot save a card whose issuer does not support 3D Secure
 
 ### Off-session renewal failure mode: "Authentication required"
 
-Renewal charges run with `off_session: true` and `confirm: true` (on Stripe; Braintree has an equivalent flow) — meaning the gateway charges the saved default payment method automatically without merchant intervention. But if 3DS is required by the issuer (re-authentication, e.g. for high-value transactions or after a long gap), the off-session charge **fails** rather than challenging the merchant in real-time.
+Renewal charges run in the background on both gateways (`off_session: true` and `confirm: true` on Stripe; a server-side sale on the saved card on Braintree) — the saved card is charged without the merchant on screen, so no challenge can be shown. But if 3DS is required by the issuer (re-authentication, e.g. for high-value transactions or after a long gap), the off-session charge **fails** rather than challenging the merchant in real-time.
 
 The failure surfaces in [[details-billing]] as a transaction row with response *"Authentication required"*. The merchant must clear this by **re-saving the card** so a fresh 3DS handshake runs at registration — the next off-session renewal can then re-use the freshly authenticated payment method.
 

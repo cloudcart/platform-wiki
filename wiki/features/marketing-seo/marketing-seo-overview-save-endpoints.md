@@ -7,7 +7,7 @@ aliases: ["SEO save endpoints", "Main SEO API routes", "SEO settings load endpoi
 tags: [marketing, seo, api, routes, integration]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -21,7 +21,7 @@ This aspect documents the **request plumbing** behind the Main SEO screen: the s
 
 ## Where to find it
 
-Sidebar → Marketing → **SEO**. Route name `seo-main`, path `/admin/marketing/seo`. The endpoints below are called by that screen; the per-card save UX (Save / Revert, confirm modal) is on [[marketing-seo-overview-card-save]].
+Sidebar → Marketing → **SEO**. Route name `seo-main`, path `/admin/marketing/seo`. The endpoints below are called by that screen; the per-card save UX (Cancel / Save, confirm modal) is on [[marketing-seo-overview-card-save]].
 
 ## What the merchant can do here
 
@@ -72,7 +72,7 @@ Because the whole screen hydrates from the single `GET /admin/api/core/seo/setti
 ## Related
 
 - [[marketing-seo]] — hub.
-- [[marketing-seo-overview-card-save]] — the per-card Save / Revert UX these endpoints back.
+- [[marketing-seo-overview-card-save]] — the per-card Cancel / Save UX these endpoints back.
 - [[marketing-seo-canonical]] — body-less canonical-activity route.
 - [[marketing-seo-robots]] — unvalidated robot-txt route + `update_robots` timestamp.
 - [[marketing-seo-sharing]] — the Sharing card and its `add-this` save.

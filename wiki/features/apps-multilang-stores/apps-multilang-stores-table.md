@@ -7,7 +7,7 @@ aliases: ["Multilang sister-sites table", "Multilang stores list", "Sister sites
 tags: [apps, administration, multilang, stores, sister-sites]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -128,5 +128,4 @@ Standard apps permission scope.
 
 ## Open questions
 
-- Confirm plan-gating cap on the number of sister sites.
 - Confirm whether the language code is truly immutable after creation.

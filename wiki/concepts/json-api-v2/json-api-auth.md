@@ -4,7 +4,7 @@ nav_path: "Concept → JSON-API v2 → Authentication"
 aliases: ["JSON-API v2 authentication", "X-CloudCart-ApiKey", "API key auth", "JSON-API auth headers", "/api/v2 authentication", "Host header tenant resolution"]
 tags: [api, json-api, authentication, integration, concepts]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -33,7 +33,7 @@ Not covered here:
 
 ## Contrasts
 
-- **JSON-API v2 auth vs admin GraphQL auth** — JSON-API v2 uses `X-CloudCart-ApiKey` + `Host`. Admin GraphQL uses `Authorization: Bearer <PAT>` + `X-Site-Id`. The two are independent credential systems.
+- **JSON-API v2 auth vs admin GraphQL auth** — JSON-API v2 uses `X-CloudCart-ApiKey` + `Host`. Admin GraphQL uses `Authorization: Bearer <PAT>` at the store's own address, which decides the store ([[admin-graphql-api]]). The two are independent credential systems.
 - **API key vs Personal Access Token (PAT)** — the API key is for production integrations calling JSON-API v2; the PAT is for bootstrapping (creating the API key itself) and for admin-GraphQL automation. See [[pat-token]] for the token model.
 - **Per-key scope vs per-store unrestricted** — every active API key on a store can call every endpoint. The only limitation is rotation discipline (one key per integration, deactivate on suspicion).
 
@@ -73,7 +73,7 @@ The platform runs three checks in sequence — failure at any step short-circuit
 
 ### Managing API keys programmatically (admin GraphQL)
 
-API-key lifecycle management runs through the admin GraphQL endpoint at `<store-host>/api/gql`, with admin-session OR PAT authentication (NOT an API key) and the `X-Site-Id: <site-id>` header.
+API-key lifecycle management runs through the admin GraphQL endpoint at `<store-host>/api/gql`, with admin-session OR PAT authentication (NOT an API key); the store's address decides the store.
 
 #### Create a new API key
 
@@ -139,8 +139,8 @@ Side-effects on success:
 #### Auth contract for the GraphQL endpoint
 
 - **URL:** `<store-host>/api/gql`; **Method:** `POST` with `Content-Type: application/json`.
-- **Required headers:** `Authorization: Bearer <PAT-token>` (see [[settings-pat-tokens]]) OR admin session cookie; PLUS `X-Site-Id: <site-id>` (different from JSON-API v2 which uses the Host header).
-- **Auth failure** returns GraphQL error response: HTTP 200 with `{ "errors": [{ "message": "Unauthenticated", "extensions": {...} }] }`.
+- **Required headers:** `Authorization: Bearer <PAT-token>` (see [[settings-pat-tokens]]) OR admin session cookie. The store is the one whose address is called, as on JSON-API v2.
+- **Auth failure** returns HTTP 401 with the code `UNAUTHENTICATED` in `extensions.code`; the messages are listed on [[admin-graphql-api-limits-refusals-jobs]].
 
 ### Practical bootstrapping workflow
 

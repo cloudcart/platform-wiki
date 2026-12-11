@@ -7,7 +7,7 @@ aliases: ["Private Store Settings", "B2B store config", "Login-required mode con
 tags: [apps, administration, private-store, b2b, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-26
+updated: 2026-12-11
 source_count: 1
 ---
 # Private Store → Settings
@@ -40,8 +40,6 @@ Per [[apps-private-store]] Manager: `getRedirectPage` returns the configured des
 |---|---|
 | **Auto-approve registrations** | Anyone can sign up + access (just friction). |
 | **Manual approval** | Merchant reviews each registration before granting access (true B2B gating). |
-| **Per-group default access** | Which customer group new users land in. |
-| **Approval notification** | Email merchant when registration pends. |
 
 ### What the merchant CANNOT do here
 - Make parts of the catalog public — Private Store is all-or-nothing.
@@ -65,7 +63,7 @@ Standard apps permission scope.
 
 - [[apps-private-store]] — hub.
 - [[customers]] — gated customer base.
-- [[customers-custom-groups]] — groups for access tiering.
+- [[customers-custom-groups]] — customer groups (Private Store does not check them).
 - [[apps-membership]] — sister storefront-mode for paid membership.
 
 ## How it works (verified against backend)
@@ -96,7 +94,7 @@ The middleware's `$allowed_routes` list (per [[apps-private-store]]) is the univ
 
 ### No customisable approval-email template at this page
 
-Per the controller: the settings only persist on/off toggles and IDs. There is NO field for "approval email body" or "rejection email body" on this page — because the platform doesn't send approval emails (see [[apps-private-store]]). To notify customers when their account is approved, the merchant would need to use a workflow rule ([[apps-workflow]]) or send manual emails.
+Per the controller: the settings only persist on/off toggles and IDs. There is NO field for "approval email body" or "rejection email body" on this page — because the platform doesn't send approval emails (see [[apps-private-store]]). To tell customers their account is approved, the merchant e-mails them; an external system can follow new registrations through the `customer.created` webhook ([[settings-hooks-events]]).
 
 ### `page_redirect` only persisted when `registration_approving` is ON
 Per the controller logic, the `page_redirect` setting (which Page to redirect unauthenticated visitors to) is only saved when `registration_approving = 1` is also being saved. Switching off approval-mode silently clears the redirect-page choice on the next save. The merchant who wants a custom landing page must keep registration-approval ON.

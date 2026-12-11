@@ -7,7 +7,7 @@ aliases: ["Share product toolbar", "Social sharing toolbar", "AddThis toolbar", 
 tags: [marketing, seo, sharing, distribution]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 > Part of [[marketing-seo-sharing]]. See the hub for the other aspects (the default Open Graph image, storage & save mechanics).
@@ -22,7 +22,7 @@ The **"Share product"** half of the Sharing card configures a built-in **social-
 
 ## Where to find it
 
-Sidebar → Marketing → **SEO** → **"Share product"** card → the top two groups of controls (master switch + visual switches, then the layout selects), above the **Main sharing picture** tile. Route `/admin/marketing/seo`.
+Nowhere in the admin today: the **"Share product"** card is no longer on Marketing → **SEO** (`/admin/marketing/seo`), and no other screen holds these controls. The settings below are kept as last saved, and current themes do not show the toolbar.
 
 ## What the merchant can do here
 
@@ -83,6 +83,10 @@ These switches were originally AddThis-platform config keys passed into the AddT
 - `ui_hover_direction` — direction the popover opens (Down = below the button, Up = above).
 
 AddThis was shut down in May 2023, so these are now configuration with no live counterpart. Even on the old legacy themes that still render the toolbar, the AddThis JS no longer loads share counts or analytics from AddThis servers.
+
+### AddThis in the GDPR app's starting content
+
+Installing the GDPR app ([[apps-gdpr-overview]]) for the first time still seeds an *AddThis social sharing* cookie definition (Functional group, cookies `__atuvs`, `__atuvc`) and AddThis paragraphs in the default privacy and cookie policy texts. They are ordinary starting content and stay in the cookie definitions and the policy texts until the merchant edits or deletes them ([[apps-gdpr-cookies-definitions]], [[apps-gdpr-policy-storefront]]). Their presence does not mean the share toolbar is on.
 
 ## Related
 

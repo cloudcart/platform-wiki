@@ -7,7 +7,7 @@ aliases: ["Subscription lifecycle", "Subscription state machine", "Subscription 
 tags: [subscriptions, billing, lifecycle, plans, feature-packs, apps, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -32,8 +32,8 @@ This is why [[subscriptions]] surfaces all five types in one list with one set o
 This concept is split into 6 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
 
 - [[subscription-lifecycle-states]] — the four-state status enum (`Active`, `Past due`, `Canceled`, `Expired`) + the one-time `Once` variant; the full transition matrix and what triggers each move.
-- [[subscription-lifecycle-renewal-retry]] — the 5-attempt retry schedule with 2 / 3 / 4 / 5-day backoff; the daily renewal job; the daily expire sweep; the 7-day pre-billing notification.
-- [[subscription-lifecycle-cancel]] — soft-cancel semantics; LTA-contract block; unpaid-turnover block; the `canActivate` free-reactivation rule.
+- [[subscription-lifecycle-renewal-retry]] — the 3-attempt retry schedule on days 0, 3 and 7; expiry 10 days after the renewal date; the daily renewal job; the daily expire sweep; the 7-day pre-billing notification.
+- [[subscription-lifecycle-cancel]] — soft-cancel semantics; LTA-contract block; unfinished-plan-change block; the `canActivate` free-reactivation rule.
 - [[subscription-lifecycle-renew]] — Renew button immediate-charge flow; plan-deprecation redirect; app re-install on successful late renew; feature-pack quota re-apply.
 - [[subscription-lifecycle-cascades]] — per-type side effects when a subscription cancels or expires (plan / feature-pack / app / service / theme); per-channel reputation impact on paid marketing channels.
 - [[subscription-lifecycle-cache-audit]] — the 1-week plan-feature cache + auto-flush on subscription change; transactions audit trail; pricing protection on `next_billing_amount`; discount carry-over; next-billing-date computation; owner-only access gate.
@@ -62,7 +62,7 @@ What it does NOT cover (each aspect owns its own slice):
 - **Plan subscription vs. feature-pack subscription** — a plan subscription is the store tier (one per store; cancellation expires the entire store). A feature-pack subscription is an add-on quota for ONE specific feature; cancelling shrinks that quota at next billing only. See [[plan-vs-feature-pack]].
 - **Cancel vs. Expire** — Cancel is a deliberate merchant action; Expire is the platform's terminal state after the auto-retry loop exhausts and the daily sweep flips the subscription. See [[subscription-lifecycle-states]].
 - **Past due vs. Expired** — Past due means "auto-retry loop still in scope"; Expired is terminal. See [[subscription-lifecycle-states]] for the full distinction.
-- **Renew (paid) vs. canActivate (free reactivation)** — Renew normally fires an immediate fresh charge; the canActivate exception flips a Canceled subscription back to Active for free when there is paid time remaining. See [[subscription-lifecycle-cancel]] and [[subscription-lifecycle-renew]].
+- **Renew (paid) vs. canActivate (free reactivation)** — Renew normally fires an immediate fresh charge; the canActivate exception flips a non-Active subscription back to Active for free while there is paid time remaining and no renewal attempt has failed. See [[subscription-lifecycle-cancel]] and [[subscription-lifecycle-renew]].
 - **LTA contract subscription vs. standard subscription** — LTA subscriptions cannot be cancelled or renewed from the merchant UI; the account manager owns the lifecycle. See [[subscription-lifecycle-cancel]].
 - **One-time service subscription vs. recurring subscription** — one-time (`billing_period == 'once'`) has no `next_billing_date`, no Cancel / Renew, no retry loop. See [[subscription-lifecycle-states]].
 
@@ -74,7 +74,7 @@ The lifecycle drives a fan-out of screens and side-effects across the platform. 
 
 **Subscription-creating surfaces** — [[plans]] → [[plans-purchase]] (plan-type), [[plan-features]] (feature-type), [[plan-apps]] (app-type), [[plan-services]] (service-type), [[design-themes]] (theme-type).
 
-**Lifecycle-driven UIs** — [[billing-cards]] (the saved card used for renewals), [[details-billing]] (invoicing applied per renewal), [[expired-subscription]] (the takeover screen after full plan expiry).
+**Lifecycle-driven UIs** — [[billing-cards]] (the saved card used for renewals), [[details-billing]] (invoicing applied per renewal), [[expired-subscription]] (the takeover screen while the plan subscription is Past due or Expired).
 
 **Gating / cache** — [[plan-gates]] consumes subscription state for quota lookups; see [[subscription-lifecycle-cache-audit]] for the cache-flush behaviour. [[plan-vs-feature-pack]] is the sister concept for choosing the right upgrade path.
 
@@ -90,11 +90,11 @@ The lifecycle drives a fan-out of screens and side-effects across the platform. 
 - [[plan-services]] — Expert-service subscriptions.
 - [[billing-cards]] — saved cards used at renewal time.
 - [[details-billing]] — invoicing details / recipient applied to each renewal.
-- [[expired-subscription]] — the takeover screen when a plan subscription fully expires.
+- [[expired-subscription]] — the takeover screen while a plan subscription is Past due or Expired.
 - [[plan-gates]] — the gating engine that consumes subscription state for quota lookups.
 - [[plan-vs-feature-pack]] — sister concept on choosing between plan upgrade and feature pack.
 - [[design-themes]] — paid theme subscriptions.
-- [[notification-delivery]] — pre-billing notification, renewal-failure email, and admin alerts dispatch via this pipeline.
+- [[notification-delivery]] — notification dispatch; a failed renewal sends no platform email ([[subscriptions-feature-notifications-pricing]]).
 - [[background-queue-inventory]] — catalogue of background processes; explains the daily subscription-renewal, billing-charge, and expiry-sweep jobs that drive this lifecycle.
 - [[merchant-subscription-lifecycle]] — merchant-question-driven hub answering "where do I see / change / cancel my subscription?"; read that for the merchant-support perspective, this hub for the state-machine semantics.
 

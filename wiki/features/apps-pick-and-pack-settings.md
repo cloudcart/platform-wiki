@@ -7,7 +7,7 @@ aliases: ["Pick and Pack Settings", "PickAndPack config", "Warehouse terminal co
 tags: [apps, administration, pick-and-pack, warehouse, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-26
+updated: 2026-12-11
 source_count: 1
 ---
 # Pick and Pack → Settings
@@ -95,7 +95,9 @@ Settings are not "global app settings" — each terminal the merchant creates is
 - **Order time (days)** — show only orders from the last N days; empty = no time window.
 - **Sort by** — `id` (creation date) or `shipping_from` (estimated shipping date).
 - **Sort type** — ascending / descending.
-- **Constant sound on new order** + the "I understand" button toggle.
+- **Constant sound signal on new order** + **I understand button to stop sound on new order**.
+- **Generate form for print** — a printable form of the order in the terminal (pick_pack and pack types).
+- **Show price**, **Show customer and delivery information** (customer name, phone, shipping address and order note, in the terminal and on the print form) and **Show button for order cancelling** (pick_pack and pack types); **Details of the order** (pack type).
 
 ### Pick & Pack sub-settings (when type = pick_pack)
 

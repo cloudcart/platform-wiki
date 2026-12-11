@@ -4,7 +4,7 @@ nav_path: "Entity → Order → Programmatic access (JSON-API v2)"
 aliases: ["Order API", "JSON-API v2 orders", "Order PATCH", "Order fulfillment API", "api2 order writes", "Order sub-resources API"]
 tags: [entity, orders, api, json-api-v2, programmatic]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -96,8 +96,8 @@ Every allowed mutation runs through the same model pipeline as the admin-panel e
 4. **Banned-IP listener** (on order-create — but order-create isn't exposed; on status change, the listener doesn't re-check).
 5. **Stock decrement / increment** — same `order_status_for_quantity_decrease` setting respected.
 6. **Discount uses counter** — same `discounts_used_statuses` rule.
-7. **Customer email** — same `notify_customer` gate, same [[settings-statuses]] per-status toggle.
-8. **Webhook fan-out** — `order.created` (only on the original create), `order.updated` (on every PATCH), `order.deleted` (only on hard-delete, which isn't exposed via the API).
+7. **Customer email** — the same shared status-change template and `notify_customer` gate as in the admin; there is no per-status switch ([[order-status-side-effects-customer-email]]).
+8. **Webhook fan-out** — `order.created` (only on the original create), `order.updated` (on every PATCH), no `order.deleted` (orders are not deleted; the event is not offered — see [[settings-hooks-events]]).
 9. **History row** — written with `api2` as the acting namespace / Initiator. The merchant can see exactly which changes came from the API vs from the admin panel on [[orders-history]].
 
 ### Acting namespace = `api2` on history rows

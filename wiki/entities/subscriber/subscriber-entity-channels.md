@@ -5,7 +5,7 @@ aliases: ["SubscriberChannel", "Per-channel subscriber row", "Email channel", "P
 tags: [entity, marketing, subscribers, channels, deliverability]
 plan_gates: ["subscribers"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -82,11 +82,11 @@ Phone-channel identifiers are normalised to E.164 (international format with `+`
 
 ### Bounced and unsubscribed are silent at send time
 
-A SubscriberChannel with `bounced = yes` or `unsubscribed = yes` is **silently dropped** from future campaign sends on that channel — no error surfaces to the merchant per send. The merchant audits these states via the channel-state column on [[marketing-subscribers]] and the per-channel filters on [[marketing-campaigns-subscribers]] (delivered / bounced / opened / unsubscribed buckets).
+A SubscriberChannel with `bounced = yes` or `unsubscribed = yes` is **silently dropped** from future campaign sends on that channel — no error surfaces to the merchant per send. The merchant audits these states on the subscriber's Channels card ([[subscribers-detail-modal]]) and the per-channel filters on [[marketing-campaigns-subscribers]] (delivered / bounced / opened / unsubscribed buckets).
 
 ## Where it appears
 
-- [[marketing-subscribers]] — list shows the default-channel identifier; channel-state filters (verified, bounced, unsubscribed).
+- [[subscribers-list-view]] — list shows each active channel (red icon when unverified) and the Allow marketing filter, which combines the channel states.
 - Subscriber detail page → **Channels** tab — per-channel edit (identifier, marketing, verified, unsubscribed, bounced).
 - [[marketing-campaigns]] — campaign-builder picks the target channel; per-channel deliverability is read.
 - [[marketing-campaigns-subscribers]] — per-campaign delivery report (delivered, opened, clicked, bounced, unsubscribed) reads channel-state.

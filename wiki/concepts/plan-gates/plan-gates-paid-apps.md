@@ -5,7 +5,7 @@ aliases: ["Paid app entitlement", "Paid app not paid", "Installed but unpaid app
 tags: [billing, plans, gating, apps, concepts, trial]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -46,7 +46,7 @@ Not covered: the store's own plan subscription and the admin lock-out when it is
 3. **The JSON-API v2** answers **402 Payment Required** on the app's own resources (*"… is a paid app without an active subscription"*), see [[json-api-v2]].
 4. **Within about 12 hours** the unpaid-apps clean-up marks the app **not installed** and posts an Important admin alert: *"The application "{name}" was uninstalled because it needs payment"* / *"Приложението "{name}" беше дейнсталирано поради неплатени задължения"*. Nothing else is deleted.
 
-Paying again (renew the subscription in [[subscriptions]], or buy the app again) makes it show up again straight away; after the clean-up has run the merchant installs it again from its card.
+A successful **Renew** of the app's subscription in [[subscriptions]] makes it show up again straight away. If the clean-up has already run, the Renew installs the app again by itself, with its earlier settings; an app that has its own on/off switch comes back switched off. Buying the app again from its card works the same way.
 
 ### Page-builder modules of paid apps
 

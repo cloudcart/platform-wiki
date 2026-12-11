@@ -7,7 +7,7 @@ aliases: ["Choose page type", "Page type modal", "Page types", "Dynamic page", "
 tags: [marketing, content, pages, cms, types]
 plan_gates: ["static_pages", "faq_page", "landing_page", "storefront_builder"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -50,7 +50,7 @@ The list's **Type** filter names the same types **Regular**, **FAQ**, **External
 | `builder` | JSON via Page Builder | via modules | via builder | `/page/<slug>` | Routes to `/admin/marketing/pages/builder/{page_id}` for editing. Plan-feature gated by `storefront_builder`. |
 | `regular` | TinyMCE rich text | Yes | Yes (title + description) | `/page/<slug>` | The most common type — used for About Us, Privacy, Terms. |
 | `faq` | Q&A pairs (shifting-rows module) | Yes | Yes | `/page/<slug>` | Each row is a separate FAQ entry — see [[landing-pages-faq-editor]]. Plan-feature gated by `faq_page`. |
-| `landing` | Raw `<textarea>` HTML | No | No | `/page/<slug>` | Stripped-down — no Open Graph image, no SEO meta editor in the form (the page handler still serves SEO meta from `seo_title` / `seo_description` if set via API). Plan-feature gated by `landing_page`. |
+| `landing` | Raw HTML code editor | No | No | `/page/<slug>` | Stripped-down — no Open Graph image, no SEO meta editor in the form (the page handler still serves SEO meta from `seo_title` / `seo_description` if set via API). Plan-feature gated by `landing_page`. |
 
 ### Type whitelist & defensive fallback
 
@@ -83,7 +83,9 @@ The current modal shows the **Dynamic page**, **Homepage**, **Thank you page** a
 
 ### External page (`landing`) skips the entire SEO + image stack
 
-A `landing`-type page is the most stripped-down form: a single raw `<textarea>` for HTML and the URL handle. No TinyMCE, no featured image, no SEO title, no SEO description, no canonical override. This is the "I built my landing page in an external tool and just want to host the HTML on my CloudCart URL" path. The page is still subject to URL-handle uniqueness — see [[landing-pages-editor]].
+A `landing`-type page is the most stripped-down form: the Title and one **Content (raw HTML)** code editor. No rich-text editor, no Open Graph image, no Advanced settings (SEO fields, URL, canonical); the URL is made from the Title when the page is created. This is the "I built my landing page in an external tool and just want to host the HTML on my CloudCart URL" path.
+
+The HTML is stored and served exactly as typed, as the whole response, without the store's header, footer or theme. Nothing is removed from it: `<script>` tags, event attributes such as `onclick`, styles and external resources all stay and run in the visitor's browser. Only the addresses of files uploaded to the store are kept up to date if the store's file storage moves.
 
 ## Related
 

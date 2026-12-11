@@ -7,7 +7,7 @@ aliases: ["Marketing checkbox", "I accept marketing", "hide_marketing", "Terms o
 tags: [settings, cart, checkout, marketing, gdpr, consent, terms-of-service]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -74,11 +74,15 @@ The save handler drops `checkout_other_pages` from the payload entirely if the m
 
 ### `meta.policies` source
 
-The dropdown options for both Terms of Service (`checkout_terms_page`) and the additional consent pages multi-select come from `meta.policies` — the merchant's CMS Pages collection. The merchant creates the pages first in the CMS (Sidebar → Web pages → Pages or equivalent) and then picks them here. A selected page that is later deleted or deactivated stays referenced in the setting, but its checkbox simply stops showing at checkout.
+The dropdown options for both Terms of Service (`checkout_terms_page`) and the additional consent pages multi-select come from `meta.policies` — the merchant's CMS Pages collection. The merchant creates the pages first in the CMS (Sidebar → Design → Static pages, see [[marketing-landing-pages]]) and then picks them here. A selected page that is later deleted or deactivated stays referenced in the setting, but its checkbox simply stops showing at checkout.
 
 ### Marketing consent vs newsletter subscribers
 
-The "I accept marketing" checkbox at checkout is a **consent flag stored on the order**, separate from the newsletter-subscribers list. Customers who tick the checkbox at checkout are added to the marketing-eligible list (the mechanism depends on which marketing app the merchant has installed). Without the GDPR app, the merchant should ensure the marketing checkbox text and Terms of Service page satisfy local consent regulations (GDPR, ePrivacy, etc.) — CloudCart provides the UI but not legal compliance.
+The "I accept marketing" checkbox at checkout records consent on the **order's customer**, not on the order: ticked, it sets the customer's *Accepts marketing* flag to yes, and the platform copies that to every channel of the subscribers linked to the customer, so they become reachable by campaigns. Unticked, it changes nothing; earlier consent stays. See [[subscriber-vs-customer-consent]]. Without the GDPR app, the merchant should ensure the marketing checkbox text and Terms of Service page satisfy local consent regulations (GDPR, ePrivacy, etc.) — CloudCart provides the UI but not legal compliance.
+
+### The Terms of Service page also serves subscribe forms
+
+Without the GDPR app, `checkout_terms_page` is read outside checkout too. While **Show "I accept marketing" checkbox** is on, it is the marketing-policy page of the store's subscribe forms; while that switch is off, the page is left out of the pages a subscribe form asks the visitor to accept. See [[subscribe-forms-gdpr-consent]].
 
 ### Terms of Service link interaction with the checkout submit button
 
@@ -91,7 +95,7 @@ The Terms of Service checkbox and each additional page's checkbox read **I accep
 - [[apps-gdpr-settings]] — sibling GDPR-app configuration that replaces this box when the app is active.
 - [[apps-gdpr-acceptance]] — the consent-recording behaviour that the GDPR app uses instead of `checkout_other_pages`.
 - [[checkout-flow]] — end-to-end checkout sequence; the marketing checkbox + Terms of Service link appear at the final submit step.
-- [[order]] — the order entity that stores the consent flag.
+- [[subscriber-vs-customer-consent]] — how the box's consent reaches the subscribers.
 - [[marketing-subscribers]] — marketing-subscribers list that customers join via the checkbox.
 
 ## Open questions

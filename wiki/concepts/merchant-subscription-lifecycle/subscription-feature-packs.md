@@ -5,8 +5,8 @@ aliases: ["Feature pack flow", "Subscription feature packs", "Buy feature pack",
 tags: [billing, subscription, plan, feature-packs, lifecycle, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
-source_count: 3
+updated: 2026-12-11
+source_count: 4
 ---
 
 > Part of [[merchant-subscription-lifecycle]]. See the hub for the other aspects (states, renewal-retry, expiration, cancellation, payment methods, invoices, support flow).
@@ -21,15 +21,9 @@ Packs **STACK on top of the plan base** and **survive plan upgrades / downgrades
 
 ## Scope
 
-What this page covers:
+Covers the buy flow, its edge cases, stacking (and on/off packs that extend instead), survival across plan switches and the pack-specific cancel effect.
 
-- The merchant-facing buy flow for feature packs (entry points + checkout).
-- The per-feature URL pattern + the seeded-cart behaviour.
-- Edge cases: plan-tier requirement, packs disabled on plan, hard ceiling (`max_value`).
-- Stacking with the plan base + survival across plan switches.
-- Pack-specific cancellation behaviour at `next_billing_date`.
-
-What it does NOT cover:
+Not covered:
 
 - The decision logic *"recommend a pack or recommend a plan upgrade?"* — see [[plan-vs-feature-pack]].
 - The plan-gate engine that enforces the feature limit in the first place — see [[plan-gates]].
@@ -38,10 +32,9 @@ What it does NOT cover:
 
 ## Contrasts
 
-- **Plan upgrade vs feature pack purchase** — a plan upgrade moves the merchant to a higher tier and unlocks MANY features. A feature pack adds quota to ONE feature on the current tier. Both create subscriptions but with different `model_type` (`plan_details` vs `cloudcart_feature`) and different cancellation effects. See [[plan-vs-feature-pack]] for the recommendation logic.
+- **Plan upgrade vs feature pack purchase** — a plan upgrade moves the merchant to a higher tier and unlocks MANY features. A feature pack adds quota to ONE feature on the current tier. Both create subscriptions, with different cancellation effects. See [[plan-vs-feature-pack]] for the recommendation logic.
 - **Feature pack vs paid app** — feature packs add quota to a built-in CloudCart feature. Paid apps enable entirely new functionality not present on the plan at all (e.g., Algolia search). Both stack on the plan; both share the same subscription lifecycle.
-- **Sidebar entry vs paywall redirect** — there is NO sidebar entry that opens [[plan-feature]] directly. The merchant either browses the [[plan-features]] card grid OR gets redirected on a paywall hit (HTTP 402) from an over-limit action.
-- **Pack cancellation vs plan downgrade** — cancelling a pack drops the pack's added quota at `next_billing_date`. Downgrading the plan drops the plan's base quota at `next_billing_date`. Existing rows are preserved in both cases; only new creates are blocked.
+- **Pack cancellation vs plan downgrade** — cancelling a pack drops the pack's added quota at `next_billing_date`. Downgrading the plan lowers the base quota at once. Existing rows are preserved in both cases; only new creates are blocked.
 
 ## Where it applies
 
@@ -83,7 +76,11 @@ The full screen documentation is on [[plan-feature]] (per-feature buy panel) + [
 
 The merchant's effective limit for a feature is `plan_base + sum(active_pack_quotas)`. A Starter merchant with a +100 products pack has an effective limit of `500 (Starter base) + 100 (pack) = 600 products`. Buying a second pack stacks again: `500 + 100 + 100 = 700`.
 
-This is computed server-side and cached in the plan-feature cache; the cache is flushed on every subscription state change (renewal success, cancel, expire, plan switch).
+### On/off packs extend instead of stacking
+
+A pack that switches a feature on (e.g. *Custom hostname*) is on with one paid subscription. Buying the same on/off feature again, at checkout, from an offer or as a trial, **extends the store's existing subscription** for it instead of opening a second one: the bought cycle is added after its renewal date, and it renews once. A trial of an on/off feature the store already pays for can only move that date later. Duplicate subscriptions of on/off features bought before this rule were merged into one in November 2026.
+
+The figure is cached and refreshed on every subscription change (renewal, cancel, expiry, plan switch).
 
 ### Pack survival across plan switches
 
@@ -93,7 +90,7 @@ Downgrade preserves data but blocks new creates above the new effective limit �
 
 ### Pack-specific Cancel effect
 
-Cancelling a feature pack (from [[subscriptions]]) flips its status to Canceled immediately. Until `next_billing_date`, the pack's quota STAYS in the effective limit. After `next_billing_date` (next-day expiry, no 1-month grace — see [[subscription-expiration]]), the pack's quota drops out of the lookup:
+Cancelling a feature pack (from [[subscriptions]]) flips its status to Canceled immediately. Until `next_billing_date`, the pack's quota STAYS in the effective limit. On `next_billing_date` it expires, no grace ([[subscription-expiration]]), and its quota drops out:
 
 - Existing rows ABOVE the new effective limit stay editable.
 - New creates are blocked by the standard plan gate as soon as the merchant is over the limit.
@@ -107,7 +104,6 @@ Cancelling a feature pack (from [[subscriptions]]) flips its status to Canceled 
 - [[plan-features]] — the card grid screen at `/admin/plan-features`.
 - [[plan-feature]] — the per-feature pack-buy panel + entity catalog.
 - [[plans]] — plan catalog (the alternative to buying a pack).
-- [[plans-purchase]] — full plan-purchase flow.
 - [[billing-invoicing]] / [[billing-cards]] — prerequisites at checkout time.
 - [[subscriptions]] — where to see / cancel an active pack.
 - [[subscription-cancellation]] — the soft-cancel behaviour.

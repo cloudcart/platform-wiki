@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay Apple Pay domain", "Apple Pay not showing", "Apple Pay 
 tags: [paymentproviders, payment-providers, cloudcart-pay, apple-pay, domains]
 plan_gates: []
 created: 2026-10-06
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,7 +17,7 @@ source_count: 3
 
 ## Purpose
 
-Apple Pay appears on the store only on a domain that Apple has **verified**. This page covers the **Apple Pay domain** card on the Settings tab, what its status means, how registration happens automatically or by hand, the lock on the two **Apple Pay** switches, and why another provider's Apple Pay can block it. It is the page for "Apple Pay doesn't show on my store".
+Apple Pay appears on the store only on a domain that Apple has **verified**. This page covers the **Apple Pay domain** card, its status, automatic and manual registration, the lock on the two **Apple Pay** switches, and why another provider's Apple Pay can block it.
 
 ## Where to find it
 
@@ -25,8 +25,7 @@ Settings → Payment methods → CloudCart Pay → **Settings** tab → the **Ap
 
 ## What the merchant can do here
 
-- **See the store's domain** and whether it is registered for Apple Pay.
-- **Read Apple's reason** when Apple rejected the domain.
+- **See the domain's Apple Pay status** and Apple's reason for a rejection.
 - **Register the domain**, or **register it again**.
 
 ## Settings & fields
@@ -36,11 +35,11 @@ Settings → Payment methods → CloudCart Pay → **Settings** tab → the **Ap
 | Domain | The store's primary domain. | Taken from the store's domains — see [[settings-domains]]. |
 | Status badge | **Registered** (Регистриран) or **Not registered** (Не е регистриран). | Read live each time the tab opens. |
 | Message when not registered | *"Apple Pay will not be shown at checkout until the store domain is registered."* (Apple Pay няма да се показва при плащане, докато домейнът на магазина не бъде регистриран.) | Replaced by Apple's reason when Apple rejected the domain. |
-| Apple's reason | *"Apple could not verify the domain:"* followed by Apple's explanation. | Shown when a registration was sent but Apple did not accept the domain. |
+| Apple's reason | *"Apple could not verify the domain:"* followed by Apple's explanation, for example *"The payment method domain could not be verified. Please review the domain and try again."* | Apple's verdict on a sent registration, passed on by CloudCart Pay. |
 | Button | **Register domain** (Регистриране на домейн), or **Re-register** (Повторна регистрация) when already registered. | After a click the card shows the new status straight away. Disabled until the account is active. |
-| Hint when the account is not active | *"The Apple Pay domain can be registered once your CloudCart Pay account is active. Complete the onboarding and wait for the account review to finish."* | Active means payments enabled on the account. A registration attempt on an inactive account is refused with the same hint. |
+| Hint when the account is not active | *"The Apple Pay domain can be registered once your CloudCart Pay account is active. Complete the onboarding and wait for the account review to finish."* | Active means payments enabled on the account. |
 
-Error messages the button can show: *"No connected account"*, *"The store has no primary domain"*, and CloudCart Pay's own reason when the verification file for the domain cannot be read, for example *"The Apple Pay verification file could not be read from CloudCart Pay."* In that last case nothing is sent to Apple; try again later.
+Error messages the button can show: *"No connected account"*, *"The store has no primary domain"*, and, when the verification file cannot be read, CloudCart Pay's reason, for example *"The Apple Pay verification file could not be read from CloudCart Pay."* (nothing is then sent to Apple).
 
 ## Business rules
 
@@ -50,33 +49,27 @@ The badge reads **Registered** only when the domain is switched on for the accou
 
 ### Hidden until verified
 
-On the inline card form, the popup and the express buttons, Apple Pay is left out while the domain is not verified, because the button would only fail after the shopper taps it. If the status cannot be read (provider unreachable), the button stays, so an outage does not hide a working wallet. The separate payment page does not depend on the store's domain ([[cloudcart-pay-hosted-page]]).
-
-### Automatic registration
-
-A storefront domain with no registration is registered on the way, at most once an hour per domain, without holding up the page. The button comes back on its own after Apple accepts, within about an hour.
-
-Nothing registers domains on a schedule: a domain is registered this way, when a shopper reaches it, or with the **Register domain** button.
+On the inline card form, the popup and the express buttons, Apple Pay is left out while the domain is not verified. If the status cannot be read (provider unreachable), the button stays. The separate payment page does not depend on the store's domain ([[cloudcart-pay-hosted-page]]).
 
 ### The Apple Pay switches are locked while not verified
 
-There are two Apple Pay switches: **Apple Pay** in **Checkout display** for the card form, and **Apple Pay express button** in **Express checkout** ([[payment-providers-cloudcart-pay-settings]]). While the domain is not verified, neither can be turned on if it is off. A switch already on, or never saved (which means on), can still be turned off, and other settings still save. If the status cannot be read, the change goes through. The message, under the switch and on a refused save: *"Apple Pay can be turned on once Apple has verified the store domain. Register it in the Apple Pay domain section."* The lock applies whichever card form display is chosen.
+The two switches, **Apple Pay** in **Checkout display** and **Apple Pay express button** in **Express checkout** ([[payment-providers-cloudcart-pay-settings]]), cannot be turned on while the domain is not verified. A switch already on (or never saved) can still be turned off, and other settings still save; if the status cannot be read, the change goes through. The message, under the switch and on a refused save: *"Apple Pay can be turned on once Apple has verified the store domain. Register it in the Apple Pay domain section."* The lock applies whichever card form display is chosen.
 
 ### The verification file is served automatically
 
-Apple checks a verification file on the store's domain. CloudCart serves it on every storefront domain automatically, also while the store is in maintenance or expired. The merchant does not upload anything.
+Apple checks a verification file on the store's domain. CloudCart serves it on every storefront domain, also while the store is in maintenance or expired; the merchant uploads nothing.
 
-The file is the one CloudCart Pay issues for that domain and the store's account. CloudCart fetches it before each registration and refreshes it about every hour. If CloudCart Pay cannot be reached, the last good copy keeps being served; a domain that never had one serves nothing until it can be fetched, so Apple's check fails in the meantime and **Register domain** shows the reason above. A domain without a CloudCart Pay account behind it gets CloudCart Pay's general file.
+The file is the one CloudCart Pay issues for that domain and account, fetched before each registration and refreshed about every hour. If CloudCart Pay cannot be reached, the last good copy keeps being served; a domain that never had one serves nothing until it can be fetched, and Apple's check fails meanwhile. A domain without a CloudCart Pay account behind it gets CloudCart Pay's general file.
 
 ### One Apple Pay provider per domain
 
-A domain can carry only one provider's Apple Pay verification file. When **Revolut** is active with its Apple Pay option on, its file is served; otherwise **PayPal** advanced card payments with Apple Pay on; only when neither is, CloudCart Pay's. A store that runs Apple Pay through one of those providers therefore cannot verify the same domain for CloudCart Pay at the same time. See [[payment-providers-revolut]] and [[payment-providers-paypal-acdc]].
+A domain can carry only one provider's Apple Pay verification file. When **Revolut** is active with its Apple Pay option on, its file is served; otherwise **PayPal** advanced card payments with Apple Pay on; only when neither is, CloudCart Pay's. Such a store cannot verify the same domain for CloudCart Pay at the same time. See [[payment-providers-revolut]] and [[payment-providers-paypal-acdc]].
 
-### After changing the primary domain
+### Which host is registered
 
-Registration is for the primary domain shown on the card. After the store's primary domain changes, the card shows the new domain; if it reads **Not registered**, click **Register domain**.
+Apple verifies each host name separately and exactly: `example.com` and `www.example.com` are two registrations. **Register domain** registers the store's primary domain, the one shown on the card. A domain with no registration is also registered automatically when a shopper reaches it (at most once an hour per domain, without holding up the page; nothing registers on a schedule), and the button comes back on its own within about an hour of Apple accepting. That is the host the shopper is on, in practice the primary domain, since every other domain is redirected to the primary before a page loads ([[settings-domains-primary]]). After the primary domain changes, the card shows the new domain; if it reads **Not registered**, click **Register domain**. The store's own CloudCart address (`*.cloudcart.net`) is registered like any other domain when it is primary.
 
-CloudCart makes no exception for the store's own CloudCart address (`*.cloudcart.net`): when it is the primary domain, the card registers it like any other. Whether Apple verifies a given domain is Apple's decision, shown on the card with Apple's reason.
+The verification file's address is answered on every host directly, without the redirect to the primary domain or to https. CloudCart Pay's documentation requires the file to be reachable over public https. **Register domain** checks neither the domain's DNS nor its certificate: a domain whose DNS does not yet point to the store, or that has no certificate yet, is sent but fails Apple's check, and the card shows Apple's reason.
 
 ### Apple Pay also needs the wallet switched on
 
@@ -86,12 +79,10 @@ The **Apple Pay** switch for the place must be on (**Checkout display** for the 
 
 - [[payment-providers-cloudcart-pay]] — hub.
 - [[payment-providers-cloudcart-pay-settings]] — the Settings tab that holds this card.
-- [[cloudcart-pay-checkout-flow]] — where Apple Pay appears at checkout.
-- [[cloudcart-pay-express-checkout]] — Apple Pay express buttons.
-- [[cloudcart-pay-hosted-page]] — the payment page, which needs no verification of the store domain.
+- [[cloudcart-pay-checkout-flow]] / [[cloudcart-pay-express-checkout]] — where Apple Pay appears.
+- [[cloudcart-pay-hosted-page]] — the payment page, which needs no store-domain verification.
 - [[settings-domains]] — the store's domains.
-- [[payment-providers-revolut]] — Revolut's Apple Pay, which takes precedence on the domain.
-- [[payment-providers-paypal-acdc]] — PayPal advanced card payments' Apple Pay.
+- [[payment-providers-revolut]], [[payment-providers-paypal-acdc]] — their Apple Pay takes precedence on the domain.
 
 ## Open questions
 

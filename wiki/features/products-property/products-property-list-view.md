@@ -3,11 +3,11 @@ type: feature
 nav_path: "Products → Properties → List view"
 route_name: category-property-list
 route_path: /admin/products/property
-aliases: ["Property list", "Properties table", "Properties grid"]
+aliases: ["Property list", "Properties table", "Properties grid", "Use as filter", "Използвай като филтър"]
 tags: [products, properties, filters, list, taxonomy]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 

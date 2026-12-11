@@ -4,7 +4,7 @@ nav_path: "Entity → Order → Money & accounting documents"
 aliases: ["Order totals", "price_subtotal", "price_products_subtotal", "price_total", "Order weight", "Order VAT included", "Invoice number on order", "Credit number on order", "Receipt number on order", "Mark paid", "Payment record on order"]
 tags: [entity, orders, money, payments, invoices, accounting]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -36,8 +36,8 @@ This page covers the order-side of money. The 14-value money lifecycle taxonomy 
 
 | Attribute | What it represents | Notes |
 |-----------|--------------------|-------|
-| `price_subtotal` | Sum of line items before discounts (verify) | Integer in cents. |
-| `price_products_subtotal` | Sum of line items including per-line discounts (verify) | Integer in cents. |
+| `price_subtotal` | The order's subtotal row: the sum of line totals after per-line discounts, before order-level discounts, shipping and taxes | Integer in cents. Written with the same value as `price_products_subtotal` at checkout and on every recalculation of the order's totals. |
+| `price_products_subtotal` | Same amount as `price_subtotal` | Integer in cents. The value behind the admin's subtotal row and the invoice's `{$sub_total}`. |
 | `price_total` | Grand total the customer pays | Integer in cents. |
 | `quantity` | Total units (sum of line-item quantities) | Shown in the [[orders]] list. |
 | `weight` | Sum of line-item weights | Drives shipping. Pairs with `unit_system` (`metric` / `imperial` — frozen per order; see [[order-entity-identifiers]]). |
@@ -48,7 +48,7 @@ The exact per-line arithmetic — discount stacking, tax inclusion, free-line be
 
 | Attribute | Source | Effect |
 |-----------|--------|--------|
-| `vat_included` | Inherits from store tax settings at order create time (verify) | Whether displayed line prices include VAT (gross-priced store) or not (net-priced store). Selects the invoice template variant and how line totals are itemised on the customer-facing invoice. |
+| `vat_included` | Set when the order is created, from the VAT rule that matches the order's address: `yes` when that rule's prices include VAT (or no VAT rule applies), `no` otherwise. An order built in the admin gets it when its VAT is applied. A later change of the VAT rule does not touch existing orders ([[tax-order-snapshot]]) | Whether displayed line prices include VAT (gross-priced store) or not (net-priced store). Selects the invoice template variant and how line totals are itemised on the customer-facing invoice. |
 
 ### Payment records and accounting documents
 
@@ -78,7 +78,7 @@ When an order using a [[discount]] reaches one of the **counted statuses** (per 
 - [[orders]] — list shows `price_total` per row + aggregated totals at the top.
 - [[orders-details]] — totals breakdown, payment row, "Edit payment", invoice / credit / receipt rows.
 - [[orders-payment-mark-paid]] — manual paid transition for offline payments.
-- [[orders-payment-capture]] — capture-style gateways (Borica Way4, Stripe pre-auth).
+- [[orders-payment-capture]] — capture-style gateways (Borica Way4, DSK Bank and others).
 - [[orders-payment-refund]] — refund flow.
 - [[orders-payment-manual]] — manual payment record entry.
 - [[orders-invoice]] — invoice issuance.
@@ -108,6 +108,4 @@ When an order using a [[discount]] reaches one of the **counted statuses** (per 
 
 ## Open Questions
 
-- Arithmetic distinction between `price_subtotal` and `price_products_subtotal` (verify: which includes per-line discounts?).
 - Exact setting key for "discount uses counted statuses" — `discounts_used_statuses` (verify against [[settings-cart]]).
-- Whether `vat_included` can change after create (e.g., if the tax model changes) — current understanding: frozen at create (verify).

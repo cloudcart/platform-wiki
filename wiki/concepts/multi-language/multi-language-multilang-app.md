@@ -5,7 +5,7 @@ aliases: ["Multilang app overview", "Master sister sites", "Sister site", "Maste
 tags: [i18n, multi-language, apps, multilang, sister-site, concepts]
 plan_gates: [multilang_product_translate, multilang_product_copy]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 The **Multilang app** ([[apps-multilang]]) is the layer-3 system that makes multi-language storefronts work in CloudCart. Critically, its "sister site" model is **not** a virtual overlay on a single CloudCart store — each sister is provisioned as a **fully-independent CloudCart site** with its own database, catalog, customers, orders, theme, and subscription. The Multilang app sets up a one-way data sync that pushes catalog content (translated) from master to sister.
 
-This has direct cost / billing implications: multi-language storefronts cost **more** than a single store at the CloudCart-billing level — the sister site needs its own plan, its own paid apps, its own SSL cert (via [[apps-lets-encrypt]]), its own domain config. The master and each sister have independent plan-feature quotas — the master's `multilang_product_translate` quota is what's billed for content translation; the sister inherits the same plan tier as the master at create-time but each has its own subscription thereafter.
+This has direct cost / billing implications: multi-language storefronts cost **more** than a single store at the CloudCart-billing level — the sister site needs its own plan, its own paid apps, its own SSL cert (via [[apps-lets-encrypt]]), its own domain config. The master and each sister have independent plan-feature quotas — the master's `multilang_product_translate` quota is what's billed for content translation; the merchant picks the sister's plan in the setup wizard and pays it with the order there.
 
 ## Scope
 
@@ -26,7 +26,7 @@ Covered:
 - The "sister = fully-independent CloudCart site" rule and what it means for billing.
 - Master/sister role: master = canonical content; sisters = receivers of synced (translated) content.
 - The site relationship map (master ↔ sister correspondence per entity).
-- Auto-bundled prerequisite apps installed on every new sister.
+- The apps offered for a new sister.
 - Cross-site admin SSO via one-time login codes.
 - Uninstall behaviour on master vs sister.
 
@@ -40,7 +40,7 @@ Not covered here:
 
 ## Contrasts
 
-- **Multilang vs [[apps-stores]]** — Multilang is "one source catalog, many languages" — each sister holds its own copy of the products, filled from the master by copy / translation; the master is the canonical source. [[apps-stores]] is "many catalogs / many businesses" — independent stores with potentially different products. Different apps, different data models.
+- **Multilang vs a separate store** — Multilang is "one source catalog, many languages": each sister holds its own copy of the products, filled from the master by copy / translation. A different business is a separate store of its own; one account may own several stores ([[site-entity-tenancy-resolution]]). [[apps-stores]] is unrelated: it is the Local Pickup app for physical pickup locations.
 - **Cloudio AI vs Multilang translation** — Cloudio uses OpenAI (via the merchant's `cloudio_ai` token balance). Multilang uses Google Cloud Translation API v3 (via its own plan feature `multilang_product_translate`). The merchant's Cloudio tokens do **not** subsidise Multilang. See [[multi-language-translation-engine]] and [[apps-cloudio-overview]].
 - **Single store vs master+sister setup** — adding a single language to a CloudCart store doubles (or more) the billing footprint: each sister is a separate CloudCart site with its own plan subscription, its own paid apps, and its own SSL.
 
@@ -48,7 +48,7 @@ Not covered here:
 
 ### Sister-site provisioning
 
-When the merchant installs Multilang and adds a language, the app provisions a new CloudCart site: a new domain / subdomain is configured (e.g., `en.merchant.com` or `merchant.com/en` sub-path), a new database / catalog is created (empty until content sync runs), a subscription is established at the master's current plan tier (independently renewable thereafter), the auto-bundled prerequisite apps (see below) are installed, and the site relationship map is initialised with the sister registered as a child of the master. The setup wizard ([[apps-multilang-create-step]]) walks the merchant through language picker, domain, currency, and theme inheritance.
+When the merchant installs Multilang and adds a language, the app provisions a new CloudCart site at `<slug>.cloudcart.net`, from the letters, digits and hyphens the merchant enters in the wizard; a custom domain such as `en.merchant.com` or `merchant.co.uk` is connected afterwards on the sister's own [[settings-domains]] (a store is found by its host name, so a language site cannot live under a sub-path such as `merchant.com/en`), a new database / catalog is created (empty until content sync runs), the plan and the apps ticked in the wizard are ordered (see below), and the site relationship map is initialised with the sister registered as a child of the master. The setup wizard ([[apps-multilang-create-step]]) walks the merchant through the sister's address slug, language and currency; the theme is inherited from the master.
 
 ### The site relationship map
 
@@ -58,9 +58,9 @@ The Multilang app maintains a **site relationship map** — for each entity (pro
 
 The Multilang app provides one-click navigation between the master admin and each sister admin via a one-time login code: from the master admin, the merchant clicks "Switch to EN site" (or similar control on [[apps-multilang-stores]]); the master mints a one-time login code and redirects to the sister admin URL; the sister admin validates the code and drops the merchant straight in without a re-login prompt. This is the merchant's main mechanism for editing per-sister overrides (pricing, shipping providers, theme) without having to remember separate sister-admin passwords.
 
-### Auto-bundled prerequisite apps
+### Apps and plan of a new sister
 
-Every new sister comes pre-installed with a fixed set of apps required for it to function: **GDPR** (sister needs its own cookie-consent / GDPR surface), **[[apps-lets-encrypt]]** (own SSL cert for the sister's domain), **Stores Sync** (keeps `quantity` in sync between master and sister so a Variant's stock decrement on the master reflects on the sister), **Domain Redirect** (canonical redirects for the sister's domain), and **Bumper Offer** (upsell app — verify, may be merchant-configurable). These cannot be uninstalled from the sister without breaking the Multilang relationship; treat the sister's app set as governed by the master.
+The sister does not copy the master's apps or plan. In the setup wizard the merchant picks the sister's own plan and may tick any of five offered apps: GDPR, [[apps-lets-encrypt]], Stores Sync, Domain Redirect and Bumper Offer; the paid ones go into the order with the plan. Every other app (Google Analytics, Tag Manager, Search Console, couriers) is installed on the sister's own admin and set up there, with its own IDs. Details: [[apps-multilang-create-step]].
 
 ### Uninstall behaviour
 
@@ -79,8 +79,8 @@ Neither path deletes the sister site itself — they only break the sync linkage
 - [[apps-multilang-products]] — per-product translation status, manual translate / copy actions.
 - [[apps-multilang-create-step]] — setup wizard.
 - [[apps-multilang-progress]] — sync queue progress tracker.
-- [[apps-lets-encrypt]] — auto-bundled prerequisite on every sister.
-- [[apps-stores]] — distinct multi-storefront feature for MULTIPLE BUSINESSES (not multi-language).
+- [[apps-lets-encrypt]] — SSL for the sister's domain; offered in the wizard.
+- [[site-entity-tenancy-resolution]] — one account owning several stores.
 - [[multi-language-translation-engine]] — Google translation API + plan quotas.
 - [[multi-language-sister-site-model]] — per-sister independence on pricing / payment / shipping / currency.
 - [[multi-language-sync-fallback]] — one-way sync mechanics + re-translation overwrite + missing-translation 404.
@@ -88,5 +88,4 @@ Neither path deletes the sister site itself — they only break the sync linkage
 
 ## Open Questions
 
-- (verify) the full auto-bundled prerequisite list — Bumper Offer in particular may be merchant-toggleable rather than truly mandatory.
 - (verify) precise behaviour when the master and a sister are on different plan tiers (e.g., master downgrades to a tier with lower `multilang_product_translate` quota — does the sister's translation pipeline halt immediately or at next quota-period rollover?).

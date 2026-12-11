@@ -3,65 +3,72 @@ type: feature
 nav_path: "Apps → IT4Profit"
 route_name: apps.it4profit.overview
 route_path: /admin/apps/it4profit, /admin/apps/it4profit/settings, /admin/apps/it4profit/status, /admin/apps/it4profit/products, /admin/apps/it4profit/categories-mapping, /admin/apps/it4profit/import-history, /admin/apps/it4profit/import-history/:id
-aliases: ["IT4Profit", "IT4Profit ERP", "enable disable button", "app active toggle", "missing enable button"]
+aliases: ["IT4Profit", "IT4Profit ERP", "ASBIS", "ASBIS IT4Profit", "enable disable button", "app active toggle", "missing enable button"]
 tags: [apps, erp]
 plan_gates: ["it4profit", "it4profit_total_products"]
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 20 20 12 61 79 80 81 98 101 33 100 204 250 395 398 399 400 333 701(2+1))
 ---
 # IT4Profit (ERP)
 
 ## Purpose
 
-**IT4Profit** integration — connects CloudCart to **ASBIS Bulgaria's B2B IT4Profit** distributor platform. ASBIS is one of Bulgaria's leading distributors of IT products (computers, components, software). The integration lets the merchant import the ASBIS catalogue into the storefront and keep it in sync.
+**IT4Profit** integration — connects CloudCart to **ASBIS Bulgaria's B2B IT4Profit** IT distributor platform (computers, components, software). The app imports the ASBIS catalogue into the store and keeps prices and stock current.
 
-> **On/off control appears only when the integration is configured.** Every ERP that uses this shared screen supports being switched on and off, but the **Enable / Disable** button (and the enabled / disabled indicator next to the app name) stays hidden until the connection credentials are filled in and saved — so a missing button on a fresh install is not a fault. Fill in the credentials on the **Settings** tab, save, and the button appears.
+> **On/off control appears only when the integration is configured.** The **Enable / Disable** button and the indicator next to the app name stay hidden until the credentials are saved on the **Settings** tab.
 
 ## Where to find it
 Sidebar → Apps → install → **IT4Profit**.
 
 ## What the merchant can do here
-- Configure IT4Profit credentials.
-- Sync orders / customers / inventory based on configured events.
+- Enter the ASBIS IT4Profit account credentials.
+- Map ASBIS categories to store categories, each with an optional markup.
+- Set a store-wide markup on the ASBIS prices.
+- Watch the runs on the Status tab and see the imported products on **Processed products**.
 
 ### What the merchant CANNOT do here
-- Use without an active IT4Profit subscription / license.
+- Use it without an ASBIS IT4Profit account.
+- Send orders, customers or stock to ASBIS: the integration only reads the ASBIS catalogue.
+- Start a product run by hand: no control starts one; the run is scheduled.
+- Choose which fields a re-run updates, or attach a discount: neither control exists for this app.
 
 ## Settings & fields
-Backend manager handles credential validation and event-driven sync. App key: **it4profit**.
+App key: **it4profit**. Settings: the two credentials and the markup (**Increase the pricing with percentage**, whole number, `%`). Category mappings are rows of their own (see below).
 
 ## Business rules
-Standard event-driven ERP integration pattern. Status-change triggers sync actions.
+The catalogue is pulled from ASBIS into the store; nothing is sent back. The rules for matching, pricing, categories and missing products are under "How it works" below.
 
 ### Permission
 Standard apps permission scope.
 
 ## How it works (verified against backend)
 
-### Coverage country / vertical
-**Bulgaria — IT distribution.** The integration backs ASBIS Bulgaria's B2B IT4Profit platform. From the in-app description: *"ASBIS is among Bulgaria's leading IT distributors — computers, computer components, software."*
-
-### Credentials
-The merchant supplies their **ASBIS IT4Profit account username and password** (from the ASBIS portal). No API key — standard ASBIS account credentials.
+### Matching: the ASBIS product code
+Every ASBIS product is tied to one store product through its ASBIS **product code**: the product is tagged `it4profit-<product code>` ([[external-record-mapping]]) and the code is also written as its SKU. A run updates the product carrying that tag and creates a new one when none does; there is no compare-by choice. ASBIS products with no entry in the ASBIS price list are skipped.
 
 ### Category mapping
-The merchant maps ASBIS catalogue categories to CloudCart categories before import begins. *"Map your categories from ASBIS IT4Profit."*
+Mapping is **required**: the Status tab stays hidden until at least one mapping exists, and deleting the last mapping marks the app not working, which stops the runs. Each ASBIS product sits in exactly one ASBIS category and product type, and that pair is the ASBIS category picked in the mapping, so a product never belongs to two mapped categories.
+
+- One mapping row per ASBIS category: a second row for the same one is refused with *"{app} category is already mapped"*. Several ASBIS categories may point to the same store category.
+- Once mappings exist, only products of mapped ASBIS categories are imported; products of unmapped ones are skipped.
+- The store category is set when the product is created. A re-run does not move existing products, so re-mapping a category affects only products created after the change.
 
 ### Pricing markup
-A **markup percentage** can be applied so the merchant's storefront price is higher than the ASBIS dealer price. (Field label: *"Increase the prices of items by %"*.)
+The ASBIS price is converted into the store currency and raised by the markup: price × (1 + markup / 100), rounded to cents. A category's **Percent** (0 to 500), when above 0, **replaces** the store-wide markup for that category's products; the two are not added. Each run rewrites the price of every imported product, so a changed markup or Percent reaches existing products on the next run.
 
-### Sync events in order history
-Successful sync events log `send_erp_success`; failures log `send_erp_error` with the upstream error message.
+### What a re-run updates
+On products that already exist, a run rewrites the price, quantity, SKU and barcode, the warranty and the product's properties (the ASBIS attribute list). Name, description, images, brand and category stay as they were created. Stock tracking is switched on when ASBIS gives a quantity. A product created with no stock is created inactive, one with no price as a draft.
+
+### Products that leave the ASBIS feed
+At the start of each run, active products tagged `it4profit-…` that are no longer in the run's list are disabled (not deleted). Products of a category whose mapping was removed drop out of the list too, so they are disabled as well.
 
 ### Sync frequency
-The catalogue import (`it4profit_parse`) runs every **24 hours** (86400 s). The category tree refresh (`it4profit_categories`) runs every **3 hours** (10800 s). A one-off fetch (`it4profit_categories_fetch`) runs on demand when the merchant requests a categories refresh.
+The catalogue import (`it4profit_parse`) runs every **24 hours** (86400 s). The category tree refresh (`it4profit_categories`) runs every **3 hours** (10800 s). Saving valid credentials starts a one-off category fetch (`it4profit_categories_fetch`). A run does nothing while the app is disabled or its connection is marked not working; when ASBIS refuses the credentials, the app is marked not working and the admin gets a notification. The plan's product cap (below) limits how many products a run creates and updates.
 
 ### Sync direction is PULL ONLY
 Like Also, IT4Profit is a distributor-catalogue integration. Products flow from ASBIS IT4Profit → CloudCart only. CloudCart does NOT push orders or stock back to IT4Profit.
 
-### Sole configurable behaviour
-Beyond credentials and category mapping, the only behavioural toggle is the **percentage markup**. There are no per-status sync triggers, no test environment — it's a one-way catalogue pull with a markup. Plan-feature gates apply at install time and on the total-products cap (see **Plan gates** section below).
 
 ## Plan gates
 
@@ -76,32 +83,29 @@ Behaviour: lower plans cannot install the app. Existing installs continue workin
 
 ## UI structure — tabs + sub-flows
 
-IT4Profit shares the **Asbis** Vue tree internally (`vuejs-sitecp/src/CcModules/Erp/ErpSystems/Asbis/`) — the app key is `it4profit` but the components are named "Asbis" because the integration backs ASBIS Bulgaria's distributor portal. Visible tabs: **Overview**, **Status**, **Settings**, **Categories mapping**, **Processed products**, **Import history** (+ drilldown).
+Visible tabs: **Overview**, **Status**, **Settings**, **Categories mapping**, **Processed products**, **Import history** (+ drilldown).
 
 ### Settings tab — Asbis credentials
 
-The `Credentials.vue` exposes two required fields:
-- **Access username** (`username`, string, required) — the ASBIS portal username.
-- **Access password** (`password`, `PasswordInputComponent`, required).
+Two required fields: **Access username** (`username`) and **Access password** (`password`) — the ASBIS portal login (*"Access username is required"* / *"Access password is required"*). Saving checks them with ASBIS; a rejection shows ASBIS's error on the field. Below them, a progress panel follows the category fetch that a successful save starts.
 
-Field-level errors come straight from `responseErrors.username` / `responseErrors.password` (translated). The save flow calls ASBIS's auth endpoint; on rejection the merchant sees the upstream error message attached to whichever field is offending.
-
-Below credentials: the standard fetch-data-after-validate-credentials queue progress panel (shared with all ERPs).
-
-After validation: the configuration panel exposes the **markup percentage** field (label: *"Increase the prices of items by %"*), plus the optional CloudCart **discount** picker (to group all IT4Profit-flagged products under a discount).
+After validation: the configuration panel shows the markup field **Increase the pricing with percentage**.
 
 ### Categories mapping modal
 
-Standard ERP CategoryMap table + side-sheet MappingModal — three fields:
+The mapping table with a side panel for each row — three fields:
 - **IT4Profit category** select (searchable, required) — server-fed from ASBIS category list.
 - **CloudCart category** select (searchable, required).
-- **Percent** (number, 0–500, optional category-level markup that stacks on the global one).
+- **Percent** (whole number, 0–500, optional) — replaces the store-wide markup for this category when above 0.
+
+### Processed products tab
+
+Lists the store products the app imported: image, name, SKU, barcode, the ASBIS product code, the last update time and the last action, with a link to the product's change history. Prices are not shown there; the product's own page has them.
 
 ## Related
 - [[erp-integrations]] — ERP & accounting integrations hub.
 - [[external-record-mapping]] — the import-origin tagging (app_import = 'it4profit-<id>') the integration uses to track and re-find its imported products + the internal read queries.
 - [[apps]] — App Store.
-- [[orders-history]] — ERP sync events appear here (`send_erp_success` / `send_erp_error` action strings).
 - [[apps-microinvest]] / [[apps-posmaster]] — alternative ERP integrations.
 
 ## Open questions

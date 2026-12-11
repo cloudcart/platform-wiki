@@ -7,7 +7,7 @@ aliases: ["Customer card", "Notify customer toggle", "Edit customer info on this
 tags: [orders, order-details, sidebar, customer-card, notify-customer]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -57,13 +57,13 @@ The **Notify customer** switch toggles `admin.orders.notify-customer` and **gate
 The **Notify customer** switch writes `notify_customer`; **Customer edit** optionally updates the customer's master record (gated by `update_info`).
 
 - [[settings-cart]] — Google Maps API key.
-- [[settings-statuses]] — the order-status taxonomy. There is no per-status notification toggle; the gates are this order-level Notify-customer flag, the mail template's own Active flag, and the store-wide customer-email setting.
+- [[settings-statuses]] — the order-status taxonomy. There is no per-status notification toggle; the gates are this order-level Notify-customer flag and the mail template's own Active flag (the store-wide *Send notifications to customers* switch does not stop order emails — [[omnichannel-mails-toggles-gating]]).
 
 ## Business rules
 
 ### Notify-customer is a flag, not a manual re-send
 
-The switch gates FUTURE automated emails — it does NOT re-send the current status's email. To re-fire a status-change email, re-apply the status via the status pill (see [[orders-details-header]]). The switch is greyed out for drafts (`is_draft = 1`): drafts default to `notify_customer = 0` and can't be flipped ON until committed (see [[orders-add]]).
+The switch gates FUTURE automated emails — it does NOT re-send the current status's email. Choosing the current status again in the status pill sends nothing either; only a move to a different status sends the status email (see [[orders-details-header]]). The switch is greyed out for drafts (`is_draft = 1`): drafts default to `notify_customer = 0` and can't be flipped ON until committed (see [[orders-add]]).
 
 ### Customer-info edit uses its OWN gate — no invoice check, but archived blocks it
 

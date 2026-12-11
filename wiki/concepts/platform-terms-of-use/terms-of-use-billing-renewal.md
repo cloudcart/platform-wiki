@@ -5,8 +5,8 @@ aliases: ["Terms of Use billing", "Are prices with VAT", "Prices in EUR", "Refun
 tags: [legal, terms-of-use, billing, subscription, renewal, refund, invoice, concepts]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
-source_count: 1
+updated: 2026-12-11
+source_count: 2
 ---
 
 > Part of [[platform-terms-of-use]]. See the hub for the contracting entity and the other aspects.
@@ -47,7 +47,7 @@ The trial lasts for the period stated on CloudCart's site and starts on the day 
 
 > „Срокът на абонаментния план започва да тече от момента, в който Онлайн магазинът/Уеб сайтът стане публичен. С изтичането на 30 (тридесет) дни от момента на заплащане на избрания абонаментен план, срокът на абонаментния план започва да тече, дори и Търговецът да не е направил Онлайн магазина/Уеб сайта публичен.“
 
-So the term starts when the store goes public, and at the latest 30 days after the plan is paid.
+So the term starts when the store goes public, and at the latest 30 days after the plan is paid. On the platform, a plan bought at checkout runs from the payment: its renewal date is the payment date plus the billing period, whether or not the store is public ([[subscription-states]]).
 
 ### Automatic renewal and the 7-day notice (§11.5)
 
@@ -60,6 +60,8 @@ The plan that applies to a merchant depends on their turnover. The turnover is r
 - the merchant moves automatically to the plan for the higher turnover;
 - the move applies from the month after the limit was crossed, for the rest of the current period;
 - the merchant pays the new plan's price minus the current plan's price, pro rata for the remaining term.
+
+On the platform the store is warned at 80% and 90% of the limit and moved at 110%. The move charges nothing: the credit for the unused days of the old plan buys days of the new one, and the next payment date moves earlier. See [[subscription-plan-turnover]].
 
 ### Card authorisation and payments on the merchant's behalf (§11.7–§11.9)
 
@@ -94,12 +96,12 @@ CloudCart may change prices at any time by publishing them on its sites. A chang
 - [[platform-terms-of-use]]: hub.
 - [[subscription-renewal-retry]]: renewal, retries and the pre-billing notice on the platform.
 - [[subscription-cancellation]]: cancelling without a refund.
+- [[subscription-plan-change-credit]]: what a plan change costs mid-period.
+- [[subscription-plan-turnover]]: how the platform applies §11.6.
 - [[billing-invoicing]]: the per-store invoice details.
 - [[subscription-invoices]]: the invoices CloudCart issues.
 - [[plans]]: the plan catalogue and prices.
 
 ## Open Questions
 
-- Whether the platform starts a plan's term at go-live as §11.4 says, or at payment (verify against the billing code).
-- How a §11.6 turnover upgrade appears in the admin, and whether the *"This subscription has unpaid turnover amount"* guard on Cancel and Renew ([[subscription-cancellation]]) is that pro-rata difference. The wiki describes it as metered overage (verify).
 - The length of the free trial. §11.3 refers to CloudCart's site.

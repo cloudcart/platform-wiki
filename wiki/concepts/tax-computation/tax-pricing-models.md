@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Tax computation → Pricing models"
-aliases: ["Pricing models", "Gross vs net pricing", "VAT-inclusive vs VAT-exclusive", "price_with_vat", "Price includes VAT", "Price excludes VAT", "GROSS pricing", "NET pricing"]
+aliases: ["Prices include taxes", "Pricing models", "Gross vs net pricing", "VAT-inclusive vs VAT-exclusive", "price_with_vat", "Price includes VAT", "Price excludes VAT", "GROSS pricing", "NET pricing"]
 tags: [taxes, vat, finance, pricing, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -20,7 +20,7 @@ The **`price_with_vat`** flag on each [[settings-taxes]] VAT rule decides whethe
 - **`price_with_vat = 1`** — GROSS. Common in EU consumer stores.
 - **`price_with_vat = 0`** — NET. Common in US and B2B EU stores.
 
-The flag is **per VAT rule**, not store-wide — though in practice merchants set it the same way across all their rules.
+The flag is **per VAT rule**: each rule's form has its own *Prices include taxes* switch (on by default for a new rule), and there is no store-wide setting. The rule matched for an order line decides how that line's entered price is read, so a store whose rules are set differently uses both models — for example GROSS under its home-country rule and NET under another zone's rule. Most merchants set it the same way on every rule.
 
 ## Scope
 
@@ -40,24 +40,24 @@ Not covered here:
 
 ## GROSS (`price_with_vat = 1`)
 
-The product price the merchant enters (e.g., `24.00 BGN`) ALREADY includes VAT.
+The product price the merchant enters (e.g., `24.00 EUR`) ALREADY includes VAT.
 
 At checkout the engine computes the tax portion **backwards**:
 
-- At 20% VAT: net = `24.00 / 1.20 = 20.00 BGN`, VAT = `24.00 − 20.00 = 4.00 BGN`.
-- The storefront shows `24.00 BGN`.
+- At 20% VAT: net = `24.00 / 1.20 = 20.00 EUR`, VAT = `24.00 − 20.00 = 4.00 EUR`.
+- The storefront shows `24.00 EUR`.
 - The invoice shows both gross AND the implied tax.
 
 This is the typical EU consumer pattern — shoppers see the price they pay, and the breakdown only appears on the invoice.
 
 ## NET (`price_with_vat = 0`)
 
-The price the merchant enters (e.g., `20.00 BGN`) is the **net** amount, exclusive of VAT.
+The price the merchant enters (e.g., `20.00 EUR`) is the **net** amount, exclusive of VAT.
 
 At checkout the engine **adds VAT on top**:
 
-- At 20% VAT: VAT = `20.00 × 0.20 = 4.00 BGN`, gross = `24.00 BGN`.
-- The storefront shows `20.00 BGN` (or `20.00 BGN + VAT`, theme-dependent).
+- At 20% VAT: VAT = `20.00 × 0.20 = 4.00 EUR`, gross = `24.00 EUR`.
+- The storefront shows `20.00 EUR` (or `20.00 EUR + VAT`, theme-dependent).
 - The customer sees tax appear as a **separate line** at checkout.
 
 This is the typical US B2C pattern (no all-in pricing) and the typical EU B2B pattern (advertise net, the buyer adds VAT for their own accounting).
@@ -82,11 +82,11 @@ This is the typical US B2C pattern (no all-in pricing) and the typical EU B2B pa
 Setup:
 
 - One VAT rule: `name = "VAT 20%"`, `rate = 20`, `type = percent`, `vat = yes`, `price_with_vat = 1`, `target = restofworld`, `oss_registration = 0`.
-- Merchant enters product prices INCLUDING VAT (e.g., `24.00 BGN`).
+- Merchant enters product prices INCLUDING VAT (e.g., `24.00 EUR`).
 
 Result:
 
-- Storefront shows `24.00 BGN`.
+- Storefront shows `24.00 EUR`.
 - Invoice shows: net `20.00`, VAT `4.00`, total `24.00`.
 - All customers — Bulgarian and non-Bulgarian — see 20% VAT applied. (Without OSS, even cross-border EU sales are taxed at 20% BG VAT — see [[tax-oss-semantics]].)
 
@@ -95,12 +95,12 @@ Result:
 Setup:
 
 - One VAT rule: `rate = 20`, `price_with_vat = 0`.
-- Merchant enters net prices (e.g., `20.00 BGN`).
+- Merchant enters net prices (e.g., `20.00 EUR`).
 
 Result:
 
-- Storefront shows `20.00 BGN` (or `20.00 BGN + VAT`, theme-dependent).
-- Checkout adds `4.00 BGN` VAT line → total `24.00 BGN`.
+- Storefront shows `20.00 EUR` (or `20.00 EUR + VAT`, theme-dependent).
+- Checkout adds `4.00 EUR` VAT line → total `24.00 EUR`.
 - For B2B buyers with valid VIES VAT numbers, the reverse-charge flow kicks in and the VAT line goes to 0 — see [[tax-oss-semantics]].
 
 ## Related

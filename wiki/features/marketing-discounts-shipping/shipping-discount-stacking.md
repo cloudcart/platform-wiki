@@ -7,7 +7,7 @@ aliases: ["Free shipping stacking", "Shipping discount code_apply", "Shipping di
 tags: [marketing, discounts, shipping, stacking, code_apply, selection]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -80,7 +80,7 @@ The cart-engine goes through all no-code Free-shipping discounts and returns the
 
 There is **no threshold sort**, so which discount's name shows on a cart that meets several is unspecified. The cart gets free shipping either way. The **"left to free shipping"** amount is measured against the closest threshold across all of them.
 
-For different thresholds per delivery method, use the [[settings-shipping]] per-method *"Free shipping threshold"* (courier-method-specific, runs at quote time, independent of the discount engine). [[apps-cart-rules|Cart Rules]] have no condition on the delivery method.
+For different thresholds per delivery method, use the methods' own pricing: an `amount = 0` row on a Custom method ([[settings-shipping-custom-rates]]) or a courier's **Minimum Order Value for Free Delivery** ([[shipping-calc-rate-card-fields]]); both work at quote time, independent of the discount engine. [[apps-cart-rules|Cart Rules]] have no condition on the delivery method.
 
 Only ONE shipping discount applies at totals time regardless of how many qualify — the customer always sees a single "Free shipping" line.
 
@@ -101,11 +101,11 @@ At the code box the products subtotal must be strictly above a free-shipping cod
 ## Related
 
 - [[marketing-discounts-shipping]] — hub.
-- [[shipping-discount-eligibility]] — the minimum-amount rules + `order_over` threshold details.
-- [[shipping-discount-other-zero-paths]] — Cross-Sell injection, Cart Rule and order modification, the other ways the line reaches zero.
+- [[shipping-discount-eligibility]] — the `order_over` threshold.
+- [[shipping-discount-other-zero-paths]] — the other ways the line reaches zero.
 - [[discount-stacking]] — cross-discount stacking matrix for all discount types.
 - [[apps-cart-rules]] — Cart Rule free shipping.
-- [[settings-shipping]] — per-method *"Free shipping threshold"* runs at quote time, independent of the discount engine.
+- [[shipping-calc-rate-card-fields]] — a courier's Minimum Order Value for Free Delivery, applied at quote time.
 
 ## Open questions
 

@@ -7,7 +7,7 @@ aliases: ["Expired subscription redirect", "Plan middleware redirect", "Admin ac
 tags: [base, core, expired-subscription, subscriptions, billing, blocking-screen]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -23,21 +23,23 @@ This aspect explains **how a merchant ends up on the takeover screen** and **whi
 
 The merchant is **redirected** here automatically. The redirect fires on every admin request when EITHER:
 
-- The site record's `plan_expired` flag is set, OR
+- The store's status is `Expired` (the `plan_expired` flag), OR
 - The site's overall status is `Past due` (2) or `Expired` (3) AND a plan-type subscription is in Past due / Expired.
 
 For AJAX requests (the modern Vue SPA), the platform returns HTTP **402 (Payment Required)** with the JSON payload `{"redirect": "expired-subscription"}` so the SPA can navigate there client-side. Direct browser requests get a real **302** redirect.
 
 ## What the merchant can do here
 
-The merchant can still reach a short allowlist of paths so they can log out, view subscriptions / billing, update their card, view invoices, and reach the contracts area:
+The merchant can still reach a short allowlist of paths so they can log out, view subscriptions / billing, update their card, buy a plan, view invoices, and reach the contracts area:
 
 | Allowed area | Examples |
 |--------------|----------|
 | Subscription / billing screens | `/admin/details/subscriptions`, `/admin/details/billing`, `/admin/details/invoices`, `/admin/billing/*` |
-| Subscription management APIs | `/admin/api/core/subscriptions`, `/admin/api/core/billing`, `/admin/api/core/checkout`, `/admin/api/core/transactions`, `/admin/api/core/invoice`, `/admin/api/core/applications/details` |
+| Plan catalogue and plan purchase | [[plans]] (`/admin/plans`) and every `/admin/plan*` address, with the CloudCart checkout |
+| Subscription management APIs | `/admin/api/core/subscriptions`, `/admin/api/core/billing`, `/admin/api/core/checkout`, `/admin/api/core/transactions`, `/admin/api/core/invoice`, `/admin/api/core/applications*` (app purchase and renewal) |
+| Own account | `/admin/account*` (profile, password, two-factor sign-in) |
 | [[offers|Offers]] / contracts | `/admin/offers/*`, `/admin/api/core/offers`, `/admin/api/core/contracts` |
-| Settings / payment providers | `/admin/settings/*`, `/admin/payment-providers/*`, and the settings API `/admin/api/core/settings/*` (so, for example, **Manage DNS** keeps saving) |
+| Settings / payment providers | `/admin/settings/*`, `/admin/payment-providers/*`, and the settings API `/admin/api/core/settings/*` — so the Domains actions (Manage DNS, Remove, the Active switch, Set as primary) and the SSL certificate actions keep working |
 | The expired-subscription screen itself | `/admin/expired-subscription` |
 | Sign-in / logout | `/admin/login-request*` |
 
@@ -53,10 +55,10 @@ This aspect has no settings of its own. The allowlist is **hardcoded** in the pl
 
 The plan middleware checks two conditions to decide whether to redirect:
 
-1. **`plan_expired` flag is set on the site record** — true after the daily site-expiry sweep flips the site to `Expired`.
-2. **Site status is `Past due` or `Expired` AND a plan-type subscription is `Past due` / `Expired`** — true during the dunning window between the first failed renewal and the eventual site-level Expired flip.
+1. **The store's status is `Expired`** (the `plan_expired` flag reads exactly this) — after the daily sweep expires the plan, or a free store's inactivity expiry.
+2. **Site status is `Past due` or `Expired` AND a plan-type subscription is `Past due` / `Expired`** — true from the **first failed plan renewal**, which sets the plan subscription and the store to Past due, until the Expired flip.
 
-Either condition triggers the redirect. The second one is what catches merchants during the grace window — even though the site hasn't yet been swept to Expired, the plan subscription's Past due status alone is enough to gate access. See [[expired-subscription-paid-timing]] for the full timing ladder.
+Either condition triggers the redirect, so a paid store is locked from the first failed plan renewal, not only once the plan expires. A Past due add-on (app, pack, service) also sets the store to Past due, but does not lock the admin while the plan subscription itself is Active. See [[expired-subscription-paid-timing]] for the full timing ladder.
 
 ### The redirect runs before any controller
 
@@ -79,7 +81,7 @@ If a merchant is on the free `startup` plan AND their site is flagged with a par
 - [[expired-subscription]] — hub.
 - [[subscriptions]] — the allowlisted list the merchant lands on to Renew; still fully visible during the takeover.
 - [[plans]] — redirect destination for reseller-onboarded free-plan merchants.
-- [[plan-gates]] — the platform's broader paywall engine; the takeover is the top-level case where ALL gates fail because there's no active plan.
+- [[plan-gates]] — the platform's broader paywall engine; the takeover blocks a non-allowlisted request before any plan gate is checked.
 - [[subscription-lifecycle]] — the state machine that drives the Past due → Expired transitions feeding the redirect conditions.
 
 ## Open questions

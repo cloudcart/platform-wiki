@@ -7,7 +7,7 @@ aliases: ["Percent discount fields", "Percent discount validation", "Percent bac
 tags: [marketing, discounts, percent, fields, validation]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,15 +17,15 @@ source_count: 2
 
 ## Purpose
 
-This page catalogues every visible field, backend key, default, and validation string on the Percent create / edit form — the field reference for *"why did my save fail?"* / *"what does this field do?"* questions.
+Every visible field, key, default and validation string on the Percent create / edit form.
 
 ## Where to find it
 
-The fields all live on the same admin form documented in [[percent-discount-editor]] — opened via [[marketing-discounts]] → **+ Add discount** → **Global discount** card (no-code, `/admin/marketing/discounts/create/global`) or **Discount with promo code** card (`/admin/marketing/discounts/create/code`). The code-specific block (`code`, `code_format`, `code_apply`, `apply_regular_price`, `geo_zone_id`, `all_regions`) appears only on the "Discount with promo code" entry.
+The form of [[percent-discount-editor]]: [[marketing-discounts]] → **+ Add discount** → **Global discount** (`/admin/marketing/discounts/create/global`) or **Discount with promo code** (`/admin/marketing/discounts/create/code`). The code block appears only on the promo-code form.
 
 ## What the merchant can do here
 
-Fill in each block below: general settings, target (see [[percent-discount-targeting]]), limits, customer groups, label colors, date range, and — for code variants — the code, barcode mode, stacking toggles and region restriction.
+Fill in the blocks below; the code variant adds the code, barcode, stacking and region fields.
 
 ## Settings & fields
 
@@ -33,10 +33,10 @@ Fill in each block below: general settings, target (see [[percent-discount-targe
 
 | Field | Backend key | What it does | Validation |
 |-------|-------------|--------------|------------|
-| **Discount status** | `active` | Active = fires at checkout. Inactive = configured but skipped. | `yes` / `no`. |
+| **Discount status** | `active` | Active = fires at checkout. Inactive = configured but skipped. | `yes` / `no`. On (`yes`) when a new form opens. |
 | **Discount name** | `name` | Merchant-facing label. | Required, max 191 chars. *"Name must be less than 191 characters"* / *"Name is required"*. |
 | **Discount type** | `type` | Set to **Percentage** = `percent`. | In `flat,percent,shipping,fixed,quantity`. *"Type must be one of: flat, percent, shipping, quantity"*. |
-| **Discount value** | `type_value` | The percentage as a **whole number, 0-100** — type `15` for 15% (**not** `0.15`). The form shows the whole percent; it is stored as `percent × 100` (e.g., 15% → 1500). | Required when type=percent. Max **100%** (10000 stored) in the admin form. Min must be > 0: *"The rate must be at least {min}"* fires when value ≤ 0. |
+| **Discount value** | `type_value` | The percentage as a **whole number, 0-100** — type `15` for 15% (**not** `0.15`). Stored as `percent × 100` (15% → 1500). | Required when type=percent. Max **100%** (10000 stored) in the admin form. Min must be > 0: *"The rate must be at least {min}"* fires when value ≤ 0. |
 
 ### Discount target
 
@@ -44,7 +44,7 @@ Fill in each block below: general settings, target (see [[percent-discount-targe
 |-------|-------------|--------------|------------|
 | **Discount target** | `settings` | One of `all`, `order_over`, `product`, `product_category`, `product_vendor`, `selection`, `category_vendor`. | *"Settings must be one of: all, order_over, product, product_category, product_vendor, selection, category_vendor"*. See [[percent-discount-targeting]]. |
 | **Order amount threshold** | `order_over` | Cart-subtotal threshold for `order_over` target. | Required if settings=order_over; no maximum. *"Order over is required if settings is order over"*. |
-| **Save the discount on your order** | `force_save` | When ON, the discount stays attached to a previously-saved order even when admin-side edits drop the cart below the threshold. | 1 / 0. Only shown for `order_over`. |
+| **Save the discount on your order** | `force_save` | When ON, the discount stays on a saved order even when an admin edit drops it below the threshold. | 1 / 0. Only shown for `order_over`. |
 | **Products** | `products[]` | Product IDs to attach. | Required if settings=product. *"Products is required if settings is product"*. |
 | **Product categories** | `product_categories[]` | Category IDs (see [[products-categories]]). | Required if settings=product_category; used with vendors for category_vendor. *"Product categories is required if settings is product category"*. |
 | **Product vendors** | `vendors[]` | Vendor IDs (see [[products-vendors]]). | Required if settings=product_vendor; used with categories for category_vendor. *"Vendors is required if settings is product vendor"*. |
@@ -56,7 +56,7 @@ Fill in each block below: general settings, target (see [[percent-discount-targe
 |-------|-------------|--------------|------------|
 | **Global discount limit** | `max_uses` | Total uses across all customers. NULL = unlimited. | Integer up to 100,000. *"Max uses must be less than 100000"*. No-code form: shown only for `all` and `order_over`; code form: every target. |
 | **Discount limit for customer** | `maxused_user` | Per-customer cap for logged-in customers, on codes at entry and on no-code `order_over`. NULL = unlimited. | Integer up to 100,000. *"Max used user must be less than 100000"*. |
-| **Unlimited** | (toggle) | Sets the corresponding limit to NULL. | — |
+| **Unlimited** | (checkbox, one per limit) | Sets the corresponding limit to NULL. Ticked on a new discount; while ticked, the number field is disabled. | A blank or `0` limit also saves as unlimited. |
 
 ### Customer groups & registered users
 
@@ -64,16 +64,16 @@ Fill in each block below: general settings, target (see [[percent-discount-targe
 |-------|-------------|--------------|------------|
 | **All groups** | `customer_groups_target` | When ON, applies to every [[customers-custom-groups]]. | `yes` / `no`. |
 | **Customer groups** | `customer_groups[]` | When `customer_groups_target=no`, list of group IDs. | Array. |
-| **Discount available only to registered users** | `only_customer` | Guests cannot apply. | 1 / 0. Only shown for `order_over` target. |
+| **Discount available only to registered users** | `only_customer` | Guests cannot apply. | 1 / 0. Shown only for the `order_over` target, on both the Global discount and the promo-code form. |
 | **Customers** | `customers[]` | Specific customers who may get a no-code `order_over` discount. | Array of customer IDs. Shown when `only_customer` is on. |
 
 ### Color & label appearance
 
 | Field | Backend key | What it does |
 |-------|-------------|--------------|
-| **Background color** | `color` | Hex color for the discount badge / label on storefront. |
+| **Background color** | `color` | Hex color of the storefront discount label. |
 | **Text color** | `text_color` | Hex color for the label text. |
-| **Show discount amount in label as** | `discount_amount_type_in_label` | Radio with two choices: `in_percent` or `in_flat`. Defaults to `in_percent` for Percent-type discounts. (`dont_change` is a valid backend value but is not offered in the radio.) |
+| **Show discount amount in label as** | `discount_amount_type_in_label` | Radio with two choices: `in_percent` or `in_flat`. Defaults to `in_percent` for Percent-type discounts. |
 
 ### Date range
 
@@ -82,6 +82,7 @@ Fill in each block below: general settings, target (see [[percent-discount-targe
 | **Start date** | `date_start` | First day the discount applies. | Required. |
 | **End date** | `date_end` | Last day. Skipped after this date. | Asked for unless **No expiration** is on (*"The end date is required"*). The form refuses only an end date before the start (*"The end date must be after the start date"*). Today and past dates save. See [[percent-discount-validity]]. |
 | **No expiration** | `no_expire` | When ON, sets `date_end` to null. | — |
+| **Show timer in product listing** / **Show timer in product details page** | `timer_list` / `timer_details` | Global form only (not the code form): end-date countdown on product cards / the product page ([[discounts-badge-and-countdown]]). | Disabled until an end date is set. |
 
 ### Code-specific fields (when `code` is set)
 
@@ -97,15 +98,13 @@ Fill in each block below: general settings, target (see [[percent-discount-targe
 
 ## Business rules
 
-- **`type_value` via the API differs from the form** (the form takes and shows the whole percent, stores it × 100, and limits it to 0 < value ≤ 100 — see *General settings*): `createDiscount` / JSON-API v2 store `type_value` exactly as sent (the ×100 is client-side in the form), so programmatically you send the **raw `1500`** for 15%, and neither API limits a percent to 100 — see [[percent-discount-programmatic-access]].
+- **`type_value` by path:** the Admin GraphQL API takes the whole percent like the form (above 0, at most 100). JSON-API v2 stores it as sent (15 % is `1500`) with no 100 cap — see [[percent-discount-programmatic-access]].
 
 ## Related
 
 - [[marketing-discounts-percent]] — hub.
 - [[percent-discount-editor]] — form layout + sub-flows.
-- [[percent-discount-targeting]] — `settings` enum.
 - [[percent-discount-validity]] — date-range / activity gates.
-- [[percent-discount-stacking]] — `code_apply` + `apply_regular_price` semantics.
 - [[customers-custom-groups]] — `customer_groups[]`.
 - [[geo-zone]] — `geo_zone_id`.
 - [[products-categories]] / [[products-vendors]] / [[products-smart-collections]] — target arrays.

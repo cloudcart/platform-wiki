@@ -7,11 +7,11 @@ aliases: ["Facebook CAPI", "Meta Conversions API", "Facebook CAPI gating", "Face
 tags: [apps, facebook, meta, capi, conversions-api, tracking, gdpr, pii]
 plan_gates: ["facebook.capi"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
-> Part of [[apps-facebook-pixel]]. See the hub for the other aspects (event vocabulary, `event_source_url` known bug) and the settings tab.
+> Part of [[apps-facebook-pixel]]. See the hub for the other aspects (event vocabulary, page address on server events) and the settings tab.
 
 # Facebook Pixel — server-side CAPI
 
@@ -31,9 +31,9 @@ CAPI is enabled via the **Enable CAPI** toggle + **Access Token** on [[apps-face
 
 ### What the merchant CANNOT do here
 
-- See CAPI errors in the admin — failures are logged silently server-side (see "Errors are logged silently" below); the only signal is Meta Events Manager → Diagnostics.
+- See CAPI errors in the admin — a failure is recorded in the store's error records (readable by CloudCart support) and not shown in the admin; the merchant sees the effect in Meta Events Manager (the dataset's Overview and Test events).
 - Override the PII hashing or the `user_data` fallback order.
-- Run CAPI from anything other than a same-origin storefront session (CSRF + admin exclusion below).
+- Run CAPI from anything other than the store's own storefront pages (see below).
 - Use more than one Pixel ID per store install.
 
 ## Settings & fields
@@ -42,19 +42,24 @@ See [[apps-facebook-pixel-settings]] — only `pixel`, `token`, `test_event_code
 
 ## Business rules
 
-### CAPI is gated by three conditions
+### CAPI is gated by four conditions
 
 Server-side CAPI fires only when ALL of these are true:
 
 1. The merchant's plan includes the `facebook.capi` feature (see [[plan-features]]).
 2. The merchant has filled **Access Token** AND switched the **Enable CAPI** toggle on in [[apps-facebook-pixel-settings]] (`capi_status = 1`).
 3. The visitor has accepted the **Targeting** cookie group (per [[apps-gdpr-cookies]]).
+4. A **Pixel ID** is saved: without one the store relays nothing to Meta.
 
 If any gate fails, only the browser pixel fires.
 
 ### Targeting cookie group gates BOTH legs
 
-Both legs check the visitor's `targeting` answer. Before any answer it counts as the group's saved Default state: accepted as shipped, so both fire from the first page; saved off, neither fires until the visitor accepts ([[apps-gdpr-cookies-groups]]; until 09.11.2026 a group saved off still fired). After a refusal the pixel is not loaded; the browser still posts events to the store's `/pixel/v2/…` address, but the store sends nothing to Meta. See [[apps-gdpr-overview-script-gating]].
+Both legs check the visitor's `targeting` answer. Before any answer it counts as the group's saved Default state: accepted as shipped, so both fire from the first page; saved off, neither fires until the visitor accepts ([[apps-gdpr-cookies-groups]]). After a refusal neither runs: the pixel is not loaded and the browser posts nothing to the store's `/pixel/v2/…` address. With the GDPR app off there is no consent check: Targeting counts as accepted, so both legs fire for every visitor. See [[apps-gdpr-overview-script-gating]].
+
+### How the browser relays an event
+
+Each event the browser pixel tracks is also posted, in the background, to the store's `/pixel/v2/{event}` address, at the moment the event fires. It is a plain background request, not sent as a beacon or marked to outlive the page, so a request still in flight when the browser leaves the page can be lost. Purchase fires on the thank-you page itself, so it is sent from there.
 
 ### PII matching parameters
 
@@ -84,9 +89,9 @@ One Pixel ID per store install. Merchants advertising from multiple ad accounts 
 
 The pixel + CAPI relay runs only from the storefront — the admin panel is excluded, so admin previews never fire conversion events. The CAPI controller additionally rejects requests from authenticated admins (an authenticated admin ID short-circuits the response).
 
-### CSRF token required on every CAPI call
+### Only the store's own pages relay events
 
-The storefront-to-CloudCart leg (`POST /pixel/v2/{event}`) requires a valid `_token` (CSRF) in the request body. Anonymous requests without a token receive an empty JSON response. So the CAPI relay can only fire from same-origin storefront sessions; embedded iframes or external sites cannot trigger it.
+The relay is accepted only from the store's own storefront pages; embedded frames and other sites cannot trigger it.
 
 ### Errors are logged silently, never block the user
 
@@ -102,7 +107,7 @@ Standard apps permission scope (any admin with Apps access can edit). CAPI acces
 
 - [[apps-facebook-pixel]] — hub.
 - [[apps-facebook-pixel-events]] — the event vocabulary + `event_id` dedup that CAPI sends.
-- [[apps-facebook-pixel-event-source-url]] — the `event_source_url` known bug affecting some CAPI events.
+- [[apps-facebook-pixel-event-source-url]] — the page address each server event carries.
 - [[apps-facebook-pixel-settings]] — Enable CAPI toggle + Access Token.
 - [[apps-gdpr-cookies]] / [[apps-gdpr-overview]] — Targeting cookie consent gating.
 - [[plan-features]] — `facebook.capi` plan feature gate.
@@ -113,6 +118,4 @@ Standard apps permission scope (any admin with Apps access can edit). CAPI acces
 
 ## Open questions
 
-- **(verify)** The Meta Graph API version used by the bundled FB SDK — older SDK versions hit deprecated `v<X>` endpoints. Confirm which version is in the active composer-locked `facebook/php-business-sdk`.
-- **(verify)** The CAPI controller hard-codes the `website` action source — but the same integration may fire from in-app browsers (Facebook IAB, Instagram IAB). Should some events use `chat` or `email` action source instead? Currently always `website`.
-- **(verify)** Are CAPI errors surfaced anywhere in the admin? The merchant's only signal today is Meta Events Manager → Diagnostics — no in-admin alert.
+- The server events go through Meta's business SDK, version 22.0.3 on the released platform (read 18.11.2026). When Meta retires the Graph API version that SDK calls is Meta's schedule, not recorded here.

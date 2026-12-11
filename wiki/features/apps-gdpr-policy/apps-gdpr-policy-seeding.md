@@ -7,7 +7,7 @@ aliases: ["GDPR seeded policies", "Starter policies", "Default policies", "Polic
 tags: [apps, gdpr, compliance, policy, seeding, multilang]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 # GDPR — Policy: seeding
@@ -48,6 +48,8 @@ The seeded **ОБЩИ УСЛОВИЯ** (heading "ОБЩИ УСЛОВИЯ НА О
 ### Placeholder-variable substitution
 
 The seeded text contains placeholder variables substituted from the merchant's store settings at install time: `{company_name}`, `{store_name}`, `{address}`, `{phone}`, `{email}`, `{mol}`, `{company_eik}`, `{domain}`, `{terms_url}`, `{policy_url}`, `{exersize_your_rights}`. The store address values come from [[apps-gdpr-address]].
+
+A placeholder whose store value is empty at install becomes **empty text**: the words around it stay, so the seeded text shows a gap (for example "ЕИК:" with nothing after it). `{address}` is city, postal code and street joined with spaces, so missing parts leave only what is filled. Filling the values in later does not fill the gaps: the merchant edits the policy text in [[apps-gdpr-policy-editor]].
 
 ## Business rules
 

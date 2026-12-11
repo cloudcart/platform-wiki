@@ -8,7 +8,7 @@ aliases: ["Order discount API", "Applied discount API", "JSON-API v2 order-disco
 tags: [api, json-api-v2, orders, discounts]
 plan_gates: []
 created: 2026-05-26
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 # Order Discount (JSON-API v2)
@@ -40,7 +40,7 @@ All attributes are returned by GET only.
 | `order_product_id` | integer | Nullable — set when the discount targets a specific line item; `null` for order-level discounts. |
 | `parent_id` | integer | Nullable — set on a line's code row and points to the order's row for that code. One order can return an order-level row plus one row per discounted line for the same code, so do not sum them. When the order-level row is deleted, its line rows are deleted too. |
 | `name` | string | Discount name snapshot at order time. |
-| `code` | string | Discount code snapshot (the code the customer typed at checkout, if any). |
+| `code` | string | Discount code snapshot (the code the customer typed at checkout, if any). For a Code PRO discount it is the one Code PRO code that matched, not the parent discount, so `filter[code]` attributes orders per code. |
 | `discount_type` | string (appended) | The discount classification — `flat` (fixed-amount), `percent`, `shipping` (free / discounted shipping), `fixed` (fixed-price override). Mapped from the underlying `type` column (which is hidden on the response). |
 | `type_value` | number | The discount value as stored: percent × 100 (`1000` = 10%), flat in cents (`500` = 5.00). |
 | `order_over` | number | Order threshold in cents (snapshot). |
@@ -71,7 +71,7 @@ All attributes are returned by GET only.
 
 None. **`order-discount` is read-only — POST / PATCH / DELETE return 405 Method Not Allowed.** Discount application happens at storefront checkout or via the admin-panel [[orders-discount-add]] flow; removal happens via the admin-panel per-discount remove action.
 
-The catalog-level discount-usage counter on [[discount]] is recomputed on every parent-order status change via a 10-second-delayed `DiscountUsageSync` job on the `order-events6` queue (per [[api-orders]] side effects and [[order-processing-pipeline]]). Reading this resource always returns the latest snapshot.
+The catalog-level discount-usage counter on [[discount]] is recounted at once on every parent-order status change, with a fallback recount about 10 seconds later (see [[discount-stacking-uses-counter]]). Reading this resource always returns the latest snapshot.
 
 ## Example requests
 

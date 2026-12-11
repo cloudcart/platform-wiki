@@ -7,7 +7,7 @@ aliases: ["Datalayer", "Data Layer", "GTM data layer", "Tracking data layer"]
 tags: [apps, others, tracking, tag-manager, advanced]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 # Data Layer
@@ -24,16 +24,14 @@ Sidebar → Apps → install → **Data Layer**.
 
 ## What the merchant can do here
 
-- Enable / configure custom data-layer enrichment.
-- (Verify) define custom data-layer variables / events.
+- Install or uninstall the app. It has no settings (see below).
 
 ### What the merchant CANNOT do here
 - Replace GTM — Data Layer is a SOURCE for GTM, not an alternative.
 
 ## Settings & fields
 
-Manager exposes:
-- `supportUninstall` — whether the app can be uninstalled cleanly.
+None.
 
 ## Business rules
 
@@ -65,17 +63,14 @@ Storefront page types covered (each emits its own `cc_page_data` shape):
 - **Checkout return / thank-you** (`checkout.return`).
 - **Other** (anything that doesn't match the above).
 
-### Customer / subscriber enrichment
-Each page also emits `cc_customer_data` and `cc_subscriber_data`. When the customer is logged in or has a subscriber UUID cookie (from the marketing module), the data layer carries personalisation context — the customer's identifier, plus a UUID + QR code link for the subscriber profile.
-
 ### Client-side delivery
-The data layer is emitted **client-side** as a script tag on every storefront page. It uses the page-data view (`var cc_page_data = {...}; dataLayer.push({cc_page_data});`) and a dynamic-content endpoint that loads the customer + subscriber data. There is no separate server-to-server data-layer variant; the merchant's tag manager (GTM, etc.) reads `dataLayer` from the browser.
+The data layer is emitted **client-side** on every storefront page (`var cc_page_data = {...}; dataLayer.push({cc_page_data});`); there is no server-to-server variant, and the tag manager reads `dataLayer` in the browser.
 
 ### Crawlers are skipped
 For bot / crawler requests, the dynamic data-layer script is not emitted (saves the customer / subscriber lookup work).
 
 ### Browser-fingerprint collection
-On each storefront page load, the integration also dispatches a `CollectBrowserData` job (cached for one week per user-agent) so the marketing module can analyse the browser / device population visiting the store.
+On each storefront page load, the integration also queues a background task that records the browser (once a week per user-agent) so the marketing module can analyse the browser / device population visiting the store.
 
 ### Two-stage data layer: static `cc_page_data` + dynamic `cc_customer_data` / `cc_subscriber_data`
 
@@ -97,23 +92,29 @@ If the customer's profile has no shipping/billing address country, the `cc_custo
 
 ### Admin sessions are NOT injected into the dynamic data layer (except in dev)
 
-If a CloudCart admin is logged into the storefront (impersonating a customer for preview), the dynamic-content endpoint skips the subscriber data lookup unless running in `inDevelopment` mode. This avoids admin previews polluting marketing analytics with admin-side activity.
+If an admin of the store is logged in in the same browser (whether or not they opened the store through a preview), the dynamic-content endpoint skips the subscriber data lookup unless running in `inDevelopment` mode. This avoids admin previews polluting marketing analytics with admin-side activity.
 
-### `cc_page_data` also handles checkout sub-routes (`/checkout/login`, `/checkout/register`, `/checkout/shipping-address`)
+### Checkout sub-pages
 
-These routes don't match the `match` block by name but fall into the `default` branch first; then the controller checks `request->is([...])` and substitutes the checkout payload. So the data layer correctly identifies these intermediate checkout pages as `type: checkout` instead of `type: other`.
+`/checkout/login`, `/checkout/register` and `/checkout/shipping-address` carry the checkout payload (`type: checkout`), not `type: other`.
 
-### `purchase` event fires only ONCE per order
+### The order on the thank-you page
 
-The `getCheckoutData` method on `checkout.return` writes a `js_events` meta value on the order. If the customer reloads the thank-you page later, `js_events` is already set and `js_events: false` is returned in the payload — signalling tag managers / pixels to NOT re-fire the `purchase` event. This prevents duplicate purchase tracking when customers refresh / re-visit the order confirmation URL.
+On the thank-you page `cc_page_data` holds the order (`type: checkout`, `subType: checkout`) with these keys: `id`, `status` and `status_formatted`, `fulfillment_status` and `fulfillment_status_formatted`, `subtotal`, `discount`, `total` (the grand total the customer pays), `currency` (the order's own), `locale`, `products_count`, `products`, `discounts`, `chosen_shipping` (name, price and address), `chosen_billing_address`, `chosen_shipping_address`, `billing_addresses`, `shipping_addresses`, `taxes`, `payment` (`provider`, `provider_name`, `status`, `status_formatted`), `created_at`, `vat_included`, `totals`, `url`, `customer`, `js_events`, `fast_order`, `language`. Each entry of `products` carries `id`, `parameter_id`, `name`, `category`, `category_path`, `sku`, `barcode`, `brand`, `price` (the line total), `single_price`, `quantity`, `currency`, `digital`, `availability`, `url`, `image_url` and `parameters`. A cancelled return (`status` cancel) carries the cart instead.
+
+**`js_events`**: the first render flags the order; every later render carries `js_events: false`. Google Analytics / Google Ads, TikTok Pixel and The Marketer read the flag and send their purchase only once. The Meta pixel does not read it: it sends Purchase on every render with the same event ID, and Meta drops the repeat ([[apps-facebook-pixel-events]]). The data layer itself pushes no `purchase` event and no `ecommerce` object: a GTM container gets only the `cc_page_data` push and builds its own tags on it ([[apps-google-tags]]).
+
+### No consent condition
+
+`cc_page_data` and the customer script are pushed on every page whatever the visitor answered in the cookie banner; [[apps-gdpr-cookies]] decides which tags may fire, not what the data layer holds.
 
 ### `cpadm` flag distinguishes admin previews
 
-The `cc_customer_data.cpadm` field is `1` when a logged-in admin is impersonating the storefront, `0` otherwise. Tag managers can read this and conditionally skip events when `cpadm = 1` (i.e., don't pollute analytics with admin previews). This is a separate flag from the cookie-consent / GDPR flags.
+The `cc_customer_data.cpadm` field is `1` when the browser carries a logged-in admin session of the store, `0` otherwise. Tag managers can read this and conditionally skip events when `cpadm = 1` (i.e., don't pollute analytics with admin previews). This is a separate flag from the cookie-consent / GDPR flags.
 
-### Failure isolation: any single section returning `[]` doesn't break the rest
+### A failed lookup leaves a partial block
 
-Every data-formatting branch (`__productView`, `__categoryView`, `__pageCart`, etc.) is wrapped in `try / catch (Throwable)` returning `[]` on error. If a single product / category / order lookup fails (e.g., orphaned reference), the data layer still emits a (partial) `cc_page_data` — it doesn't crash the page render. Exceptions are logged to `DataLayerJs Response` log channel for support diagnostics.
+If one product, category or order lookup fails, that part of `cc_page_data` is left empty and the rest is still emitted; the page renders normally.
 
 ### Where the data layer FAILS to emit useful content
 
@@ -125,18 +126,15 @@ The list of explicitly-mapped routes is fixed. For these routes, `type: other` i
 
 For these merchant pages, GTM tags that depend on rich product data won't get it from `cc_page_data`.
 
-### App has NO settings page
+### Install-only, no settings
 
-Like [[apps-google-connect]], the Data Layer app's Vue Index uses `:supportConfig="false"` and `:installOnly="true"` — the app is install-only with no settings tab and no configuration fields. There are NO toggles for which events fire, which page types to include, or which fields to enrich. The app is installed on every new store, and the storefront emits `cc_page_data` and loads the customer script on every page whether or not it is installed: no setting switches them off.
-
-### Single route, no children
-
-The Vue router exposes ONE route: `apps.datalayer.settings` at `/admin/apps/datalayer`. No child routes — clicking through to "Settings" actually shows the install-only Application wrapper with no editable fields.
+`/admin/apps/datalayer` is the only screen, with no settings tab and no toggles for events, page types or fields. The app is installed on every new store, and the storefront emits `cc_page_data` and loads the customer script on every page whether or not it is installed.
 
 ## Related
 
 - [[apps]] — App Store.
 - [[apps-google-tags]] — primary consumer of the data layer.
+- [[checkout-v2-tracking]] — the new checkout pushes the same `cc_page_data` (the checkout as `subType: cart`, the order as `subType: checkout`).
 - [[apps-google-analytics]] — uses similar event data.
 - [[apps-tiktok-pixel]] / [[apps-facebook-comments]] — alternative pixel consumers.
 

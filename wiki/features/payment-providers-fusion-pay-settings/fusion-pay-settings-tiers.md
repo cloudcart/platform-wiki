@@ -7,7 +7,7 @@ aliases: ["TBI tiers", "TBI tiers settings", "Fusion Pay promo button", "Fusion 
 tags: [paymentproviders, payment-providers, fusion-pay, tbi-bank, bnpl, settings, product-page]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -45,13 +45,18 @@ The tier section is a **mini-wizard inside the Settings tab**. Flipping the `pro
 
 ### Tier multipliers are re-fetched on save
 
-On save, CloudCart re-fetches the tier data (saved as `tierSettings`) whenever **any** of the three tier periods (`tier_1`, `tier_2`, `tier_3`) is present in the submitted configuration — not only when `promo_button` is on, so changing a period value alone triggers a fresh fetch. The `promo_button` flag only controls whether the storefront button renders. TBI returns per-tier max order amounts and monthly-rate multipliers (as percentages), cached so the button shows amount/rate labels without re-calling TBI on every page load. _(verified)_
+On save, CloudCart re-fetches the tier data (saved as `tierSettings`) whenever **any** of the three tier periods (`tier_1`, `tier_2`, `tier_3`) is present in the submitted configuration — not only when `promo_button` is on, so changing a period value alone triggers a fresh fetch. The `promo_button` flag only controls whether the storefront button renders. On the product page the button reads *Купи с* (en *Buy with*) followed by the tbi logo, then the number of months and the monthly amount (*вноски по* …). TBI returns per-tier max order amounts and monthly-rate multipliers (as percentages), cached so the button shows amount/rate labels without re-calling TBI on every page load. _(verified)_
+
+### When TBI answers with an error
+
+Only a successful TBI answer is kept as the tier data. While TBI answers with an error, the product-page button is not shown and TBI is asked again at most every 10 minutes; once it answers, the button shows again. Storing the tier data changes nothing else in the saved settings (the **TBI Calculator** switch keeps its value). See [[fusion-pay-application-status]].
 
 ## Related
 
 - [[payment-providers-fusion-pay-settings]] — the rest of the Settings tab.
 - [[payment-providers-fusion-pay]] — parent hub for Fusion Pay.
 - [[payment-providers-fusion-pay-schemes]] — per-product TBI free-leasing scheme mapping.
+- [[fusion-pay-application-status]] — the shopper's application and the payment status.
 
 ## Open questions
 

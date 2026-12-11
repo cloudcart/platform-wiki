@@ -5,7 +5,7 @@ aliases: ["What can the AI agent do", "AI agent bulk edit", "Bulk changes with A
 tags: [ai, agent, bulk-edit, products, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -46,7 +46,7 @@ The toolkit's skill for catalog work has the agent go through the same steps. It
 
 These rules come with the toolkit's skills, on agents that take the plugin. On the others, the agent has only the standing instructions, so ask it to show the plan first. See [[ai-agent-toolkit]].
 
-Products have bulk operations for active, hidden, featured and new flags, categories, vendor, tags, out-of-stock status, stock tracking, duplicating and deleting; variants for price, quantity and continue-selling, and up to 500 different updates at once on one product. For any other field, such as a description or SEO title, the agent updates products one by one.
+Products have bulk operations for active, hidden, featured and new flags, categories, vendor, tags, out-of-stock status, stock tracking, duplicating and deleting; variants for price, quantity and continue-selling, and up to 500 different updates at once on one product, each of which can set a variant's price, SKU, barcode, quantity or weight. A single variant's barcode, SKU, price or weight can also be changed on its own. For any other field, such as a description or SEO title, the agent updates products one by one. Images are changed per product: uploading one from an address or file data, renaming or cropping it, reordering (the first becomes the main image), choosing the main image and deleting images ([[admin-graphql-api]]).
 
 ### When to use which tool
 

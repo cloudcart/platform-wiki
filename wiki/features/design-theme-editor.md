@@ -3,11 +3,11 @@ type: feature
 nav_path: "Design → Theme Editor"
 route_name: admin.css.builder
 route_path: /admin/builder
-aliases: ["Theme editor", "Design edit", "CSS Builder", "Customize theme", "Change colors", "Change fonts", "Storefront design", "Colors and typography", "Редакция на дизайн", "Дизайн редактор", "Промяна на цветове", "Промяна на шрифтове", "Цветове и шрифтове"]
+aliases: ["Theme editor", "Design edit", "CSS Builder", "Customize theme", "Change colors", "Change fonts", "Storefront design", "Colors and Fonts", "Редакция на дизайн", "Дизайн редактор", "Промяна на цветове", "Промяна на шрифтове", "Цветове и шрифтове"]
 tags: [design, theme, customization, colors, fonts, scss]
 plan_gates: ["change_theme"]
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -21,7 +21,7 @@ This is the merchant's everyday "tweak the brand" surface — without touching t
 
 ## Where to find it
 
-Sidebar → **Design** → **Colors and typography** (the sidebar link's visible label combines the colour and typography sub-tabs into one entry; the URL is `/admin/builder`).
+Sidebar → **Design** → **Colors and Fonts**; the URL is `/admin/builder`.
 
 The screen is also reachable from:
 
@@ -40,7 +40,7 @@ Sub-routes:
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 6 aspect pages, each covering one well-scoped slice. Drill into the aspect that matches the question, not every page.
+This feature is split into 8 aspect pages, each covering one well-scoped slice. Drill into the aspect that matches the question, not every page.
 
 - [[design-theme-editor-variables]] — the variable type system (`color` / `font-family` / `font-style` / `font-weight` / `font-size` / `image` / `custom`); group accordions; `theme.json` `settings.variables`; `{parameter, value, type, template}` storage row.
 - [[design-theme-editor-colors]] — Colours sub-tab; Bootstrap colour picker; 80-130 colour variables per theme; group accordions (Main / Promo Bar / Header / Footer / …).
@@ -48,6 +48,7 @@ This feature is split into 6 aspect pages, each covering one well-scoped slice. 
 - [[design-theme-editor-images]] — Images sub-tab; product-image aspect-ratio (PORTRAIT `133.33%` / LANDSCAPE `75%` / SQUARE `100%` / CUSTOM); only renders if the theme declares an `image`-type variable.
 - [[design-theme-editor-save-reset]] — full-form Save; delete-then-insert; atomic Reset with rollback; defaults-merge on editor load; validation gap.
 - [[design-theme-editor-css-compile]] — server-side recompile; `theme.css` `_<variable>_` token replacement; S3 upload to `<site_id>/css/theme.css`; `stylesheet_version` cache-buster; `stylesheet_storage_backend` URL format.
+- [[design-theme-editor-motivation]] — the Motivation theme's own variable list: colour groups with their Bulgarian labels, which group paints which button, the font groups, the image ratio.
 - [[design-theme-editor-preview-deeplinks]] — live-preview iframe; Mobile / Tablet / Desktop viewports; iframe auto-reload after Save; sub-tab deep-links (`?colors` / `?typography` / `?images`); layout-module sidebar links (Header / Foot / Grid / Buttons / Homepage).
 
 ## What the merchant can do here
@@ -62,16 +63,16 @@ This feature is split into 6 aspect pages, each covering one well-scoped slice. 
 
 ## What the merchant cannot do here
 
-- Cannot **add new variables** — only what the active theme declares in `theme.json` is editable; the merchant extends via [[design-themes]] or [[design-custom-assets]]. See [[design-theme-editor-variables]].
-- Cannot **edit the theme's underlying CSS / SCSS** — the editor replaces `_<variable>_` placeholder tokens in the pre-built CSS, not the rules. See [[design-theme-editor-css-compile]] and [[design-custom-assets]].
+- Cannot **add new variables** — only what the active theme declares is editable; raw CSS goes in [[design-custom-assets]].
+- Cannot **edit the theme's underlying CSS / SCSS** — see [[design-theme-editor-css-compile]].
 - Cannot **upload a custom font** — only the curated Google Fonts catalogue is selectable; self-hosted webfonts require [[design-custom-assets]]. See [[design-theme-editor-typography]].
 - Cannot **save partial changes** or **preview before saving** — every save submits the entire form and the iframe shows the LIVE storefront, not a draft. See [[design-theme-editor-save-reset]] and [[design-theme-editor-preview-deeplinks]].
 - Cannot **revert just one variable** — Reset wipes every customisation in one shot. See [[design-theme-editor-save-reset]].
-- Cannot **carry customisations to a different theme** — variables are stored per active theme (the `template` slug partitions storage; see Business rules). See [[design-theme-editor-variables]].
+- Cannot **carry customisations to a different theme** — variables are stored per theme.
 
 ## Settings & fields
 
-The variable schema is owned by the active theme's `theme.json` under `settings.variables`. The full type and group catalogue is in [[design-theme-editor-variables]]. The per-sub-tab field detail lives in [[design-theme-editor-colors]], [[design-theme-editor-typography]], and [[design-theme-editor-images]]. Save and Reset writes are documented in [[design-theme-editor-save-reset]]; the storage row shape is `{parameter, value, type, template}`.
+The fields are the variables the active theme declares; the per-sub-tab detail is on the aspect pages above. Button labels: **Save theme** (*Запази*) and **Reset theme** (*Възобнови*); the Themes screen's button reads **Theme Editor** (*Редактирай дизайн*).
 
 ## Business rules
 
@@ -79,7 +80,7 @@ The cross-cutting rules — all elaborated in the aspect pages:
 
 - **Variables are per-theme.** Switching themes hides but preserves; switching back reveals. See [[design-theme-editor-variables]].
 - **Save replaces the full set** (delete-then-insert per active theme). See [[design-theme-editor-save-reset]].
-- **Through the [[admin-graphql-api]]**, `updateThemeVariables` changes only the variables it is sent, then recompiles the stylesheet the same way as Save. `purgeStorefrontCache` clears cached pages.
+- **Through the [[admin-graphql-api]]**, `themeSettings` reads the variables, `updateThemeVariables` changes only the variables it is sent and `resetThemeVariables` restores the defaults; both recompile the stylesheet the same way as Save. They need the staff permission **My store**; a personal access token needs the `settings` scope, and a Read Only token can read but not change ([[admin-graphql-api-permissions-scopes]]). `purgeStorefrontCache` clears cached pages.
 - **Save recompiles the stylesheet**; `stylesheet_version` busts caches. See [[design-theme-editor-css-compile]].
 - **Reset is atomic** — DB transaction with rollback on error. See [[design-theme-editor-save-reset]].
 - **Defaults merged on load** AND written back to storage (drift correction across theme updates). See [[design-theme-editor-save-reset]].
@@ -96,7 +97,7 @@ This feature is gated by these plan-features (see [[plan-gates]], [[plan-vs-feat
 |---|---|---|
 | `change_theme` | Access gate (theme-switch path) | Gates the **Install action** at `storefront/templates/action/change/%` (Reset → reinstall flow + [[design-themes]] theme-switch). Lower plans cannot switch themes but CAN still edit the active theme's variables. No `change_theme` check is enforced at the Theme Editor controller itself. |
 
-The related `storefront_builder` plan-feature gates the **Page Builder** ([[design-modules-content]] / [[marketing-landing-pages]]) — the editor's sidebar Homepage link is independently restricted. Variable customisation (colours, fonts, images) is open to every staff member with `store.builder` permission regardless of plan.
+The related `storefront_builder` plan-feature gates the **Page Builder** ([[design-modules-content]] / [[marketing-landing-pages]]), so the sidebar Homepage link is restricted separately.
 
 ## Related
 

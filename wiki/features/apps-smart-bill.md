@@ -7,14 +7,14 @@ aliases: ["SmartBill", "Smart Bill", "SmartBill Romania", "Romanian invoicing"]
 tags: [apps, erp, invoicing, romania, accounting]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 2
 ---
 # SmartBill (Romanian invoicing)
 
 ## Purpose
 
-**SmartBill** integration — Romanian online accounting + invoicing platform. The Romanian counterpart to [[apps-szamlazz]] (Hungary) and [[apps-fgo]] (Bulgaria). When activated, SmartBill becomes the merchant's active invoicing provider — handling invoice generation, payment documents, credit notes, and Romanian tax compliance (e-Factura).
+**SmartBill** integration — Romanian online accounting + invoicing platform. It sends orders to SmartBill, which issues **its own documents** (invoices, payment documents, credit notes) for Romanian tax compliance (e-Factura). It does **not** change the store's invoicing provider and does not switch off the platform's own invoices: SmartBill documents are kept on the order next to any platform invoice ([[orders-invoice-single-surfaces]]). [[apps-fgo]] is the other Romanian invoicing app; [[apps-szamlazz]] (Hungary) is the one app that replaces platform invoicing.
 
 ## Where to find it
 
@@ -24,12 +24,11 @@ Sidebar → Apps → install → **SmartBill**.
 
 - See app status.
 - Configure SmartBill API credentials in [[apps-smart-bill-settings]].
-- Activate to make SmartBill the active invoicing provider.
+- Activate the app so that it issues SmartBill documents.
 - Generate invoices + payment documents per order.
 
 ### What the merchant CANNOT do here
 - Use SmartBill without a paid SmartBill subscription.
-- Run SmartBill alongside another active invoicing provider.
 
 ## Settings & fields
 
@@ -91,15 +90,14 @@ There is no built-in sandbox toggle (no `environment` / `test_mode` field). To u
 
 ### Side effects & permission
 
-Activation sets `invoicing_provider = smart_bill`; invoice generation stores SmartBill's response on order meta. Standard apps permission scope applies.
+Activation leaves `invoicing_provider` unchanged (it stays `platform` unless Számlázz.hu is the provider); each SmartBill document's number and link are stored on the order. Standard apps permission scope applies.
 
 ## Related
 
 - [[apps]] — App Store.
 - [[apps-smart-bill-settings]] — settings sub-page.
 - [[apps-szamlazz]] — Hungarian counterpart.
-- [[apps-fgo]] — Bulgarian counterpart.
-- [[apps-flix-facts]] — additional markets.
+- [[apps-fgo]] — the other Romanian invoicing app.
 - [[settings-invoicing]] — invoicing provider configuration.
 - [[orders-invoice]] — invoice flow.
 - [[inventory-tracking]] — CloudCart's own stock model (separate from SmartBill stock).

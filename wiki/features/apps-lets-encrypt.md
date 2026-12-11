@@ -7,7 +7,7 @@ aliases: ["Let's Encrypt", "LetsEncrypt", "Free SSL", "HTTPS certificate", "no e
 tags: [apps, administration, ssl, security, infrastructure]
 plan_gates: ["ssl_certificate"]
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 # Let's Encrypt (free SSL certificates)
@@ -88,7 +88,7 @@ This feature is gated by these plan-features (see [[plan-gates]], [[plan-vs-feat
 
 | Mapping | Shape | What it controls |
 |---|---|---|
-| `ssl_certificate` | Access gate (plan-level) | Access to the SSL management UI in [[settings-ssl]] / [[settings-domains]] — installing or renewing a Let's Encrypt cert through this app requires the merchant's plan to include `ssl_certificate`. Lower plans see HTTP 402 at the SSL screen. Existing certificates keep auto-renewing on plan downgrade for the contract duration. |
+| `ssl_certificate` | Access gate (plan-level) | Access to the SSL management UI in [[settings-ssl]] / [[settings-domains]] — installing or renewing a Let's Encrypt cert through this app requires the merchant's plan to include `ssl_certificate`. On a plan without it, opening the SSL manage action redirects to the [[plan-features]] upsell page for `ssl_certificate`. Existing certificates keep auto-renewing on plan downgrade for the contract duration. |
 
 Two NON-plan gates also gate this app:
 

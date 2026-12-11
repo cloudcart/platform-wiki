@@ -7,7 +7,7 @@ aliases: ["Multilang master site", "Multilang sister sites", "Master vs sister",
 tags: [apps, administration, multi-language, storefront, sync]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -58,9 +58,9 @@ When the merchant triggers re-translation for a product, the platform queues a f
 
 Each translated entity has its OWN URL handle on the sister site. The merchant CAN have `/product/laptop` on the English site and `/produkt/laptop` on a Bulgarian sister site. The relationship table maps master `primary_slug` ↔ sister `secondary_slug` so the language switcher's "View this same product in English" button works even when slugs differ. (Slug auto-deduplication is handled by the translation engine — see [[apps-multilang-main-translation-engine]].)
 
-### Stores app vs Multilang — different concerns
+### Multilang vs separate stores — different concerns
 
-Multilang is the engine for language-specific sister sites driven from one master admin. [[apps-stores]] (separate app) is a multi-storefront feature where different stores have potentially DIFFERENT catalogs and operate as independent businesses. **Multilang is for "one source catalog, many languages": each sister holds its own copy of the products, linked to the master's and filled from it; Stores is for "many catalogs / many businesses."** They are separate apps with separate data models — both CAN be active, but the merchant typically picks one model depending on whether they want translated copies of one catalog or independent sister stores.
+Multilang is the engine for language-specific sister sites driven from one master admin. **Multilang is for "one source catalog, many languages": each sister holds its own copy of the products, linked to the master's and filled from it.** Independent businesses with different catalogs are separate CloudCart stores, which one account may own several of ([[site-entity-tenancy-resolution]]). The **Stores** app ([[apps-stores]]) is unrelated to either: it is Local Pickup, the store's physical pickup locations.
 
 ### Per-language overrides
 
@@ -76,7 +76,7 @@ Standard apps permission scope.
 - [[apps-multilang-stores]] — where master/sister sites are managed.
 - [[apps-multilang-products]] — per-product translation status + re-trigger.
 - [[apps-multilang-create-step]] — sister-site setup wizard.
-- [[apps-stores]] — multi-storefront app (many catalogs), contrasted above.
+- [[site-entity-tenancy-resolution]] — several stores under one account, contrasted above.
 - [[settings-translations]] — UI label translations (separate from content translation).
 
 ## Open questions

@@ -5,7 +5,7 @@ route_path: /categories
 themes_using: [all]
 tags: [storefront, categories, navigation, index]
 created: 2026-06-08
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -36,11 +36,11 @@ There is no slug, no pagination, no filters — this is a flat directory.
 
 ## What the customer sees
 
-- **Section title** — `<h1 class="_h2">` with the translated label `sf.products.filter.categories`.
+- **Section title** — `<h1 class="_h2">` with the translated label `sf.products.filter.categories` ("Categories" / "Категории"). The text "Всички категории" is not this heading: in the platform's labels it is the category-menu button of the `technoarena` theme header and the blog's all-categories link (`sf.blog.all.categories`), or a menu item the merchant named in [[design-navigation]].
 - **Masonry grid** — `<div class="_products-list _products-list-masonry">` — each top-level category renders as a one-fourth tile:
   - **Category image** — `getImage('300x300')`, lazy-loaded with `aspect-ratio` style when the category record has one.
   - **Category name** — `<h3>` linking to `/category/{slug}`.
-  - **Child list** — bulleted list of first-level children (each linking to its own `/category/{slug}`). Border removed below the name when the category has no children (`style="border-bottom: none;"` inline rule).
+  - **Child list** — bulleted list of first-level children (each linking to its own `/category/{slug}`). Border removed below the name when the category has no children (`style="border-bottom: none;"` inline rule). The list ignores the parent's **Display subcategories** switch (that switch only adds tiles on the category page itself, see [[storefront-category]]): a child is listed when it or a category under it holds an active product, whatever the switch says.
 - The page does NOT show product counts, descriptions, sub-children-of-children, or any filters.
 
 A trailing `<script>` block calls `$('._products-list-masonry').masonry` if jQuery Masonry is loaded — produces the brick-style packed layout. Otherwise the tiles fall back to a normal flex / float grid (verify per theme).
@@ -60,7 +60,7 @@ A trailing `<script>` block calls `$('._products-list-masonry').masonry` if jQue
 
 | Aspect | Where to configure |
 |--------|--------------------|
-| Which categories appear (publish / hide each) | [[products-categories]] |
+| Which categories appear | No publish / hide switch: a category with no active product in it or its subcategories is left out ([[storefront-category]]); categories are managed on [[products-categories]] |
 | Category order on the index | [[products-categories]] — the `order` field on each category |
 | Category image, name, slug | [[products-categories]] |
 | Whether a link to `/categories` appears in the storefront menu / footer | [[design-navigation]] |

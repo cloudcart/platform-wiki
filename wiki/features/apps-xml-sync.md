@@ -7,7 +7,7 @@ aliases: ["XML Sync", "Xml Sync", "Recurring supplier feed sync", "Product feed 
 tags: [apps, imports, xml, products, recurring, sync, plan-gated]
 plan_gates: ["xml_sync_limit"]
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 9
 ---
 # XML Sync (recurring supplier feed sync)
@@ -26,9 +26,7 @@ Used by merchants:
 
 The integration is **plan-gated** on task count via the `xml_sync_limit` plan feature — see [[apps-xml-sync-settings]].
 
-> **No on/off control — this app has no "active / inactive" state.** Once it is installed it simply works; there is no Enable / Disable button and no "Activate application" switch on its screen. So *"the app is disabled"* is never the explanation for it not working — check its own settings, credentials, or plan access instead, and use **Uninstall** if the merchant genuinely wants it off.
->
-> What *can* be switched off is an individual **sync task** — the task edit screen carries its own Activate / Deactivate button in the top-right.
+> **On/off controls.** One **sync task** is paused with its own **switch** in the task list ([[apps-xml-sync-settings]]). The **Activate / Deactivate** button in the Status page header removes or restores the schedule of **every** task in the store and turns no task's switch off ([[apps-xml-sync-status]]). **Uninstall** removes the app.
 
 ## Where to find it
 

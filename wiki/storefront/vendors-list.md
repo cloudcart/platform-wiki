@@ -5,7 +5,7 @@ route_path: /vendors
 themes_using: [all]
 tags: [storefront, vendors, brands, index, directory]
 created: 2026-06-08
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -15,7 +15,7 @@ source_count: 3
 
 The vendors index is the **directory page** for all vendors (brands) in the store — typically rendered as a grid of vendor logos / cards grouped alphabetically by first letter, with each vendor linking to its own [[storefront-vendor]] landing.
 
-The page only lists vendors that have at least one active product (vendors with all products archived or hidden disappear from the directory automatically). It is the storefront equivalent of "shop by brand".
+Which vendors it lists depends on the store's listing engine and theme engine (see "Which vendors are listed" below). It is the storefront equivalent of "shop by brand".
 
 ## URL & route
 
@@ -29,9 +29,19 @@ No slug, no pagination, no filters.
 ## How it loads
 
 1. The vendor controller calls the platform code — emits the vendors-index SEO meta (`seo.vendors.title`, `seo.vendors.description`).
-2. Calls `getListingDriver->getAllVendors` — returns every vendor with at least one active product.
+2. Asks the store's listing engine for the vendors to list (rules below).
 3. Stores the result in the platform registry (for downstream module access).
 4. Returns the platform code — Smarty renders `themes/<active-theme>/templates/vendors/list.tpl` with the vendors pre-grouped by their first letter.
+
+## Which vendors are listed
+
+| Store setup | Vendors in the directory |
+|---|---|
+| Standard theme, search index ([[apps-listing-engine]]) | Vendors with at least one product that a category listing would show: **Published**, not a draft, inside its publishing window, **not Hidden**, available in the visitor's store-location zone (with Store Locations), and — when the store does not show out-of-stock products in listings — sellable. A vendor whose products are all Hidden is not listed. |
+| Standard theme, basic database engine | Every vendor in [[products-vendors]], with or without products, sorted by name. The list is cached for up to an hour, so a new vendor can take that long to appear. |
+| New-engine (Liquid) theme | Vendors with a name and at least one product that is **Published**, **not Hidden** and inside its publishing window. Stock does not matter. |
+
+The vendor's own page `/vendor/{slug}` opens whether or not the vendor is in the directory ([[storefront-vendor]]). See [[product-visibility]] for the Published / Hidden / draft flags.
 
 ## What the customer sees
 
@@ -57,7 +67,7 @@ No slug, no pagination, no filters.
 | Aspect | Where to configure |
 |--------|--------------------|
 | Vendor logo, name, slug, description | [[products-vendors]] |
-| Which vendors appear (must have ≥ 1 active product) | Implicit — driven by product assignment in [[products-products]] |
+| Which vendors appear | Implicit — driven by the vendor's products and their status in [[products-products]] (see "Which vendors are listed" above) |
 | Whether a link to `/vendors` appears in the storefront menu / footer | [[design-navigation]] |
 | SEO meta for `/vendors` | Translation strings (`seo.vendors.title`, `seo.vendors.description`) — global, not per-merchant |
 | Vendor card layout (cards, logos, columns) | Theme-specific — see [[design-theme-editor]] for theme variables |
@@ -71,9 +81,8 @@ No slug, no pagination, no filters.
 
 ## Known issues / by-design vs bug
 
-- **By design**: vendors with zero active products do not show up in the directory — the listing-driver's `getAllVendors` excludes them.
-- **By design**: vendors are grouped by their first letter (`$vendor->letter`) — the model exposes a `letter` attribute used by `groupBy` (verify the exact derivation: likely `strtoupper(substr($name, 0, 1))`).
-- **By design**: the page has no pagination — every active vendor renders on one page. Stores with hundreds of vendors get a long page.
+- **By design**: vendors are grouped by `letter`, the first character of the vendor's name exactly as written (case is kept, so "apple" and "Apple" fall under different letters).
+- **By design**: the page has no pagination — every listed vendor renders on one page. Stores with hundreds of vendors get a long page.
 - **By design**: there is no per-vendor SEO meta editor on this index — vendor SEO lives on [[storefront-vendor]] individually.
 - **By design**: a Liquid-engine theme (the site's theme engine, unrelated to a Nitrogen storefront) renders `templates/list-collections` instead of the Smarty `vendors/list.tpl`. A Nitrogen storefront renders its own pages ([[headless-storefront]]).
 - See [[storefront-known-issues]] for cross-page bugs.
@@ -95,6 +104,5 @@ No slug, no pagination, no filters.
 
 ## Open questions
 
-- How `vendor->letter` is computed — is it the first letter of `name`, or a denormalised column updated on save?
 - Whether multi-language stores group vendors by the localised name's first letter or the source-language name.
 - Whether stores with hundreds of vendors get any pagination / alphabet-jump-nav, or always render flat.

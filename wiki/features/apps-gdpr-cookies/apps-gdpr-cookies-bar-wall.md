@@ -7,7 +7,7 @@ aliases: ["Cookie bar", "Cookie wall", "Information Bar", "Cookies consent dialo
 tags: [apps, gdpr, compliance, cookies, consent, storefront]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 # GDPR — Cookies: bar & wall presentation
@@ -33,7 +33,7 @@ Sidebar → Apps → GDPR → **Cookies** tab (`/admin/apps/gdpr/cookies`). The 
 The dropdown has two options and no "none": choosing one clears the other.
 
 - **Cookie bar** — a strip at the bottom; the page stays usable.
-- **Cookie wall** — the settings dialog opens at once, without a close button, and stays until the visitor answers. It is not forced on the cookie policy page itself.
+- **Cookie wall** — the settings dialog opens at once over a backdrop that covers the page, without a close button, and stays until the visitor answers: nothing behind it, **Add to cart** included, can be clicked before an answer. It is not forced on the cookie policy page itself.
 
 Either one shows until the visitor gives **any** answer, then never again until that answer expires (180 days) or the store switches on a group the answer does not cover.
 
@@ -48,7 +48,7 @@ Either one shows until the visitor gives **any** answer, then never again until 
 
 ### What the visitor sees
 
-The bar, the dialog and their buttons are built by the platform's storefront script; the theme only styles them. Labels come from the store's language (themes may show them in capitals):
+The bar, the dialog and their buttons are built by the platform's storefront script; the theme only styles them, and the Cookies tab has no setting for their look (CSS can be added through [[design-custom-assets]]). **Reject Cookies** on the bar and **Save settings** in the dialog use the theme's ghost button style (`cc-button-ghost`); **Accept Cookies** uses its standard button style (`cc-button`). Labels come from the store's language (themes may show them in capitals):
 
 | Element | English | Bulgarian |
 |---|---|---|
@@ -75,11 +75,11 @@ Each of the three answers dismisses the bar or wall. Until 06.11.2026 the dialog
 
 ### Re-opening the settings
 
-After an answer, the dialog stays on every page, closed. It opens from any link whose address ends in `#cookie-settings` (the merchant can add such an item to a menu, see [[design-navigation]]), from an element with the id `cookies-trigger`, from the **Cookie Settings** link while the bar shows, and from the link the `{cookies_table}` placeholder prints on the cookie policy page ([[apps-gdpr-cookies-definitions]]).
+After an answer, the dialog stays on every page, closed. It opens from any link whose address ends in `#cookie-settings`: in a menu ([[design-navigation]]) the merchant adds a **Web link** with the store's full address followed by `#cookie-settings` (for example `https://www.example-store.com/#cookie-settings`), since that field takes only full addresses ([[design-navigation-item-fields]]); from an element with the id `cookies-trigger`, from the **Cookie Settings** link while the bar shows, and from the link the `{cookies_table}` placeholder prints on the cookie policy page ([[apps-gdpr-cookies-definitions]]).
 
-### Not on the checkout
+### Not on the checkout page
 
-The bar, the wall and the dialog are not shown on the checkout pages; there the app shows only the policy re-acceptance popup ([[apps-gdpr-overview-consent-logging]]).
+The bar, the wall and the dialog are not shown on the checkout page itself; there the app shows only the policy re-acceptance popup ([[apps-gdpr-overview-consent-logging]]). The thank-you page after the order is not the checkout page: it shows them like any other page.
 
 ### Side effects on save
 

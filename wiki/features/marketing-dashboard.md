@@ -5,9 +5,9 @@ route_name: marketing-dashboard
 route_path: /admin/marketing/dashboard
 aliases: ["Marketing Suite", "Marketing Suite Dashboard", "Marketing dashboard", "Маркетингова сюита", "Маркетингов дашборд"]
 tags: [marketing, dashboard, kpi, analytics]
-plan_gates: ["rfm_analysis"]
+plan_gates: ["subscribers-rfm"]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -98,7 +98,7 @@ All marketing-area endpoints are gated by the `marketing` API permission OR the 
 - [[segment]] — Segment entity.
 - [[channel]] — Channel entity.
 - [[notification-delivery]] — outbound message delivery internals.
-- [[plan-gates]] — `cc_analytics.rfm`, `cc_analytics.allow_period_compare`, related plan limits.
+- [[plan-gates]] — `subscribers-rfm`, `cc_analytics.allow_period_compare`, related plan limits.
 - [[settings-staff]] — moderator permissions that gate dashboard module visibility.
 
 ## Open questions

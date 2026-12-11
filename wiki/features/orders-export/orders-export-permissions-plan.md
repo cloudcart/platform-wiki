@@ -5,9 +5,9 @@ route_name: admin.core.export
 route_path: /admin/api/core/export-import/export_orders
 aliases: ["Orders export permission", "orders.export grant", "Export plan gate", "export_orders plan feature", "Orders export staff role"]
 tags: [orders, export, permissions, staff, plan-gates]
-plan_gates: ["export_orders"]
+plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -59,7 +59,11 @@ So **the middleware never matches this route and never gates the export**. The `
 
 In practice the orders export is **NOT plan-gated** — every plan tier can run it. The only real gate is staff permission (**Orders**, the **Orders** group, or **Orders Export**). The `export_orders` mapping is a platform-config artefact that does not actually enforce anything against the live export endpoint.
 
-This is a known quirk surfaced to support when a merchant on a lower plan asks "why can I export?" — the answer is "the gate isn't wired up; this is intentional behaviour at the platform-config level." If the platform ever realigns the URL pattern, the feature could become enforced.
+The Ordered Products export has no plan gate either ([[ordered-products-export-permissions-plan]]).
+
+### The Orders list's usage caps
+
+The **Export** button sits on the Orders list, which is under the plan's usage caps `orders_amount` and `users_traffic` ([[orders-list-api-plan-gates]]). When one of them is reached the list redirects to the upsell screen, so the button is out of reach until the cap is lifted; the export itself checks no cap.
 
 ### Permission applies to the endpoint, not just the button
 
@@ -67,16 +71,16 @@ The server checks the boxes when the code is sent, whatever the screen shows: a 
 
 ### 2FA is independent of permission
 
-The 2FA modal (see [[orders-export-trigger-2fa]]) is driven by the admin's personal 2FA configuration (an authenticator app for TOTP, `2fa_email` platform flag for email-2FA), **NOT** by the staff permission grant. When CloudCart's code step (the `2fa_email` switch) is OFF, every admin runs the export without a verification window; the permission is still checked.
+The 2FA modal (see [[orders-export-trigger-2fa]]) is driven by CloudCart's `2fa_email` switch, **NOT** by the staff permission grant; the admin's authenticator app only decides whether the code comes from the app or by e-mail. When CloudCart's code step (the `2fa_email` switch) is OFF, every admin runs the export without a verification window; the permission is still checked.
 
 ### Per-admin permission, per-admin 2FA
 
 Both layers are per-admin:
 
 - **Staff permission** — granted per moderator from [[settings-staff]].
-- **2FA configuration** — set per admin (TOTP, email-2FA via the store flag + admin enrollment).
+- **Code type** — per admin: the authenticator-app code with an authenticator app, otherwise an e-mailed code (no enrolment).
 
-A team with multiple moderators may have different export experiences: one moderator may face the 2FA modal, another may not — even though both can hit the same Export button.
+Moderators of one store all get the modal or all skip it; they differ only in the code type.
 
 ## Related
 

@@ -4,7 +4,7 @@ nav_path: "Concept → JSON-API v2"
 aliases: ["JSON-API v2", "JSON API v2", "REST API", "Public API", "/api/v2", "Programmatic access", "External API"]
 tags: [api, json-api, rest, integrations, programmatic, concepts]
 created: 2026-05-27
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 13
 ---
 
@@ -102,6 +102,5 @@ Common merchant-facing diagnostic questions (each links to the aspect with the a
 ## Open Questions
 
 - **Bulk operations roadmap** — JSON:API Atomic Operations extension is not on the platform. See [[json-api-atomic-operations]] for the alternatives.
-- **`linked-products` route** — registered but routes commented out. See [[json-api-endpoints]].
 - **API key scopes** — every API key is unrestricted. See [[json-api-auth]].
 - **Per-event actor metadata on webhooks** — payload does not carry actor identity. See [[json-api-webhooks-integration]] + [[json-api-audit-log]].

@@ -3,18 +3,18 @@ type: feature
 nav_path: "Apps → Listing Engine"
 route_name: apps.listing_engine.overview
 route_path: /admin/apps/listing_engine
-aliases: ["Listing Engine", "Search Engine", "the search index indexer", "CC Listing Engine", "Search index", "no enable disable button", "app has no active toggle"]
+aliases: ["Listing Engine", "CloudCart Catalog Search Engine", "Search Engine", "the search index indexer", "CC Listing Engine", "Search index", "no enable disable button", "app has no active toggle"]
 tags: [apps, search, infrastructure, the search index, embeddings, indexing]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-09-23
+updated: 2026-12-11
 source_count: 5
 ---
 # Listing Engine (search index + embeddings)
 
 ## Purpose
 
-**Listing Engine** is the platform's **underlying search infrastructure** — the search index-based indexer + vector embedding service that powers fast storefront search and semantic relevance. It sits BELOW [[apps-advanced-search]] (which is the merchant-facing search UI) — Listing Engine is the engine room.
+**Listing Engine** (in the Apps list: **CloudCart Catalog Search Engine**) is the platform's **underlying search infrastructure** — the search index-based indexer + vector embedding service that powers fast storefront search and semantic relevance. It sits BELOW [[apps-advanced-search]] (which is the merchant-facing search UI) — Listing Engine is the engine room.
 
 It maintains TWO storage layers and keeps them in sync:
 
@@ -48,7 +48,7 @@ Sidebar → Apps → install → **Listing Engine**. Routes: `/admin/apps/listin
 
 | Setting | What it controls | Aspect |
 |---|---|---|
-| `PRODUCT_LISTING_DRIVER` | `mysql` (default fallback) vs `the search index` (full features). | [[apps-listing-engine-embeddings]] |
+| `PRODUCT_LISTING_DRIVER` | The default listing engine: the search index (`the search index`) or the basic database engine (`mysql`, used when the setting is empty). Each store has its own engine on its platform record; this default applies to a store that has none set. Neither is shown in the admin. When the search cluster cannot be reached, listings fall back to the database engine with filters off. | [[apps-listing-engine-embeddings]] |
 | `batch_id` (app setting) | The active re-index batch; one at a time. | [[apps-listing-engine-reindex]] |
 | Embedding model env keys | Platform-level embedding backend selection (e5-small / OpenAI). | [[apps-listing-engine-embeddings]] |
 
@@ -57,6 +57,7 @@ The detailed field-by-field breakdown lives in each aspect page.
 ## Business rules
 
 - **Index vs query split** — Listing Engine indexes; [[apps-advanced-search]] queries. Both must be installed and synced for storefront search to work.
+- **Bundles are indexed like other products** — their variants are in the index, and the `/bundles` and bundle-category listings read the same index, so a saved bundle reaches them on the same terms as any product ([[apps-listing-engine-reindex]]).
 - **Per-site scoping** — every the search index count / query filters by `site_id`, so multi-store merchants get isolated indexes per site. See [[apps-listing-engine-statistics]].
 - **Re-index keeps the store open** — a full re-index runs in the background without maintenance mode. See [[apps-listing-engine-reindex]].
 - **AI Semantic Search depends on embeddings + the AI search driver** — the standard search driver does lexical (keyword) filtering only. See [[apps-listing-engine-embeddings]].

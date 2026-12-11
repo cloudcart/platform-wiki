@@ -5,7 +5,7 @@ aliases: ["Customer Group segmentation", "Bulk set group", "Group-based segment"
 tags: [entity, customers, groups, segments, marketing, webhooks]
 plan_gates: ["customer_groups"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -15,7 +15,7 @@ source_count: 4
 
 ## Identity
 
-This aspect documents how a [[customer-group|Customer Group]] is used as the **durable segmentation pivot** for marketing — the merchant labels customers with a group, builds a [[segment|Segment]] on *Customer group = X*, and targets a [[campaign|Marketing Campaign]] at that segment. It also covers the bulk **Set group** action that moves cohorts of customers between groups, and the webhook behaviour when a customer's group changes.
+This aspect documents how a [[customer-group|Customer Group]] is used as the **durable segmentation pivot** for marketing — the merchant labels customers with a group, builds a [[segment|Segment]] on *Customer group = X*, and targets a [[campaign|Marketing Campaign]] at that segment. It also covers the bulk **Change customer's group** action that moves cohorts of customers between groups, and the webhook behaviour when a customer's group changes.
 
 ## Aliases
 
@@ -29,7 +29,7 @@ This aspect documents how a [[customer-group|Customer Group]] is used as the **d
 
 When the merchant wants to email *"all wholesale customers"*, the workflow is:
 
-1. Ensure all wholesale customers are in the Wholesale group (using bulk **Set group**, below).
+1. Ensure all wholesale customers are in the Wholesale group (using bulk **Change customer's group**, below).
 2. Create a [[segment|Segment]] with condition *Customer group = Wholesale*.
 3. Target a [[campaign|Marketing Campaign]] at that segment.
 
@@ -37,7 +37,7 @@ Customer Groups are the **durable label**; Segments are the **dynamic filter** t
 
 ### Bulk-assign happens on the customer list
 
-The Customers list ([[customers]]) supports row selection + a bulk **Set group** action — the merchant picks a target group and applies it to all selected customers in one call. This is the primary tool for migrating cohorts between groups (e.g., promoting all customers with >5 completed orders to "Loyalty Gold"). It is also the way to **empty** a group before deleting it — see [[customer-group-lifecycle-deletion]].
+The Customers list ([[customers]]) supports row selection + a bulk **Change customer's group** action — the merchant picks a target group and applies it to all selected customers in one call. This is the primary tool for migrating cohorts between groups (e.g., promoting all customers with >5 completed orders to "Loyalty Gold"). It is also the way to **empty** a group before deleting it — see [[customer-group-lifecycle-deletion]].
 
 The merchant can also reassign a single customer's group from the per-customer Edit screen on [[customers-details]].
 
@@ -55,7 +55,7 @@ When the merchant moves a Customer between groups — or sign-up places a new cu
 
 ## Where it appears
 
-- [[customers]] — the customer list with row selection + bulk **Set group**.
+- [[customers]] — the customer list with row selection + bulk **Change customer's group**.
 - [[customers-details]] — per-customer group reassignment.
 - [[marketing-segments]] — segment-builder *Customer group = X* condition.
 - [[reports-customers]] — analytics filtered by group for cohort comparison.

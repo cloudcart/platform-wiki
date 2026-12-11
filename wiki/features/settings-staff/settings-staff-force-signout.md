@@ -7,7 +7,7 @@ aliases: ["Force sign out", "Mass logout", "Sign out everyone", "logoutAll", "Ad
 tags: [settings, staff, security, sessions, owner-only]
 plan_gates: ["administrators"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -53,7 +53,7 @@ This is the platform's standard confirm dialog.
 
 ### Endpoint
 
-`GET /admin/api/core/settings/account/admins/logout-all` (note: GET, not POST — verify).
+`GET /admin/api/core/settings/account/admins/logout-all`.
 
 ## Business rules
 
@@ -84,14 +84,22 @@ This is a **separate mechanism** from the `sessionKeyGuard` rotation in [[settin
 
 | Mechanism | What it does | Tradeoff |
 |---|---|---|
-| **Force sign out** (this button) | Actively **deletes** the admin session records server-side. Sessions are immediately invalidated; next request returns 401. | Audit-friendly (session records are gone), one-click, owner only. |
-| **`sessionKeyGuard` rotation** ([[settings-general]]) | Changes the cookie name pattern. Cookies stay valid until they expire on the client; the server simply stops recognising them. | Less aggressive — sessions don't survive a refresh, but the stored session records remain until natural expiry. |
+| **Force sign out** (this button) | Actively **deletes** the admin session records server-side. Sessions are immediately invalidated; next request returns 401. | Immediate, one-click, owner only. |
+| **`sessionKeyGuard` rotation** ([[settings-general-security-key]]) | Existing admin sessions stop being recognised on their next request, the rotating admin's own included. | Sessions don't survive a refresh. |
 
-For an **immediate, audit-friendly mass logout**, Force sign out is the right tool. For a quieter rotation (e.g., as part of a scheduled security rotation routine that doesn't need to bounce live users at the exact moment), `sessionKeyGuard` rotation is the alternative.
+For an **immediate mass logout**, Force sign out is the right tool. For a quieter rotation (e.g., as part of a scheduled security rotation routine that doesn't need to bounce live users at the exact moment), `sessionKeyGuard` rotation is the alternative.
 
 ### No admin notification fires on force sign out
 
-Unlike create / edit / password-change events, **Force sign out does NOT fire an admin notification** — there is no `force_signout` or `mass_logout` notification type in [[settings-admin-notifications]]. The merchant must coordinate with their team out-of-band that a mass logout is about to happen. (verify)
+Unlike create / edit / password-change events, **Force sign out does NOT fire an admin notification** — there is no `force_signout` or `mass_logout` notification type in [[settings-admin-notifications]]. The merchant must coordinate with their team out-of-band that a mass logout is about to happen.
+
+### No record is kept
+
+The action is not written to any log or history: afterwards nothing in the store shows that a Force sign out happened, or who ran it.
+
+### Sign-ins outside the browser are not ended
+
+Force sign out ends admin sessions in the browser. A sign-in in the CloudCart Admin mobile app ([[mobile-admin-app-sign-in]]) and the AI agent's browser sign-in ([[ai-agent-access]]) are held separately and keep working until they run out, until **Sign out** in the app or `cloudcart auth logout` on the agent's computer, or until the staff account is deleted ([[settings-staff-delete]]). Personal Access Tokens are revoked on their own list.
 
 ### Force sign out does not delete or modify staff records
 
@@ -112,5 +120,3 @@ While the sign-out-everyone request is running, the confirm modal shows a spinne
 ## Open questions
 
 - Does the `/logout-all` endpoint enforce `is_owner` server-side, or rely purely on the standard staff-management permission gate? (verify)
-- Is the endpoint's HTTP verb GET or POST? (verify — the source notes GET, but mutating actions usually go through POST/DELETE)
-- Is there any audit trail recorded for a Force sign out event (e.g., a log entry visible to CloudCart support staff), or is the action fully silent post-execution? (verify)

@@ -5,7 +5,7 @@ aliases: ["Moderator role", "Moderator account", "Customer Service role", "Order
 tags: [access, staff, moderator, admin, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -21,7 +21,7 @@ Informal terms like "Customer Service" or "Order Manager" are just a Moderator w
 
 ## Scope
 
-This page covers the 3-gate create flow, the Create / Edit modal sections, what Moderators can and cannot do, the dynamic 2FA gate on Edit, and the `administrators` plan-feature cap (including the plan-downgrade "never silently disable" rule).
+This page covers the 3-gate create flow, the Create / Edit modal sections, what Moderators can and cannot do, the code-free Edit save, and the `administrators` plan-feature cap (including the plan-downgrade "never silently disable" rule).
 
 Not covered here:
 
@@ -43,7 +43,7 @@ Not covered here:
 The **Add moderator** button on [[settings-staff]] shows to the Owner only and runs three sequential gates:
 
 1. **Plan-limit check.** The store compares the plan's `administrators` feature value (allowed seats) against the current admin count. If used seats meet or exceed the allowance, the Add button opens the upgrade paywall ([[plan-gates]]) instead of proceeding.
-2. **2FA challenge.** The Owner must complete a 2FA challenge with action `create_moderator` — via email code or authenticator app, depending on their account. On success, a one-time hash is issued.
+2. **2FA challenge.** Where CloudCart's e-mail sign-in is on, the Owner completes a 2FA challenge with action `create_moderator` — via email code or authenticator app, depending on their account; where it is off, no code is asked. Either way a one-time hash is issued.
 3. **Server hash validation.** The create request verifies that hash against the `create_moderator` action; if missing, expired, or reused, it fails. Once used, the hash is consumed.
 
 After all three gates pass, the Create modal opens with three sections:
@@ -58,19 +58,13 @@ After saving, the new Moderator gets a login on the admin panel (the `/admin` UR
 
 ### What Moderators CAN and CANNOT do
 
-**CAN**: log in with email + password; configure 2FA on themselves (email is always-on after first login; authenticator-app TOTP is opt-in); see only the sidebar entries their permissions allow, with the same rights on the [[admin-graphql-api]]; edit their own non-permission fields (name, avatar, password — gated by their own 2FA if configured); open the Staff page IF they hold the Settings → Staff permissions (see [[merchant-roles-permissions-tree]]).
+**CAN**: log in with email + password; configure 2FA on themselves (the e-mailed code follows CloudCart's e-mail sign-in switch, see [[admin-login]]; authenticator-app TOTP is opt-in); see only the sidebar entries their permissions allow, with the same rights on the [[admin-graphql-api]]; edit their own non-permission fields (name, avatar, password — gated by their own 2FA if configured); open the Staff page IF they hold the Settings → Staff permissions (see [[merchant-roles-permissions-tree]]).
 
 **CANNOT**: see Owner-only Profile dropdown items (Plan, Billing, Invoices, My subscriptions); see the **Force sign out** or **Add moderator** buttons, or the delete icon on any row; transfer a CloudCart-bought domain to another registrar ([[settings-domains-transfer-out]]); edit the Owner (see [[merchant-roles-owner]]); save another Moderator's record (*"This is a restricted area!"*); change their own access (the "my profile" modal has no permissions box); change a Moderator's `type` to `owner` (no UI control).
 
-### Edit modal — 2FA gate decided dynamically
+### Edit modal — no code on save
 
-The Edit modal on [[settings-staff]] opens the same Profile + Contacts + Permissions sections as Create, plus Avatar and Password change. The 2FA configuration box shows on your own account only. The 2FA gate on Edit is decided dynamically:
-
-- **Fresh 2FA check** (just passed a challenge) → step consumed and skipped.
-- **Acting user editing themselves** → 2FA required only if they have an authenticator-app secret configured.
-- **Owner editing someone else** → 2FA NOT required (the Owner is trusted for routine staff management).
-
-This keeps the Owner unblocked for routine staff management.
+The Edit modal on [[settings-staff]] opens the same Profile + Contacts + Permissions sections as Create, plus Avatar and Password change. The 2FA configuration box shows on your own account only. Saving the modal or changing a password asks for no two-factor code, whoever edits whom ([[settings-staff-2fa]]).
 
 ## `administrators` plan-feature cap
 

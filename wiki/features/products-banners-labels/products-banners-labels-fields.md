@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Products → Banners Labels → Create / Edit"
+nav_path: "Products → Products labels → Create / Edit"
 route_name: product-banners.create
 route_path: /admin/products/banners-labels/create
 aliases: ["Create banner", "Edit banner", "Create label", "Edit label", "Banner fields", "Label fields", "Image label fields", "Text label fields", "Полета на банер", "Полета на етикет"]
 tags: [marketing, products, banners-labels]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 11
 ---
 
@@ -26,7 +26,7 @@ The distinction in one line:
 
 ## Where to find it
 
-Sidebar → Products → **Banners Labels**. The top-right "Create new" button opens a modal that asks the merchant to choose:
+Sidebar → Products → **Products labels**. The top-right "Create new" button opens a modal that asks the merchant to choose:
 
 - **Image label** → creates a Banner (route `product-banners.create`).
 - **Text label** → creates a Label (route `product-labels.create`).
@@ -61,13 +61,17 @@ Fields:
 
 Fields:
 
-- **Name** — required, max 191 chars; **this IS the badge text shown on the storefront**.
+- **Name** — required, max 191 chars; **this IS the badge text shown on the storefront**. Any text is stored as typed, emoji included.
 - **Description** — optional, max 64,000 chars. Not internal: on the standard themes it shows as a text box in the product page's side column, under the buy button (verify per theme).
 - **Color** — background colour, validated as `#RRGGBB` hex.
 - **Text color** — text colour, validated as `#RRGGBB` hex.
 - **Position** — same `tl` / `tr` / `bl` / `br` choices.
 - **Active from** / **Active to** / **Status** — same as banner.
 - **Conditions** — same target system as banner (see [[products-banners-labels-targeting]]).
+
+### Saving either form
+
+Changes open the admin's save bar (*"You have unsaved changes"*, **Save changes** / **Discard changes**); a save shows *"All settings are saved successfully"*. Saving a new banner or label opens its edit form. The conditions are applied to the products at the save ([[products-banners-labels-targeting]]).
 
 ### What the merchant CANNOT do here
 
@@ -91,22 +95,12 @@ Fields:
 
 ### Several labels on one product — order and markup
 
-On listing cards (shared template; themes can override) the ribbons come in this page order, inside one ribbon holder: New, On sale, the discount ribbon, Featured, free delivery, then the merchant's text labels, then the sold-out ribbon when the store marks sold-out products ([[design-module-product-filters]]). Banner images follow, outside that holder.
+On listing cards (shared template; themes can override) the ribbons come in this page order, inside one ribbon holder: New, On sale, the discount ribbon, Featured, free delivery, then the merchant's text labels, then the sold-out ribbon when the store marks sold-out products ([[design-module-product-filters]]). Banner images follow, outside that holder. The free-delivery ribbon is not set by hand: it appears when the store has an active no-code free-shipping discount for the visitor's customer group, on every product when that discount covers all orders, or on the products whose highest price is above its Orders-over amount.
 
 - Text label: a `span` with the classes `_product-ribbon _product-ribbon-custom` and its colours inline.
 - Banner: a `span` with the class `_product-ribbon-banner` plus its corner class, holding the image.
 
 Among several text labels no order is defined, so custom code should not rely on one (verify).
-
-### Field reference
-
-| Field | Banner | Label |
-|-------|--------|-------|
-| `name` | internal reference (hidden) | visible badge text |
-| `description` | optional, ≤ 64,000 chars | optional, ≤ 64,000 chars |
-| `image` | required | n/a |
-| `color` / `text_color` | n/a | `#RRGGBB` hex |
-| `position` | `tl` / `tr` / `bl` / `br` | `tl` / `tr` / `bl` / `br` |
 
 ## Business rules
 
@@ -121,10 +115,6 @@ The Color and Text color fields must match `#[a-fA-F0-9]{6}` exactly — 6-chara
 ### Conditions are mandatory
 
 Every banner / label needs at least one condition row before it can save (the targeting rules — 1 minimum, 2 maximum — are detailed on [[products-banners-labels-targeting]]).
-
-### Name length
-
-Both `name` fields cap at 191 chars. For labels this directly limits the visible badge text; keep it short ("SALE", "-20%") so it fits the pill on the product card.
 
 ## Related
 

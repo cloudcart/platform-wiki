@@ -7,7 +7,7 @@ aliases: ["Percent discount stacking", "code_apply", "apply_regular_price"]
 tags: [marketing, discounts, percent, stacking]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -21,7 +21,7 @@ This page documents how a Percent discount combines with other discounts and Car
 
 ## Where to find it
 
-Stacking behaviour runs in the storefront cart engine on every cart-totals computation. There's no admin URL for it — the merchant influences it indirectly via the `code_apply` and `apply_regular_price` toggles on a code-based Percent ([[percent-discount-editor]]), and via the broader `discounts_used_statuses` setting (see [[settings-statuses]]). The cross-type stacking ladder lives on [[discount-stacking]].
+Stacking behaviour runs in the storefront cart engine on every cart-totals computation. There's no admin URL for it — the merchant influences it indirectly via the `code_apply` and `apply_regular_price` toggles on a code-based Percent ([[percent-discount-editor]]), and via the broader `discounts_used_statuses` setting (see [[discounts-lifecycle]]). The cross-type stacking ladder lives on [[discount-stacking]].
 
 ## What the merchant can do here
 

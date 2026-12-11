@@ -4,7 +4,7 @@ nav_path: "Entity → Order Status → Edge cases & negative-status semantics"
 aliases: ["Negative status semantics", "Fulfillment auto-reset", "Reversal lock", "Order locked after cancellation", "Auto-created return", "Authorization auto-cancel", "is_draft clearing", "Stock-decrement reversal skip"]
 tags: [entity, orders, statuses, edge-cases, negative-flow]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -57,11 +57,11 @@ The lock covers the order's status only. The order's **payments** stay changeabl
 
 ### Credit-note gate
 
-Credit notes ([[orders-credit]]) can only be issued when (1) the order's status is `cancelled` OR `refunded`, AND (2) the order has an `invoice_number` already populated. Common workflow: invoice while `paid` → refund → status moves to `refunded` → issue credit note (gate now open).
+Credit notes ([[orders-credit]]) are issued per return and need an `invoice_number` already populated; the whole-order note also needs the order's status to be `cancelled` OR `refunded` ([[orders-credit-eligibility]]). Common workflow: invoice while `paid` → refund → status moves to `refunded` → issue credit note (gate now open).
 
 ### `is_draft` meta is cleared by status change
 
-Whenever the merchant changes the status on a draft order via the dropdown, the platform explicitly deletes the `is_draft` meta entry from the order's meta table. So the FIRST status change on a draft order (typically `pending → cancelled` via the only available dropdown option for drafts) is what flips the order out of draft mode and into the normal lifecycle. The "Create order" button does the same thing via a different path. See [[order-status-entity-canonical-values]] for the draft sub-state mechanics. (verify)
+Whenever the merchant changes the status on a draft order via the dropdown, the platform explicitly deletes the `is_draft` meta entry from the order's meta table. So the FIRST status change on a draft order (typically `pending → cancelled` via the only available dropdown option for drafts) is what flips the order out of draft mode and into the normal lifecycle. The "Create order" button does the same thing via a different path. See [[order-status-entity-canonical-values]] for the draft sub-state mechanics.
 
 ### Stock-decrement reversal skips missing variants
 

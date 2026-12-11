@@ -5,7 +5,7 @@ aliases: ["Queue View visibility", "Stuck process", "Watchdog", "kill_long_proce
 tags: [background, async, troubleshooting, support, queue-view, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -62,7 +62,7 @@ If a visible process shows **Running** for more than **10 minutes**, it's likely
 
 1. **Wait a few minutes and refresh.** The watchdog (which runs every 2 minutes) kills hung processes automatically. After the next watchdog tick, a hung worker is killed, the lock releases, and the process either restarts (recurring) or moves to Failed status (on-demand).
 2. **If still Running after 30 minutes, contact support.** This is a platform-side issue — the watchdog has tried and failed to kill the worker, or the process is genuinely active but pathologically slow (very large import, very large segment recalculation).
-3. **For Failed status:** recurring processes automatically retry on the next scheduled run. On-demand processes (imports, exports, image fetches) stay failed — the merchant can re-trigger them.
+3. **For Failed status:** recurring processes automatically retry on the next scheduled run. On-demand processes (imports, syncs) stay failed — the merchant can re-trigger them.
 
 ### Watchdog mechanics
 

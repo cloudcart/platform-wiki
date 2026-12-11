@@ -7,7 +7,7 @@ aliases: ["Invoice issuer", "Company info", "Issuer block", "Company VAT", "BULS
 tags: [settings, invoicing, issuer, company, vat, bulstat]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-The "issuer block" is the merchant's own company-identity data that prints at the top of every invoice / credit note: company name, VAT, registration number (BULSTAT), MOL (Bulgarian legal owner), phone, country, city, street, postal code. The fields are validated according to the issuer country — Bulgarian issuers have additional mandatory fields with a checksum validator. A separate country-list carve-out forces English country names for German-issuer stores.
+The "issuer block" is the merchant's own company-identity data that prints at the top of every invoice / credit note: company name, VAT, registration number (BULSTAT), MOL (Bulgarian legal owner), phone, country, city, street, postal code. Company VAT prints as *Tax or VAT number* / *ИН по ЗДДС* and Company BULSTAT as *Company registration number* / *Булстат/ЕИК или ЕГН*; on the default invoice layout and on the receipt each of the two lines prints only when its field is filled, so an empty Company VAT leaves no VAT line (a custom invoice template prints what it contains). Company BULSTAT cannot be emptied on a Bulgarian store (see below). The fields are validated according to the issuer country — Bulgarian issuers have additional mandatory fields with a checksum validator. A separate country-list carve-out forces English country names for German-issuer stores.
 
 ## Where to find it
 
@@ -27,7 +27,6 @@ Sidebar → Settings → **Invoicing** → Invoice template tab → click the **
 
 - Edit every field of the issuer block.
 - Add `{ key, value }` header rows (`custom_header_text`; no cap).
-- See validation errors scrolled-to via `errorKeysByPageEnum.company_info` if any required issuer field is missing.
 
 ## Settings & fields
 
@@ -64,9 +63,11 @@ When the merchant's store is registered under the **DE (Germany)** issuer entity
 
 ### Merchant company VAT is NOT auto-validated against VIES
 
-The `checkout_validate_company_vat` setting on [[settings-cart]] gates **customer** VAT validation against the EU VIES service. The merchant's OWN `company_vat` field here is NOT validated against VIES — the platform accepts whatever the merchant types and writes it onto invoices as-is. There is also an internal command that can sync historical orders' invoice details with VIES, but it is an operator-run script, not a per-edit validation.
+The `checkout_validate_company_vat` setting on [[settings-cart]] gates **customer** VAT validation against the EU VIES service. The merchant's OWN `company_vat` field here is NOT validated against VIES — the platform accepts whatever the merchant types and writes it onto invoices as-is.
 
-Practical guidance: merchants should double-check their own VAT number is in the correct format for their country (e.g., `BG123456789` with the leading country prefix) since a typo here will appear on every invoice.
+### Company VAT and BULSTAT are two separate lines
+
+Company VAT and Company BULSTAT are separate fields and print as separate lines of the issuer block; the BULSTAT does not stand in for the VAT number. On the default invoice and credit note each line, like MOL, is left out when its field is empty — a store with no Company VAT simply has no VAT line. In a custom template the `{$store_vat}` placeholder becomes empty text, so a label the template writes before it stays on the page ([[settings-invoicing-html-templates]]).
 
 ### Who prints under *Съставил*
 
@@ -79,7 +80,7 @@ The *Съставил* / *Подпис: шифър* block prints at the bottom o
 
 ### Issuer block defaults from store's onboarding invoicing data
 
-When `company_name` is empty on this page, the Settings → Invoicing endpoint falls back to the store's onboarding `Invoicing` record (the data the merchant entered at store sign-up: company / company_id / vat / name / country / address / city). So a brand-new merchant who hasn't opened this page yet still gets their company details printed on invoices.
+When `company_name` is empty on this page, the Settings → Invoicing endpoint falls back to the store's onboarding `Invoicing` record (the data the merchant entered at store sign-up: company / company_id / vat / name / country / address / city).
 
 ### Custom header rows are unbounded
 
@@ -88,8 +89,6 @@ Any number of `{ key, value }` rows (e.g. `"VAT №"` → `"BG123456789"`) print
 ### The issuer block is read LIVE on every render — it is not snapshotted
 
 The company block printed on an invoice or credit note is read from these settings **each time the document is rendered**, not frozen when the number was issued. Editing the company name, VAT, address, or the footer issuer name here therefore changes how **already-issued, historical** invoices and credit notes look the next time anyone downloads or emails them.
-
-To keep a document's original wording, save its PDF before editing these fields.
 
 ### The phone and address are also the store's contact details
 

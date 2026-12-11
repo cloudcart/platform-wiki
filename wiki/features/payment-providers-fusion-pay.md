@@ -7,7 +7,7 @@ aliases: ["Fusion Pay", "TBI Pay", "TBI Bank installment", "TBI BNPL", "TBI ли
 tags: [paymentproviders, payment-providers, fusion-pay, tbi-bank, bnpl, installments, bulgaria]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 # Fusion Pay
@@ -48,12 +48,7 @@ This is a hub page — the actual fields live on the two sub-tabs. The overview 
 
 ### How Fusion Pay works for the customer
 
-1. **Cart** — customer adds products and picks Fusion Pay (TBI installment) at checkout.
-2. **Calculation** — CloudCart asks TBI for the available installment schemes for the cart amount + product category. Each scheme carries its period, monthly payment, and an `is_promo` flag (0 = interest-bearing, 1 = free-leasing / 0% promo).
-3. **Filtering** — schemes are filtered by the merchant's `min_period`, `max_period`, `step_period`, and (for carts with discounted products) the `free_leasing_for_discounted_products` switch. Interest-bearing and (if available) free-leasing plans show separately in the module.
-4. **Credit form** — the storefront form also asks for **Middle name** and **EGN**, both required there. The middle name goes to TBI; TBI has no field for the EGN.
-5. **Redirect to TBI** — the customer completes the application on TBI's side.
-6. **TBI approves or rejects** — payment status updates from TBI's response.
+The shopper picks Fusion Pay at checkout, chooses a plan from tbi's schemes (narrowed by the period settings below), fills in the credit form and applies on tbi's side. Each tbi status then sets the order's payment status: `pending` while tbi works on the application, `completed` once the contract is signed or the loan paid out, `cancelled` on refusal. CloudCart keeps asking tbi until it decides and closes an application still open after 14 days. Steps, the full status map, the out-of-range message and the checks: [[fusion-pay-application-status]].
 
 For stores in Romania, see [[payment-providers-fusion-pay-ro]].
 
@@ -79,7 +74,7 @@ Fusion Pay offers a per-product-page promo button with up to three price tiers. 
 - Tier 2 (default 48 months) — applies between `tier1` and `tier2` amounts.
 - Tier 3 (default 60 months) — applies between `tier2` and `tier3` amounts.
 
-Each tier shows its maximum order amount and monthly interest rate. The merchant also picks one of four product-page **button styles** (orange, black, white, etc.). The product-page button opens the credit calculator on the term it shows, even when the shopper's cart already holds a credit plan from another product.
+Each tier shows its maximum order amount and monthly interest rate. The merchant also picks one of four product-page **button styles** (orange, black, white, etc.); the button setting governs only tbi's button, not the store's generic **Кредитен калкулатор** link ([[product-detail-layout]]). The product-page button opens the credit calculator on the term it shows, even when the shopper's cart already holds a credit plan from another product.
 
 ### Free leasing (0% interest)
 
@@ -96,7 +91,7 @@ Refunds are NOT exposed in CloudCart's admin for Fusion Pay — the merchant han
 
 ### Country + currency
 
-Currency is merchant-configurable between **EUR and RON** only — the settings UI lists no BGN option. A Bulgarian (BGN) store cannot run Fusion Pay against BGN-priced carts directly; it must set the provider currency to EUR and let the platform convert the cart total at checkout. Fusion Pay is positioned as the Romanian and Eurozone rail; Bulgarian merchants needing a TBI-style installment loan typically use the legacy [[payment-providers-tbi|Tbi]] integration or the merchant-side email flow.
+**Currency** on the Settings tab offers **EUR** and **RON**. The order's amounts are sent to tbi as the store prices them, labelled with that currency; a Bulgarian store, which prices in EUR, sets EUR.
 
 ### Plan-gating
 
@@ -106,9 +101,14 @@ Not gated by CloudCart plan.
 
 The legacy [[payment-providers-tbi|Tbi]] integration is a simpler, pre-API, pre-redirect provider — it shows installment plans calculated locally with a configured `percentPerMonth` rate but does not call TBI's API; the merchant follows up via email (`the provider's support address`). Fusion Pay is the live-API replacement, with real-time calculation, redirect-to-TBI checkout, and free-leasing schemes. **New merchants should install Fusion Pay, not Tbi.** Both can coexist on a store, but the legacy Tbi provider is effectively superseded.
 
+## Sub-pages (in this cluster)
+
+- [[fusion-pay-application-status]] — the shopper's application at tbi, tbi status → payment status, the status checks and the 14-day close, the out-of-range message, the product-page line.
+
 ## Related
 
 - [[payment-providers]] — parent hub.
+- [[fusion-pay-application-status]] — the application and the payment status.
 - [[payment-providers-fusion-pay-settings]] — reseller credentials, periods, button tiers, free-leasing options.
 - [[payment-providers-fusion-pay-schemes]] — per-product free-leasing scheme mapping.
 - [[payment-providers-tbi]] — the legacy TBI integration, superseded by Fusion Pay.

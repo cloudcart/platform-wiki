@@ -7,7 +7,7 @@ aliases: ["Email delivery webhook", "Elastic Email feedback loop", "AbuseReport 
 tags: [marketing, channels, email, webhook, elastic-email, deliverability, bounce, abuse, unsubscribe]
 plan_gates: ["campaign.channel.email"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-18
 source_count: 3
 ---
 
@@ -40,7 +40,7 @@ Triggered automatically after all four `Domain.Verify*` calls succeed (see [[ema
 1. Load existing webhooks via `Account.LoadWebhook` and skip if a webhook with the same URL is already present.
 2. Otherwise call `Account.AddWebhook(url, name="Hook", notify=false, sent=true, opened=true, clicked=true, unsubscribed=true, complaint=true, bounced=true)`.
 
-All eight event categories enabled, signed-up notifications disabled.
+Six event types are enabled: sent, opened, clicked, unsubscribed, spam complaint and error (bounces arrive as errors). One-notification-per-email is off.
 
 ### Status mapping — Elastic Email to CloudCart
 
@@ -87,13 +87,21 @@ The webhook handler dispatches `CampaignEmailWebHookProcess` to the queue. Inbou
 - **UNSUBSCRIBED, ERROR, HARD_BOUNCED and ABUSE_REPORT** also set marketing off and `unsubscribed` — but only while the campaign is active.
 - **SEEN and CLICKED** set `verified` (below).
 
+### Where an Unsubscribed event comes from, and what it does not undo
+
+An **Unsubscribed** event means the recipient used Elastic Email's own unsubscribe link or the mailbox's "Unsubscribe" button on a campaign email. Elastic Email then holds the address as Unsubscribed in the store's own account and refuses further campaign email to it. The reverse direction does not exist: the store's subscription page behind `{$unsubscribe_url}` ([[storefront-notifications]]) and the merchant's edits of a subscriber's flags change only the store's record, and nothing is sent to Elastic Email. Switching a subscriber's **Unsubscribed** or **Bounced** flag off in the admin therefore does not lift the provider's status: the next campaign email passes the store's checks, is refused by the provider and flags the address again. The provider's statuses and who can lift them are on [[notification-delivery-provider-suppression]].
+
+### Notification emails report separately
+
+Order and system notifications do not use this webhook or this log: they go through CloudCart's shared account, and their events update a delivery record the merchant cannot see, plus the same subscriber flags — [[notification-delivery-email-accounts]].
+
 ### Events are ignored on an expired plan or in maintenance
 
 Webhook events that arrive while the store's plan is expired or the store is in maintenance are ignored.
 
 ### Engagement retroactively verifies the subscriber
 
-**Opened** or **Clicked** events set the subscriber's Email channel `verified = 1`. Engagement is treated as proof of address ownership, retroactively verifying unverified subscribers. This means a merchant who turned ON `unconfirmed_send` (see [[email-channel-settings-pane]]) and sent to a fresh list will see unverified subscribers flip to verified as they engage.
+**Opened** or **Clicked** events set the subscriber's Email channel `verified = 1`. This means a merchant who turned ON `unconfirmed_send` (see [[email-channel-settings-pane]]) and sent to a fresh list will see unverified subscribers flip to verified as they engage.
 
 ### Webhook pings without `messageid` are acknowledged but ignored
 
@@ -116,6 +124,7 @@ There is no manual refresh. An automatic **hourly** background check looks up un
 - [[email-channel-settings-pane]] — engagement events flip `verified = 1` on subscribers, affecting subsequent `unconfirmed_send` behaviour.
 - [[marketing-subscribers]] — per-subscriber Email channel flags (`verified`, `bounced`, `unsubscribed`) are flipped by these events.
 - [[marketing-campaigns-policy]] — anti-spam policy backed by the AbuseReport handler.
+- [[notification-delivery-provider-suppression]] — Elastic Email's recipient statuses, hard and soft bounces.
 
 ## Open questions
 

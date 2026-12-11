@@ -7,7 +7,7 @@ aliases: ["Review arrival flows", "Auto-approve reviews", "Pending vs published 
 tags: [marketing, apps, reviews, moderation, settings]
 plan_gates: ["product_reviews_added_rating"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -23,7 +23,7 @@ For the *queue mechanics* (how the merchant operates on the result), see [[marke
 
 ## Where to find it
 
-Sidebar → **Apps** → **Product Reviews** → **Settings** tab — the policy is controlled there. The *result* lands in **Apps → Product Reviews → Reviews** (the moderation queue).
+Sidebar → **Marketing** → **Apps** → **CloudCart Reviews** → **Settings** tab — the policy is controlled there. The *result* lands in the **Reviews** tab (the moderation queue).
 
 ## What the merchant can do here
 
@@ -80,7 +80,7 @@ Whether the store runs `added_reviews_conditions = 'all'` or `= 'buyer'`, the sa
 
 ### Plan-cap exhaustion is BLOCKING, not Pending
 
-When the store is over its `product_reviews_added_rating` quota, the submission is **rejected** outright — it does NOT land Pending. So Pending in the queue means "policy says you must review this", whereas a rejected submission never enters the queue at all. See [[marketing-reviews-plan-cap]].
+A storefront submission is not checked against the `product_reviews_added_rating` plan feature, which gates only adding by hand in the admin; Pending in the queue means "policy says you must review this". See [[marketing-reviews-plan-cap]].
 
 ## Related
 

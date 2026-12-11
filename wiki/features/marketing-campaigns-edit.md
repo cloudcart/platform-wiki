@@ -7,7 +7,7 @@ aliases: ["Edit campaign", "Campaign editor", "Setup campaign", "Configure campa
 tags: [marketing, campaigns, edit]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-05-23
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -56,6 +56,7 @@ The page is structured as a 5-step vertical form. Each step is a box with a numb
 - [[campaigns-edit-exit-and-tagging]] — Steps 4 + 5: exit-tag autocomplete + `customers_tags` and the `purpose` exit-condition dropdown.
 - [[campaigns-edit-message-modals]] — per-channel message editor sub-modals: Viber / SMS / Web Push field shapes, character limits, AI writer, variables legend, mobile preview, save endpoint.
 - [[campaigns-edit-launch-flow]] — Save draft + Review-and-launch modal + draft guard + activation cascade (`SetSubscribersToSingleSegment` → `ExecuteCampaign`).
+- [[campaigns-edit-scheduled-start]] — a scheduled start (Start delay): lead time, how it fires, when the audience is fixed, archiving to cancel, what makes it never start.
 - [[campaigns-edit-validation-rules]] — business rules: edit-only-in-Draft, pre-flight checks on Start, save-cascade transaction, plan-tier quota, max-steps cap, `?edit=1` legacy fallback, title uniqueness.
 
 ## Settings & fields
@@ -80,7 +81,7 @@ The full catalogue lives on [[campaigns-edit-validation-rules]]. The most-impact
 - **Pre-flight checks on Start campaign** — all steps saved, all messages set, channels configured + active + sufficient credits, segment finished filtering.
 - **Max action steps per campaign** — Regular: **1**; Automated: **5**.
 - **Save-as-draft skips pre-flight checks** — only title uniqueness is checked.
-- **Channel credit pre-check is on Start, not on Save draft**.
+- **The channel credit check runs on every save, Save draft included** — see [[campaigns-edit-validation-rules]].
 - **`?edit=1` URL query is a usability layer only** — the API still rejects edits to non-Draft campaigns.
 
 ## Related

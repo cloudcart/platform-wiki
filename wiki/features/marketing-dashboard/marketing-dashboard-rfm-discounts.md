@@ -5,9 +5,9 @@ route_name: marketing-dashboard
 route_path: /admin/marketing/dashboard
 aliases: ["RFM Analysis dashboard", "BumpCart performance", "Cart rules performance dashboard", "Product Reviews row", "RFM heatmap", "RFM upsell overlay", "Recency Frequency Monetary", "Преглед на отзиви"]
 tags: [marketing, dashboard, rfm, bumpcart, cart-rules, reviews, segmentation]
-plan_gates: ["rfm_analysis"]
+plan_gates: ["subscribers-rfm"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -47,10 +47,10 @@ The Cart rules tab is intentionally range-less because a cart rule's "performanc
 |--------|-------|
 | Window | The store's **RFM interval** from the subscribers settings ([[subscribers-settings]], 30 to 3652 days, default 90). The heading reads *"last N days period"* with that number. |
 | Source | `GET /rfm-analysis` |
-| Plan gate | `cc_analytics.rfm` (or the RFM feature flag in subscriber settings — both must be ON to read live data) |
+| Plan gate | The plan feature `subscribers-rfm` (RFM analysis) |
 | Layout | Heatmap-style grid: Recency on one axis, Frequency on another, cell colour by Monetary value |
 
-When plan-gated OFF, the section is blurred + overlaid with "RFM Analysis is not active" upsell text and a "View subscribers" link routing to [[marketing-subscribers]] where the merchant can enable subscription tracking.
+When plan-gated OFF, the section is blurred + overlaid with "RFM Analysis is not active" upsell text and an **Activate now** button to the plans screen. The row header always carries a **View subscribers** link to [[marketing-subscribers]].
 
 ### Product Reviews row
 
@@ -65,7 +65,7 @@ The row only renders when the `product_review` app is installed; otherwise the d
 
 ### RFM is blurred + upsold when plan-gated
 
-When the merchant's plan doesn't include `cc_analytics.rfm` OR the RFM feature flag in the subscriber-tracking settings is off, the RFM section renders **visibly** (so the merchant knows the feature exists) but with the heatmap blurred and an "RFM Analysis is not active" overlay + CTA. The CTA links into [[marketing-subscribers]] where the merchant can enable subscription tracking — the prerequisite for RFM data to populate.
+When the merchant's plan doesn't include the `subscribers-rfm` feature, the RFM section renders **visibly** (so the merchant knows the feature exists) but with the heatmap blurred and an "RFM Analysis is not active" overlay with an **Activate now** button to the plans screen. The plan feature is the only switch: there is no separate tracking setting to turn on.
 
 ### BumpCart tab visibility depends on app install
 
@@ -83,19 +83,19 @@ The Product Reviews row only renders when the `product_review` app is installed.
 
 RFM, BumpCart, Cart Rules, and Product Reviews are all collected by the MarketingDashboard scheduled job. A new review, a freshly configured cart rule, or a BumpCart impression burst won't appear until the next collector cycle (up to 6 h). Full rules on [[marketing-dashboard-data-freshness]].
 
-### RFM data freshness — gated by subscriber-tracking
+### RFM data freshness
 
-The RFM module additionally requires subscription tracking to be enabled on [[marketing-subscribers]] (otherwise the source subscriber-order joins never populate). After enabling tracking, RFM stays empty for at least one collector cycle (up to 6 h) before the first payload appears.
+The heatmap counts the subscribers in each RFM bucket, which the 12-hour RFM recompute assigns ([[subscribers-rfm]]), and sums their orders in the revenue statuses over the RFM interval. After the plan gains RFM, the heatmap stays empty until the first recompute and the next collector cycle (up to 6 h) have run: its 16 cells show without figures. The row shows no calculation or last-updated date. A subscriber is ranked from one order on; there is no minimum number of orders or subscribers ([[subscribers-rfm]]).
 
 ### Moderator permission to see RFM
 
-Reading RFM requires the broad `marketing` permission OR the specific `marketing.subscribers` child permission. A moderator without either sees the row blurred even if the plan includes `cc_analytics.rfm`. Granted from [[settings-staff]].
+Reading RFM requires the broad `marketing` permission OR the specific `marketing.subscribers` child permission. A moderator without either sees the row blurred even if the plan includes `subscribers-rfm`. Granted from [[settings-staff]].
 
 ## How it works
 
-Each row queries its own endpoint under `/admin/api/core/marketing/`: `GET /bump-cart` (BumpCart), `GET /cart-rules` (Cart rules), `GET /rfm-analysis` + `GET /subscribers/settings` (RFM), `GET /reviews` (Reviews). All four read from the `dashboard` snapshot table written by the MarketingDashboard collector job. Collector workers run independently — a failed RFM collector doesn't block the BumpCart payload. See [[marketing-dashboard-data-freshness]] for the per-module collector breakdown.
+Each row reads its own endpoint under `/admin/api/core/marketing/` (`/bump-cart`, `/cart-rules`, `/rfm-analysis` with `/subscribers/settings`, `/reviews`), all from the dashboard snapshot; a failed RFM collection does not block the others. See [[marketing-dashboard-data-freshness]] for the per-module collector breakdown.
 
-The RFM heatmap is rendered client-side from the snapshot payload — no live aggregation. The "RFM Analysis is not active" overlay is purely visual; the underlying data field is still populated to avoid layout shift if the merchant activates the plan feature later.
+The RFM heatmap is rendered client-side from the snapshot payload — no live aggregation. The "RFM Analysis is not active" overlay is purely visual.
 
 ## Recommended merchant use
 
@@ -108,12 +108,13 @@ The RFM heatmap is rendered client-side from the snapshot payload — no live ag
 
 - [[marketing-dashboard]] — hub.
 - [[marketing-dashboard-data-freshness]] — why all four modules can be up to 6 hours stale.
-- [[marketing-subscribers]] — subscriber CRM; RFM module's CTA target + the page where subscription tracking is enabled.
+- [[marketing-subscribers]] — subscriber CRM; the row's View subscribers link.
+- [[subscribers-rfm]] — how each subscriber's RFM bucket is computed.
 - [[marketing-discounts]] — discount manager; BumpCart and Cart Rules are surfaced here in detail.
 - [[apps-cart-rules]] — Cart Rules app (powers the Cart rules tab).
 - [[apps-bumpcart]] — BumpCart app (powers the BumpCart tab).
 - [[apps-product-review]] — Product Review app (powers the Reviews row).
-- [[plan-gates]] — `cc_analytics.rfm` feature gate.
+- [[plan-gates]] — `subscribers-rfm` feature gate.
 - [[settings-staff]] — moderator permissions.
 - [[subscriber]] — Subscriber entity (RFM rows are subscribers).
 

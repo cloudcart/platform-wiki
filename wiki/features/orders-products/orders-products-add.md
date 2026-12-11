@@ -7,7 +7,7 @@ aliases: ["Add product to order", "Order add line item", "Order line add", "Prod
 tags: [orders, products, line-items, add, picker]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -17,7 +17,7 @@ source_count: 5
 
 ## Purpose
 
-The flow for **adding a new product line to an existing order** (the same picker serves **Replace** in the row menu, see [[orders-details-products]]) — the merchant clicks `+ Add product` under the products table on [[orders-details-products]], browses the catalog via the picker, picks a variant + quantity (and optionally overrides the per-unit price for this line only), and saves. This is the same flow used during draft-order construction on [[orders-add]].
+The flow for **adding a new product line to an existing order**: `+ Add product` under the products table on [[orders-details-products]], pick a product, variant and quantity (optionally overriding the unit price for this line), save. The same picker serves **Replace** in the row menu and draft-order construction on [[orders-add]].
 
 ## Where to find it
 
@@ -26,11 +26,11 @@ From [[orders-details]] → products table → `+ Add product` button below the 
 ## What the merchant can do here
 
 - **Browse / search** the catalog via the standard products filter (vendor / category / status / tags / text search) — same controls as the main [[products-products]] list.
-- **Pick a variant** when the product has one (one Select2 dropdown per parameter, `p1`/`p2`/`p3`; layout switches to 3-column when the product has 3 params).
+- **Pick a variant** when the product has one (one dropdown per parameter).
 - **Fill in per-product fields** (custom checkboxes / text / textarea / radio / select / file / image / length / square / weight options).
 - **Type a quantity** (supports fractional values — min 0.001).
 - **Override the per-unit price** for this line only by ticking the `override_price` checkbox and typing a `price` value.
-- **Save** — POST `admin.orders.products.store`.
+- **Save**.
 
 ## Settings & fields
 
@@ -40,7 +40,7 @@ From [[orders-details]] → products table → `+ Add product` button below the 
 |---|---|
 | **Filter bar** | Reuses the products list filter UI from [[products-products]]. |
 | **Listing columns** | Image + name (`name`) — Parameters — Quantity (clickable, opens Add modal) — Edit icon. |
-| **Empty state** | "No products to show" + products icon when the catalog is empty. |
+| **Empty state** | "No products to show" when the catalog is empty. |
 
 The merchant clicks the quantity cell on a row → opens the Add modal below.
 
@@ -48,28 +48,28 @@ The merchant clicks the quantity cell on a row → opens the Add modal below.
 
 | Field | Element | Default | Notes |
 |---|---|---|---|
-| **Parameter selector(s)** | Select2 dropdowns (`p1`, `p2`, `p3`) | — | One per product parameter. Picking the first enables the second. |
-| **Per-product fields** | Variable | — | Custom fields chunked 2-per-row; included from `product/options/<type>.tpl`. Each adds a typed entry to `option[<field_id>]`. |
+| **Parameter selector(s)** | Dropdowns | — | One per product parameter. Picking the first enables the second. |
+| **Per-product fields** | Variable | — | The product's options, two per row. |
 | **Variant info table** | Read-only | — | Shown after parameters resolve: SKU / Barcode / Price (with discounted variant) / Quantity / Weight. |
 | **Quantity** | Text input | `minimum_unit` from variant (default `1`) | Numeric, min 0.001 (fractional supported). When `grocery_store` app is installed AND variant has a unit configured, decimal step + min + step-divisibility come from the unit definition. |
-| **Override price** | Checkbox (`override_price`) | **CHECKED** | When checked, the typed `price` overrides the variant's catalog price for THIS line only. When unchecked, the variant's current catalog price is used (`price` input is ignored on save). |
+| **Price override** (BG: *Промени цената*) | Checkbox (`override_price`) | **CHECKED** | The modal always opens with it ticked and the Price field empty. Ticked, the typed `price` is the line's unit price and a price must be entered to save; unticked, the variant's current catalog price is used. |
 | **Price** | Text input (currency mask) | empty | Manual per-unit price; only honoured when `override_price` is checked. |
 
-Submission posts via `ajaxForm` to `admin.orders.products.store`. On success, fires `cc.ajax.reload` on FIVE sub-panels: `#order_preview` (preview mode only), `#order_summary`, `#order_customer`, `#order_shipping_address`, `#order_billing_address`.
+On save the order summary, customer and address panels reload.
 
 ### Pricing snapshot at add-time
 
 The platform reads the variant's **current** catalog price at the moment of save and writes it to the line. A later catalog price change does NOT auto-propagate to existing order lines. See `## Pricing — snapshot` on the hub.
 
-### Bulk add — not supported
-
-The picker adds one product per save; there is no multi-select.
-
 ## Business rules
 
 ### Add is gated on order state
 
-The `+ Add product` button is hidden when the order is in `completed`, `paid + fulfilled`, `refunded`, or `cancelled` status — only `pending` / `paid` non-fulfilled orders accept new lines. See [[orders-details]] header for the editable-state matrix.
+The `+ Add product` button shows only while the order has no invoice number, its status is `pending`, `paid` or `authorized`, and it is not fulfilled; any other status (completed, refunded, cancelled, custom), a fulfilled order or an invoiced one hides it. See [[orders-details]] header for the editable-state matrix.
+
+### Length, weight and area options scale the line as in the cart
+
+When the product has a **length**, **square** (area) or **weight** option, the line's price and weight are scaled by the value entered, exactly as the storefront cart does: a carpet priced per metre and added at 200 cm costs twice the per-metre price ([[products-options-pricing]]). A price typed under **Price override** counts as the price per such unit and is scaled the same way. A product discount, including a fixed-price one, is applied after the scaling, and the option's own price stays on the line.
 
 ### Stock validation — variant must have enough
 

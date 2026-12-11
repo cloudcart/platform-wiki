@@ -7,7 +7,7 @@ aliases: ["Smart Collections editor", "Smart Collections modal", "Smart Collecti
 tags: [products, collections, selections, editor, modal, seo]
 plan_gates: ["product_collections"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -46,9 +46,10 @@ The Advanced card is rendered through the shared `SeoGooglePreview` block — th
 
 ### What the merchant cannot do from this modal
 
-- Keep a separate hand-picked list; specific products go in through a **Products** rule ([[smart-collections-rule-types]]). The cross-sell list is Linked Products in [[products-products]].
+- Keep a separate hand-picked list; specific products go in through a **Products** rule ([[smart-collections-rule-types]]). Cross-selling is set up under Marketing → Cross-Sell ([[marketing-cross-sell]]).
 - See / edit which discounts are linked to the collection (discount management is in the Discounts feature; the list view does surface the linked discount(s) per collection — see [[smart-collections-list-view]]).
-- Reorder products within a collection from this modal — product order on the storefront is governed by the product-field sort on the theme layer.
+- Set a product order of the collection's own — the modal has no such field; a collection made here lists its products in the store's listing order.
+- Enter a description or an image — the modal has no such field (the description can be set through the Admin API).
 
 ## Settings & fields
 
@@ -59,7 +60,7 @@ Each smart-collection record stores:
 | Field | Purpose |
 |---|---|
 | `name` | Collection display name (required). |
-| `description` | Long description. |
+| `description` | Long description. Not in the modal; set through the Admin API. On a classic theme it is used only as the page's share description (Open Graph and Twitter tags), not shown on the page. |
 | `url_handle` | URL slug. Auto-derived from name if blank. |
 | `seo_title` | SEO title for the storefront landing page. |
 | `seo_description` | SEO meta description. |
@@ -67,7 +68,7 @@ Each smart-collection record stores:
 | `executing` | Boolean — the Pending / Finished badge mechanism. See [[smart-collections-evaluation]]. |
 | `products` | Cached product list — denormalised for quick storefront render. |
 | `last_generated_at` | Timestamp of last evaluation completion. |
-| `image` | Collection image. |
+| `image` | Collection image. Not in the modal; not used on the classic storefront page. |
 | `max_thumb_size` | Image thumbnail cap. |
 
 ### Field-length caps (server-side validated)

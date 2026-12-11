@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay payout schedule", "When will I get paid CloudCart Pay",
 tags: [paymentproviders, payment-providers, cloudcart-pay, payouts, schedule, currency]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 3
 ---
 
@@ -63,9 +63,12 @@ Onboarding step 6 offers **BGN** among its currencies ([[ccpay-onboarding-bank-a
 - [[cloudcart-pay-merchant-terms]] — deductions from payouts.
 - [[multi-currency]] — store currencies.
 
+## Payout timing
+
+Paypercut, which runs CloudCart Pay, decides when money is paid out. Its own documentation: funds collected on the account *"accumulate in that account's balance and are paid out on a rolling basis"*, after *"processing and settlement delays"*; it publishes no fixed number of days, and CloudCart has no setting for it. The arrival day of each payout shows in the payout history.
+
 ## Open questions
 
-- How often payouts are made and how long after a payment the money arrives (CloudCart's own sync assumes about one business day; the payout history shows each payout's arrival day).
 - Whether, and how, the merchant is told about a failed payout beyond its status in the payout history.
 - How a bank account is removed or corrected (likely through support).
 - Whether payouts in BGN are possible, given that BGN is offered only in onboarding.

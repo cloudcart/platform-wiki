@@ -7,7 +7,7 @@ aliases: ["Brand slots", "Logo slots", "Seven brand assets", "Brand asset invent
 tags: [settings, brand, logos, slots, visual-identity]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -64,9 +64,9 @@ The "200 × 80" recommended-size copy on the `default_image` slot is misleading 
 
 The slot list is fixed by the platform. The merchant cannot add a slot for, say, "PDF receipt logo" — the seven listed are the only ones the platform consumes. If a merchant asks "where do I upload an SVG logo for X?", they need to know which of the seven slots is closest in usage. See [[settings-brand-limitations]] for the rationale and other product-level fixed-design rules.
 
-### `mail` slot consumers — no Emails-settings screen
+### `mail` slot consumers
 
-There is no merchant-facing Emails settings screen anymore. The `mail` logo is still consumed by the transactional email rendering layer, so the slot remains active — but there is no dedicated screen to preview email branding outside the rendered transactional emails themselves.
+The `mail` logo is used in the transactional emails to customers. No screen previews email branding apart from those rendered emails. (Settings → Emails is the separate, discontinued hosted-mailbox screen — [[settings-emails]] — and has no branding.)
 
 ### Slot order on the page is fixed
 

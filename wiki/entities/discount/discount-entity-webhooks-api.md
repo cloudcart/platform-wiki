@@ -4,7 +4,7 @@ nav_path: "Entity → Discount → Webhooks and API"
 aliases: ["Discount webhooks", "Discount API", "Discount JSON-API v2", "discount.created", "discount.updated", "discount.deleted"]
 tags: [marketing, discounts, entity, webhooks, api]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -29,11 +29,11 @@ Three webhook events fire via [[settings-hooks]]:
 
 | Event | When |
 |-------|------|
-| `discount.created` | A discount record is saved for the first time through the form or JSON-API. |
-| `discount.updated` | A discount record is saved through the form or JSON-API. |
-| `discount.deleted` | A discount is deleted through JSON-API. |
+| `discount.created` | A discount record is saved for the first time through the form, JSON-API or the Admin GraphQL API. |
+| `discount.updated` | A discount record is saved through the form, JSON-API or the Admin GraphQL API. |
+| `discount.deleted` | A discount is deleted from the admin list (one row or bulk), through JSON-API or with the Admin GraphQL `discountsBulkDelete`. |
 
-The Active switch, bulk status, list delete, `changeDiscountsStatus`, `discountsBulkDelete`, the expiry sweep, the uses recount, and any change to Fixed products, Code PRO codes or Container codes send none.
+The Active switch, bulk status, `changeDiscountsStatus`, the expiry sweep, the uses recount, and any change to Fixed products, Code PRO codes or Container codes send none.
 
 ### JSON-API v2 endpoints
 
@@ -53,7 +53,7 @@ Reads use the `index` / `show` endpoints. A POST / PATCH runs the same save step
 - Listing-engine repath.
 - `discount.created` / `discount.updated` webhooks via [[settings-hooks]].
 
-Neither API runs the admin form's checks; the three paths have separate validation.
+The three paths have separate validation. The Admin GraphQL API checks the amounts as the form does ([[discounts-admin-graphql]]); JSON-API v2 does not run the form's checks.
 
 
 ### Type allowlist
@@ -66,7 +66,7 @@ JSON-API v2 writes allow **5 types**:
 - `shipping`
 - `code-pro`
 
-The admin panel also creates Quantity, Countdown and Container discounts; those cannot be created via JSON-API v2.
+A Container discount is a `percent` discount with `is_container = 1`, so it can be created through JSON-API v2 (see [[api-discounts-types]]). The admin panel also creates Quantity and Countdown discounts; those cannot be created via JSON-API v2.
 
 
 ### `uses` counter recompute parity
@@ -76,7 +76,7 @@ The `uses` counter is recomputed identically (a 10-second-delayed job) on order-
 ### Error responses
 
 - **HTTP 402** — over a plan quota on create (`discount_global`, `discount_fixed` or `discount_coupon`).
-- **HTTP 422** — validation failure from the API's own rules. The admin form's checks do not run here, so a percent is not limited to 100, and values are stored as sent (percent × 100, so 1000 means 10%).
+- **HTTP 422** — validation failure from the API's own rules. The admin form's checks do not run here, so a percent is not limited to 100, and values are stored as sent (percent × 100, so 1000 means 10%). The Admin GraphQL API takes whole units and checks them like the form ([[discounts-admin-graphql]]).
 
 ## Where it appears
 

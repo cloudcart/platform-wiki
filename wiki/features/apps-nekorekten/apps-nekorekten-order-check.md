@@ -7,7 +7,7 @@ aliases: ["Nekorekten card", "order risk", "High risk order", "Low risk", "Not c
 tags: [apps, nekorekten, orders, order-details, cod, risk]
 plan_gates: []
 created: 2026-10-05
-updated: 2026-10-05
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -57,7 +57,7 @@ Orders placed while any of those was missing — or before the app was installed
 - Otherwise → **High risk** with one or more reports on nekorekten.com, **Low risk** with none.
 - **Not checked** → the check got no answer. With a *"Checked on"* date it means a check ran and failed; see [[apps-nekorekten-quota]] for the reasons.
 
-The phone is read from the shipping address (the billing address when there is none), the e-mail from the order. An order with neither cannot be checked.
+The phone is read from the shipping address (the billing address's phone when the shipping address has none) — so when the buyer ships to someone else, it is the recipient's phone. The e-mail is the one entered on the order; the customer account's e-mail is used only when the order carries none. The customer profile's own phone is not used. An order with neither cannot be checked. Both are looked up together, and a match on either is enough ([[apps-nekorekten-data]]).
 
 ### Check again
 

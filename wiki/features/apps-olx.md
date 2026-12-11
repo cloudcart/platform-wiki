@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → OLX"
 route_name: apps.olx.overview
 route_path: /admin/apps/olx
-aliases: ["OLX", "OLX marketplace", "OLX adverts", "OLX Bulgaria", "OLX Romania", "enable disable button", "app active toggle"]
+aliases: ["OLX", "OLX marketplace", "OLX adverts", "OLX Bulgaria", "OLX Romania", "Продавай в OLX", "Upload in OLX", "Download from OLX", "Product Events", "no enable disable button", "app has no active toggle"]
 tags: [apps, others, marketplace, adverts, sync]
 plan_gates: ["olx", "olx_total_products"]
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 2
 ---
 # OLX (marketplace integration)
@@ -20,22 +20,22 @@ source_count: 2
 
 This page is the **hub** for the OLX integration. It defines the app at a glance and points to the per-aspect sub-pages (below) plus the per-tab UI sub-pages. The Assistant should drill into the aspect that matches the question rather than read every page.
 
-> **Has an on/off control.** The app screen carries an **Enable / Disable** button, so the merchant can switch it off without uninstalling it. A disabled app stops working while keeping its settings — so *"the app is disabled"* IS a valid explanation to check here.
+> **No on/off control.** The app has no Enable / Disable button: once installed it works, and **Uninstall** (or **Disconnect** on [[apps-olx-settings]]) is how it is stopped. So *"the app is disabled"* is never the explanation for it not working — check the connection instead ([[apps-olx-main-connection]]).
 
 ## Where to find it
 
-Sidebar → Apps → install → **OLX**. The app presents eight tabs, each with its own UI sub-page:
+Sidebar → Apps → install → **OLX**. The tabs' labels on screen are **Overview**, **Settings**, **Configuration**, **Connect parameters** and **Connect values** (shown while a category's parameters or values are open), **Upload in OLX**, **Download from OLX** and **Product Events (N)**. Only Overview and Settings show until the connection is valid and the settings are complete; the last three show once a category is mapped. Each has its own UI sub-page:
 
 | Tab | Route name | UI sub-page |
 |----------|------------|-------------|
 | Overview | `apps.olx.overview` | (this hub) |
 | Settings | `apps.olx.settings` | [[apps-olx-settings]] |
 | Configuration | `apps.olx.configuration` | [[apps-olx-configuration]] |
-| Adverts | `apps.olx.download` (path `/admin/apps/olx/adverts`) | [[apps-olx-adverts]] |
-| Products | `apps.olx.products` | [[apps-olx-products]] |
-| Parameters | `apps.olx.parameters` | [[apps-olx-parameters]] |
-| Parameters → Values | `apps.olx.parameters.values` | [[apps-olx-parameters-values]] |
-| History | `apps.olx.history` | [[apps-olx-history]] |
+| Download from OLX | `apps.olx.download` (path `/admin/apps/olx/adverts`) | [[apps-olx-adverts]] |
+| Upload in OLX | `apps.olx.products` | [[apps-olx-products]] |
+| Connect parameters | `apps.olx.parameters` | [[apps-olx-parameters]] |
+| Connect values | `apps.olx.parameters.values` | [[apps-olx-parameters-values]] |
+| Product Events (N) | `apps.olx.history` | [[apps-olx-history]] |
 
 ## Sub-pages (in this cluster)
 
@@ -63,13 +63,15 @@ The verified-behaviour detail is split into four aspect pages. The per-tab UI pa
 
 ## Settings & fields
 
-Connection-level fields (country / endpoint, shipping payer, OAuth authorization) live on [[apps-olx-settings]] and are explained in [[apps-olx-main-connection]]. Per-product mapping fields live on [[apps-olx-products]], [[apps-olx-parameters]], and [[apps-olx-parameters-values]]. App-wide sync toggles (`sync_quantity`, `sync_status`, `sync_delete`) live on [[apps-olx-configuration]] and are explained in [[apps-olx-main-sync]].
+Connection-level fields (country / endpoint, shipping payer, OAuth authorization) live on [[apps-olx-settings]] and are explained in [[apps-olx-main-connection]]. Per-product mapping fields live on [[apps-olx-products]], [[apps-olx-parameters]], and [[apps-olx-parameters-values]]. App-wide sync toggles (`sync_quantity`, `sync_status`, `sync_delete`) live on [[apps-olx-settings]] and are explained in [[apps-olx-main-sync]].
 
 ## Business rules
 
 - **OLX has its own product taxonomy.** CloudCart products MUST be mapped to OLX categories + parameters before publishing, or OLX rejects the advert — see [[apps-olx-main-publishing]].
-- **OAuth-based authentication with a 1-month refresh-token lifetime.** If the merchant takes no OLX action for over a month, the token expires and they must re-authorize — see [[apps-olx-main-connection]].
-- **Adverts have a limited life on the marketplace** (typically 30–60 days depending on country / paid promotion). The merchant must re-publish to keep them live — see [[apps-olx-adverts]].
+- **OAuth-based authentication with a rolling one-month renewal window.** Each renewal moves the window forward a month; when a month passes with no renewal, the merchant must press **Connect** again — see [[apps-olx-main-connection]].
+- **Adverts have a limited life on the marketplace**, set by OLX and shown per advert as **Valid until**; an expired advert shows **Outdated** — see [[apps-olx-products-sync]].
+- **No order intake.** A sale made through an OLX advert is handled on OLX; no order is created in CloudCart.
+- **OLX's own rules decide what is shown.** Account balance, paid promotion, category limits and moderation are OLX matters handled in the merchant's OLX account; in CloudCart they show only as the advert's OLX status and History entries ([[apps-olx-adverts]]).
 - **Auto-sync mirrors product state.** With the sync settings on, stock-out / inactive / deleted products auto-deactivate or remove their adverts — see [[apps-olx-main-sync]].
 - **History tracks every API operation** — the first place to look for why a product failed to publish — see [[apps-olx-history]].
 
@@ -89,7 +91,7 @@ Behaviour: lower plans cannot install the app. Existing installs continue workin
 - [[multichannel-selling]] — multichannel / marketplace concept hub.
 - [[apps]] — App Store.
 - [[apps-olx-settings]] — settings / connection tab.
-- [[apps-olx-configuration]] — configuration tab (sync toggles).
+- [[apps-olx-configuration]] — Configuration tab (category mapping).
 - [[apps-olx-adverts]] — adverts list.
 - [[apps-olx-products]] — product selection.
 - [[apps-olx-parameters]] — parameter mapping.

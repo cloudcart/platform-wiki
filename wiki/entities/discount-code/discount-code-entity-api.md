@@ -4,7 +4,7 @@ nav_path: "Entity → Discount Code → Programmatic access"
 aliases: ["Discount code API", "Coupon code API", "JSON-API discount codes", "api-discount-codes", "API код за отстъпка"]
 tags: [entity, marketing, discounts, codes, api]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -36,7 +36,7 @@ A POST / PATCH / DELETE through JSON-API v2:
 
 - The per-row `active` toggle reflects identically at checkout lookup.
 - The discount's `uses` counter recompute (a ~10-second-delayed background job) fires on order status changes — see [[discount-code-entity-usage-limits]].
-- The `discounts_code_pro.code` store-wide uniqueness constraint is enforced at the DB level.
+- The `discounts_code_pro.code` store-wide uniqueness is a validation check (on create and edit in the API), not a database constraint — see [[code-pro-overview]].
 - The `discount-code-pro-generator` plan-feature cap (HTTP 402 on overflow) is enforced for the bulk endpoint.
 
 ### Regular promo codes are an attribute, not a resource

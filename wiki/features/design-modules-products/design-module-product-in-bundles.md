@@ -7,7 +7,7 @@ aliases: ["Product in bundles module", "Product in packages module", "productInB
 tags: [design, modules, products, bundles]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -55,8 +55,8 @@ Renders on the product detail page only — slot is theme-controlled.
 
 | Scenario | Message |
 |----------|---------|
-| Save success | *"Module successfully edited"* |
-| Reset success | *"Module successfully reset"* |
+| Save success | *"Widget successfully edited"* |
+| Reset success | *"Widget successfully reset"* |
 | `products` out of 1-10 | Field-level integer-range error |
 | `per_row` out of 1-4 | Field-level integer-range error |
 
@@ -72,7 +72,7 @@ Renders on the product detail page only — slot is theme-controlled.
 
 ### Source is the bundle-membership join
 
-The runtime reads `products_bundle` to find every bundle that contains the current product, then loads the bundle records via the listing driver (filtered to `product_type=bundle`). The merchant cannot bias this list — it is purely membership-driven.
+The row lists the bundles that contain the current product, loaded like any product listing. So a bundle shows only while it is active, published (not a draft, publish date reached, active-to date not passed) and not hidden from listings; a disabled or hidden bundle drops out of the row. Within those, the list is purely membership-driven.
 
 ### Empty list hides the row
 
@@ -126,4 +126,3 @@ Same mechanism as `productsDetails` and `filters` — listed in the module-helpe
 ## Open questions
 
 - 📡 **Sort order of bundles.** Likely most-recent-first; verify whether the listing driver applies a stable order.
-- 📡 **Behaviour when bundles are inactive / hidden.** Whether disabled bundles still render needs verification.

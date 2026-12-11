@@ -7,7 +7,7 @@ aliases: ["GARAN on product page", "GARAN at checkout", "GARAN in email", "Your 
 tags: [apps, compliance, storefront, checkout, emails, guarantee]
 plan_gates: ["garan_label_quota"]
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -21,7 +21,7 @@ Where the label and the legal guarantee notice appear for a customer. The app sh
 
 ## Where to find it
 
-Nothing to place: both appear on their own once the app is active and a product has a record. **Display format** on the **Settings** tab ([[apps-garan-label]]) decides whether the label is a compact badge or shown in full.
+Nothing to place: the label appears on its own for a product with a record that shows, and the notice appears at checkout as soon as the app is active. **Display format** on the **Settings** tab ([[apps-garan-label]]) decides whether the label is a compact badge or shown in full.
 
 ## What the merchant can do here
 
@@ -52,7 +52,8 @@ The label carries three fields: the guarantee in years, the brand (the product's
 
 - **A record shows when** it is active, inside its validity period if it has one, and within the record limit ([[apps-garan-label-quota]]).
 - **Display format.** `nested` shows a compact badge that opens the full label on click or tap. `full` shows the label inline under the product.
-- **The notice** exists in 24 EU languages, with English for the rest. At checkout it shows whenever the app is active, whatever is in the cart.
+- **The notice** exists in 24 EU languages, with English for the rest. At checkout it shows whenever the app is active, whatever is in the cart, even when no line has a GARAN record.
+- **The notice's content is fixed.** It is the official EU artwork for the legal guarantee of conformity, in the shopper's language, and its link opens the European Commission's *Your Europe* guarantees page in that language (for Bulgarian `https://europa.eu/youreurope/гаранции`). The merchant cannot edit or replace its wording; it is previewed by opening **Your legal guarantee rights** at checkout, or through the link in the order confirmation email.
 - **Before purchase.** The label and notice appear at checkout, and the email keeps a durable copy afterwards.
 - **Headless storefronts.** A product on the [[headless-storefront-api|Storefront API]] has a `garanLabel` field with `years`, `months`, `labelImageUrl`, `infoUrl` and `alt`. It is null when the app is off or the product has no record that shows by the rules above.
 

@@ -4,15 +4,15 @@ nav_path: "Entity → Plan (Subscription Tier)"
 aliases: ["Plan", "Subscription tier", "Subscription plan", "Pricing tier", "Tariff plan", "CloudCart plan", "Store plan", "Plan tier", "План", "Тариф", "Тарифен план", "Абонаментен план"]
 tags: [entity, billing, plans, pricing, subscription, gating]
 created: 2026-05-21
-updated: 2026-11-03
-source_count: 0
+updated: 2026-12-11
+source_count: 1
 ---
 
 # Plan (Subscription Tier)
 
 ## Identity
 
-A **Plan** is a published subscription tier in the CloudCart catalog — Free / Start Up, Starter, Basic, Pro, Business, Enterprise, plus partner-network tiers (e.g., UniCredit) and demo / LTA-contract entries. Each Plan defines what the merchant's store is allowed to do: how many products / customers / segments / staff accounts they can create, what storage they get, which boolean features (SSL, storefront builder, Cloudio AI, Code PRO discounts) are unlocked, and at what price (per billing cycle: monthly / yearly / 2-year). The merchant has exactly ONE active Plan attached to their store at any time; the Plan is what every plan-gate check in the admin panel resolves against (see [[plan-gates]]).
+A **Plan** is a published subscription tier in the CloudCart catalog — the plans on sale are Baby Pack, Starter Pack, CC Pro and CC Master (in Germany: Starter, Pro, Business), next to the free Start Up entry plan, partner-network tiers (e.g., UniCredit), retired plans that existing subscriptions still carry, and demo / LTA-contract entries. Each Plan defines what the merchant's store is allowed to do: how many products / customers / segments / staff accounts they can create, what storage they get, which boolean features (SSL, storefront builder, Cloudio AI, Code PRO discounts) are unlocked, and at what price (per billing cycle: monthly / yearly / 2-year). The merchant has exactly ONE active Plan attached to their store at any time; the Plan is what every plan-gate check in the admin panel resolves against (see [[plan-gates]]).
 
 A Plan is **catalog-defined by CloudCart staff** — merchants do NOT create, edit, or price plans; they only pick one from the published catalog on [[plans]] and purchase it via [[plans-purchase]]. The catalog is country / issuer-company aware: a Bulgarian merchant sees BG plans + global plans; a German merchant sees DE plans + global plans; partner-network merchants see only their partner catalog. Demo accounts (slug `cc-demo`) are routed internally as Enterprise for evaluation. Long-term-agreement (LTA) merchants have their plan replaced by the contract's negotiated terms.
 
@@ -28,8 +28,6 @@ A Plan is distinct from a **[[plan-feature]]** (the unit-level definition of WHA
 - **План** / **Тариф** / **Тарифен план** / **Абонаментен план** — Bulgarian equivalents.
 
 ## Sub-pages (in this cluster)
-
-This entity is split into **6 aspect pages**, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
 
 - [[plan-entity-catalog-structure]] — slug / name / type / issuer-company; country + partner filtering; sort order (cheapest first); hidden-features matrix; per-language label overrides; the DE *Start Up → 14-Tage-Test (Starter)* re-label.
 - [[plan-entity-billing-cycles]] — per-cycle price-detail variants (monthly / yearly / 2-year); per-variant active flag; currency bound to issuer company; soft-disable by deactivating all variants; no admin-side currency switcher.
@@ -51,7 +49,7 @@ The Plan is a multi-faceted record. The full per-field schema (slug, name, type,
 
 The Plan is the **single most-referenced gate** across the wiki: every numeric cap, every paywall, every "upgrade required" banner resolves against the merchant's current Plan. Five high-impact behaviours:
 
-- **Exactly one active Plan at a time.** Switching plans replaces the old subscription with a new one (typically pro-rated at the purchase moment). See [[plan-entity-lifecycle]].
+- **Exactly one active Plan at a time.** Switching plans moves the subscription to the new plan and credits the unused days of the old one ([[subscription-plan-change-credit]]). See [[plan-entity-lifecycle]].
 - **The catalog is country / partner-network filtered.** A merchant in DE cannot see BG-only plans; a UniCredit partner merchant cannot see the default catalog at all. See [[plan-entity-catalog-structure]] + [[plan-entity-overrides-lta-and-partner]].
 - **Downgrades preserve existing data.** Over-quota products / customers / staff are kept; only new additions are gated by the lower cap. To recover headroom, prune data or buy a feature pack on [[plan-features]]. See [[plan-entity-lifecycle]].
 - **Free plan auto-expires on inactivity.** BG 30 days, DE 14 days — for both "no admin login" and "sandbox mode on". After expiry, the merchant is redirected to [[expired-subscription]]. See [[plan-entity-free-expiry-and-demo]].
@@ -66,7 +64,7 @@ The Plan is the **single most-referenced gate** across the wiki: every numeric c
 - [[plan-services]] / [[plan-apps]] — paid services / app subscriptions purchased alongside plans.
 - [[subscriptions]] — the merchant's My subscriptions list — shows the plan-type subscription with its lifecycle status.
 - [[subscriptions-detail]] / [[subscription-details]] — per-subscription detail screen.
-- Profile dropdown → Plan badge + *Choose plan* link — top-right user-account menu (owner-only — see [[plan-entity-overrides-lta-and-partner]]).
+- Profile dropdown → Plan badge + *Choose plan* link — the profile menu at the bottom of the left menu (owner-only — see [[plan-entity-overrides-lta-and-partner]]).
 - [[expired-subscription]] — the takeover screen when the plan subscription has fully expired.
 - [[contracts]] — long-term agreement plans negotiated directly with CloudCart; takes over [[plans]] when set.
 

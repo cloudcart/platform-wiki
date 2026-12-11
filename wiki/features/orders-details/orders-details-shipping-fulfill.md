@@ -7,7 +7,7 @@ aliases: ["Fulfill products", "Подготви за изпращане", "Gener
 tags: [orders, order-details, shipping, fulfillment, waybill, eur-conversion]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -21,7 +21,7 @@ The **Fulfill products** button in the order's Shipping row: the conditions unde
 
 ## Where to find it
 
-Main column of `/admin/orders/details/<order_id>`, below the **Payment** row — the single **Shipping** row. It is hidden entirely for digital-only orders. **A draft order has no shipping (or payment) buttons** — they appear only once the draft is committed.
+Main column of `/admin/orders/details/<order_id>`, below the **Payment** row — the single **Shipping** row. It is hidden entirely for digital-only orders. On a draft order the row shows the shipping-method dropdown but no **Fulfill products** button; the button appears once the draft is committed.
 
 ## What the merchant can do here
 
@@ -31,11 +31,11 @@ The **Fulfill products** button is visible when ALL of the following are true:
 
 - `quantity_enough` (stock is sufficient).
 - The order is not already fulfilled.
-- `allow_make_waybill_by_status` (status allows waybill generation).
+- `allow_make_waybill_by_status` — the order status is `pending`, `paid`, `authorized` or one of the merchant's custom statuses. `completed` and the negative statuses (cancelled, refunded, voided, failed, timeouted, chargebacked, disputed) never show the button. A custom status replaces the order's status, so an order moved to a custom status such as "Ready to ship" still gets the button.
 - The order has **no pending return** (see below).
 - Payment authorisation isn't blocking.
 
-For a shipping method without a courier integration, clicking opens the manual **Fulfill products** form instead — dispatch date, delivery date, tracking number and an optional tracking link; no waybill is created, and saving records the fulfilment and marks the order fulfilled. In the Admin GraphQL API the two paths are separate operations: `createShippingWaybill` creates the courier waybill, `fulfillOrder` records the manual fulfilment and refuses what this button refuses ([[orders-status-change-admin-graphql]]).
+For a shipping method without a courier integration, clicking opens the manual **Fulfill products** form instead — **Fulfillment** (dispatch date, *Дата на изпращане*), **Delivery date** (*Дата на доставка*), **Tracking #** (*Номер товарителница*) and **Optional tracking URL**; no waybill is created, and saving records the fulfilment and marks the order fulfilled. In the Admin GraphQL API the two paths are separate operations: `createShippingWaybill` creates the courier waybill, `fulfillOrder` records the manual fulfilment and refuses what this button refuses ([[orders-status-change-admin-graphql]]).
 
 For a courier with an integration, clicking opens that courier's waybill flow, which either:
 
@@ -43,6 +43,8 @@ For a courier with an integration, clicking opens that courier's waybill flow, w
 - Opens an inline panel asking for waybill-specific fields (parcel count, weight, COD amount, insurance — varies per courier).
 
 Full per-courier field catalogue: [[orders-shipping-waybill]].
+
+A courier waybill fills the fulfilment's dates from the courier's reply: the dispatch date is the waybill's shipment date, and the **Delivery date** is the expected delivery date the courier returns with the waybill. Econt and DPD Bulgaria (Speedy) both return one; a courier that returns none leaves the delivery date empty. This is the date the order emails' `{$delivery_date}` and the order print show.
 
 ### EUR-variant waybill (Bulgarian BGN→EUR transition)
 
@@ -59,6 +61,16 @@ The button has no settings of its own; the full per-courier waybill field catalo
 ### An OPEN RETURN replaces the Fulfill-products button
 
 The most common *"why can't I generate the waybill?"* cause after out-of-stock. If the order has **any return still in `pending`**, the button is not rendered at all — in its place sits a yellow warning telling the merchant to complete or cancel the open returns first (otherwise the fiscal receipt and the cash-on-delivery amount would be wrong). One pending return is enough; `returned` / `cancelled` returns never block. Resolve it from the **Returns & exchanges** box in the sidebar and the button comes back on its own — see [[orders-details-returns]].
+
+### Incomplete shipping address replaces the whole row
+
+When the order's shipping address is incomplete, the Shipping row (provider, button and all) is replaced by a yellow warning: *"You have to fill in the shipping address in order to be able to prepare this order for shipment"* (*"Преди да подготвите тази поръчката за изпращане, е нужно да въведете адрес за доставка или да проверите дали адреса е точен и пълен"*). For a Fast order the text says the order came through the Quick Order app and the administrator must enter a delivery address. An address counts as incomplete when:
+
+- an office or locker address has no country or no city;
+- a marketplace pickup has no marketplace name;
+- any other address lacks the country or the city (or the state, where the country requires one), or has no house locator — no street number, no block (also read from the additional-information line, e.g. "бл. 224") and no number at the end of the street line.
+
+Editing the address ([[orders-details-addresses]]) brings the row back.
 
 ### Fulfill products hidden when stock is insufficient
 

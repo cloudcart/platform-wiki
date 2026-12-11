@@ -5,7 +5,7 @@ route_path: /product/{slug}/{cart_key?}
 themes_using: [all]
 tags: [storefront, product, add-to-cart, stock, conversion, tracking]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -15,7 +15,7 @@ source_count: 7
 
 ## Purpose
 
-Everything that happens between "customer picks a variant" and "product is in the cart": variant selection rewriting the price / SKU / stock, the Add-to-cart form and its post-submit behaviour, the five stock states and the CTAs each one renders, the quantity stepper and its caps, the "Notify me when in stock" flow, and the conversion-tracking events that fire on view and add. The DOM these interactions touch is described on [[product-detail-layout]]; the underlying hook classes are catalogued on [[product-detail-javascript]].
+Everything between "a variant is chosen" and "the product is in the cart": the price / SKU / stock rewrite, the Add-to-cart form and what follows it, the stock states and their CTAs, the quantity stepper, "Notify me", and the tracking events. The DOM these interactions touch is described on [[product-detail-layout]]; the underlying hook classes are catalogued on [[product-detail-javascript]].
 
 ## URL & route
 
@@ -27,38 +27,30 @@ Stock state is computed server-side at load and stamped onto the status badge (`
 
 ## What the customer sees
 
-What renders in place of (or alongside) the Add-to-cart button depends on the computed stock state:
-
-- **in-stock** — green badge, Add-to-cart enabled.
-- **out-of-stock** — Add-to-cart button is **hidden** (replaced by a "Notify me when in stock" subscribe button if the `request_subscribe` flow is configured).
-- **pre-order** — its own CTA.
-- **request** — a "request a quote" CTA.
-- **subscribe** — a subscribe-to-availability CTA.
-
-A "Choose a variant first" notice appears if the customer clicks Add-to-cart before identifying a unique variant.
+The Add-to-cart button reads **Купи** (key `global.act.add_to_cart`, a row of Settings → Translations, [[settings-translations-table]]); a request button shows the status's own **Button text** ([[product-status-actions-buy-button]]). Until the pickers identify a variant, and for a sold-out variant, other elements stand in the button's place: the pickers, their labels, sold-out values and a bundle's per-product choice are on [[product-detail-variant-picker]]. The CTA per stock state is under Storefront behaviour.
 
 ## Storefront behaviour
 
-- **Variant selection** — the variant picker dispatches per-parameter changes that the variant-picker module hooks. As soon as a unique variant is identified, the JS pushes the matching variant's `price`, `SKU`, stock state and gallery main image into the existing DOM (`price-new-js`, `price-old-js`, `price-discount-js`, `variant-sku-js`, `js-status-bar`).
+- **Variant selection** — as soon as the pickers identify a unique variant ([[product-detail-variant-picker]]), the JS pushes the matching variant's `price`, `SKU`, stock state and gallery main image into the existing DOM (`price-new-js`, `price-old-js`, `price-discount-js`, `variant-sku-js`, `js-status-bar`).
 - **Add to cart** — the entire sidebar + main is wrapped in a `<form class="add-to-cart-form-js js-form-submit-ajax" action="{route('cart.add')}" method="POST">`. Submitting goes through the AJAX form-submit pipeline (see [[storefront-architecture]]) which POSTs to `cart.add` (`/cart/add`), and on success:
-  - Fires `cc.cart.product.updated` on `document`.
+  - Fires, in this order, `cc.cart.product.addToCart` and then `cc.addToCart.product.added` (or `cc.addToCart.product.updated` when the product was already in the cart) on `document`, each with the whole response as data ([[storefront-cart-script-interface]]). `cc.cart.product.updated` is not fired by an add; it comes from a quantity change.
   - Follows the `action_after_add_to_cart` setting ([[settings-cart-ui-behavior]]): `show_popup` (default), `go_to_cart` (cart page or [[storefront-cart]] side panel), `checkout_redirect`, or `stay_on_page`.
-  - If a cross-sell rule fires (a Cross-Sell with the `add_to_cart` trigger event — see [[cross-sell-trigger-events]]), the cross-sell modal opens (the platform code, route `site.crossSell.view`).
-  - If an up-sell rule fires, the up-sell modal opens (the platform code, route `site.upSell.*`) — this is the **Marketing UpSell** system ([[marketing-up-sell-list]]), distinct from the [[apps-bumpcart|BumpCart]] checkout-bump app.
+  - **An up-sell comes first.** If the Up/Cross-Sell app is installed and an up-sell matches the variant, the product is **not** added yet: the up-sell window opens instead, and the add happens from the shopper's choice in it ([[marketing-up-sell-list]]). This is the Marketing UpSell system, distinct from the [[apps-bumpcart|BumpCart]] checkout-bump app.
+  - **A cross-sell follows a completed add.** A Cross-Sell with the `add_to_cart` event is checked only after the product is in the cart, and opens its pop-up window or adds its products ([[cross-sell-trigger-events]]).
 - **Stock states**:
   - `in-stock` — green badge, Add-to-cart enabled.
-  - `out-of-stock` — when `tracking=yes` AND `continue_selling=no` AND `quantity=0`; Add-to-cart button is **hidden** (replaced by "Notify me when in stock" if `request_subscribe` is configured).
+  - `out-of-stock` — when `tracking=yes` AND `continue_selling=no` AND `quantity` is below the variant's `minimum` (with the usual minimum of 1, that is `quantity=0`; see [[inventory-in-stock-badge]]); Add-to-cart button is **hidden** (replaced by "Notify me when in stock" if `request_subscribe` is configured).
   - `pre-order`, `request`, `subscribe` — render their own CTAs (request quote, subscribe to availability).
   - `continue_selling=yes` overrides 0-quantity → Add-to-cart stays enabled. See [[inventory-oversell]].
   - The full storefront badge logic (including `minimum` order-quantity blocking sellability at positive stock) is on [[inventory-in-stock-badge]].
 - **Quantity stepper** — `spinnerMask` uicontrol; cap is `product_quantity_unit` when stock-tracked. When the `store_locations` app is installed and a `store_location` cookie is set, the cap is the sum of quantities at the cookie's selected shops.
 - **"Edit" mode from cart** — when opened with a `cart_key` (see [[product-detail-loading]]), the submit updates that cart line's variant + options instead of adding a new line.
-- **"Notify me when in stock"** — when the product's status is `request` or `subscribe`, a subscribe form appears in place of Add-to-cart and posts to the request-subscribe endpoint.
+- **"Notify me when in stock"** — when the product's status is `subscribe`, a subscribe form appears in place of Add-to-cart (`request` shows a request button — [[product-status-actions-buy-button]]) and posts to the request-subscribe endpoint.
 - **Tracking** — when the page loads, a `ViewContent` Facebook Pixel event fires (and equivalents on Google Analytics / Pinterest / TikTok), driven by `cc-analytics` injected into the head. The Add-to-cart success additionally feeds the cart-update tracking.
 
 ## JavaScript behaviour
 
-The buying flow is driven by `.add-to-cart-form-js` / `.js-form-submit-ajax` (the form + AJAX submit), the price-block `*-js` rewrite targets, `.variant-sku-js`, `.choose-variant-msg-js`, `.js-status-bar`, and the `spinnerMask` / `select2` uicontrols. The `cc.cart.product.updated` event fires on success. The full verbatim catalogue is on [[product-detail-javascript]].
+The buying flow is driven by `.add-to-cart-form-js` / `.js-form-submit-ajax` (the form + AJAX submit), the price-block `*-js` rewrite targets, `.variant-sku-js`, `.choose-variant-msg-js`, `.js-status-bar`, and the `spinnerMask` / `select2` uicontrols. A successful add fires `cc.cart.product.addToCart` and `cc.addToCart.product.added` / `.updated`. The full verbatim catalogue is on [[product-detail-javascript]].
 
 ## Customisations available to the merchant
 
@@ -74,13 +66,12 @@ The complete module-toggle list and per-product authoring options are on [[produ
 
 ## Theme variations
 
-- The buying flow is functionally identical across themes — same `cart.add` POST, same stock-state logic.
-- Theme-visible differences: `motion` keeps a permanent "Add to cart" footer bar; `properties` uses the same add-to-cart form (its theme code has no separate enquiry form; an enquiry button there comes from a **Show as request** status, see [[product-status-actions-buy-button]]); some themes redirect to `/cart` rather than opening the drawer (driven by `action_after_add_to_cart`, not the theme). See [[product-detail-layout]] for the theme catalogue.
+The buying flow is the same in every theme: the same `cart.add` POST and stock-state logic. Theme-visible differences (sticky buy bars, the `properties` theme's request buttons) are on [[product-detail-layout]].
 
 ## Known issues / by-design vs bug
 
-- **Price block can be entirely hidden** — when the platform code is off OR `showPriceForUser` returns false (e.g. price-on-login, B2B group rules). Customers see the product but no price or Add-to-cart, which can confuse staff who don't know about the B2B switch.
-- **A price of 0.00 shows as "Безплатно" / "Free"** (storefront label) on this page and on listing cards, and the product stays buyable; no zero-price block was found (verify). No per-product "hide price" flag exists; the native price-on-request routes are the **Show as request** status, `show_price` above (listing cards have their own price and buy switches, [[design-module-product-filters]]) and prices for logged-in customers only ([[settings-cart-accounts-registration]]).
+- **Price block can be entirely hidden** — when `show_price` is off or prices are for logged-in customers only: the product shows with no price and no Add-to-cart.
+- **A price of 0.00 shows as "Безплатно"** (key `global.free`, a row of Settings → Translations) on this page and on listing cards. The same key renders every zero price on the storefront, a discounted price of 0 included, so editing it changes them all. The admin accepts a price of 0 (only a negative price is refused), the cart adds the product like any other, and a listing card shows Add to cart for it. No per-product "hide price" flag exists; the native price-on-request routes are the **Show as request** status, `show_price` above (listing cards have their own price and buy switches, [[design-module-product-filters]]) and prices for logged-in customers only ([[settings-cart-accounts-registration]]).
 - **`continue_selling=yes` keeps Add-to-cart enabled at zero stock** — by design; the product is sellable as a backorder. Stock clamps at 0 and never goes negative — see [[inventory-oversell]].
 - **Two customers can race for the last unit** — under `paid`-timing decrement, stock is not reserved at add-to-cart, so simultaneous buyers can both add the last unit; the loser is caught at order time. See [[inventory-decrement-timing]].
 
@@ -98,4 +89,4 @@ The complete module-toggle list and per-product authoring options are on [[produ
 
 ## Open questions
 
-- ✅ Resolved: the up-sell modal is driven by the **Marketing UpSell** system (the platform code, [[marketing-up-sell-list]]) — an UpSell offer firing on its configured trigger event, gated by the in-stock + not-already-in-cart checks on [[upsell-list-storefront-firing]]. It is **not** BumpCart (a separate checkout-bump app) nor a generic "Bumper Offer".
+- None at present.

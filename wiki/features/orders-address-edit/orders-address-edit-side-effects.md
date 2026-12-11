@@ -7,7 +7,7 @@ aliases: ["Address save side effects", "Tax recalculation on address change", "S
 tags: [orders, address, side-effects, tax, shipping, history, webhook]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -63,13 +63,11 @@ If the courier returns NO quote for the new address (out-of-coverage, weight-rul
 
 ### Validation — courier-level address validity
 
-Some courier integrations (those implementing address validation) call the courier API on save to verify the address exists in their system. If the courier rejects the address, the save fails with the courier's error message (translated where available). For couriers without validation support, the save succeeds even for nonsense addresses — the error surfaces later at waybill generation via [[orders-shipping-waybill]].
+When a shipping address is saved as a plain address (not an office or locker), courier apps that support it check the address with the courier: D Express, DHL, DHL Express and DPD Romania. DPD Bulgaria (Speedy), Econt and ACS Courier do not check it on save. If the courier rejects the address, the save fails with the courier's error message (translated where available). For couriers without validation support, the save succeeds even for nonsense addresses — the error surfaces later at waybill generation via [[orders-shipping-waybill]].
 
-### Address change after fulfillment — warns, doesn't auto-void
+### Address change after a waybill
 
-The platform does NOT auto-void an existing waybill when the address changes. The merchant must manually void the waybill via [[orders-shipping-waybill]] BEFORE editing — the form is enabled regardless, but saving may leave the order in an inconsistent state where the waybill points to the OLD address.
-
-Recommended workflow when changing an address after waybill generation: void the waybill via [[orders-shipping-waybill]] → edit / change the address → regenerate the waybill. Skipping the void will not surface an error at save time, but the parcel will physically be picked up from the courier with the old address printed.
+Creating a waybill fulfils the order, and on a fulfilled or `completed` order the shipping address's edit controls are hidden ([[orders-details-addresses]]). Removing the waybill on [[orders-shipping-waybill]] returns the order to not fulfilled and brings them back; the waybill is then generated again for the new address. Nothing voids a waybill automatically.
 
 ### Country defaults to "internal" integration on missing courier
 

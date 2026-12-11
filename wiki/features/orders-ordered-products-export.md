@@ -5,9 +5,9 @@ route_name: admin.core.export
 route_path: /admin/api/core/export-import/export_orders_products
 aliases: ["Ordered Products export", "Products by orders export", "Order products CSV", "Aggregated product export", "Експорт на поръчани продукти", "Износ на продукти по поръчки"]
 tags: [orders, products, export, csv, 2fa, async]
-plan_gates: ["export_orders"]
+plan_gates: []
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 9
 ---
 # Ordered Products export
@@ -33,7 +33,7 @@ This concept is split into 6 aspect pages — drill into the one that matches th
 - [[ordered-products-export-sync-vs-async]] — 50-row sync threshold; chunk parameter (`1000`, validated `1`–`1000`); queue `export6`; inner `chunkById` of 250; click-time SQL snapshot; ZIP assembly on S3; filename patterns.
 - [[ordered-products-export-filter-scope]] — filter captured at click time; status-filter recommendation; empty / unbounded scope warning; fresh aggregation re-run at export time; page-export parity.
 - [[ordered-products-export-delivery]] — sync browser download vs async email + in-app alert; notification gating (`administrator_email_notifications` + `mail_file_download`); file retention; Archive folder storage in `files/archive/`.
-- [[ordered-products-export-permissions-plan]] — staff permission grants (`products_by_orders.export`); the `export_orders` plan-feature mapping nuance; legacy `OrderProductsNewExport` job alias.
+- [[ordered-products-export-permissions-plan]] — staff permission grants (`products_by_orders.export`); no plan gate; legacy `OrderProductsNewExport` job alias.
 
 ## Where to find it
 
@@ -62,7 +62,6 @@ The Export action has no merchant-facing settings on this surface — it consume
 | Chunk / limit thresholds (`1000` / `50`) | [[ordered-products-export-sync-vs-async]] |
 | 2FA expiry windows (60 min email, 2 min TOTP) | [[ordered-products-export-trigger-2fa]] |
 | Staff permission grants (`products_by_orders.export`) | [[ordered-products-export-permissions-plan]] |
-| Plan-feature mapping (`export_orders`) | [[ordered-products-export-permissions-plan]] |
 | Notification gating (`administrator_email_notifications`, `mail_file_download`) | [[ordered-products-export-delivery]] |
 | CSV column schema (10 / 13 columns) | [[ordered-products-export-csv-schema]] |
 
@@ -79,7 +78,7 @@ The Export action has no merchant-facing settings on this surface — it consume
 
 ## Plan gates
 
-This feature is gated by the `export_orders` plan-feature — the same boolean access gate that controls [[orders-export]]. A verbatim `export_orders_products` mapping is NOT registered separately, so a merchant who has `export_orders` in their plan can use BOTH exports, and a merchant without it has neither button. Full nuance (boolean gate, no feature-pack extension, the staff-permission layer that gates the action regardless of plan) is in [[ordered-products-export-permissions-plan]]. When the gate is hit, the merchant is redirected to [[plan-features]] for the per-feature upsell ([[plan-gates]] / [[plan-vs-feature-pack]]).
+None. The export runs on every plan; only the staff permission gates it. Detail in [[ordered-products-export-permissions-plan]].
 
 ## Related
 

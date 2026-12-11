@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → UpSell & Cross-sell → Cross-Sell List"
+nav_path: "Marketing → Cross Sell & UpSell → Cross Sell → List offers"
 route_name: admin.cross_sell.list
 route_path: /admin/marketing/cross-sell
 aliases: ["Cross-Sell list", "Cross-Sell offers", "Списък кръстосани продажби", "Списък оферти Cross-Sell", "Свързани продукти списък"]
 tags: [marketing, cross-sell, upsell, list, offers]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 # Cross-Sell List
@@ -25,11 +25,11 @@ This page is the **LIST view** — it shows aggregate records. For the rule engi
 - [[cross-sell-list-grid]] — the offer grid: the columns, per-row data sources, and how sales metrics are scoped to the individual offer record.
 - [[cross-sell-list-actions]] — everything the merchant DOES from the list: Add, edit, per-row Active toggle, bulk delete, status / event filters, empty state, plus the full UI-surface / confirmation audit.
 - [[cross-sell-list-validation]] — the required-field set when creating / editing an offer (titles, type, event, targets, actions, limits, discount, date window).
-- [[cross-sell-list-plan-budget]] — master-only list model, single-record status, no duplicate, the per-plan slot budget, the `products_limit` 1-10 cap, and the Cross-Sell-vs-UpSell separation.
+- [[cross-sell-list-plan-budget]] — master-only list model, single-record status, no duplicate, the per-plan slot budget, the Number of offers list (up to 10), and the Cross-Sell-vs-UpSell separation.
 
 ## Where to find it
 
-Sidebar → Marketing → **Cross-Sell** (`cross_sell.header.title` = *"Cross Sell"*). Direct URL: `/admin/marketing/cross-sell`. Middleware: `cc_apps_purchase:up_cross_sell` — the Up/Cross-Sell app must be installed (see [[apps-up-cross-sell]]).
+Sidebar → Marketing → **Cross Sell & UpSell** → **Cross Sell** → **List offers**. Direct URL: `/admin/marketing/cross-sell`. Middleware: `cc_apps_purchase:up_cross_sell` — the Up/Cross-Sell app must be installed (see [[apps-up-cross-sell]]).
 
 ## What the merchant can do here
 
@@ -50,7 +50,7 @@ The list-level rules are split across the aspect pages:
 
 - **List shows master records only** (`parent = 1`); any legacy multi-step chain shows ONE row. **Status is a single-record toggle** (no cascade); **delete** removes any attached legacy child offers; there is **no duplicate** action. See [[cross-sell-list-plan-budget]].
 - **Sales metrics are scoped to the individual offer record** — each offer's row reflects only its own conversions. See [[cross-sell-list-grid]].
-- **Plan-tier slot budget is a real gate** enforced at save time, and **`products_limit` is hard-capped at 1-10**. See [[cross-sell-list-plan-budget]].
+- **Plan-tier slot budget is a real gate** enforced at save time, and the **Number of offers** list stops at 10. See [[cross-sell-list-plan-budget]].
 - **Cross-Sell and UpSell are separate features** (separate tables, separate endpoints) that share only the diagram route. See [[cross-sell-list-plan-budget]].
 
 ## Related

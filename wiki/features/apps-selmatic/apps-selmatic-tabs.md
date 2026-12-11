@@ -7,7 +7,7 @@ aliases: ["Selmatic tabs", "Selmatic settings tab", "Selmatic credentials", "Sel
 tags: [apps, erp, accounting, bulgaria, ui]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-The Selmatic app's screen, tab by tab: the four credential fields, the image-source (DatabaseStructure) modal, the flags and view-ID fields, category mapping, the missing Tasks tab, and the order-details module.
+The Selmatic app's screen, tab by tab: the four credential fields, the image-source (DatabaseStructure) modal, the flags and view-ID fields, the Status, Processed products and Import history tabs, and the order-details module.
 
 ## Where to find it
 
@@ -27,7 +27,7 @@ Sidebar → Apps → install → **Selmatic** (`/admin/apps/selmatic`).
 
 - Enter the Selmatic connection credentials and the image source.
 - Set the sync flags and the 15 database view IDs.
-- Map Selmatic categories to CloudCart categories.
+- Follow the import on Status, Processed products and Import history.
 
 ## Settings & fields
 
@@ -35,7 +35,7 @@ The fields, tab by tab, follow.
 
 ## UI structure — tabs + sub-flows
 
-ErpMain shell. Visible tabs (in order): **Overview**, **Status**, **Settings**, **Categories mapping**, **Processed products**, **Import history** (+ drilldown).
+ErpMain shell. Visible tabs (in order): **Overview** (the app's description), **Status**, **Settings**, **Processed products**, **Import history** (+ drilldown per run). Status, Processed products and Import history show once the credentials are saved. There is no **Categories mapping** tab: SelMatic categories are imported with the catalogue, and no mapping is required before the other tabs unlock.
 
 ### Settings tab — credentials + DatabaseStructure modal
 
@@ -56,13 +56,21 @@ These two fields are required because Selmatic does not embed images; CloudCart 
 
 Below the database-structure block, the rest of the Settings tab renders the merchant-controlled flags (`compare_by`, `updates` multi-select of 9 fields, `publish_as_active` / `publish_as_featured` / `publish_as_new`, `require_shipping`, `quantity_tracking`, `continue_sell`, `delete_missing_products` default ON, `show_selmatic_id` toggle, etc.) plus the 15 named **database view ID** fields the Selmatic admin must supply (ITEMS_VIEW_ID, PRICES_VIEW_ID, etc.).
 
-### Categories mapping tab + modal
+### Status tab
 
-Standard CategoryMap table + side-sheet MappingModal (Selmatic-category select, CloudCart-category select, Percent 0–500). Required before Status / Products / Tasks unlock when `categoryMapping` is required.
+The shared ERP status card: the import task's state (with *"{name} is disabled. Please enable it to allow start task"* while the app is disabled), the plan's product-import limit (*"Your product import limit is {current} products. Currently imported products: {used}"*, with **Purchase an additional bundle of products.**), the import's progress by stage — **Getting information for the products**, **Products for creating and updating**, **Create and update products**, **Update variants** — with **Last update** / **Next update**, and *"The import is completed. It will be restarted in a few minutes."* at the end of a run. The **reset import** box sits below ([[apps-selmatic]]).
+
+### Processed products tab
+
+The SelMatic items the import has handled, one row per item: product, SelMatic ID, SKU, barcode and the action taken (**Create**, **Update**, **No action** or **Error**), filterable by these columns.
+
+### Import history tab
+
+One row per import run of this app: **Date**, then counts of **Created**, **Updated**, **No action**, **Errors**, **Total**, **Pending** and **Processed**. Opening a run lists its products with their change log.
 
 ### No Tasks tab
 
-Unlike Microinvest, Selmatic does not expose a Tasks tab — its sync runs purely via the recurring queue mappings (`selmatic_load_quantities_and_prices` every 4 hours, `selmatic_categories` every 8 hours) without per-task drill-down.
+Unlike Microinvest, Selmatic does not expose a Tasks tab — its sync runs on the recurring stock-and-price run (every 4 hours) and the categories run (every 8 hours) that starts the product import ([[apps-selmatic]]).
 
 ### Order-details module
 

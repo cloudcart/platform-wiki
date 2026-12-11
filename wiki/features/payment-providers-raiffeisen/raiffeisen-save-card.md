@@ -7,7 +7,7 @@ aliases: ["Raiffeisen save card", "Raiffeisen saved cards", "Raiffeisen UPCToken
 tags: [paymentproviders, payment-providers, raiffeisen, kbc, card-gateway, save-card, tokenisation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -21,12 +21,12 @@ This aspect covers Raiffeisen's **Save customer card** feature: UPCToken-based t
 
 ## Where to find it
 
-The **Save customer card** toggle is the first of the three settings cards on the Raiffeisen overview page (Sidebar → **Payment Providers** → **Raiffeisen Bank**, route `/admin/payment-providers/kbc`). The saved cards themselves are managed by the customer in their storefront account panel, and are visible per-customer in the admin under [[customers-details-payments]].
+The **Save customer card** toggle is the first of the three settings cards on the Raiffeisen overview page (Sidebar → **Payment Providers** → **Raiffeisen Bank**, route `/admin/payment-providers/kbc`). The saved cards are shown to the customer at the checkout's payment step ([[checkout-step-payment]]); the admin has no saved-card view.
 
 ## What the merchant can do here
 
 - **Enable / disable Save customer card** — turns on UPCToken tokenisation for signed-in customers.
-- View a customer's saved cards (masked PAN + brand + expiry) under [[customers-details-payments]].
+- Saved cards (masked PAN + brand + expiry) are not listed in the admin; the customer details Payments tab ([[customers-details-payments]]) lists payment transactions.
 
 ## Settings & fields
 
@@ -57,7 +57,7 @@ Only the `UPCToken`, masked PAN, brand and expiry are stored. The full card numb
 ## Related
 
 - [[payment-providers-raiffeisen]] — hub.
-- [[customers-details-payments]] — saved-card management per customer.
+- [[customers-details-payments]] — the customer's payment transactions.
 - [[raiffeisen-capture-authorize]] — the Authorize mode that disables save-card.
 - [[payment-provider]] — entity definition.
 - [[checkout-flow]] — storefront checkout where saved cards appear.

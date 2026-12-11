@@ -7,7 +7,7 @@ aliases: ["Channel template variables", "Magic links in campaigns", "Unsubscribe
 tags: [marketing, channels, template-variables, subscriber-feedback, unsubscribe]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -99,7 +99,7 @@ Every send (regardless of channel) checks consent in two layers:
 
 If either layer fails, the send is skipped. The subscriber-removal cascade above writes the per-channel layer's flags; the customer-level layer is written through subscriber-list management ([[marketing-subscribers]]).
 
-Notifications ([[marketing-omnichannel-mails-list]]) are not gated by these flags; the one consent-gated exception is the abandoned-cart reminder for a guest cart ([[abandoned-cart-eligibility]]).
+Notifications ([[marketing-omnichannel-mails-list]]) are not gated by these flags; the one consent-gated exception is the abandoned-cart reminder for a cart with no customer record ([[abandoned-cart-eligibility]]).
 
 ### Links are shortened and tagged at send
 

@@ -5,7 +5,7 @@ aliases: ["Segment attributes", "Segment name vs title", "Segment processing fla
 tags: [entity, marketing, segments, attributes]
 plan_gates: ["segments"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -28,11 +28,11 @@ This page is the field-level reference for a [[segment|Segment]] — every attri
 | Field | What it stores | Notes |
 |-------|----------------|-------|
 | `name` | Merchant-given label | Auto-generated from `conditions_formatted` if the merchant doesn't override (e.g., "Subscribed in last 30 days AND ordered from Shoes"). Editable. Shown in the segment list and in the Campaign target picker. |
-| `type` | `regular` / `automated` | **One-time** (`regular`) — the merchant clicks Generate to evaluate; membership stays frozen until the next manual regenerate. **Automated** — the platform continuously re-evaluates on every qualifying subscriber-side event. See [[segment-entity-types-onetime-automated]]. |
+| `type` | `regular` / `automated` | **One-time** (`regular`) — evaluated when the segment is saved; membership stays frozen until the next save. **Automated** — the platform continuously re-evaluates on every qualifying subscriber-side event. See [[segment-entity-types-onetime-automated]]. |
 | `conditions` | The rule tree | A nested set of filter conditions composed with AND (OR disabled in the current UI). Each condition is a `<field> <operator> <value>` triple (e.g., "Country equals Bulgaria", "Total spent greater than 100", "Last order date in last 30 days"). |
 | `conditions_formatted` | Auto-summary text | Human-readable rendering of the rule tree shown in the segment list, e.g., "Country = Bulgaria AND Total spent > 100 BGN". Re-computed whenever conditions change. |
 | `subscribers_count` | Cached subscriber count | The size of the current membership. Updated by the rebuild pipeline; the merchant clicks this number to open the [[marketing-segments-subscribers|Subscribers in this segment]] view. |
-| `last_generated_at` | When the rule was last evaluated | For One-time segments — the timestamp of the last Generate click. For Automated segments — the timestamp of the last full rebuild. |
+| `last_generated_at` | When the rule was last evaluated | For One-time segments — the last rebuild, run when the segment was saved. For Automated segments — the timestamp of the last full rebuild. |
 | `active` | yes / no | On/Off switch. Inactive segments stop being recalculated and cannot be picked as a campaign target. Existing campaigns referencing an Inactive segment still see the frozen membership — see [[segment-entity-lifecycle]]. |
 | `campaigns_count` | Cached campaign-attached count | How many campaigns use this segment as a target. When > 0, the merchant cannot delete the segment until those campaigns are detached or deleted — see [[segment-entity-relationships]]. |
 | `title` | Optional merchant-given rename | Separate field from `name`. Set ONLY through the Rename action on the segment list (PUT `/segments/:id/rename`). The display name on the list = `title` if set, else `name` (the auto-summary). Editing conditions overwrites `name` but does NOT touch `title`. |

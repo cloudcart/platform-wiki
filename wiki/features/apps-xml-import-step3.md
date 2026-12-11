@@ -7,7 +7,7 @@ aliases: ["XML Import Step 3", "XML Import operations", "XML Import rules"]
 tags: [apps, imports, xml, operations, rules, wizard, plan-gated]
 plan_gates: ["xml_import_limit"]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # XML Import → Step 3 (Operations & Rules)
@@ -96,10 +96,12 @@ The dropdown of operations is per-field — the platform restricts which operati
 | **Weight** | multiplication, partition, has, increment, decrement |
 | **Tags** | has, split |
 | **Images** | split, has |
+| **Category** | split, has |
+| **Variant value** | has, split |
+| **Manufacturer / SKU / Barcode / Variant name** | has |
 | **Description / Text / SeoTitle / SeoDescription** | has |
-| **Name / Newest / OnSale / Tracking / Shipping** | has, yesno (where boolean) |
-
-So price gets math operations, tags/images get split + has, descriptions get conditional replace.
+| **Name** | has |
+| **New**, and the **Grocery Store** *Price per package* rows | yesno |
 
 ### No "save and run" button — Save persists, then the parser picks it up
 
@@ -107,11 +109,11 @@ The Save action persists Step 3 and returns success. **There is NO immediate-tri
 
 ### Existing operations are pre-filled on edit
 
-When the merchant returns to Step 3 for an existing task, the platform returns the previously-saved operations payload. The form re-renders the same configuration the merchant left.
+Returning to Step 3 for an existing task re-renders the saved operations.
 
 ### No per-rule preview / no templates
 
-There's no preview that returns "what would this row look like after this transformation". The merchant tests by saving Step 3, letting the parser re-run, then inspecting the resulting product. There's also no "save rule set as template" — operations live per-task and are not reusable across tasks.
+There is no preview of a transformed row: the merchant saves, lets the parser run and inspects the product. Operations live per task and cannot be reused as a template.
 
 ### Operations are evaluated **in order** per row — first one wins for short-circuiting
 

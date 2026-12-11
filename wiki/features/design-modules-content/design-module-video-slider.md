@@ -7,7 +7,7 @@ aliases: ["Video slider module", "Video carousel module", "Reels module", "extra
 tags: [design, modules, content, video, slider, plan-gated]
 plan_gates: ["video_slider_widget"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -57,9 +57,9 @@ All toggles below are `yes` / `no` (validation `in:yes,no`).
 | Field | Type | Description |
 |-------|------|-------------|
 | `tab_title` | text (max 80) | Editor-only slide label. |
-| `bg_type` | select | Fallback: `video` (default) or `image` poster. |
-| `video_src` | URL (required) | Desktop video URL. |
-| `video_mobile` | URL (optional) | Mobile video URL. |
+| `bg_type` | select | **Тип медия**: **Видео** (default) or **Изображение**. Applies to both files of the slide. |
+| `video_src` | URL (required) | Desktop file: a video, or a picture when the type is **Изображение**. |
+| `video_mobile` | URL (optional) | File for screens of 768 px or less, of the same type as the slide: a video for **Видео**, a picture for **Изображение**. Empty → the desktop file. |
 | `video_src_type` / `video_mobile_type` | select | **От хранилище** / **Външен URL**. |
 | `h1` / `h2` / `h3` | text | Three overlay heading lines. |
 | `description` | text | Overlay sub-heading. |
@@ -87,11 +87,7 @@ Bulgarian labels in the editor: **Височина** with a laptop icon (desktop
 
 ### Save / Reset / Cancel
 
-| Button | Action | Confirmation | Success message |
-|--------|--------|--------------|------------------|
-| **Save module** | Plan check first, then saves and regenerates storefront cache. | None | *"Module successfully edited"* |
-| **Reset module** | Reverts to theme defaults. | *"Are you sure you want to reset this module?"* | *"Module successfully reset"* |
-| **Cancel** | Closes without saving. | None | — |
+**Save widget** checks the plan first, then saves; **Reset widget** restores the theme defaults; **Cancel** closes without saving. Labels and messages: [[design-modules-cross-save-reset]].
 
 ## Business rules
 

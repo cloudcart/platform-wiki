@@ -7,7 +7,7 @@ aliases: ["Edit order line", "Order edit product", "Edit line quantity", "Edit l
 tags: [orders, products, line-items, edit]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-18
 source_count: 4
 ---
 
@@ -21,7 +21,7 @@ The flow for **editing an existing product line** on an order — re-pricing the
 
 ## Where to find it
 
-[[orders-details]] → products table → per-row cog → **Edit**. The cog is visible only for pending / paid orders with non-fulfilled, non-digital lines (see [[orders-details-products]] for the cog-visibility matrix).
+[[orders-details]] → products table → per-row cog → **Edit** (BG: *Редактирай*). The form's discount field is **Discount** (*Отстъпка*); option groups read **Options - calculate the price for each piece** (*Опции - изчисляване на цената за всеки брой*) or **…for the entire quantity** (*…за цялото количество*). The cog is visible only while the order can be edited: no invoice number yet, status **pending**, **paid** or **authorized**, and not fulfilled ([[orders-details-editability]]).
 
 ## What the merchant can do here
 
@@ -38,8 +38,8 @@ The flow for **editing an existing product line** on an order — re-pricing the
 
 | Field | Element | Default | Visible when |
 |---|---|---|---|
-| **Quantity** | Text input | line's stored `quantity_unit_input` | Hidden for digital products (digital lines have qty=1 forever). |
-| **Price** | Text input (currency mask) | line's stored per-unit price | Always shown. |
+| **Quantity** (BG: *Количество*) | Text input | line's stored `quantity_unit_input` | Hidden for digital products (digital lines have qty=1 forever). |
+| **Price** (BG: *Цена*) | Text input (currency mask) | line's stored per-unit price | Always shown. |
 | **Existing-discount value** | Text input (currency-mask or percent-mask, depending on existing discount type) | line's existing discount value | Shown only when the line `hasDiscount`. |
 | **Per-item option values** | Variable (one row per option, chunked 2-per-row) | option's stored amount | Each non-length / non-square per-item option. Flat options use currency-mask input on `option[<id>][discount_price]`; percent options use percent-mask. A hidden `option[<id>][price]` carries the original price. |
 | **Non-per-item option values** | Same | Same | One row per non-per-item option (from `getSingleOptions`). |

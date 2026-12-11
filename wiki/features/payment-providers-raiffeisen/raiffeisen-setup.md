@@ -7,7 +7,7 @@ aliases: ["Raiffeisen setup", "Raiffeisen credentials", "Raiffeisen Merchant ID 
 tags: [paymentproviders, payment-providers, raiffeisen, kbc, card-gateway, bulgaria, setup]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 2
 ---
 
@@ -87,7 +87,7 @@ The Settings page renders **three cards** stacked vertically; the standard rows 
 2. **KBC Bank environment** (`editMethod: slide`) — Merchant ID, Terminal ID, Currency, Signing algorithm, and the **DownloadCertificate** sub-component.
 3. **KBC Bank URL's** (`editMethod: inline`, `hideTitle: true`) — the **Urls** sub-component showing the read-only SUCCESS_URL & FAILURE_URL (`provider.return_url`) and NOTIFY_URL (`provider.webhook_url`).
 
-The **Authorization mode** row sits in the standard rows (`auth`) and gates capture behaviour — see [[raiffeisen-capture-authorize]].
+The **Authorize payment** row sits in the standard rows (`auth`) and gates capture behaviour — see [[raiffeisen-capture-authorize]].
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Box packing", "Box-packing algorithm", "Outer vs inner dimensions", "
 tags: [settings, boxes, shipping, packaging, calculation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -39,8 +39,8 @@ There are no additional fields beyond those documented on [[settings-boxes-field
 |-----------|---------------------------|
 | **Inner dimensions** (`inner_*`) | decide which products physically fit inside a box. |
 | **Outer dimensions** (`outer_*`) | submit to the courier for dimensional / volumetric weight pricing. |
-| **Empty weight** (`empty_weight`) | add packaging weight to the parcel's total. |
-| **Max weight** (`max_weight`) | cap how much content can be packed into a single box. |
+| **Empty weight** (`empty_weight`) | count the box's own weight while packing: the box plus its contents stay within Max weight. It is not added to the weight sent to the courier. |
+| **Max weight** (`max_weight`) | cap the packed weight of a single box (its own weight included). DPD Bulgaria sends each box with the weight of its contents ([[apps-dpdbulgaria-speedy-parcels]]); on the DHL and DHL Express waybill forms the pre-filled weight is the sum of the packed boxes' Max weight. |
 
 ## Business rules
 
@@ -64,7 +64,7 @@ CloudCart uses an open-source 3D bin-packing library ([DVDoug/BoxPacker](https:/
 
 ### When box-packing runs — and the per-product alternative
 
-Box-packing is **not universal**. It runs only for **carriers that support parcel boxing** (Speedy, DPD Bulgaria, DHL / DHL Express, Pigeon Express, Next Level, …) AND only when the merchant has **at least one box defined**. For those carriers the order's items are bin-packed into the defined boxes (above), and the packed box's outer dimensions + weight drive the courier quote. Carriers that don't support boxing, or stores with no boxes defined, skip this path entirely.
+Box-packing is **not universal**. It runs only for **carriers that support parcel boxing** (Speedy, DPD Bulgaria, DHL / DHL Express, MPL, Pigeon Express and Next Level) AND only with the boxes **selected on that carrier's own settings** (its **Delivery boxes** multi-select, e.g. [[apps-dpdbulgaria-speedy-parcels]]). A box defined here but not selected on the carrier is not used for it. For those carriers the order's items are bin-packed into the selected boxes (above), and the packed box's outer dimensions + weight drive the courier quote. Carriers that don't support boxing, or carriers with no box selected, skip this path entirely.
 
 Those same carriers also expose a **"Submit product sizes"** toggle (`item_sizes`, the *volumetric weight* option — see [[apps-dpdbulgaria-speedy|Speedy]]). When it is ON and the order isn't packed into a defined box, the carrier falls back to sending **each product as its own package** using the product's own dimensions, and the courier computes volumetric weight per product. So the parcel size a courier ultimately sees comes from one of two places: the **chosen delivery box** (when box-packing runs) or the **individual product dimensions** (the per-product fallback). Both are what to check when a courier rejects a parcel as too big. Checkout's own locker check reads each product's dimensions: see [[shipping-provider-mech-locker-fit]].
 

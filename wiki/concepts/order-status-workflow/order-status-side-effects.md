@@ -5,7 +5,7 @@ aliases: ["Order status side effects", "Status change cascade", "What happens wh
 tags: [orders, statuses, side-effects, webhooks, notifications, stock, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 5
 ---
 
@@ -17,11 +17,11 @@ source_count: 5
 
 Every successful status change — manual, bulk, API, gateway-driven, or auto-promoted — fires a **cascade of side-effects** in a fixed order. The side-effects are how stock, accounting, customer comms, and external integrations stay in sync with the order's operational reality, which is why getting the status right matters.
 
-This page documents that cascade, the three switches that decide whether the customer email goes out, the two redundant discount-uses paths, and the important exception: on payment-gateway return / webhook paths most of the cascade is deliberately **suppressed**.
+This page documents that cascade, the two switches that decide whether the customer email goes out, the two redundant discount-uses paths, and the important exception: on payment-gateway return / webhook paths most of the cascade is deliberately **suppressed**.
 
 ## Scope
 
-Covered: the cascade fired by every status change; the customer-notification switches (`notify_customer` flag, the mail's own on/off, the store-wide switch) and the digital-files exception; the redundant discount-uses paths; the gateway-callback suppression; the three platform webhook events (`order.created`, `order.updated`, `order.deleted`).
+Covered: the cascade fired by every status change; the customer-notification switches (`notify_customer` flag and the mail's own on/off; the store-wide switch is not checked) and the digital-files exception; the redundant discount-uses paths; the gateway-callback suppression; the three platform webhook events (`order.created`, `order.updated`, `order.deleted`).
 
 Not covered here:
 
@@ -48,7 +48,7 @@ The cascade runs on every successful status change — admin click, bulk action,
 
 4. **The "post" block — webhook, then customer email, then history rows**, in that order:
    - **Webhook `order.updated`** to every endpoint subscribed in [[settings-hooks]]. The payload carries the status CODE (`pending`, `paid`, …), **not** the merchant's renamed label, so integrations don't break when statuses are renamed ([[order-status-custom]]).
-   - **Customer status-change email queued** when the three switches ([[order-status-side-effects-customer-email]]) all allow it. The admin copy of the same email rides along inside this step — it is not an independent notification, so an order with `notify_customer` off sends neither the customer's copy nor the admin's.
+   - **Customer status-change email queued** when the two switches ([[order-status-side-effects-customer-email]]) both allow it. The admin copy of the same email rides along inside this step — it is not an independent notification, so an order with `notify_customer` off sends neither the customer's copy nor the admin's.
    - **Two history rows** on [[orders-history]]: the typed action row (`order_paid`, `order_cancelled`, `order_completed`, `order_custom_status`, …) and a separate previous → new status row.
 
    This whole block is **skipped** on gateway paths — see [[order-status-side-effects-customer-email]].
@@ -61,7 +61,7 @@ The cascade runs on every successful status change — admin click, bulk action,
 
 ### Aspect pages
 
-- [[order-status-side-effects-customer-email]] — the three switches that decide whether the status-change email goes out (no per-status control), queue timing, the digital-files exception, and the gateway paths that suppress the post block.
+- [[order-status-side-effects-customer-email]] — the two switches that decide whether the status-change email goes out (no per-status control), queue timing, the digital-files exception, and the gateway paths that suppress the post block.
 - [[order-status-side-effects-stock-discounts-webhooks]] — the actual stock rule (snapshotted decrement setting, no restock while `paid` / `authorized` / `completed`), the two redundant discount-uses recount paths, and the full set of order webhook events.
 
 ### When a custom status fires only part of the cascade
@@ -69,7 +69,7 @@ The cascade runs on every successful status change — admin click, bulk action,
 A custom status ([[order-status-custom]]) in a transition:
 
 - ✓ Both history rows — the typed action row is `order_custom_status`.
-- ✓ Customer status-change email — subject to the same three switches.
+- ✓ Customer status-change email — subject to the same two switches.
 - ✓ Invoice / receipt number issuance.
 - ✓ `order.updated` webhook, carrying the custom status's stable slug.
 - ✓ Discount-uses recount (the recount itself will not count the order, since a custom status is not a counted status).
@@ -86,7 +86,7 @@ So moving an order INTO a custom status freezes stock at the previous built-in-s
 - [[order-status-workflow]] — hub.
 - [[orders-history]] — the audit log written in the post block.
 - [[settings-statuses]] — status taxonomy management (rename / add custom).
-- [[marketing-omnichannel-mails-list]] — the status-change mail template + its active switch and the store-wide switch.
+- [[marketing-omnichannel-mails-list]] — the status-change mail template + its active switch.
 - [[notification-delivery]] — how the platform actually sends those emails.
 - [[orders-notify-customer]] — per-order suppression toggle.
 - [[settings-cart]] — `order_status_for_quantity_decrease` (stock trigger) + `order_complete` (auto-promote).

@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → Microinvest → Sync model"
 route_name: apps.microinvest.overview
 route_path: /admin/apps/microinvest
-aliases: ["Microinvest sync direction", "Microinvest conflict resolution", "Microinvest on-demand sync", "Microinvest multi-store", "Microinvest local deployment", "Microinvest not invoicing"]
+aliases: ["Microinvest sync direction", "Microinvest conflict resolution", "Microinvest on-demand sync", "Microinvest order export", "Microinvest objects", "Microinvest multi-store", "Microinvest not invoicing"]
 tags: [apps, erp, microinvest, sync, inventory]
 plan_gates: []
 created: 2026-06-25
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,46 +17,53 @@ source_count: 3
 
 ## Purpose
 
-How the integration actually syncs: which side is authoritative for what, when a sync runs, and the boundaries (one feed per store, product/stock only — not invoicing).
+How the integration actually syncs: which side is authoritative for what, who starts each exchange, what the store sends back, and the boundaries.
 
 ## Where to find it
 
-There is no dedicated screen — this is the behaviour behind the **Status** tab's sync actions. The direction is set by the **Action** field on [[apps-microinvest-settings]].
+There is no dedicated screen. The levers are on [[apps-microinvest-settings]]; each exchange received is listed on its Tasks tab.
 
 ## What the merchant can do here
 
-Choose the sync direction (Action = `import` / `export`) and which fields Microinvest may overwrite (Updates), then trigger syncs from the Status tab.
+Choose which fields Microinvest may overwrite (**Fields to be updated on change in the ERP**) and whether products missing from an upload are disabled. Every exchange is started from the Microinvest side.
 
 ## Settings & fields
 
-No fields of its own — the levers are `Action`, `Updates`, and `disable_missings` on [[apps-microinvest-settings]].
+No fields of its own — the levers are `updates` and `disable_missings` on [[apps-microinvest-settings]].
 
 ## Business rules
 
 ### Direction of sync and conflict resolution
 
-Common pattern: Microinvest is master for stock + invoicing; CloudCart is master for orders + customers. For products imported through Microinvest (flagged `app_import = 'microinvest-<id>'`, see [[apps-microinvest-product-matching]]), direction is set by **Action**: `import` overwrites CloudCart on each sync (the fields chosen in **Updates**, plus price and stock), `export` pushes CloudCart data to Microinvest with no overwrite back. When `action = import`, Microinvest wins for the chosen fields plus price and stock.
+Microinvest is master for products, prices and stock; CloudCart is master for its orders. A products upload overwrites the fields chosen in **Fields to be updated on change in the ERP** on products already linked ([[apps-microinvest-product-matching]]); a store-quantities upload overwrites price, quantity and per-store quantities every time. A quantity CloudCart lowered for an order since the last upload is replaced by the next upload's figure, so the store follows Microinvest's count. There is no setting that sends CloudCart's products or stock to Microinvest; Microinvest can read the store's products through its own export call.
 
-### Sync is on-demand, not polled
+### Microinvest starts every exchange
 
-The integration does NOT poll Microinvest on a fixed cadence. Syncs are event-driven — triggered by the merchant clicking Sync, by order status changes / stock updates, or by Microinvest pushing data when changes occur. This differs from the cron-driven distributor ERPs ([[apps-polycomp]] / Also / IT4Profit). Microinvest also opts out of the working-lock pattern other ERPs use to block concurrent runs, assuming the merchant manages scheduling on the Microinvest side.
+CloudCart never connects to Microinvest and runs no schedule for it. The Microinvest program calls the store's addresses under `/apps/microinvest/` with the identifier and password saved on [[apps-microinvest-settings]], when and as often as it is set up to on the Microinvest side:
+
+- **Products upload** and **store-quantities upload** — sent in parts; the last part starts the import in the background. Two uploads of the same kind must be a minimum interval apart; an earlier one is refused with *"There must be at least 12 hour between the imports"*.
+- **Order export** — Microinvest asks for the orders changed since its last request. The store answers with orders in status paid, completed, cancelled, refunded or voided (pending too when stock is taken at pending, [[inventory-decrement-timing]]), or fulfilled. Because the store answers by last change time, an order that became paid through a payment gateway is included like any other. Cancelled, refunded and voided orders are marked not valid.
+- **Order numbers back** — Microinvest sends the numbers it gave the orders; the store stores them in the background.
+- **ID pairs** (`sync-ids`) — Microinvest sends which of its items is which CloudCart variant.
+
+While the app is switched off, every call is answered *"The merchant turned off the app in the online shop"*; wrong credentials get *"Invalid credentials"*; when the paid app is not paid, *"Payment Required"*. Imports do not run while the store's plan has expired or the store is in maintenance.
+
+### What an order carries
+
+Per order: number, status, payment method (cash on delivery, bank transfer, card, other), delivery price, customer name, e-mail and group, shipping and billing address. Per line: the Microinvest item ID (or `cc-id-<variant ID>` when the variant is not linked), SKU, barcode, quantity, the unit price after discounts and the discount per unit. No VAT rate is sent, and the export is not an invoice.
 
 ### Multi-store source-of-stock
 
-Microinvest can host multiple warehouses / objects, but the CloudCart integration uses ONE credential set per store. A merchant running multiple physical stores chooses which Microinvest object feeds CloudCart's stock inside the Microinvest-side configuration; CloudCart consumes whatever the feed returns.
-
-### Local Microinvest deployment
-
-Microinvest is typically installed on the merchant's own server / network. The integration may require the merchant's IT to expose Microinvest's API over the internet — an important security consideration.
+The store-quantities upload has one row per item and Microinvest object (`ObjectName`, `Qtty`), plus `TotalQtty`, `Price` and `DiscountPrice`. Every object in the upload becomes a store of the same name with its own quantity ([[apps-stores-main-stock]]); the product's own quantity is `TotalQtty` (or `Qtty` when there is no total), never below 0. Which objects are sent is set on the Microinvest side. One credential set per store.
 
 ### Microinvest is NOT an invoicing provider
 
-The integration is **product / stock sync only** — it does NOT register as an invoicing provider on the store. The merchant can run Microinvest alongside [[apps-fgo]] (for invoicing) without conflict: Microinvest handles inventory + product data, FGO handles tax-compliant invoice issuance.
+The integration does not register as an invoicing provider on the store and issues no invoices; orders reach Microinvest only through its order export. The merchant can run it alongside an invoicing app such as [[apps-fgo]].
 
 ## Related
 
 - [[apps-microinvest]] — hub.
-- [[apps-microinvest-settings]] — the `Action` / `Updates` / `disable_missings` levers.
+- [[apps-microinvest-settings]] — the `updates`, `disable_missings` and Discount levers, credentials.
 - [[apps-microinvest-product-matching]] — how synced products are matched / dedup'd.
 - [[apps-fgo]] — pair for tax-compliant invoicing (Microinvest does not invoice).
 - [[apps-polycomp]] — contrast: a cron-polled distributor ERP.

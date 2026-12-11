@@ -5,7 +5,7 @@ aliases: ["Order state machine", "Order lifecycle states", "Order statuses", "11
 tags: [cart, order, lifecycle, state-machine, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,7 +17,7 @@ source_count: 3
 
 An **[[order|Order]]** is the finalised record of a placed sale, created when the customer clicks **Place order** at checkout (see [[cart-to-order-handoff]] for the snapshot mechanics) and kept in the merchant's [[orders]] list. Its `status` is one of **11 hard-coded canonical states**; status drives mutability, accounting-document eligibility, discount-usage counting (see [[discount-stacking]]), stock decrement / re-credit (see [[inventory-tracking]]), and customer notification emails. A separate `status_fulfillment` field tracks courier dispatch independently of payment, and an `is_draft` metadata flag marks admin-created orders that bypass post-creation side-effects until finalised.
 
-Mutability is **status-gated** — most edits (line items, addresses) are allowed only while `status` is `pending`, `paid`, or `authorized`; cancelled / refunded / completed orders have limited editability. Custom statuses defined on [[settings-statuses]] are sub-labels on the canonical 11 — the gates always check the underlying canonical status. And once a cancelled / refunded order carries a return record or an issued credit number, its status is **locked** and only toggles between `cancelled` and `refunded` — see [[order-status-negative-semantics]].
+Mutability is **status-gated** — line-item edits are allowed only while `status` is `pending`, `paid`, or `authorized` and no invoice number exists; cancelled / refunded / completed orders have limited editability. A custom status defined on [[settings-statuses]] replaces the order's status value, so an order in a custom status passes none of the gates that name built-in statuses ([[order-status-custom]]). And once a cancelled / refunded order carries a return record or an issued credit number, its status is **locked** and only toggles between `cancelled` and `refunded` — see [[order-status-negative-semantics]].
 
 ## Scope
 
@@ -30,8 +30,8 @@ Covered:
 - Lock-on-edit (7-min `lock_orders_time`); store-owner bypass.
 - The reversal lock on a committed cancellation / refund.
 - Per-order `notify_customer` suppression toggle.
-- Hard-delete (no soft-deletes); `order.deleted` webhook before cascade.
-- Order-side webhooks (`order.created`, `order.updated`, `order.deleted`).
+- Archive as the only way to remove an order (orders are not deleted).
+- Order-side webhooks (`order.created`, `order.updated`).
 
 Not covered here: the Place-order snapshot + event fan-out ([[cart-to-order-handoff]]); cart-side states ([[cart-state-machine]]); allowed transitions + per-transition events ([[order-status-workflow]]); end-to-end side-effects ([[order-processing-pipeline]]); stock decrement / re-credit ([[inventory-tracking]]).
 
@@ -39,8 +39,8 @@ Not covered here: the Place-order snapshot + event fan-out ([[cart-to-order-hand
 
 - **Order draft vs Order pending**: a Draft order (admin-created via [[orders-add]] with `is_draft = 1`) is invisible to the customer, fires no emails, and doesn't decrement stock. A Pending order (the storefront default) is fully visible and triggers all post-creation events.
 - **Order status vs fulfillment status**: `status` tracks payment / lifecycle (`pending` → `paid` → `completed`); `status_fulfillment` tracks courier dispatch (`not_fulfilled` → `fulfilled`). The two are independent — an order can be `paid` + `not_fulfilled` (paid but not shipped) or `pending` + `fulfilled` (rare; shipped before paid).
-- **Order address vs Customer profile address**: editing the order's address ([[orders-address-edit]]) is a SNAPSHOT edit — it does NOT propagate back to the saved profile, and updating the profile address doesn't retroactively change historical orders.
-- **Canonical status vs custom status**: custom statuses defined via [[settings-statuses]] are sub-labels on the canonical 11; gates check the canonical underneath (slug + webhook details below).
+- **Order address vs Customer profile address**: editing the order's shipping address ([[orders-address-edit]]) does not change the saved profile unless the merchant ticks the profile checkbox, while a billing edit updates the saved billing address it came from ([[orders-address-edit-propagation]]); updating the profile address doesn't retroactively change historical orders.
+- **Canonical status vs custom status**: a custom status defined via [[settings-statuses]] is stored in the order's `status` in place of a built-in one; gates and side-effects that name built-in statuses do not apply to it (slug + webhook details below).
 
 ## Where it applies
 
@@ -73,11 +73,11 @@ See [[order-status-workflow]] for transitions; [[order]] for the full attribute 
 
 **Custom statuses use the slug `order-<slug>`.** Statuses created via [[settings-statuses]] are stored as keys `order-<slugified-name>`; the slugifier appends `-1`, `-2`, … on collision. Typing "Paid" produces `order-paid`, distinct from the built-in `paid` — the dropdown shows the merchant-facing label, and webhook payloads carry the stored key, so renaming the display name does NOT change the integration payload.
 
-**Edit lock, notification suppression, hard delete and order webhooks.** The 7-minute lock-on-edit, the per-order `notify_customer` toggle, the hard (cascading) delete and the `order.created` / `order.updated` / `order.deleted` events are on [[order-state-machine-mutability-and-events]].
+**Edit lock, notification suppression, archive and order webhooks.** The 7-minute lock-on-edit, the per-order `notify_customer` toggle, archive as the only removal and the `order.created` / `order.updated` events are on [[order-state-machine-mutability-and-events]].
 
 ## Aspect pages
 
-- [[order-state-machine-mutability-and-events]] — what can be edited in which status, the edit lock, per-order email suppression, hard delete vs archive, and the order-side webhook events.
+- [[order-state-machine-mutability-and-events]] — what can be edited in which status, the edit lock, per-order email suppression, archive (orders are not deleted), and the order-side webhook events.
 
 ## Related
 

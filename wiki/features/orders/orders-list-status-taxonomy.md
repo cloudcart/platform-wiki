@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → List → Status taxonomy"
 route_name: admin.orders
 route_path: /admin/orders/list
-aliases: ["Order statuses", "Canonical order statuses", "11 hard-coded statuses", "NEGATIVE_STATUS", "Custom statuses as sub-labels", "Таксономия на статуси на поръчки"]
+aliases: ["Order statuses", "Canonical order statuses", "11 hard-coded statuses", "NEGATIVE_STATUS", "Custom statuses", "Таксономия на статуси на поръчки"]
 tags: [orders, list, statuses, taxonomy, negative-status, custom-statuses]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,14 +17,14 @@ source_count: 3
 
 ## Purpose
 
-The canonical taxonomy of order statuses surfaced everywhere in the Orders list: the Status column badge, the **Status** filter, the bulk-status dropdown, the per-order status pill. There are **exactly 11 hard-coded statuses** — 4 positive flow + 7 negative flow. Custom statuses defined by the merchant in [[settings-statuses]] are **sub-labels** that layer onto these — not replacements.
+The canonical taxonomy of order statuses surfaced everywhere in the Orders list: the Status column badge, the **Status** filter, the per-order status pill. There are **exactly 11 hard-coded statuses** — 4 positive flow + 7 negative flow. Custom statuses defined by the merchant in [[settings-statuses]] are extra statuses beside these, with no built-in parent: an order moved to one carries it in place of a built-in status ([[order-status-custom]]).
 
 ## Where to find it
 
 The taxonomy is surfaced in:
 - The **Status** column badge in the list (see [[orders-list-columns]]).
 - The **Status** filter on the filter bar (see [[orders-list-filters]]).
-- The bulk-status dropdown (see [[orders-list-bulk-actions]]).
+- The bulk **Mark as completed** action, the only bulk status (see [[orders-list-bulk-actions]]).
 - The per-order status pill on [[orders-details]] (see [[orders-details-header]]).
 
 Custom-status configuration lives on [[settings-statuses]].
@@ -52,25 +52,25 @@ Custom-status configuration lives on [[settings-statuses]].
 
 The `NEGATIVE_STATUS` array is referenced throughout the platform for filtering and business logic (e.g., "don't count chargebacked / cancelled orders in revenue").
 
-### Bulk-status dropdown REMOVES 5 statuses
+### The status pill REMOVES 5 statuses
 
-The bulk-status (and inline status-pill) dropdown surfaces only 6 of the 11 canonical statuses to the merchant — **pending, authorized, paid, completed, cancelled, refunded**. The five removed are: `chargebacked`, `disputed`, `timeouted`, `failed`, `voided`. `chargebacked` and `voided` come from payment events, and `failed` and `timeouted` remain on older orders only. See [[orders-list-bulk-actions]] for the bulk path and [[orders-details-header]] for the per-order status pill.
+The per-order status pill surfaces only 6 of the 11 canonical statuses to the merchant — **pending, authorized, paid, completed, cancelled, refunded**. The five removed are: `chargebacked`, `disputed`, `timeouted`, `failed`, `voided`. `chargebacked` and `voided` come from payment events, and `failed` and `timeouted` remain on older orders only. See [[orders-details-header]] for the pill; the list's bulk menu sets only `completed` ([[orders-list-bulk-actions]]).
 
 The dropdown also offers the two **fulfillment statuses** (Fulfilled / Not fulfilled) and the merchant's own custom statuses on top of the 6 canonical ones. (`abandoned` and `requested` are NOT canonical order statuses and do NOT appear in this dropdown.)
 
-### Custom statuses (per [[settings-statuses]]) are SUB-LABELS
+### Custom statuses (per [[settings-statuses]]) stand beside the 11
 
-The 11 statuses are the CANONICAL taxonomy. Merchant-defined custom statuses are typically sub-labels / colour-codes that layer onto these — useful for kanban-style workflows but don't replace the canonical taxonomy. Behaviour:
+The 11 statuses are the CANONICAL taxonomy. Merchant-defined custom statuses are extra workflow labels — useful for kanban-style workflows — kept beside the canonical taxonomy. Behaviour:
 
 - The platform's hard-coded `completed` status is what bulk-complete sets. Merchants who define custom substatuses CANNOT bulk-set them; only the core 11 statuses are first-class.
-- A custom status is associated with a parent canonical status (see [[settings-statuses]]). Transitioning the order to the custom status implicitly puts it in the parent canonical bucket.
-- The Status filter shows custom statuses alongside the canonical ones; selecting "Paid" matches all orders whose parent canonical status is `paid`, including those tagged with a "Paid: ready to ship" custom sub-label.
+- A custom status has no parent built-in status: it is created with a name only ([[settings-statuses-orders-tab]]), and an order moved to it carries the custom status in place of a built-in one.
+- The Status filter shows custom statuses alongside the canonical ones; an order in a custom status is found by picking that custom status, not by picking a built-in one such as Paid.
 
 ## Settings & fields
 
 The 11 canonical statuses are platform constants — not editable. [[settings-statuses]] lets the merchant rename them and add custom statuses; the status record carries only its type, key and display name.
 
-There is **no per-status customer-notification toggle**. One status-change email template serves every status. Whether it fires is decided by the order's `notify_customer` flag (see [[orders-notify-customer]]), the template's own active flag, and the store-wide `customer_email_notifications` switch — the latter two on [[marketing-omnichannel-mails-list]].
+There is **no per-status customer-notification toggle**. One status-change email template serves every status. Whether it fires is decided by the order's `notify_customer` flag (see [[orders-notify-customer]]), and the template's own active flag on [[marketing-omnichannel-mails-list]]; the store-wide `customer_email_notifications` switch (not checked for this email, [[email-template-transactional]]).
 
 ## Business rules
 
@@ -94,7 +94,7 @@ When a merchant changes the order to a custom status, the audit row stores actio
 
 ### Auto-promotion to `completed` is silent
 
-Every save of an order with **Auto-complete orders when paid & fulfilled** ON (`order_complete` — default ON on [[settings-cart]]) silently rewrites `status = completed` if the order is `paid` AND `status_fulfillment = fulfilled`. This applies to ANY save, not just status changes — see [[orders-list-locking]] for the full caveat and how it interacts with the order-lock window.
+Every save of an order with **Automatic completion of the order** ON (`order_complete` — default ON on [[settings-cart]]) silently rewrites `status = completed` if the order is `paid` AND `status_fulfillment = fulfilled`. This applies to ANY save, not just status changes — see [[orders-list-locking]] for the full caveat and how it interacts with the order-lock window.
 
 ### Status badge colour scheme
 
@@ -108,10 +108,10 @@ The list lets the merchant sort by Order number, Date, Total — but NOT by Stat
 
 - [[orders]] — hub.
 - [[orders-list-filters]] — Status filter target values.
-- [[orders-list-bulk-actions]] — bulk-status dropdown (restricted subset).
+- [[orders-list-bulk-actions]] — the three bulk actions (Archive, Unarchive, Mark as completed).
 - [[orders-list-default-visibility]] — cancelled / voided default-hide rule.
 - [[orders-list-locking]] — auto-promotion to `completed` on save.
-- [[settings-statuses]] — custom-status configuration + per-status email toggle.
+- [[settings-statuses]] — custom-status configuration.
 - [[orders-status-change]] — per-order status-change flow + transition gates.
 - [[orders-details-header]] — per-order status pill UX.
 - [[orders-history]] — audit-log rendering of custom-status name lookups.

@@ -7,7 +7,7 @@ aliases: ["Files", "File manager", "Filemanager", "User files", "Image playgroun
 tags: [settings, files, media, storage, cdn]
 plan_gates: ["storage"]
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -15,7 +15,7 @@ source_count: 7
 
 ## Purpose
 
-A three-tab file-management screen at `/admin/settings/files`. The first tab is the store's general file manager — every image, document, and asset the merchant uploaded for use across the storefront (product photos, blog images, page assets, etc.) is listed and editable here, plus a "Upload files" workflow with chunked upload for large files. The second tab shows files uploaded BY customers when they attached them to orders (e.g., file-upload [[product-option|Product options]]). The third tab is an interactive image-transform playground that previews how the CDN renders any filemanager image under different width / height / crop / format / quality / pad-colour parameters.
+A three-tab file-management screen at `/admin/settings/files`. The first tab is the store's general file manager — the images, documents and other assets uploaded here or through the editors' file-manager pickers are listed here (product photos are stored with the product, not listed here), plus a "Upload files" workflow with chunked upload for large files. The second tab shows files uploaded BY customers when they attached them to orders (e.g., file-upload [[product-option|Product options]]). The third tab is an interactive image-transform playground that previews how the CDN renders any filemanager image under different width / height / crop / format / quality / pad-colour parameters.
 
 The page enforces a storage quota: a real-time used/total progress bar sits at the top; uploads are blocked when the quota hits 100% with an *"Upgrade storage space"* call-to-action. The quota counts ALL platform files (admin uploads, customer uploads, product images, logos, blog images, fiscal-printer audit files, etc.) — not just files on this tab.
 
@@ -78,11 +78,11 @@ These rules cut across aspects; box-specific rules live in each aspect page.
 
 ### Storage quota is shared and platform-wide
 
-The "Used" number counts every stored file: admin uploads, customer uploads, product images, logos, vendor / category / page / blog / parameter-option images, admin avatars, shipping / payment-provider images, discount labels, product banners, N-18 audit files, form-field and cart-item option files, and order-product option files. A single Files-tab delete may not free the expected quota if the bottleneck is elsewhere — see [[settings-files-storage-quota]] for the Statistics breakdown.
+The "Used" number counts every stored file of the store, not only this tab's, so a Files-tab delete may free less than expected — see [[settings-files-storage-quota]] for the Statistics breakdown.
 
 ### All filemanager files are public
 
-There is no per-file privacy flag, no signed-URL option, no owner-only access — anyone with the CDN URL can fetch the file. Merchants storing confidential files (signed contracts, ID scans, KYC) should host them elsewhere.
+There is no per-file privacy flag, no signed-URL option, no owner-only access — anyone with the CDN URL can fetch the file. Confidential files (signed contracts, ID scans) belong elsewhere.
 
 ### Permission
 
@@ -90,7 +90,7 @@ A moderator needs the broad `settings` permission or the specific `settings.file
 
 ### Upload and delete are immediate; system files hidden
 
-Upload and delete take effect within the request — there is no background queue and no "pending" state. The `file_download` admin notification ([[settings-admin-notifications]]) fires only on LARGE aggregate exports, not on regular uploads. System-managed internal files (thumbnails, generated exports) don't appear in the merchant's file manager view.
+Upload and delete take effect within the request. The `file_download` admin notification ([[settings-admin-notifications]]) fires only on LARGE aggregate exports, not on regular uploads. System-managed internal files (thumbnails) don't appear in the merchant's file manager view. A large background export **does** appear here ([[customers-export-sync-vs-async]]).
 
 ### CDN cache may lag after a delete or replace
 
@@ -105,7 +105,7 @@ A CDN cache sits between storage and the customer. After a delete or replace, th
 - [[settings-staff]] — `settings.files` permission lives in the permissions tree.
 - [[settings-admin-notifications]] — `file_download` notification on aggregate exports.
 - [[settings-queue-view]] — aggregate exports trigger `file_download` notifications.
-- [[product]] — product images live in this file manager.
+- [[product]] — product images are stored with the product and count in the same storage.
 - [[product-option]] — file-upload Options are the most common source of customer uploads on the User files tab.
 - [[blog-article]] — blog post images.
 - [[order]] — customer-uploaded files attached to orders appear on the User files tab.

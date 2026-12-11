@@ -5,7 +5,7 @@ aliases: ["Shipping rate models", "Based on price", "Based on weight", "Based on
 tags: [shipping, checkout, rates, custom-methods, marketplace, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -35,8 +35,8 @@ Covered:
 
 - The five rate models and which is editable by the merchant.
 - Rate-row table semantics: both bounds inclusive, blank-`to` unbounded, `$0` = zero price.
-- **Based on price** lookup against cart subtotal (line totals + per-product taxes, BEFORE shipping).
-- **Based on weight** lookup against cart total weight (sum of `weight × quantity` in the store's [[settings-general]] unit — kg or lb); products with no weight = zero weight, which under-quotes.
+- **Based on price** lookup against the cart's product lines after the discounts that lower the product prices (product discounts, discount codes on the products, Cart Rule product changes), before shipping.
+- **Based on weight** lookup against cart total weight (sum of `weight × quantity` in the store's [[settings-general]] unit — kg or lb); products with no weight = zero weight, which under-quotes. A carrier app's own rate table instead counts each unweighted unit at that app's **Default weight for one item** (BoxNow: 100 g unless changed, [[apps-boxnow]]).
 - **Based on price and weight** — two-dimensional matching.
 - **Local Pickup / Marketplace** — physical store location selection with configured pickup fee.
 - **Category-rate split** — Step 4 of the cascade; the per-category table is tried first, else the default table; never summed.
@@ -67,9 +67,14 @@ The customer does not pay a typical shipping fee — they pick a physical **stor
 Custom methods support a SECOND rate table scoped to specific product categories. When "Different price for categories" is turned ON for the method:
 
 - The lookup value is still the **whole cart** (subtotal, weight, or both). If a category row matches it for the category of **any** product in the cart, the **cheapest** such row prices the whole method.
-- Otherwise the default table is used. The two tables are **never summed** or split per line. The same rule applies to the per-category table of courier apps on fixed tables (e.g. [[apps-boxnow]]).
+- Otherwise the default table is used. The two tables are **never summed** or split per line.
+- A product counts with its **main and additional categories and their parent categories**, so a row set on a parent category also matches products in its subcategories. Lines whose **Requires shipping** is off take no part in the category match.
 
-Useful for "heavy furniture costs more to ship than other products" patterns. The split applies only to `price`, `weight`, and `price_and_weight` — `marketplace` and `integration` ignore the category-rate split entirely.
+Useful for "heavy furniture costs more to ship than other products" patterns. On a custom method it applies to `price`, `weight` and `price_and_weight`; `marketplace` has none. Courier apps priced from their own fixed table (by price, by weight, or both — [[shipping-calc-rate-card-fields]]) use the same rule through their category sub-switch, e.g. [[apps-boxnow]]; a live courier price has no category rows.
+
+### Lines that do not need shipping
+
+A line whose **Requires shipping** is off still counts in the cart value used for the lookup, and in the weight with whatever weight the product holds (zero when none is saved). It does not take part in the category match.
 
 ## Aspect pages
 

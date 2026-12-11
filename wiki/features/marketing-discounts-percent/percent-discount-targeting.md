@@ -7,7 +7,7 @@ aliases: ["Percent discount targeting", "Percent discount settings field", "Perc
 tags: [marketing, discounts, percent, targeting]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -63,7 +63,7 @@ At checkout, the discount engine walks the active Percent discounts and for each
    - `product_vendor` — only lines whose vendor matches.
    - `selection` — only lines whose smart-collection membership matches.
    - `category_vendor` — both category AND vendor must match.
-3. Works out the saving, with no rounding fix afterwards. Code on `all` or a specific target: the line total with options, after any product discount, × `type_value / 10000`, rounded per line. No code on `all` or a specific target: the unit price × `type_value / 10000`, rounded per unit, then × quantity, with the price floored at 0. `order_over`: the subtotal × `type_value / 10000`, rounded once (once per VAT group when VAT applies). So 3 × 3.33 EUR at 10% saves 0.99 EUR without a code and 1.00 EUR with one.
+3. Works out the saving, with no rounding fix afterwards. Code on `all` or a specific target: the line total with options, after any product discount, × `type_value / 10000`, rounded per line. No code on `all` or a specific target: the unit price × `type_value / 10000`, rounded per unit, then × quantity, with the price floored at 0. `order_over`: the subtotal × `type_value / 10000`, rounded once (once per VAT group when VAT applies). So 3 × 3.33 EUR at 10% saves 0.99 EUR without a code and 1.00 EUR with one. Without a code, the percent comes off the product's own price only: option fees are added after it, a fixed-amount option in full, and a %-type option on the regular or discounted product price as its **Apply over** setting says (see [[products-options-pricing]]).
 
 ## Settings & fields
 

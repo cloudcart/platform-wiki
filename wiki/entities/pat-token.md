@@ -3,7 +3,7 @@ type: entity
 aliases: ["Personal Access Token", "PAT", "PAT Token", "CLI Token", "GraphQL token", "Personal API token", "Личен достъп", "PAT токен"]
 tags: [settings, security, tokens, cli, graphql, developer, entity]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -53,7 +53,7 @@ The scope list is fixed: 2 primary scopes (`full-access`, `read-only`) plus 16 g
 
 Deactivation flips the `active` flag and the token is immediately rejected — for request validation, identical to deletion. Differences: the audit row stays (re-enable later), and the slot still **counts against the 100-token cap**.
 
-**Store-owner transfer deletes ALL PATs.** PATs are bound to the owner's admin record. If the owner is removed or owner-change moves to a new admin record, that admin's PATs are deleted — they do **NOT** migrate; the new owner must regenerate them.
+**PATs stay with the admin record that created them.** Nothing moves a token to another admin: after an ownership transfer (done by CloudCart support — [[settings-staff]]) the new owner creates their own tokens. Deleting an admin record deletes its tokens with it.
 
 ### Rejection responses & related behavior
 

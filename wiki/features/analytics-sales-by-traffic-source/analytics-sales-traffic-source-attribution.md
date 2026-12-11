@@ -7,7 +7,7 @@ aliases: ["Sales by traffic source attribution", "Order referer attribution", "H
 tags: [analytics, ccanalytics, orders, traffic, sales-by-traffic-source]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 12
 ---
 
@@ -27,7 +27,7 @@ There is no merchant UI for attribution capture — it happens silently on the s
 
 - Understand why an order shows as "Direct", "Paid — Meta Ads", "google.com", etc.
 - Explain to a merchant why a sale they expected under one channel landed under another (first-touch session attribution).
-- Recognise the special `campaign` group (CloudCart's own marketing traffic) that appears in Details with no group label.
+- Recognise the special `campaign` group (CloudCart's own marketing traffic): its row reads **CloudCart** with the untranslated group name, e.g. *CloudCart [campaign]*.
 
 ## What the merchant sees
 
@@ -59,7 +59,7 @@ The `referer_name`, `referer_group`, `referer_host`, and `referer_key` written p
 2. Checks for ad-click parameters in the URL (`gclid`, `gad_source`, `gbraid`, `wbraid` → Google Ads; `fbclid` → Meta Ads; `ttclid` → TikTok Ads).
 3. Checks for UTM tags (`utm_source`, `utm_medium`, `utm_campaign`).
 4. For Google Ads: maps `gad_source` numeric codes (1-6) to network labels — `1=Google Search`, `2=Search Partners`, `3=Display Network`, `4=YouTube Search`, `5=YouTube Videos`, `6=Discover`. The `referer_name` becomes e.g. `"Google Ads — Display Network"`.
-5. For Meta Ads: captures `fbclid` into the `_fbc` cookie (90-day, plain, not the application framework-encrypted) so Conversions API events can still include it after the URL parameter is gone.
+5. For Meta Ads: captures `fbclid` into the `_fbc` cookie (90 days) so Conversions API events can still include it after the URL parameter is gone. It is written on the first landing with `fbclid`, before and regardless of the visitor's cookie-banner choices; no cookie group gates it.
 6. For UTM `source=cloudcart`: assigns `referer_group=campaign` (a special internal group used only for CloudCart's own marketing campaigns; not shown in the standard 7-group dictionary).
 7. For everything else: passes the referer URL through [[analytics-sessions-by-traffic-source]]'s `referers.json` classifier.
 
@@ -90,7 +90,7 @@ Orders where the visitor arrived with no referer have `referer_name = 'Direct'`.
 
 ### Eight referer groups can be emitted (`unknown` covers Direct + many uncategorised)
 
-The UI lists seven groups (search / social / email / paid / news / payments / unknown), but the ingest pipeline can also emit `campaign` (CloudCart's own `utm_source=cloudcart` traffic). `campaign` rows appear in the Details list but the UI's group dictionary does not have a translation for it, so they render with no group label.
+The UI lists seven groups (search / social / email / paid / news / payments / unknown), but the ingest pipeline can also emit `campaign` (CloudCart's own `utm_source=cloudcart` traffic). `campaign` rows appear in the Details list; the UI's group dictionary has no entry for it, so the row shows the raw group name `campaign` where other rows show their group label.
 
 ## Related
 

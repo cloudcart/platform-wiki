@@ -4,7 +4,7 @@ nav_path: "Concept → Storefront themes catalog"
 aliases: ["Storefront themes catalog", "Theme catalog", "Theme list", "Templates list", "Каталог теми", "Шаблони catalog"]
 tags: [storefront, themes, catalog, reference]
 created: 2026-06-08
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -16,14 +16,14 @@ The **storefront themes catalog** is the merchant-visible library of installable
 
 The catalog draws from the theme catalogue table. The page shows every template where `in_dev = 0` AND (`active = 'yes'` OR `coming_soon = 1`), grouped into **Free** and **Paid** tabs. A template's *Free vs Paid* status is computed at render time: a template with `price` null/0 behaves as **free** for any merchant; a template with `price > 0` is **paid** and requires an active subscription (`site_subscriptions` row keyed by `mapping`) — without one, the card shows **Buy** with the price, which opens the checkout panel.
 
-The catalog is **not** the same as the set of all themes that exist on disk or in the DB. It is a curated subset filtered by three flags (`in_dev`, `active`, `coming_soon`), shadowed by the merchant's plan gates, and shaped by the inheritance fallback to the theme templates.
+The catalog is **not** the same as the set of all themes that exist on disk or in the DB. It is a curated subset filtered by three flags (`in_dev`, `active`, `coming_soon`), shadowed by the merchant's plan gates. Each theme ships its own templates; there is no fallback to a parent theme.
 
 ## Sub-pages (in this cluster)
 
 This concept is split into 6 aspect pages. The Assistant should drill into the aspect that matches the question, not read every page.
 
 - [[themes-catalog-data-source]] — the theme catalogue table, `in_dev` / `active` / `coming_soon` flags, why disk and DB diverge, `mapping` as canonical identity.
-- [[themes-catalog-inheritance]] — base theme vs child variant; filesystem fallback to the theme templates; the `_default` view path; what a child must / must not ship.
+- [[themes-catalog-inheritance]] — base theme vs themes copied from it; the storefront template lookup (active theme + shared `_global` layer, no parent fallback).
 - [[themes-catalog-pricing-tiers]] — `price` / `currency`, free vs paid resolution at render, `site_subscriptions` join, purchase-flow handoff.
 - [[themes-catalog-base-themes]] — the catalogue of general-purpose base themes + the production-usage ranking; where to point a new merchant.
 - [[themes-catalog-install-flow]] — install / change action, the transaction, side-effects (CSS recompile, translations, demo data, cache invalidation), plan gate.
@@ -41,7 +41,7 @@ The catalog is the merchant's only direct lever on the visual identity of their 
 What this cluster covers (across the 6 sub-pages):
 
 - The DB-backed catalog (the theme catalogue) + filtering rules.
-- Theme inheritance via filesystem fallback to the theme templates.
+- The storefront template lookup (active theme only, no parent fallback).
 - The `mapping` slug as canonical theme identity.
 - Free vs paid status + the `site_subscriptions` link.
 - The split between base themes (full template tree) and child variants (partial overrides).
@@ -58,7 +58,7 @@ What it does NOT cover:
 
 ## Contrasts
 
-- **Base theme vs child variant** — base ships a full `templates/` tree; child ships only overrides and falls back to the theme templates for anything it doesn't ship. See [[themes-catalog-inheritance]].
+- **Base theme vs `<parent>-<suffix>` theme** — both ship their own template tree; the storefront never reads the parent's templates. See [[themes-catalog-inheritance]].
 - **Free vs paid** — every template has a nullable `price` and `currency`. Paid themes need a `site_subscriptions` row keyed by `mapping`. See [[themes-catalog-pricing-tiers]].
 - **General vs special-client** — most catalog rows are safe to suggest to any merchant; a documented subset is bespoke for one named merchant and must not be promoted.
 - **Catalog-active vs business-recommended** — `active = 'yes'` makes a theme installable, NOT recommended. The catalog has no `recommended` flag. See [[themes-catalog-base-themes]] for the production-usage ranking used as a proxy.
@@ -67,12 +67,11 @@ What it does NOT cover:
 
 ## Where it applies
 
-Every storefront page is rendered by the active theme's templates, with fallback to the theme templates for anything the active theme does not ship. The catalog therefore underpins every page in the [[storefront-architecture]] / storefront page index. Storefront pages reference the catalog via `themes_using` frontmatter:
+Every storefront page is rendered by the active theme's templates plus the shared `_global` layer. The catalog therefore underpins every page in the [[storefront-architecture]] / storefront page index. Storefront pages reference the catalog via `themes_using` frontmatter:
 
 - **Home** — every base theme ships `templates/home/home.tpl`.
 - **Product listing / detail** — every base theme ships `templates/products/`.
 - **Cart / Notifications / Static page / Blog** — every base theme ships these.
-- **Wishlist / Compare / Contacts** — most base themes ship them; child variants frequently omit them and inherit through the `flair` fallback.
 - **Layout / partials** — every theme ships `templates/layout/`; child variants override these for brand restyling.
 - **`error.tpl`** — every base theme ships this; children inherit.
 
@@ -92,6 +91,5 @@ See [[themes-catalog-inheritance]] for the full fallback resolution rules.
 ## Open Questions
 
 - Which themes does CloudCart **actively promote** to new merchants in the sales conversation? The catalog has no `recommended` flag, so this cluster can only mark **general** vs **special-client** vs `(verify)` from naming + production usage; the canonical answer lives in marketing collateral, not in the DB.
-- Whether any base theme has a hard inheritance declaration (e.g., a `parent` key in `theme.json`) or if inheritance is purely a filesystem fallback to the theme templates via the platform code's `_default` path — the inspection of a child theme's configuration showed no `parent` key, but a definitive code path through the theme loader would lock this down. See [[themes-catalog-inheritance]] (verify).
 - The translations table (`templates_translations`) was empty in this snapshot, so the merchant-facing BG/EN display names per theme couldn't be confirmed — the catalog UI likely falls back to the `mapping` slug or to a hard-coded string per theme. Needs a second pull on a populated tenant.
 - Which themes opt into the page-builder system (`page_builder: true` in `theme.json`) — relevant to which themes expose Layer-1 page composition to the merchant. See [[design-themes]] for the broader question.

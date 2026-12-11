@@ -7,7 +7,7 @@ aliases: ["Bundles by sales", "Top order bundles by sales", "Top bundles by sale
 tags: [analytics, ccanalytics, orders, bundles, top-order-bundles-by-sales]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 8
 ---
 # Bundles by sales
@@ -18,7 +18,7 @@ Answers: **which product bundles drive the most revenue?** Same shape as [[analy
 
 Tooltip (EN): *"Best-selling bundles by their total value from all orders. The data is visualized according to the following statuses of orders - Paid, Completed, Pending, Authorized payment, Fulfilled."* (no BG translation — bundle strings fall back to EN).
 
-**The Settings → Analytics order-status picker does NOT control this box** — it uses the same hardcoded status set as the by-sales Products boxes (see Business rules).
+**The status picker of the Analytics settings panel does NOT control this box** (see Business rules).
 
 ## Where to find it
 
@@ -59,9 +59,9 @@ Per-date breakdown for one bundle. Columns: **Date** (Дата), **Views / Sessi
 ### Export flow (modal / 2FA / queue)
 
 1. Click **Export** → ExportModal *"Include comparison data (separate csv file)"* checkbox when comparing; else straight to 2FA.
-2. **CC2FaAction modal** ([[account-cc2fa]]) — 6-digit code; auto-submits if 2FA is off on the account.
+2. **CC2FaAction modal** ([[account-cc2fa]]) — a code only while CloudCart's code step is on ([[csv-exports]]).
 3. Toast: *"The export is being processed. You will receive an email with the download link."*
-4. The CSV(s) are written asynchronously; the merchant gets an email and the file appears in [[settings-import-history]].
+4. The CSV(s) are written asynchronously; the merchant gets an email and the file appears in Settings → Files ([[settings-files-tabs]]).
 
 Export row limit: **150 000 rows**. The dashboard box caches client-side for **60 seconds** per date-range + compare combination.
 
@@ -83,7 +83,7 @@ This box reuses the [[analytics-top-order-products-by-units-sold]] column format
 
 ### Status filter is hardcoded — Settings has no effect
 
-The status set is fixed when the bundle data is pre-aggregated: **Paid OR Completed OR Authorized payment OR (Pending AND not fulfilled) OR Fulfilled**. The Settings → Analytics → Order statuses picker does NOT change this box. Same fixed set as the by-sales Products boxes.
+The status set is fixed when the bundle data is pre-aggregated: **Paid OR Completed OR Authorized payment OR (Pending AND not fulfilled) OR Fulfilled**. Same fixed set as the by-sales Products boxes.
 
 ### Amount is the bundle line value
 
@@ -107,7 +107,7 @@ Without a filter the box includes every bundle with a valid ID; the multi-select
 
 ### Empty state
 
-Empty period → blank card. Stores that don't use bundles see this box permanently empty unless hidden via Settings → Analytics → Dashboard layout.
+Empty period → blank card. Stores that don't use bundles see this box permanently empty unless hidden via the box sort list of the Analytics settings panel.
 
 ## Related
 
@@ -117,7 +117,7 @@ Empty period → blank card. Stores that don't use bundles see this box permanen
 - [[bundles-list]] — bundle entity listing.
 - [[apps-bundles-overview-new]] — Bundles app overview.
 - [[account-cc2fa]] — 2FA step in the export flow.
-- [[settings-import-history]] — where exported CSV files land.
+- [[settings-files-tabs]] — Settings → Files, where a finished export file is kept.
 - [[order]] — order entity page.
 
 ## Open questions

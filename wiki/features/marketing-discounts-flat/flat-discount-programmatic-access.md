@@ -7,7 +7,7 @@ aliases: ["Flat discount API", "Flat discount JSON-API v2", "Flat discount Graph
 tags: [marketing, discounts, flat, api, json-api-v2, graphql, webhooks]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -46,7 +46,7 @@ GraphQL takes the admin form's field names. JSON-API v2 uses `discount_type` and
 
 - [[flat-discount-form-entry]] — `name`, `active`, `type`, `discount_amount_type_in_label`, `color`, `text_color`.
 - [[flat-discount-targeting]] — `settings`, `order_over`, `force_save`, `products[]`, `product_categories[]`, `vendors[]`, `selections[]`.
-- [[flat-discount-value-mechanics]] — `type_value` (in cents).
+- [[flat-discount-value-mechanics]] — `type_value` (in cents on JSON-API v2, in whole units on GraphQL).
 - [[flat-discount-eligibility]] — `customer_groups_target`, `customer_groups[]`, `only_customer`, `customers[]`, `max_uses`, `maxused_user`, `geo_zone_id`, `all_regions`, `date_start`, `date_end`, `no_expire`.
 - [[flat-discount-stacking]] — `code`, `code_format`, `barcode_prefix`, `code_apply`, `apply_regular_price`.
 
@@ -58,18 +58,18 @@ Resource: `discounts` (see [[api-discounts]]). Full CRUD plus status toggle. Bot
 
 The validator allows `discount_type ∈ {flat, percent, shipping, fixed, code-pro}` on this endpoint — Quantity and Countdown discounts are **NOT** writable via JSON-API v2; they are created through the admin panel or the Admin GraphQL API.
 
-Amounts are written in **cents** via the API — a 10 EUR flat discount is `type_value = 1000` regardless of source. See [[json-api-v2]] for authentication and rate-limit.
+Amounts are written in **cents** here — a 10 EUR flat discount is `type_value = 1000`. See [[json-api-v2]] for authentication and rate-limit.
 
 ### GraphQL endpoint
 
 Resource: `Discount`. Mutations:
 
 - `createDiscount` — create a new Flat discount.
-- `updateDiscount` — update any field on an existing one.
+- `updateDiscount` — update any field on an existing one; fields it is not sent, the target and customer groups included, stay as they are.
 - `discountsBulkDelete` — delete one or many at once.
 - `changeDiscountsStatus` — bulk active / inactive toggle.
 
-Same field set as the admin panel; uses the admin login session or a personal access token, not the merchant-facing JSON-API v2 key.
+Same field set as the admin panel, with `type_value` and `order_over` in whole units (`10` = 10.00 EUR); uses the admin login session or a personal access token, not the merchant-facing JSON-API v2 key. Details: [[discounts-admin-graphql]].
 
 ### What each path validates and triggers
 
@@ -77,7 +77,7 @@ The three paths have separate validation:
 
 - **Admin form** — name, code format and uniqueness on create, limits up to 100,000, target values.
 - **JSON-API v2** — `name`, `discount_type`, `date_start` (`Y-m-d`), integer `type_value`, target type and ids, `code` (alphanumeric, max 20, unique).
-- **GraphQL** — input types only.
+- **GraphQL** — the amount and the threshold above 0 and in the currency's format, as in the form.
 
 Plan checks differ too — see [[flat-discount-eligibility]]. A save on any path rewrites the product rows of a no-code discount, refreshes smart collections and listings, and emits `discount.created` / `discount.updated` (see [[settings-hooks]]).
 
@@ -86,7 +86,7 @@ Plan checks differ too — see [[flat-discount-eligibility]]. A save on any path
 Creating / updating a Flat discount runs:
 
 1. Validates the input, as far as that path does (see above).
-2. Persists the discount row with `type = flat` and `type_value` in cents.
+2. Persists the discount row with `type = flat` and `type_value` stored in cents.
 3. Syncs `customer_groups[]`, targets (`products[]` / `product_categories[]` / `vendors[]` / `selections[]` / region join), `customers[]`.
 4. Fires `discount.created` / `discount.updated` events to [[settings-hooks]].
 5. Refreshes what the storefront shows:
@@ -110,9 +110,9 @@ The following webhook events fire on Flat discount writes (see [[settings-hooks]
 
 - `discount.created` — fires when a discount record is created.
 - `discount.updated` — fires when a discount record is saved.
-- `discount.deleted` — fires on `DELETE /api/v2/discounts/{id}`.
+- `discount.deleted` — fires on `DELETE /api/v2/discounts/{id}`, a delete from the admin list (single or bulk) and `discountsBulkDelete`.
 
-None fires on the Active switch, `changeDiscountsStatus`, the list delete, `discountsBulkDelete`, the expiry sweep or the uses recount.
+None fires on the Active switch, `changeDiscountsStatus`, the expiry sweep or the uses recount.
 
 Receivers must be idempotent.
 
@@ -125,7 +125,7 @@ There is **no audit-log row** captured for the create/update — the platform do
 - [[marketing-discounts-flat]] — hub.
 - [[flat-discount-eligibility]] — plan checks per path.
 - [[flat-discount-targeting]] — target values.
-- [[flat-discount-value-mechanics]] — `type_value` cents storage applies to API writes too.
+- [[flat-discount-value-mechanics]] — `type_value` cents storage.
 - [[flat-discount-stacking]] — `code_apply` + `apply_regular_price` settable via API.
 - [[api-discounts]] — JSON-API v2 resource.
 - [[json-api-v2]] — authentication, rate-limit.

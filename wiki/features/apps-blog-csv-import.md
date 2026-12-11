@@ -7,14 +7,14 @@ aliases: ["Blog CSV Import", "Blog import", "Article bulk import", "no enable di
 tags: [apps, imports, csv, blog, content, plan-gated]
 plan_gates: ["blog_articles"]
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 # Blog CSV Import (bulk blog article import)
 
 ## Purpose
 
-**Blog CSV Import** integration — same pattern as [[apps-csv-import]] but for **blog articles** instead of products. Imports article content (title, body, slug, tags, category, author, publish date, featured image URL) from a CSV file.
+**Blog CSV Import** integration — same pattern as [[apps-csv-import]] but for **blog articles** instead of products. Imports article content (title, body, featured image URL, blog category) from a CSV file.
 
 Used for:
 - Migrating a blog from WordPress / Ghost / Medium to CloudCart.
@@ -62,17 +62,7 @@ Only ONE blog import runs at a time. Prevents DB contention + ensures predictabl
 
 ### Articles map to standard blog fields
 
-Typical CSV columns:
-- Title.
-- Slug / URL handle.
-- Body (HTML or Markdown).
-- Excerpt.
-- Tags (comma-separated).
-- Category.
-- Author.
-- Publish date.
-- Featured image URL.
-- SEO fields (meta title, meta description).
+A row can carry the article's title, body, featured image URL, blog category and an ID; see the verified mapping below. Slug, SEO title and SEO description are derived from the title and body; the author is one choice for the whole import.
 
 ### Permission
 
@@ -94,7 +84,7 @@ The blog-category create gate (`blog_categories`) ALSO applies via the auto-crea
 - [[apps-csv-import]] — sister CSV import for products.
 - [[marketing-blog-articles]] — articles created.
 - [[marketing-blog-category]] — categories referenced.
-- [[marketing-blog-tags]] — tags created automatically (verify).
+- [[marketing-blog-tags]] — tags are added in the article editor; the import does not set them.
 - [[plan-gates]] / [[plan-features]] / [[plan-vs-feature-pack]] — gating concept + upsell + extension.
 - [[background-queue-inventory]] — catalogue of all background processes; covers the async blog-article CSV-import job and how to check whether it finished.
 

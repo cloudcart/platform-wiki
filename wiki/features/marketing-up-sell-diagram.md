@@ -7,7 +7,7 @@ aliases: ["UpSell Diagram", "UpSell offer editor", "Edit UpSell offer", "UpSell 
 tags: [marketing, upsell, cross-sell, offer, editor]
 plan_gates: ["upsells"]
 created: 2026-05-23
-updated: 2026-07-13
+updated: 2026-11-18
 source_count: 5
 ---
 
@@ -38,7 +38,7 @@ Editing opens a modal titled *"Edit Up Sell"* / *"Create new Up Sell"* with **tw
 
 ### General settings tab
 
-- **Sandbox** — test-mode toggle; the offer runs only for the merchant / testers, not for real customers.
+- **Sandbox** — a stored switch the storefront does not read: it does not limit the offer to the merchant. To keep an offer from customers, leave it inactive.
 - **Texts** — **System title** (internal name), **Offer title** and **Description** shown to the customer. The description accepts variables: `{$only}` (price difference only), `{$trigger_product_name}`, `{$trigger_product_price}`, `{$offer_product_name}`, `{$offer_product_price}`. Plus **Button text** and **Cancel button text** (default *"No, thanks"*).
 - **Design** — Background color, Text color, Button background color, Button text color, and a **Display effect** (None / **Confetti** / **Fireworks** / **School pride**) with a Test button. A live **Preview** of the popup updates as the fields change.
 
@@ -46,7 +46,7 @@ Editing opens a modal titled *"Edit Up Sell"* / *"Create new Up Sell"* with **tw
 
 - **Selected product from customer** — the **trigger product** the customer must have in the cart (optionally narrowed to a specific variant).
 - **Offer as replacement** — the **offer product** to propose (optionally a specific variant).
-- **Trigger event** — when the offer fires.
+- No trigger-event field: an up-sell always fires when its trigger variant is added to the cart ([[upsell-list-validation]]).
 - **Product settings** — *"Only display the additional cost of the replacement product"*, *"Match quantity of products"*, and *"Show the offer only if the selected product from customer is out of stock"*.
 
 ## Business rules

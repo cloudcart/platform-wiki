@@ -5,7 +5,7 @@ aliases: ["Inventory decrement timing", "Stock decrement timing", "order_status_
 tags: [catalog, inventory, stock, orders, decrement, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -22,7 +22,7 @@ The single most consequential inventory setting in the platform is **`order_stat
 
 The setting applies to **all** orders on the store — it is not per-product or per-customer, and each order keeps the value it was placed with.
 
-**Default.** New stores are created with `pending`, and the Cart settings screen shows `pending` when nothing was saved. A store that never saved the setting has its orders placed with `paid`, although the screen shows `pending` (verify on such stores); saving the screen once makes the two agree.
+**Default.** New stores are created with `pending`, and the Cart settings screen shows `pending` when nothing was saved. A store with no saved value has its orders placed with `paid`, although the screen shows `pending`; saving the screen once makes the two agree.
 
 ## Scope
 
@@ -75,11 +75,13 @@ For `order_status_for_quantity_decrease = paid`:
 
 For `order_status_for_quantity_decrease = pending`, the threshold drops one step: decrement fires as soon as the order is `pending` (or any later non-terminal status), or when it's fulfilled.
 
-**Fulfillment is an _additional, earlier_ decrement trigger — NOT a requirement** (corrected 2026-06-13, verified against `allowIncrementDecrementProducts`). With the default `paid` setting, reaching `paid` decrements stock **immediately, whether or not the order is fulfilled**; separately, marking an order **fulfilled while it is still `pending`** also decrements it early. So the decrement fires at the **earlier** of: the order reaching the setting's status threshold, or being marked fulfilled — so a "paid but not yet shipped" order on the default setting **has already taken stock**. Cancelling / refunding re-credits per [[inventory-restock]].
+**Each order keeps the rule in force when it was placed**: the setting's value is stored with the order at checkout and read before the store setting, so changing the setting later does not change an existing order. The stored value is not shown on the order screen or in the APIs; an order placed before such a change follows the old rule.
+
+**Fulfillment is an _additional, earlier_ decrement trigger — NOT a requirement** (corrected 2026-06-13, verified against `allowIncrementDecrementProducts`). With the `paid` setting, reaching `paid` decrements stock **immediately, whether or not the order is fulfilled**; separately, marking an order **fulfilled while it is still `pending`** also decrements it early. So the decrement fires at the **earlier** of: the order reaching the setting's status threshold, or being marked fulfilled — so a "paid but not yet shipped" order on the default setting **has already taken stock**. Cancelling / refunding re-credits per [[inventory-restock]].
 
 ### Two shoppers and the last unit
 
-Carts hold no stock: a unit is taken only when an order reaches the decrement point above. Changing a quantity in the cart is checked against the current stock for a tracked product without **Continue selling**, with *"Not enough quantity left (…)"*.
+Carts hold no stock: a unit is taken only when an order reaches the decrement point above. Changing a quantity in the cart is checked against the current stock for a tracked product without **Continue selling**, with *"Not enough quantity left (…)"*. Adding to the cart is checked the same way: when the quantity added plus what the cart already holds of that variant exceeds its stock, the add is refused with *"Not enough quantity available."* (*"Няма достатъчно налично количество."*).
 
 - With `pending`, the first order placed takes the unit; with `paid`, both orders can be placed and the first one paid takes it.
 - When the other order then reaches its decrement point, stock of a product without **Continue selling** is never taken below zero: the decrement is refused with *"There is not enough quantity for <product>"* (*"Няма достатъчно количество за <product>"*). What the shopper and the order then show is not confirmed (verify).

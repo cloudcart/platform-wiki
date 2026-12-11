@@ -7,7 +7,7 @@ aliases: ["Countdown discount", "Flash sale discount", "Timed discount", "Urgenc
 tags: [marketing, discounts, countdown, flash-sale, urgency-timer]
 plan_gates: ["discount_global", "urgency_timers", "total_discounts"]
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -73,6 +73,7 @@ Cross-cutting summary; detail lives on the aspect pages:
 - **Popup-driven activation** — the discount becomes active for the customer only after the storefront fires `/checkout/countdown-discount-popup`; each customer then gets their own `countdown_minutes` window from that first view. See [[countdown-discount-storefront-popup]].
 - **A row in the totals, not a product price** — Countdown skips per-product attachment, so listings never show "was X / now Y". What the amount comes off depends on the type and target; a fixed amount can come off per piece. See [[countdown-discount-cart-totals]] and [[discount-stacking-amount-by-target]].
 - **Flat-type silently skips when `type_value > subtotal`** — cart too small, no popup. See [[countdown-discount-eligibility]].
+- **A percent Countdown counts discounted lines too** — it is taken from the whole subtotal, product discounts already applied; nothing excludes promotional items. See [[countdown-discount-cart-totals]].
 - **Auto-disable sweep runs hourly in UTC**, not store timezone — it switches a discount off at the first run after 00:00 UTC on the day after its end date, about 2 to 4 hours after local midnight for a Europe/Sofia store; checkout stops at local midnight. See [[countdown-discount-single-instance]].
 - **FastOrder bypasses Countdown** — [[apps-fast-order]] doesn't fire the popup. See [[countdown-discount-storefront-popup]].
 - **No audit-log row** for Countdown CRUD. See [[countdown-discount-programmatic-access]].
@@ -87,7 +88,7 @@ Cross-cutting summary; detail lives on the aspect pages:
 - [[marketing-campaigns]] — email / push campaigns for telling customers about a Countdown ("Flash sale starts in 10 minutes!").
 - [[customers-custom-groups]] — customer-group entity used by the Countdown eligibility filter.
 - [[settings-hooks]] — `discount.created` / `updated` / `deleted` webhooks.
-- [[settings-statuses]] — `discounts_used_statuses` setting controls which statuses count toward `max_uses`.
+- [[discounts-lifecycle]] — `discounts_used_statuses` setting controls which statuses count toward `max_uses`.
 - [[apps-cart-rules]] — alternate engine for time-sensitive promotions (similar effects without the per-customer-session popup).
 - [[apps-fast-order]] — bypasses Countdown.
 - [[analytics-top-order-discounts]] — analytics dashboard; Countdown redemptions surface via `is_countdown = 1` on the order discount row.
@@ -99,7 +100,7 @@ Cross-cutting summary; detail lives on the aspect pages:
 
 ## Plan gates
 
-Creating a Countdown is checked against `discount_global` and `total_discounts`; switching the countdown timer on needs `urgency_timers`. The table and the HTTP 403 answer are on [[marketing-discounts-countdown-plan-gates]].
+Creating a Countdown is checked against `discount_global` and `total_discounts`; `urgency_timers` does not apply to the Countdown's checkout timer. The table and the HTTP 403 answer are on [[marketing-discounts-countdown-plan-gates]].
 
 ## Open questions
 

@@ -7,7 +7,7 @@ aliases: ["Cart Rules limits", "Cart Rules plan limits", "Cart Rules GraphQL", "
 tags: [apps, marketing, automation, rules-engine, discounts, limits, api]
 plan_gates: ["cart_rules_total", "cart_rules_range", "cart_rules_conditions", "cart_rules_actions"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 9
 ---
 
@@ -29,6 +29,7 @@ The boundaries of the Cart Rules engine: what it cannot do, who can edit rules, 
 
 - Run actions other than discounts — `action_type` is fixed to **discount** (no auto-add free product, no upgrade shipping tier, no send notification).
 - Trigger on browsing history, session length, or time-of-day. The filter taxonomy is fixed to cart / product / customer attributes (see [[cart-rules-conditions]]).
+- Hide, force or re-price a shipping or payment method, add a cash-on-delivery fee, or condition a rule on the payment method. The only shipping effect is the free-shipping discount; which methods a cart sees is set on the methods themselves ([[shipping-provider-checkout-filters]]), and a COD fee is a payment fee ([[settings-taxes-fees]]).
 - Test a rule against a fake cart before activating — no simulator. Workaround: save it Inactive, briefly activate, test, set it back to Inactive. (Draft cannot be set in the admin — see [[cart-rules-known-issues]].)
 - Bulk-edit rules; export / import rules; clone a rule (no Clone action).
 

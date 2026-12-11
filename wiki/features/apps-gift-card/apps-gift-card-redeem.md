@@ -7,7 +7,7 @@ aliases: ["Redeem gift card", "Gift card code not working", "Gift card code inva
 tags: [apps, gift-card, wallet, redemption]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 # Gift Card — redeeming a code
@@ -29,6 +29,8 @@ A customer can redeem from five places:
 | The card's own page | `Redeem into wallet` / `Активирай в портфейла` |
 | The QR code on the PDF | A guest signs in and comes back |
 | The link in the recipient's email | For one card, a one-click redeem |
+
+The discount-code field of the cart and checkout is not one of them: a gift card code typed there is not a discount code, so the field refuses it with `Invalid discount code` / `Невалиден код за отстъпка`, and the card stays unredeemed ([[checkout-step-discount]]).
 
 ## What the merchant can do here
 

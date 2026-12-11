@@ -5,7 +5,7 @@ route_path: /cart/{cart_key}
 themes_using: [all]
 tags: [storefront, cart, drawer, add-to-cart, conversion]
 created: 2026-06-08
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -35,12 +35,12 @@ This page is large enough that it is split into a hub (this file) + three aspect
 - **Cart compact (header)** — `cart.compact` — `/cart/compact` (AJAX-only).
 - **Cart actions (POST)**: `cart.add`, `cart.validate`, `cart.remove`, `cart.clear`, `cart.update`, `cart.update-product-quantity`, `cart.update-bulk`, `cart.checkout`. Full route table on [[storefront-cart-actions]].
 
-**Plan gate**: every cart route is wrapped by a middleware that throws `checkout.disabled` if the merchant's plan doesn't include `checkout`. Crawlers receive a 404 with `X-Robots-Tag: noindex`. See [[storefront-cart-customisation]].
+**Plan gate**: every cart route is wrapped by a middleware that throws `checkout.disabled` if the merchant's plan doesn't include `checkout`. Crawlers get 404 with `noindex` on cart pages and 403 on cart actions. See [[storefront-cart-customisation]].
 
 ## How it loads
 
 1. The bare `/cart` route redirects to `/cart/{freshKey}` so the browser holds a stable URL.
-2. The cart instance resolves the current cart — for guests by the cart key kept in the store session (there is no cart cookie), for logged-in customers by their account; if both exist they are merged (see [[cart-vs-order-lifecycle]]).
+2. The cart instance resolves the current cart — for guests by the cart key kept in the store session (no cookie carries the cart key; the `ccchc` cookie set on cart actions carries only a check value of the cart's content, see [[storefront-cart-actions]]), for logged-in customers by their account; if both exist they are merged (see [[cart-vs-order-lifecycle]]).
 3. A **shared cart link** (URL key ≠ resolved instance key) merges the linked cart and redirects to the canonical URL.
 4. The Smarty template `cart.full` renders the cart HTML (full layout in non-AJAX mode, fragment only in AJAX mode).
 
@@ -66,7 +66,7 @@ The cart uses the storefront AJAX form-submit pipeline plus a set of `.js-*` hoo
 
 ## Customisations available to the merchant
 
-Store-wide settings on [[settings-cart]] (`show_cart`, `action_after_add_to_cart`, `compact_cart_panel`, `cart_max_products`, `cart_max_quantity`, `checkout_min_price`, `checkout_max_price`), the Theme Editor "Checkout text" block, and per-product line behaviour (`allow_quantity_change`, `tracking` + `continue_selling`, bundle sub-product visibility). Full detail is on [[storefront-cart-customisation]].
+Store-wide settings on [[settings-cart]] (`show_cart`, `action_after_add_to_cart`, `compact_cart_panel`, `cart_max_products`, `cart_max_quantity`, `checkout_min_price`, `checkout_max_price`), and per-product line behaviour (`allow_quantity_change`, `tracking` + `continue_selling`, bundle sub-product visibility). Full detail is on [[storefront-cart-customisation]].
 
 ## Theme variations
 
@@ -74,12 +74,13 @@ Most themes redefine `cart/full.tpl` and `cart/compact.tpl` but reuse the `_glob
 
 ## Known issues / by-design vs bug
 
-The cart-key permanence, guest-merge semantics, drawer-vs-page summary difference, "Clear cart" event quirk, `action_after_add_to_cart=stay_on_page` behaviour, crawler 404, and plan-gate hard-crash are all catalogued on [[storefront-cart-customisation]].
+The cart-key permanence, guest-merge semantics, drawer-vs-page summary difference, "Clear cart" event quirk, `action_after_add_to_cart=stay_on_page` behaviour, crawler 404 / 403, and plan-gate hard-crash are all catalogued on [[storefront-cart-customisation]].
 
 ## Related
 
 - [[storefront-cart-surfaces]] — surfaces, rendering, theme variations.
 - [[storefront-cart-actions]] — mutations, AJAX pipeline, JS hooks + events.
+- [[storefront-cart-script-interface]] — calling the cart from the merchant's own script: request fields, headers, events.
 - [[storefront-cart-customisation]] — settings, per-product behaviour, plan gate, known issues.
 - [[storefront-architecture]] — request lifecycle, AJAX-pipeline, `data-ajax-box` / `data-module` conventions.
 - [[product-detail]] — where Add-to-cart originates.

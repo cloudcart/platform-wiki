@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → Google Shopping → Batch upload"
 route_name: apps.google_shopping
 route_path: /admin/apps/google_shopping
-aliases: ["Google Shopping batch upload", "GMC bulk push", "Google Shopping upload task", "Google Shopping export"]
+aliases: ["Google Shopping batch upload", "GMC bulk push", "Google Shopping upload task", "Google Shopping export", "Re-send already uploaded products", "products missing in Merchant Center"]
 tags: [apps, google, shopping, batch, upload, queue, async]
 plan_gates: ["google_shopping"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # Google Shopping → Batch upload (async catalog push)
@@ -44,10 +44,15 @@ A second dropdown (multi-select with autocomplete) populates per mode.
 
 **Section 2 — Destinations + size system**
 
-- **Included destinations** (multi-select): Free listings, Shopping ads, Surfaces across Google, Dynamic remarketing.
+- **Included destinations** (multi-select): Free listings, Shopping ads, Dynamic remarketing.
 - **Size system** (single-select, 1 of 11): EU, US, UK, FR, DE, IT, JP, AU, BR, CN, MEX.
+- **Re-send already uploaded products** — switch, off by default. Help text: *"Also sends again, in full, the products that were uploaded before. Use it when products are missing in Google Merchant Center."*
 
 On Submit, a *"The task has been successfully started"* toast appears and the merchant is auto-routed to [[apps-google-shopping-status]].
+
+### Which products a run sends
+
+Without the switch, a run sends the products of the filter that have no row on the Products tab yet; with it, it also sends the already uploaded ones again, in full. The product list is fixed when the run starts and split into jobs of 10, so every matching product is sent even while earlier jobs finish (until 26.11.2026 the list shifted under the running jobs and some products were skipped without an error). A filter that matches nothing completes at once. To re-send a few products instead, select them on [[apps-google-shopping-products]] and use **Re-send to Google**. Each run is recorded in **Upload history** on [[apps-google-shopping-status]].
 
 ### Monitor + cancel an active batch
 
@@ -56,29 +61,18 @@ On [[apps-google-shopping-status]] the merchant watches the progress bar (auto-r
 ### What the merchant CANNOT do here
 
 - Start a second concurrent upload — only one batch at a time. The **+ Add products** button is disabled and the warning banner on [[apps-google-shopping-products]] says *"You currently have an active task to import products into Google Merchant Center. To start a new task, you must stop the current one or wait for it to complete."*
-- Re-upload already-uploaded products via the new-task path — the selection includes only products not yet sent to Google. To refresh existing items, use the per-row **Sync** action or **Refresh status** bulk action on [[apps-google-shopping-products]].
 - Choose chunk size — fixed at 10 products per background job.
 - Skip Site verification — Google rejects uploads from unverified domains; the merchant verifies once via [[apps-google-shopping-settings]] before the first batch.
 
 ## Settings & fields
 
-### Task settings (saved when the merchant clicks Submit)
+### Task settings
 
-| Setting | Meaning |
-|---|---|
-| `start_export` | `1` while the batch is in flight. |
-| `total_products` | Total products targeted (drives the progress denominator). |
-| `export_complete` | `1` when the batch finishes; clears on next start. |
-| `started_at` | When the batch began. |
-| `completed_at` | When the batch finished (null while active). |
-| `filter_group` | Filter mode (`all` / `category` / `vendor` / `product` / `collection`). |
-| `filter_group_value` | Selected IDs for the filter mode. |
-| `include_destination` | Google destinations (Free listings / Shopping ads / etc.). |
-| `size_system` | Per-batch size system. |
+Submit stores the run's filter, selected IDs, destinations, size system and re-send choice, with its start and finish times and the product count that drives the progress bar on [[apps-google-shopping-status]].
 
 ### Per-variant upload result
 
-Each upload writes a result row per variant holding the parent `product_id`, the `variant_id`, Google's returned `item_id`, an `error_message` (empty when successful), a `google_status` (`"Error"` if errors, otherwise `"Under review"` until Google reviews it), `uploaded_at` / `updated_at` timestamps, and the `destinations` it was sent to. These rows drive the per-product status on [[apps-google-shopping-products]].
+Each upload writes a result row per variant holding the parent `product_id`, the `variant_id`, Google's returned `item_id`, an `error_message` (empty when successful), a `google_status` (**Error** if Google refused it, **Product error** if the whole request failed, otherwise **Under Review** until Google evaluates it — see [[apps-google-shopping-products-statuses]]), `uploaded_at` / `updated_at` timestamps, and the `destinations` it was sent to. These rows drive the per-product status on [[apps-google-shopping-products]].
 
 ## Business rules
 
@@ -90,17 +84,13 @@ Only one batch runs at a time. Starting a second while one is in progress is ref
 
 Each background job processes 10 products at a time, so a batch splits into roughly `total_products / 10` jobs (about 5 000 jobs for a 50 000-product catalogue). The progress bar reflects completed jobs out of total jobs (NOT product count), so it can appear to jump in 10-product steps.
 
-### Merchant ID validation at save
+### Preconditions set in Settings
 
-When the merchant first saves a Merchant Center ID in [[apps-google-shopping-settings]], the platform immediately calls Google to verify the ID exists and the connected account has access. Failure rejects the save with *"Invalid Merchant ID"* — catching typos before any upload is attempted.
-
-### Site verification required before product upload
-
-Google rejects uploads from unverified domains. The merchant configures the Google-issued HTML meta tag (`html_tag` setting) once in [[apps-google-shopping-settings]]; the platform injects it into the storefront's `<head>`. Verification is implicit — when Google's crawler finds the tag, `is_verified` flips to `1`.
+The Merchant Center ID is checked with Google when saved (*"Invalid Merchant ID"* on failure), and Google rejects uploads from an unverified domain; both are set once on [[apps-google-shopping-settings]].
 
 ### Async batch processing
 
-Catalog uploads run in the background; the merchant can navigate away and return for results on [[apps-google-shopping-status]]. Uploads are **strictly merchant-triggered** — there is no automatic daily / scheduled re-sync. Individual product re-sync runs via the per-row **Sync** action on [[apps-google-shopping-products]] or the auto-sync event path ([[apps-google-shopping-auto-sync]]).
+Catalog uploads run in the background; the merchant can navigate away and return for results on [[apps-google-shopping-status]]. Uploads are **merchant-triggered**: there is no scheduled re-upload (only the statuses are re-read daily). Individual product re-sync runs via the per-row **Sync** action on [[apps-google-shopping-products]] or the auto-sync event path ([[apps-google-shopping-auto-sync]]).
 
 ### Per-product error feedback
 
@@ -116,7 +106,7 @@ Each CloudCart site has its OWN Google Shopping connection. Multi-store merchant
 
 ### Auto-injected `robots.txt` on install
 
-When Google Shopping is installed, the platform automatically adds rules to the store's `robots.txt` allowing Googlebot and Googlebot-image to crawl the store:
+Installing Google Shopping adds rules to the store's `robots.txt` that let Googlebot and Googlebot-image crawl it:
 
 ```
 User-agent: Googlebot
@@ -125,7 +115,7 @@ User-agent: Googlebot-image
 Disallow:
 ```
 
-This is required for Google to validate the landing pages of submitted products.
+The lines go into the saved body shown on the robots.txt card; the merchant can edit them, and uninstalling the app leaves them in place ([[seo-robots-served-file]]).
 
 ### Stop is cooperative, not instant
 

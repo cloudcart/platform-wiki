@@ -7,23 +7,23 @@ aliases: ["Plan purchase", "Plan checkout", "Upgrade plan", "Buy plan", "Plan de
 tags: [plans, pricing, billing, subscription, checkout, smarty]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
-source_count: 6
+updated: 2026-12-11
+source_count: 7
 ---
 
 # Plan purchase
 
 ## Purpose
 
-The **plan-purchase** flow is the side-panel checkout the merchant lands on after picking a plan from the [[plans]] catalog. It lets them choose a **billing cycle** (monthly / yearly / 2-year), optionally bundle **recommended services** + **recommended apps** into the same transaction, and proceed to the Checkout side-panel where they pay for everything in one invoice. A separate read-only URL — the **plan detail** page — shows the full feature breakdown for a single plan (no purchase form) and is accessible from the *Plan* badge in the profile dropdown.
+The **plan-purchase** flow is the side-panel checkout the merchant lands on after picking a plan from the [[plans]] catalog. It lets them choose a **billing cycle** (monthly / yearly / 2-year), optionally bundle **recommended services** + **recommended apps** into the same transaction, and proceed to the Checkout side-panel where they pay for everything in one invoice. A separate read-only URL — the **plan detail** page — shows the full feature breakdown for a single plan (no purchase form) and is opened by its direct URL.
 
 Both routes share the same Smarty templating + currency / VAT formatting, so they're documented under this one hub. The hub catalogues the screen-level orientation + URL patterns; each aspect page below covers one well-scoped slice.
 
 ## Where to find it
 
-- **From [[plans]]** — clicking *Upgrade now* on any plan card opens the purchase flow for that plan at `/admin/plan/{mapping}/purchase`.
-- **From the profile dropdown** — the *Plan* badge (*"Plan: <current-plan-name>"*) links to the plan-detail page at `/admin/plan/{mapping}` — see [[plans-purchase-plan-detail-view]].
-- **From the catalog's *Current plan* button** — clicking *Current plan* on the merchant's own card also routes into the purchase flow (lets them switch billing cycle without changing tier).
+- **From [[plans]]** — clicking **Choose `{plan name}`** (BG *Изберете …*) on a plan card opens that plan's side panel with its billing cycles and **Proceed to checkout** ([[plans-catalog-display]]).
+- **From the profile dropdown** — the *Plan* line (*"Plan: <current-plan-name>"*) opens the same side panel for the store's own plan ([[plan-details]]). The read-only breakdown at `/admin/plan/{mapping}` is opened by direct URL — see [[plans-purchase-plan-detail-view]].
+- **From the catalog's *Current plan* button** (BG *Текущ план*) — on the merchant's own card it opens the same side panel (to switch billing cycle without changing tier, or renew early).
 
 URL patterns:
 
@@ -52,11 +52,11 @@ What the merchant **cannot** do here:
 
 This feature is split into 6 aspect pages. The Assistant should drill into the aspect that matches the question, not read every page.
 
-- [[plans-purchase-billing-cycle]] — the billing-variant radio (monthly / yearly / 2-year), pre-selected middle option, live total computation, no-proration rule on cycle switch.
+- [[plans-purchase-billing-cycle]] — the billing-variant radio (monthly / yearly / 2-year), pre-selected middle option, live total computation, cycle switch mid-period.
 - [[plans-purchase-recommended-addons]] — *Recommended services* + *Recommended applications* blocks, centrally-flagged marketing recommendations, DE-bypass behaviour, cart-shape entries.
 - [[plans-purchase-plan-detail-view]] — `/admin/plan/{mapping}` read-only feature breakdown, hidden-features filter, DE Starter record swap, side-panel chrome hiding.
 - [[plans-purchase-checkout-panel]] — Checkout side-panel structure (Order overview / Invoice details / Payment method / Discount / Totals), Stripe + Braintree gateways, 3DS mid-flight challenge, per-item success confirmation card.
-- [[plans-purchase-business-rules]] — cart reset on entry, single-variant constraint, LTA-contract override, DE free-plan record swap, no-proration on cycle switch, downgrade gating semantics, recommendations centrally-flagged, GTM checkout event.
+- [[plans-purchase-business-rules]] — cart reset on entry, single-variant constraint, LTA-contract override, DE free-plan record swap, credit on a mid-period plan or cycle change, downgrade gating semantics, recommendations centrally-flagged, GTM checkout event.
 - [[plans-purchase-subscription-outcomes]] — confirm-step validation (invoice details + card required), per-item success / partial-success, `MODE_UPDATE` subscription reuse on re-purchase, LTA-bundle `createLtaContract` path, LTA-cart-conflict 422.
 - [[plans-purchase-discount-codes]] — session-seeded promo codes via marketing landing URLs, Discount card on the Checkout panel, `cart.hide_discount` flag, first-cycle-only discount handling.
 
@@ -82,7 +82,7 @@ The cross-cutting rules are catalogued on [[plans-purchase-business-rules]]. The
 - **Free-plan record swap for DE** — German merchants requesting `/admin/plan/startup` see the DE Starter plan (re-labelled *14-Tage-Test (Starter)*) instead of the standard Start Up record.
 - **Cart is reset on entry** — every PlanPanel submit clears any existing cart contents before re-seeding.
 - **Only ONE billing-cycle variant per purchase** — the cart accepts a single `plan_details` ID.
-- **No proration on billing-cycle switch** — switching Monthly → Yearly cancels the unused monthly time without credit.
+- **A mid-period plan or cycle change credits the unused days** — the merchant buys a full new cycle from that day, minus the value of the days left on the old one. See [[subscription-plan-change-credit]].
 - **Pricing + currency are read-only** — every figure comes from the plan-details catalog + the merchant's invoicing-country setup.
 - **Subscription is created on checkout success, NOT on PlanPanel submit** — see [[plans-purchase-subscription-outcomes]] for the confirm step.
 

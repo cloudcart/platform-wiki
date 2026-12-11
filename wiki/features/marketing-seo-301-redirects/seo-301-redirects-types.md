@@ -7,7 +7,7 @@ aliases: ["301 redirect types", "Redirect destination types", "Manual redirect",
 tags: [marketing, seo, redirects, types]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -19,7 +19,7 @@ source_count: 5
 
 Every redirect rule on this screen has a **Redirect type** (the `location` value) that decides three things at once: which "New URL" field renders in the editor, how the destination is stored on the rule, and how the destination is resolved at request time. The dropdown offers **nine** types — three free-form (`manual`, `external`, `section`) and six entity-typed (`product`, `category`, `vendor`, `blog`, `article`, `page`).
 
-The split matters because entity-typed rules **track the entity's CURRENT URL**: rename the [[product]]'s slug after creating the rule and the rule keeps working without further edits. Free-form rules store a literal value and never adapt.
+Entity-typed rules **track the entity's CURRENT URL**; free-form rules store a literal value.
 
 ## Where to find it
 
@@ -35,14 +35,14 @@ The **Redirect type** column on every row of the table on [[marketing-seo-301-re
 
 | Type key (`location`) | Label (EN) | "New URL" picker shape | What gets stored |
 |----------|------------|------------------------------|------------------|
-| `manual` | Manual redirect | Free-form text input | `new_url` = literal path the merchant typed, normalized through `parseNewUrl` (strips own scheme+host if the merchant pasted a full URL on the same store). `item_type` / `item_id` = null. |
+| `manual` | Manual redirect | Free-form text input | `new_url` = literal path the merchant typed (own scheme+host stripped, see below). `item_type` / `item_id` = null. |
 | `external` | External | Free-form text input | `new_url` = full external URL. If the merchant didn't prefix `http://` or `https://`, the platform auto-prepends `http://`. |
-| `product` | Product | Live-search dropdown against `/admin/api/core/products/search` | `item_type = product`, `item_id` = product ID. `new_url` is computed from the [[product]]'s current `url_handle` and follows the product if it's renamed later. |
-| `category` | Product category | Live-search dropdown against `/admin/api/core/product-categories/search` | `item_type = category`, `item_id` = category ID. Category path with breadcrumbs displayed in the picker. |
-| `vendor` | Vendor / Brand | Live-search dropdown against `/admin/api/core/vendors/search` | `item_type = vendor`, `item_id` = vendor ID. |
-| `blog` | Blog | Live-search dropdown against `/admin/api/core/blog/categories` | `item_type = blog`, `item_id` = blog category ID. |
-| `article` | Blog article | Live-search dropdown against `/admin/api/core/blog/articles` | `item_type = article`, `item_id` = article ID. |
-| `page` | Page (CMS) | Live-search dropdown against `/admin/api/core/pages/search` | `item_type = page`, `item_id` = CMS page ID from [[marketing-landing-pages]]. |
+| `product` | Product | Live-search dropdown | `item_type = product`, `item_id` = product ID. `new_url` is computed from the [[product]]'s current `url_handle` and follows the product if it's renamed later. |
+| `category` | Product category | Live-search dropdown | `item_type = category`, `item_id` = category ID. Category path with breadcrumbs displayed in the picker. |
+| `vendor` | Vendor / Brand | Live-search dropdown | `item_type = vendor`, `item_id` = vendor ID. |
+| `blog` | Blog | Live-search dropdown | `item_type = blog`, `item_id` = blog category ID. |
+| `article` | Blog article | Live-search dropdown | `item_type = article`, `item_id` = article ID. |
+| `page` | Page (CMS) | Live-search dropdown | `item_type = page`, `item_id` = CMS page ID from [[marketing-landing-pages]]. |
 | `section` | Section (built-in storefront route) | Static dropdown of registered Sections (Home / Contacts / Cart / Wishlist / etc.) | `item_id` = null; `new_url` = the section identifier (e.g., `site.home`) which the platform auto-converts to the runtime URL at request time. |
 
 ### The Section dropdown — allowed keys
@@ -56,7 +56,7 @@ account/address/shipping, account/address/billing, account/wishlist,
 login, register
 ```
 
-Each section maps to the application framework route name (e.g., `cart` → `cart.site`, `login` → `site.auth.login`, `account` → `site.account`). Stored value in `new_url` is the **route name**, not the path — the runtime URL is resolved at request time via `route(<name>)`.
+Each section maps to a storefront route name (e.g., `cart` → `cart.site`, `login` → `site.auth.login`); `new_url` stores the route name, and its address is worked out at request time.
 
 ## Business rules
 
@@ -66,7 +66,7 @@ When the merchant creates a `product` rule and later renames the [[product]]'s U
 
 ### Manual auto-strips own scheme+host on save
 
-If the merchant pastes a full URL pointing to one of the store's own hosts (e.g., `https://merchant.com/contacts`) into a `manual` rule, the platform strips the scheme+host on save and stores `/contacts` as a relative path. The resulting `Location` header is always relative to the storefront's current scheme+host — this is what makes the same rule keep working across an HTTP→HTTPS migration. The full pass-through and prefixing rules live on [[seo-301-redirects-marketing-passthrough]].
+If the merchant pastes a full URL pointing to one of the store's own hosts (e.g., `https://merchant.com/contacts`) into a `manual` rule, the platform strips the scheme+host on save and stores `/contacts` as a relative path. At request time the store's primary site address is put in front of the path, so the `Location` header names the primary domain whichever domain the visitor used — the same rule keeps working across an HTTP→HTTPS migration. The full pass-through and prefixing rules live on [[seo-301-redirects-marketing-passthrough]].
 
 ### External auto-prepends `http://`
 
@@ -76,26 +76,25 @@ If the merchant types something without a scheme (`external-site.com/foo`) into 
 
 An `external` rule stores one literal target URL (`new_url`) and redirects every matching source to **exactly that URL**. The matched source path is **not** appended to the target — so a wildcard source like `/old-shop/*` sends *every* matched path to the **single** stored URL, not to the path-corresponding page on the other domain. (Only safe marketing / tracking params are carried over — see [[seo-301-redirects-marketing-passthrough]].)
 
-Because of this, there is **no native, path-preserving "forward this entire CloudCart domain to an external domain B, path-by-path" 301 feature**:
+There is no native path-preserving 301 that forwards a whole CloudCart domain to an external domain:
 
-- The per-URL `external` type is **fixed-target per rule** (above), and it only fires on the indexable storefront routes plus the 404 fallback (see [[seo-301-redirects-middleware]]) — not literally every path.
-- The [[apps-domain-redirect]] app is **not** a generic source→target forwarder: it geo-routes between the merchant's **own** CloudCart stores (no external domains accepted), is **302** (not 301), and lands at the target **root** (drops the path).
-- The only native path-preserving whole-domain 301 is to the store's own **primary** domain ([[settings-domains-primary]]), which must already be served by CloudCart, never a site hosted elsewhere.
-- HTTP-level domain redirects (HTTPS upgrade, `www`↔non-`www`, trailing slash) are **infrastructure-level** (the platform edge / host config) — see [[seo-handling]].
+- `external` rules fire only on the indexable storefront routes plus the 404 fallback ([[seo-301-redirects-middleware]]).
+- [[apps-domain-redirect]] geo-routes between the merchant's **own** CloudCart stores with a **302** to the target **root**.
+- The only native path-preserving whole-domain 301 is to the store's own **primary** domain, never a site hosted elsewhere. The platform itself issues it before any page loads, for every non-primary domain of the store (`www.` / bare form and `*.cloudcart.net` address included), and on a domain with SSL it also sends plain http to https with a 301 ([[settings-domains-primary]]).
 
-So forwarding a whole store to a **separate external domain** path-by-path with 301s is **not a self-serve native feature**: it needs either **one `external` rule per source path** (each pointing at its specific external URL), or an **infrastructure / edge-level** path-preserving redirect (the platform edge, or the merchant's own CDN / DNS in front of the store).
+So forwarding a whole store to a **separate external domain** path-by-path with 301s needs either **one `external` rule per source path**, or a path-preserving redirect outside CloudCart (the merchant's own CDN / DNS in front of the store).
 
 ### Hidden products still resolve
 
-Entity-type resolution uses a "with hidden" lookup, so a 301 rule pointing to a Hidden [[product]] still resolves to that product's URL. The product just isn't browsable via category listings. This is intentional — Hidden products are reachable via direct URL, including via 301.
+Entity-type resolution uses a "with hidden" lookup, so a 301 rule pointing to a Hidden [[product]] still resolves to that product's URL.
 
 ### Switching type clears the previous destination
 
-Switching from a free-form type to an entity type clears `new_url` and requires the picker to populate `item_id`. Switching from entity to free-form clears `item_type` / `item_id` and requires a new `new_url`. Switching between two entity types (e.g., `product` → `category`) similarly requires a fresh picker selection. The cleanup happens on the saving callback — see [[seo-301-redirects-validation]] for the per-field validation that gates this.
+Switching from a free-form type to an entity type clears `new_url` and requires the picker to populate `item_id`. Switching from entity to free-form clears `item_type` / `item_id` and requires a new `new_url`. Switching between two entity types (e.g., `product` → `category`) similarly requires a fresh picker selection. See [[seo-301-redirects-validation]].
 
 ### Entity-delete cascade is type-scoped
 
-Only entity-typed rules (`product`, `category`, `vendor`, `blog`, `article`, `page`) are auto-deleted when their target entity is deleted. `manual`, `external`, and `section` rules are NEVER auto-deleted — see [[seo-301-redirects-auto-tracking]] for the full cascade catalogue.
+Only entity-typed rules are auto-deleted with their target entity; `manual`, `external` and `section` rules never are ([[seo-301-redirects-auto-tracking]]).
 
 ## Related
 

@@ -8,7 +8,7 @@ aliases: ["Discount Codes API attributes", "Container codes API attributes", "di
 tags: [api, json-api-v2, discounts, container-codes]
 plan_gates: ["discount_multi_coupon"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 # Discount Codes API — attributes, generator & gating
@@ -94,7 +94,7 @@ A failed plan gate returns **HTTP 402 Payment Required**, not HTTP 403.
 - [[api-discounts]] — Container Discount endpoint (set `is_container = 1` + `discount_type = percent`).
 - [[api-discount-codes-pro]] — Code PRO codes (each carries its OWN terms — different pattern).
 - [[discount-code]] — Discount Code entity reference.
-- [[marketing-discounts-codes]] — admin-panel Container codes list / generator / export.
+- [[marketing-discounts-codes]] — admin-panel Container codes list / generator (the list has no export).
 
 ## Open questions
 

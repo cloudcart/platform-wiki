@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Cross-Sell & UpSell"
+nav_path: "Marketing → Cross Sell & UpSell → Cross Sell → List offers"
 route_name: admin.cross_sell.list
 route_path: /admin/marketing/cross-sell, /admin/marketing/cross-sell/diagram/:id
 aliases: ["Cross Sell", "Cross-Sell", "UpSell", "Cross Sell & UpSell", "Cross sell offers", "Свързани продукти", "Кръстосани продажби"]
 tags: [marketing, cross-sell, upsell, recommendations, offers]
 plan_gates: ["cross_sells"]
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 8
 ---
 # Cross-Sell & UpSell
@@ -26,12 +26,12 @@ This is the **hub page** for the Cross-Sell cluster. It carries the high-level d
 
 ## Sub-pages (in this cluster)
 
-This module is split into 6 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read the whole cluster.
+This module is split into 6 aspect pages.
 
-- [[cross-sell-offer-form]] — the 7-box create/edit form (titles, visual settings, conditions, product settings, discounts, date range) + the diagram-editor entry point.
-- [[cross-sell-trigger-events]] — the 6 selectable trigger events (`add_to_cart` … `return_page`) + the four allowed target types (product / category / vendor / selection).
-- [[cross-sell-display-discounts]] — Popup vs Add-to-cart display modes; the four discount types (`fixed` / `percent` / `shipping` / `free_product`) + the flags they auto-set.
-- [[cross-sell-filters-limits]] — hide-cart-products / hide-out-of-stock filters; the 1-10 `products_limit` cap; `max_user_views = 0` = unlimited; the auto-add force-lock.
+- [[cross-sell-offer-form]] — the create/edit modal: **General settings** tab (texts, design, date range) and where the **Products and Rules** boxes are documented.
+- [[cross-sell-trigger-events]] — the 6 selectable trigger events (`add_to_cart` … `return_page`) + the target condition fields (product / category / vendor / collection / cart / payment method).
+- [[cross-sell-display-discounts]] — Popup vs Add-to-cart display modes; the four discount types (`fixed` / `percent` / `shipping` / `free_product`) and how the line discount is kept or dropped.
+- [[cross-sell-filters-limits]] — hide-cart-products / hide-out-of-stock filters; the Number of offers list (up to 10); `max_user_views = 0` = unlimited; the auto-add force-lock.
 - [[cross-sell-view-tracking]] — cookie-based per-browser view cap, dismissal cookie, popup randomisation, the per-render view counter, on-delete cart cleanup.
 - [[cross-sell-vs-cart-rules]] — how the engine compares to [[apps-cart-rules]]; the plan gates (`cross_sells`); the gateway app + middleware.
 
@@ -39,16 +39,16 @@ The **list view** (columns, filters, bulk actions, empty state) lives on its own
 
 ## Where to find it
 
-Sidebar → Marketing → **Cross-Sell & UpSell** (`Cross Sell & UpSell` per `header.install`). Direct URL: `/admin/marketing/cross-sell`.
+Sidebar → Marketing → **Cross Sell & UpSell** dropdown → **Cross Sell** → **List offers** (or **Create new offer**); the same dropdown holds **Upsell** (**List offers**, **Create new offer**) and **Settings**. Direct URL: `/admin/marketing/cross-sell`.
 
-The module now runs as a **Vue app under `/admin/marketing/cross-sell`** (the sidebar entry is the default; there is no separate legacy screen to switch to). Its screens are the offer **list view** ([[marketing-cross-sell-list]]), the create / edit **offer form** ([[cross-sell-offer-form]]), the visual **offer editor / diagram page** ([[marketing-up-sell-diagram]] documents the same page shape), and the customer-facing popup (styled from the offer form). The module is gated on the **Up/Cross-Sell app being installed** — the install gateway at `/admin/apps/up_cross_sell` opens this manager (see [[apps-up-cross-sell]]).
+Its screens are the offer **list view** ([[marketing-cross-sell-list]]), the create / edit **offer form** ([[cross-sell-offer-form]]) and the **diagram page** of an offer ([[marketing-up-sell-diagram]] documents the same page shape). The module needs the **Up/Cross-Sell app** installed ([[apps-up-cross-sell]]).
 
 The "Add Cross Sell" button routes to the visual **offer editor** (the diagram page) at `/admin/marketing/cross-sell/diagram/:id` — the same page shape UpSell uses, see [[marketing-up-sell-diagram]].
 
 ## What the merchant can do here
 
-- **Create / edit offers** through the 7-box form — internal + customer-facing titles, visual styling, trigger conditions, offered products, product settings, discounts, and an active date range. Full breakdown on [[cross-sell-offer-form]].
-- **Pick a trigger event + targets** — choose one of 6 events and scope it to products / categories / vendors / smart-collection selections. See [[cross-sell-trigger-events]].
+- **Create / edit offers** in a two-tab modal — titles, design, date range, trigger conditions, offered products, product settings and discount. Full breakdown on [[cross-sell-offer-form]].
+- **Pick a trigger event + targets** — choose one of 6 events and scope it to products, categories, vendors, smart collections, the cart amount or the payment method. See [[cross-sell-trigger-events]].
 - **Pick a display mode + discount** — show a popup or silently auto-add to cart, and optionally attach a discount to the offered product. See [[cross-sell-display-discounts]].
 - **Tune filters + limits** — hide already-in-cart / out-of-stock products, cap how many products show, cap how many times a customer sees the offer. See [[cross-sell-filters-limits]].
 - **Manage the list** — activate / deactivate / delete in bulk, read per-row performance metrics. See [[marketing-cross-sell-list]].
@@ -61,30 +61,23 @@ What the merchant CANNOT do here (cluster-wide gaps):
 
 ## Settings & fields
 
-The full field set is documented per-aspect. The 7 form boxes map to aspect pages as follows:
+The full field set is documented per aspect:
 
-| Form box | Aspect page |
+| Form section | Aspect page |
 |---|---|
-| Box 1 — Product (titles, description) | [[cross-sell-offer-form]] |
-| Box 2 — Visual settings (colours, buttons, confetti) | [[cross-sell-offer-form]] |
-| Box 3 — Target conditions (event + targets) | [[cross-sell-trigger-events]] |
-| Box 4 — Action conditions (display type + offered products) | [[cross-sell-display-discounts]] + [[cross-sell-offer-form]] |
-| Box 5 — Product settings (hide filters, max views) | [[cross-sell-filters-limits]] |
-| Box 6 — Discounts (`discount_type`, value) | [[cross-sell-display-discounts]] |
-| Box 7 — Date range (`active_from` / `active_to` / `no_expire` / timer) | [[cross-sell-offer-form]] |
-
-### Validation per `error.validation.*`
-- Offer title required: *"Моля, въведете заглавие на офертата."*
-- Offer title min: *"Заглавието на офертата трябва да бъде минимум X знака."*
-- Offer title max: *"Заглавието на офертата трябва да бъде по-малко от X знака."*
+| General settings tab (offer settings, texts, design, date range) | [[cross-sell-offer-form]] |
+| Products and Rules → Target (event + conditions) | [[cross-sell-trigger-events]] |
+| Products and Rules → Conditions for display, Discount | [[cross-sell-display-discounts]] |
+| Products and Rules → Product settings | [[cross-sell-filters-limits]] |
 
 ## Business rules
 
 - **Trigger-action structure** mirrors [[apps-cart-rules]] — a Trigger (target) condition list + an Action (offered products) condition list — but Cross-Sell fires RECOMMENDATIONS, not discounts. See [[cross-sell-vs-cart-rules]].
-- **Cross-Sell and UpSell are separate engines with the same style of offer editor** — each offer is edited on its own diagram page ([[marketing-up-sell-diagram]] for UpSell; the Cross-Sell equivalent at `/admin/marketing/cross-sell/diagram/:id`). There is no shared multi-step tree — each offer stands alone.
+- **Cross-Sell and UpSell are separate engines with the same style of offer editor** — each offer is edited on its own diagram page ([[marketing-up-sell-diagram]] for UpSell; the Cross-Sell equivalent at `/admin/marketing/cross-sell/diagram/:id`). There is no shared multi-step tree — each offer stands alone, and the current editor does not create follow-up ("yes") offers; an offer that already has one keeps it ([[cross-sell-display-discounts]]).
 - **Wallet top-ups and gift cards** are neither offered nor trigger an offer ([[wallet-gift-instrument-checkout]]).
+- **Bundles** can be picked in the product conditions, but the storefront leaves bundle products out when it matches offers: a bundle in the cart does not meet a target condition, and a bundle is never offered.
 - **Per-offer plan cap** — UpSell and Cross-Sell offers count against **separate** numeric counters (`cross_sells` vs `upsells`). See [[cross-sell-vs-cart-rules]] + [[marketing-up-sell-list]].
-- The detailed engine-level rules (event list, target types, discount auto-flags, filter force-locks, view-cap cookie semantics, randomisation, on-delete cleanup) live on the aspect pages linked above.
+- The detailed engine-level rules (event list, target types, discount rules, auto-add filters, view-cap cookie semantics, randomisation, on-delete cleanup) live on the aspect pages linked above.
 
 ## Related
 
@@ -101,7 +94,6 @@ The full field set is documented per-aspect. The 7 form boxes map to aspect page
 - [[apps-cart-rules]] — sister conditional rule engine (discounts vs recommendations).
 - [[marketing-discounts]] — discount records that may be referenced.
 - [[products-products]] / [[products-categories]] / [[products-vendors]] / [[products-tags]] / [[products-smart-collections]] — record types referenced in conditions.
-- [[marketing-segments]] — segment membership can trigger offers.
 
 ## Plan gates
 
@@ -111,7 +103,7 @@ This feature is gated by these plan-features (see [[plan-gates]], [[plan-vs-feat
 |---|---|---|
 | `cross_sells` | Numeric | Per-plan cap on the number of Cross-Sell offers (counted against the platform code). Also listed in `restrict.creating` — when the cap is hit, the platform's standard plan-limit error blocks new creates. Extendable via feature pack. |
 
-When over the cap, the merchant is redirected to the per-feature upsell at [[plan-features]]. The whole [[apps-up-cross-sell]] gateway app must also be installed — the middleware `cc_apps_purchase:up_cross_sell` is a separate non-plan gate. See [[cross-sell-vs-cart-rules]] for the full gate stack.
+When over the cap, saving a new offer is refused with only a generic *"Unexpected error. Please try again later"* ([[cross-sell-list-plan-budget]]); the plan's page for the feature is [[plan-features]]. The [[apps-up-cross-sell]] app must also be installed. See [[cross-sell-vs-cart-rules]] for the full gate stack.
 
 ## Open questions
 

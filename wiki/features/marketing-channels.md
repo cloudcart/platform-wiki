@@ -7,7 +7,7 @@ aliases: ["Channels", "Channels setup", "Communication channels", "Marketing cha
 tags: [marketing, channels, campaigns, setup, integrations]
 plan_gates: ["campaign.channel.email", "campaign.channel.sms_msghub_message", "campaign.channel.sms_nth_message", "campaign.channel.web_push", "viber_messages"]
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 10
 ---
 
@@ -32,8 +32,6 @@ A `beforeEnter` guard requires the merchant to have accepted the [[marketing-cam
 A second entry, **Email notifications**, sits beside this one under the same Channels dropdown and routes to the transactional Email notifications list at [[marketing-omnichannel-mails-list]] — those are per-event customer emails (order confirmation, welcome, etc.) and are not configured here.
 
 ## Sub-pages (in this cluster)
-
-This feature is split into 7 cross-cutting aspect pages. Each aspect covers one well-scoped slice of the page's behaviour — the Assistant should drill into the aspect that matches the question, not read the whole cluster.
 
 - [[marketing-channels-cross-catalog]] — the channels with their `mapping` keys, providers, plan-feature keys, per-channel state fields, and sender-identity semantics per channel.
 - [[marketing-channels-cross-lifecycle]] — dormant → installed → configured → active → suspended lifecycle, Install / Uninstall / Activate / Deactivate operations, and the deactivation cascade that auto-stops dependent campaigns.
@@ -66,15 +64,16 @@ This is a hub page. The cross-cutting business rules — lifecycle transitions, 
 ### Send facts shared by every channel
 
 - **The send row is written `NOT_SENT` before the provider call.** A provider error returned by SMS, Viber or push leaves that row without a reason; the reason appears only in the campaign's statistics step log.
+- **Consent is recorded without a channel.** Subscribe forms, the contact form, checkout and registration write the subscriber with its Email / Phone rows and their consent, the customer's marketing flag and the GDPR acceptance log whether or not the store has installed or switched on any channel. The channel decides only whether a campaign can send.
 - **„Спам“ / "SPAM" means bounced.** It is the skip reason for a subscriber whose channel is marked bounced, not a spam verdict.
 - **SMS and Viber share the subscriber's single Phone channel.** A Viber EXPIRED or REJECTED (or an SMS UNDELIVERED, UNDELIVERABLE, REJECTED or EXPIRED) marks that phone bounced, so later SMS **and** Viber to it are skipped as „Спам“.
-- **Sandbox mode (CloudCart staff only).** While it is on, nothing is sent to the provider: rows are flagged sandbox and stay `NOT_SENT` (no status for push), yet still count against the cap. Only a CloudCart employee can switch it off.
+- **Sandbox mode (CloudCart staff only).** While it is on, nothing is sent to the provider: rows are flagged sandbox and stay `NOT_SENT` (no status for push), yet still count against the cap. Only a CloudCart employee can switch it off. The merchant sees no sign of it: the **Sandbox** box (switch and *Webhook post url*) shows on a sending channel's card only to a CloudCart employee; messages go to that address instead of the provider.
 
 ## Programmatic access
 
 Channel-provider configuration (Elastic Email profile + domain DNS, MsgHub / NTH credentials, Viber sender ID, Web Push VAPID + popup text) is **admin-panel-only** — there is no JSON-API v2 resource for per-channel provider settings, reputation reads, usage counters, or system-message templates.
 
-What IS exposed programmatically is the **per-subscriber channel row** (`SubscriberChannel`) via [[api-subscribers-channels]] — the row carrying `channel` (Email / Phone / WebPush / Messenger), `channel_identifier`, `marketing` (per-channel consent), `verified`, `unsubscribed`, and `bounced`. Integrations use this to bulk-add Email / Phone channels to existing subscribers, flip `marketing` per channel without touching the subscriber-level flag, or sync `unsubscribed` / `bounced` state from an external ESP. Side effects (segment-membership re-evaluation, uniqueness validation, phone E.164 normalisation, subscriber `updated` webhook) match the UI path — see [[marketing-channels-cross-magic-vars]] for the two-layer consent check that gates sends, and [[json-api-v2]] for auth and rate limits.
+What IS exposed programmatically is the **per-subscriber channel row** (`SubscriberChannel`) via [[api-subscribers-channels]] — the row carrying `channel` (Email / Phone / WebPush / Messenger), `channel_identifier`, `marketing` (per-channel consent), `verified`, `unsubscribed`, and `bounced`. Side effects match the UI path — see [[marketing-channels-cross-magic-vars]] for the two-layer consent check that gates sends, and [[json-api-v2]] for auth and rate limits.
 
 ## Related
 

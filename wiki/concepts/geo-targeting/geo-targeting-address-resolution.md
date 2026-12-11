@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Geo targeting → Address resolution"
-aliases: ["Address-to-zone resolution", "Shipping vs invoicing address for geo", "invoicing_address setting", "Google Maps Places autocomplete", "Static country / region / city dataset", "Auto-heal saved addresses", "Zone name translation", "Geo performance", "Адреси и зони"]
+aliases: ["Address-to-zone resolution", "Shipping vs invoicing address for geo", "invoicing_address setting", "Google Maps Places autocomplete", "City dataset", "GeoNames", "Village in a geo zone", "Auto-heal saved addresses", "Zone name translation", "Geo performance", "Адреси и зони"]
 tags: [shipping, tax, geo, addresses, google-maps, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -17,7 +17,7 @@ source_count: 1
 
 Once a customer enters an explicit address (at checkout or in their profile), the platform must decide **which address** feeds zone matching for which feature, **how** that address is converted into the inputs zone rules need (country / region / city / coordinates / post code), and **what** assists or backfills the resolution.
 
-This page covers the input side of geo-targeting: address selection, the Google Maps integration that enriches input, the static dataset fallback when Google is absent, zone-name behaviour, and the resulting performance characteristics.
+This page covers the input side of geo-targeting: address selection, the Google Maps integration that enriches input, where city and region codes come from, zone-name behaviour, and the resulting performance characteristics.
 
 ## Scope
 
@@ -25,7 +25,7 @@ Covered:
 
 - Which customer address each feature reads (shipping address vs invoicing address; the `invoicing_address` setting on [[settings-cart]]).
 - Google Maps integration (Places autocomplete on zone forms; draw-on-map for polygons; center-pin for distances; auto-heal of saved addresses).
-- The static country / region / city dataset shipped with CloudCart.
+- Where city and region rules get their codes (Google Places + GeoNames).
 - Zone names are not per-language translatable.
 - Performance / caching properties of the zone-matching engine.
 
@@ -37,9 +37,9 @@ Not covered:
 
 ## Contrasts
 
-- **Shipping address vs invoicing address** — shipping always uses the shipping address; tax uses the invoicing address (controlled by `invoicing_address` on [[settings-cart]] — defaults to Billing, can be switched to Shipping).
-- **Google Places autocomplete vs static dropdown** — with the Google Maps API key set, the zone-add form uses Places autocomplete. Without the key, the merchant uses CloudCart's bundled country / region / city dropdowns. Both ultimately persist the same ISO codes — Google is a CONVENIENCE INPUT.
-- **Google-supported places vs CloudCart static codes** — Google Places autocomplete can suggest places that don't exist in CloudCart's static dataset, but under the hood the platform maps the picked place back to its static codes. Places without a CloudCart entry don't gain coverage just because the autocomplete shows them.
+- **Shipping address vs invoicing address** — shipping always uses the shipping address; tax uses the invoicing address (controlled by `invoicing_address` on [[settings-cart-checkout-fields]] — shown as Shipping address until the merchant saves Billing address).
+- **Google Places autocomplete vs static dropdown** — with the Google Maps API key set, the zone-add form uses Places autocomplete for every rule type. Without the key the rule form offers only a **country** picker and three operations (*Includes*, *Includes all locations except country*, *Includes only post codes in country*): no region, city or neighbourhood rule ([[settings-geo-zones-google-maps]]).
+- **Google Places vs GeoNames codes** — the place itself is picked from Google Places autocomplete; the region and area codes saved with the rule come from the GeoNames geographic service (see below).
 - **Per-locale zone name (NO) vs per-locale storefront strings (YES)** — zone names are single store-wide strings, no per-language overrides through [[settings-translations]].
 
 ## Which address each feature reads
@@ -47,7 +47,7 @@ Not covered:
 Once a customer has an explicit address on file:
 
 - **Shipping zone** uses the **shipping address**.
-- **Tax zone** uses the **invoicing address** controlled by [[settings-cart]] → `invoicing_address` (default Billing, switchable to Shipping).
+- **Tax zone** uses the **invoicing address** controlled by [[settings-cart]] → `invoicing_address` (see [[settings-cart-checkout-fields]] for the default).
 - **Discount region** uses the same address as tax by default (but discount-specific rules can override).
 - **Customer-group region** uses the customer's primary address.
 
@@ -60,13 +60,15 @@ When the merchant has a Google Maps API key set in [[settings-cart]] → Google 
 - The Add Zone form's location inputs are replaced with a **Google Places autocomplete** ("Start typing the name of the state, county or country..."). The user picks from suggestions and the platform parses the picked Place into the appropriate country / region / city fields.
 - For polygons, [[geo-polygons-settings-main-new]] shows a **draw-on-map UI** where the merchant clicks to define polygon vertices.
 - For distances, [[settings-geo-distances]] shows a **center-pin + radius UI**.
-- The **auto-heal step** that backfills missing `state` and `city_id` on saved addresses is also gated by the Google Maps key — without the key, the heal is skipped and addresses are saved with whatever fields the customer entered, no automatic coordinate enrichment (verify).
+- The **auto-heal step** that backfills missing `state` and `city_id` on saved addresses is also gated by the Google Maps key.
 
-Without a Google Maps API key, the merchant uses the platform's bundled country / region / city dropdowns. Polygons and distances still work — the underlying coordinate math doesn't depend on Google.
+Without a Google Maps API key, zone rules are limited to whole countries and post codes. Polygon and distance rules match on the address's **map coordinates**, which come from the storefront's map pin or address search (both need the store's Google Maps key, [[settings-cart-google-maps]]), from a chosen courier office or locker, or, before the shopper has given an address, from the visitor's location by IP. With the key, a saved address with post code, city and country but no coordinates is looked up by those values ([[customer-shipping-address-save-hooks]]); without it nothing is looked up, and there is no coordinate dataset of its own; an address without coordinates matches no polygon or distance rule.
 
-## Static country / region / city dataset
+## Where city and region rules get their data
 
-The country / region / city dropdowns are populated from CloudCart's bundled locale data (ISO 3166-1 / ISO 3166-2 codes plus city tables). Coverage is comprehensive for major countries; smaller towns may not have a dropdown entry. For those, the merchant can:
+There is no CloudCart list of settlements. A region, city or neighbourhood rule is picked through Google Places autocomplete (a city rule offers the places Google classes as cities, which includes villages). On save, the platform looks the picked place up in the **GeoNames** geographic service, by its map coordinates first and by its name second, and stores the place's first-level region code and its second-level area code (in Bulgaria, the municipality) with the rule. A city rule then matches an address in the same country and region, with the same locality name and the same area code. When the lookup finds no region for the place, the rule is saved but matches no address.
+
+A shopper's address gets the same codes when it is entered with the map or address search. For an area that is not a single settlement, the merchant can instead:
 
 1. Use the **post-code operation (11)** with the matching postal pattern — see [[geo-targeting-post-codes]].
 2. Use the **polygon operation (9)** to draw the area on a map — see [[geo-targeting-polygons]].
@@ -85,20 +87,6 @@ The geo-zone matching engine iterates each defined zone's rules at checkout / ca
 - Post-code — patterns table.
 
 For a merchant with hundreds of zones, iteration cost stays in the order of milliseconds. The full lookup cache invalidates on save so changes take effect immediately (verify).
-
-## Customer-group regionalisation example (wholesale only in EU)
-
-Setup:
-
-- Customer group "EU wholesale" with a region restriction → references zone "EU" (a zone containing all EU country rules).
-- Group has its own price list (lower prices).
-
-Result:
-
-- A logged-in customer in Germany → assigned to "EU wholesale" automatically → sees wholesale prices.
-- A logged-in customer in USA → falls back to default group → sees retail prices.
-
-The customer-group path persists across the customer's profile, which is why some merchants prefer it over a direct discount-region restriction.
 
 ## Where it applies
 

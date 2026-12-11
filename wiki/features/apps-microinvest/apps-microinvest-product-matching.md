@@ -7,7 +7,7 @@ aliases: ["Microinvest product matching", "compare_by", "Microinvest mapping tab
 tags: [apps, erp, microinvest, matching, mapping, import]
 plan_gates: []
 created: 2026-06-25
-updated: 2026-06-25
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -44,7 +44,7 @@ When **new products are added in Microinvest**, the Microinvest side must push t
 
 ### Deletion detection
 
-At import the platform compares the incoming Microinvest item ids against the stored `external_record_key`s for `integration = microinvest`; variants whose key is **no longer sent** are treated as removed-from-Microinvest (set inactive when `disable_missings` is ON — see [[apps-microinvest-settings]]). [[apps-microinvest-reset-import|Reset import]] drops exactly these mapping rows, then clears the `app_import` flag.
+At import the platform compares the incoming Microinvest item ids against the stored `external_record_key`s for `integration = microinvest`; variants whose key is **no longer sent** are treated as removed-from-Microinvest (set inactive when `disable_missings` is ON — see [[apps-microinvest-settings]]). Their quantity is not changed: it keeps the last value Microinvest sent. [[apps-microinvest-reset-import|Reset import]] drops exactly these mapping rows, then clears the `app_import` flag.
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Countdown discount editor", "Countdown form", "Countdown create form"
 tags: [marketing, discounts, countdown, editor]
 plan_gates: ["discount_global", "urgency_timers", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -32,10 +32,10 @@ From [[marketing-discounts]], click **+ Add discount** → **Countdown discount*
 - Write the **Description** (`countdown_description`) in a WYSIWYG editor — appears inside the checkout popup.
 - Pick a **Display effect** (`countdown_popup_effect`) — `confetti`, `fireworks`, or `school_pride` (Parade); nullable.
 - Click **Preview** to play the chosen animation inline in the admin form before saving.
-- Set **Maximum total uses** (`max_uses`) and **Maximum uses per customer** (`maxused_user`); unlimited via NULL.
+- Set **Global discount limit** (`max_uses`) and **Discount limit for customer** (`maxused_user`); each has an **Unlimited** switch.
 - Restrict to **Registered users only** (`only_customer`) — shown only when target = "Orders over"; defaults to OFF.
 - Restrict to selected **Customer groups** (`customer_groups[]`) when `customer_groups_target = no`.
-- Set **Start date** / **End date** (`date_start` / `date_end`) — the no-timer date-range block (no time-of-day picker).
+- Set **Start date** / **End date** (`date_start` / `date_end`) — dates only, no time of day.
 - Toggle **No expiration** (`no_expire`) to clear `date_end`.
 - Set the **Discount name** (`name`) — internal label + customer-facing totals row label.
 - Toggle the **Active** flag (`active`) — Active = the timer can fire; Inactive = configured but skipped.
@@ -46,7 +46,7 @@ From [[marketing-discounts]], click **+ Add discount** → **Countdown discount*
 - No Color settings, no "Discount amount in label" radio.
 - No `code` field — Countdown is auto-applied.
 - No **Save the discount on your order** switch.
-- No `timer_in_listing` / `timer_in_details` switches — the countdown renders via the dedicated checkout popup, not the listing-timer overlay.
+- No listing / product-page timer switches (`timer_list`, `timer_details`) — the countdown shows in its own checkout popup.
 
 ## Settings & fields
 
@@ -84,8 +84,8 @@ The Display effect block includes a **Preview** button — disabled until an eff
 
 | Field | Backend key | Validation |
 |-------|-------------|------------|
-| **Maximum total uses** | `max_uses` | Integer 1-100,000. NULL = unlimited. Counted on orders reaching the configured `discounts_used_statuses` (default: `paid`, `completed`, `fulfilled`) — see [[settings-statuses]]. |
-| **Maximum uses per customer** | `maxused_user` | Integer 1-100,000. NULL = unlimited. |
+| **Global discount limit** | `max_uses` | Integer 1-100,000. NULL = unlimited. Counted on orders reaching the configured `discounts_used_statuses` (default: `paid`, `completed`, `fulfilled`) — see [[discounts-lifecycle]]. |
+| **Discount limit for customer** | `maxused_user` | Integer 1-100,000. NULL = unlimited. |
 
 ### Registered users only
 
@@ -117,14 +117,14 @@ The save payload includes: `is_countdown: 1`, `countdown_discount: 1`, `type` (`
 ## Business rules
 
 - Saving a second Countdown is allowed — see [[countdown-discount-single-instance]].
-- On create the plan is checked (`discount_global`, `total_discounts`, and `urgency_timers` when a timer is switched on), the same on every path. If refused: HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* with the plans that include it. The Countdown type-picker card is not greyed out (only the **Discount code** (PRO) card is plan-gated). See [[marketing-discounts]] → Plan gates.
+- On create the plan is checked (`discount_global`, `total_discounts`), the same on every path; `urgency_timers` is not checked (the form has no timer switch). If refused: HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* with the plans that include it. The Countdown type-picker card is not greyed out (only the **Discount code** (PRO) card is plan-gated). See [[marketing-discounts]] → Plan gates.
 
 ## Related
 
 - [[marketing-discounts-countdown]] — hub.
 - [[marketing-discounts]] — parent feature.
 - [[customers-custom-groups]] — customer-group picker contents.
-- [[settings-statuses]] — `discounts_used_statuses` controls the counted statuses for uses.
+- [[discounts-lifecycle]] — `discounts_used_statuses` controls the counted statuses for uses.
 - [[discount-stacking-amount-by-target]] — what each target's amount comes off.
 
 ## Open questions

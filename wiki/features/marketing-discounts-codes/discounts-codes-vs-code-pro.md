@@ -7,7 +7,7 @@ aliases: ["Container codes vs Code PRO", "Which coupon engine", "Shared pool vs 
 tags: [marketing, discounts, coupons, container, code-pro, comparison]
 plan_gates: ["discount_multi_coupon", "discount-code-pro", "discount-code-pro-generator"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -37,8 +37,8 @@ This is a comparison aspect; the concrete fields are on each engine's own pages.
 | **Terms per code** | Its own percent only; target, dates and region come from the Container that wins at checkout (see [[discounts-codes-parent-terms]]). | Each code carries its **own** discount terms, regions, customer groups, and date windows. |
 | **Redemptions per code** | No limit: reusable until turned off or deleted. | Configurable per code via `max_uses` and `maxused_user`. |
 | **Code shape** | Hard-coded 10-char `[A-Z0-9]` (see [[discounts-codes-generator]]). | Length / range / random controls via [[marketing-discounts-code-pro-generator]]. |
-| **Batch cap per request** | The admin modal has no upper limit; JSON-API v2 generate takes up to 1,000 per call. | The admin generator caps **both** modes — random (code count) and range (span) — at the `discount-code-pro-generator` plan-feature value (default 5,000). JSON-API v2 caps random mode at 5,000 per call; its *range* path has no count cap. |
-| **CSV export** | Use the standard table-export of the codes listing. | Dedicated CSV export — see [[marketing-discounts-code-pro-export]]. |
+| **Batch cap per request** | At most 1,000 per generation in the admin modal, the Admin GraphQL API and JSON-API v2 alike; no total cap on codes. | The admin generator caps **both** modes — random (code count) and range (span) — at the `discount-code-pro-generator` plan-feature value (default 5,000). JSON-API v2 caps random mode at 5,000 per call; its *range* path has no count cap. |
+| **CSV export** | None on the codes list; the codes can be read through the JSON-API v2 ([[discounts-codes-api]]). | Dedicated CSV export — see [[marketing-discounts-code-pro-export]]. |
 | **Cart stacking** | Multiple Container codes can stack in one cart, up to the value of the winning Container (see [[discounts-codes-redemption]]). | Stand-alone code; entering one clears any Container codes in the cart. |
 
 ## Business rules

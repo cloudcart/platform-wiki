@@ -7,7 +7,7 @@ aliases: ["Viber DLR", "Viber delivery report", "Viber status mapping", "InfoBip
 tags: [marketing, channels, viber, dlr, status, webhook]
 plan_gates: ["viber_messages"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -56,9 +56,7 @@ The Viber channel uses the same status-vocabulary table as the other channels �
 
 ### Conditional-branching capabilities
 
-Viber is the **only channel besides Email** that exposes the `message_read` / `message_not_read` campaign-step conditions — because Viber's DLR includes a `SEEN` status. The campaign editor lets the merchant branch the funnel:
-
-> "If recipient saw the Viber → Step A; if they didn't see it → Step B (typically an SMS or Email fallback after a delay)."
+Viber's DLR includes a `SEEN` status, so the platform can tell a read Viber message from an unread one; Viber and Email are the channels whose steps accept the read condition (`message_read`). The campaign editor's condition block lists **Link was clicked** and **Email was opened** ([[campaigns-edit-step-3-conditions]]).
 
 The other available conditional, `link_clicked` / `link_not_clicked`, requires the message body to contain at least one URL. The platform shortens URLs and instruments them with click-tracking attribution params (`utm_medium=viber`) before send — see [[viber-channel-send-pipeline]].
 

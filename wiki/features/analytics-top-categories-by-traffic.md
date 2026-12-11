@@ -7,7 +7,7 @@ aliases: ["Categories by traffic", "Top categories by traffic", "Most visited ca
 tags: [analytics, ccanalytics, categories, traffic, top-categories-by-traffic]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 7
 ---
 # Categories by traffic
@@ -72,9 +72,9 @@ When ViewMore is capped at 1000 rows a banner shows above the table: *"This repo
 ### Export flow (modal / 2FA / queue)
 
 1. Click **Export** → ExportModal opens with *"Include comparison data (separate csv file)"* checkbox when compare ≠ `no`; else straight to 2FA.
-2. **CC2FaAction modal** ([[account-cc2fa]]) — 6-digit code (email/TOTP); auto-submits `cc` if 2FA off on account.
+2. **CC2FaAction modal** ([[account-cc2fa]]) — a code only while CloudCart's code step is on ([[csv-exports]]).
 3. POST `/admin/api/import-export/export_analytics` → toast *"The export is being processed. You will receive an email with the download link."*
-4. The export runs asynchronously, writes the CSV(s), and emails the merchant; the file lands in [[settings-import-history]].
+4. The export runs asynchronously, writes the CSV(s), and emails the merchant; the file lands in Settings → Files ([[settings-files-tabs]]).
 
 Export row limit: **150 000 rows**.
 
@@ -98,7 +98,7 @@ Each bucket carries a `device` (`mobile` or `desktop`, fallback `desktop`); the 
 
 ### Excluded admin traffic
 
-Visitor ids matching `/^admin-.*/i` are filtered out — admin-panel category previews do not pollute traffic metrics.
+Browsing while signed in to the store's admin is not counted ([[analytics-visit-counting]]).
 
 ### Subcategories vs parent categories
 

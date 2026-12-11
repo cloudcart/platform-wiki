@@ -7,7 +7,7 @@ aliases: ["Plan details access", "Plan details side panel", "Plan details full p
 tags: [plans, plan-details, plan-purchase, access, subscription]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 6
 ---
 # Plan details — access & variants
@@ -22,7 +22,7 @@ This aspect covers **how the [[plan-details]] screen is reached and which form i
 
 - **From [[plans]]**, clicking the **Choose** button on a plan card opens this screen as a side-panel (the URL doesn't change in panel mode).
 - **Direct URL** — `/admin/plans/{mapping}` opens the same view as a full page (e.g. `/admin/plans/cc-pro`, `/admin/plans/business`).
-- **From the profile dropdown's *Plan* badge** — the badge label "Plan: <current-plan>" links here for the merchant's current plan, where they can change billing cycle without changing plan.
+- **From the profile dropdown's *Plan* line** — *"Plan: <current-plan>"* opens the Plans side panel over the current screen with the store's own plan only (its plan details, billing cycles and **Proceed to checkout**), so the merchant can change billing cycle without changing plan. The address does not change.
 - **From plan-gate redirects** that need a plan-level upgrade (some funnels send the merchant straight to a specific plan's purchase page).
 
 URL pattern: `/admin/plans/{mapping}`, with the side-panel variant opened from the catalog using the same component.
@@ -35,7 +35,7 @@ When reached as `/admin/plans/{mapping}` (full URL) the screen is a normal page;
 
 ### Change billing cycle on the current plan
 
-Reaching the screen via the *Plan* badge for the current plan lets the merchant change billing cycle without changing plan — they land on their own plan's detail view.
+The *Plan* line of the profile dropdown opens the side panel with the store's own plan, so the merchant can change billing cycle without changing plan.
 
 ## What the merchant cannot do here
 
@@ -56,7 +56,7 @@ Reaching the screen via the *Plan* badge for the current plan lets the merchant 
 
 ### Currency follows the merchant's invoicing country
 
-Prices are displayed in the currency configured for the merchant's invoicing entity (BGN for BG-invoiced, EUR for DE-invoiced, etc.). The merchant cannot pick a currency — it's fixed by their company setup, the same setup that gates the recommendation blocks on [[plan-details-recommendations]].
+Prices are displayed in the currency configured for the merchant's invoicing entity (EUR for both BG- and DE-invoiced merchants). The merchant cannot pick a currency — it's fixed by their company setup, the same setup that gates the recommendation blocks on [[plan-details-recommendations]].
 
 ### Free-plan special-case for DE
 
@@ -72,7 +72,7 @@ When the merchant requests a plan that has no active priced billing variants (al
 
 ### Hidden features filter the breakdown view
 
-When the merchant uses this screen to *browse* a plan's feature breakdown (reached via the plan badge → "What does my plan include?"), features flagged as hidden for that plan in the central catalog don't render — instead of showing as a disabled ✗. Plan-tier enforcement of those features is on [[plan-gates]].
+When the merchant uses this screen to *browse* a plan's feature breakdown (for example the store's own plan, opened from the *Plan* line of the profile dropdown), features flagged as hidden for that plan in the central catalog don't render — instead of showing as a disabled ✗. Plan-tier enforcement of those features is on [[plan-gates]].
 
 ## Related
 

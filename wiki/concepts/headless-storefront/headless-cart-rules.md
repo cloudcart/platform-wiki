@@ -5,7 +5,7 @@ aliases: ["Headless cart", "Storefront API cart rules", "CartWarning", "INPUT_IG
 tags: [nitrogen, headless, storefront-api, cart, customizations, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -15,13 +15,13 @@ source_count: 4
 
 ## Definition
 
-What the Storefront API's cart mutations refuse, what they warn about, and how they decide who the buyer is. The cart is the platform's, so its pricing and limits are the classic storefront's. Two lists answer every mutation: `userErrors` for what failed, `warnings` for what succeeded without applying something.
+What the Storefront API's cart mutations refuse, what they warn about, and how they decide who the buyer is. The cart is the platform's, so its pricing and limits are the classic storefront's. It is still not the cart the theme's widgets show: those show the browser session's cart, which becomes the API cart only when the buyer follows `checkoutUrl` ([[headless-checkout-submit]]). Two lists answer every mutation: `userErrors` for what failed, `warnings` for what succeeded without applying something.
 
 ## Scope
 
 Covered:
 
-- Warnings, required and measured customizations, swaps, quantity, the 50-line rule, attributes, bundles.
+- Warnings, required and measured customizations, swaps, quantity, the 50-line rule and the 250-line cap, attributes, bundles.
 - Uploading a customization's file.
 - Who the buyer is, and discounts on the cart.
 
@@ -75,10 +75,13 @@ Measured types: `weight` and `length` take one number above zero; `square` takes
 - `cartLinesUpdate` at 0 removes the line.
 - A bundle's item, and a line fixed by an offer, keep their quantity: *"This line's quantity is set by its offer or bundle, so it cannot change; the line can be removed."*
 - The merchant's `cart_max_products` and `cart_max_quantity` apply on an add and on a raised quantity ([[settings-cart-limits-and-decrement]]). Lowering is always allowed.
+- An add for more than is in stock is `INVALID_QUANTITY`: *"This variant is out of stock."* when none is left; otherwise *"Only 3 available for this variant."* to a token with the `read_product_inventory` scope and *"Not enough of this variant is in stock."* to any other ([[headless-storefront-api-scopes]]). A cart line asking for more than is in stock, of a product not sold beyond stock, carries an `INSUFFICIENT_STOCK` warning whose `quantityAvailable` gives the pieces left, whatever the token's scopes.
 
 ### The 50-line rule
 
-The same as the classic storefront's: at 50 lines or more, no bundle goes in, and no new line of a variant the cart already holds (other customizations, an up-sell). Distinct variants are not capped by this rule. The message is en *"You have reached 50 cart items."*, bg *"Достигнахте лимит от 50 артикули в количката."*.
+The same as the classic storefront's: at 50 lines or more, no bundle goes in, and no new line of a variant the cart already holds (other customizations, an up-sell). The message is en *"You have reached 50 cart items."*, bg *"Достигнахте лимит от 50 артикули в количката."*.
+
+Since 23 November 2026 every cart, here and on the classic storefront ([[storefront-cart-actions]]), holds at most **250 lines**: no new line of any variant goes in, and a bundle only if all its lines fit. Quantities of lines already there still change. Same message, with 250.
 
 ### Attributes and bundles
 
@@ -92,11 +95,11 @@ For a `file` customization, the file goes first, the line second:
 1. `cartCustomizationFileUpload(customizationId, file)`, sent as `multipart/form-data` by the GraphQL multipart request specification. The file is checked on its contents.
 2. Send the returned `file.handle` as the customization's `value`.
 
-`ProductCustomization.fileUpload` gives `maxFileSize` (bytes, 0 for no limit), `allowedExtensions` and `allowedMimeTypes`. These are the store's limits, the same for every file customization.
+`ProductCustomization.fileUpload` gives the store's `maxFileSize` (bytes, 0 for no limit), `allowedExtensions` and `allowedMimeTypes`.
 
 - The codes are `FILE_TOO_LARGE`, `FILE_TYPE_NOT_ALLOWED`, and `THROTTLED` past 20 uploads a minute per visitor.
 - A handle is single use, bound to the store and the customization, and valid for 24 hours (`expiresAt`). An expired, used or foreign handle refuses the line with `INVALID`: upload again.
-- A line with a file is checked for stock and limits before the file moves, so a refusal keeps the handle. A refused bundle discards its files and asks for them again.
+- A refusal on stock or limits keeps the handle; a refused bundle discards its files.
 
 ### Who the buyer is
 

@@ -4,7 +4,7 @@ nav_path: "Entity → Shipping Provider → Cash on delivery"
 aliases: ["Shipping provider COD", "Cash on delivery shipping", "COD surcharge", "COD cap", "COD agreement number", "COD sync", "Automatic COD paid sync", "10000 BGN COD cap"]
 tags: [entity, shipping, couriers, providers, cod, cash-on-delivery, payments, multi-currency]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -14,7 +14,7 @@ source_count: 1
 
 ## Identity
 
-When the customer picks **Cash on delivery (COD)** as the payment method, the courier collects the cash on the merchant's behalf at delivery time. This changes three things relative to a paid-up-front order: the price the customer pays (carrier surcharge), what's allowed at checkout (per-currency cap), and what happens after delivery (automatic payment sync). Every COD-supporting Shipping Provider needs a configured **COD agreement number** plus the **COD-sync toggle** on its settings page (see [[shipping-provider-attributes]]).
+When the customer picks **Cash on delivery (COD)** as the payment method, the courier collects the cash on the merchant's behalf at delivery time. This changes three things relative to a paid-up-front order: the price the customer pays (carrier surcharge), what's allowed at checkout (per-currency cap), and what happens after delivery (automatic payment sync). Carriers with a COD agreement field (Econt) need it filled, and every COD-supporting Shipping Provider has the **COD-sync toggle** on its settings page (see [[shipping-provider-attributes]]).
 
 ## Aliases
 
@@ -51,7 +51,7 @@ The toggle's UI label:
 For COD to work end-to-end, the merchant must:
 
 1. **Have the carrier's COD agreement** — a contractual setup with the carrier's bank.
-2. **Configure the COD agreement number** in the carrier's settings (Econt's `cod_account` field, Speedy's equivalent, etc.).
+2. **Configure the COD agreement number** where the carrier's settings have one (Econt's agreement number, sent as `cod_account`). DPD Bulgaria (Speedy) has no such field: its cash on delivery runs on the contract of the connected account ([[apps-dpdbulgaria-speedy-settings]]).
 3. **Enable the COD-sync toggle** on the provider's settings page.
 
 ### Multi-currency COD conversion at API-call
@@ -64,15 +64,15 @@ Same pattern as the general pricing-model conversions (see [[shipping-provider-p
 
 ### COD-agreement validation against carrier client list
 
-Econt and Speedy verify the configured COD account against the merchant's registered carrier-side clients before each quote; outdated configs are silently dropped — the COD option simply disappears from checkout without an inline error in the admin UI. If the merchant changes their carrier-side client (e.g., new contract number), they must update the COD agreement field on the provider page.
+Econt verifies the configured COD account against the merchant's registered carrier-side clients before each quote; outdated configs are silently dropped — the COD option simply disappears from checkout without an inline error in the admin UI. If the merchant changes their carrier-side client (e.g., new contract number), they must update the COD agreement field on the provider page.
 
-### Cart Rules can add / remove COD surcharges
+### Cart Rules and COD
 
-[[apps-cart-rules]] can modify the COD-related shipping surcharge on qualifying carts. See [[shipping-provider-checkout-filters]] for the full Cart Rules override pattern.
+A [[apps-cart-rules|Cart Rule]] acts only as a discount: it neither adds nor removes a COD surcharge and does not hide the COD payment method ([[shipping-provider-checkout-filters]]).
 
 ## Where it appears
 
-- Per-carrier app pages — the **COD agreement number** field + **COD-sync toggle** live here (e.g., [[apps-econt]], [[apps-dpdbulgaria-speedy|Speedy]], [[apps-dpdbulgaria-speedy]], [[apps-cargus]]).
+- Per-carrier app pages — the **COD-sync toggle** lives here, and the **COD agreement number** where the carrier has one (e.g., [[apps-econt]], [[apps-dpdbulgaria-speedy]], [[apps-cargus]]).
 - [[settings-shipping]] — visible COD-enabled marker on each provider row.
 - [[settings-cart]] — Custom-method flat COD fee + global COD options.
 - [[orders-sync-cod]] — the post-delivery payment-status flip handler.
@@ -84,7 +84,7 @@ Econt and Speedy verify the configured COD account against the merchant's regist
 - [[shipping-provider]] — hub.
 - [[shipping-provider-attributes]] — where the COD agreement number + COD-sync toggle live.
 - [[shipping-provider-pricing-models]] — multi-currency conversions apply to COD as well.
-- [[shipping-provider-checkout-filters]] — Cart Rules can override COD surcharges.
+- [[shipping-provider-checkout-filters]] — the filters that decide which methods show; what Cart Rules change on the shipping line.
 - [[orders-sync-cod]] — the auto-paid handler.
 - [[orders-details]] — per-order payment view.
 - [[payment-provider]] — sister entity; the COD payment provider is what the customer actually selects.

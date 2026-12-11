@@ -4,7 +4,7 @@ nav_path: "Entity → Cart Rule → Evaluation"
 aliases: ["Cart Rule evaluation", "Cart Rule matcher", "Cart Rule matches and notifications", "AI-assisted construction"]
 tags: [entity, marketing, automation, discounts, rules-engine, evaluation]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -50,6 +50,8 @@ The Cart Rule matcher evaluates customer-level conditions against snapshot value
 - Lifetime spend: the stored figure shown as **Revenue** in the customer list (paid or completed orders, or fulfilled ones not cancelled, net of partial-return refunds).
 - The number of those orders.
 - A boolean `isGuest` (true when the customer's group equals the platform's "guest group").
+
+**Which record a guest is matched as.** Until a guest enters an email at checkout, the cart has no customer: the matcher uses an empty Guests-group customer with no orders and no spend. Once the email is entered, the cart is attached to the guest record for that email ([[customer-entity-lifecycle]]), so the order count and spend include every earlier guest order placed with that email. A shopper who later registers with that email keeps the same record, so the account's figures include those guest orders too. A registered email cannot continue as a guest; after signing in by the checkout code the account's own figures apply.
 
 The matcher does NOT see browsing history, session age, referrer, or device type. Guest customers are treated as a real customer for matching purposes, with the Guests group's `group_id`. A customer-group condition only matches the groups selected — there is no "not in" — so to reach guests and every group but VIP, select Guests and those groups. See [[cart-rule-rows-and-triggers]] for the full customer-level trigger taxonomy.
 

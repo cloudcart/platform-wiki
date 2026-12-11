@@ -5,7 +5,7 @@ aliases: ["COD surcharge on shipping", "Cash on delivery shipping fee", "COD cap
 tags: [shipping, cod, payment, checkout, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -15,11 +15,11 @@ source_count: 1
 
 ## Definition
 
-A **COD surcharge** is an extra amount added to the shipping quote when the customer's payment method is **Cash on Delivery**. It exists because COD is more expensive for the carrier (the courier handles cash, returns it to the merchant's bank, takes on the risk of refusal) and the merchant typically passes that cost to the customer.
+A **COD surcharge** is an extra amount charged when the customer's payment method is **Cash on Delivery**: either inside a courier's shipping quote or as a separate fee line. It exists because COD is more expensive for the carrier (the courier handles cash, returns it to the merchant's bank, takes on the risk of refusal) and the merchant typically passes that cost to the customer.
 
-CloudCart applies COD surcharges at **Step 5 of the cascade** ([[shipping-calc-cascade]]), AFTER the rate-model quote (Step 3) and category-rate split (Step 4), BEFORE the allowed-payment filter (Step 6). The surcharge logic differs sharply between custom methods and carrier integrations:
+The two paths differ sharply:
 
-- **Custom methods** ([[shipping-calc-rate-models]]) — the merchant sets a **flat COD fee** per method (often configured in [[settings-cart]] under the COD options, or in the method's per-method settings). The fee is added on top of the rate-row amount when payment = COD.
+- **Custom methods** ([[shipping-calc-rate-models]]) — a shipping method has no COD fee field of its own. A COD fee is set as a **fee** in the store's taxes: a tax rule without VAT, targeted at the Cash on Delivery payment method (and optionally at shipping methods and a geo zone), flat or percent ([[tax-fees-vs-vat]]). It is a separate fee line computed on the discounted goods before shipping, not part of the shipping price, so a free-shipping discount, which zeroes the shipping line, leaves this fee line in place.
 - **Carrier integrations** ([[shipping-calc-carrier-integrations]]) — the carrier's API includes the COD surcharge **directly in the quoted shipping price**. Speedy / Econt / Cargus add their COD margin to the base shipping rate. There is no separate "+ COD fee" line — the carrier-quoted number already contains it.
 
 Switching payment from COD to online (card, bank transfer, etc.) triggers a **re-quote** that drops the surcharge on both paths — see *Re-quote on payment-method switch* and the Contrasts below.
@@ -28,8 +28,7 @@ Switching payment from COD to online (card, bank transfer, etc.) triggers a **re
 
 Covered:
 
-- When COD surcharge applies (payment method = COD).
-- Custom-method flat-fee vs. carrier-integration carrier-quoted surcharge.
+- When the COD surcharge applies, and fee line vs. carrier-quoted surcharge.
 - The 10,000 BGN COD cap enforced by Econt + Speedy for BGN stores.
 - Re-quote on payment-method switch.
 - Why the COD-with-Econt and COD-with-Speedy options silently disappear above the cap.
@@ -43,8 +42,8 @@ Not covered here:
 
 ## Contrasts
 
-- **Custom-method flat fee vs. carrier-integration baked-in** — flat fee is a visible "+ X" on the merchant's method configuration; carrier-integration surcharge is invisible (rolled into the carrier's quoted price). The customer sees a single shipping number either way.
-- **Re-quote on switch vs. cached quote** — switching payment from COD to card on a carrier integration triggers a re-quote of the carrier API (the surcharge disappears). On custom methods, the platform just recomputes the rate-row amount + drops the flat fee — no API call.
+- **Fee line vs. carrier-integration baked-in** — the store's COD fee is its own line in the totals; a courier's COD charge is invisible inside its shipping price.
+- **Re-quote on switch vs. cached quote** — switching payment from COD to card on a carrier integration triggers a re-quote of the carrier API (the surcharge disappears). With a COD fee, the fee line is dropped; the shipping quote of a custom method does not change.
 - **10,000 BGN COD cap (Bulgaria) vs. no platform cap elsewhere** — Econt + Speedy enforce a 10,000 BGN cap for BGN stores. Above this, the COD option drops silently. Non-BGN stores have no platform-side cap; the carrier's own server-side rules apply.
 - **Surcharge vs. insurance** — both are extra amounts on top of base shipping, but insurance protects the parcel value (configured per-method or per-order) while COD surcharge compensates the carrier for cash handling. The carrier's API quotes them as separate fields; the platform stores them separately on the cart's shipping quote.
 
@@ -52,15 +51,7 @@ Not covered here:
 
 ### Custom-method COD fees
 
-For custom methods (`type = price`, `weight`, `price_and_weight`, `marketplace`):
-
-- The merchant configures a flat COD fee per method. The fee location is either:
-  - In [[settings-cart]] under the COD options (store-wide default for all custom methods).
-  - In the method's per-method settings on [[settings-shipping]] (override for one method).
-- When the customer picks COD at checkout, the flat fee is added on top of the rate-row amount: `quote = rate_row.amount + cod_flat_fee`.
-- When the customer switches away from COD, the flat fee is removed: `quote = rate_row.amount`.
-
-The merchant sees the COD fee as a separate field; the customer sees the combined number.
+A shipping method, custom or store-wide, has no COD fee setting. The COD fee is a **fee** in the store's taxes, targeted at the Cash on Delivery payment method ([[tax-fees-vs-vat]]). It shows as its own fee line, is computed on the discounted goods before shipping, and is added or removed when the customer switches to or from COD. The shipping quote itself does not change.
 
 ### Carrier-integration COD baked-in
 
@@ -88,12 +79,7 @@ For **non-BGN stores**, no platform-side cap applies. The carrier's own server-s
 
 ### Re-quote on payment-method switch
 
-When the customer changes payment method on the checkout form (COD → card or card → COD), the platform re-runs Steps 5–6 of the cascade:
-
-- **Step 5** — the COD surcharge is added or removed depending on the new payment method. For carrier integrations, this is a fresh `getQuotes` call.
-- **Step 6** — the allowed-payment-method filter re-runs. Methods whose allow-list no longer includes the new payment are dropped from the survivor list.
-
-**Cargus** specifically performs automatic re-quote on payment-method switch — documented as a notable carrier behaviour on [[shipping-calc-carrier-integrations]].
+Every payment pick on the checkout form, card or COD, asks the **chosen** courier for a fresh quote for the chosen service (a fresh `getQuotes` call): with cash on delivery the amount to collect is sent when the courier supports COD, and an online or wallet payment is quoted as prepaid. Only that one method is re-quoted; the list of shipping methods is not filtered again. The delivery row and the order summary then reload ([[checkout-step-payment]]). If the courier returns no price for the chosen service, the pick answers with the error *"Shipping quote service is invalid!"*.
 
 ### Why the COD path is operationally fragile
 
@@ -112,8 +98,7 @@ When a merchant reports "my COD doesn't work for big orders", the 10,000 BGN cap
 - [[shipping-calc-cascade]] — Step 5 sits inside the full cascade.
 - [[shipping-calc-rate-models]] — custom methods that use the flat-fee path.
 - [[shipping-calc-carrier-integrations]] — carrier integrations that bake the surcharge into the carrier's price.
-- [[settings-cart]] — store-wide COD options (default flat fee).
-- [[settings-shipping]] — per-method COD fee override.
+- [[tax-fees-vs-vat]] — the fee rule that carries a custom method's COD fee.
 - [[settings-payment-providers]] — COD payment-method configuration.
 - [[apps-econt]] / [[apps-dpdbulgaria-speedy|Speedy]] / [[apps-cargus]] — carrier-specific COD config.
 

@@ -3,11 +3,11 @@ type: feature
 nav_path: "Design → Modules → Engagement → Contact information"
 route_name: admin.storefront.widget
 route_path: /admin/storefront/widgets/contactInformation
-aliases: ["Contact information module", "contactInformation module", "Contacts page text", "Модул контактна информация", "Контакти - текст"]
+aliases: ["Contact information module", "contactInformation module", "Contacts page text", "Show contact form", "Показвай формата за контакти", "Показвай контакти", "Модул контактна информация"]
 tags: [design, modules, engagement, contact, contact-info]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -33,16 +33,16 @@ Clicking the card opens the side panel with the four settings below.
 - Toggle the secondary custom-information block (`show_custom_information` = yes / no).
 - Edit the **main contact prose** (`page_text`) — the typical place for address + phone + email + opening hours.
 - Edit the **secondary prose block** (`custom_information`) — useful as a second prose section.
-- Save / Reset / Cancel — standard module controls; success message *"Module successfully edited"*.
+- Save / Reset / Cancel — standard module controls; success message *"Widget successfully edited"*.
 
 ## Settings & fields
 
 | Field | Type | Validation | Default | What it controls |
 |-------|------|------------|---------|------------------|
-| `show_form` | Select (yes / no) | `in:yes,no` | `yes` | Whether the [[design-module-contact-form]] slot renders on the page (label: *"Show form"*) |
-| `show_custom_information` | Select (yes / no) | `in:yes,no` | `no` | Whether the **Custom information** rich-text block renders (label: *"Show custom information"*) — **also gates the contact details in the page's structured-data / microdata** (see Business rules) |
-| `page_text` | TinyMCE rich text | `char:0,3000` | empty | Main copy shown above the form — typically address + phone + email + opening hours + intro text |
-| `custom_information` | TinyMCE rich text | `char:0,3000` | empty | Optional second rich-text block (only rendered when `show_custom_information=yes`) |
+| `show_form` | Select (yes / no) | `in:yes,no` | `yes` | **Show contact form** (*Показвай формата за контакти*) — whether the [[design-module-contact-form]] renders on the `/contacts` page |
+| `show_custom_information` | Select (yes / no) | `in:yes,no` | `no` | **Show custom contact information** (*Показвай контакти*) — whether the custom block renders; also gates the contact details in the page's structured data (see Business rules) |
+| `page_text` | TinyMCE rich text | `char:0,3000` | empty | **Contact information text** (*Контакти*) — main copy shown above the form |
+| `custom_information` | TinyMCE rich text | `char:0,3000` | empty | **Custom contact information** (*Информация*) — second block, rendered only when `show_custom_information=yes` |
 
 **Allowed HTML tags in both rich-text fields:** `<b><a><p><br><s><em><hr><strong><small><code><kbd><samp><var><del><ins><cite><q><span><div><blockquote><ul><ol><li><font><pre><h1>` through `<h6>` — note `<img>` is NOT in the allowlist for either field. The merchant uploads contact graphics via the theme directly, not embedded here.
 
@@ -54,11 +54,11 @@ Universal — every theme that ships a `/contacts` page uses this module. Some t
 
 ### `show_form` controls the form, not the slot
 
-Setting `show_form = no` hides the [[design-module-contact-form]] from the rendered page. The form slot still exists in the template; it just renders empty. To re-enable the form, the merchant flips this back to `yes`.
+Setting `show_form = no` hides the [[design-module-contact-form]] on the `/contacts` page. The product-request window that a **Show as request** product opens (`/contacts/<product URL>`, [[product-status-actions-buy-button]]) does not read this switch: it shows the contact form in product-request mode whatever `show_form` is set to.
 
 ### `show_custom_information` also gates the contact microdata
 
-Beyond the visible Custom information block, this toggle also controls whether the store's contact details (**email**, **phone**, and the custom contact info) are emitted into the page's **structured data / microdata** — the schema.org `itemprop` contact markup. With `show_custom_information = no`, those contact `itemprop` values are dropped from the markup as well as from the visible block, so a merchant who hides the block also keeps their email / phone out of the page's structured data. Turn it on to expose the contact details to search engines via microdata.
+The `/contacts` page carries schema.org `Store` markup for search engines. Its name is the company name from Settings → Invoicing (or the store name when that is empty), and its description is the `page_text` (else the custom block, else the page's SEO description). With `show_custom_information = yes` the markup also carries the **email** — the store e-mail `site_email` from Settings → Store settings → Store Details ([[settings-general-store-details]]), not an address typed in the prose — the **phone** (`site_phone`, the company phone below) and the company **address**. With `no`, those three are left out. Map pins add their coordinates either way.
 
 ### Falls back to the company details on Settings → Invoicing when empty
 
@@ -70,11 +70,11 @@ The TinyMCE allowlist includes `<a>`, so `tel:` and `mailto:` links work in both
 
 ### Reset wipes everything
 
-Clicking **Reset module** restores the defaults: `show_form=yes`, `show_custom_information=no`, both rich-text blocks empty. There is no undo — the merchant has to re-paste any custom prose.
+Clicking **Reset widget** restores the defaults: `show_form=yes`, `show_custom_information=no`, both rich-text blocks empty. There is no undo — the merchant has to re-paste any custom prose.
 
 ### Localization
 
-`page_text` and `custom_information` are stored as single strings per instance. With the multi-language app installed, both accept per-language sub-keys via the TinyMCE language switcher; otherwise they're single-string. See [[multi-language]] for the merge behaviour.
+`page_text` and `custom_information` are stored as single strings per instance. With the Multilang app each language is a sister store with its own module settings, edited in that sister's admin ([[multi-language-sister-site-model]]).
 
 ## How it works (verified against backend)
 
@@ -82,13 +82,9 @@ Clicking **Reset module** restores the defaults: `show_form=yes`, `show_custom_i
 
 The platform module template under the theme templates. Themes may override at the theme's own override.
 
-### Storage
-
-One `front_widget` row keyed by mapping `contact.information`, JSON blob containing the four fields above. The `_default_settings` in the module class are merged in on every read (so adding a new field via a deploy doesn't break existing stored rows).
-
 ### Cache
 
-Save / Reset bump the per-site cache key via the platform cache helper — pages rendered afterwards rebuild; guests may get a cached page for up to 20 minutes ([[storefront-arch-caching-invalidation]]). See the storage / cache mechanics documented under [[design-modules-utility-storage]] (same pipeline applies to engagement modules).
+Save / Reset clear the store's page cache; guests may get a cached page for up to 20 minutes ([[storefront-arch-caching-invalidation]], [[design-modules-utility-storage]]).
 
 ### Sanitisation (commented out)
 
@@ -104,10 +100,9 @@ Some themes read `contactInformation → page_text` from the module facade and r
 - [[design-module-contact-google-map]] — sibling; the third block on the `/contacts` page.
 - [[settings-invoicing-issuer-block]] — the company address and phone this module falls back to.
 - [[design-themes]] — theme picks where `page_text` renders (some themes also drop it in sidebar / footer).
-- [[multi-language]] — per-language rich-text content via the `multylang` app.
+- [[multi-language]] — multi-language stores.
 
 ## Open questions
 
-- 📡 **Per-language `page_text` / `custom_information`.** With `multylang` installed, both fields accept per-language sub-keys. GraphQL-resolvable: query whether the `multylang` app is installed on this merchant's store.
 - ⏸️ **HTML sanitisation.** The `saveSettings` override that would sanitise HTML is commented out — submitted HTML is stored verbatim. (verify) whether the storefront applies any escape filter on render; the template uses `nofilter`.
 - ⏸️ **`<img>` in `page_text`.** Allowlist excludes `<img>` — the TinyMCE editor strips images on paste. (verify) whether the merchant can work around this by editing in HTML source view.

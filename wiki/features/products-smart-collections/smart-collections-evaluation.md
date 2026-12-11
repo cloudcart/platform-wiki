@@ -7,7 +7,7 @@ aliases: ["Smart Collections evaluation", "Smart Collections regeneration", "Sel
 tags: [products, collections, selections, async, jobs, status, regeneration]
 plan_gates: ["product_collections"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -49,18 +49,22 @@ When a regeneration finishes, the timestamp is written to `last_generated_at`. T
 
 ## Business rules
 
-### Three event sources trigger regeneration
+### Event sources that trigger regeneration
 
 The platform regenerates a collection's product list whenever any of these happen:
 
 1. **The collection itself changes** — name save, rule add / edit / delete, URL handle change. This is the most direct trigger and fires on every Save from the [[smart-collections-editor]].
-2. **A product changes** in a way that could affect membership — category change, price change, vendor change, tag change, property-value change, new / digital / featured flag change, or product create / delete. Every collection that could possibly match the changed product is re-evaluated. For very large catalogues with many smart collections, a bulk import can queue many regeneration jobs at once — see [[smart-collections-storefront-side-effects]] for the search re-index pressure.
+2. **A product changes** in a way that could affect membership — category change, price change, vendor change, tag change, property-value change, new / digital / featured flag change, or product create / delete. Every collection that could possibly match the changed product is re-evaluated. A bundle's own save re-checks no collection; bundles join or leave on the collection's next full run. For very large catalogues with many smart collections, a bulk import can queue many regeneration jobs at once — see [[smart-collections-storefront-side-effects]] for the search re-index pressure.
 3. **A discount is created or saved from its form, or the expiry sweep switches it off** — collections using it and every collection with a **Sale** rule are re-evaluated. The list's Active switch does not trigger this.
-4. **A nightly check at about 00:10 UTC** — re-evaluates a Sale collection whose stored list of active discounts no longer matches, which is when a discount with a future start date joins. Details on [[smart-collection-entity-discount-link]].
+4. **The discount's start and end days** — a discount's create or save schedules a sync at 00:05 store time on its first day and on the day after its last, so Sale and Discounts-rule collections change on the day the discount starts or ends. A nightly check at about 00:10 UTC also re-evaluates any such collection whose stored list of active discounts no longer matches. Details on [[smart-collection-entity-discount-link]].
+
+### Inactive products stay in the list
+
+The rules have no active / inactive criterion, so a product switched off stays in the collection's product list and in its product count on the list page. The `/selection/<slug>` page, like every storefront listing, shows only active products ([[product-visibility]]).
 
 ### Job completion time scales with catalogue size
 
-For typical catalogues, regeneration finishes in seconds. Large catalogues with many cross-references can take a few minutes — the Pending badge stays until the job finishes. The merchant should not panic about a Pending badge that lingers under five minutes; beyond that, suspect a stuck job.
+For typical catalogues, regeneration finishes in seconds. Large catalogues with many cross-references can take a few minutes — the Pending badge stays until the job finishes.
 
 ### Stuck-Pending recovery procedure
 
@@ -92,7 +96,7 @@ A collection with 10 rules and 100,000 candidate products runs a single regenera
 - [[smart-collections-list-view]] — where the Status badge is surfaced.
 - [[smart-collections-editor]] — the Save that flips Pending.
 - [[smart-collections-rule-builder]] — where rule edits originate from.
-- [[smart-collections-storefront-side-effects]] — the search re-index + storefront cache flush that fire alongside regeneration.
+- [[smart-collections-storefront-side-effects]] — the search re-index that fires alongside regeneration, and when guests see the new list (no full-page cache clear).
 - [[products-products]] — product edits that may trigger collection regeneration.
 - [[background-queue-inventory]] — adjacent background-queue patterns; useful context for jobs / queue troubleshooting.
 

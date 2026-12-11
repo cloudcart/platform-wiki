@@ -7,7 +7,7 @@ aliases: ["Analytics settings", "Analytics settings panel", "Analytics statuses 
 tags: [analytics, dashboard, settings, statuses, cache, ccanalytics]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ This aspect covers the per-merchant **Settings panel** behind the cog icon (top 
 
 ## Where to find it
 
-Cog icon at the top right of the Analytics dashboard (`/admin/analytics`). Opening it reveals the fields below. Settings are stored as merchant preferences (under the `cc_analytics` configuration group) — NOT in the analytics data store — and re-fetched on every dashboard load.
+Cog icon at the top right of the Analytics dashboard (`/admin/analytics`). Opening it reveals the fields below. Settings are stored as merchant preferences (under the `cc_analytics` configuration group) — NOT in the analytics data store — and re-fetched on every dashboard load. This panel is the only place for them: no screen under the Settings menu carries the analytics statuses.
 
 ## What the merchant can do here
 
@@ -35,7 +35,7 @@ Cog icon at the top right of the Analytics dashboard (`/admin/analytics`). Openi
 
 | Field | What it controls | Default |
 |-------|------------------|---------|
-| **Order statuses that will be included in the analyses** | Multi-select of order statuses (e.g., Paid, Completed, Pending, Authorized payment, Fulfilled). Only orders with the picked statuses count. The list cannot be empty (the multiselect has `canClear: false`). | The store's currently-used statuses (the statuses the store has actually applied to orders). |
+| **Order statuses that will be included in the analyses** | Multi-select of order statuses. Only orders with the picked statuses count. The list cannot be empty (the multiselect has `canClear: false`). | Paid, Completed, Pending, Authorized payment and Fulfilled, until the merchant saves another selection. |
 | **Please select a primary branch, which is most suitable for your business** | The store's industry (single-select from `site.industries`). Used for the industry-average comparison line — see [[analytics-overview-industry-compare]]. | The current `site.main_industry`. |
 | **Show devices** | Toggle — when ON, table boxes include a device breakdown column (desktop / mobile / tablet); when OFF, those columns are hidden. (Device values still depend on the 17-Jan-2023 cutoff — see [[analytics-overview-data-freshness]].) | ON |
 | **Show boxes sort** | Reveals the drag-and-drop list of boxes with per-box visibility toggles. Persisted in a 30-day cookie called `showSorting`. | OFF (cookie unset) |
@@ -63,9 +63,15 @@ When the merchant saves Settings, a new 32-character random `cacheHash` is gener
 | Industry-averages cache | Browser | 3600 s | On Settings save / industry change |
 | Each box's data | None server-side — every `/admin/api/analytics/dashboard/{box}` hit reads straight from the analytics store | n/a | The 32-char random `cacheHash` is appended to every box request so any saved Settings change invalidates browser-level HTTP / SW caches |
 
+### What the statuses picker lists
+
+The picker offers the built-in order statuses, the two shipping statuses (Not fulfilled, **Не е изпратена**, and Fulfilled, **Изпратена**) and the store's own custom order statuses ([[order-status-custom]]), less five payment-gateway statuses (chargebacked, disputed, timed out, failed, voided). Each status shows under the store's own name for it: a status renamed in [[settings-statuses]] appears here, and in each box's status chip, under the new name ([[settings-statuses-rename-mechanic]]). A custom status that is ticked counts like any other.
+
+Two statuses have a rule of their own. **Pending** counts only while the order is not fulfilled. **Fulfilled** counts a fulfilled order whatever its status, except a status the picker offers and the merchant left unticked; so with the default selection a fulfilled order that was later cancelled does not count.
+
 ### Statuses filter scope
 
-The statuses chosen here apply to the merchant's own dashboard numbers. They do NOT apply to the cross-store industry benchmark, which uses a fixed status set — see [[analytics-overview-industry-compare]].
+The statuses chosen here apply to the merchant's own dashboard numbers, except in the boxes built from separately-collected product and category data, which count a fixed status set and say so in a yellow alert on their Details pages (for example [[analytics-top-order-products-by-sales]], [[analytics-top-categories-by-sales]]). They do NOT apply to the cross-store industry benchmark, which uses a fixed status set — see [[analytics-overview-industry-compare]].
 
 ## Related
 

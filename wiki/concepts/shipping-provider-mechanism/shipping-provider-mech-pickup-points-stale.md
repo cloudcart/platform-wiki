@@ -1,12 +1,12 @@
 ---
 type: concept
 nav_path: "Concept → Shipping provider mechanism → Pickup points → Cache and stale pickup points"
-aliases: ["Stale pickup point", "Stale office", "Closed office picked", "Decommissioned locker", "Restored pickup point", "Saved office on address", "Pickup point cache", "Offices list cache", "Не можем да открием подходящ метод за доставка", "Затворен офис", "Несъществуващ локер"]
+aliases: ["Stale pickup point", "Stale office", "Closed office picked", "Decommissioned locker", "Restored pickup point", "Saved office on address", "Pickup point cache", "Offices list cache", "Office sync", "Pickup point sync daily", "Closed office removed", "Не можем да открием подходящ метод за доставка", "Затворен офис", "Несъществуващ локер"]
 tags: [shipping, couriers, providers, checkout, pickup-points, debugging, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
-source_count: 4
+updated: 2026-12-11
+source_count: 6
 ---
 
 > Part of [[shipping-provider-mechanism]]; aspect of [[shipping-provider-mech-pickup-points]].
@@ -15,29 +15,31 @@ source_count: 4
 
 ## Definition
 
-The offices / lockers shown at checkout come from a server-side cached copy of each carrier's registry, and the office / locker a customer picks is saved on their shipping address and restored on their next order. Both make a pickup point go "stale": a location the carrier closed can still be shown inside the cache window, or restored from a saved address and block the shipping step.
+The offices / lockers shown at checkout come from the platform's copy of each carrier's registry, synced daily, and the office / locker a customer picks is saved on their shipping address and restored on their next order. Both make a pickup point go "stale": a location the carrier closed can still be shown until the next sync, or restored from a saved address and block the shipping step.
 
 ## Scope
 
 Covered:
 
-- The server-side cache window for the offices / lockers list and "stale-office" tickets.
+- The daily sync of the offices / lockers list, the search cache, and "stale-office" tickets.
 - How the chosen pickup point persists on the saved address, and how a stale restored one blocks checkout with the generic red error.
 
 Not covered here: the picker itself, network coverage and the downstream flow — see [[shipping-provider-mech-pickup-points]].
 
 ## Contrasts
 
-- **Cache-window staleness vs. restored-address staleness** — the first shows a just-closed location in the live list; the second pre-selects a location the customer picked on an earlier order.
+- **Sync-window staleness vs. restored-address staleness** — the first shows a just-closed location in the live list until the next sync; the second pre-selects a location the customer picked on an earlier order.
 - **Bad typed address vs. stale restored pickup point** — both show the same red error; only the second clears by re-opening the picker and choosing a current office / locker.
 
 ## Where it applies
 
-### Server-side cache window
+### Daily sync and the search cache
 
-The list of offices / lockers shown at checkout is server-side cached (Econt's list is cached for 1 day; similar pattern across other carriers). When a carrier adds or closes a location, merchants and customers see the change within the cache window without anyone on the merchant side doing anything. This is intentional — calling the offices API per checkout would be both slow (network round-trip) and rate-limited by carriers.
+The offices / lockers shown at checkout come from the platform's own copy of each carrier's registry, not from a call to the carrier per checkout. A background task syncs that copy from the carrier **once a day**: the offices and lockers of Speedy, Econt, DPD Bulgaria, BOX NOW, Sameday, FAN Courier, ELS Logistic, Evropat, EuShipment, Cargus, ACS Courier, Rapido, Pigeon Express, [[apps-mpl|MPL]] and NextLevel. The same daily task refreshes the cities of Ultracep, NTC Logistics, Albanian Courier and MikMik, which list no offices. GLS syncs its points every 30 minutes ([[apps-gls]]).
 
-For "stale-office" support tickets ("I picked an office that turned out to be closed"), the answer is almost always that the carrier closed the office within the cache window and the customer caught the registry mid-update. (verify — exact cache TTL per carrier.)
+Each run of an office / locker list updates the points the carrier changed (address, hours, coordinates), adds new ones and removes the ones the carrier no longer lists, all in one step, so the list is never shown half-filled. A run that gets an empty answer from the carrier changes nothing and is retried an hour later. ACS Courier's list is replaced whole on each run.
+
+On most couriers a search in the office / locker picker is also cached for up to one day per search term. So a point the carrier closes or opens can take up to the next sync, plus the cache of a search made before it, to leave or reach the picker; nobody on the merchant side has to refresh anything.
 
 ### The chosen pickup point persists on the saved address — and a stale one can block checkout
 
@@ -55,8 +57,9 @@ That restore is normally a convenience, but it has a failure mode. If the **rest
 - [[shipping-provider-mechanism]] — hub.
 - [[shipping-calc-cascade-zero-match-debug]] — the "no shipping method available" debug walk; the stale restored pickup point is its customer-side cause.
 - [[checkout-step-shipping-pickup]] — storefront UI of the office/locker picker.
-- [[apps-econt]] — the documented 1-day offices-list cache.
+- [[econt-coverage-and-caches]] — Econt's offices and Econtomats list.
+- [[apps-gls]] — GLS points, synced every 30 minutes.
 
 ## Open Questions
 
-- ⏸️ Exact cache TTL for the offices / lockers list varies per carrier. Econt is documented at 1 day; others not yet verified.
+None.

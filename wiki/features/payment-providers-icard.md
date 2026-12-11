@@ -7,7 +7,7 @@ aliases: ["iCard", "iCard payment gateway", "iCard BG"]
 tags: [paymentproviders, payment-providers, icard, card-gateway, bulgaria]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-22
+updated: 2026-12-11
 source_count: 0
 ---
 # iCard
@@ -33,7 +33,7 @@ The page's breadcrumb reads "Payment providers → iCard". The route is `/admin/
 - Set per-method **min order amount** + per-country availability via [[settings-payment-providers]] common fields.
 
 What the merchant **cannot** do here:
-- Issue refunds from CloudCart — refunds happen in the iCard merchant portal.
+- Refund a payment by an amount other than the whole payment from CloudCart — the platform's iCard refund is full-amount only.
 - Change the supported card networks — iCard accepts what iCard's contract permits.
 - Bypass 3DS — Visa / Mastercard / Maestro on iCard ALWAYS go through 3DS Secure (issuer policy).
 
@@ -73,9 +73,9 @@ This is why the integration has FOUR key-related fields (private key + public ke
 
 All Visa / Mastercard / Maestro transactions through iCard go through 3D Secure 2.x. The merchant cannot disable this — it's enforced by card-network policy and iCard's gateway.
 
-### Refunds via iCard portal
+### Refunds from the order
 
-CloudCart does NOT expose a refund button for iCard transactions. The merchant logs into the iCard merchant portal and issues refunds there. After a refund on iCard's side, the merchant manually marks the CloudCart order as refunded via [[orders-payment-refund]].
+A completed iCard payment shows the **Refund** button on the order's Payment row. The platform sends iCard a refund for the whole payment amount; when iCard accepts it the payment becomes **Refunded**, and a refusal shows iCard's message. On a returnable order the button opens the return modal, where a full return refunds the card the same way ([[orders-payment-refund]], [[orders-payment-refund-provider-matrix]]). A partial amount is refunded in the iCard merchant portal.
 
 ### Permission
 
@@ -86,7 +86,7 @@ Standard payment-providers permission scope. Configuring iCard requires the merc
 - [[settings-payment-providers]] — payment methods landing page (iCard appears as a row).
 - [[payment-providers]] — payment providers hub.
 - [[orders-payment-mark-paid]] — after iCard confirms, the order is marked paid.
-- [[orders-payment-refund]] — refunds are processed in iCard's portal, then mirrored in CloudCart.
+- [[orders-payment-refund]] — the Refund button that sends the iCard refund.
 - [[payment-providers-cloudcart-pay]] / [[payment-providers-borica-way4]] / [[payment-providers-mypos]] — alternative card gateways for Bulgarian stores.
 
 ## How it works

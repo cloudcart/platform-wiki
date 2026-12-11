@@ -7,7 +7,7 @@ aliases: ["Receipt surfaces", "Where is the receipt", "View receipt link", "Orde
 tags: [orders, receipt, surfaces, history, notifications]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 > Part of [[orders-receipt]]. See the hub for the other aspects (eligibility, numbering, rendering).
@@ -20,7 +20,7 @@ Explains **where the receipt actually appears** for the merchant and the custome
 
 ## Where to find it
 
-[[orders-details]] → **Order history** section → entry labelled *"Order receipt #&lt;number&gt;"* (`order.history.order_receipt_number`) → the number renders as a clickable link (the only clickable element in that history row, `target="_blank"`) that opens the receipt PDF in a new tab.
+[[orders-details]] → **Order history** section → entry **Receipt sent** (*Изпратена е касова бележка*), which reads *"Receipt number # &lt;number&gt;"* (*"Касова бележка № &lt;number&gt;"*) → the number renders as a clickable link (the only clickable element in that history row, `target="_blank"`) that opens the receipt PDF in a new tab.
 
 Route behind the link: `/admin/orders/receipt/{order_id}/{output?}` where `output` is `I` (inline, default) or `D` (download).
 
@@ -28,12 +28,12 @@ The history entry (and therefore the link) only appears when an Invoicing provid
 
 ## What the merchant can do here
 
-- Open the order on [[orders-details]] → scroll to **Order history** → click the *"Order receipt #&lt;number&gt;"* number.
+- Open the order on [[orders-details]] → scroll to **Order history** → click the *"Receipt number # &lt;number&gt;"* number.
 - The PDF opens in a new tab (inline output): view in the browser, save to disk via the browser's PDF save action, or print directly.
 
 ### Customer also receives it automatically
 
-While an invoicing provider is active, three customer emails carry the receipt PDF (*order-receipt.pdf*) as an **attachment** whenever the order already qualifies for one: the **new order** confirmation, the **order status change** email and the **order shipped** email. The invoice PDF rides along the same way. There is no per-template switch and no payment-method filter: an order paid by card or by cash on delivery is treated alike. The merchant does not trigger it; whether each email is sent at all is set on [[settings-statuses]] and the store's notification settings.
+While an invoicing provider is active and the [[apps-n18-audit]] app is installed, three customer emails carry the receipt PDF (*order-receipt.pdf*) as an **attachment** whenever the order already qualifies for one (without the N18 Audit app no receipt is produced, so none is attached — [[orders-receipt-eligibility]]): the **new order** confirmation, the **order status change** email and the **order shipped** email. The invoice PDF rides along the same way. There is no per-template switch and no payment-method filter: an order paid by card or by cash on delivery is treated alike. The merchant does not trigger it; whether each email is sent at all is set on [[settings-statuses]] and the store's notification settings.
 
 ### No "Send receipt to customer" action surface
 
@@ -51,7 +51,7 @@ There is no per-order setting that controls whether the receipt link appears —
 ## Business rules
 
 - **One surface in admin** — the Order-history link is the sole admin entry point. There is intentionally no header-toolbar button (contrast [[orders-invoice]] / [[orders-credit]], which both have toolbar actions).
-- **Clicking the link is a pure read** — it does NOT email the customer and writes no new [[orders-history]] row. The only history row associated with the receipt is the synthetic `order_receipt_sent` row written once, at first generation (see [[orders-receipt-numbering]]).
+- **Clicking the link is a pure read** — it does NOT email the customer and writes no new [[orders-history]] row. The only history entry associated with the receipt is the synthetic `order_receipt_sent` entry, built each time the history is shown from the receipt's number and date, not stored (see [[orders-receipt-numbering]]).
 - **Customer-email is decoupled from the merchant click** — the customer's copy arrives (if configured) as the status-change email attachment, which may have fired long before the merchant ever opens the link.
 - **Provider-gated link** — if the active provider returns null for this order at click time, the route returns HTTP 404; see [[orders-receipt-eligibility]].
 

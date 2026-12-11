@@ -7,7 +7,7 @@ aliases: ["Footer settings module", "Footer layout", "Footer configuration", "Fo
 tags: [design, modules, layout, footer]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -70,10 +70,10 @@ Besides the merchant's text and links, the footers of the classic themes, and th
 |---|---|---|
 | The store's copyright text | **Footer copyright** in [[settings-general-store-details]] | Yes. |
 | **Онлайн магазин От CloudCart** / *ECommerce website By CloudCart* | The CloudCart credit | Hidden with **Show CloudCart information in the footer**, on plans with the `brand_removal` feature ([[settings-general-store-details]]). |
-| **При възникване на спор, свързан с покупка онлайн, можете да ползвате сайта ОРС** (the online dispute resolution notice) | A platform text in the visitor's language. "сайта ОРС" links to the European Commission's consumer redress site, in the visitor's language where it offers one, otherwise in English | No: no setting, module or text field holds it. |
+| **При възникване на спор, свързан с покупка онлайн, можете да ползвате сайта ОРС** (the online dispute resolution notice) | The storefront translation string `global.opc_html`, in the visitor's language. "сайта ОРС" links to the European Commission's consumer redress site, in the visitor's language where it offers one, otherwise in English | Its wording is edited on [[settings-translations]] like any storefront label. There is no switch that hides it. |
 | **Упражни правата си!** / *Exercise Your Rights!* link to `/gdpr`, with "Powered by CloudCart" | Shown only while the GDPR app is active ([[apps-gdpr-overview]]) | Only by switching the app off. |
 
-Which of these a footer template prints, and where, is the theme's choice (verify per theme).
+Every classic theme prints the ОРС line, in every footer template it ships (both footer templates of the Knowledge Freedom and Motivation families), and the checkout footer prints it too; picking another footer template here moves it, it does not remove it. Where in the bottom bar each line sits is the theme's layout. The Motivation footers print no payment-method icon row, and the Motivation themes do not offer the icon picker for page-builder blocks and menu items.
 
 ### Footer text and links are separate modules
 

@@ -5,7 +5,7 @@ aliases: ["Discount evaluation order", "Discount priority", "Quantity tier", "Up
 tags: [marketing, discounts, stacking, priority, evaluation, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -19,7 +19,7 @@ When multiple discounts could match the same cart, CloudCart evaluates them in a
 
 The implicit evaluation order:
 
-1. **One product discount per line**, the first that fits: up-sell offer, cross-sell offer, bundle price, Quantity tier, otherwise the cheapest active row among Fixed and no-code Flat or Percent. Product-level discounts on one line never add up.
+1. **One product discount per line**, the first that fits: up-sell offer, cross-sell offer, bundle price, Quantity tier, otherwise the cheapest active row among Fixed and no-code Flat or Percent. Product-level discounts on one line do not add up, with one exception: a reached Quantity tier whose discount has `code_apply` on (as a discount saved from the admin form has) also takes off the saving of the variant's active Fixed or no-code Flat/Percent discount ([[quantity-discount-stacking]]). The stored row decides whether a no-code Flat or Percent reaches the line: a variant with no active row gets none in the cart ([[discount-stacking-product-rows]]). The amount is worked out at that moment: a Percent takes its percent off the line's current price, a Fixed sets the row's price.
 2. **A line-level code** on the reduced amount, subject to `code_apply` (see [[discount-stacking-code-apply]]).
 3. **Cart Rules** ([[cart-rule]]) — conditions see the total after steps 1 and 2; product-level reductions land on the lines. See [[discount-stacking-cart-rules-interaction]].
 4. **Order-level discounts**, each on that same subtotal: no-code Orders over, Orders-over code, Countdown, payment-method discount, cart-level Cart Rule. These kinds do not exclude each other.
@@ -29,13 +29,7 @@ One order can carry one product discount per line, one code or a set of Containe
 
 ## Scope
 
-Covered:
-
-- The 5-step implicit evaluation chain.
-- The limits on Countdown (checkout uses one) and on Quantity (one per product).
-- The `order_over` winner-selection rule among several eligible no-code Flat / Percent discounts, and the threshold boundaries.
-- The shipping-discount resolution path (one per cart, first-match-wins).
-- The cumulation-vs-stacking distinction (line level compounds; order level shares one subtotal).
+Covered: the 5-step chain, the Countdown and Quantity limits, the Orders-over winner and thresholds, the one-shipping-discount rule, and how line and order levels combine.
 
 Not covered here:
 
@@ -46,12 +40,9 @@ Not covered here:
 ## Contrasts
 
 - **Stacking vs. cumulation** — "stacking" means multiple discounts apply to the same cart. On one line they compound: a 10% code on a line already 20% off takes 10% off the discounted price, unless `apply_regular_price` is on. Order-level discounts are calculated on the subtotal after line reductions and share that one base among themselves.
-- **Stacking vs. priority** — stacking decides WHETHER multiple discounts apply. Priority decides in WHAT ORDER the engine evaluates them. CloudCart has the implicit chain above but does NOT expose a user priority field on Discounts.
-- **Implicit Discount priority vs. explicit Cart Rule `sort_order`** — Discounts have a hard-coded chain; the merchant cannot reorder. Cart Rules expose `sort_order` per rule.
+- **Stacking vs. priority** — stacking decides WHETHER multiple discounts apply; priority decides in WHAT ORDER they are evaluated. Discounts follow the fixed chain above; Cart Rules expose `sort_order` per rule.
 
 ## Where it applies
-
-The chain governs every discount-attachment moment on the platform:
 
 - **Storefront cart updates** — adding / removing items, changing quantities, applying a code.
 - **Storefront submit** — the snapshot frozen onto the [[order|Order]].

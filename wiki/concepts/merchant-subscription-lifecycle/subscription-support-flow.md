@@ -1,12 +1,12 @@
 ---
 type: concept
 nav_path: "Concept → Merchant subscription lifecycle → Support flow (where merchants self-serve)"
-aliases: ["Subscription support flow", "Where do I see my subscription", "Profile dropdown billing entries", "Owner-only profile entries", "Subscription self-serve URLs", "12 merchant subscription questions", "Subscription support cheat sheet"]
+aliases: ["Subscription support flow", "Where do I see my subscription", "Profile dropdown billing entries", "Owner-only profile entries", "Subscription self-serve URLs", "12 merchant subscription questions", "Subscription support cheat sheet", "Моите абонаменти", "Плащания / Карти", "Фактури", "Търговски профил", "Избери план"]
 tags: [billing, subscription, support, navigation, lifecycle, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
-source_count: 4
+updated: 2026-12-11
+source_count: 5
 ---
 
 > Part of [[merchant-subscription-lifecycle]]. See the hub for the other aspects (states, renewal-retry, expiration, cancellation, feature packs, payment methods, invoices).
@@ -15,7 +15,7 @@ source_count: 4
 
 ## Definition
 
-A support-agent cheat sheet for "the merchant asked me something about their CloudCart subscription — where do I send them?". Every paid subscription surface is reached via the **top-right profile avatar dropdown** (owner-only entries) or a paywall redirect from an over-limit action. This page maps each of the 12 most-asked merchant questions to the exact URL + button label + screen-level wiki page so the support agent can guide the merchant precisely.
+A support-agent cheat sheet for "the merchant asked me something about their CloudCart subscription — where do I send them?". Every paid subscription surface is reached via the **profile menu** at the bottom of the left menu (owner-only entries) or a paywall redirect from an over-limit action. This page maps the 12 most-asked merchant questions to the exact URL, button label and screen page.
 
 ## Scope
 
@@ -45,12 +45,12 @@ All gated on `serverSettings('user.is_owner')`:
 
 | Dropdown entry | Routes to | What it shows |
 |----------------|-----------|---------------|
-| **Choose plan** | `/admin/plans` ([[plans]]) | Plan catalog with the period switcher + Choose buttons. |
-| **My subscriptions** | `/admin/details/subscriptions` ([[subscriptions]]) | 9-column list of every paid recurring item — plan, packs, apps, services, themes. |
-| **Billing / Cards** | `/admin/details/billing` ([[details-billing]]) | Transaction history (charge-by-charge); the *Payment method* button in the header opens the [[billing-cards|card panel]]. |
-| **Invoices** | `/admin/details/invoices` | List of issued invoice PDFs with Download links. See [[subscription-invoices]]. |
-| **Offers** | `/admin/offers` ([[offers]]) | Offers from CloudCart and from CloudCart partners: open, pay, accept or decline. |
-| **Merchant profile** | merchant profile screen | Profile / preferences. |
+| **Choose plan** („Избери план“) | `/admin/plans` ([[plans]]) | Plan catalog with the period switcher + Choose buttons. |
+| **My subscriptions** („Моите абонаменти“) | `/admin/details/subscriptions` ([[subscriptions]]) | 9-column list of every paid recurring item — plan, packs, apps, services, themes. |
+| **Billing / Cards** („Плащания / Карти“) | `/admin/details/billing` ([[details-billing]]) | Transaction history (charge-by-charge); the *Payment method* button in the header opens the [[billing-cards|card panel]]. |
+| **Invoices** („Фактури“) | `/admin/details/invoices` | List of issued invoice PDFs with Download links. See [[subscription-invoices]]. |
+| **Offers** („Оферти“) | `/admin/offers` ([[offers]]) | Offers from CloudCart and from CloudCart partners: open, pay, accept or decline. |
+| **Merchant profile** („Търговски профил“) | `/admin/merchant` | Profile / preferences, invoice details. |
 
 ### The 12 most-asked merchant questions — cheat sheet
 
@@ -70,13 +70,13 @@ The numbering matches the canonical 12 questions covered across the cluster.
 
 7. **How does renewal work?** → Daily pipeline + a pre-billing e-mail 7 days ahead (promised by Terms §11.5) + manual **Renew** on [[subscriptions]]. See [[subscription-renewal-retry]].
 
-8. **What happens if my card fails?** → 5-attempt retry with 2 / 3 / 4 / 5 day gaps; 1-month grace; [[expired-subscription]] takeover on day ~30 for plan subscriptions. See [[subscription-renewal-retry]] + [[subscription-expiration]].
+8. **What happens if my card fails?** → 3 attempts on days 0, 3 and 7 after the renewal date; for a plan subscription the [[expired-subscription]] takeover locks the admin from the first failed attempt; the subscription expires 10 days after the renewal date (long-term contracts get 1 month). See [[subscription-renewal-retry]] + [[subscription-expiration]].
 
 9. **How do I cancel?** → [[subscriptions]] → **Cancel**. Soft — access kept until `next_billing_date`. No proration, no refund (Terms §11.2, §11.13). See [[subscription-cancellation]]; for prices in EUR without VAT, refunds and the turnover rule see [[terms-of-use-billing-renewal]].
 
 10. **What happens when my plan expires?** → [[expired-subscription]] takeover; allowlist of accessible screens; recovery via Renew or new plan. See [[subscription-expiration]].
 
-11. **How do I switch plans?** → [[plans]] → *Choose `{plan name}`* on the target card. No proration — full new term; feature packs survive — see [[subscription-feature-packs]]. LTA merchants cannot switch from the UI.
+11. **How do I switch plans?** → [[plans]] → *Choose `{plan name}`* on the target card. A full new cycle starts that day and the unused days of the old plan are credited against its price — see [[subscription-plan-change-credit]]. Feature packs survive — see [[subscription-feature-packs]]. LTA merchants cannot switch from the UI.
 
 12. **Plan vs Feature pack vs App vs Service vs Theme?** → All five share the same lifecycle; differ in `model_type`, purchase entry, and Cancel side effects. See [[subscription-feature-packs]] + [[subscription-cancellation]].
 
@@ -92,7 +92,7 @@ The numbering matches the canonical 12 questions covered across the cluster.
 
 ### Screens accessible during the [[expired-subscription]] takeover
 
-When the plan subscription is Expired, the merchant can ONLY reach: [[subscriptions]], [[details-billing]], [[billing-cards]], [[billing-invoicing]], `/admin/details/invoices`, `/admin/offers`, `/admin/details/contracts`, `/admin/settings/*`, `/admin/payment-providers/*`, the takeover itself, and sign-in / logout. Everything else (products, orders, customers, marketing, analytics, dashboard, apps) bounces back to the takeover. See [[subscription-expiration]] for the takeover mechanics.
+While the plan subscription is Past due or Expired, the merchant can ONLY reach: [[subscriptions]], [[details-billing]], [[billing-cards]], [[billing-invoicing]], [[plans]], `/admin/details/invoices`, `/admin/offers`, `/admin/details/contracts`, `/admin/settings/*`, `/admin/payment-providers/*`, their own account, the takeover itself, and sign-in / logout (full list on [[expired-subscription-redirect]]). Everything else (products, orders, customers, marketing, analytics, dashboard, apps) bounces back to the takeover. See [[subscription-expiration]] for the takeover mechanics.
 
 ## Related
 
@@ -101,6 +101,7 @@ When the plan subscription is Expired, the merchant can ONLY reach: [[subscripti
 - [[subscription-renewal-retry]] — what to tell a merchant about renewals + the manual Renew button.
 - [[subscription-expiration]] — what to tell an Expired-plan merchant.
 - [[subscription-cancellation]] — what to tell a merchant who wants to cancel.
+- [[subscription-plan-change-credit]] — what to tell a merchant who changes plan mid-period.
 - [[subscription-feature-packs]] — what to tell a merchant who hit a feature limit.
 - [[subscription-payment-methods]] — what to tell a merchant whose card is expiring / failing.
 - [[subscription-invoices]] — what to tell a merchant who needs an invoice PDF.

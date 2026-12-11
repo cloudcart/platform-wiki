@@ -7,7 +7,7 @@ aliases: ["Row settings", "Page Builder rows", "Page Builder row settings", "Ful
 tags: [marketing, pages, builder, rows, layout, mobile]
 plan_gates: ["storefront_builder"]
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -28,7 +28,8 @@ Open the page in the builder: `/admin/marketing/pages/builder/{page_id}`. A row'
 - **+ Добави нов ред** (Add new row): pick a column layout for a new row, placed where the button is.
 - Per row: *Row settings*, *Copy row*, *Reorder row* (drag handle to move the row up or down) and *Remove row*.
 - **+ Добави нов модул** (Add new widget), at the bottom of each column, opens the block picker.
-- Per block: *Edit widget*, *Copy widget*, *Reorder widget* and *Remove widget*. The reorder handle drags a block within its column, to another column, or into another row.
+- Per block, on smaller round buttons of the same kind as the row's: *Edit widget* (the same pencil as *Row settings*), *Copy widget*, *Reorder widget* and *Remove widget*. The reorder handle drags a block within its column, to another column, or into another row. *Edit widget* opens the block's settings with **Откажи** / **Запази**.
+- A removed row or block comes back by opening an earlier version in **История на промените** and publishing it ([[landing-pages-builder-rules]]); every change, removals included, is auto-saved as a version.
 - The page-level **Header** and **Footer** switches show or hide the store's header and footer on this page.
 
 ## Settings & fields
@@ -65,14 +66,18 @@ A normal row sits inside the store's centred content area, so it follows **Grid 
 ### Device visibility (**Покажи в**)
 
 - Empty (**Избери**): every screen.
-- **desktop**: shown from 768 px screen width up (tablets and computers), hidden on phones.
+- **desktop**: shown from 768 px screen width up (768 px itself counts as desktop), hidden on phones.
 - **mobile**: shown only below 768 px.
 
-768 px is the storefront grid's standard breakpoint (verify on themes that change it). A row set to desktop is the usual reason a block "is missing on mobile".
+The switch uses the theme's standard grid classes, so it follows that grid's breakpoint; a hidden row is still in the page's HTML, only not shown. A row set to desktop is the usual reason a block "is missing on mobile".
+
+Two rows with the same place on the page, one set to desktop and one to mobile, each holding its own block (for example an **Изображения** block with a different image), show a different version per device.
+
+768 px is the row switch only: column widths switch at 992 px, and **Grid settings** ([[design-module-grid-settings]]) use their own breakpoint.
 
 ### Columns stack on narrower screens
 
-Column widths apply from 992 px up; below that the columns of a row stack at full width, in order. **Размени колоните за настолна версия** swaps the two columns only from 992 px up; on phones they keep their order.
+Column widths apply from 992 px up; below that the columns of a row stack at full width, in order. Rows are always output in their order on the canvas, on every screen; nothing in the builder moves a later row above an earlier one. A column with no block is output as an empty column with no content. **Размени колоните за настолна версия** swaps the two columns only from 992 px up; on phones they keep their order.
 
 ### Row settings are part of the draft until published
 
@@ -90,3 +95,4 @@ Saving the row settings panel updates the canvas and auto-saves a draft. Shopper
 ## Open questions
 
 - Breakpoints on a theme that overrides the standard storefront grid. (verify)
+- How many products per row a showcase block shows on phones when its own per-row value is higher than the theme's phone layout. (verify)

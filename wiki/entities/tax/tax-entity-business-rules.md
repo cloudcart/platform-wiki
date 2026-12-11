@@ -5,7 +5,7 @@ aliases: ["Tax business rules", "Tax constraints", "Tax export limitations", "No
 tags: [entity, taxes, fees, business-rules, constraints]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -45,7 +45,7 @@ Deleting a Tax / Fee rule does NOT retroactively affect existing orders (because
 
 ### No dedicated tax-breakdown CSV export
 
-There is no per-tax-line CSV endpoint for accountant-friendly tax breakdowns. The merchant can export Orders via [[orders-export]] (the tax breakdown appears as columns), but a per-tax-line CSV (one row per applied tax per Order) is **not** exposed. The workaround is to use the per-Order Invoice PDF / XML export via [[orders-invoice]].
+There is no per-tax-line CSV endpoint for accountant-friendly tax breakdowns. The Orders export ([[orders-export]]) has no tax breakdown: one **Tax** column with the taxes added on top of the prices (fees, and VAT when prices are entered without VAT) (filled on the order's first row) and a **VAT %** column with each line's VAT rate ([[orders-export-csv-schema]]); a per-tax-line CSV (one row per applied tax per Order) is **not** exposed. The per-order invoice is a PDF ([[orders-invoice]]).
 
 ### OSS threshold tracking is manual
 
@@ -57,7 +57,7 @@ Only ONE VAT rule per [[geo-zone]] is allowed. Attempting to save a second VAT-t
 
 ### Reverse-charge has no single toggle
 
-There is no single *"Enable B2B reverse charge"* toggle on the entity. The merchant configures a zero-rate VAT rule and relies on VIES validation (see [[tax-entity-vat-validation]]). The `without_vat_reasons` text field is where the merchant types the legal wording printed on the invoice when reverse-charge applies.
+There is no single *"Enable B2B reverse charge"* toggle on the entity. No zero-rate VAT rule is needed either: a valid VIES result for a buyer in another EU country takes the VAT off the order (see [[tax-entity-vat-validation]]). The `without_vat_reasons` text field is where the merchant types the legal wording printed on the invoice when reverse-charge applies.
 
 ### No `created_at` / `updated_at` on the parent row
 
@@ -96,7 +96,7 @@ A few terms appear in legacy support tickets but are NOT real:
 - [[settings-taxes]] — the form whose validators enforce these rules.
 - [[settings-cart]] — `invoicing_address`, `checkout_validate_company_vat`.
 - [[orders-export]] — the order export that approximates a tax-breakdown CSV.
-- [[orders-invoice]] — the per-order PDF / XML invoice export.
+- [[orders-invoice]] — the per-order PDF invoice.
 - [[tax]] — entity hub.
 
 ## Related

@@ -7,7 +7,7 @@ aliases: ["Banned IP formats", "IPv4 IPv6 ban", "CIDR support banned IP", "IP un
 tags: [settings, security, ban, ip, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -60,13 +60,13 @@ The check uses the IP that the framework's request-IP resolution returns, which 
 
 ### No VPN / proxy / fraud-service detection
 
-The platform does NOT integrate with any VPN / proxy / fraud-detection service (no IPQS, MaxMind, Spamhaus, etc.). The blocklist is a pure static list of IP literals — a determined fraudster who switches to a VPN or rotating proxy reaches a new IP on each attempt and will not be matched. For higher-grade defence pair this list with Cloudflare's bot management / firewall rules at the [[settings-domains]] level, which can block whole subnets, geographies, and detected proxies.
+The platform does NOT integrate with any VPN / proxy / fraud-detection service (no IPQS, MaxMind, Spamhaus, etc.). The blocklist is a pure static list of IP literals — a determined fraudster who switches to a VPN or rotating proxy reaches a new IP on each attempt and will not be matched. The edge in front of the store is run by CloudCart and has no merchant settings ([[settings-domains-edge-security]]).
 
 ## Related
 
 - [[settings-banned-ip]] — hub.
 - [[settings-domains]] — Cloudflare firewall layer that CAN block subnets / geographies / detected proxies.
-- [[apps]] — Cloudflare integration (separate site-level IP blocking).
+- [[settings-domains-edge-security]] — the edge in front of the store; no merchant settings.
 
 ## Open questions
 

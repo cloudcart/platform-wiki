@@ -7,7 +7,7 @@ aliases: ["Order discounts", "Top order discounts", "Most used order discounts",
 tags: [analytics, ccanalytics, orders, discount, top-order-discounts]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 9
 ---
 # Order discounts
@@ -20,7 +20,7 @@ It is paired with [[analytics-top-order-product-discounts]] — that sister box 
 
 ## Where to find it
 
-Sidebar → **Analytics** dashboard. The box title is **"Order discounts"** (the BG localisation in `bg.json` is left as the English string). In the default sort (`navigationSort: 23`) it appears nested under the **Product discounts** parent; the merchant can flip the order via Settings → Analytics → Dashboard layout.
+Sidebar → **Analytics** dashboard. The box title is **"Order discounts"** (the BG localisation in `bg.json` is left as the English string). In the default sort (`navigationSort: 23`) it appears nested under the **Product discounts** parent; the merchant can flip the order via the box sort list of the Analytics settings panel.
 
 From the box, the merchant can click a discount name to **edit the discount** (`/admin/marketing/discounts/edit/:id`, only for non-deleted, non-manual discounts), **View more →** for per-order usage history, or **See details** for the full paginated table.
 
@@ -55,12 +55,12 @@ This box has the **most reduced toolbar** of any top-N box. The dashboard box it
 - **Date range picker** — re-fetches; capped by `cc_analytics.compare_range` (default 12 months).
 - **Compare select** and **Group select** — both **HIDDEN** on this box. Even when the dashboard compare selector is set to "previous period", Details / ViewMore ignore it; and ViewMore is a flat per-order trail, not a time-bucketed chart.
 - **Export link** — goes **directly to 2FA modal** (no ExportModal — there's no compare option to ask about); hidden without `reports.reports_export`.
-- **Status-filter alert** — permanent yellow alert: *"Data is visualized according to the default statuses in Settings and cannot be changed → Paid, Completed, Pending, Authorized payment, Fulfilled"*. **Misleading on THIS box** — changing Settings → Analytics → Order statuses DOES affect it. See Business rules.
+- **Status-filter alert** — permanent yellow alert: *"Data is visualized according to the default statuses in Settings and cannot be changed → Paid, Completed, Pending, Authorized payment, Fulfilled"*. **Misleading on THIS box** — changing Order statuses in the Analytics settings panel DOES affect it. See Business rules.
 - **Force-limit banner** — *"This report shows up to {total} results…"*; fires when Details is capped at 1000 rows.
 
 ### Export flow (no compare modal)
 
-Export **bypasses the ExportModal** (compare is hard-locked to `no`) and goes straight to the **2FA modal** ([[account-cc2fa]]) — 6-digit email/TOTP code, auto-submitted if 2FA is off. A single CSV is then generated asynchronously, the merchant emailed a download link, and the file appears in [[settings-import-history]]. Export row limit: **150 000**.
+Export goes straight to the **2FA modal** ([[account-cc2fa]]), then a single CSV is generated asynchronously, the merchant is e-mailed a download link, and the file appears in Settings → Files ([[settings-files-tabs]]) (limit **150 000** rows).
 
 ### Client-side 60-second cache
 
@@ -68,17 +68,17 @@ The dashboard box caches its result (keyed by route + box + date range + compare
 
 ## Settings & fields
 
-The box has no settings of its own. Its only inputs are the page-wide **date range**, **Compare** (locked to `no` on Details / View More), and **Group** (not applicable). The one external setting that affects it is the order-status list under Settings → Analytics — see Business rules.
+The box has no settings of its own. Its only inputs are the page-wide **date range**, **Compare** (locked to `no` on Details / View More), and **Group** (not applicable). The one external setting that affects it is the order-status list in the Analytics settings panel — see Business rules.
 
 ## Business rules
 
 ### Status filter IS merchant-configurable for this box
 
-Unlike the by-sales product/category/brand boxes (and its own sister [[analytics-top-order-product-discounts]], which use a hardcoded ingest-time status filter), this box honours the merchant's **Settings → Analytics → Order statuses** choice. The default fallback (when the choice is empty/invalid) is **Paid, Completed, Pending+not_fulfilled, Authorized payment, Fulfilled**. So changing that setting DOES affect this box — the permanent yellow alert claiming statuses "cannot be changed" is incorrect here. This is a meaningful asymmetry: changing the setting affects Order discounts but not Product discounts.
+Unlike the by-sales product/category/brand boxes (and its own sister [[analytics-top-order-product-discounts]], which use a hardcoded ingest-time status filter), this box honours the merchant's **Order statuses in the Analytics settings panel** choice. The default fallback (when the choice is empty/invalid) is **Paid, Completed, Pending+not_fulfilled, Authorized payment, Fulfilled**. So changing that setting DOES affect this box — the permanent yellow alert claiming statuses "cannot be changed" is incorrect here.
 
 ### Discount name resolution
 
-The display name is built conditionally: a discount with no name shows `Manual discount` (`order.Manual_discount`); with a code it shows `"{name} ({code})"` (e.g. "Summer sale (SUMMER20)"); without a code just `"{name}"` (global discounts). A renamed discount shows its **most recent** name even for older orders.
+The display name is built conditionally: a discount with no name shows `Manual discount` (`order.Manual_discount`); with a code it shows `"{name} ({code})"` (e.g. "Summer sale (SUMMER20)"); without a code just `"{name}"` (global discounts). Rows are one per discount, not per code: a Code PRO discount with many generated codes is a single row, showing one of its codes in brackets. A renamed discount shows its **most recent** name even for older orders.
 
 ### Compare-disabled for Details and View More
 
@@ -94,7 +94,7 @@ Deleting a discount does not filter its orders out of the box. Orders that used 
 
 ### "Sales" = order count
 
-One row exists per `(order, discount)` pair (no per-line splits), so "Sales" is the number of **orders** that applied the discount; mobile/desktop are direct counts of those orders (verify).
+One row exists per `(order, discount)` pair, so "Sales" is the number of **orders** that applied the discount.
 
 ### Empty state, Top-N, and caps
 
@@ -103,12 +103,11 @@ Stores with no discount usage show a "No data" placeholder (new merchants withou
 ## Related
 
 - [[analytics]] — parent hub.
-- [[analytics-top-order-product-discounts]] — sister box for **product-level** discounts (similar structure).
+- [[analytics-top-order-product-discounts]] — sister box for product-level discounts.
 - [[analytics-details]] / [[analytics-full]] — generic Details / View More sub-screens.
 - [[discount]] / [[discount-code]] — entities.
-- [[marketing-discounts]] — admin screen where these discounts are created/edited.
-- [[discount-stacking]] — how multiple discount rules interact on a single order.
-- [[settings-statuses]] — defines the order statuses included.
+- [[marketing-discounts]] — where the discounts are edited.
+- [[analytics-overview-settings]] — the statuses this box follows.
 
 ## Open questions
 

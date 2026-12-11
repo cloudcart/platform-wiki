@@ -3,7 +3,7 @@ type: entity
 aliases: ["Payment status lifecycle", "Payment transitions", "Payment status flow", "Authorize then capture", "Жизнен цикъл на плащане", "Преходи на платежен статус"]
 tags: [orders, payments, entity]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -51,11 +51,11 @@ initiated → requested → authorized → completed (merchant clicked Capture)
 ### Shape 3 — manual / offline payment (COD, bank transfer)
 
 ```
-pending → completed (merchant clicks "Mark as paid")
-        ↘ cancelled (order cancelled before payment received)
+requested → completed (merchant clicks "Mark as paid")
+          ↘ cancelled (order cancelled before payment received)
 ```
 
-- The platform creates the order with payment `pending`. No gateway round-trip.
+- The platform creates the order `pending` and its payment `requested` (shown as "Заявена"). No gateway round-trip.
 - When the cash / bank transfer is received, the merchant manually flips to `completed` via [[orders-payment-mark-paid]].
 
 ### Refund path (universal)
@@ -72,7 +72,7 @@ For any in-flight payment (`pending`, `requested`, `authorized`), the **Sync** a
 
 ### Initial state on order creation
 
-When a new order is created with an online-payment provider, the payment record is created with status `initiated`. When the gateway accepts the redirect request, it flips to `requested`. The customer's gateway interaction drives subsequent transitions. For manual / offline payment orders, the initial state is `pending`.
+When a new order is created with an online-payment provider, the payment record is created with status `initiated`. When the gateway accepts the redirect request, it flips to `requested`. The customer's gateway interaction drives subsequent transitions. For Cash on delivery and bank-transfer orders the payment starts as `requested`, the order as `pending`.
 
 ## Where it appears
 

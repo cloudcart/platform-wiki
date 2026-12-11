@@ -4,7 +4,7 @@ nav_path: "Entity → SEO Meta → Section defaults"
 aliases: ["SEO meta section defaults", "marketing-seo-meta Vue page", "5 section meta cards", "Missing sections in Vue page", "Single Save SEO meta", "No SERP preview"]
 tags: [entity, seo, marketing, meta-tags, vue]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -41,7 +41,7 @@ The new Vue version of [[marketing-seo-meta]] exposes **5 sections only**: Home,
 | **Character counter** | NONE in the Vue rewrite. The fields are plain text inputs with no length cap and no character counter. Google's ~60-character title / ~160-character description guidance is documentary only — merchants who type 300-character titles save them unchanged, and Google truncates at render time. |
 | **Length validation** | NONE — the platform does not warn or truncate. |
 | **Merge tags / variables** | NONE on per-section fields. `{{store_name}}` and other merge tags would render as literal text. The per-section fields are plain literal strings; `{$name}` / `{$price}` substitution applies only to per-entity SEO Spinner variations (see [[seo-meta-fields]]). |
-| **Per-language** | Yes — each saved value is for the active storefront language at save time. To edit meta for a different language, switch the storefront language in [[settings-translations]] and re-visit this page. See [[seo-meta-multilang-storage]]. |
+| **Per-language** | Yes — each saved value is for the active storefront language at save time. To edit meta for a different language, switch the storefront language in [[settings-general-language|Settings → General → Storefront language]] and re-visit this page. See [[seo-meta-multilang-storage]]. |
 | **Per-theme** | Yes — each saved row is tied to the active storefront theme at save time. |
 | **Plan gate** | NONE — included with every plan. |
 | **Permission** | `marketing.seo` API permission group (verify). |
@@ -55,7 +55,7 @@ The new Vue version of [[marketing-seo-meta]] exposes **5 sections only**: Home,
 ## Where it appears
 
 - [[marketing-seo-meta]] — the Vue page itself. Single Save button at the page level.
-- [[settings-translations]] — manages the storefront language switch. To edit the 5 section meta values for a non-default language, the merchant switches the storefront language here, then returns to [[marketing-seo-meta]] and re-types the values.
+- [[settings-general-language]] — the storefront language switch. To edit the 5 section meta values for a non-default language, the merchant switches the storefront language here, then returns to [[marketing-seo-meta]] and re-types the values.
 - [[seo-handling]] — the concept hub mentions this Vue page as the high-impact subset of the 16-section SEO translation namespace.
 
 ## Related
@@ -66,7 +66,7 @@ The new Vue version of [[marketing-seo-meta]] exposes **5 sections only**: Home,
 - [[seo-meta-multilang-storage]] — per-language and per-theme row format for the per-section translation rows saved here.
 - [[seo-meta-per-entity]] — per-entity overrides win over the section default.
 - [[marketing-seo-meta]] — the page itself.
-- [[settings-translations]] — language switching.
+- [[settings-translations]] — the storefront text overrides.
 - [[seo-handling]] — concept hub for the 10 SEO surfaces.
 
 ## Open Questions

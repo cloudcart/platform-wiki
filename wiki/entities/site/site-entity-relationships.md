@@ -4,7 +4,7 @@ nav_path: "Entity → Site → Relationships"
 aliases: ["Site relationships", "Store relationships", "Site belongs to Account", "Site has many", "Site ownership", "Site not movable", "Site not cloneable", "Active plan drives gates", "Връзки на магазина"]
 tags: [multistore, entity, core, relationships]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -28,14 +28,14 @@ This aspect covers **what the Site owns and what owns it** — the belongs-to / 
 
 A Site:
 
-- **Belongs to one** [[account|Account]] — the merchant's billing identity. Standard accounts own exactly one Site (a multilang setup is the exception — see [[site-entity-tenancy-resolution]]).
+- **Belongs to one** [[account|Account]] — the merchant's billing identity. One account can own one or more Sites (listed under **My stores** on the CloudCart account); multilang sister sites are Sites of the same account — see [[site-entity-tenancy-resolution]].
 - **Has one active** [[plan|Plan]] — drives every plan-gate check via [[plan-gates]].
 - **Has many** [[domain|Domains]] — one primary plus zero-or-more aliases plus the always-present `<handle>.cloudcart.net` subdomain.
 - **Has many** [[staff-member|Staff members]] — the merchant + any moderators who can log into the admin panel.
 - **Has many** of EVERY business entity — [[product|Products]], [[customer|Customers]], [[order|Orders]], [[cart|Carts]], [[discount|Discounts]], [[category|Categories]], [[vendor|Vendors]], [[invoice|Invoices]], [[webhook|Webhooks]], [[api-key|API Keys]], [[apps|Apps]], [[campaign|Campaigns]], [[subscriber|Subscribers]], etc.
 - **Has many** [[backup|Backups]] (when the backups subscription is active) — daily snapshots of all the above. See [[site-entity-maintenance-data]].
 - **Has many** [[import-task|Import Tasks]] in the audit log, all scoped to this Site.
-- **Belongs to one** issuer company — the CloudCart legal entity invoicing this Site (BG / DE / etc.), set at signup based on country. Drives which [[plan|Plans]] appear in the catalog (country-specific vs global).
+- **Belongs to one** issuer company — the CloudCart legal entity invoicing this Site (BG / DE / etc.). It is held on the owner's CloudCart account and set by CloudCart; the store's country and the invoice details do not change it. Drives which [[plan|Plans]] appear in the catalog (country-specific vs global). The Bulgarian issuer (CloudCart Bulgaria) files under EIK 206004146 — the same company as the Terms of Use contracting party, „КлаудКарт“ АД, whose name and address are on [[platform-terms-of-use]].
 
 ### A Site is NOT
 

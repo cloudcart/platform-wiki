@@ -5,7 +5,7 @@ route_path: /selection/{slug}
 themes_using: [all]
 tags: [storefront, selection, smart-collection, listing, curated]
 created: 2026-06-08
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -15,7 +15,7 @@ source_count: 4
 
 A **selection** is a rule-driven (smart) collection of products; to include specific products the merchant uses a **Products** rule (see [[smart-collections-rule-types]]), there is no separate hand-picked list. Each selection has its own URL of the form `/selection/<url_handle>` and renders as a product listing scoped to the products in that selection.
 
-Selections are CloudCart's equivalent of "Shopify collections" — the merchant builds them via [[products-smart-collections]] (also reachable as the "Smart collections" admin screen) and surfaces them from menus, banners, or page-builder blocks. Use cases: "Summer sale 2026", "New arrivals", "Bestsellers under 50 BGN", "Curated gift ideas".
+Selections are CloudCart's rule-based product collections — the merchant builds them via [[products-smart-collections]] (also reachable as the "Smart collections" admin screen) and surfaces them from menus, banners, or page-builder blocks. Use cases: "Summer sale 2026", "New arrivals", "Bestsellers under 50 EUR", "Curated gift ideas".
 
 The page reuses `products/list.tpl` — the same template as [[products-list]] — with the listing scope set to the selection's products. The page heading shows the selection's name instead of "Products".
 
@@ -23,7 +23,6 @@ The page reuses `products/list.tpl` — the same template as [[products-list]] �
 
 - **Route name**: `selection`
 - **Route path**: `/selection/{slug}`
-- **Controller**: the selection controller, the request handler
 - **Middleware**: `uuid_generate`, `subscriber_uuid`, `TSStatistic:selection`
 
 If the URL slug does not match the current `url_handle`, the controller 301-redirects to the canonical URL. If the slug resolves to no selection, the controller 404s with `sf.global.err.page_not_found`.
@@ -32,24 +31,26 @@ If the URL slug does not match the current `url_handle`, the controller 301-redi
 
 1. The selection controller resolves the slug via the smart-collection model's filter scope. Returns the active selection or 404.
 2. Sets the filter module's "current selection" so the page heading and breadcrumbs reflect the selection's name.
-3. Reads the current customer's group (the platform code or the platform's guests-group ID — see [[customer-group]]).
-4. Calls `$this->loadProducts('collection', ['collection_ids_' . $groupId => $selection->id])` — the abstract listing pipeline scopes to products in this selection **resolved for this customer group**. (Selections can be customer-group-specific via [[products-smart-collections]] rules.)
-5. Returns the platform code — the same template as [[products-list]].
+3. Reads the shopper's customer group (a signed-in customer's own group, otherwise the guests group — see [[customer-group]]).
+4. Loads the collection's products **as resolved for that customer group**, through the same listing pipeline as every product listing. (A collection whose **Discounts** or **Sale** rule matches group-limited discounts has a product set per customer group; no rule names a group itself, see [[products-smart-collections]].)
+5. Renders the shared product-listing template, the same as [[products-list]].
 
 ## What the customer sees
 
 - **Breadcrumb** — "Home → <Selection name>" (the breadcrumb module surfaces the selection in the trail).
-- **Page heading** — the selection's name (the template prioritises the platform code over the generic products title).
+- **Page heading** — the selection's name (shown instead of the generic products title).
 - **Sort dropdown** + **Per-page dropdown** + **Filter sidebar** — all behave identically to [[products-list]].
 - **Product grid** — paginated products in the selection (scoped to the customer group).
 - **Pagination** — same as [[products-list]].
 
-The selection's description / image / SEO meta are honoured if the merchant set them (verify — depends on whether the selection model exposes those fields and the template renders them; observed in `flair`'s `products/list.tpl` only category/vendor headers exist, not selection headers).
+The page shows the collection's name as its heading in the themes that have a title block for it; the collection's description and image are not shown on the page. The description (set through the Admin API, not in the admin modal) is used only as the page's share description in the Open Graph and Twitter tags; the share image is the store's own share image or logo ([[smart-collections-editor]]).
 
 ## Storefront behaviour
 
 - Identical AJAX behaviour to [[products-list]] — filter / sort / pagination changes swap content via AJAX.
-- **Customer-group scoping**: when a logged-in customer belongs to a group, the selection's product set may differ from the guest version (smart-collection rules can reference group). The page therefore varies per customer — caching at the HTML level must be customer-group-aware.
+- **Which members show**: the same conditions as every product listing apply on top of the collection's membership — the product is active, not a draft, not hidden, inside its publish window, available in the shopper's geo-zone, and (unless sold-out products are listed) in stock ([[product-visibility]]). A member that fails one of them is left out of the page.
+- **Full-page cache**: guests get the page from the platform's full-page cache (up to 20 minutes, kept separately per customer group and geo-zone); signed-in customers always get it fresh ([[storefront-arch-caching-invalidation]]).
+- **Customer-group scoping**: when a logged-in customer belongs to a group, the selection's product set may differ from the guest version when a Discounts or Sale rule matches discounts limited to customer groups. The page therefore varies per customer group.
 
 ## JavaScript behaviour
 
@@ -64,8 +65,8 @@ The selection's description / image / SEO meta are honoured if the merchant set 
 | Aspect | Where to configure |
 |--------|--------------------|
 | Selection name, slug, products (rules, including a Products rule) | [[products-smart-collections]] |
-| Customer-group scope (which groups see the selection) | [[products-smart-collections]] — group rules |
-| Selection's SEO title / description / canonical | [[products-smart-collections]] (verify) |
+| Customer-group difference in the product set | [[products-smart-collections]] — via Discounts / Sale rules and the discounts' customer groups |
+| Selection's SEO title / description / canonical | the collection's SEO title (else its name) is the page `<title>`, its SEO description the meta description, its canonical URL the page's canonical — [[smart-collections-editor]] |
 | Whether the selection appears in the storefront menu | [[design-navigation]] |
 | Filter sidebar / sort / per-page in the listing | [[design-modules]] → Products filters module (shared across all listings) |
 | Promote a selection on the home page | [[design-modules]] → Products showcase module (`showcaseProducts`) can target a selection |
@@ -73,14 +74,13 @@ The selection's description / image / SEO meta are honoured if the merchant set 
 ## Theme variations
 
 - All themes render `products.list` for this route — the structure is consistent with [[storefront-category]] / [[products-list]].
-- Some themes (verify per theme) inject a selection-header block (image + description) at the top of the listing similar to a category header — this is theme-specific.
 - See [[storefront-themes-catalog]].
 
 ## Known issues / by-design vs bug
 
 - **By design**: the selection page reuses `products/list.tpl` — every cosmetic tweak made for [[products-list]] applies here.
 - **By design**: scoping by customer group means the same `/selection/{slug}` URL can return different product sets for different customers — analytics / SEO scrapers see the guest-group version.
-- **By design**: a renamed selection's old slug 301-redirects to the new canonical URL.
+- **By design**: a renamed selection's old slug 301-redirects to the new canonical URL for 30 days, without a row on the 301 Redirects screen ([[seo-301-redirects-auto-tracking]]).
 - **By design**: a deleted / unpublished selection 404s with the page-not-found message.
 - See [[storefront-known-issues]] for cross-page bugs.
 
@@ -102,6 +102,4 @@ The selection's description / image / SEO meta are honoured if the merchant set 
 
 ## Open questions
 
-- Whether selections expose an SEO meta editor in [[products-smart-collections]] — and whether the storefront emits per-selection canonical tags.
-- Whether the selection's name / description / image render as a header block in the base `flair` theme — the observed template only shows category and vendor header blocks.
-- How customer-group-specific selections interact with the platform edge cache layer (see [[platform-rate-limits]]) — is the cache key keyed on the customer group?
+- None at present.

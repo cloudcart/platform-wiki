@@ -3,11 +3,11 @@ type: feature
 nav_path: "Design → Modules → Others (Други) → Top bar (Горна част) → Promo bar (Промо лента)"
 route_name: admin.storefront.widgets
 route_path: /admin/storefront/widgets
-aliases: ["Promo bar module", "Promobar module", "htmlLine", "extra.htmlLine", "HTML line module", "Top bar module", "Промо лента", "Модул промо лента"]
+aliases: ["Promo bar module", "Promobar module", "htmlLine", "extra.htmlLine", "HTML line module", "Top bar module", "Промо лента", "Модул промо лента", "Активен от", "Активен до", "Бутон в промо лентата", "Позиция спрямо навигацията"]
 tags: [design, modules, navigation, header, promo, marketing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -25,16 +25,16 @@ The bar can be SCHEDULED via `From` / `To` dates, so the merchant can pre-config
 
 | Surface | Location |
 |---------|----------|
-| Storefront slot | Top of the page (above header) by default; bottom on themes using `header-two` template (configurable) |
+| Storefront slot | Top of the page, above the header. On the `header-two` header template the bar sits under the navigation (see [[design-module-promobar-display-rules]]) |
 | Admin edit card | Sidebar → **Дизайн → Модули** (`/admin/storefront/widgets`) → tab **Други** (Others) → group **Горна част** (Top bar) → card **Промо лента** |
 
 The module key is `extra.htmlLine`; the instance name is `htmlLine`. There is one instance per store.
 
-Every built-in theme that has the bar puts it in the **Горна част** group of the **Други** tab, beside the other top-of-page modules (see [[design-modules-cross-tabs-groups]]).
+Every built-in theme that has the bar puts it in the **Горна част** group of the **Други** tab, beside the other top-of-page modules (see [[design-modules-cross-tabs-groups]]). Which themes ship the card: [[design-module-promobar-display-rules]].
 
 ## Aspect pages
 
-- [[design-module-promobar-display-rules]] — when the bar hides itself (schedule window, empty text, empty button text, audits), UTC date handling, the close cookie, and theme-specific placement.
+- [[design-module-promobar-display-rules]] — when the bar hides itself (schedule window, empty text, audits), UTC dates, the close control and cookie, placement per header, phones, the checkout page, and which themes ship the bar.
 
 ## What the merchant can do here
 
@@ -46,7 +46,7 @@ Every built-in theme that has the bar puts it in the **Горна част** gro
   - Set the button text (e.g., "Shop now").
   - Set the button URL.
   - Toggle open-in-new-tab.
-- **Pick top / bottom placement** — only when the active header is the `header-two` template (more on this in *Theme-specific notes* on [[design-module-promobar-display-rules]]).
+- **Pick top / bottom placement** — only when the active header is the `header-two` template (see [[design-module-promobar-display-rules]]).
 
 What the merchant CANNOT do:
 
@@ -54,34 +54,41 @@ What the merchant CANNOT do:
 - Target pages or customer segments — the bar shows on every page to everyone. For one page, use a [[marketing-landing-pages]] Dynamic page instead.
 - A cart-driven **"spend X more for free shipping"** meter in the bar — its line is **static text**. The live hint exists only in the checkout summary ([[checkout-page-steps]]) and Bump Cart ([[apps-bumpcart]]).
 
-### This is the only announcement / free-shipping bar — no App Store app provides one
+### The only announcement bar
 
-The top-of-storefront announcement strip (including a *"Free shipping over X"* line) is this native module, besides the static text blocks ([[design-modules-content-text]]) and banners ([[design-modules-content-banners]]). **No App Store app** renders an announcement or free-shipping bar; the marketing apps place offers inside product and cart pages ([[apps-up-cross-sell]]). So a *"where is my announcement bar configured"* ticket resolves to this module, never to an app.
+The top-of-storefront announcement strip, including a *"Free shipping over X"* line, is this native module. No App Store app renders an announcement or free-shipping bar; static text blocks ([[design-modules-content-text]]) and banners ([[design-modules-content-banners]]) are the other places for such a message.
 
 ## Settings & fields
 
+Labels: Bulgarian admin / English admin.
+
 ### Top-level fields
 
-| Setting key | Type | Default | Allowed values | Limits | Validation | Notes |
-|---|---|---|---|---|---|---|
-| `enabled` | bool (switch) | `false` | `yes` / off | — | — | Master on/off |
-| `period.from` | datetime | "" | store date+time format (e.g., `dd-mm-yyyy HH:MM:SS`); stored as UTC | — | optional | Start showing the bar from this date/time; outside window → auto-hide |
-| `period.to` | datetime | "" | store date+time format; stored as UTC | — | optional | Stop showing the bar after this date/time |
-| `text` | rich text (TinyMCE) | "" | HTML | — | **required** if displayed | Promo message body; empty / whitespace / tags-only → bar auto-hides |
-| `promobar_position` | enum (select) | `bottom` | `top` / `bottom` | `in:top,bottom` | optional | Honoured only on the `header-two` header template; ignored otherwise |
-| `cookie_name` | string (hidden) | empty | md5 hash | — | auto-generated on save | Keeps the dismissible-bar cookie unique per save; NOT in the form |
+| Label | Key | Default | Rules |
+|---|---|---|---|
+| on/off switch in the card header | `enabled` | off | Master on/off |
+| **Активен от** / *Active from* | `period.from` | empty | Optional; store date and time format, stored as UTC. Before it the bar is hidden |
+| **Активен до** / *Active to* | `period.to` | empty | Optional; after it the bar is hidden |
+| **Текст** / *Text* | `text` | empty | Rich-text editor. Required on save; no length limit. Blank, whitespace or tags only → the bar hides |
+| **Позиция спрямо навигацията** / *Position relative to navigation* — **Отдолу** / **Отгоре** | `promobar_position` | **Отдолу** (bottom) | Shown only when the active header is `header-two` |
 
-### Button group (only validated when `button.enabled` is true)
+A hidden `cookie_name` is regenerated on every save (see the close control on [[design-module-promobar-display-rules]]).
 
-| Setting key | Type | Default | Allowed values | Validation | Notes |
-|---|---|---|---|---|---|
-| `button.enabled` | bool (switch) | `true` | `yes` / off | — | When off, all other `button.*` fields are unused |
-| `button.float` | enum (select) | `right` | `left` / `right` | optional | Which side of the bar the button sits on |
-| `button.text` | string | `View more` | free text | **required** when button enabled | CTA label |
-| `button.link` | URL | "" | valid URL | **required + url validation** when button enabled | Where the button takes the customer |
-| `button.target` | string (checkbox) | `_blank` | `_blank` / empty (`_self`) | optional | Open-in-new-tab |
+### Button box — **Бутон в промо лентата** / *Button in the promo bar*
 
-When `button.enabled` is off, the platform skips validation for `button.text` and `button.link`.
+| Label | Key | Default | Rules |
+|---|---|---|---|
+| switch | `button.enabled` | on | When off, the other button fields are not checked |
+| **Изберете позиция за бутона в промо лентата** — Left / Right | `button.float` | Right | Side of the bar |
+| **Запишете текст за бутона в промо лентата** | `button.text` | `View more` | Required while the switch is on |
+| **Поставете линка, към който ще води бутона в промо лентата** | `button.link` | empty | Required while the switch is on; must be a full address (`https://…`) |
+| **Отвори нов прозорец** / *Open in new window* | `button.target` | ticked | Opens the link in a new tab |
+
+With the button switch on, the form does not save while the button text or link is empty. To show a promo without a button, turn the switch off.
+
+### Button pointing at a discount link
+
+The button link can be a discount link of the store, written as a full address: `https://<store-domain>/cart/discount:<CODE>`. A click stores the code in the shopper's cart, shows *"Приложен код за отстъпка"* (*Discount code applied*) and opens the checkout; with an empty cart the shopper lands on the home page with the same message. The link skips the entry checks of a typed code ([[discounts-codes-redemption]]).
 
 ## Business rules
 
@@ -97,9 +104,9 @@ Save / Reset regenerate the storefront cache key. Guests see it within 20 minute
 
 `extra.htmlLine` is not in the `paid_widgets` allowlist — available on every plan.
 
-### Translation behaviour
+### Languages
 
-With `multylang` installed, `text` and `button.text` accept per-language entries via the language switcher inside the TinyMCE editor. Without it, only one language is stored.
+The bar stores one text per store. With the Multilang app each language is its own sister store: when a sister is created, the design (theme and module settings) can be copied from the main store, and after that each sister's promo bar is edited in that sister's own admin ([[multi-language-sister-site-model]]).
 
 ## Related
 
@@ -112,4 +119,4 @@ With `multylang` installed, `text` and `button.text` accept per-language entries
 
 ## Open questions
 
-- 📡 **Per-language text.** With `multylang` installed, per-language entries are stored. Confirm the `multylang` app is installed for the store.
+- None.

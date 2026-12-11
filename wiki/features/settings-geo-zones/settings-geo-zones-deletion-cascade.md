@@ -7,7 +7,7 @@ aliases: ["Geo zone delete", "Geo zone cascade", "Geo zone bulk delete", "ON DEL
 tags: [settings, geo, zones, delete, cascade, foreign-keys]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -19,7 +19,7 @@ source_count: 2
 
 Deletion of a Geo Zone — or of a polygon or distance referenced by a zone rule — has **silent side effects** across shipping methods, tax rules, discount targets, and the zone's own rule rows. There is **no protective error**, **no admin warning**, and **no bulk-delete safety check**. The merchant who deletes the wrong zone can quietly broaden the scope of every shipping method, tax rule, and discount that referenced it.
 
-This aspect documents the exact cascade behaviour, refuting the earlier wiki claim that "deletion is blocked to prevent accidental orphaning".
+This aspect documents the exact cascade behaviour.
 
 ## Where to find it
 
@@ -64,15 +64,11 @@ When a Geo Zone itself is deleted, its link from every shipping method, tax rule
 
 **Practical guidance**: before deleting a zone, manually inspect every shipping method, tax rule, and discount that might reference it. After deletion, re-add the geo restriction on each consuming feature or remove the now-too-broad rule.
 
-This contradicts the natural assumption that the platform would block the delete. **The wiki's earlier "deletion is blocked to prevent accidental orphaning" claim is incorrect.**
-
 ### Deleting a polygon or distance SILENTLY removes every referencing zone rule
 
 Zone rules reference their polygon or distance with an automatic cascade delete. So deleting a polygon on [[geo-polygons-settings-main-new]] **silently removes** every zone rule that referenced it. There is **no protective error** and no admin warning.
 
 A merchant who deletes a polygon will lose every zone rule that used it — which may leave a zone with zero rules. A zone with no rules **cannot save** via the UI (at least one rule is required, see [[settings-geo-zones-save-semantics]]) but it CAN end up stored that way from a cascade delete. The runtime matcher treats a zero-rule zone as "never matches" — so the zone silently becomes inert.
-
-The earlier wiki note that "deleting a polygon or distance will typically be blocked or cascade-warned" **is incorrect**.
 
 ### Bulk delete performs a straight delete — no "is this in use" check
 

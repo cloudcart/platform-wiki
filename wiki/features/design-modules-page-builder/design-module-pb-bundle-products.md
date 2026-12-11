@@ -7,7 +7,7 @@ aliases: ["Bundle products module", "Bundle showcase block", "Модул пак�
 tags: [design, modules, page-builder, bundles, marketing]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ The **Bundle products** block renders a row of bundle (package) products on a Dy
 
 ## Where to find it
 
-Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** → pick **Bundle products** from the block picker.
+Open a Dynamic page in [[marketing-landing-pages]] → in a column click **+ Add new widget** (*+ Добави нов модул*) → pick **Bundle products** from the block picker.
 
 ## What the merchant can do here
 
@@ -48,9 +48,9 @@ Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** →
 | `color` | text input (hex / colour name) | `''` | Theme-shipped colour highlight. Only renders when theme advertises `functions.product_showcase.color.status`. |
 | `icon` | select | `''` | Theme-shipped icon. Only renders when theme advertises `functions.product_showcase.icon.status`. |
 
-### Save / Reset / Cancel
+### Saving the block
 
-Page-builder side panel — see [[marketing-landing-pages]].
+The block's settings open in a modal with **Откажи** (*Cancel*) and **Запази** (*Submit*). **Запази** puts the change on the canvas, which is auto-saved as a draft until **Публикувай** — see [[landing-pages-builder-rules]].
 
 ## Business rules
 
@@ -60,7 +60,7 @@ The block fetches `products` bundles total and lays them out `per_row` per row. 
 
 ### Filter picker drives the source
 
-When the merchant picks specific bundles via `filter_value`, only those bundles surface. When blank, the block falls back to the most recent / featured bundles (verify the exact fallback ordering).
+When the merchant picks specific bundles via `filter_value`, only those bundles surface. When blank, the block takes any bundle of the store, up to the set count. Either way a bundle shows only when the bundle itself is visible on the storefront and every product inside it is active and not a draft; a bundle with an inactive or draft component is left out, as in the Bundles category ([[bundles-list]]).
 
 ### Theme dependencies for colour / icon
 
@@ -81,5 +81,5 @@ If the merchant hasn't created any bundles yet (or has the helper-data feature e
 
 ## Open questions
 
-- 📡 **Fallback ordering.** With `filter_value` blank, what is the default bundle source (recent, featured, all-active)? (verify against listing driver)
+- 📡 **Fallback ordering.** With `filter_value` blank, the order in which the bundles are taken (verify against the listing engine).
 - 📡 **Out-of-stock bundles.** When a bundle has at least one out-of-stock component, does the block hide the bundle or mark it OUT? (verify)

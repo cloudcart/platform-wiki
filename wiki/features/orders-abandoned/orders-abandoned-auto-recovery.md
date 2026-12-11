@@ -7,7 +7,7 @@ aliases: ["Abandoned auto recovery", "Scheduled abandoned recovery", "Abandoned 
 tags: [orders, abandoned, scheduled-job, cart-recovery, background-job]
 plan_gates: ["abandoned_notification"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -36,7 +36,7 @@ Nothing directly — this is a platform background job. The merchant influences 
 
 - Toggling **Abandoned cart reminder** (`abandoned_remainder = yes` / `no`).
 - Lowering / raising `abandoned_remainder_interval` to shift the threshold. See [[orders-abandoned-cart-lifecycle]].
-- Configuring a recovery discount code that the auto-job will attach to every restore link. See [[marketing-discounts]].
+- Putting a recovery discount code into every restore link, by writing it into the email template's link variable (below).
 
 ## Settings & fields
 
@@ -60,28 +60,33 @@ The platform runs the abandoned-cart sweep automatically every **180 seconds**. 
 
 ### Same eligibility gate as manual sends
 
-The scheduled job applies the same 7-rule eligibility gate as manual Send actions. See [[orders-abandoned-eligibility]]. Carts that fail any rule are silently skipped (and silently deleted on the same failure-cleanup path as manual Send).
+The scheduled job applies the same 7-rule eligibility gate as manual Send actions. See [[orders-abandoned-eligibility]]. Carts outside the abandoned selection are left alone; a selected cart that fails a send-time check (no email, no key, no products, already ordered) is deleted, as on manual Send.
 
-### Sends are queued with a 10-second delay
+### When the email goes out
 
-The recovery email is dispatched onto the order-events queue with a **10-second delay** (same pipeline as status-change emails). Typical delivery: under 5 minutes from when the auto-job picks up the cart. So end-to-end, the customer typically receives the recovery email within **5–8 minutes** of the cart crossing the threshold:
+Each sweep starts one task per store on the background queue, and that task sends the emails of the store's carts directly, one after another. End to end, from the cart's last change:
 
-- Threshold crossing (cart inactivity reaches `abandoned_remainder_interval`).
-- + up to 3 minutes for the next auto-job cycle.
-- + 10-second queue delay.
-- + queue processing time (under 5 minutes in normal conditions).
+- `abandoned_remainder_interval` (default 60 minutes) until the cart counts as abandoned;
+- + up to 3 minutes until the next sweep;
+- + the time the queue takes to run the store's task.
 
-### Subscriber email channel resolved at the cart's update time
+With the default interval and no queue backlog, the email goes out about 60 to 63 minutes after the cart was last changed. The cart must stay unchanged all that time: a change restarts the wait.
 
-For subscriber-only carts (no registered customer), the auto-job resolves the recovery email by looking up the subscriber's email-channel record that existed AT OR BEFORE the cart's last update timestamp. This avoids sending the restore link to a different person who later got linked to the same subscriber via shared UUID cookie. If no valid channel email is found at that point in time, the cart is silently DELETED instead of sent. See [[orders-abandoned-eligibility]].
+### One automatic email per cart
+
+The sweep stamps `date_sent` on the cart and never sends to a cart that has it. Nothing clears the stamp, so a cart that the customer edits again after its reminder gets no second automatic reminder; only the per-cart Send on [[orders-abandoned-detail-view]] sends to it again.
+
+### Subscriber-only carts
+
+The email of a subscriber-only cart is the subscriber's email channel as it was when the cart was last changed; without one the cart is deleted instead of sent. See [[orders-abandoned-eligibility]].
 
 ### Auto-job + manual Send do not collide
 
 The bulk Send from [[orders-abandoned-list-view]] and the auto-job apply the same `date_sent` skip — so manually bulk-sending a list of carts that the auto-job ALSO picks up that same minute can race, but only one Send actually fires (whichever updates `date_sent` first; the other observes the timestamp and skips). The merchant never observes a duplicate send caused by this race.
 
-### Recovery discount code attaches the same way
+### Recovery discount code: written into the template
 
-When a recovery discount code is configured, the auto-job attaches it to the restore link's `{discount_code?}` URL segment exactly the same as the manual Send path. See [[orders-abandoned-restore-link]] for the URL contract.
+There is no separate setting for a recovery code. The code goes into the abandoned-cart email template ([[omnichannel-mails-abandoned-cart]]): write the link variable with the code after a colon, `{$link:COMEBACK10}` instead of `{$link}`. Every email then carries a restore link with that code in its `{discount_code?}` segment, on the automatic and the manual sends alike, and the code is applied when the customer opens the link ([[orders-abandoned-restore-link]]). The code itself is created in [[marketing-discounts]]; only the first `{$link:…}` of the template is read.
 
 ### Plan-cap behaviour — sending stops, then the reminder is switched off
 
@@ -105,7 +110,7 @@ The auto-job also requires `abandoned_orders` (the access gate): on a plan witho
 - [[orders-abandoned-plan-gates]] — the numeric cap the auto-job checks.
 - [[orders-abandoned-cart-lifecycle]] — the threshold the auto-job reads.
 - [[settings-cart]] — `abandoned_remainder`, `abandoned_remainder_interval`.
-- [[marketing-discounts]] — recovery discount code attached automatically.
+- [[marketing-discounts]] — where the recovery discount code is created.
 - [[background-queue-inventory]] — catalogue of background jobs (auto-recovery + hourly cart cleanup live here).
 
 ## Open questions

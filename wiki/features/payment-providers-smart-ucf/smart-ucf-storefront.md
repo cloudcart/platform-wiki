@@ -7,7 +7,7 @@ aliases: ["UCF buttons on product page", "UCF credit calculator", "UCF 0% ribbon
 tags: [paymentproviders, payment-providers, smart-ucf, ucfin, credit, installments, unicredit, bulgaria, storefront, product-page, calculator]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -42,11 +42,15 @@ On the storefront: the product page (buttons, calculator, ribbon), product listi
 
 ## Business rules
 
+### How the installment figure is worked out
+
+The store works out the figures itself from the coefficients and interest rate UniCredit returns for the product's credit scheme, per term: credit = price − down payment; monthly installment = credit × the term's coefficient, rounded to the cent; total = down payment + installment × months (on a 0% term, exactly the price). On the buttons the down payment is zero, unless the offer has a mandatory down payment: then it is the price divided by the number of months, rounded to the cent, and the installment is worked out on the rest. The calculator's figures are indicative; UniCredit's application form gives the exact one.
+
 ### Product-page buttons
 
 Each button opens the credit calculator **on the term the button shows**, even when the shopper already has a credit plan saved in the cart from an earlier product. (Before, every button reopened the calculator on the cart's earlier term.) The same applies to the credit buttons of Fusion Pay and Klear. The amounts follow the price of the chosen variant or options.
 
-The buttons need a place for a credit button on the theme's product page; a theme without one shows none. With the switch off, the buttons are hidden but the method still works at checkout. A store that never saved the Financing tab follows CloudCart's platform default, which is on.
+The buttons need a place for a credit button on the theme's product page; a theme without one shows none. With the switch off, the buttons are hidden but the method still works at checkout, and the store's generic **Кредитен калкулатор** link stays ([[product-detail-layout]]). A store that never saved the Financing tab follows CloudCart's platform default, which is on.
 
 ### The credit calculator
 

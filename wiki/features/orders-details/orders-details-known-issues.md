@@ -7,7 +7,7 @@ aliases: ["Order details quirks", "Order details gotchas", "Moderator lock on op
 tags: [orders, order-details, known-issues, by-design, moderator-lock, auto-complete, quirks]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -33,7 +33,7 @@ This page has no fields of its own. The settings that drive these behaviours:
 
 - [[settings-cart]] — `order_complete`, `order_status_for_quantity_decrease`, `manual_order_payments`.
 - [[settings-general-operational-toggles]] — `lock_orders`, `lock_orders_time` (**Settings → General**).
-- [[settings-statuses]] — status taxonomy + per-status customer-email toggle.
+- [[settings-statuses]] — status taxonomy (no per-status customer-email switch).
 - [[settings-invoicing]] — invoice numbering mode (`invoice_generate`).
 
 ## Business rules
@@ -69,7 +69,7 @@ Three states silently strip parts of the page, which reads as "the button is mis
 
 ### Notify-customer is a flag, NOT a manual re-send (by-design, gotcha)
 
-The Notify-customer switch sets the order's `notify_customer` field. It is a TOGGLE that gates FUTURE automated emails — it does NOT re-send the current status's email. To re-fire one, re-apply the status. See [[orders-notify-customer]].
+The Notify-customer switch sets the order's `notify_customer` field. It is a TOGGLE that gates FUTURE automated emails — it does NOT re-send the current status's email, and choosing the current status again sends nothing; only a move to a different status sends one. See [[orders-notify-customer]].
 
 ### Recalculate-lock is SEPARATE from the moderator lock (by-design, naming gotcha)
 

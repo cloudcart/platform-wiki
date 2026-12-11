@@ -7,7 +7,7 @@ aliases: ["Product modules", "Product showcase module", "Related products module
 tags: [design, modules, products]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 # Storefront Modules — Products
@@ -25,9 +25,11 @@ This page is the navigation hub. Drill into the aspect page that matches the que
 - [[design-module-product-filters]] — `filters` / `product.filters`. The **Product Catalog Settings** card for EVERY listing page (per-page, per-row, price ranges, out-of-stock, card visuals).
   - [[design-module-product-filters-sorting]] — default sort, shopper sort options, when the Sort number counts.
   - [[design-module-product-filters-sidebar]] — filter blocks, hiding the sidebar, which categories the Categories block lists.
+  - [[design-module-product-filters-out-of-stock]] — hiding, marking or moving products that cannot be bought; the switch on a store that never saved the card.
 - [[design-module-product-listing]] — `productsListing` instance / `product.listing`. Legacy sibling of `filters` — sort + per-page + price range; older themes only.
 - [[design-module-product-details-info]] — `productsDetails` instance / `product.productsDetails`. Master product-detail-page field visibility (price, BUY, status, SKU, brand, category, characteristics, gallery, compare, wishlist, quantity, description).
 - [[design-module-product-showcase]] — `showcaseProducts*` instances / `product.productShowcase`. Homepage product rows (Featured / Bestsellers / Promotions / Smart-collection / hand-picked).
+  - [[design-module-product-showcase-display]] — how a showcase row is displayed: card contents, products per row on phones, slider arrows.
 - [[design-module-product-related]] — `productsRelated*` instances / `product.related`. Related / Top / Match-with rows on product detail (category / vendor / tag matching).
 - [[design-module-product-linked]] — `linkedProducts` instance / `product.linked`. Explicit merchant-pinned linked-products row.
 - [[design-module-product-last-viewed]] — `lastViewed` instance / `product.lastViewed`. Cookie-driven recently-viewed-products row.
@@ -41,7 +43,7 @@ This page is the navigation hub. Drill into the aspect page that matches the que
 
 Sidebar → **Design** → **Modules** → **Products** tab (*Продукти*).
 
-Each card opens an edit panel with **Save module**, **Reset module** (confirmation: *"Are you sure you want to reset this module?"*) and **Cancel**. Success messages: *"Module successfully edited"* / *"Module successfully reset"*.
+Each card opens an edit panel with **Save widget**, **Reset widget** (confirmation: *"Are you sure you want to reset this widget?"*) and **Cancel**. Success messages: *"Widget successfully edited"* / *"Widget successfully reset"*.
 
 ## What the merchant can do here
 
@@ -93,15 +95,12 @@ None of the product modules are plan-gated at the module level (only `extra.vide
 
 ### Localization
 
-Module text fields (`title`, `header`) are stored as a single string per instance by default. Per-language storage requires the multi-language app — see [[apps-multilang-settings]].
+Module text fields (`title`, `header`) hold one string per instance; the edit panel has no per-language fields. With the Multilang app each language is its own sister store with its own module settings, edited in that sister's admin ([[multi-language-sister-site-model]]).
 
 ## Related
 
 - [[design-modules]] — parent module editor (lists ALL modules and the full module-type catalogue).
-- [[design-modules-engagement]] — sibling category page (contact form, contact info, Google map, newsletter, embedded forms, product reviews).
-- [[design-modules-navigation]] — sibling category page (header / footer / menu / navigation links).
-- [[design-modules-content]] — sibling category page (text, banner, carousel, slider).
-- [[design-modules-utility]] — sibling category page (filters, social, footer text, system modules).
+- [[design-modules-engagement]] / [[design-modules-navigation]] / [[design-modules-content]] / [[design-modules-utility]] — sibling category pages.
 - [[design-themes]] — theme picker that controls which product-module instances appear on this screen.
 - [[design]] — parent Design pillar.
 - [[marketing-landing-pages]] — Dynamic pages use the page-builder, which exposes the same product-showcase, add-to-cart, and bundle-products blocks.
@@ -112,5 +111,4 @@ Module text fields (`title`, `header`) are stored as a single string per instanc
 
 ## Open questions
 
-- 📡 **Per-language text fields.** With `multylang`, showcase `title` / `header` accept per-language entries via the language switcher.
 - 📡 **Bundle module app key.** `product.bundleShowcase` and `product.productInBundles` require the Bundles app installed; without it, the picker is empty and the row stays hidden.

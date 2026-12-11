@@ -7,7 +7,7 @@ aliases: ["cookie dialog theme", "gdpr_popup theme", "cookie settings link missi
 tags: [apps, gdpr, cookies, consent, storefront, theme, known-issues]
 plan_gates: []
 created: 2026-08-08
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -41,13 +41,25 @@ The bar, the dialog, their buttons and switches are built by the platform's stor
 
 After an answer the dialog stays on the page, closed. Visitors reach it through a link whose address ends in `#cookie-settings`, an element with the id `cookies-trigger`, or the cookie table on the cookie policy page ([[apps-gdpr-cookies-bar-wall]]). Themes do not place such a link by themselves. The merchant adds one, typically a footer menu item with the address `#cookie-settings` ([[design-navigation]]); without it, a visitor can change the answer only on the cookie policy page.
 
+The script listens on the whole page, so any link whose address ends in `#cookie-settings` opens the dialog wherever it sits: a menu item, or a link written in a footer text block ([[design-module-text]]). An element with the id `cookies-trigger` works the same way and may be a button.
+
+### Custom accept and reject buttons
+
+- **Classic themes:** the bar's buttons carry the classes `.js-cookies-accept` (accept every group) and `.js-cookies-reject` (keep only the required group), and the page listens for them anywhere, so an element with one of these classes placed in the theme or a text block acts like the bar's button.
+- **Liquid themes:** the prompt's buttons live inside the isolated layer and answer only there; from outside, the dialog can only be opened (`#cookie-settings`, `cookies-trigger`), not answered.
+
+### Button looks
+
+- **Classic themes:** the buttons use the shared `cc-button` styles, the reject one with the outlined `cc-button-ghost` variant, so the theme's styles and the store's custom CSS reach them.
+- **Liquid themes:** the isolated layer carries its own fixed styles: the accept button filled blue with white text, the reject and **Save settings** buttons outlined in the text colour. The theme's colour settings and the store's custom CSS do not reach inside it.
+
 ### Rejecting every optional group IS recorded
 
 **Reject Cookies**, or **Save settings** with every switch off, writes every group, each optional one as `no`. The answer dismisses the prompt and is honoured.
 
 ### Verified against the storefront script
 
-The button behaviour, the dismissal rule, the 180-day lifetime and the cleanup are read from the platform's storefront script as changed on 06.11.2026, not observed in a store.
+The button behaviour, the hooks, the button styles, the dismissal rule, the 180-day lifetime and the cleanup are read from the platform's storefront scripts (classic and Liquid) as changed on 06.11.2026, not observed in a store.
 
 ## Related
 

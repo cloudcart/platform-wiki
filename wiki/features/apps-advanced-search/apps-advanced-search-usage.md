@@ -7,7 +7,7 @@ aliases: ["Aura Search usage", "search usage", "why do search numbers differ", "
 tags: [apps, search, usage, billing, analytics]
 plan_gates: ["advanced_search"]
 created: 2026-06-10
-updated: 2026-09-23
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -48,7 +48,7 @@ Read each figure for what it counts. None of them is editable.
 
 - **Used is the largest for most stores.** It counts every dropdown request, **bots included**, because that is what the plan pays for. The Overview takes the bots out, because a crawler is not a customer.
 - **The Searches tab can be larger or smaller than the Overview.** It adds the full results page, which the other two never count. But it only exists for the days analytics was on, and switching analytics off wiped what came before ([[apps-advanced-search-analytics]]).
-- **A term's count is not a count of shoppers.** One shopper typing slowly produces several dropdown searches, each recorded separately — and possibly as different partial words.
+- **A term's count is not a count of shoppers.** One shopper typing slowly produces several dropdown searches. The billed count counts each of them; the Searches table keeps only the last step of a search typed within 10 seconds ([[apps-advanced-search-analytics]]).
 
 The Overview's **No results** rate is a share of the per-term figures, not of Used. The two are never compared directly on screen.
 

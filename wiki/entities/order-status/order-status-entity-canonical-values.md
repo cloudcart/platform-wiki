@@ -4,7 +4,7 @@ nav_path: "Entity → Order Status → Canonical values"
 aliases: ["11 order statuses", "Built-in order statuses", "Positive statuses", "Negative statuses", "Draft order", "Status pill colour"]
 tags: [entity, orders, statuses, taxonomy]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-18
 source_count: 3
 ---
 
@@ -28,7 +28,7 @@ The Order Status enum has **11 platform-defined canonical values**, NOT extensib
 
 | Value | Merchant-facing meaning | Typical trigger |
 |-------|-------------------------|-----------------|
-| `authorized` | Payment authorisation held but not yet captured. Used by capture-style providers (Borica Way4, Stripe pre-auth, Klarna). | Order placed via a pre-auth provider. |
+| `authorized` | Payment authorisation held but not yet captured. Used by the card gateways with a separate capture: BORICA Way4, BT ePOS, DSK Bank, Monri, Raiffeisen, Revolut. | Order placed via a pre-auth provider. |
 | `pending` | Order placed, awaiting payment. **The default** for newly-created storefront and admin-placed orders. | Default starting state for new orders. |
 | `paid` | Payment captured / confirmed. Money is in. | Set after payment confirmation, or admin manual "Mark as Paid". |
 | `completed` | Order is "done" — fulfilled and paid. Terminal in the positive flow. | Auto-set when `status = paid` AND `status_fulfillment = fulfilled` AND store setting `order_complete = 1`; OR manually set. |

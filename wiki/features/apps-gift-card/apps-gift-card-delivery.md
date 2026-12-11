@@ -7,7 +7,7 @@ aliases: ["Gift card delivery", "Send gift card to recipient", "Schedule gift ca
 tags: [apps, gift-card, email, delivery]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 # Gift Card — delivery
@@ -60,7 +60,7 @@ All of a recipient's cards from that order arrive in one email, each as its own 
 
 ### Resend
 
-**Resend** (`Изпрати отново`) is on the buyer's [[customer-gift-cards]] page, and only for a card with a recipient. It sends the recipient email again for that card, with its current PDF, and updates the **Delivery** date. Success: `The recipient email has been resent.` Failure: `Could not send. Please try again.`
+**Resend** (`Изпрати отново`) is on the buyer's [[customer-gift-cards]] page, and only for a card with a recipient. It sends the recipient email again for that card, with its current PDF, and updates the **Delivery** date. It goes to the address stored on the card when it was issued. That address is copied from the order line at issuance and nothing in the admin or the storefront changes it afterwards, so a card issued to a mistyped address keeps it; the buyer can forward the card's PDF or link instead. Success: `The recipient email has been resent.` Failure: `Could not send. Please try again.`
 
 ### Delivery status for the customer
 

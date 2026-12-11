@@ -7,7 +7,7 @@ aliases: ["Metaobject definition", "Metaobject entries", "Metaobject entry", "Me
 tags: [metaobjects, custom-data, entries, concepts]
 plan_gates: []
 created: 2026-10-20
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -57,7 +57,7 @@ A field can be added, renamed, have its validations or *required* changed, or be
 
 - **Metaobject vs metafield**: a metafield is one field on an existing record. A metaobject is a new kind of record with up to 40 fields of its own. When the same content repeats on many products (a size chart, a material, a brand story), model it as a metaobject entry and reference it, rather than copying text into a metafield on each product.
 - **Capabilities**: a metaobject definition has one, the active/draft status. A Nitrogen storefront builds each entry's route from its handle. Content in several languages follows [[metafields-use-case-multilanguage]].
-- **Metaobject entries vs CMS pages** ([[page]]): pages are free-form documents with their own storefront URL on classic themes. Entries are structured and shown only where a Nitrogen storefront asks for them.
+- **Metaobject entries vs CMS pages** ([[page]]): pages are free-form documents with their own storefront URL on classic themes. Entries are structured and shown only where a Nitrogen storefront (or, for the `checkout_block` type, the new checkout) asks for them.
 
 ## Where it applies
 
@@ -65,6 +65,7 @@ A field can be added, renamed, have its validations or *required* changed, or be
 - The reference picker on products, categories, customers and entries lists entries by display name.
 - Admin GraphQL: `metaobjectDefinitionCreate` / `Update` / `Delete`, `metaobjectCreate` / `Update` / `Upsert` / `Delete`, and `metaobjects(type:, query:)`.
 - Storefront API: `metaobject(handle: {type, handle})` and `metaobjects(type:)` ([[metafields-nitrogen]]).
+- The [[checkout-v2|new checkout]] draws the active entries of a definition with the type `checkout_block` as content blocks and product fields in the page ([[checkout-v2-summary-offers]]).
 
 ## Related
 

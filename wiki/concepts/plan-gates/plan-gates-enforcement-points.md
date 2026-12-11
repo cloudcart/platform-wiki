@@ -5,7 +5,7 @@ aliases: ["Plan gate enforcement", "Plan limit via API", "Plan limit GraphQL", "
 tags: [billing, plans, gating, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -17,7 +17,7 @@ source_count: 1
 
 A plan-feature is checked in **three different places** depending on what the merchant is trying to do. Knowing which enforcement point fired tells support what the merchant saw — a blocking modal, an automatic redirect, or an inline lock icon.
 
-1. **Create-endpoint check** — when the merchant clicks *Save* on a new product / discount / customer / blog article, the create endpoint runs the gate as a pre-condition. If the quota is full, the response is **HTTP 402** with the feature key, the feature name, and the field being violated. The frontend renders the paywall modal with an *"Upgrade your quota from here"* link to `/admin/plan/feature/<mapping>`.
+1. **Create-endpoint check** — when the merchant clicks *Save* on a new product / discount / customer / blog article, the create endpoint runs the gate as a pre-condition. If the quota is full, the response is **HTTP 402** with the feature key, the feature name, and the field being violated. The frontend renders the paywall modal with an *"Upgrade your quota from here"* link to `/admin/plan/feature/<mapping>`. The admin discount form answers differently: **HTTP 403** with *"This feature is not enabled for your plan. To access it, please upgrade your plan."* and the plans that include the feature ([[marketing-discounts-plan-gates]]); JSON-API v2 answers a discount create with 402.
 
 2. **Path-access check** — some URLs themselves are paywall-gated (e.g., `/admin/discounts/add/code` is locked when `discount_coupon` is exhausted). Visiting a locked URL redirects to the paywall screen automatically. This is how the platform locks deep-links: a merchant emailed a "create CSV import" link is redirected to the upsell when their plan doesn't support imports.
 

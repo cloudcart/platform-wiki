@@ -7,7 +7,7 @@ aliases: ["Products by sales", "Top products by sales", "Best-selling products b
 tags: [analytics, ccanalytics, orders, products, top-order-products-by-sales]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 9
 ---
 # Products by sales
@@ -18,7 +18,7 @@ Answers: **which products generate the most revenue?** Ranks the store's product
 
 Tooltip (EN / BG): *"Best-selling products by their total value from all orders. The data is visualized according to the following statuses of orders - Paid, Completed, Pending, Authorized payment, Fulfilled."* / *"Най-продавани продукти според общата им стойност от всички поръчки. Данните се визуализират спрямо следните статуси на поръчки - Платена, Изпълнена, Изчакваща, Оторизирано плащане, Изпратена."*
 
-**Important:** Unlike most analytics boxes, this one's tooltip names a **hardcoded** status set — Paid, Completed, Pending, Authorized payment, Fulfilled — rather than honouring Settings → Analytics → Order statuses. The full mechanics live in [[analytics-top-order-products-sales-status-filter]].
+**Important:** Unlike most analytics boxes, this one's tooltip names a **hardcoded** status set — Paid, Completed, Pending, Authorized payment, Fulfilled — rather than honouring Order statuses in the Analytics settings panel. The full mechanics live in [[analytics-top-order-products-sales-status-filter]].
 
 ## Where to find it
 
@@ -37,7 +37,7 @@ The full UI surface — dashboard box, Details columns, ViewMore chart, and the 
 ## Sub-pages (in this cluster)
 
 - [[analytics-top-order-products-sales-ui]] — the three drill-down levels (dashboard top-5, Details table, per-product ViewMore chart), every column, and the page-wide toolbar controls.
-- [[analytics-top-order-products-sales-status-filter]] — the hardcoded Paid / Completed / Pending / Authorized payment / Fulfilled status set, the yellow alert banner, and why Settings → Analytics cannot change it.
+- [[analytics-top-order-products-sales-status-filter]] — the hardcoded Paid / Completed / Pending / Authorized payment / Fulfilled status set, the yellow alert banner, and why the Analytics settings panel cannot change it.
 - [[analytics-top-order-products-sales-data-source]] — the pre-aggregated daily collection, variant roll-up into the parent product, the orphan (`product_id = 0`) bucket, distinct-order counting, and the 1000-product force-limit.
 - [[analytics-top-order-products-sales-export]] — the Export → modal → 2FA → queue flow, the 150 000-row export cap, and the 60-second client-side cache.
 
@@ -62,7 +62,7 @@ The page-wide date / compare / group / export controls and their plan gates are 
 
 ## Business rules
 
-- **Hardcoded status set, not the merchant's Settings → Analytics set.** The data only counts orders in Paid / Completed / Pending (+ not-fulfilled) / Authorized / Fulfilled — fixed at ingestion, not at query time. Full mechanics + the alert banner: [[analytics-top-order-products-sales-status-filter]].
+- **Hardcoded status set, not the set chosen in the merchant's Analytics settings panel.** The data only counts orders in Paid / Completed / Pending (+ not-fulfilled) / Authorized / Fulfilled — fixed at ingestion, not at query time. Full mechanics + the alert banner: [[analytics-top-order-products-sales-status-filter]].
 - **Amounts are full `amount`** (product line value), not `amount_without_shipping`; the final stage divides by 100 (cents → currency units). See [[analytics-top-order-products-sales-data-source]].
 - **Variants roll up into the parent product** — one row per product regardless of variant count; the per-day collection is keyed by `(site_id, date, product_id)`. See [[analytics-top-order-products-sales-data-source]].
 - **Deleted / orphan products** land in the `product_id = 0` bucket and are excluded from the ranking. See [[analytics-top-order-products-sales-data-source]].

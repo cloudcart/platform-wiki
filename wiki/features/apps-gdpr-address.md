@@ -7,7 +7,7 @@ aliases: ["GDPR Address", "Store Address", "Legal entity address", "GDPR company
 tags: [apps, gdpr, compliance, store-address, legal-entity]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-11
+updated: 2026-12-11
 source_count: 4
 ---
 # GDPR → Store Address
@@ -52,9 +52,11 @@ Sidebar → Apps → GDPR → **Store Address tab**. Route: `/admin/apps/gdpr/ad
 
 **No field is enforced as required.** The address fields are saved directly from the form with **no server-side validation** — the merchant can save an empty BULSTAT, MOL, postal code, or any other field and the platform accepts it. Client-side hints may flag missing fields, but the backend imposes no minimum required set. Treat any "required" label as a compliance recommendation, not an enforced constraint.
 
+The ЕИК checks of the invoice issuer form (required and checksum-valid for a Bulgarian issuer, [[settings-invoicing-issuer-block]]) do not run here: a value saved on this form is stored as typed, and the invoicing settings check it only when that page is saved next.
+
 **No format validation** on postal code or phone: both are stored as plain text with no country-aware pattern check (no "Bulgaria 4 digits", no E.164 phone formatting). The merchant is responsible for the correct format for their jurisdiction.
 
-**No separate VAT field.** Bulgarian merchants use `company_bulstat` (ЕИК / BULSTAT), which serves the dual purpose of business registration AND tax identification in Bulgaria. For other jurisdictions, a separate VAT field may be needed elsewhere — verify per [[settings-general]].
+**No VAT field here.** The store's VAT number is the **Company VAT** field (`company_vat`) on Settings → Invoicing, next to the BULSTAT — see [[settings-invoicing-issuer-block]].
 
 **Country dropdown** is populated from the platform's master country list (the same list used by customer addresses and shipping zones). Labels are translated to the admin's panel language. The chosen country is stored as its **ISO code** (e.g., "BG", "DE"), not a numeric id; the form resolves the stored code back to a name on load.
 
@@ -62,10 +64,7 @@ Sidebar → Apps → GDPR → **Store Address tab**. Route: `/admin/apps/gdpr/ad
 
 ### One source of truth — propagates everywhere
 
-These are the **same setting keys used across the platform** — by [[settings-general]], by invoicing apps, by receipt/invoice templates, and by the storefront footer. They are not stored in a separate GDPR table. Editing the address here updates everywhere those settings are read, so **there is no cross-page sync issue** — there is only one source of truth. On save:
-- The storefront's Privacy Policy page re-renders with updated entity info.
-- The cookie consent dialog updates its company-name reference.
-- Email footers / legal pages refresh.
+These are the **same setting keys used across the platform** — by Settings → Invoicing ([[settings-invoicing-issuer-block]]), by invoicing apps, by receipt/invoice templates, and by the storefront footer. They are not stored in a separate GDPR table. Editing the address here updates everywhere those settings are read, so **there is no cross-page sync issue** — there is only one source of truth. Whatever reads these settings when it is shown (invoices, templates, the footer) shows the new values from the next view. The seeded policy texts are the exception: the values were written into their text once, at install (below).
 
 ### Per-storefront, not shared across stores
 
@@ -92,7 +91,7 @@ These fields are reused by [[apps-szamlazz]] / [[apps-fgo]] / [[apps-n18-audit]]
 - [[apps-gdpr-overview]] — GDPR hub.
 - [[apps-gdpr-policy]] — privacy policies that reference this entity (and must be hand-edited after an address change).
 - [[apps-szamlazz]] / [[apps-fgo]] / [[apps-smart-bill]] / [[apps-n18-audit]] — invoicing apps reuse this entity data.
-- [[settings-general]] — basic store info; reads the same setting keys.
+- [[settings-invoicing-issuer-block]] — Settings → Invoicing writes the same phone and address keys.
 - [[settings-brand]] — branding may reuse entity name.
 - [[customers-details-billing-addresses]] — separate B2B-customer address concept.
 

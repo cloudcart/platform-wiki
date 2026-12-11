@@ -4,7 +4,7 @@ nav_path: "Entity → Admin Notification → Delivery & lifecycle"
 aliases: ["Admin notification delivery", "admin_notify queue", "Bell-icon alert delivery", "Grouped alerts", "Rate-limited notifications", "Synchronous 2FA dispatch", "Notification mapping key", "Доставка на известията"]
 tags: [entity, notifications, delivery, queue, async, bell-icon]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -72,6 +72,8 @@ So a webhook that fails on 5 different events within an hour produces:
 - One alert row (collapsing).
 - One email (if not already sent today for that mapping).
 - At most one bell-icon push per 5-minute window for the same mapping.
+
+**Export-ready emails are outside this limit.** The "file ready for download" email (`mail_file_download`) carries no mapping key: every completed export sends its own email, so two exports on the same day give two emails (subject to the email's own on/off and the administrator-notifications switch). The bell alert that goes with it is grouped per export type, so repeated exports of one type update a single alert row.
 
 ### No in-app failure surface
 

@@ -8,7 +8,7 @@ aliases: ["Discounts API types", "discount_type validation", "discounts plan-fea
 tags: [api, json-api-v2, discounts]
 plan_gates: ["discount_global", "discount_coupon", "discount_fixed", "discount-code-pro", "discount_multi_coupon", "urgency_timers", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 8
 ---
 # Discounts API — types, validation & plan gating
@@ -33,7 +33,7 @@ The accepted `discount_type` values and their type-specific required fields:
 | `discount_type` | Required fields | Notes |
 |---|---|---|
 | `flat` | `type_value` (cents), `target` | Flat amount off; `type_value` is the amount in cents. |
-| `percent` | `type_value` (percent × 100: `1000` = 10%), `target` | Percentage off; can be a Container (`is_container = 1`). |
+| `percent` | `type_value` (percent × 100: `1000` = 10%), `target` | Percentage off; `is_container = 1` makes it a Container discount, the same record the admin's Container type creates. |
 | `shipping` | `target` | Free-shipping discount; `type_value` left empty. |
 | `fixed` | — | Per-variant override parent; prices via [[api-product-to-discount]]. `target` and `code` rejected/ignored. |
 | `code-pro` | — | Per-code campaign parent; child codes via [[api-discount-codes-pro]]. `code` rejected. |

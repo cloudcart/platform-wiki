@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Details → Header → Draft alert"
 route_name: admin.orders.details
 route_path: /admin/orders/details/:order_id
-aliases: ["Draft alert", "Create order button disabled", "Why can't I create the order", "Create order and send to client", "Manual order checkout link", "Copy checkout link on draft"]
+aliases: ["Draft alert", "Създай поръчка", "Create order button disabled", "Why can't I create the order", "Create order and send to client", "Manual order checkout link", "Copy checkout link on draft"]
 tags: [orders, order-details, header, draft, manual-order]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -46,7 +46,7 @@ Two traps when checking the order's data against the banner:
 
 **Other button states:**
 
-- Order ready but not confirmed → **Create order** button enabled + (for online payments) a second **Create order and send to client** button (creates the order AND emails the customer a payment link).
+- Order ready but not confirmed → **Create order** (*Създай поръчка*) button enabled + (for online payments) a second **Create order and send to client** (*Създай поръчка и изпрати на клиента*) button (creates the order AND emails the customer a payment link).
 - Order confirmed but waiting for online payment → manual-order help text + the customer's checkout URL with a copy-to-clipboard action and a **Send as email** button.
 
 See [[orders-add]] for the manual-order-add flow that produces this draft state.

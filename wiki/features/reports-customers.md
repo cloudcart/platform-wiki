@@ -7,7 +7,7 @@ aliases: ["Customers report", "Customer analytics", "Customer registrations repo
 tags: [reports, customers, analytics, chart, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-21
+updated: 2026-12-11
 source_count: 0
 ---
 # Customers report
@@ -16,7 +16,7 @@ source_count: 0
 
 The **customer analytics page** under Reports — visualises new customer registrations and customer-driven revenue over a selectable date range, grouped by 9 dimensions (day / week / month / year / hourOfDay / dayOfWeek / dayOfMonth / customerGroup / country) and filtered by tag, group, banned status, marketing consent, country, and region. The merchant tracks acquisition trends, spots peak registration days / hours for campaign timing, segments growth by country / group, and sees per-customer revenue (top spenders).
 
-This sits in the **Reports** section (sibling to Sales / Products / Payments reports), NOT under Customers directly. It overlaps the [[customers]] list (which also shows per-customer revenue) but adds chart visualisation + groupable date dimensions.
+This sits in the legacy **Reports** section (beside the Sales, Products and Payments reports at `/admin/reports/sales`, `/products`, `/payments`), NOT under Customers directly; sales totals and best sellers are read on the Analytics Dashboard ([[analytics-total-sales]], [[analytics-top-order-products-by-sales]]). It overlaps the [[customers]] list (which also shows per-customer revenue) but adds chart visualisation + groupable date dimensions.
 
 ## Where to find it
 
@@ -111,10 +111,6 @@ The table's **Income** column is the customer's **lifetime completed-orders inco
 
 The totals block (Order count / Order total / Order average), in contrast, IS date-ranged AND scoped to `status = 'completed'` orders only — Cancelled, Pending, etc. excluded.
 
-### Group-dimension semantics
-
-Time-based groups (day / week / month / year) plot a time-series; pattern groups (hourOfDay / dayOfWeek / dayOfMonth) plot recurring patterns for peak windows; `customerGroup` and `country` each plot a bar per group / country (mix analysis).
-
 ### Legacy reports area — live data, no cache, not CcAnalytics
 
 `/admin/reports/customers` is the **legacy reports area** (not yet migrated to Vue), separate from the Vue-based Analytics Dashboard at `/admin/analytics`. Practical consequences:
@@ -122,7 +118,6 @@ Time-based groups (day / week / month / year) plot a time-series; pattern groups
 - **Data source** — reads the live customers + orders data directly, so a new order reflects **instantly**. The Analytics Dashboard reads a pre-aggregated analytics store and lags ~1-2 min for new orders / up to 1 hour for visitor data (see [[analytics-pipeline]]).
 - **No query cache** — every chart load and filter change runs a fresh aggregation query, so on stores with millions of orders rendering can take seconds (instant on small stores). The Vue dashboard is faster at scale.
 - **Two-system gap** — a merchant showing 50 registrations here but 48 on the Analytics Dashboard's Total Customers box sees the gap: the dashboard count is filtered through the platform's "analytics statuses" setting (a customer with no orders or only Cancelled orders may not appear), while this page counts every registration regardless of order status. The two systems are independent and can differ slightly.
-- **Rendering** — server-rendered legacy page with client-side filters, date pickers, and an AJAX-loaded table feeding the front-end chart library. No Vue components.
 
 ### Permission
 
@@ -141,7 +136,7 @@ Requires the reports permission section. Moderators without it cannot access Rep
 - [[customer]] — entity page.
 - [[analytics-pipeline]] — concept page on the CcAnalytics pipeline. This Reports → Customers page does NOT use CcAnalytics; it queries the live database directly, so the two systems can show slightly different numbers.
 - [[analytics]] — Vue-based Analytics Dashboard with the CcAnalytics-backed boxes.
-- (Sibling reports: Sales, Products, Payments — same Reports section, different metrics.)
+- [[analytics-total-sales]], [[analytics-top-order-products-by-sales]], [[analytics-top-order-products-by-units-sold]] — sales totals for a period and best-selling products, on the Analytics Dashboard.
 
 ## Open questions
 

@@ -7,7 +7,7 @@ aliases: ["Google Shopping auto-sync", "Automatic product updates", "GMC real-ti
 tags: [apps, google, shopping, sync, events, plan-gated]
 plan_gates: ["google_shopping", "google_shopping_update_products"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 # Google Shopping → Auto-sync (real-time product events)
@@ -16,13 +16,11 @@ source_count: 2
 
 Aspect pages:
 
-- [[apps-google-shopping-auto-sync-fields]] — which fields an update re-sends (the `update_columns` allowlist, Content API vs Merchant API) and the brand re-evaluation a vendor change triggers.
+- [[apps-google-shopping-auto-sync-fields]] — which fields an update re-sends (the `update_columns` allowlist; every update sends the full product) and the brand re-evaluation a vendor change triggers.
 
 ## Purpose
 
-Beyond the merchant-triggered bulk upload, the Google Shopping integration listens to **three product-lifecycle events** and pushes changes to Google Merchant Center in real time. Auto-sync removes the need to re-run a batch every time a product changes — with auto-updates ON, every admin save propagates to GMC within the seconds it takes the queue to drain.
-
-This aspect documents auto-sync: which events fire, which conditions gate them, which fields are re-pushed (the `update_columns` allowlist), and the live status refresh on [[apps-google-shopping-products]].
+Beyond the merchant-triggered bulk upload, the Google Shopping integration listens to **product and variant lifecycle events** and pushes changes to Google Merchant Center in real time. Auto-sync removes the need to re-run a batch every time a product changes — with auto-updates ON, every admin save propagates to GMC within the seconds it takes the queue to drain.
 
 ## Where to find it
 
@@ -36,28 +34,31 @@ The `update_products` setting on [[apps-google-shopping-settings]] is the master
 
 ### Pick which fields auto-resync
 
-The `update_columns` multi-select (visible only when `update_products = 1`) picks which of 8 fields re-push on every save; other fields are set only at the first insert. The list is on [[apps-google-shopping-auto-sync-fields]].
+The `update_columns` multi-select (visible only when `update_products = 1`) lists 8 fields. Every update sends the full product anyway, so the choice does not narrow what reaches Google; see [[apps-google-shopping-auto-sync-fields]].
 
 ### What the merchant CANNOT do here
 
 - Force a real-time sync for items that have not yet been uploaded — auto-update only re-pushes items that already exist on Google. Fresh items go through the batch on [[apps-google-shopping-products]].
-- Auto-sync stock-only changes separately from price / description — the integration sends the standard product payload; there is no separate inventory feed (verify).
+- Auto-sync stock-only changes separately — every write is the full product; there is no separate inventory feed.
+- Have a discount change re-send products. Creating, editing, switching off or the automatic expiry of a discount writes nothing to Google; the new sale price, or its removal, goes with the product's next write (a product or variant save with automatic updates on, or a manual upload or sync). The sale-price rule is on [[apps-google-shopping-feed-formatter]].
+- Have the end of a product's publishing window send a write. Nothing is sent when `active_to` passes; an uploaded product carries that date as its expiration date, and Google drops the listing on it ([[apps-google-shopping-feed-formatter]]).
 - Throttle the auto-sync rate — every qualifying save dispatches.
 
 ## Settings & fields
 
-### Three lifecycle events
+### Lifecycle events
 
 | Event | Trigger | Gating |
 |---|---|---|
 | **Product created** | A new product is saved in the admin. | Auto-inserts if the new product matches the configured filter (`filter_group` + `filter_group_value` from Settings — category / vendor / collection / specific products). |
-| **Product updated** | A product is saved. | Only fires when **both** `update_products = 1` AND the `google_shopping_update_products` plan-feature is enabled. Pushes only the fields selected in `update_columns`. |
+| **Product updated** | A product is saved. | Only fires when **both** `update_products = 1` AND the `google_shopping_update_products` plan-feature is enabled. Sends the full product. |
 | **Product deleted** | A product is deleted in CloudCart. | ALWAYS syncs — no setting toggle. Deletion always propagates to Google to keep the feed clean. |
+| **Variant deleted** | A variant is deleted on its own (an option removed from the product, a GraphQL delete, a cleanup). | ALWAYS syncs, like a product delete: its offer leaves Google and its row is removed. If Google refuses, the row stays with the error. Variants deleted with their product go with the product's delete. |
 | **Variant updating** | A variant is saved (catches variant-only edits — price, stock, barcode, SKU — that don't change the parent). | Same gating as Product updated — both `update_products` flag + `google_shopping_update_products` plan-feature. |
 
 ### `update_columns` allowlist
 
-On the Content API for Shopping only the flagged fields are re-sent; on the Merchant API every update sends the full product. How each API behaves, and the 16.11.2026 fix, are on [[apps-google-shopping-auto-sync-fields]].
+Every update sends the full product, because the Merchant API replaces the stored product on each write. The allowlist and the 16.11.2026 fix are on [[apps-google-shopping-auto-sync-fields]].
 
 ### Plan-feature gate
 
@@ -71,7 +72,7 @@ If `update_products = 0` OR the plan feature is missing, the update event handle
 
 ### Delete always syncs (no opt-out)
 
-Even when `update_products = 0`, deleting a product in CloudCart removes it from Google. This is intentional — leaving deleted products live on Google causes 404s when shoppers click through to the storefront, which Google then flags as "Landing page errors" disapprovals across the feed. Deletion fans out across all variants: removing a parent product removes every one of its variant offers from Google.
+Even when `update_products = 0`, deleting a product in CloudCart removes it from Google. Deletion fans out across all variants: removing a parent product removes every one of its variant offers from Google.
 
 ### Auto-sync is per-variant, not per-parent
 
@@ -83,7 +84,7 @@ When Google returns a transient error (rate-limit, server error) during auto-syn
 
 ### Insert is filter-gated, not update-gated
 
-A newly-created product is auto-inserted into Google only if it matches the **Settings filter** (`filter_group` / `filter_group_value`), which is re-checked on every create. If the filter is *"by category = Apparel"*, new products outside Apparel are NOT pushed automatically — even with `update_products = 1`. Change the filter to *"by collection = Featured"* and the next Apparel product stops auto-inserting; only Featured products do. The merchant adds the rest via the next manual batch from [[apps-google-shopping-products]].
+A newly-created product is auto-inserted into Google only if it matches the **Settings filter** (`filter_group` / `filter_group_value`), which is re-checked on every create. If the filter is *"by category = Apparel"*, new products outside Apparel are NOT pushed automatically — even with `update_products = 1`. The merchant adds the rest via the next manual batch from [[apps-google-shopping-products]].
 
 ### WebSocket broadcast updates the Products tab in place
 

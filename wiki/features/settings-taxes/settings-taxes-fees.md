@@ -7,7 +7,7 @@ aliases: ["Fees", "Payment fee", "Shipping fee", "Surcharge", "Fee scoping", "Gl
 tags: [settings, taxes, fees, payment, shipping]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -27,12 +27,14 @@ Settings → Taxes and fees → **+ Add new → Add Fee**, OR click any existing
 
 In the Fee form:
 
-- Set **Name** + **Rate** (`tax`) — percent or flat. Same UI as a Tax.
-- Choose **target scope** (`target`): `restofworld` (global) or `regions` (specific geo zone from [[settings-geo-zones]]).
-- Toggle **Payment activation** (`payment_active`): `global` (every payment method) OR `target` (only the chosen single payment provider).
+- Pick **Percent** or **Flat rate**, then set **Name (e.g. Service fee etc)** — help text *"This name will be visible in the checkout"* — and **Rate** (`tax`), in the **Fee info** box. Same UI as a Tax.
+- In **Fee regions**, choose the **target scope** (`target`) with the **Make the fee Global** switch: on = `restofworld`, off = `regions` with a geo zone from [[settings-geo-zones]] (**Select region**).
+- In **Payment Method Fee**, the **Make the Payment method fee Global** switch sets **Payment activation** (`payment_active`): `global` (every payment method) OR `target` (only the chosen single payment provider).
 - When `payment_active = target`: pick the **single Payment provider** from a searchable dropdown (placeholder *"Select payment method"*; no *"Setup payment methods"* button here).
-- Toggle **Shipping activation** (`shipping_active`): `global` or `target`.
+- In **Shipping Method Fee**, the **Make the Shipping method fee Global** switch sets **Shipping activation** (`shipping_active`): `global` or `target`.
 - When `shipping_active = target`: pick the **single Shipping provider** from a searchable dropdown — this section DOES have a **"Setup shipping methods"** button navigating to [[shipping]].
+
+In the cart and checkout totals each fee is its own line, labelled with the fee's **Name** and carrying its **Description** (or, without one, the amount); fee lines sit after the subtotal and discounts and before the shipping line. A cash-on-delivery fee appears there once the customer picks that payment method.
 
 A fee can have BOTH payment and shipping activation at once — when both are `target`, the fee applies only when the customer picked exactly that payment provider **AND** exactly that shipping provider. It is silently skipped when only one matches.
 
@@ -63,27 +65,24 @@ While VAT picks a single winner (see [[settings-taxes-vat-rules]]), **ALL matchi
 
 ### ONE provider per fee — `_values` is NOT a per-provider rate map
 
-The `payment_provider_values` / `shipping_provider_values` fields are **NOT** per-provider rate-override maps. The platform stores **ONE** provider and **ONE** rate per fee row. The `_values` fields are only display-name lookups (`{provider_key: title}`) so the admin UI can show the provider's friendly name (e.g. *"Visa / Mastercard"*) next to the key — they carry no per-provider rate variations.
+The platform stores **ONE** provider and **ONE** rate per fee row; the `payment_provider_values` / `shipping_provider_values` fields only hold the provider's display name.
 
 To charge different rates on different payment methods, create **multiple separate fee rows** — one per provider, each with its own rate. Same for shipping methods.
 
 ### The `vat` flag on a fee does NOT control whether VAT is applied to the fee
 
-What the `vat` flag actually does:
+The `vat` flag only says whether the rule is a VAT rule (`yes`, single winner — [[settings-taxes-vat-rules]]) or a fee (`no`, all matching ones stack).
 
-- **`vat=yes`** — the rule is a VAT rate rule for the region. Picked via the single-winner precedence in [[settings-taxes-vat-rules]].
-- **`vat=no`** — the rule is a fee (additional charge). All matching `vat=no` rules stack.
+**VAT-on-fee behaviour is NOT controlled by the fee's own `vat` flag.** When the order has an active VAT rule (any `vat=yes` rule matching the customer's region), the platform **always** computes a VAT contribution from every applicable fee — whether the fee was saved with `vat=yes` or `vat=no`. Only HOW the VAT is computed differs, driven by the *"Prices include taxes"* switch of the winning VAT rule:
 
-**VAT-on-fee behaviour is NOT controlled by the fee's own `vat` flag.** When the order has an active VAT rule (any `vat=yes` rule matching the customer's region), the platform **always** computes a VAT contribution from every applicable fee — whether the fee was saved with `vat=yes` or `vat=no`. Only HOW the VAT is computed differs, driven by the store-wide *"prices include VAT"* setting on the winning VAT rule:
-
-| Store's *"prices include VAT"* | What happens to a fee at checkout |
+| Winning rule's *"Prices include taxes"* | What happens to a fee at checkout |
 |---|---|
 | **YES** (prices include VAT) | The entered fee amount is treated as VAT-inclusive. The platform extracts the embedded VAT portion and adds it to the order's VAT line. The invoice shows the fee at its full configured value, with that VAT broken out in the VAT total. |
 | **NO** (prices exclude VAT) | The entered fee amount is treated as net (pre-VAT). The platform calculates VAT on top of the fee and adds it to the order's VAT line. The invoice shows the fee at its configured value plus a separate VAT line that includes the fee's contribution. |
 
 The only way to suppress VAT on a fee is to make the **whole order** VAT-exempt — the customer enters a valid EU VAT number that triggers the B2B reverse-charge flow (the *"Without VAT reasons"* path, see [[settings-taxes-oss-no-vat]]). Then the customer pays the fee net of VAT and the invoice prints the reverse-charge wording.
 
-**There is NO per-fee toggle** for *"don't apply VAT on this specific fee"*. Merchants wanting a VAT-free fee for VAT-paying customers cannot configure it here — they must bake the desired total into the product price or use a Cart Rule instead ([[apps-cart-rules]]). A merchant who set `vat=no` expecting *"VAT-free fee"* has actually been carrying VAT on the fee all along (the VAT line is one combined total, not per-fee, so it goes unnoticed).
+**There is NO per-fee toggle** for *"don't apply VAT on this specific fee"*. Merchants wanting a VAT-free fee for VAT-paying customers cannot configure it here — they must bake the desired total into the product price ([[apps-cart-rules|Cart Rules]] only take money off — amount, percent or free shipping — and cannot add a charge).
 
 ### Geo-zone scoping for fees works the same as for VAT
 
@@ -96,7 +95,7 @@ Fees support `target=regions` and `target=restofworld` like Taxes do, and obey t
 - [[settings-taxes-pricing-display]] — `price_with_vat` is forced to `0` for fees; explains what that field would otherwise do.
 - [[settings-payment-providers]] — provider keys selectable in `payment_provider`.
 - [[shipping]] — provider keys selectable in `shipping_provider`; the *"Setup shipping methods"* CTA navigates here.
-- [[apps-cart-rules]] — alternative path for conditional surcharges when fee semantics don't fit.
+- [[apps-cart-rules]] — conditional discounts only; Cart Rules add no charges.
 - [[checkout-flow]] — when fees are computed and added.
 
 ## Open questions

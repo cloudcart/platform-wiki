@@ -3,11 +3,11 @@ type: feature
 nav_path: "Design → Modules → Engagement → Form (cc_form)"
 route_name: admin.storefront.widget
 route_path: /admin/storefront/widgets/{cc_form_instance}
-aliases: ["CloudCart form module", "cc_form module", "Embedded form module", "Embedded subscribe form module", "Модул форма", "Embedded form"]
+aliases: ["Вградена форма за абониране", "Embedded subscription form", "CloudCart form module", "cc_form module", "Embedded form module", "Embedded subscribe form module", "Модул форма", "Embedded form"]
 tags: [design, modules, engagement, form, cc_form, subscribe-form, page-builder]
-plan_gates: ["subscriber_forms"]
+plan_gates: ["storefront_builder"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -23,7 +23,7 @@ source_count: 4
 
 ## Where to find it
 
-This is a **page-builder block** — it appears in the **Add module** picker when the merchant is editing a **Dynamic** page in [[marketing-landing-pages]]. It does NOT appear on the **Design → Modules** tab list directly; it is only added by drag-and-drop into the canvas of a Dynamic page.
+This is a **page-builder block** named **Embedded subscription form** (*Вградена форма за абониране*). It is added with **+ Add new widget** (*+ Добави нов модул*) in a column of a **Dynamic** page in [[marketing-landing-pages]] ([[landing-pages-builder-rows]]). It does NOT appear on the **Design → Modules** tab list directly; it is only added by drag-and-drop into the canvas of a Dynamic page.
 
 After drop, clicking the inserted block opens its settings side panel with the single `form_id` setting below.
 
@@ -58,17 +58,13 @@ The `form_id` dropdown only lists forms that already exist in [[marketing-subscr
 
 Only then will the form appear in `cc_form`'s dropdown.
 
-### Plan gating — `subscriber_forms`
+### Plan gating
 
-The `cc_form` module requires the `subscriber_forms` plan feature ([[plan-gates]]). When the merchant's plan lacks it:
-
-- Forms count against the plan's `subscriber_forms` cap.
-- Adding a NEW form via [[marketing-subscribers-subscribe-forms]] may be blocked.
-- Existing forms are still resolvable via this module — the plan check happens at the form-creation step, not at the embed step.
+The block checks no plan feature of its own. It is placed on a Dynamic page, which needs the page builder (`storefront_builder`). The forms it embeds are created in [[marketing-subscribers-subscribe-forms]], where the `subscriber_forms` plan feature applies.
 
 ### Active toggle on the form
 
-The subscribe form's **Active** toggle (in the subscribe-forms list) governs whether the embedded form renders at all. Inactive forms still appear in the `cc_form` dropdown (because the dropdown filter only excludes drafts), but the embed script returns nothing — the storefront block renders an empty container.
+Inactive forms are not listed in the dropdown. A form switched off after it was picked is no longer served: the block renders an empty container until the form is switched on again or another form is picked.
 
 ### Deleting a form leaves a stale reference
 
@@ -98,16 +94,7 @@ One `front_widget` row per block instance, with the block's unique mapping name.
 
 ### Embed pipeline
 
-The template emits a small JS bootstrap that:
-
-1. Loads the `subscribers.subscriptions.form.embed` route for the chosen form ID — that endpoint returns a JS payload describing the form's modules, CSS, and JS URLs.
-2. Inserts a `<link>` to the form's CSS and a `<script>` to the form's JS into the page head.
-3. Calls `window.CcCam.start` once the JS loads — that's the platform's embedded-form runtime that renders the actual form modules into the page.
-4. Cleans up the temporary `window.CcForm_<id>` bootstrap function.
-
-### Dropdown query
-
-`getForms` returns active, non-draft, embedded-enabled subscribe forms owned by the merchant, ordered by name. The module panel uses this to populate the `form_id` autocomplete.
+The block loads the chosen form from the storefront's form-embed address, which returns the form's markup, styles and script; the platform's form runtime then draws it into the block. The address serves only an active, non-draft, embedded form of type form.
 
 ### Cache
 
@@ -122,8 +109,6 @@ Because `cc_form` is a page-builder block, it is registered via the page-builder
 - The `form_id` dropdown is empty until the merchant has created at least one form in [[marketing-subscribers-subscribe-forms]].
 - Multiple `cc_form` blocks on the same page can each target a different form — no conflict.
 - The embed script makes a network request per block — pages with many `cc_form` blocks (e.g., a multi-form lead-capture landing page) can show a slight render delay.
-- Inactive forms in the dropdown are not visually distinguished — the merchant has no in-page hint that the chosen form won't render.
-- The module's `_widget_description` is read from the subscribe-form module's translation file — when that module is missing, the panel shows an untranslated key.
 
 ## Related
 
@@ -132,11 +117,9 @@ Because `cc_form` is a page-builder block, it is registered via the page-builder
 - [[design-module-newsletter]] — sibling; simpler one-step email capture (Mailchimp).
 - [[design-module-contact-form]] — sibling; fixed-field contacts-page form.
 - [[marketing-landing-pages]] — Dynamic pages use the page-builder, which exposes this block.
-- [[plan-gates]] — `subscriber_forms` plan feature gates form creation.
+- [[plan-gates]] — `storefront_builder` (Dynamic pages) and `subscriber_forms` (form creation).
 - [[design-themes]] — theme styling is inherited by the embedded form.
 
 ## Open questions
 
-- 📡 **`subscriber_forms` plan feature.** Gates form creation, not the embed itself. GraphQL-resolvable: query the merchant's plan + feature-pack to determine the `subscriber_forms` cap.
-- 📡 **Active forms count.** Forms embedded via `cc_form` count against the cap. GraphQL-resolvable: query the count of active subscribe forms on the merchant's store.
-- ⏸️ **Stale `form_id`.** No admin-side warning when the referenced form is deleted. (verify) whether a future improvement surfaces orphaned `cc_form` references in a lint or warning.
+None.

@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Profile → Billing → Invoice details → Save flow"
+nav_path: "User menu → Merchant profile → Invoice details → Save flow"
 route_name: admin.billing.invoicing
 route_path: /admin/billing/invoicing
 aliases: ["Invoicing save flow", "Save handler invoicing", "Single invoicing record", "Field rewrite on save", "Language defaulted from country"]
 tags: [billing, invoicing, save-flow, persistence]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-Document what happens after the merchant clicks **Submit** (or Vue **Confirm**): which fields the platform silently overwrites with registry data, how the invoice language is decided, how the single per-merchant record gets replaced in place, and how the panel auto-closes the parent reload.
+Document what happens after the merchant clicks **Submit** (or Vue **Confirm**): which fields the platform silently overwrites with registry data, how the invoice language is decided, how each save adds a new record, and how the panel auto-closes the parent reload.
 
 ## Where to find it
 
@@ -48,15 +48,15 @@ When the merchant clicks **Submit**:
 6. The full merged record is saved on the merchant's account.
 7. The merchant sees the standard *"Save successful"* toast.
 
-### Language defaulted from country
+### Invoice language
 
-When saving, the platform sets the language of future invoices to `bg` if `country = BG`, otherwise `en`. The merchant doesn't choose this — it follows the country. This affects how field labels are translated on the generated PDF invoice.
+The saved record also carries the language of the invoices. A save from the Invoice details card on Merchant profile or from a Checkout panel takes the merchant account's own language; a save from the old form at `/admin/billing/invoicing` takes `bg` when Country is Bulgaria, otherwise `en`. There is no language field. This affects how field labels are translated on the generated PDF invoice.
 
 ### One current record per store; each save adds a new one
 
 Invoice details belong to the **store**. Every save writes a new record for the current store (noting the account holder too), and the newest one is what the form, the [[merchant]] screen and the next CloudCart invoice use. A merchant with several stores keeps separate details per store. Earlier records stay stored but are not shown in the admin; there is no "old vs new" view.
 
-**Issued invoices keep their details.** Each CloudCart invoice is linked to one stored record (the current one when it was issued (verify)), and its PDF is built from that record. Because a save adds a record instead of changing the old one, new details change later invoices only. The admin offers no way to re-issue or correct an issued invoice: cancelling it and issuing a credit note happen outside this code, in CloudCart's billing system (verify the procedure).
+**Issued invoices keep their details.** Each CloudCart invoice is linked to the newest invoice-details record at the moment it is issued; its PDF is built from that record and its email goes to that record's Email. Because a save adds a record instead of changing the old one, new details change later invoices only. That includes VAT: whether a later invoice carries VAT is decided from the newest record's country and VAT number against the issuer company's country, at the issuer company's rate, so the VAT added to the next charge can change. Saving changes nothing else: no subscription's status, paid period or next payment date, no saved card and not the issuer company. The admin offers no way to re-issue or correct an issued invoice: cancelling it and issuing a credit note happen outside this code, in CloudCart's billing system (verify the procedure).
 
 ### Panel auto-closes + parent re-loads on success
 

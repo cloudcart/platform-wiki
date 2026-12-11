@@ -7,8 +7,8 @@ aliases: ["Plan checkout panel", "Plan checkout", "Pay now panel", "Checkout sid
 tags: [plans, purchase, checkout, payment, stripe, braintree, 3ds]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
-source_count: 3
+updated: 2026-12-11
+source_count: 4
 ---
 
 > Part of [[plans-purchase]]. See the hub for the other aspects (billing cycle, recommended add-ons, plan detail view, business rules, subscription outcomes, discount codes).
@@ -23,7 +23,7 @@ After the merchant has picked a billing cycle and (optionally) ticked add-ons on
 
 Triggered from `/admin/plan/{mapping}/purchase` by clicking *Proceed to checkout* on the PlanPanel. The panel slides in from the right at size `xll` (one size larger than the PlanPanel beneath it) with `no-close-on-esc` + `no-close-on-backdrop`. The merchant can return to the PlanPanel without losing selection via the **Cancel** / *Back* button in the panel header.
 
-The standard backend route used for the cart redirect is `/admin/checkout`.
+The standard route used for the cart redirect is `/admin/checkout`. It opens this same checkout on the store's current cart: promotions, apps, feature packs, themes, e-mail hosting and offers all pay here, and there is no separate full-page checkout.
 
 ## What the merchant can do here
 
@@ -40,57 +40,43 @@ The standard backend route used for the cart redirect is `/admin/checkout`.
 
 | Card | What it shows | Where it links |
 |------|---------------|----------------|
-| **Order overview** (`CartItems`) | Per group (plans / applications / services): item name + billing period, original price right-aligned, optional discount-line badges, `Total:` line with the per-item current-cycle price, and a small *"Price for next billing cycle"* hint when the next-cycle amount differs (e.g. promo first cycle vs. regular renewal). | — |
-| **Invoice details** (`InvoiceDetails`) | Collapsed summary view by default (Company name, Company number/VAT, Company ID, Country, Address, Name, Email). Pencil icon → inline edit form (`FormDetails`); *Add invoice details* button when none on file. | [[billing-invoicing]] |
+| **Order overview** (`CartItems`) | Per group (plans / applications / services): item name + billing period, original price right-aligned, optional discount-line badges, `Total:` line with the per-item current-cycle price, and a small *"Price for next billing cycle"* hint when the next-cycle amount differs (e.g. promo first cycle vs. regular renewal). On a mid-period plan change the plan line also shows the credit rows — see [[subscription-plan-change-credit]]. | — |
+| **Invoice details** (`InvoiceDetails`) | Collapsed summary view by default (Company name, Company number/VAT, Company ID, Country, Address, Name, Email). Pencil icon → inline edit form (`FormDetails`). With nothing saved, the summary is prefilled from the account (name, country, e-mail) and nothing is stored until the form is saved. | [[billing-invoicing]] |
 | **Payment method** (`Payments`) | Shows saved card when present (brand uppercased + masked last-4 + expiry *"Exp. MM/YY"*). Pencil icon → inline gateway module (`FormStripe` or `FormPayments`, depending on `siteUser.payment_provider`). | [[billing-cards]] |
 | **Discount code** (`Discount`) | Single text input + **Apply** button. Visible only when `cart.id` is set AND `cart.hide_discount` is false. On success, input flips read-only and **Remove** replaces *Apply*. | [[plans-purchase-discount-codes]] |
 | **Totals** (`Totals`) | Subtotal (without VAT) / Discount (negative) / Total (without VAT) / VAT / **Payment amount** (with VAT, bold). | — |
 
-### Stripe Setup-Element configuration
+### Card entry
 
-When `payment_provider = stripe`, the inline gateway module mounts a `payment` Element into `#dropin-container` with:
-
-- `clientSecret`
-- `customerSessionClientSecret`
-- `locale` per merchant language
-- Custom appearance (primary color `#8d58e0`)
-
-Confirming runs `stripe.confirmSetup({ redirect: 'if_required', payment_method_data: { allow_redisplay: 'always' } })`. See [[billing-cards]] for the full gateway behaviour.
+With Stripe as the gateway, the card form is Stripe's own payment element inside the panel; see [[billing-cards]] for the gateway behaviour.
 
 ### Currency formatting source
 
-Totals formatting is sourced from `cart.currency`: `sign_left`, `sign_right`, `dec_point`, `thousands_sep`, `coins_pad`. The merchant cannot change these on this screen — they flow from the invoicing-country setup.
+The currency sign, separators and decimals of the totals come from the cart's currency; the merchant cannot change them here.
 
 ### Pay now button states
 
 | State | Cause |
 |-------|-------|
-| Enabled | Both `invoicing` and `paymentMethod` are non-null AND `submitLoader` is false. |
-| Disabled — `invoicing` null | No invoice profile on file. |
-| Disabled — `paymentMethod` null | No saved card on file. |
-| Disabled — `submitLoader` true | Submission in flight. |
-| Spinning | Submission in flight (renders `<b-spinner small>`). |
+| Enabled | A saved card is on file and no submission is in flight. |
+| Disabled | No saved card on file. |
+| Disabled + spinning | Submission in flight. |
 
-Button styling: `btn-black wide`.
+Missing invoice details do not disable the button: the panel always receives invoice details, and with none saved it shows the account's name, country and e-mail as a summary with the pencil. *Pay now* then answers *"Please, enter your invoice details"* until the invoice details are saved.
 
 ## Business rules
 
-### Order overview reads from `cart.original_total_without_vat / discount_total_without_vat / total_without_vat / total_vat / total`
+### Totals and VAT
 
-The Totals card values come directly from the cart's computed totals — the merchant cannot edit them. Discount lines render only when the cart has applied a discount.
+The Totals card values come from the cart's computed totals; the merchant cannot edit them. Discount lines render only when a discount is applied. The VAT row adds the VAT rate of the CloudCart company that invoices the store (20 % for the Bulgarian company, 19 % for the German one) when the invoice details' country is that company's country, or another EU country with no VAT number entered. An EU company with a VAT number in another country, and a buyer outside the EU, pay no VAT here (VAT 0).
 
 ### Cancel button does not lose selection
 
-The **Cancel** / *Back* button in the panel header collapses the checkout panel and returns the merchant to the PlanPanel beneath. The plan + add-on selection is preserved on the PlanPanel — the merchant can adjust and re-open Checkout without re-picking. The Proceed-to-Checkout button on the PlanPanel is `:disabled="buyPanel"` while the checkout panel is open, so the merchant can't double-trigger.
+The **Cancel** / *Back* button in the panel header collapses the checkout panel and returns the merchant to the PlanPanel beneath. The plan + add-on selection is preserved, so the merchant can adjust and re-open Checkout without re-picking. *Proceed to checkout* is disabled while the checkout panel is open.
 
 ### 3D Secure mid-flight challenge (Braintree)
 
-If *Pay now* returns a `clientToken` (instead of a success/error), the panel knows Braintree needs a 3DS challenge for the renewal charge. It then:
-
-1. Loads `braintree-web/client.min.js` and `braintree-web/three-d-secure.min.js` (v3.94.0) from `js.braintreegateway.com` if not already on the page.
-2. Creates a Braintree client + threeDSecure instance with `authorization: clientToken`.
-3. Calls `threeDSecure.verifyCard({ amount, nonce, bin, challengeRequested: true })`. The merchant sees the bank's 3DS challenge in a modal (issuer-controlled UI).
-4. On success, if `liabilityShifted === true`, re-submits the cart via `submit(response.nonce)`. On `liabilityShifted === false`, surfaces *"3DS response: liabilityShifted = false"* as a toast and the charge is not retried.
+When the Braintree gateway asks for 3D Secure on *Pay now*, the bank's challenge opens in a modal (issuer-controlled UI). On success the payment is sent again; when the bank does not take liability, the toast *"3DS response: liabilityShifted = false"* appears and the charge is not retried.
 
 The Stripe path does **NOT** use this flow — Stripe's 3DS is embedded into the SetupIntent during card registration on [[billing-cards]]; for the *Pay now* step itself the saved payment-method is charged off-session.
 
@@ -100,20 +86,10 @@ When *Pay now* succeeds the panel body swaps to a confirmation card:
 
 - Green check icon + *"Thank you for your payment"* + *"Your order was completed successfully."* heading.
 - *"We have sent detailed information about the order details to `<email>`"* — uses the cart's user email.
-- For plan purchases (`record.type === 'plan_details'`), a per-item status list is rendered: each cart line shows the item name + a *Successful* / *Not successful* badge based on `status[].success`. See [[plans-purchase-subscription-outcomes]] for how partial success is computed server-side.
+- For plan purchases, each cart line shows the item name + a *Successful* / *Not successful* badge. See [[plans-purchase-subscription-outcomes]] for how partial success is computed server-side.
 - The Cancel button in the header swaps to **Close**.
 
-When the panel is closed after success, the parent screen reloads (`window.location.reload` after a 2.5-second delay) so the new plan / app / service / pack appears in the merchant's environment immediately.
-
-### Cart-shape building (recap)
-
-The records passed into this panel come from the PlanPanel's `buy` state, filtered to non-null entries:
-
-- `buy.plan = { type: 'plan_details', mapping: <plan_details_id> }` — always present.
-- `buy['service-<id>'] = { type: 'cloudcart_service', mapping: <service_id> }` — per ticked service.
-- `buy['app-<key>'] = { type: 'cloudcart_app', mapping: <app_key> }` — per ticked app.
-
-These are passed as `:records="buyFiltered"`. See [[plans-purchase-recommended-addons]] for how the keyed map is built.
+Where the panel was opened from a plan prompt elsewhere in the admin, the screen reloads 2.5 seconds after success so the new plan / app / service / pack applies at once. Opened from a plan on the **Choose plan** screen, the panel closes about 3 seconds after success and the Dashboard opens ([[plans-catalog-display]]).
 
 ## Related
 

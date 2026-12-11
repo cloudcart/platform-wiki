@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Order details → Payment → Mark as paid → Adjacent actions"
 route_name: admin.orders.payment.mark_paid
 route_path: /admin/orders/action/payment/mark_paid/:payment_id
-aliases: ["Sync payment", "Payment lease", "Leasing request", "Adjacent payment buttons", "Multiple payment records", "Split payment workaround"]
+aliases: ["Sync payment", "Synchronize", "Синхронизирай плащането", "Payment lease", "Leasing request", "Adjacent payment buttons", "Multiple payment records", "Split payment workaround"]
 tags: [orders, payment, manual-payment, sync, lease, bnpl]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-The payment action row on the order details page shows *different* primary buttons depending on the payment's type and status. **Mark as paid** is only one of them. This page documents the buttons that share the row — **Sync payment** (for non-offline pending payments) and **Payment lease** (for credit-type / BNPL payments) — plus the provider exclusions and the multiple-payment-record workaround a merchant uses for split payments. Knowing which button appears prevents the merchant from looking for "Mark as paid" when the platform is instead offering Sync or Lease.
+The payment action row on the order details page shows *different* primary buttons depending on the payment's type and status. **Mark as paid** is only one of them. This page documents the buttons that share the row — **Synchronize** (*Синхронизирай плащането*, for non-offline pending payments) and **Payment lease** (for credit-type / BNPL payments) — plus the provider exclusions and the multiple-payment-record workaround a merchant uses for split payments. Knowing which button appears prevents the merchant from looking for "Mark as paid" when the platform is instead offering Sync or Lease.
 
 ## Where to find it
 
@@ -28,7 +28,7 @@ All three buttons live in the same place — [[orders-details]] → Payment acti
 Depending on the payment, the merchant sees and can click:
 
 - **Mark as paid** — offline + Pending/Requested (the main flow; see [[orders-mark-paid-form]]).
-- **Sync payment** — non-offline pending payment on a sync-capable gateway.
+- **Synchronize** — non-offline pending payment on a sync-capable gateway.
 - **Payment lease** — credit-type (BNPL) payment in Requested status.
 
 ## Settings & fields
@@ -37,11 +37,11 @@ These are action buttons, not configurable settings. The relevant attributes are
 
 ## Business rules
 
-### Adjacent "Sync payment" button for non-offline pending payments
+### Adjacent "Synchronize" button for non-offline pending payments
 
-If the payment is **Pending** but NOT offline-type (e.g., a Pending card payment via Borica, DSK Bank, Btepos, or any gateway whose `sync` method is implemented), the platform shows a different primary button: **Sync payment** (`order.action.payment_sync`, label translated). Clicking it asks the gateway to refresh the payment's current status. Confirmation text: *"Sync payment?"* (`order.payment.confirm.sync`). This is a no-modal action — a pure AJAX call with a confirm dialog.
+If the payment is **Pending** but NOT offline-type (e.g., a Pending card payment via Borica, DSK Bank, Btepos, or any gateway whose `sync` method is implemented), the platform shows a different primary button: **Synchronize** (*Синхронизирай плащането*). Clicking it asks the gateway to refresh the payment's current status. Confirmation text: *"Sync payment?"* (`order.payment.confirm.sync`). This is a no-modal action — a pure AJAX call with a confirm dialog.
 
-Sync is *only* surfaced when the payment is NOT offline-type, the gateway supports the `sync` method (among them DSK Bank, BoricaWay4, Btepos, CloudCart Pay, Fibank, myPOS, Stripe, Revolut, Ibank, Icard, CIB Bank, Everypay, Paypal, Settle, TbiBank, PlatiPosle, BNP, DSK BNPL, Monri), and the payment status is one of:
+Sync is *only* surfaced when the payment is NOT offline-type, the gateway supports the `sync` method (among them DSK Bank, BoricaWay4, Btepos, CloudCart Pay, Fibank, myPOS, Stripe, Revolut, Ibank, Icard, CIB Bank, Everypay, Paypal, Settle, TbiBank, PlatiPosle, BNP, DSK BNPL, Fibank BNPL, Monri), and the payment status is one of:
 1. `pending` or `requested` — as the primary button, and in the cog menu;
 2. `cancelled` — in the cog menu only;
 3. `completed` — in the cog menu, next to **Refund payment**.
@@ -52,15 +52,11 @@ Sync does NOT mark the payment paid — it queries the gateway and updates Cloud
 
 ### Lease action — for credit-type payments
 
-For payments with `type = credit` (BNPL: Mokka, Iute, Klear, generic creditor providers) in **Requested** status, the platform's PRIMARY action row shows a **Payment lease** button (`order.action.payment_lease`) INSTEAD of Mark as paid. It calls the credit provider's `sendRequestEmail` flow — which (1) sends the customer a lease-confirmation email with the order's data, and (2) flips the payment status from Requested → Pending. The button confirmation text is *"Send leasing request?"* (`order.payment.confirm.lease`).
+For payments with `type = credit` (BNPL and creditor providers, e.g. Mokka) in **Requested** status, the platform's PRIMARY action row shows a **Payment lease** button (`order.action.payment_lease`) INSTEAD of Mark as paid. It runs the credit provider's request flow, which (1) sends the customer a lease-confirmation email with the order's data, and (2) flips the payment status from Requested → Pending. The button confirmation text is *"Send leasing request?"* (`order.payment.confirm.lease`).
 
-For **offline-type credit** payments (a hybrid — credit-type payment with offline characteristics, common with Iute), the SECONDARY cog dropdown shows BOTH Mark-as-paid AND Payment lease as menu items. Mark-as-paid uses the green check-circle icon; Payment lease uses an orange envelope icon (`fa fa-envelope notification-orange`).
+For **offline-type credit** payments (a hybrid — credit-type payment with offline characteristics), the SECONDARY cog dropdown shows BOTH Mark-as-paid AND Payment lease as menu items. Mark-as-paid uses the green check-circle icon; Payment lease uses an orange envelope icon (`fa fa-envelope notification-orange`).
 
-**Excluded providers from the lease flow:**
-- **`fusion_pay`** — excluded from both primary and secondary lease actions.
-- **`klear`** — excluded from both (Klear handles its own re-confirmation outside CloudCart via the dedicated "Confirm Klear" button on the order summary, see [[orders-payment-manual]]).
-- **`dsk_bnpl`** — excluded from secondary cog dropdown only.
-- **`fibank_bnpl`** — excluded from secondary cog dropdown only.
+**Excluded providers from the lease flow** — no **Payment lease** button, neither in the primary row nor in the cog dropdown: `fusion_pay`, `fusion_pay_ro`, `klear`, `dsk_bnpl`, `fibank_bnpl` and `iute`. Klear has its own "Confirm Klear" button on the order summary ([[orders-payment-manual]]).
 
 These providers handle their own re-confirmation via separate flows outside CloudCart's lease mechanism.
 

@@ -3,7 +3,7 @@ type: entity
 aliases: ["Subscribe form lifecycle", "Subscribe form states", "Subscribe form draft", "Subscribe form publish", "Subscribe form soft delete", "Subscribe form Page Builder module", "Embedded subscription form module", "Жизнен цикъл на форма за абонамент"]
 tags: [marketing, customers, entity]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -35,9 +35,9 @@ The **lifecycle** of a [[subscriber-form|Subscribe Form]] is the sequence of sta
 
 A Subscribe Form moves through these states:
 
-1. **Created** — merchant clicks Add Form; the builder opens and a draft form record is created with `active = false` (or `null`) and `draft = true`. The form ID (24-char hex identifier) is allocated **immediately** so the embed JS snippet can be generated before the form is even finished.
-2. **Drafting** — merchant edits in the visual builder. Saves persist incremental changes. Until published, `draft = true` and the list shows the save icon instead of the Active toggle.
-3. **Published** — merchant clears the draft flag (typically by Saving with all required fields valid). `draft = false`, `active = true`. The form is now eligible to render on the storefront — subject to the [[subscriber-form-eligibility]] filters.
+1. **Created** — merchant clicks Add Form. The builder saves the record as a draft (`draft = true`, Active not set) the first time it stores the form's settings partway through the builder. The form ID (24-char hex identifier) is allocated **immediately** so the embed JS snippet can be generated before the form is even finished.
+2. **Drafting** — those intermediate saves leave the draft flag as it is. Until published, `draft = true` and the list shows the save icon instead of the Active toggle.
+3. **Published** — the builder's final save always sets `draft = false`; there is no separate publish switch. A form stored for the first time by the final save is created with `active = true`. The list then shows the form's Active switch, and an active, published form is eligible to render on the storefront — subject to the [[subscriber-form-eligibility]] filters.
 4. **Active** — the storefront returns this form on eligible page-loads. Each render increments `views`; each submission increments `submitted` (see [[subscriber-form-model]] for the counters).
 5. **Inactive** — merchant flips `active = false`. The form stops rendering. Existing JS snippets pasted in pages still call the endpoint but get an empty response.
 6. **Soft-deleted** — merchant deletes from the list. `deleted_at` is set. The form is hidden from admin lists + storefront queries. The form record remains for audit. There is **no undo button** in the UI, but the record can be manually un-soft-deleted if needed.

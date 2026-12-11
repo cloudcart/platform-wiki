@@ -7,8 +7,8 @@ aliases: ["Plan checkout confirm", "Plan subscription create", "Plan subscriptio
 tags: [plans, purchase, checkout, subscription, lta, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
-source_count: 3
+updated: 2026-12-11
+source_count: 4
 ---
 
 > Part of [[plans-purchase]]. See the hub for the other aspects (billing cycle, recommended add-ons, plan detail view, checkout panel, business rules, discount codes).
@@ -25,12 +25,7 @@ Triggered by the *Pay now* button inside [[plans-purchase-checkout-panel]]. The 
 
 ## What the merchant can do here
 
-This page is not a screen — it's the outcome catalogue. Use it when a merchant reports:
-
-- *"It says 'Please enter your invoice details' but I already filled them in — why?"*
-- *"My plan succeeded but my Mailchimp app failed — what now?"*
-- *"I bought the same plan twice. Did I get charged twice?"*
-- *"My LTA bundle didn't go through."*
+This page is not a screen: it lists what *Pay now* can return — missing invoice details or card, partial success, a re-bought plan, an LTA bundle.
 
 ## Settings & fields
 
@@ -45,11 +40,13 @@ The confirm step rejects the cart when either is missing:
 - **No invoice details** → *"Please, enter your invoice details"* (HTTP 422) → the merchant is funnelled to [[billing-invoicing]].
 - **No payment method** → *"Please, add payment method"* (HTTP 422) → the merchant is funnelled to [[billing-cards]].
 
+Both checks run before the cart is looked at, with no exemption: they apply even when the credit for unused days covers the whole price and nothing would be charged.
+
 The merchant CAN seed the cart on the PlanPanel without either, but they cannot complete the purchase until both exist. After fixing the missing piece, they return to checkout (the cart is still seeded).
 
-### Cart `confirm` is destructive on success
+### The cart is emptied after Pay now, whatever the outcome
 
-When `confirm` succeeds, the cart is fully cleared before redirecting (`$cart->clear` — *(verify)*). The merchant's UTM session is also cleared. There's no "partial confirm" — every item in the cart is either successfully created as a subscription or surfaces in the response's `status[]` array with a per-item error message.
+Once *Pay now* has run through the items, the cart is emptied, successful and failed items alike, together with a code typed on the Discount card; the UTM session is cleared too. Retrying a failed item starts from an empty cart, so the code is entered again (a once-per-store code is still free to use, since a refused card leaves no invoice — see [[plans-purchase-discount-codes]]). The error text of a failed item is the payment gateway's own message (for example *Card declined*).
 
 ### Per-item failures are surfaced, not all-or-nothing
 
@@ -67,6 +64,8 @@ The successful items become subscriptions; the failed ones do not. The merchant 
 ### Existing subscription is reused on plan re-purchase
 
 When the merchant re-buys their **current plan** (e.g. switching billing cycles), the confirm step finds the existing `plan_details` subscription and runs the platform code instead of `MODE_CREATE` — the same subscription record is updated in place (new billing cycle, new `next_billing_date`). The `unique_id` of the subscription is preserved.
+
+The same holds when the merchant buys **another plan**: the store's one plan subscription is moved onto it. For a change of plan or cycle before the paid period ends, the confirm step works out the credit for the unused days again and sets the renewal date from the day of the change — see [[subscription-plan-change-credit]].
 
 The same overwrite logic applies to:
 
@@ -94,16 +93,6 @@ When *Pay now* succeeds and the panel is closed, the parent screen reloads (`win
 ### Status badges follow `status[].success`
 
 The per-item card renders each cart line with a *Successful* / *Not successful* badge based on `status[].success`. Only `plan_details`-type items render the per-item list — for pure app/service purchases (no plan), the success card simply shows the success heading + email-receipt confirmation without the list.
-
-### HTTP status reference
-
-| Status | Meaning |
-|--------|---------|
-| 200 | All cart items processed (each may individually have succeeded or failed — check `status[]`). |
-| 422 — *"Please, enter your invoice details"* | Invoice profile missing on the merchant. |
-| 422 — *"Please, add payment method"* | No saved card on the merchant. |
-| 422 — *"Your cart conflicts with your active contract"* | LTA-contract cart-conflict check tripped. |
-| (Braintree returns `clientToken` in place of success) | 3DS challenge required — see [[plans-purchase-checkout-panel]]. |
 
 ## Related
 

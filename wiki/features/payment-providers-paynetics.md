@@ -7,7 +7,7 @@ aliases: ["Paynetics", "Paynetics BG", "Payoo", "Виртуален ПОС Payne
 tags: [paymentproviders, payment-providers, paynetics, card-gateway, bulgaria]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-10-06
+updated: 2026-12-11
 source_count: 2
 ---
 # Paynetics
@@ -16,7 +16,7 @@ source_count: 2
 
 **Paynetics** is the bank-card gateway from **Paynetics AD** — a licensed Bulgarian payment institution (EMI) operating across the EEA. The customer is redirected to Paynetics's hosted **Payoo** payment page, enters their Visa / Mastercard card, completes 3-D Secure, and the funds settle to the merchant's Paynetics account (Paynetics issues IBAN sub-accounts to merchants and supports SEPA payouts to a withdrawal bank account).
 
-> **Obsolete — this payment method no longer works.** New stores cannot install it, and it no longer takes payments in stores that still have it configured. It is a separate, old integration and has nothing to do with **CloudCart Pay**: a merchant asking about card payments today is pointed to [[payment-providers-cloudcart-pay|CloudCart Pay]] or [[payment-providers-mypos|myPOS]], and a question about CloudCart Pay is never answered from this page.
+> **Obsolete — this payment method no longer works.** New stores cannot install it, and it no longer takes payments in stores that still have it configured. It is a separate, old integration and has nothing to do with **CloudCart Pay** (where Paynetics AD appears only as the payment service provider named in the CloudCart Pay agreements, see [[cloudcart-pay-merchant-terms]]): a merchant asking about card payments today is pointed to [[payment-providers-cloudcart-pay|CloudCart Pay]] or [[payment-providers-mypos|myPOS]], and a question about CloudCart Pay is never answered from this page.
 
 Paynetics is one of the lighter-touch onboarding options for Bulgarian merchants — Paynetics handles the merchant agreement directly (no third-party bank acquiring contract needed) and the CloudCart configuration is just **two fields per environment**: API Key + Secret. The integration uses HMAC-SHA256 signed POST messages to Paynetics's hosted payment service at `pm.payoo.paynetics.digital`.
 

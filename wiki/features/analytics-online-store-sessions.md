@@ -3,18 +3,18 @@ type: feature
 nav_path: "Analytics → Total Visits"
 route_name: analytics
 route_path: /admin/analytics
-aliases: ["Total Visits", "Online store sessions", "Visitors over time", "Сесии", "Посетители за периода"]
+aliases: ["Total Visits", "Online store sessions", "Visitors over time", "Сесии", "Посетители за периода", "Общо посещения", "Посетители с течение на времето"]
 tags: [analytics, ccanalytics, visitors, sessions, online-store-sessions]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 10
 ---
 # Total Visits (Online store sessions)
 
 ## Purpose
 
-A merchant-facing chart showing the **total number of visits to the storefront over the selected period** — the topline traffic metric and the denominator the conversion-rate boxes implicitly compare against. It counts visits, not unique people: a returning shopper across two days is counted twice. Usually the first metric a merchant checks when opening Analytics.
+A merchant-facing chart showing the **total number of visits to the storefront over the selected period** — the denominator of the conversion rate. It counts visits, not unique people: a returning shopper across two days is counted twice.
 
 ## Where to find it
 
@@ -34,7 +34,7 @@ Analytics dashboard → **Total Visits** box (Bulgarian subtitle: "Посети�
 
 | Surface | When it appears | What it does |
 |---------|-----------------|--------------|
-| **Box title** | Always | "Total Visits" (EN) / "Сесии" (BG). Plain text. |
+| **Box title** | Always | "Total Visits" (BG *„Общо посещения“*); subtitle "Visitors over time" (BG *„Посетители с течение на времето“*). |
 | **Box tooltip (dotted)** | Always on hover | "Number of visits in your online store." |
 | **Headline number** (`text1`) | Always | The total session count for the period. `numberFormat` (thousand separators). |
 | **Subtitle** | Below headline | "Visitors over time" (EN) / Bulgarian equivalent. |
@@ -87,7 +87,7 @@ The count rolls up storefront **view events** only — home-page view, page view
 
 ### Hourly vs all other groupings
 
-The box answers from two data sets. **Hourly** grouping reads raw per-session records (the only mode with sub-day detail, and the more expensive query). **Every other** grouping (daily / weekly / monthly / quarterly / yearly / auto / none) reads a smaller pre-aggregated per-day rollup, so wide date ranges stay fast.
+The box answers from two data sets: the per-visit record for **Hourly** grouping or any range up to 32 days, and the smaller per-day rollup for longer ranges in any other grouping, so wide ranges stay fast.
 
 ### Mobile vs desktop categorisation
 
@@ -100,14 +100,14 @@ There is **no cross-device merge**: a shopper on mobile in the morning and deskt
 
 ### Who is excluded from the count
 
-- **Admin browsing** — tracker UUIDs matching `/^admin-.*/i` are filtered out, so a merchant browsing their own store doesn't inflate Total Visits.
+- **Admin browsing** — a browser signed in to the store's admin sends no page events, so a merchant browsing their own store there doesn't inflate Total Visits; the same person in another browser is counted ([[analytics-visit-counting]]).
 - **Known crawlers** — bots (Googlebot, Bingbot, AhrefsBot, etc.) are detected at page-render time and never emit tracking events. An undetected new bot will pollute counts until the detection library is updated.
 - **Internal navigation** — events whose referrer type is `self` are dropped, so 10 internal clicks in an hour contribute one session, not ten.
 - **Disabled sites** — a store on the analytics disabled-sites list writes no data and shows 0.
 
 ### Data freshness — 1-hour aggregation lag
 
-Sessions data is **not real-time**. An hourly job reads raw events; a follow-up job rolls them into the per-day rollup shortly after. A visitor who arrives at 10:42 may appear in the box 1–2 hours later.
+Sessions data is **not real-time**. The store's hourly run counts the visits of each closed clock hour, then updates the per-day rollup. A visit appears once its hour has closed and the next hourly run has passed: a visitor at 10:42 shows between 11:00 and about 12:00, so up to about 2 hours after the visit.
 
 ### Site timezone matters
 
@@ -121,7 +121,7 @@ Session counting has no per-merchant overrides — the hour-bucket dedup, admin-
 
 ### Visitor vs Session terminology
 
-CloudCart uses "visit" and "session" interchangeably. "Visit" appears in the headline and tooltip ("Number of visits…"); "Session" appears in detail tables (e.g. `Session {value}|Sessions {value}` in [[analytics-sessions-by-country]] and the social-source boxes). For unique-people counts a merchant should use customer-centric boxes (Customer value, Returning customers) instead.
+"Visit" and "session" mean the same here ("Session" in detail tables, e.g. [[analytics-sessions-by-country]]). For unique-people counts a merchant should use customer-centric boxes (Customer value, Returning customers) instead.
 
 ### Why this number differs from the cart funnel
 

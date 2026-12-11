@@ -7,7 +7,7 @@ aliases: ["XML Import side effects", "XML Import — the search index async sync
 tags: [apps, imports, xml, side-effects, search-engines, webhooks]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -73,13 +73,7 @@ This is the most common source of confusion on import support tickets.
 
 **The storefront does NOT read from the operational database.** Product cards, category listings, search results, filter sidebars, sort orders, and stock badges all read from the **search index**. The database is the system of record for writes; the search index is the read-side copy the storefront queries. So a product can be fully up-to-date in the database (admin shows it correctly, JSON-API v2 returns it correctly) and still appear stale or missing on the storefront if the search index hasn't caught up yet.
 
-**Pipeline** when the XML import finishes processing a batch:
-
-1. The import job writes / updates each product row in the operational database.
-2. For each product, the import fires the search re-index event.
-3. The subscriber catches the event. Because the import runs **in a queue worker (CLI context)**, the subscriber **always dispatches** a `MakeSearchable` job onto the **`searchable-import4`** queue — there is no synchronous fast-path in this context.
-4. `MakeSearchable` processes products in **chunks of 100** and pushes them into the search index.
-5. Storefront search + listings + sort + filter pages start returning the new data only after step 4 completes for the affected products.
+**Pipeline**: the import writes each product to the database, then queues it for the search index, which takes products in chunks of 100. Listings, search, sort and filter show the new data only once a product's chunk has been indexed.
 
 ### What can go wrong for the merchant
 
@@ -103,7 +97,7 @@ There is **no built-in rollback**. Once products are created or updated by an XM
 
 ### `disable_missings` opt-in deactivation has side effects too
 
-When the merchant enables `disable_missings` in [[apps-xml-import-wizard]], a separate job sweeps products previously imported by this task and not present in the current feed, then deactivates them. Each deactivation is itself a product save → fires the search re-index → queues a `MakeSearchable` → re-indexes the search index → eventually shows the product as unavailable on the storefront. So `disable_missings` is bound by the same async-lag rule.
+With **Disable missing products** on ([[apps-xml-import-wizard]]), the sweep runs only after a run that read a **changed** feed: an unchanged file, a failed download or a feed the task cannot read sweeps nothing. It makes inactive the active products carrying the task's Task ID number whose feed ID is no longer in the feed. Only the product's active state changes: variant stock is left as it was. The merchant gets a notification with a link to the product list filtered to those products. Each deactivation re-indexes the product, so the storefront follows with the same lag as above.
 
 ### Stock writes are auditable via Change log
 

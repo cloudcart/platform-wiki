@@ -7,7 +7,7 @@ aliases: ["Carousel module", "Slider module", "Hero slider", "Slideshow module",
 tags: [design, modules, content, carousel, slider]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -89,7 +89,7 @@ The merchant should upload BOTH a desktop and a mobile image — many themes ren
 
 ### Video slides embed via iframe
 
-When `img_type=Video`, the carousel embeds an iframe pointing at the watch URL (YouTube / Vimeo / Wistia). Autoplay / muting follows browser policy — usually requires `muted` to autoplay. If autoplay isn't kicking in, check the storefront markup.
+When `img_type=Video`, the carousel embeds the player of a YouTube, Vimeo or Wistia address; other addresses show no video. With autoplay on, the platform starts the video muted. Details: [[design-module-carousel-slides]].
 
 ### a theme that ships it theme exposes extra controls
 

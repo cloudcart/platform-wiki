@@ -7,7 +7,7 @@ aliases: ["Store settings", "General settings", "Общи настройки", "
 tags: [settings, general, store-details]
 plan_gates: ["brand_removal"]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 12
 ---
 # Store settings
@@ -40,9 +40,11 @@ This feature is split into eight aspect pages, each covering one well-scoped box
 
 - [[settings-general-store-details]] — store name, primary email + two-code change flow, footer copyright, plan-gated "Powered by CloudCart" toggle.
 - [[settings-general-industry-multiselect]] — `site_industry` JSON array (Google Shopping + internal segmentation); distinct from the singular `main_industry` modal on [[settings-general-industry]].
+- [[settings-general-store-details-email-change]] — changing the store email: the two confirmation codes, resend and cancel.
 - [[settings-general-locale]] — date/time formats, timezone (Windows canonicalization), currency (triggers JS regenerate), unit system.
 - [[settings-general-language]] — storefront language (heavy translation + search re-index side-effects), admin panel language (applies immediately), customer name display template.
 - [[settings-general-maintenance]] — maintenance switch, landing-page picker, IP whitelist; storage-split caveat (lives in a separate Configuration group).
+- [[settings-general-maintenance-visitor-access]] — who still sees the live store during maintenance, and timing.
 - [[settings-general-security-key]] — `sessionKeyGuard` rotation; invalidates all admin sessions; customer sessions unaffected.
 - [[settings-general-product-badges]] — automatic "New" + "Recommended" badge expiry; 4-hour background sweep latency.
 - [[settings-general-operational-toggles]] — order locking + lock duration; product image proportions; storefront admin overlay bar.
@@ -76,9 +78,11 @@ The store-settings save is **not a single write** — it fans out into three dif
 
 - The bulk of the fields (site name, email, copyright, industry multi-select, footer toggle, security key, product-mark switches, order-lock, admin bar, image proportions, customer name display, date/time formats) live in the **main settings store**.
 - A second set lives directly on the **Site record** as columns: `language`, `language_cp`, `timezone`, `currency`, `unit_system`, `operation_country`, `manual_maintenance`, `industry` (also written as a JSON column on Site).
-- The third set — maintenance landing page, allowed IPs, maintenance message — lives in a separate **Configuration group** called `maintenance` (see [[settings-general-maintenance]]).
+- The third set — maintenance landing page and allowed IPs — lives in a separate **Configuration group** called `maintenance` (see [[settings-general-maintenance]]). There is no maintenance message field.
 
-Practical merchant-visible effect: if the merchant reports "I changed setting X but it didn't save," knowing which of the three stores holds the field can speed up support — Site-column fields show up immediately everywhere; settings-store fields wait one cache flush; the `maintenance` Configuration group is independent.
+### No phone, postal address or web-address field
+
+Store settings holds no store phone, postal address or web address. The phone and address are entered on Settings → Invoicing ([[settings-invoicing-issuer-block]]) or the GDPR app's Store Address step ([[apps-gdpr-address]]), which write the same fields; the web address is the primary domain ([[settings-domains-primary]]).
 
 ### Settings cache clears immediately on save
 
@@ -86,19 +90,11 @@ Every save flushes the settings cache. Changes take effect on the next read acro
 
 ### `boarding_settings` flag bumped on every save
 
-Every successful save bumps `setting('boarding_settings')` to `1`. This flag is read by the onboarding wizard to determine whether the merchant has completed the general-settings step. So merchants going through onboarding will see this step marked complete after the first save here, regardless of which field they changed.
+Every successful save marks the onboarding wizard's general-settings step complete (`boarding_settings` = `1`), whichever field changed.
 
 ### Required fields
 
 The frontend validates these as required before submit: site name, site industry (at least one), timezone, site email, language, language_cp, date format, time format, unit system, currency, operation country, customer name display. Backend re-validates on save and rejects with a per-field error if anything is blank. Field-level validation rules (max length on site name, allowed enum values on date/time format, etc.) are documented on each aspect page.
-
-### Modern endpoint may return settings wrapped or flat
-
-The PUT response (`/admin/api/core/settings/general`) sometimes returns `{ settings: {...} }` and sometimes returns the flat object directly. The Vue page handles both. Merchants who automate against this API (uncommon) should defensively handle both shapes.
-
-### The email-change confirmation is skipped for platform callers
-
-The two-code confirmation applies to the **merchant** only: for CloudCart staff on a console login **or** a master-token request the new address applies immediately, with no codes and no pending placeholder. See [[settings-general-store-details-email-change]].
 
 ## Related
 
@@ -111,7 +107,7 @@ The two-code confirmation applies to the **merchant** only: for CloudCart staff 
 - [[settings-translations]] — where translations live after a language change.
 - [[settings-cart]] — checkout-side settings; the `order_status_for_quantity_decrease` flag pairs with several store-wide defaults.
 - [[settings-admin-notifications]] — uses `site_email` as the recipient address.
-- [[settings-emails]] — outgoing mailbox configuration (separate from `site_email` sender).
+- [[settings-emails]] — the discontinued hosted mailboxes (separate from `site_email`).
 - [[settings-invoicing]] — uses `site_email`, `site_name`, `copyright` as invoice defaults.
 - [[settings-ssl]] — SSL CSR pre-filled from `company_name`, `site_email`, `country`.
 - [[settings-shipping]] — filters shipping integrations by `operation_country`.

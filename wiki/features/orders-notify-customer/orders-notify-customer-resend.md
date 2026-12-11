@@ -7,7 +7,7 @@ aliases: ["Re-send customer email", "Manual resend", "Resend invoice", "Resend c
 tags: [orders, notification, customer, email]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -33,12 +33,12 @@ Re-fire a specific transactional email by taking the matching action below. The 
 
 | Email type | How to re-send | Mail label |
 |------------|---------------|------------|
-| Order confirmation | Re-apply the same status via [[orders-status-change]] (with the toggle ON) | `order_add` / `order_status_change` |
+| Order confirmation / status email | No re-send action. Choosing the status the order already has does nothing; only a move to a different status sends the status email (toggle ON) | `order_add` / `order_status_change` |
 | Payment-request / checkout-resume link | Click **Send as email** on the draft alert ([[orders-notify-customer-send-url]]) OR re-trigger via [[orders-payment-manual]] | `manual_order` / `order_payment_add` |
-| Invoice | Re-issue from [[orders-invoice]] → **Send to customer** | `send_invoice` |
-| Receipt | Re-issue from [[orders-receipt]] | `send_invoice` (receipt variant) |
-| Credit note | Re-issue from [[orders-credit]] | `send_credit_notify` |
-| Shipping / fulfillment notification | Set fulfillment status to `not_fulfilled` and back to `fulfilled` (or click a related shipping-provider action) | `order_product_fulfil` |
+| Invoice | No re-send action. The `send_invoice` email goes out once, when the merchant creates the invoice on the order; with automatic invoicing the PDF rides as an attachment on the confirmation, status-change and shipped emails ([[orders-invoice-single-customer-email]]) | `send_invoice` |
+| Receipt | No send action of its own: the receipt PDF rides as an attachment on the new-order, status-change and shipped emails ([[orders-receipt-surfaces]]) | attachment on `order_status_change` |
+| Credit note | **Send credit note to the customer** on the return's row in **Returns & exchanges** ([[orders-credit-actions]]) | `send_credit_notify` |
+| Shipping / fulfillment notification | No re-send action; the email goes out each time the order becomes fulfilled (see below) | `order_product_fulfil` |
 | Digital-product download link | Re-trigger via order status → `paid` / `completed` | `send_order_files_download_link` |
 | Abandoned-cart restore link | Use [[orders-abandoned]] → **Send restore link** (per-cart or bulk) | `abandoned_restore_link` |
 | Welcome / password reset / 2FA / email confirmation | Customer-initiated only (from storefront account area); merchant CANNOT trigger from admin | `welcome` / `send_password_reset_link` / `cc2fa_email` / `email_confirmation` |
@@ -51,15 +51,15 @@ For any order-scoped re-send that runs through a status transition or an automat
 
 ### Explicit sends bypass the toggle
 
-The explicit document sends — **Send invoice** ([[orders-invoice]]), **Send receipt** ([[orders-receipt]]), **Send credit note** ([[orders-credit]]) — are direct merchant actions, NOT status-driven dispatches, so they fire regardless of the per-order `notify_customer` flag. The store-wide `customer_email_notifications` kill switch on [[settings-cart]] still applies to them, however.
+The explicit document sends — the invoice email on **Create Invoice** ([[orders-invoice]]) and **Send credit note to the customer** ([[orders-credit-actions]]) — are direct merchant actions, NOT status-driven dispatches, so they fire regardless of the per-order `notify_customer` flag. The store-wide `customer_email_notifications` switch does not stop them either; each template's own Active flag does ([[email-template-transactional]]).
 
-### Re-applying a status re-sends the status email
+### Choosing the current status sends nothing
 
-Re-applying the same status (e.g. Paid → Paid via [[orders-status-change]]) re-fires that status's notification email, provided the three gates pass. This is the canonical way to re-send an order-confirmation / status email — there is no dedicated "re-send confirmation" button.
+Selecting the status the order already has (e.g. Paid → Paid) is not a status change: nothing is saved and no email goes out. A status email is sent only when the order moves to a different status with its switches on ([[orders-status-change-notification]]). There is no "re-send confirmation" button.
 
-### Fulfilment re-send needs a status round-trip
+### The shipping email follows each fulfilment
 
-There is no direct "re-send shipping notification" button. The merchant toggles fulfilment to `not_fulfilled` and back to `fulfilled` to re-fire the `order_product_fulfil` email (toggle ON required).
+There is no "re-send shipping notification" button. The `order_product_fulfil` email goes out whenever the order becomes fulfilled with the toggle ON. Getting it again therefore means un-fulfilling and fulfilling the order again; on a courier order **Mark as unfulfilled** also asks the courier to cancel the stored waybill ([[orders-details-shipping]]), so a new waybill is generated on the way back.
 
 ## Related
 
@@ -67,13 +67,13 @@ There is no direct "re-send shipping notification" button. The merchant toggles 
 - [[orders-notify-customer-toggle]] — the flag that gates the status-driven re-sends.
 - [[orders-notify-customer-suppression-scope]] — which emails the flag suppresses vs bypasses.
 - [[orders-notify-customer-send-url]] — the payment-link / checkout-resume re-send.
-- [[orders-status-change]] — re-applying a status re-fires its email.
-- [[orders-invoice]] — invoice re-send.
-- [[orders-receipt]] — receipt re-send.
-- [[orders-credit]] — credit-note re-send.
+- [[orders-status-change]] — a move to a different status sends its email.
+- [[orders-invoice]] — the invoice email on creation.
+- [[orders-receipt-surfaces]] — where the receipt reaches the customer (email attachment only).
+- [[orders-credit-actions]] — credit-note send.
 - [[orders-payment-manual]] — payment-request re-trigger.
 - [[orders-abandoned]] — abandoned-cart restore-link re-send.
-- [[settings-cart]] — kill switch still applies to explicit sends.
+- [[email-template-transactional]] — why the store-wide switch does not stop explicit sends.
 
 ## Open questions
 

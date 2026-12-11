@@ -4,7 +4,7 @@ nav_path: "Entity → Admin Notification → Types catalogue"
 aliases: ["Admin notification types", "Notification categories", "17 notification types", "Toggleable notification types", "Mandatory notification types", "mail_<label> settings", "Категории известия"]
 tags: [entity, settings, notifications, email, alerts, types]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -43,7 +43,7 @@ Each has a `mail_<label>` setting on [[settings-admin-notifications]]. Default i
 | **Admin Account Password Reset** | `mail_admin_account_password_reset` | An Admin/Moderator requests a password reset. |
 | **Products Out Of Stock** | `mail_product_out_of_stock` | A [[product|Product]]'s stock falls to zero. |
 | **Products Quantity Low** | `mail_product_quantity_low` | A product crosses the low-stock threshold (see [[admin-notification-entity-low-stock]]). |
-| **Large aggregation file download** | `mail_file_download` | A long-running export (orders CSV, product feed, analytics report) is ready for download. |
+| **Large aggregation file download** | `mail_file_download` | A background export is ready for download: orders, order products, customers, returns, invoices or credit notes (archive), CloudCart Pay transactions, the policy-acceptance log, or an analytics report. |
 
 ### The 3 mandatory types
 

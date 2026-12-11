@@ -7,7 +7,7 @@ aliases: ["Szamlazz Invoice", "Szamlazz Orders Invoice", "Invoice list (Szamlazz
 tags: [apps, administration, szamlazz, invoicing, invoice, hungary]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 2
 ---
 # Szamlazz → Orders → Invoice
@@ -41,7 +41,7 @@ Per row (per `Table/` Vue components):
 |---|---|
 | **Order ID** (`OrderId.vue`) | Link to [[orders-details]] for the source order. |
 | **Date** (`DateFormated.vue`) | When the invoice was issued (Szamlazz issue date). |
-| **Response** (`Response.vue`) | Szamlazz API response — success status / error message. |
+| **Response** (`Response.vue`) | Szamlazz API response — success status / error message; for an order automatic generation skipped, *"Not issued automatically. Order: {current}. Trigger: {triggers}."* ([[apps-szamlazz-automation]]). |
 | **Download PDF** (`DownloadPdf.vue`) | Download the invoice PDF file. |
 | **Actions** (`Actions.vue`) | Re-issue, Cancel, View, Email customer. |
 

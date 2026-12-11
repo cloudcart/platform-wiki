@@ -7,20 +7,20 @@ aliases: ["Microinvest", "Микроинвест", "Microinvest Warehouse Pro", 
 tags: [apps, erp, accounting, bulgaria, retail]
 plan_gates: ["microinvest_total_products"]
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 # Microinvest (ERP / retail accounting)
 
 ## Purpose
 
-**Microinvest** integration — Bulgaria's leading retail / accounting software, used widely by physical stores, restaurants, and SMEs. The CloudCart integration syncs orders, customers, products, and stock between the online store and the merchant's Microinvest installation.
+**Microinvest** integration — Bulgaria's leading retail / accounting software, used widely by physical stores, restaurants, and SMEs. The Microinvest program sends products, prices and stock to the online store and reads the store's orders; every exchange is started from the Microinvest side ([[apps-microinvest-sync-model]]).
 
 Used by merchants who run **physical AND online stores** — Microinvest is the source of truth for inventory and accounting; CloudCart's online store reflects what's in Microinvest.
 
 This page is the **hub** for the Microinvest cluster — a definition + the sub-page map. Drill into the aspect that matches the question rather than reading all of them.
 
-> **Has an on/off control.** This ERP counts as configured from the moment it is installed, so the app screen carries the **Enable / Disable** button straight away — it can be switched off without uninstalling it. A disabled integration stops syncing while keeping its settings.
+> **Has an on/off control.** This ERP counts as configured from the moment it is installed, so the app screen carries the **Enable / Disable** button straight away — it can be switched off without uninstalling it. A disabled integration keeps its settings, and every call from Microinvest is answered *"The merchant turned off the app in the online shop"*.
 
 ## Where to find it
 
@@ -28,10 +28,10 @@ Sidebar → Apps → install → **Microinvest**. The app's tabs (Overview / Sta
 
 ## What the merchant can do here
 
-- Sync orders from CloudCart → Microinvest (for accounting / invoicing).
-- Sync stock from Microinvest → CloudCart whenever Microinvest pushes it (CloudCart does not poll).
-- Sync the product catalogue (one direction or bi-directional), matching products by Barcode / SKU.
-- Configure event-driven sync and new-product defaults.
+- Let Microinvest read the store's orders (it asks for the orders changed since its last request; no invoice is issued).
+- Receive stock, prices and per-store stock whenever Microinvest sends them (CloudCart does not poll).
+- Receive the product catalogue, matching products by Barcode / SKU.
+- Set which fields Microinvest may overwrite and the defaults for new products.
 
 ### What the merchant CANNOT do here
 - Use Microinvest without a paid Microinvest license + the network module enabled.
@@ -39,20 +39,20 @@ Sidebar → Apps → install → **Microinvest**. The app's tabs (Overview / Sta
 
 ## Sub-pages (in this cluster)
 
-- [[apps-microinvest-settings]] — the Settings-tab config fields (credentials, Action, Compare by, Price field, Updates, defaults, `disable_missings`, `units`, `debug_mode`) + the tab layout.
-- [[apps-microinvest-sync-model]] — sync direction & conflict resolution, on-demand (not polled), one-feed-per-store, local deployment, and the "product/stock only — not invoicing" boundary.
+- [[apps-microinvest-settings]] — the Settings-tab config fields (credentials, Compare by, Price field, Discount, Updates, defaults, `disable_missings`, `units`, `debug_mode`) + the tab layout.
+- [[apps-microinvest-sync-model]] — which side is master, the calls Microinvest makes (products, store quantities, orders, ID pairs), what an order carries, the Microinvest objects as stores, not invoicing.
 - [[apps-microinvest-product-matching]] — how an incoming record updates vs creates a product: the `compare_by` match, the internal `ExternalMetaData` mapping, the `sync-ids` id push, and deletion detection.
 - [[apps-microinvest-reset-import]] — the Reset-import (unlink) button: what it does, when to use it, and what to do after.
 
 ## Settings & fields
 
-The full field reference is on [[apps-microinvest-settings]]. In brief: credentials (`identifier` / `password`), sync `Action` (import / export), `compare_by` (match field), `price_field`, the `updates` overwrite-allowlist, new-product defaults, `disable_missings`, `discount_id`, `units` (Grocery Store only), and the staff-only `debug_mode`.
+The full field reference is on [[apps-microinvest-settings]]. In brief: credentials (`identifier` / `password`), `compare_by` (match field), `price_field`, the `updates` overwrite-allowlist, new-product defaults, `disable_missings`, `discount_id`, `units` (Grocery Store only), and the staff-only `debug_mode`.
 
 ## Business rules
 
 Each rule lives on its aspect page:
 
-- **Sync direction / authority** — Microinvest is master for stock, per-store stock and price (written on every push, whatever `Updates` says) and for the product fields chosen in `Updates`; CloudCart for orders + customers. Syncs are on-demand, one feed per store. See [[apps-microinvest-sync-model]].
+- **Sync direction / authority** — Microinvest is master for stock, per-store stock and price (written on every push, whatever `Updates` says) and for the product fields chosen in `Updates`; CloudCart for its orders, which Microinvest reads. Microinvest starts every exchange; one feed per store. See [[apps-microinvest-sync-model]].
 - **Matching & dedup** — two layers (the `compare_by` field, then the persistent `ExternalMetaData` id↔id mapping populated via `sync-ids`); mismatches create duplicates. See [[apps-microinvest-product-matching]].
 - **Reset import** — unlinks the store from Microinvest (drops the mapping + `app_import` tag) without deleting products. See [[apps-microinvest-reset-import]].
 
@@ -74,7 +74,6 @@ No install-level access gate — the app can be installed on any plan, but the t
 - [[apps-posmaster]] — alternative Bulgarian retail/POS.
 - [[apps-szamlazz]] / [[apps-fgo]] / [[apps-smart-bill]] — pure-invoicing apps (different model).
 - [[apps-selmatic]] — another BG ERP.
-- [[settings-hooks]] — Microinvest sync may dispatch / consume webhook events.
 
 ## Open questions
 

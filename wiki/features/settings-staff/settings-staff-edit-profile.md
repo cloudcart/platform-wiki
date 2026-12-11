@@ -7,7 +7,7 @@ aliases: ["Edit staff", "Edit moderator", "Edit admin", "Staff profile", "Avatar
 tags: [settings, staff, edit, profile, avatar, password]
 plan_gates: ["administrators"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -100,10 +100,6 @@ All caps surface as inline form errors plus a toast.
 
 The hard limit for a staff avatar is **25 KB**, not 25 MB. The error message *"The file size should not be more than 25kb"* is correct. A typical phone-camera headshot (often 2–4 MB) is rejected unless it is resized and compressed to 250×250 under 25 KB first.
 
-### Password change is gated by 2FA in some cases
-
-Whether the Edit modal requires an additional 2FA step depends on the acting user's role and an authenticator app configuration — see [[settings-staff-2fa]] for the full matrix.
-
 ### Google account card — owner row only
 
 The owner's Edit modal shows a card for the linked Google account: its name, email and avatar with a disconnect action (confirmation *"Are you sure you want to logout?"*), or the Google sign-in button when none is linked. Connecting returns to this page through `#user-<id>`, which re-opens the account. A moderator's row does not show this card.
@@ -114,7 +110,7 @@ When someone saves **another person's** record and that person's email, username
 
 ### Changing a login email needs no code
 
-The email here is the person's sign-in address. A change saves at once, with no confirmation code to the old or the new address. It is separate from the store email on [[settings-general]], which needs codes from both addresses, and from the account holder's email on [[merchant]]; changing one never changes the others.
+The email here is the person's sign-in address. A change saves at once, with no confirmation code to the old or the new address. It is separate from the store email on [[settings-general]], which needs codes from both addresses, and from the account holder's email on [[merchant]]; changing one never changes the others. A connected Google account and the person's Personal Access Tokens are tied to the staff account, not to the address, so they keep working after the change, as do the store's API keys ([[merchant-roles-api-access]]); the role (owner or moderator) does not change.
 
 ### Password reset is triggered from the admin login page, not here
 

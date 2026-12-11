@@ -4,7 +4,7 @@ nav_path: "Entity → Bundle → Component overrides"
 aliases: ["Bundle component overrides", "Bundle per-item overrides", "Bundle optional component", "Bundle individual price", "Bundle override title", "Bundle visibility scopes", "Bundle hide thumb"]
 tags: [entity, catalog, products, bundles, overrides]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -33,7 +33,7 @@ Each constituent row in the Bundle's component list supports these per-row overr
 | **qty** | How many of this component the Bundle contains. Drives both the stock decrement (see [[bundle-entity-stock-and-activation]]) and the "savings vs individual" display calculation. |
 | **optional** | Whether the customer can opt out of this component at checkout (e.g., "Buy the laptop + optional warranty"). |
 | **individual_price** + **individual_price_enabled** | Override the displayed price of this component INSIDE the Bundle context (different from its standalone price on its own product page). |
-| **discount** | Per-item discount displayed inside the Bundle. |
+| **discount** | Stored per item; the editor has no control for it (saved as 0) and the bundle price does not use it ([[bundles-list-pricing]]). |
 | **override_title** / **title** | Override the displayed name for this component in the Bundle context (e.g., "Premium Camera Body" vs the standalone "Canon EOS R5"). |
 | **override_short_description** / **short_description** | Override the displayed description for this component in the Bundle context. |
 | **hide_thumb** | Hide this component's thumbnail in the Bundle layout (useful for "free gift" items). |

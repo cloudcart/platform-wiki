@@ -7,7 +7,7 @@ aliases: ["Revolut", "Revolut Pay", "Revolut Merchant", "Revolut Business", "Rev
 tags: [paymentproviders, payment-providers, revolut, apple-pay, google-pay]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 # Revolut
@@ -78,7 +78,7 @@ A resumed checkout, or a second press of the finish button after closing the pop
 | Cancelled or expired | A new order is created. |
 | Cannot be checked (Revolut unreachable) | The shopper sees an error. No second order is created. |
 
-An unpaid Revolut order expires after **1 hour**. A notification about an older paid order of the same payment settles the payment; if the payment was already settled, the second charge is flagged for a refund.
+An unpaid Revolut order expires after **1 hour**: Revolut then fails it, and the webhook or the next background check sets the payment to `failed`, well before the 3-hour timeout, which only catches a payment the store has heard nothing about. The order status then follows [[order-status-auto-transitions]]. A notification about an older paid order of the same payment settles the payment; if the payment was already settled, the second charge is flagged for a refund.
 
 ### Refunds
 

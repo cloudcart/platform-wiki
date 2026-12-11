@@ -7,7 +7,7 @@ aliases: ["Countdown eligibility", "Countdown validity check", "Countdown discou
 tags: [marketing, discounts, countdown, eligibility, validity-check]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -108,7 +108,7 @@ Steps 1-7 of the validity check above run on every cart recompute, but the popup
 
 ### Counted statuses for `max_uses` / `maxused_user`
 
-The uses counter increments only on orders that reach the store's configured `discounts_used_statuses` — defaults to `paid`, `completed`, `fulfilled` — see [[settings-statuses]]. An order placed against the Countdown that is later cancelled before reaching a counted status does NOT consume a use.
+The uses counter increments only on orders that reach the store's configured `discounts_used_statuses` — defaults to `paid`, `completed`, `fulfilled` — see [[discounts-lifecycle]]. An order placed against the Countdown that is later cancelled before reaching a counted status does NOT consume a use.
 
 ### Eligibility is independent of plan caps
 
@@ -121,7 +121,7 @@ The plan check runs only when a Countdown is **created** — see [[countdown-dis
 - [[countdown-discount-storefront-popup]] — the popup endpoint that anchors the per-session timer.
 - [[countdown-discount-cart-totals]] — what happens after eligibility passes.
 - [[customers-custom-groups]] — the customer-group entity.
-- [[settings-statuses]] — `discounts_used_statuses` setting.
+- [[discounts-lifecycle]] — `discounts_used_statuses` setting.
 
 ## Open questions
 

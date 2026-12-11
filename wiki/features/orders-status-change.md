@@ -7,7 +7,7 @@ aliases: ["Change order status", "Update order status", "Bulk status change", "O
 tags: [orders, status, notification, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-11-18
 source_count: 9
 ---
 
@@ -42,7 +42,7 @@ This page is split into eight aspect pages. The Assistant should drill into the 
 - [[orders-status-change-pill]] — the breadcrumb status pill UI: lazy-loaded dropdown, badge colours, dropdown contents (which statuses are exposed and which are hidden), draft-order single-option dropdown.
 - [[orders-status-change-transition-rules]] — the hard transition gates the platform enforces (Completed / Cancelled / archived lock / reversal lock / authorised-amount check); correction of the older "any-to-any" framing.
 - [[orders-status-change-side-effects]] — the full side-effect chain on every status change: stock, invoice / receipt numbers, webhook, customer email, history rows, discount recount, authorisation release, the auto-created return, and the gateway paths that suppress most of it.
-- [[orders-status-change-notification]] — the three switches on the single status-change email (`notify_customer` flag + the template's own active flag + store-wide `customer_email_notifications`); queue delay + double-flip risk.
+- [[orders-status-change-notification]] — the two switches on the single status-change email (`notify_customer` flag + the template's own active flag; the store-wide switch is not checked); queue delay + double-flip risk.
 - [[orders-status-change-fulfillment-gate]] — fulfillment dropdown blocked for external-shipping orders; automatic fulfillment reset on negative status; Paid + digital auto-fulfillment; payment-authorization auto-release on negative status.
 - [[orders-status-change-bulk]] — bulk-status processor on [[orders]]: 3 exposed actions, fail-fast DB transaction (whole batch rolls back on first error), customer-notification multiplier risk.
 - [[orders-status-change-api]] — JSON-API v2 PATCH of `status`: same hard gates, same side effects, history namespace `api2`, the five hidden gateway statuses.
@@ -50,7 +50,7 @@ This page is split into eight aspect pages. The Assistant should drill into the 
 
 ## What the merchant can do here
 
-In summary: change one order's status from the breadcrumb pill, change many orders' status (only to Completed) from the list bulk action, or PATCH the status programmatically via JSON-API v2. Each aspect page above documents one slice of the surface. The merchant CANNOT skip customer notification on a per-change basis (it's controlled by `notify_customer`, the template's active flag, and the store-wide kill switch — see [[orders-status-change-notification]]) and CANNOT bypass the transition gates (see [[orders-status-change-transition-rules]]).
+In summary: change one order's status from the breadcrumb pill, change many orders' status (only to Completed) from the list bulk action, or PATCH the status programmatically via JSON-API v2. Each aspect page above documents one slice of the surface. The merchant CANNOT skip customer notification on a per-change basis (it's controlled by `notify_customer` and the template's active flag — see [[orders-status-change-notification]]) and CANNOT bypass the transition gates (see [[orders-status-change-transition-rules]]).
 
 ## Settings & fields
 
@@ -58,7 +58,7 @@ The status-change flow itself owns no settings — it consumes settings owned by
 
 - [[settings-statuses]] — the canonical status taxonomy (rename built-ins, add custom). It carries no notification settings.
 - [[settings-cart]] — `order_status_for_quantity_decrease` (controls when stock decrements / restocks, snapshotted onto each order at placement; see [[inventory-decrement-timing]]).
-- [[marketing-omnichannel-mails-list]] — the single status-change email template + its active flag + the store-wide `customer_email_notifications` kill switch.
+- [[marketing-omnichannel-mails-list]] — the single status-change email template + its active flag + the store-wide `customer_email_notifications` switch (not checked for this email).
 - [[settings-hooks]] — `order.updated` webhook fires on every status change.
 
 ## Business rules
@@ -75,7 +75,7 @@ Order `status` can be PATCHed via **JSON-API v2** — see [[api-orders]] for the
 - [[orders]] — list with bulk "Mark as completed" action.
 - [[settings-statuses]] — status taxonomy (source of truth for names).
 - [[settings-cart]] — `order_status_for_quantity_decrease` (decrement timing).
-- [[marketing-omnichannel-mails-list]] — status-change email template + global notification kill switch.
+- [[marketing-omnichannel-mails-list]] — status-change email template and its active flag.
 - [[settings-hooks]] — `order.updated` webhook.
 - [[orders-payment-capture]] — what happens at capture, after the authorised-amount check passes.
 - [[orders-notify-customer]] — the per-order `notify_customer` flag (a flag only — the control sends no email).

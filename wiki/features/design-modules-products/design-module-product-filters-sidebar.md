@@ -7,7 +7,7 @@ aliases: ["Listing filter sidebar", "Filter sidebar", "Hide the filters", "Turn 
 tags: [design, modules, products, catalog, filters, sidebar, listing]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -50,6 +50,10 @@ The theme decides which checkboxes appear. Labels in the Bulgarian admin:
 
 **Покажи бройки продукти на филтрите** (`show_facet_counts`) adds a product count next to each value.
 
+### The sort dropdown and the default order
+
+Unticking **Подреждане** removes only the sort dropdown; the other ticked blocks stay. The default order saved under **Подреди по** / **Посока на подреждане** still applies to every listing, so with the dropdown hidden shoppers always get that order. A sort written into the page address (`?order_by=…`) still overrides it. Details: [[design-module-product-filters-sorting]].
+
 ### New themes only
 
 - **Настройки за подредба на филтрите** — a number per block; the smaller the number, the higher the block.
@@ -61,7 +65,7 @@ The theme decides which checkboxes appear. Labels in the Bulgarian admin:
 
 There is no separate on/off switch. Untick every checkbox under *Настройки за показване на филтри* and save: the sidebar and the mobile "show filters" button disappear. Two blocks have no checkbox and still show when they have values:
 
-- **category characteristics** — on category pages, the category's characteristics that are Active and have **Use as filter** on ([[products-property-list-view]]), drawn by the theme's characteristics module ([[design-modules-utility-system]]; verify per theme);
+- **category characteristics** — on category pages, the category's characteristics that are Active and have **Use as filter** on ([[products-property-list-view]]). The card's **Показване на характеристики по категории** switch is about characteristics on product cards and does not turn these facets on or off;
 - **Марка и Модел** on themes whose checkbox list does not include it.
 
 A block with nothing to list is not drawn either, so an empty sidebar does not leave an empty frame.
@@ -74,6 +78,17 @@ The listing engine builds filter values for categories, brands, category charact
 
 - **Variant values** have an **Active** switch of their own on the variant's values list. An inactive value, or an inactive variant type, drops out of the filter.
 - **Characteristic values** have no switch of their own. The whole characteristic leaves the sidebar when it is made inactive or **Use as filter** is turned off.
+
+### Order inside the variants block
+
+Inside **Разновидности** each variant type (size, colour…) is a group of its own. The groups follow each type's **Sort priority** on the variant types list ([[products-variants-list-table]]), and the values inside a group follow the values' own order ([[products-variants-values]]); equal sort values keep creation order. There is no separate order setting on this card for them.
+
+### Sold-out variant values
+
+What the **Разновидности** block does with sizes or colours whose variants are all sold out depends on the store's listing engine ([[apps-listing-engine]]):
+
+- **search-index engine** — with **Покажи продукти без наличност** off, only variants that can be bought count, so a value whose variants are all sold out drops out of the block;
+- **database engine** — values come from all variants regardless of stock, so a sold-out size stays listed.
 
 ### Which categories the Categories block lists
 
@@ -100,4 +115,5 @@ The category setting **Display subcategories** does not change this block; it on
 ## Open questions
 
 - Bulgarian label of the **Use as filter** column and of the variant values' Active switch (translations database).
+- Whether **Позиция на филтрите** changes the filter layout at phone width.
 - Which themes still list the whole category tree in the Categories block.

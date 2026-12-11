@@ -7,7 +7,7 @@ aliases: ["Multilang Progress", "Multilang sync progress", "Multilang queue stat
 tags: [apps, administration, multilang, progress, sync, queue]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 3
 ---
 # Multilang → Progress
@@ -94,10 +94,6 @@ The Progress page may poll for live updates OR require manual refresh — verify
 
 Failed jobs are typically retained for some period (e.g., 7 days) before being purged. Within that window, the merchant can retry. After retention, failed jobs disappear from the queue.
 
-### Cloudio token consumption visibility
-
-Auto-translation consumes Cloudio AI tokens (per [[apps-cloudio-overview]]). The Progress page typically surfaces token-spend impact — useful for the merchant to monitor cost.
-
 ### Permission
 Standard apps permission scope.
 
@@ -107,7 +103,6 @@ Standard apps permission scope.
 - [[apps-multilang-stores]] — sister sites.
 - [[apps-multilang-products]] — per-product detail.
 - [[apps-multilang-settings]] — feature toggles.
-- [[apps-cloudio-overview]] — AI engine that consumes tokens during translation.
 - [[settings-queue-view]] — global background queue (Multilang jobs surface here too).
 
 ## How it works (verified against backend)
@@ -157,16 +152,6 @@ When the merchant's translated-tokens count gets within **3000 symbols** of the 
 ### Sync progresses by entity-type buckets
 
 Per the `progress` field returned by the endpoint, sync runs in named buckets (e.g., `products`, `blog`, `pages`, `categories`, `properties`, `tags`, `images`, `vendor`, etc. — exact set determined by the master's `copy` and `copy_product` settings). The `remaining` count is the number of buckets whose value is still `0` (not yet started/completed). Each bucket reaches a non-zero value when the platform has fully processed all entities of that type.
-
-### Console-only debug payload
-
-When the merchant viewing the page is logged in via CloudCart's internal support console (`cc_console_login.auth_id`), the Progress response includes a `debug` block with:
-- `copy`, `copy_products` — the master's per-field copy settings.
-- `symbols` — actual symbols translated so far / total budget.
-- `products` — total / translated.
-- `console_id` — the staff member's auth ID.
-
-Standard merchants don't see this block.
 
 ### `force_stop` cleared on first Progress hit
 

@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Profile → Billing → Invoice details → VAT / VIES lookup"
+nav_path: "User menu → Merchant profile → Invoice details → VAT / VIES lookup"
 route_name: admin.billing.invoicing
 route_path: /admin/billing/invoicing
 aliases: ["VAT auto-fill", "VIES lookup", "HMRC VAT lookup", "Per-country VAT pattern", "Invalid VAT ID", "VAT outage"]
 tags: [billing, invoicing, vat, vies, hmrc, eu, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 

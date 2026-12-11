@@ -7,7 +7,7 @@ aliases: ["SSL auto-renewal", "SSL renewal sweep", "ssl:sites", "renew_error", "
 tags: [settings, ssl, certificate, lets-encrypt, renewal, background]
 plan_gates: ["ssl_certificate"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -37,11 +37,11 @@ The Manage state of the SSL modal shows the current renewal mode + expiry. For a
 
 ### React to a failed renewal
 
-If the daily sweep fails to renew a cert (DNS broken, ACME challenge can't reach the server, app subscription lapsed, etc.), the error is stored on the cert record as `renew_error` (text) and surfaced in the modal as a red **SSL ERROR** banner with the verbatim error message. The merchant must:
+If the daily sweep fails to renew a cert (DNS broken, ACME challenge can't reach the server, app subscription lapsed, etc.), the error is stored on the cert record as `renew_error` (text), surfaced in the modal as a red **SSL ERROR** banner with the verbatim error message, and raised as a Let's Encrypt Manager alert in the admin notifications. The merchant must:
 
 1. Read the error in the banner (see [[settings-ssl-troubleshooting]] for the common messages and what they mean).
 2. Fix the underlying issue (e.g., correct DNS in [[settings-domains]], re-purchase the [[apps-lets-encrypt]] app).
-3. Wait for the next daily sweep to retry (or contact CloudCart support to trigger an immediate retry — `(verify)` whether merchant-side retry button exists).
+3. Wait for the next daily sweep, which retries every day until the certificate expires. The Manage state has no retry button — its only action is **Remove**, and the Automatic install tab appears only on a domain with no certificate (see [[settings-ssl-automatic-install]]).
 
 ### Understand why renewal might not happen
 
@@ -49,8 +49,9 @@ The merchant cannot directly disable the renewal sweep, but it WILL skip a Let's
 
 - The cert is `free=0` (manual / external). The sweep targets only `free=1`.
 - The cert is not yet within the **25-day** renewal window (see Business rules).
+- The domain is inactive in [[settings-domains]].
 - The store's billing status is `not_paid` (see Business rules).
-- The `lets_encrypt` app's subscription has lapsed.
+- The Let's Encrypt Manager app is paid in the store's country and the store has no paid subscription to it.
 
 ## Settings & fields
 
@@ -71,26 +72,28 @@ There are NO renewal-config inputs on this UI — the sweep's behaviour is platf
 
 The platform-wide renewal job (artisan `ssl:sites`) runs **once per day** (interval 86 400 s, single-flighted on the `cc-system8` queue). It sweeps all candidate Let's Encrypt certs in one pass.
 
-### Renewal window — 25 days, NOT 30
+### Renewal window — 25 days
 
-Some older internal docs describe a 30-day renewal window. The actual filter is `valid_to < now + 25 days`. Practical impact:
+The sweep picks certificates with `valid_to < now + 25 days`. Practical impact:
 
 - A freshly-issued Let's Encrypt cert (Let's Encrypt issues 90-day certs) sits idle for **65 days**, then enters the renewal window.
 - If the merchant's DNS breaks mid-life, the SSL ERROR banner shows up no earlier than 25 days before expiry — which still gives the merchant 25 days to fix the underlying issue before the cert actually expires and [[settings-ssl-expiry-fallback]] fires.
 
 ### `not_paid` billing status blocks renewal
 
-The sweep filters out certificates for sites whose billing status is `not_paid`. So a merchant whose CloudCart subscription has lapsed will NOT have their Let's Encrypt cert auto-renewed — the cert will expire and the platform's [[settings-ssl-expiry-fallback]] will activate. This is **intentional**: don't keep renewing certs for stores that aren't paying.
+The sweep leaves out stores whose billing status is `not_paid` (expired CloudCart subscription), so their Let's Encrypt certs are not renewed. The expired-cert sweep leaves out the same stores, so no fallback runs for them either ([[settings-ssl-expiry-fallback]]); once the subscription is active again, both sweeps pick the store up at the next daily run.
 
-Practical implication: a merchant who clears a billing issue late may find their custom domain's storefront has fallen back to the CloudCart subdomain. They will need to manually re-issue the cert via [[settings-ssl-automatic-install]].
+### Let's Encrypt Manager subscription — only where the app is paid
 
-### `lets_encrypt` app subscription must be active
+The sweep checks the Let's Encrypt Manager app's price in the store's operation country. Where the app is free, certificates renew with no app subscription. Where it is paid, the store needs a paid subscription to the app; without one the sweep records *"Renew error: no active subscription"* (prefixed with the date) and does not renew, and the merchant re-purchases the app via [[apps-lets-encrypt]]. The sweep checks the subscription, not whether the app is installed: certificates keep renewing after an uninstall while the subscription is paid.
 
-In addition to the store-level billing status, the `lets_encrypt` paid app has its OWN subscription. If THAT lapses (e.g., the app's auto-renewal payment failed), the renewal sweep records *"Renew error: no active subscription"* against the cert and does not renew. The merchant must re-purchase the app via [[apps-lets-encrypt]] before the next sweep succeeds.
+### CAA DNS records
+
+Let's Encrypt checks CAA records before every certificate it issues, renewals included, and follows CNAMEs when it does (Let's Encrypt's own CAA documentation). A CAA record that does not permit `letsencrypt.org` makes issuance and renewal fail. The Manage DNS screen offers only A, CNAME, MX and TXT records ([[settings-domains-dns-records]]), so such a record can only come from DNS hosted elsewhere.
 
 ### `renew_error` is cleared on successful renewal
 
-When a renewal succeeds after previously failing, the new ACME-cert workflow clears `renew_error` (sets to null), the SSL ERROR banner disappears, and the merchant doesn't need to take action. This is helpful when fixing DNS or app-subscription issues: the merchant can repair the underlying cause and wait one day for the next sweep to confirm.
+When a renewal succeeds after previously failing, `renew_error` is cleared and the SSL ERROR banner disappears with no merchant action.
 
 ### Common `renew_error` messages
 
@@ -99,13 +102,9 @@ The verbatim strings the merchant may see in the SSL ERROR banner are catalogued
 - *"Header x-powered-by not found for domain X"* — pre-renewal HTTP check can't find a CloudCart-identifying header on either the apex or `www.` variant. DNS isn't pointing at CloudCart anymore.
 - *"Renew error: no active subscription"* — the Let's Encrypt Manager app's subscription has lapsed.
 
-### Manual certs are explicitly skipped
-
-The Manage view for a `free=0` (manual) cert shows the purple **Manual** badge plus the *"Managed by external provider. You should change it manually before the expiration date."* line. The renewal sweep does not touch these certs at all. If the merchant forgets to replace before expiry, the platform's daily expired-cert sweep activates instead — see [[settings-ssl-expiry-fallback]].
-
 ### Plan downgrade doesn't break in-flight renewals
 
-The `ssl_certificate` plan-feature gate blocks NEW install / replace actions, but it does NOT halt the renewal sweep — existing certs continue auto-renewing on plan downgrade for the contract duration. This is documented on [[settings-ssl]]'s plan-gate note.
+The `ssl_certificate` plan-feature gate blocks new install / replace actions only; the renewal sweep does not check it.
 
 ### Cert chain push is separate from renewal
 
@@ -121,4 +120,4 @@ A successful renewal updates `validTo` and clears `renew_error`, but the new cer
 
 ## Open questions
 
-- Does the modal expose a "Retry now" button for the merchant to force-trigger a renewal attempt after fixing DNS, or is the next attempt always gated by the next daily sweep? `(verify)`
+_None._

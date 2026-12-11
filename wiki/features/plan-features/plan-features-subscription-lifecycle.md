@@ -7,7 +7,7 @@ aliases: ["Pack subscription provisioning", "Pack cancel lifecycle", "Pack downg
 tags: [plans, plan-feature, feature-pack, subscription, billing, cache, lifecycle]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,13 +17,12 @@ source_count: 3
 
 ## Purpose
 
-A successful feature-pack checkout doesn't deliver a one-shot perk — it **creates a subscription** on the merchant's account that adds its quota to the plan's base quota for the lifetime of the subscription. This page covers the lifecycle of that subscription: provisioning at checkout-success, the 1-week feature-value cache flush, what happens on cancel / downgrade / re-buy, and the "paid until next_billing_date" semantics that govern when quota actually drops off.
+A successful feature-pack checkout **creates a subscription** on the merchant's account that adds its quota to the plan's base quota for the lifetime of the subscription. This page covers its lifecycle: provisioning, first charge, cancel, downgrade, re-buy, and when the quota drops off.
 
 ## Where to find it
 
 - Triggered automatically when the merchant completes checkout from [[plan-features-purchase-flow]].
 - Visible to the merchant on [[subscriptions]] (the active-subscriptions list).
-- Surfaced on [[expired-subscription]] when a pack's payment fails.
 
 ## What the merchant can do here
 
@@ -42,30 +41,11 @@ A successful feature-pack checkout doesn't deliver a one-shot perk — it **crea
 | 3 | For some packs, a post-subscription hook activates the underlying app subscription (e.g. `omniship`, `cloudio`, `campaigns` — see [[plan-features-middleware-mappings]]) |
 | 4 | Merchant returns from `/admin/checkout` to the admin panel with the new quota available |
 
-### Feature-value cache parameters (verify)
-
-| Parameter | Value |
-|-----------|-------|
-| **TTL** | 1 week |
-| **Cache key shape** | per (feature, plan) pair |
-| **Cache tag** | `plan` |
-| **Flush trigger** | Pack purchase / cancellation (per-feature flush) + plan / subscription changes (full `plan` tag flush) |
-| **`null` sentinel** | `'@@@'` (see [[plan-features-restrictions-limits]]) |
-
-### Subscription "paid" status enum values
-
-A pack subscription counts toward quota when its status is one of:
-
-- Any status **NOT** in `EXPIRED` or `CANCELED`, OR
-- Status `CANCELED` **BUT** `next_billing_date` is still in the future.
-
-This means: a cancelled pack still contributes quota until its original `next_billing_date` passes.
-
 ## Business rules
 
 ### Pack purchase creates a subscription, not a one-shot
 
-When the merchant completes checkout, the pack becomes a **subscription** on the merchant's account ([[subscriptions]]) with its own billing cycle (monthly / yearly / once depending on the pack). The pack's quota is **added to the plan's base quota** at gate-check time. Cancelling the subscription removes the added quota at the next billing cycle (not immediately — see below).
+When the merchant completes checkout, the pack becomes a **subscription** on the merchant's account ([[subscriptions]]) with its own billing cycle (monthly / yearly / once depending on the pack). The pack's quota is **added to the plan's base quota** at gate-check time. The first charge is the pack's full price on the day of purchase: a pack is never prorated (the unused-days credit applies to plan changes only), and its cycle runs from the purchase day. A numeric pack bought while another is active is a subscription of its own, with its own renewal date; a boolean pack bought again extends the one it has (below). Cancelling the subscription removes the added quota at the next billing cycle (not immediately — see below).
 
 ### Feature-value lookup adds active subscriptions to plan value
 
@@ -73,7 +53,7 @@ When the admin panel checks "can the merchant add a 501st product?", the platfor
 
 ### Plan-feature value cache is per-feature
 
-The computed plan-feature value is cached for **1 week** per (feature, plan) pair, tagged `plan`. When the merchant buys a pack, the cache for that feature is invalidated so the new total is effective immediately. See [[plan-gates]] for the broader cache lifecycle.
+The computed value of a feature is cached for one week; a pack purchase or cancellation clears it for that feature (a plan or subscription change clears all), so the new total is effective immediately. See [[plan-gates]] for the broader cache lifecycle.
 
 ### Cancelling a pack — existing records preserved, new creates blocked
 
@@ -84,7 +64,7 @@ When the merchant cancels a pack subscription from [[subscriptions]]:
 3. Existing over-quota records ARE preserved on disk — products / customers / campaigns the merchant created while the pack was Active stay visible.
 4. New creates / edits are blocked by the standard plan gate from that point on, until the merchant either deletes excess records to get back under the limit, or re-buys the pack.
 
-A merchant who panics about "if I cancel my +1000 pack do I lose products?" can be reassured: **nothing is deleted, only blocked**.
+Nothing is deleted, only blocked.
 
 ### Subscription "paid" state spans cancelled-but-not-yet-expired
 
@@ -107,7 +87,7 @@ The pack continues to renew on its own cycle until the merchant cancels it expli
 
 ### Boolean-feature packs — Active subscription = feature enabled
 
-For boolean features (e.g. `discount-code-pro`, `support_meetings`), the limit warning displays the literal text **Disabled** when the merchant doesn't have the feature (see [[plan-features-warning-banners]]). Buying the corresponding pack creates an Active subscription, after which the feature check returns true (feature enabled — buttons / screens appear). Cancelling the pack reverts the feature to false at `next_billing_date`. The "enabled / disabled" state is computed live from the **active-subscription presence** — there is no separate `enabled` toggle the merchant can flip independently.
+For boolean features (e.g. `discount-code-pro`, `support_meetings`), the limit warning displays the literal text **Disabled** when the merchant doesn't have the feature (see [[plan-features-warning-banners]]). Buying the corresponding pack creates an Active subscription, after which the feature check returns true (feature enabled — buttons / screens appear). Cancelling the pack reverts the feature to false at `next_billing_date`. The "enabled / disabled" state is computed live from the **active-subscription presence** — there is no separate `enabled` toggle the merchant can flip independently. Buying the same boolean pack again extends that one subscription instead of opening a second ([[subscription-feature-packs]]).
 
 ### Post-purchase cache flush propagates immediately
 

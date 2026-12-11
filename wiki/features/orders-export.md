@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Export"
 route_name: admin.core.export
 route_path: /admin/api/core/export-import/export_orders
-aliases: ["Orders export", "Export orders", "Export to CSV", "Bulk order export", "Експорт на поръчки", "Износ на поръчки"]
+aliases: ["Orders export", "Export orders", "Export to CSV", "Bulk order export", "Експорт на поръчки", "Износ на поръчки", "Експортирай"]
 tags: [orders, export, csv, 2fa, async, smarty]
-plan_gates: ["export_orders"]
+plan_gates: []
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 10
 ---
 
@@ -17,7 +17,7 @@ source_count: 10
 
 The **Export** button on the [[orders]] list page — produces a CSV file with all orders matching the current filter scope. Used for accounting feeds, business-intelligence imports, end-of-period reports, and CRM data exports.
 
-The export respects every filter the merchant has applied to the orders list — exporting the SAME rows the merchant currently sees. With no filters, it covers the full order history (chunked + asynchronous). This is the **canonical bulk orders export**; there is no separate per-order or selection-based variant from this surface — the merchant filters down to the desired scope, then clicks Export.
+The export respects every filter the merchant has applied to the orders list. With no filter applied it covers the full order history, including the archived, cancelled and voided orders the default list hides ([[orders-export-filter-scope]]). This is the **canonical bulk orders export**; there is no separate per-order or selection-based variant from this surface — the merchant filters down to the desired scope, then clicks Export.
 
 This concept is split into 6 aspect pages — drill into the one that matches the question rather than reading the cluster end-to-end.
 
@@ -28,13 +28,13 @@ This concept is split into 6 aspect pages — drill into the one that matches th
 - [[orders-export-csv-schema]] — fixed column list (46+ columns), multi-row layout (one row per line item), product-option ghost rows, language-translated headers, UTF-8 BOM + CRLF on async files, date / currency formatting per merchant.
 - [[orders-export-delivery]] — sync browser download, async email + in-app alert, notification gating (`administrator_email_notifications` + `mail_file_download`), file retention (no auto-purge), Filemanager storage in `files/archive/`, partial-completion behaviour on failure.
 - [[orders-export-filter-scope]] — filter captured at click time; archived-orders handling; no selection-based export; SQL-snapshot consistency for async chunks.
-- [[orders-export-permissions-plan]] — staff permission grant (`orders.export`); the `export_orders` plan-feature mapping (registered but NOT effective because the URL pattern mismatches the live route); per-admin 2FA configuration drives whether the modal appears.
+- [[orders-export-permissions-plan]] — staff permission grant (`orders.export`); the `export_orders` plan-feature mapping (registered but NOT effective because the URL pattern mismatches the live route); the store's code-step switch decides whether the modal appears.
 
 ## Where to find it
 
-From [[orders]] → top-right header → **Export** button (white outline style).
+From [[orders]] → top-right header → **Export** button (**Експортирай**, white outline style).
 
-The button opens a two-factor authentication modal (when 2FA email is active for the merchant or the admin has TOTP configured) before the export proceeds. Once verified, the export runs. The modal is bypassed entirely when the platform `2fa_email` flag is OFF and the admin has no an authenticator app set.
+The button opens a verification-code window before the export proceeds when the store's code step (`2fa_email`) is on; the admin's authenticator app only decides which code is asked. With the code step off, no window opens for any admin. Detail on [[orders-export-trigger-2fa]].
 
 ## What the merchant can do here
 
@@ -68,8 +68,8 @@ The Export action itself has no merchant-facing settings on this surface — it 
 
 - **Export respects the current filter scope.** Captured at click time. See [[orders-export-filter-scope]].
 - **Async threshold — 50 orders.** Above 50 the export goes async automatically; the merchant cannot force sync mode. See [[orders-export-sync-vs-async]].
-- **Email delivery — required for async.** Result is delivered ONLY by email link (plus in-app alert). See [[orders-export-delivery]].
-- **2FA is per-admin.** Modal appears based on the admin's configured 2FA, not the store's. See [[orders-export-trigger-2fa]].
+- **Async delivery — email link and File manager.** A queued export arrives as an email link plus an in-app alert, and the same CSV is kept in the File manager. See [[orders-export-delivery]].
+- **Code window follows the store's switch.** Whether it opens is the store's `2fa_email` switch; the admin's authenticator app only picks the code type. See [[orders-export-trigger-2fa]].
 - **Single format — CSV only.** No XLSX / XML / JSON option. See [[orders-export-csv-schema]].
 - **Not effectively plan-gated.** The `export_orders` plan-feature mapping is registered but its URL pattern does not match the live route. See [[orders-export-permissions-plan]].
 - **Staff permission required.** Any one of **Orders**, the **Orders** group, or **Orders Export**. See [[orders-export-permissions-plan]] and [[csv-exports]].

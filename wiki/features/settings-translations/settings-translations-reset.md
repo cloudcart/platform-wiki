@@ -7,7 +7,7 @@ aliases: ["Reset translation", "Reset to default", "Reset all to default", "Bulk
 tags: [settings, translations, i18n, reset]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -39,7 +39,7 @@ Sidebar → Settings → **Translations**.
 What the merchant CANNOT do here:
 
 - Undo a reset. Once an override is deleted there is no version history.
-- Scope "Reset all" to one language only — the action runs at site level (see Business rules).
+- Keep some rows through "Reset all" — it clears every row of the current language and theme (see Business rules).
 
 ## Settings & fields
 
@@ -89,11 +89,11 @@ The same confirm-modal component is also used for the system-labels toggle (mode
 
 `POST /admin/api/core/settings/translations/reset` removes the override rows for the IDs provided. The default value is then shown for those keys. Other overrides — for other keys, or for other `(locale, theme)` combinations — are untouched.
 
-### "Reset all to default" is site-wide, NOT just the visible language
+### "Reset all to default" clears the current language and theme
 
-The "Reset all" path is **destructive**: it truncates ALL overrides for the current site, then re-loads the file-based defaults. There is no per-language scoping on this path — the command runs at site level, which means **every language's overrides for the current theme are wiped**, not just the language the merchant is viewing. (The site-language scope of the table on screen is misleading here — the action is broader than the visible rows suggest.)
+The "Reset all" path is **destructive**: it deletes every row of the store's current storefront language and active theme, then re-loads the file-based defaults. Rows kept for another language or another theme are left as they are.
 
-The Assistant should warn merchants explicitly about this scope mismatch before they click "Reset all to default", especially merchants who have invested significant translation work on multiple languages.
+That includes the home page's SEO title and description (`seo.home.title`, `seo.home.description`), which are rows of the same table: "Reset all" puts them back to the file default (*Начална страница* in Bulgarian, *Home* in English), so a custom home SEO title and description are lost ([[settings-translations-table]]).
 
 ### Per-row / bulk runs `db:translation --command=append`
 
@@ -103,7 +103,7 @@ A plain edit (i.e., updating an override, not resetting it) does NOT run `db:tra
 
 ### Reset-all runs `db:translation --command=replace --force`
 
-The `replace` mode is the destructive one — it truncates the overrides table for the site and reloads from disk. This is what makes "Reset all" irreversible.
+The `replace` mode is the destructive one — it deletes the rows of the current language and theme and reloads from disk. This is what makes "Reset all" irreversible.
 
 ### Both reset paths run `js:data-generate` after the DB sync
 

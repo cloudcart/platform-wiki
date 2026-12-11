@@ -7,7 +7,7 @@ aliases: ["Orders API", "orders_amount", "Orders plan gate", "Orders upsell scre
 tags: [orders, list, api, plan-gates]
 plan_gates: ["orders_amount", "orders_revenue", "users_traffic", "abandoned_orders_info", "new_orders"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 13
 ---
 
@@ -45,13 +45,17 @@ API `status` changes run the SAME pipeline as the bulk-action / status-pill flow
 
 Gated by plan-features (see [[plan-gates]] / [[plan-vs-feature-pack]] / [[plan-features]]):
 
-- `orders_amount` — **not an order count.** It is the **total money value of every order the store has ever taken**, expressed in the store's currency: the sum of all orders' totals, with no date window and no status filter (cancelled and refunded orders count too). So a plan whose `orders_amount` allowance is, say, 50 000 is capping *cumulative turnover recorded in the platform*, not orders per month — and because nothing ages out, a long-running store creeps toward the cap even in a quiet month. When it fires, both the list and the detail pages redirect to upsell. Sandbox stores are exempt.
+- `orders_amount` — **not an order count.** It is the **total money value of every order the store has ever taken**, expressed in the store's currency: the sum of each order's **Total** (the grand total the customer pays, shipping and VAT included as on the order), with no date window. Every order counts from the moment it is recorded — draft, archived, cancelled, refunded and voided ones included; the payment method, whether the money was received, and returns play no part. So an allowance of, say, 50 000 caps *cumulative turnover recorded in the platform*, not orders per month, and because nothing ages out a long-running store creeps toward the cap even in a quiet month. Sandbox stores are exempt (usage reads 0).
 - `orders_revenue` — **has no active calculator**: usage always reads 0, so this cap never fires in practice, whatever the plan says. It remains registered on the paths.
-- `users_traffic` — numeric (storefront sessions / month). List and details redirect to upsell when the cap is hit.
+- `users_traffic` — numeric: the storefront sessions recorded for the store's main domain for the **previous calendar month** (one stored monthly figure, not the store's own [[analytics]] visits). When no figure is stored for that month, usage reads 0 and the cap does not fire.
 - `abandoned_orders_info` — boolean. Populates the dashboard abandoned-orders badge only; does NOT block this list.
 - `new_orders` — boolean. Drives the dashboard pending-new-orders tile only; does NOT gate this list.
 
-The gates are registered against the paths `orders` and `orders/details/%`. When one fires the merchant lands on [[plan-features]] for the per-feature upsell. The numeric gates extend via feature packs ([[plan-vs-feature-pack]]); permanent lift needs a plan upgrade. The boolean dashboard counters are plan-upgrade only.
+The gates are registered against the paths `orders` and `orders/details/%`. A numeric gate fires when usage reaches the allowance (used ≥ allowance). When one fires the merchant lands on [[plan-features]] for the per-feature upsell. Only those admin screens (and the single-order read in the admin API, [[plan-gates-every-path-checks]]) are blocked: the storefront checkout keeps taking orders, and no admin screen shows the running `orders_amount` figure.
+
+### Not the six-month turnover of the Terms
+
+`orders_amount` has no date window. The turnover "recalculated every month over the previous 6 months" in the Terms of use ([[terms-of-use-billing-renewal]]) is a separate contractual measure; this gate does not compute it. The numeric gates extend via feature packs ([[plan-vs-feature-pack]]); permanent lift needs a plan upgrade. The boolean dashboard counters are plan-upgrade only.
 
 ## Related
 

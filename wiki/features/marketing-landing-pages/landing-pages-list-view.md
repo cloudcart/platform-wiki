@@ -7,7 +7,7 @@ aliases: ["Pages list", "Static pages list", "Landing pages list", "Pages table"
 tags: [marketing, content, pages, list, filters, bulk-actions]
 plan_gates: ["static_pages"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -44,7 +44,7 @@ The address is `/admin/design/pages` (route name `admin.pages.list`). The old `/
 | Name | Type icon, the page name and, under it, the system page the page holds. An arrow icon opens the page on the storefront (`/page/<url_handle>`, or `/private-page/<url_handle>` for a Private page). | No (click opens it). |
 | System page | Dropdown of the system pages; empty (placeholder *Regular page*) means none. An External page shows "—" and can't hold one. | Yes — instant, no save. |
 | Published | Switch, `yes` / `no`. | Yes — instant, no save. |
-| (delete) | Removes the page. | — |
+| (delete) | Trash icon; asks *Delete row?* with **Cancel** / **Delete**, then removes the page. | — |
 
 ### System page options and their Bulgarian labels
 
@@ -68,8 +68,12 @@ The merchant controls two flags: **Published** (here and in the editor) and **Pr
 |--------|--------|
 | **Publish** | Sets Published on all selected pages. |
 | **Unpublish** | Clears Published on all selected pages. |
-| **Duplicate** | Copies each selected page — the copy's `name` and `url_handle` get a `-{unix-timestamp}` suffix; its system page is dropped. |
-| Delete | Deletes the selected pages with their FAQ rows and builder history. |
+| **Duplicate** | Copies each selected page — the copy's `name` and `url_handle` get a `-{unix-timestamp}` suffix; its system page is dropped. Everything else is copied as it is, including the Published state and the hidden mark: a copy of a published page is published at its new address at once. A Dynamic page's copy takes its current content, without the version history. |
+| Delete | Asks *"Are you are sure you want to delete? Caution: This action cannot be undone."* (**Yes** / **No**), then deletes the selected pages with their FAQ rows and builder history. |
+
+A deleted page is removed for good; there is no bin or restore. Its address then answers not found.
+
+The list shows every page of the four types, including the policies created in the GDPR app (Apps → GDPR → Policy, [[apps-gdpr-policy-editor]]), which are Regular pages ([[apps-gdpr-policy-storefront]]). Such a policy opens here in the Regular page form and can be edited in either place.
 
 ## Business rules
 

@@ -8,7 +8,7 @@ aliases: ["Payment method missing at checkout", "Why is a payment method not sho
 tags: [storefront, checkout, payment, providers, filtering, cod, bnpl, leasing]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -34,7 +34,7 @@ Only the providers that survive every stage below; the grouping into **Regular**
 
 ## How filtering works — why provider X may not appear
 
-The controller (the platform code line ~1651) runs a multi-stage filter on the platform code. Verified pipeline (2026-06-12):
+The checkout runs the installed payment methods through these stages in order:
 
 | Stage | Filter |
 |---|---|
@@ -43,12 +43,12 @@ The controller (the platform code line ~1651) runs a multi-stage filter on the p
 | 3 | Hide-billing-address gate — when the cart hides billing, **credit-group providers are dropped** (leasing requires a billing identity). |
 | 4 | **Per-category restrictions** — for each cart product, the category's `restrictions` rows of type `payment` allowlist the providers it accepts. The provider must be allowlisted by EVERY cart product's category (AND-intersection). Outside the intersection → drop. |
 | 5 | If a shipping manager is picked: `supportsCashOnDelivery` AND quote `allowanceCashOnDelivery` — both true to keep `cod`. Else drop. |
-| 6 | Same gate for `pop` (Pay on place) — needs `supportsPayOnPlace` AND quote `allowancePayOnPlace`. |
+| 6 | `pop` (Pay on place) — needs `supportsPayOnPlace` and a quote for the chosen method. |
 | 7 | If the shipping provider has a **per-provider payment allowlist** (`provider->payments`), only providers IN the list survive. Used by carrier integrations that restrict which gateways they accept on COD-style orders. |
-| 8 | If the cart is **not shippable** (digital-only), `cod` and `pop` are dropped from the list. |
+| 8 | If the cart is **not shippable** (digital-only), `cod`, `pop` and every **Buy on credit** provider are dropped. A cart with a subscription line keeps only providers enabled for subscriptions; a wallet or gift-card top-up keeps only online gateways. |
 | 9 | **Installed apps** get the last word and may only remove methods. The **Nekorekten** app removes `cod` for a buyer who is on its blocked list or reported on nekorekten.com, depending on its settings. The same app check runs again when the order is placed, so a withheld method cannot be submitted. See [[apps-nekorekten-checkout]]. |
 
-A missing provider traces to one of these stages; none checks country or geo zone. Diagnostics:
+A missing provider traces to one of these stages; none checks the cart's currency, country or geo zone. No stage looks at a credit provider's plans either: a **Buy on credit** provider that passes the stages keeps its row whether or not it has a plan for this cart. Diagnostics:
 
 - *"Stripe is missing but I configured it"* → check shipping manager's `provider->payments` allowlist (stage 7) and category restrictions (stage 4).
 - *"COD missing for digital goods"* → stage 8.

@@ -7,7 +7,7 @@ aliases: ["Background image module", "extra.backgroundImage", "homeTextBackgroun
 tags: [design, modules, content, background, image]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -53,7 +53,7 @@ What the merchant CANNOT do here:
 
 - Link the image to anything — there is NO link field. Background images are decorative only.
 - Set a caption, hover effect, focal point, or aspect ratio override.
-- Specify separate desktop / mobile images. For responsive images use the [[design-module-banner]] or [[design-module-carousel]] modules instead.
+- Specify separate desktop / mobile images. Of the image modules, only the [[design-module-carousel]] (Slider) takes a separate mobile image per slide; the [[design-module-banner]] takes one image per slot.
 
 ## Settings & fields
 
@@ -67,8 +67,8 @@ What the merchant CANNOT do here:
 
 | Button | Action | Confirmation | Success message |
 |--------|--------|--------------|------------------|
-| **Save module** | Persists the image URL; regenerates storefront cache | None | *"Module successfully edited"* |
-| **Reset module** | Reverts to theme-shipped defaults (typically a blank / placeholder image) | *"Are you sure you want to reset this module?"* | *"Module successfully reset"* |
+| **Save widget** | Persists the image URL; regenerates storefront cache | None | *"Widget successfully edited"* |
+| **Reset widget** | Reverts to theme-shipped defaults (typically a blank / placeholder image) | *"Are you sure you want to reset this widget?"* | *"Widget successfully reset"* |
 | **Cancel** | Closes the panel without saving | None | — |
 
 ## Business rules
@@ -114,5 +114,4 @@ Both **Save** and **Reset** regenerate the per-site cache key; pages rendered af
 
 ## Open questions
 
-- 📡 **Per-language background images.** With `multylang`, the `src` field could in principle accept per-language values (e.g., different copy-burnt-into-image per locale). GraphQL-resolvable: query whether the `multylang` app is installed (verify whether the module supports this).
 - 📡 **WebP auto-conversion.** Whether the file manager auto-generates a WebP variant for uploads here, and whether the theme picks it up via `<picture>` — (verify) against the file-manager pipeline.

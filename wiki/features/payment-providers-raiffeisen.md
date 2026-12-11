@@ -7,7 +7,7 @@ aliases: ["Raiffeisen", "Raiffeisen Bank", "Райфайзенбанк", "KBC Ba
 tags: [paymentproviders, payment-providers, raiffeisen, kbc, card-gateway, bulgaria]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # Raiffeisen Bank
@@ -23,7 +23,7 @@ This page is the hub for the Raiffeisen cluster. Each aspect below is documented
 ## Sub-pages (in this cluster)
 
 - [[raiffeisen-setup]] — credentials (Merchant ID / Terminal ID / signing algorithm / currency), certificate download, webhook + return URLs, the three-card settings UI, and the bundled-private-key model.
-- [[raiffeisen-capture-authorize]] — two-phase payment: Authorization mode, the `Delay` flag, the 7-day capture window, capture / cancel from the order, and the `authorize_payment` plan gate.
+- [[raiffeisen-capture-authorize]] — two-phase payment: Authorize payment, the `Delay` flag, the 7-day capture window, capture / cancel from the order, and the `authorize_payment` plan gate.
 - [[raiffeisen-save-card]] — UPCToken tokenisation for signed-in customers, the `payByToken` repeat flow, and why it is mutually exclusive with Authorize.
 - [[raiffeisen-refund-sync]] — mandatory 3-D Secure, Raiffeisen→platform status mapping, automatic status sync, order-ID format, and full refunds.
 
@@ -45,13 +45,13 @@ Route: `/admin/payment-providers/kbc` — the URL path is `/kbc`, **not** `/raif
 
 ## Settings & fields
 
-The full field table (Merchant ID, Terminal ID, Currency, Signing algorithm, certificate, webhook / return URLs) is on [[raiffeisen-setup]]. The **Authorization mode** field is on [[raiffeisen-capture-authorize]], and the **Save customer card** switch is on [[raiffeisen-save-card]]. At a glance:
+The full field table (Merchant ID, Terminal ID, Currency, Signing algorithm, certificate, webhook / return URLs) is on [[raiffeisen-setup]]. The **Authorize payment** field is on [[raiffeisen-capture-authorize]], and the **Save customer card** switch is on [[raiffeisen-save-card]]. At a glance:
 
 | Field / Control | Aspect page |
 |-----------------|-------------|
 | Logo / Title / Description, Mode, Amount, Discount | [[raiffeisen-setup]] |
 | Merchant ID, Terminal ID, Currency, Signing algorithm, Download certificate, Webhook / Return URL | [[raiffeisen-setup]] |
-| Authorization mode (Auto / Manual capture) | [[raiffeisen-capture-authorize]] |
+| Authorize payment (Disabled / Automatic / Manual capture) | [[raiffeisen-capture-authorize]] |
 | Save customer card switch | [[raiffeisen-save-card]] |
 
 ## Business rules
@@ -71,7 +71,7 @@ The full field table (Merchant ID, Terminal ID, Currency, Signing algorithm, cer
 - [[orders-payment-refund]] — initiates a refund through Raiffeisen from the order details page.
 - [[orders-payment-capture]] — manual capture of an authorized Raiffeisen payment.
 - [[orders-payment-manual]] — manual payment entry (offline / outside Raiffeisen).
-- [[customers-details-payments]] — saved-card management for individual customers.
+- [[customers-details-payments]] — the customer's payment transactions (saved cards are not shown in the admin).
 - [[payment-providers-borica-way4]] — multi-bank alternative card gateway.
 - [[payment-providers-cloudcart-pay]] — CloudCart's own card gateway if the merchant doesn't have a Raiffeisen e-commerce contract.
 - [[payment-provider]] — entity definition.

@@ -7,7 +7,7 @@ aliases: ["Domain renewal", "Renew domain", "Domain renewal warning", "Domain ex
 tags: [settings, domains, namecom, whois, registrar, renewal]
 plan_gates: ["domains", "custom_hostname"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -47,8 +47,14 @@ These actions sit together in the **Registered through CloudCart** strip at the 
 
 - **Only Renew renews.** No CloudCart job renews or charges a registration by itself. A daily job posts an Important admin alert for each CloudCart-purchased domain from one month before to one month after its expiry date: *"Domain {domain} is paid to {date}. You can renew it from HERE"* (*"Домейн {domain} е платен до {date}. Можете да го подновите от ТУК"*).
 - The renewal price is the registrar's current price plus CloudCart's margin, so it can differ from the first year. It is independent of the SSL sweep at 25 days ([[settings-domains-ssl]]).
-- Whether the registrar still accepts a renewal after the expiry date, and at what price, is the registrar's rule; whether the registrar account renews on its own is not set in CloudCart's code (verify).
-- A lapsed registration stops resolving. The store stays on its `*.cloudcart.net` address, but a lapsed **primary** keeps the other addresses redirecting to it — see [[settings-domains-primary]].
+- The admin has no auto-renew switch for the registration, and CloudCart sets none at the registrar when it registers the domain. Whether the registrar still accepts a renewal after the expiry date, and at what price, is the registrar's rule.
+- A lapsed registration stops resolving. The store stays on its `*.cloudcart.net` address, but a lapsed **primary** keeps the other addresses redirecting to it, the admin included — see [[settings-domains-primary]].
+
+### Certificate and domain after a lapse
+
+- The daily certificate sweep does not read the registration date. It renews a Let's Encrypt certificate only when the domain still reaches the store, so while the registration is lapsed the certificate renewal fails.
+- When that certificate expires, the expiry fallback runs ([[settings-domains-ssl]]): a primary domain is switched back to the `*.cloudcart.net` address and the domain is deactivated; an additional domain is deactivated.
+- **Renew** changes nothing in the domain's DNS: the nameservers set at purchase stay in place. A domain the fallback deactivated stays inactive after the renewal until the merchant switches **Domain active** on again and replaces the expired certificate ([[settings-ssl]]); a former primary is set as primary again with **Set as primary** ([[settings-domains-primary]]).
 
 ## Related
 
@@ -61,4 +67,4 @@ These actions sit together in the **Registered through CloudCart** strip at the 
 
 ## Open questions
 
-- None beyond the "(verify)" point in *Renewal and expiry*.
+- None.

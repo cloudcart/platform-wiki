@@ -5,7 +5,7 @@ aliases: ["Why order status matters", "What order status controls", "Order statu
 tags: [orders, statuses, lifecycle, reporting, api, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 7
 ---
 
@@ -32,7 +32,7 @@ Not covered here: the statuses themselves — see [[order-status-taxonomy]]; the
 ### Why it matters to the merchant
 
 - **Reporting accuracy.** Dashboards filter by status; negative-status orders are excluded from "income" totals, customer LTV, and segment counts. See [[order-status-negative-semantics]].
-- **Customer communication.** There is ONE status-change email template for all statuses — it is not per-status. Whether it goes out depends on the order's `notify_customer` flag, the template's own on/off switch, and the store-wide `customer_email_notifications` switch. See [[order-status-side-effects]].
+- **Customer communication.** There is ONE status-change email template for all statuses — it is not per-status. Whether it goes out depends on the order's `notify_customer` flag, and the template's own on/off switch (the store-wide `customer_email_notifications` switch is not checked). See [[order-status-side-effects]].
 - **Stock control.** Stock decrements according to the order's snapshotted decrement setting (`order_status_for_quantity_decrease`, seeded as `pending` for new stores — [[inventory-decrement-timing]]); cancel or refund returns it automatically.
 - **Discount accounting.** A discount's `uses` counter increments only on a counted status (default `paid`, `completed`, `fulfilled`). Cancelled orders don't consume a discount slot.
 - **Edit availability.** Edit line items, change addresses, mark paid, and refund are gated by current status. See [[order-status-action-gates]].

@@ -7,7 +7,7 @@ aliases: ["Subscription details (modern Vue route)", "Subscription detail page",
 tags: [base, accounddetails, details, subscriptions, redirect-page]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-06
+updated: 2026-12-11
 source_count: 0
 ---
 # Subscription details (modern Vue route)
@@ -51,7 +51,7 @@ See [[subscription-lifecycle]] for the shared status state machine that drives t
 - [[merchant-subscription-lifecycle]] — comprehensive merchant-question hub answering "where do I see my current subscription?" with cross-references.
 - [[billing-cards]] — saved card used at renewal time.
 - [[details-billing]] — invoicing details applied to each renewal's invoice PDF.
-- [[expired-subscription]] — the takeover screen when the plan subscription fully expires.
+- [[expired-subscription]] — the takeover screen while the plan subscription is Past due or Expired.
 
 ## Open questions
 

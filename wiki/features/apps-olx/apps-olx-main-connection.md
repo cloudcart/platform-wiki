@@ -7,7 +7,7 @@ aliases: ["OLX connection", "OLX OAuth", "OLX multi-country", "OLX endpoints", "
 tags: [apps, olx, marketplace, oauth, connection, multi-country]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # OLX — connection & authorization model
@@ -50,13 +50,22 @@ The merchant's OAuth flow does **not** redirect directly to OLX — it routes th
 
 ## Business rules
 
-### Refresh token lasts 1 month from issuance
+### Token lifetimes: access token set by OLX, renewal window one month (rolling)
 
-When an access token expires, CloudCart uses the refresh token to obtain a new one. The **refresh token itself is valid for 1 month** (`+1 month`). Each successful access-token refresh extends the refresh-token validity another month. **If the merchant makes no OLX-related action for over a month, the refresh token expires and the merchant must re-authorize.** This is the most common cause of an integration that "worked and then quietly stopped".
+- The **access token** lasts as long as OLX says when it issues it (its `expires_in`); CloudCart does not set that length.
+- The **renewal window** is one month: at Connect and at each renewal CloudCart records "now + 1 month" as the last day the refresh token may be used. Each renewal therefore moves the window forward another month; it is a rolling window, not a fixed term from the first Connect.
+- A renewal happens only when the OLX app is opened in the admin (its settings load) after the access token has expired. Automatic sync on product changes, the product lists and History use the current access token without renewing it.
+- So the connection stays usable while the access token is valid, and can be renewed for one month after the last renewal; after that the merchant must press **Connect** again. If OLX answers any call with "not logged in" (401), CloudCart clears the stored tokens and the merchant must Connect again.
 
-### Token check is silent on a missing or expired token
+### What an invalid connection looks like
 
-The internal token validity check returns false when the refresh token is missing, the validate-token is missing, or the validate-token has expired. The integration uses this check to gate **all** OLX-side operations — and in many code paths it **silently returns without surfacing a "please reconnect" message**. The merchant has to notice that adverts simply aren't publishing. When a merchant reports "nothing is syncing", re-authorizing on [[apps-olx-settings]] is the first thing to try.
+The connection counts as valid while a refresh token is stored and the access token has not expired. Without it:
+
+- The OLX app shows only the **Overview** and **Settings** tabs, and **Settings** shows the **Connect** form again; the other tabs return when the connection is valid and the settings are complete.
+- The product, configuration and History lists answer *"You are not logged in!"*.
+- Automatic sync on product changes does nothing, with no message; an OLX refusal of an advert call is written to History (for example *"You are not logged in to your account"*).
+
+There is no separate "valid" badge; the tab set and the Connect form are the sign. Pressing **Connect** again re-authorizes the same or another account; it keeps the category, parameter and value mappings and the adverts (only **Disconnect** wipes them — see [[apps-olx-settings]]).
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Google Maps API key", "google_map_api_key", "google_map_api_version",
 tags: [settings, cart, checkout, google-maps, integration]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,11 +17,11 @@ source_count: 4
 
 ## Purpose
 
-The box on the Cart and checkout page that enables **storefront Google Maps modules** during checkout — address picker maps, office-delivery selection maps, and locker-delivery selection maps. The merchant supplies their own Google Maps API key; the platform validates it against Google's API at save-time, detects whether the key is on the legacy or new Google Maps Platform, and then unlocks the three map switches.
+The box on the Cart and checkout page that enables **storefront Google Maps modules** during checkout — address picker maps, office-delivery selection maps, and locker-delivery selection maps. The merchant supplies their own key; the platform validates it at save-time, detects legacy or new Places, and unlocks the three map switches.
 
 ## Where to find it
 
-Sidebar → Settings → **Cart and checkout** → box **Google Maps** (`google_api_key`).
+Sidebar → Settings → **Cart and checkout** (BG: *Количка и Checkout*) → the box holding the **Google Maps API key** field (`google_api_key`). On screen it is headed **Cart appearance and animations**, like the box above it.
 
 ## What the merchant can do here
 
@@ -42,7 +42,7 @@ The Google Maps API key is required for storefront map modules used during check
 | Field / Control | What it does | Notes |
 |-----------------|--------------|-------|
 | **Google Maps API key** (`google_map_api_key`) | The merchant's own Google Maps API key, saved with the page after a live check. | Plus an embedded validation module (`SettingsCartLegacyGoogleKey`) that warns if the key is still on the legacy Google Maps version (`google_map_api_version='legacy'`). Backend-validated (nullable, max 50 chars; live-validated against Google's endpoint when non-empty). |
-| **Show Google Map** (`show_google_map`) | Switch, on by default. Help text: *"When off, the store works as if no Google Maps API key is set: no map and no address suggestions in checkout, even with your key or on a trial store"*. | Overrides the merchant's key and the platform key trial stores use. The storefront, the admin and the Storefront API's checkout settings all follow it. |
+| **Show Google Map** (`show_google_map`) | Switch, on by default; added 12.10.2026. Help text: *"When off, the store works as if no Google Maps API key is set: no map and no address suggestions in checkout, even with your key or on a trial store"*. | Overrides the merchant's key and the platform key trial stores use. The storefront, the admin and the Storefront API's checkout settings all follow it. |
 | **Show Google map in addresses** (`checkout_hide_address_map`) | Switch (inverted) — when ON the map IS shown on the address step. | Disabled when no API key is set. |
 | **Show Google map in Office Delivery Method** (`checkout_hide_office_map`) | Same (inverted) — when ON the map IS shown on office-delivery selection. | Disabled when no API key is set. |
 | **Show Google Map in Locker Delivery Method** (`checkout_hide_locker_map`) | Same (inverted) — when ON the map IS shown on locker-delivery selection. | Disabled when no API key is set. |
@@ -55,11 +55,11 @@ Saving the page with a key checks it first: 20–50 allowed characters, then a l
 
 On a legacy key, the warning's **Validate** button (`/google-map-key`) tests **Places API (New) only**: success stores `new` and clears the warning; otherwise *"Places API (New) is disabled. Enable it by visiting Google Cloud Console then retry."* or Google's own error.
 
-**Which key the storefront uses:** none when **Show Google Map** is off; on a store not yet live, the merchant's key, or without one the platform's own key but only on the store's cloudcart.com / cloudcart.net address; on a live store, only the merchant's key. The storefront loads Google's Maps JavaScript API with the Places and Marker libraries; which further APIs or key restrictions Google requires is Google's side (verify).
+**Which key the storefront uses:** none when **Show Google Map** is off; on a store not yet live, the merchant's key, or without one the platform's own key but only on the store's cloudcart.com / cloudcart.net address; on a live store, only the merchant's key. The storefront loads Google's Maps JavaScript API with the Places and Marker libraries. The address search follows the stored `google_map_api_version`: `new` runs Google's new Place Autocomplete widget, `legacy` the classic autocomplete; a store running on the platform's own key always uses `new`. Google's rule for the widget: *"To use Place Autocomplete, you must enable Places API (New) on your Google Cloud project"* (https://developers.google.com/maps/documentation/javascript/place-autocomplete-new, read 18.11.2026); the maps themselves run on the Maps JavaScript API. A key restricted to certain APIs must allow both.
 
 ### Validation cache is cleared on save
 
-Saving the Google Maps API key clears the related validation cache (`google_map_key_validation_<md5>`) for both the **previous** key AND the **new** key — preventing stale validation results from cached responses. The next storefront load re-validates against Google.
+Saving clears the stored validation result of both the previous and the new key; the next storefront load re-validates against Google.
 
 ### Three map switches are gated by `hasGoogleApiKey`
 
@@ -80,15 +80,15 @@ After enabling Places API (New) on Google's side, the merchant clicks **Validate
 
 ### What the maps do at checkout
 
-- **`checkout_hide_address_map`** — adds a draggable-pin map to the address step so the customer can fine-tune the location coordinates. The address fields still drive the order; the map adds precision for delivery.
+- **`checkout_hide_address_map`** — adds a draggable-pin map to the address step to fine-tune the coordinates. Off removes only the map; the address autocomplete stays.
 - **`checkout_hide_office_map`** — when the customer picks "office pickup" as their shipping option, a map renders showing the courier's office locations. The customer clicks a pin to select.
 - **`checkout_hide_locker_map`** — same idea for "locker pickup" — the map shows nearby lockers (typically courier-specific networks).
 
-If the merchant's selected shipping carrier doesn't have office/locker pickup options, the corresponding maps don't render even with the switches ON — there's nothing to plot.
+A carrier without office or locker pickup shows no such map.
 
 ### API quota and billing
 
-The Google Maps API key is **the merchant's**, billed to the merchant's Google Cloud account. CloudCart does not pay for the merchant's map usage. If the merchant hits Google's billing limits or the API key is revoked on Google's side, the maps stop rendering on storefront — but the platform won't surface this proactively. The merchant should monitor their Google Cloud console.
+The key is **the merchant's**, billed to their Google Cloud account. If Google's billing limits are hit or the key is revoked, the maps stop rendering and the platform shows no alert; the Google Cloud console shows it.
 
 ## Related
 

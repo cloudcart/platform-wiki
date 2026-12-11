@@ -5,7 +5,7 @@ aliases: ["enable_feature_pack flag", "Pack not available on my plan", "Feature 
 tags: [plans, plan-features, feature-pack, billing, gating, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -50,7 +50,7 @@ When the flag is OFF but packs exist on other plans, the merchant sees: *"This f
 
 ### Plan-tier-restricted features — pack can't unlock
 
-Some features are restricted to specific plan tiers entirely — no pack unlocks them on a lower plan. Example: `custom_hostname` (additional storefront domains beyond the default subdomain) is restricted to Pro and Unicorn. A Starter merchant visiting `/admin/plan/feature/custom_hostname` sees the restriction banner with the qualifying plans + an upgrade button, and **no pack list**. Pack purchases are disabled. This is configured via the separate `plan.restrict.feature_purchase` config entry.
+A feature can be restricted to specific plan tiers entirely, so that no pack unlocks it on a lower plan: the visitor of `/admin/plan/feature/{mapping}` then sees a restriction banner with the qualifying plans and an upgrade button, and **no pack list**. This is configured in the `plan.restrict.feature_purchase` config entry, which lists no feature today. `custom_hostname` is not restricted there; where the Domains screen offers its slots is on [[settings-domains-plan-gates]].
 
 ### Max-value ceiling — even packs can't push past
 

@@ -4,7 +4,7 @@ nav_path: "Concept → Multi-currency → FX rates"
 aliases: ["FX rates", "Exchange rates", "Fixer.io sync", "currency_sync job", "Internal currency conversion", "12-hour FX sync", "Курсове на валути"]
 tags: [finance, currency, fx, fixer, background-jobs, concepts]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -19,7 +19,6 @@ CloudCart syncs current FX rates from **Fixer.io** via a background job that run
 The platform uses these synced rates for **internal conversions only**:
 
 - **Shipping-courier API requests** — when a courier's billing currency differs from the order's currency, the platform converts at request-build time (e.g. a RON store shipping via a courier that bills in EUR has its COD / insurance / parcel amounts converted to EUR).
-- **CloudCart-side platform analytics** — visible to CloudCart staff, not the merchant, for per-store revenue consolidation in a common reporting currency.
 - **Plan billing** — the merchant's CloudCart subscription is billed in a fixed currency (typically EUR) regardless of the storefront currency.
 
 The **one fixed rate** exposed anywhere in the merchant-facing platform is `1 EUR = 1.95583 BGN`, hardcoded in [[apps-bgn2eur]] per Bulgarian central-bank law. That rate is independent of the Fixer.io feed.
@@ -71,9 +70,9 @@ When a courier expects amounts in its billing currency and the store currency di
 
 The conversion only affects the request payload sent to the courier. The order's stored `currency` and `price_total` remain in the store currency frozen at order creation — see [[multi-currency-order-snapshot]]. The courier's tracking and billing on their side use the converted-to-billing-currency amounts.
 
-**CloudCart-side platform analytics**
+**The store's Analytics dashboard**
 
-CloudCart's internal analytics aggregate per-store revenue into a common reporting currency (typically EUR). The merchant does not see this layer; it is internal to CloudCart's operations. The conversion uses the same synced `currencies` table.
+The Analytics dashboard does not use these rates: every amount there is the order's own amount ([[analytics-known-gaps]]).
 
 **Plan billing**
 

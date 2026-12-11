@@ -8,7 +8,7 @@ aliases: ["Discount Codes PRO side effects", "Code PRO uses recompute", "discoun
 tags: [api, json-api-v2, discounts, code-pro]
 plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 # Discount Codes PRO API — side effects, plan gating & cart exclusivity
@@ -45,7 +45,7 @@ Not applicable — this aspect covers write-time behaviour. Query reference: see
 - **Per-customer caps (`maxused_user`)** enforce per `customer_id` at checkout. Guest checkouts typically create one customer record per email — see [[discount-stacking]] for the edge cases.
 - **No per-product attachment regeneration** — Code PRO codes are code-based, with no storefront listing badges.
 - **No audit log** — no actor, no diff history, no created_by / updated_by. Only the row's `created_at` / `updated_at`.
-- **DB-unique constraint platform-wide** — `discounts_code_pro.code` is unique across the entire table; collisions return 422.
+- **Store-wide uniqueness by validation** — the API checks `code` against the store's other Code PRO codes on create and on edit and returns 422 on a collision. The check is validation only (the column has a plain index, no database UNIQUE constraint), so the admin, which checks only on create, can still produce a duplicate by editing — see [[code-pro-overview]].
 - **Container vs Code PRO mutually exclusive in cart** — at checkout, a customer cannot mix a Code PRO code with Container codes in the same cart. The cart's `discount_code` and `discount_container_code` slots are mutually exclusive — entering a Code PRO code clears the Container array and vice-versa.
 
 ## Plan-feature gating

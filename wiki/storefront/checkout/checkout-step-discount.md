@@ -4,11 +4,11 @@ nav_path: "Storefront → Checkout → Discount code field"
 route_name: checkout.discount.code
 route_path: /checkout/discount-code
 themes_using: [all]
-aliases: ["Checkout discount code", "Apply coupon", "Coupon field checkout", "Discount-code error", "Remove discount code", "Промокод чекаут", "Купон код"]
+aliases: ["Checkout discount code", "Apply coupon", "Coupon field checkout", "Discount-code error", "Remove discount code", "Промокод чекаут", "Купон код", "Код за отстъпка", "Приложи", "Активен код за отстъпка", "Невалиден код за отстъпка"]
 tags: [storefront, checkout, sidebar, discount, coupon]
 plan_gates: []
 created: 2026-06-12
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -42,19 +42,19 @@ A single-row form:
 └──────────────────────────────────────────┘
   (error: "Invalid discount code") ← the reason the last attempt was refused
 
-Applied codes:
+Active discount code:
   ─────────────────
   SUMMER25 [×] ← one promo code, or several Container codes
 ```
 
 Inputs:
 
-- **`<input name="discount_code">`** — placeholder *"Enter discount code"* (`sf.widget.cart.ph.enter_discount_code`).
-- **`<button type="submit">`** — labelled *"Apply"* (`sf.widget.cart.act.discount_code_submit`), starts **disabled** + becomes enabled when the input has text.
+- **`<input name="discount_code">`** — placeholder *"Enter discount code"* / *"Код за отстъпка"* (`sf.widget.cart.ph.enter_discount_code`).
+- **`<button type="submit">`** — labelled *"Apply"* / *"Приложи"* (`sf.widget.cart.act.discount_code_submit`), starts **disabled** + becomes enabled when the input has text.
 
 Error display: a refused code comes back with its reason in the submit response, shown against the code field.
 
-Applied-code display: the promo code, or each Container code, renders as a chip with a `×` remove icon. The remove link points to `checkout.discount.code.remove` (with the code, for a Container code) and is intercepted by `data-checkout-link-ajax="true"` so the page never reloads.
+Applied-code display: under *"Active discount code"* / *"Активен код за отстъпка"*, the promo code, or each Container code, renders as a chip with a `×` remove icon. The remove link points to `checkout.discount.code.remove` (with the code, for a Container code) and is intercepted by `data-checkout-link-ajax="true"` so the page never reloads.
 
 ## The submit pipeline (verified 2026-06-12)
 
@@ -83,11 +83,21 @@ Several codes can sit together only as Container codes: the URL includes the spe
 
 ## Eligibility — why a code may be rejected
 
-The actual *"is this code valid"* logic is documented across the discount cluster — see [[discounts-codes-redemption]] for redemption rules, [[discounts-eligibility]] for eligibility filters, and [[discount-stacking]] for the stacking rules when multiple discounts try to apply. The customer sees the specific reason: *"The code is valid only for registered users"*, *"You have used this discount code the maximum number of times"*, *"The discount could not be applied because the minimum total price of the products has not been reached."*, *"This discount code can not be applied because you already have a discounted products at your cart"* or *"Invalid discount code"*.
+The actual *"is this code valid"* logic is documented across the discount cluster — see [[discounts-codes-redemption]] for redemption rules, [[discounts-eligibility]] for eligibility filters, and [[discount-stacking]] for the stacking rules when multiple discounts try to apply. The customer sees the specific reason:
+
+| English | Bulgarian |
+|---|---|
+| The code is valid only for registered users | Кода важи само за регистрирани потребители |
+| You have used this discount code the maximum number of times | Използвали сте максимален брой пъти този код за отстъпка |
+| The discount could not be applied because the minimum total price of the products has not been reached. | Сумата на продуктите не е достатъчна, за да приложите този код за отстъпка |
+| This discount code can not be applied because you already have a discounted products at your cart | Този код не може да бъде приложен, защото вече имате приложена отстъпка в количката |
+| Invalid discount code | Невалиден код за отстъпка |
+
+A code arriving through a discount link (`/cart/discount:{code}`) shows *"Discount code applied"* / *"Приложен код за отстъпка"*.
 
 ## Settings & fields
 
-There are no per-store settings for the field itself — it's always shown in the checkout sidebar (and the cart drawer). To restrict who can apply codes the merchant uses the discount's own eligibility rules.
+There are no per-store settings for the field itself — it's always shown in the checkout sidebar, and above the totals on the cart page and in the cart drawer. To restrict who can apply codes the merchant uses the discount's own eligibility rules.
 
 ## Business rules
 
@@ -96,7 +106,7 @@ There are no per-store settings for the field itself — it's always shown in th
 - **Errors come in the submit response.** A refused code returns the reason for the code field instead of the reload array.
 - **No client-side validation.** The customer can submit any string; the validation is fully server-side.
 - **Removal is also a step-reset.** Removing a code re-runs every dependent quote — shipping prices, payment availability, totals.
-- **Discount-code field is also in the cart drawer** ([[storefront-cart]]). The sub-template (`discount_code.tpl`) is shared between cart and checkout — exact same behaviour on both surfaces.
+- **The same field on the cart and at checkout.** Every theme's cart page and the cart drawer take their totals block from the checkout summary, so the code field and the applied codes show there too, above the totals ([[storefront-cart-surfaces]]); a code applied from the cart reloads the cart's own blocks. A code can also arrive through a discount link ([[storefront-cart-actions]]). A draft order's payment page has the same field.
 
 ## Storefront behaviour
 
@@ -128,7 +138,7 @@ None recorded for this section. Any merchant-facing surprises specific to this s
 - [[discounts-eligibility]] — eligibility filters.
 - [[discounts-codes-redemption]] — redemption rules.
 - [[discount-stacking]] — stacking rules across types.
-- [[storefront-cart]] — same field renders in the cart drawer.
+- [[storefront-cart]] — the cart surfaces, which carry the same field.
 
 ## Open questions
 

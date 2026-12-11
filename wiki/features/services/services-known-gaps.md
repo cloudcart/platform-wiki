@@ -7,7 +7,7 @@ aliases: ["Services known gaps", "Services limitations", "Services UX gaps", "Se
 tags: [services, known-gaps, limitations, support]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -110,7 +110,7 @@ The `tag` field on a service row (e.g. `Recommended`) is used by SOME other cata
 - **Silent FX margin** — the platform-wide currency-conversion table is a UX convenience; the invoice currency follows the catalog row's `currency` field, which is the contractually correct amount.
 - **Activation failure silent** — the post-payment `activate` callback is synchronous; failures propagate up but the success toast has already been shown. There is no automatic refund hook on activation failure.
 - **No self-service refund** — refunds are intentionally support-mediated because they touch the gateway (Stripe / Braintree), the invoice (must be voided / credit-noted), and the activation state. Self-service would be a much larger surface.
-- **No one-off cancel UI** — one-offs do not appear in [[subscriptions]] (they create a single non-recurring `SiteSubscription`), so there is no in-app surface to cancel them from.
+- **No one-off cancel UI** — a one-off appears in [[subscriptions]] as a one-time row (Billing period *One time*) with no Cancel or Renew button, so there is no in-app surface to cancel it from.
 
 ## Related
 

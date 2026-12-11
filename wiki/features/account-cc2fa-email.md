@@ -7,7 +7,7 @@ aliases: ["Email 2FA", "2FA Email", "Cc2fa email", "Email-based 2FA", "2FA code 
 tags: [account, security, 2fa, cc2factory, email-2fa]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 4
 ---
 # Two-factor authentication — Email fallback
@@ -16,25 +16,23 @@ source_count: 4
 
 The **Email 2FA** flow delivers the login code by e-mail instead of from an authenticator app ([[account-cc2fa]]). It is the channel used by an admin who has **not** set up an app.
 
-Weaker security than authenticator-app 2FA (it is only as safe as the mailbox), but better than no 2FA.
+Weaker security than authenticator-app 2FA (it is only as safe as the mailbox, and an e-mail can be delayed or filtered), but better than no 2FA.
 
 > **It is not a rescue path for someone who already uses the app.** An account with an authenticator configured gets **no** e-mail code — see the first business rule below. Someone in that position who loses their device recovers with a [[account-cc2fa-codes|backup code]], which is why those must be saved at setup time.
 
 ## Where to find it
 
-When the merchant is at the 2FA challenge during login AND has Email 2FA enabled, they see a "Send code via email" option. The code is sent via the `admin.account.cc2fa-email.send` route (GET `/admin/account/cc2fa-email/send`).
-
-Setup of email-2FA may live alongside [[account-cc2fa]] (verify exact UI placement).
+There is no button to request the code: it is e-mailed as soon as the person submits their address on [[admin-login]], and the code screen (**Confirm access**) opens. When the code has expired (60 minutes), loading the code screen again sends a new one. The route `admin.account.cc2fa-email.send` (GET `/admin/account/cc2fa-email/send`) is used by the store-creation flow on the CloudCart account to send a new owner into the store; it is not an option on the code screen.
 
 ## What the merchant can do here
 
-### Receive email 2FA code
+### Receive the e-mailed code
 
-When the merchant clicks "Send code to email" at the 2FA prompt:
-1. The platform handles the request on route `admin.account.cc2fa-email.send`.
-2. A code is generated + emailed to the admin's registered email.
-3. The merchant enters the code at the prompt.
-4. On valid code, login completes.
+1. The person types their e-mail on [[admin-login]] and submits it.
+2. The code is generated and e-mailed to that address at once, and the code screen opens.
+3. The person enters the code; a valid code completes the sign-in.
+
+The code screen has no "send by e-mail" or "resend" button. A new code is sent when the person signs in again (**Exit**, then the e-mail again) or loads the code screen after the code expired.
 
 ### Setup / activate email-2FA fallback
 
@@ -45,7 +43,7 @@ Email-2FA is **platform-level**, not per-admin self-service. It is activated by 
 - The merchant is redirected to the email-2FA code-entry page (the platform code).
 - On the [[account]] page, an extra row appears confirming Email-2FA is enabled (green checkmark + envelope icon).
 
-The merchant cannot toggle email-2FA from the admin UI — it's a platform-administrator override, typically used during account recovery scenarios.
+The merchant cannot toggle email-2FA from the admin UI: CloudCart sets the flag, either for all stores at once or for a single store. It is switched on for all stores, so every admin without an authenticator app signs in with the e-mailed code.
 
 ### Code-entry page (what the merchant sees)
 
@@ -71,7 +69,7 @@ The available routes:
 
 ## Business rules
 
-### 🔴 Configuring the authenticator app stops the email code entirely
+### Configuring the authenticator app stops the email code entirely
 
 The email channel is **not** a parallel path that keeps running. The platform generates and sends an email code **only for an account with no authenticator secret configured**; once the app is set up, no email code is produced at all and the app's 6-digit code is what satisfies the challenge.
 
@@ -79,23 +77,23 @@ This is the answer when the email code is the problem — not arriving, landing 
 
 Setup is a one-off: **Configure** in the 2FA section, scan the QR with any authenticator (Google Authenticator, Authy, 1Password and the rest), enter the confirming code. Per person, not per store — see [[settings-staff-2fa]]. Save the [[account-cc2fa-codes|backup codes]] at the same time, since they are the way back in if the device is lost.
 
-### Lower security than authenticator-app
+### Time-limited codes, one at a time
 
-Email-2FA codes are easier to intercept (a compromised mailbox means full access). Authenticator-app codes are stronger because the secret never leaves the device.
+An email code is valid for **60 minutes** from the moment it is sent, in the browser and in the CloudCart Admin app alike (the app asks for the same code). The admin holds **one** code at a time: sending a new code replaces the earlier one, which is then no longer accepted.
 
-So the app is the better channel on both counts — it is harder to intercept **and** it cannot fail to arrive.
+### Wrong and expired codes
 
-### Time-limited codes
-
-An email code is valid for **60 minutes** from the moment it is sent.
-
-### Permission
-Standard account permission scope.
+| Message | When |
+|---|---|
+| Code is invalid | The code does not match the one sent. |
+| Code is expired | The code is older than 60 minutes. It does not count as a wrong code. |
+| Too many wrong attempts. Try again in N minutes. / Прекалено много грешни опита. Опитайте отново след N минути. (or *N hours* / *N часа*) | After several wrong codes. Asking for a new code does not reset the count or end the wait ([[admin-login-wrong-code-wait]]). |
 
 ## Related
 
 - [[account-cc2fa]] — main 2FA setup (authenticator-app).
 - [[account-cc2fa-codes]] — backup codes.
+- [[admin-login-wrong-code-wait]] — the wait after wrong codes.
 - [[account]] — account hub.
 
 ## How it works (verified against backend)
@@ -106,18 +104,12 @@ The email-code flow:
 
 - The platform generates a random 6-digit number (between 100000 and 999999) and stores it on the admin record as `two_factor_code`.
 - The code is valid for **60 minutes** (`two_factor_expires_at = now + 60 minutes`).
-- A notification email is queued and delivered to the admin's registered email address.
+- The e-mail is prepared at the moment of the request, without waiting in the admin-notification queue, and handed to CloudCart's own mail service (never the store's [[apps-smtp|SMTP app]]), which sends it like the store's other mail.
 
 When the merchant enters the code, the platform clears both `two_factor_code` and `two_factor_expires_at` — codes are single-use.
 
-### Send-by-email triggers automatic admin login first
-
-The email-2FA send flow logs the merchant in BEFORE generating the code: the platform identifies them by the email address on the form, then sends the code to it.
-
-Note that this is **not** a route around a lost authenticator. The generator exits without producing anything when the account has an authenticator secret, so an admin who set up the app and then lost the device gets no email however the send is triggered — the way back in is a [[account-cc2fa-codes|backup code]].
-
 ### Email 2FA is a fallback, not the primary mechanism
 
-The code is generated only if the platform-side `2fa_email` feature flag is true. If the flag is OFF, the email-fallback path is bypassed and the merchant has to use the authenticator app or backup codes instead.
+The code is generated only if the platform-side `2fa_email` feature flag is true. If the flag is OFF, no e-mailed code is asked: a person without an authenticator app signs in with e-mail and password only, and a person with one is asked the app's code ([[admin-login]]).
 
 ## Open questions

@@ -7,7 +7,7 @@ aliases: ["Import 301 redirects from CSV", "Bulk import redirects", "ImportRedir
 tags: [marketing, seo, redirects, csv, import, background-jobs]
 plan_gates: ["301_automatic"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -87,9 +87,9 @@ The import enqueues an `ImportRedirects` job on the `import` queue. The merchant
 
 For inventory of all background jobs the platform runs and how to verify they finished, see [[background-queue-inventory]].
 
-### Required 2FA on import
+### No 2FA step and no row cap per file
 
-The CSV import surface MAY be gated by the `required_2fa` flag returned in the import meta — meaning the merchant must have 2FA enabled before they can run the import. This is a security measure: bulk URL rewriting can break SEO across an entire site if the wrong file is uploaded, so the platform requires a higher auth bar than the inline editor. Verify the flag against the merchant's import-meta response if a merchant reports the Import button is missing.
+The redirects import asks for no two-factor confirmation (the customers and subscribers imports are the ones that do). The file must be a `.csv` or `.txt`; the import sets no maximum number of rows per file. The only cap is the plan's redirect limit described above, so a large migration file goes in whole when the plan has room for it.
 
 ### Permission
 
@@ -107,5 +107,4 @@ The CSV-import endpoints (`/admin/api/core/imports/*/redirects`) sit behind the 
 
 ## Open questions
 
-- Maximum CSV row count per import (verify against the import-meta `max_rows` limit).
 - Whether import-permission-only staff (no `marketing.seo` permission) can edit imported rows after the import (verify).

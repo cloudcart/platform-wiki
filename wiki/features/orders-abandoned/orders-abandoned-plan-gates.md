@@ -7,7 +7,7 @@ aliases: ["Abandoned plan gates", "Abandoned plan features", "abandoned_orders g
 tags: [orders, abandoned, plan-gates, cart-recovery]
 plan_gates: ["abandoned_orders", "abandoned_orders_info", "abandoned_notification", "test_mail"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -24,7 +24,8 @@ The abandoned-cart cluster is gated by **four plan-feature keys**: three specifi
 Not a screen. The gates apply on:
 
 - The route `/admin/abandoned` (hidden when `abandoned_orders` fires).
-- The Send action on [[orders-abandoned-detail-view]] and the job on [[orders-abandoned-auto-recovery]] (gated by `abandoned_notification`).
+- The job on [[orders-abandoned-auto-recovery]] (runs only for a store with `abandoned_orders`; each send checks `abandoned_notification`).
+- The Send action on [[orders-abandoned-detail-view]] (checks `abandoned_notification`).
 - The detail-view Send button (additionally gated by `test_mail`).
 - The dashboard tile (controlled by `abandoned_orders_info` — see [[orders]]).
 
@@ -42,10 +43,10 @@ Nothing on this page directly — observing gate effects:
 
 | Key | Shape | What it controls |
 |---|---|---|
-| `abandoned_orders` | Access gate (URL `abandoned`) | The `/admin/abandoned` route. Registered under `restrict.access` in the platform code. When the merchant's plan lacks this feature, the platform's plan middleware blocks the page entirely and redirects to [[plan-features]] for upsell. The sidebar entry is hidden. The platform's abandoned-cart controller ALSO defensively re-runs the plan check via `planMessage('abandoned_orders')` before rendering the list, so a direct URL hit produces the same redirect. |
+| `abandoned_orders` | Access gate (URL `abandoned`) | The `/admin/abandoned` route and the automatic reminder. Without it the page is blocked and redirects to [[plan-features]] for upsell (a direct URL hit too), the sidebar entry is hidden, and the 3-minute sweep skips the store, so no automatic reminder is sent. |
 | `abandoned_orders_info` | Boolean (dashboard counter only) | Controls the abandoned-orders count badge on the admin dashboard (in [[orders]] dashboard tile). When disabled, the dashboard's abandoned tile is null / hidden — does NOT affect this list page directly. |
 | `abandoned_notification` | Numeric (sends per plan year; counted in `plan.count.email.abandoned_notification`) | The single-cart **Send** action and the scheduled 3-minute auto-job check the remaining allowance BEFORE dispatching the email. When the cap is exhausted, the single-cart Send shows a plan-upgrade prompt with the feature name and current usage count; the auto-job stops sending, and the reminder is later switched off (see below). |
-| `test_mail` | Boolean (per-cart Send button + global mail suppression) | On [[orders-abandoned-detail-view]], the per-cart Send button is REPLACED with a disabled button styled in purple with a tooltip explaining the plan limit and listing the eligible plans (`order.send_abonded_order_error` + the platform code). The `test_mail` plan feature ALSO acts as a **global mail-suppression gate** at the email-send layer: when disabled, ALL customer-facing emails to addresses other than the store's `site_email` are silently dropped. So even if the merchant somehow triggered the abandoned-cart email via the API on a `test_mail = no` plan, the customer would NOT receive it. |
+| `test_mail` | Boolean (per-cart Send button + global mail suppression) | On [[orders-abandoned-detail-view]], the per-cart Send button is replaced with a disabled purple button whose tooltip explains the plan limit and lists the eligible plans (`order.send_abonded_order_error`). At the email-send layer, without `test_mail` every customer email to an address other than the store's `site_email` is dropped without an error, the abandoned-cart email from any path included. It does not gate **Send example email** ([[omnichannel-mails-editor-modal]]). |
 
 ## Business rules
 

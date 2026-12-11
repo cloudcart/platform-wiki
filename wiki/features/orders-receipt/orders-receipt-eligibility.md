@@ -7,7 +7,7 @@ aliases: ["Receipt eligibility", "isReadyForReceipt", "When is a receipt generat
 tags: [orders, receipt, eligibility, invoicing, n18-audit]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 > Part of [[orders-receipt]]. See the hub for the other aspects (surfaces, numbering, rendering).
@@ -20,14 +20,13 @@ Explains **the gates that decide whether a receipt exists for a given order** �
 
 ## Where to find it
 
-There is no merchant-facing settings screen for receipt eligibility — it is driven by the N18 Audit app being installed ([[apps-n18-audit]]), an active invoicing provider ([[settings-invoicing]]), and the order's status / fulfilment / content. The eligibility check is the same predicate used by the invoice flow.
+There is no merchant-facing settings screen for receipt eligibility — the number is driven by the N18 Audit app being installed ([[apps-n18-audit]]) and the order's status / fulfilment / content; opening the PDF goes through the active invoicing provider ([[settings-invoicing]]).
 
 ## What the merchant can do here
 
 Indirectly, the merchant influences eligibility by:
 
 - Installing the **N18 Audit** app ([[apps-n18-audit]]) — without it, no receipts are ever generated.
-- Configuring an active invoicing provider on [[settings-invoicing]].
 - Moving the order into a payable / fulfilled state (mark paid, fulfil, or sell digital products), which is what makes `isReadyForReceipt` return true.
 
 ## Settings & fields
@@ -44,13 +43,13 @@ Receipt generation is gated by the N18 Audit app being installed. Without this a
 
 The receipt is generated only when the order is in one of: `status_fulfillment = fulfilled` OR `status IN (paid, completed)` OR the order contains digital products. So the merchant CANNOT obtain a receipt for an unpaid order — the platform refuses until the order reaches a payable state.
 
-### `isReadyForReceipt` mirrors invoice eligibility
+### Same order-state test as the invoice, fewer gates
 
-The "ready for receipt" check delegates to the SAME eligibility predicate as the invoice flow (`isReadyForInvoice`). A receipt therefore cannot be generated for any order that would not yet qualify for an invoice — paid/completed status, fulfilled, or digital-only content. If the invoice would not be issuable, neither will the receipt.
+The receipt uses the invoice's order-state test (paid / completed, fulfilled, or digital content; a wallet top-up or gift-card purchase never qualifies). The invoice's other gates do **not** apply to the receipt number: it does not need the **Activate invoicing** switch, it does not need a billing address when `billing_invoicing` is on, and it does not wait for `invoice_generate` = automatic. With the N18 Audit app installed, the number is assigned automatically when a payment is confirmed, the status changes or the order is fulfilled — so an order can have a receipt number and no invoice number ([[orders-invoice-single-eligibility]]).
 
 ### Provider-gated visibility → 404
 
-If the active Invoicing provider cannot produce a receipt for this order, the route returns HTTP 404 (no document available). So whether a receipt is obtainable depends on:
+Opening the receipt goes through the active Invoicing provider; if it cannot produce a receipt for this order, the route returns HTTP 404 (no document available). So whether the PDF opens depends on:
 
 - Whether the merchant has an active invoicing provider.
 - Whether that provider supports receipts (some external apps do not).

@@ -3,7 +3,7 @@ type: entity
 aliases: ["Staff member 2FA", "Two-factor authentication", "Authenticator app", "Email two factor", "2FA gating", "Двуфакторна автентикация на персонал"]
 tags: [settings, access, staff, permissions, admin, 2fa, entity]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 # Staff Member — Two-Factor Authentication
@@ -44,32 +44,19 @@ Every [[staff-member|Staff Member]] has two-factor protection on sensitive actio
 
 Email codes are sent only while CloudCart's email sign-in switch is on, and never to someone with an authenticator app set up. The authenticator-app TOTP channel is opt-in per account: the staff member opens their own Edit modal, clicks **Configure** under "Use authenticator app for faster login," and scans the QR with their authenticator app. Once the secret is saved, future 2FA gates prefer the authenticator code over the email code. Recovery codes for the TOTP secret are managed on [[account-cc2fa-codes]].
 
-### Two-factor gating on edit varies by actor and target
-
-The platform's "is 2FA required?" helper decides whether an extra 2FA step is required when editing a given staff record:
-
-| Actor vs target | 2FA required? |
-|-----------------|---------------|
-| Fresh 2FA check present | No (the step is consumed and skipped) |
-| Editing yourself | Only if you have an authenticator-app secret configured |
-| Owner editing someone else | No |
-| Non-Owner editing someone else | Yes — IF they personally have an authenticator app configured |
-
-This pattern keeps the Owner unblocked for routine maintenance while forcing extra verification for Moderators acting on each other.
-
 ### Adding a Moderator passes a `create_moderator` 2FA challenge
 
-The **+ Add moderator** flow opens a 2FA action modal with action `create_moderator`; the actor completes it (email code or authenticator code) before a one-time hash is issued and validated server-side. See [[staff-member-lifecycle]] for the full three-check sequence.
+Where CloudCart's e-mail sign-in is on, the **+ Add moderator** flow opens a 2FA action modal with action `create_moderator`; the actor completes it (email code or authenticator code) before a one-time hash is issued. Where it is off, no window opens and the hash is issued at once. The hash is validated server-side either way. See [[staff-member-lifecycle]] for the full three-check sequence.
 
 ### Authenticator-app reset path
 
 When a staff member loses their authenticator device:
 
-1. Sign in with backup codes from [[account-cc2fa-codes]].
-2. Revisit [[account-cc2fa]] to remove the current secret.
-3. Reconfigure with the new device.
+1. Sign in with a backup code from [[account-cc2fa-codes]].
+2. Open [[account-cc2fa]]: it shows the existing QR code and setup key again.
+3. Scan it with the new device and confirm one code.
 
-If the staff member has lost **both** the device AND the backup codes, the only path is to contact CloudCart support for a manual reset.
+Without the backup codes, the owner enters the store from the CloudCart account (**My stores** at my.cloudcart.com); a Moderator is deleted and added again by the owner. CloudCart support resets two-factor authentication only when neither route is open. Each route is on [[admin-login-lost-access]].
 
 ## Related
 

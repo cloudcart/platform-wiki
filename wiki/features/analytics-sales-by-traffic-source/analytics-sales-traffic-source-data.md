@@ -7,7 +7,7 @@ aliases: ["Sales by traffic source data source", "Sales by traffic source pipeli
 tags: [analytics, ccanalytics, orders, traffic, sales-by-traffic-source]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 12
 ---
 
@@ -21,12 +21,12 @@ Documents **where the box's numbers come from and how they are computed**: the s
 
 ## Where to find it
 
-No dedicated UI — this is the back-end machinery behind the "Sales by traffic source (referral)" dashboard box. The merchant influences it only through the **Settings → Analytics → Order statuses** selection (see below) and the period / compare pickers on the dashboard.
+No dedicated UI — this is the back-end machinery behind the "Sales by traffic source (referral)" dashboard box. The merchant influences it only through the **Order statuses in the Analytics settings panel** selection (see below) and the period / compare pickers on the dashboard.
 
 ## What the merchant can do here
 
 - Understand why revenue in this box differs from totals elsewhere (shipping is excluded).
-- Know which orders count toward the revenue (the same statuses chosen in Settings → Analytics).
+- Know which orders count toward the revenue (the same statuses chosen in the Analytics settings panel).
 - Understand why very long periods can time out (504) and need to be narrowed.
 
 ## What the merchant sees
@@ -35,7 +35,7 @@ The merchant sees only the aggregated output — ranked revenue rows, the Detail
 
 ## Settings & fields
 
-The only merchant-facing control is **Settings → Analytics → Order statuses**, which feeds the status filter applied to every query (see Business rules). The box itself has no per-merchant or per-store data overrides.
+The only merchant-facing control is **Order statuses in the Analytics settings panel**, which feeds the status filter applied to every query (see Business rules). The box itself has no per-merchant or per-store data overrides.
 
 ## Business rules
 

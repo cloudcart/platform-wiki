@@ -7,7 +7,7 @@ aliases: ["Flat discount eligibility", "Flat discount date range", "Flat custome
 tags: [marketing, discounts, flat, eligibility, plan-gates]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -103,7 +103,7 @@ This is the *"Expired-discounts de-activation"* process in [[background-queue-in
 
 ### Uses counter — counted statuses
 
-The `uses` figure is recounted from orders in a **counted status** — configurable per store via the `discounts_used_statuses` setting on [[settings-statuses]]; defaults to **`paid`, `completed`, `fulfilled`**.
+The `uses` figure is recounted from orders in a **counted status** — configurable per store via the `discounts_used_statuses` setting (the **Statuses** button on the Discounts list, [[discounts-lifecycle]]); defaults to **`paid`, `completed`, `fulfilled`**.
 
 This governs both `max_uses` and `maxused_user`. Carts that never check out do NOT consume a use. The `uses` recount leaves out orders in a negative status such as `cancelled` or `refunded`, even when fulfilled, so it can go back down; the per-customer count does not leave out a fulfilled one.
 
@@ -128,7 +128,7 @@ A guest can still redeem a code with `customer_groups_target = yes` (all groups)
 - [[marketing-discounts-flat]] — hub.
 - [[customers-custom-groups]] — customer-group restriction via `customer_groups[]`.
 - [[geo-zone]] — region restriction via `geo_zone_id`.
-- [[settings-statuses]] — `discounts_used_statuses` controls which statuses count toward the uses counter.
+- [[discounts-lifecycle]] — `discounts_used_statuses` controls which statuses count toward the uses counter.
 - [[background-queue-inventory]] — *"Expired-discounts de-activation"* recurring process.
 - [[discount-stacking]] — cross-discount rules for all discount types.
 

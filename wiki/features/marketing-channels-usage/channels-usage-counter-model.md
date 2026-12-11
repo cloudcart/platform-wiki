@@ -7,7 +7,7 @@ aliases: ["Total sent counter", "Channel send counter", "Cumulative send count",
 tags: [marketing, channels, usage, counter, send, mongo]
 plan_gates: ["campaign.channel.email", "campaign.channel.sms_msghub_message", "campaign.channel.sms_nth_message", "campaign.channel.web_push", "viber_messages"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -34,7 +34,7 @@ The counter value itself surfaces as the **Total sent** card on the Usage modal 
 ## What the merchant cannot do here
 
 - **Cannot reset the counter** — no scheduled rollover, no billing-cycle hook, no UI to clear it. Once incremented, it stays incremented.
-- **Cannot exclude specific message types** — campaign-action sends, transactional sends, and system messages all share the same counter. A store with heavy order-confirmation traffic and no marketing campaigns will still see Total sent grow.
+- **Cannot exclude specific message types** — campaign-step sends and the channel's own system messages share the same counter.
 - **Cannot refund a send** — even bounced messages stay counted. The counter increments at send-job success, not at delivery webhook (see Business rules below).
 - **Cannot see the counter for a channel that has never been activated** — the counter is created lazily on the first send.
 
@@ -90,9 +90,9 @@ Send-counter records are keyed uniquely per subscriber + customer + system event
 
 If the send job fails before the upstream provider acknowledges the message (e.g., undeliverable address rejected at provider boundary, internal validation error), neither `total_sent` nor `successfully_sent` increments. The merchant pays no credits for these. Sends that fail **after** acknowledgement (bounces, delivery rejections via webhook) **do** count — see the first business rule above.
 
-### Marketing and transactional traffic share the counter
+### What feeds the counter
 
-The counter does not distinguish between campaign-action messages and transactional / system messages (order-confirmation email, abandoned-cart Viber, etc.) routed through the same channel. All live messages on the channel count against the same cap. A merchant who suspects their cap is being burned by transactional traffic should review which system messages are routed through that channel under [[marketing-channels-system-messages]].
+Only messages sent through the Marketing channel feed it: campaign steps and the channel's own system messages (Viber and Web Push order and customer events — [[marketing-channels-system-messages]]). Order and other store notification emails are sent by the notification system, not through the Email channel ([[marketing-channels-email]]), and do not add to the Email counter.
 
 ## Related
 
@@ -101,7 +101,7 @@ The counter does not distinguish between campaign-action messages and transactio
 - [[channels-usage-plan-limit]] — how `plan_remaining` is computed against the counter.
 - [[channels-usage-alerts]] — 80% threshold alert reads from this counter.
 - [[channels-usage-buy-credit]] — what the merchant does when Remaining hits 0.
-- [[marketing-channels-system-messages]] — transactional traffic that also counts.
+- [[marketing-channels-system-messages]] — Viber and Web Push system messages, which also count.
 - [[marketing-channels-logs]] — per-recipient drill-down for investigating sends.
 
 ## Open questions

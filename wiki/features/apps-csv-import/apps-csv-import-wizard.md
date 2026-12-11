@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Apps → CSV Import → Upload + mapping wizard"
+nav_path: "Products → Import → Import with CSV file"
 route_name: apps.csv_import.create
-route_path: /admin/apps/csv_import (upload + mapping steps)
+route_path: /admin/products
 aliases: ["CSV Import wizard", "CSV Import — upload step", "CSV Import — column mapping", "CSV Import — publish defaults", "CSV Import — has_header_line", "CSV Import — staging table", "CSV Import — delimiter detection"]
 tags: [apps, imports, csv, wizard, mapping]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -23,7 +23,7 @@ This page covers what's accepted, what's auto-detected, the publish-default togg
 
 ## Where to find it
 
-Apps → CSV Import → upload step (drag-and-drop or file picker). The wizard supports five import types — products, customers, subscribers, redirects, blog — captured at upload time and used to filter the field picker on the mapping step. See [[apps-csv-import-mapping-fields]].
+The wizard is opened from the area being imported, not from the app: for products, **Products → Import → Import with CSV file** (the three-step side window on [[products-list-view-create-and-import]]). **Apps → CSV Import** itself holds the app's Overview and the list of import tasks (`/admin/apps/csv_import/settings`), where each task opens its detail page ([[apps-csv-import-task-detail]]). The pipeline supports five import types — products, customers, subscribers, redirects, blog — captured at upload time and used to filter the field picker on the mapping step. See [[apps-csv-import-mapping-fields]].
 
 ## What the merchant can do here
 
@@ -55,6 +55,7 @@ For `products` type, the merchant sets defaults at upload time. These apply unif
 | Setting | Values | Default | What it controls |
 |---|---|---|---|
 | `has_header_line` | 0 / 1 | 0 (no) | Skip the first row as headers. |
+| `categories_delimiter` | a character, e.g. `>` | empty | *"The sign that splits the names of the categories"*: with it set, a Category cell is read as paths (`Apparel > Shirts`) and commas separate several categories ([[apps-csv-import-mapping-fields]]). This is separate from the file's column delimiter, which is detected. |
 | `publish_as_active` | yes / no | no | Imported products start active or as drafts. |
 | `publish_as_featured` | 0 / 1 | 0 | Auto-mark as featured. |
 | `publish_as_new` | yes / no | no | Auto-tag as "New". |
@@ -91,19 +92,13 @@ On upload the platform creates a temporary table named `csv_import_{timestamp}` 
 
 The mapping is stored as a JSON column on the task row in the `csv_tasks` table. **There is no clone-mapping-from-prior-task action**. Each new import requires fresh mapping. The mapping IS preserved if the merchant deletes the file mid-import and re-uploads (the task row survives until manually cleared).
 
-### Variant rollup collapses CSV rows by `variant.parent_id`
+### Variant rollup and required fields
 
-If the merchant's CSV has 100 rows but they're for 25 products × 4 variants each, the formatter detects the shared `variant.parent_id` and collapses to 25 records (not 100). This is one of the reasons the `total < CSV rows` final-status outcome appears — see [[apps-csv-import-final-statuses]]. Useful but can surprise merchants; the wizard does not warn about the collapse before save.
+Rows sharing a `variant.parent_id` collapse into one product, so `total` can be lower than the CSV's row count ([[apps-csv-import-final-statuses]]); the wizard does not warn before save. Required mapped fields per import type are on [[apps-csv-import-mapping-fields]].
 
-### No standalone "Download template" on this app
+### Template
 
-The standalone CSV Import app pages (list / task / settings) do NOT expose a "Download template" button — on this surface the merchant figures out the column mapping from the wizard's column-name suggestions. (There is no product-catalogue CSV export to reverse-engineer columns from; to get current catalogue data into a spreadsheet the merchant uses an [[apps-xml-feed|XML product feed]] or the [[apps-google-sheets|Google Sheets app]].)
-
-**However**, the modern CSV import wizard launched from the Products list header (cloud-upload icon → "Import with CSV file") DOES expose a **"CSV Template"** download button that fetches a sample `sitecp/docs/product-template.csv` from the asset host. Merchants who want a starter template should use the in-Products wizard rather than the standalone app. See [[products-products]] § "CSV import wizard".
-
-### REQUIRED fields per import type
-
-Each import type has its own required-field validation. For `products` the wizard requires at minimum `product.id` + `product.name` mapped; variant rows additionally require `variant.parent_id`. For `redirects` the wizard requires `redirect.old_url` + `redirect.new_url`. See [[apps-csv-import-mapping-fields]] for the per-type required-field catalogue.
+The products wizard's first step has a **CSV Template** button that downloads a sample file. There is no product-catalogue CSV export to copy columns from; current catalogue data goes into a spreadsheet through the [[apps-google-sheets|Google Sheets app]] or an [[apps-xml-feed|XML product feed]].
 
 ## Related
 
@@ -112,7 +107,7 @@ Each import type has its own required-field validation. For `products` the wizar
 - [[apps-csv-import-row-pipeline]] — what happens after the wizard is saved.
 - [[apps-csv-import-task-detail]] — the post-save view that surfaces the saved mapping.
 - [[apps-csv-import-final-statuses]] — the variant-rollup-driven `total < CSV rows` outcome.
-- [[products-products]] — in-Products CSV wizard with a Download-template button.
+- [[products-list-view-create-and-import]] — the Products list's Import popup that opens this wizard.
 - [[inventory-variant-model]] — `quantity_tracking` + `continue_sell` per-product master switches.
 - [[inventory-oversell]] — what `continue_sell = yes` does after import.
 

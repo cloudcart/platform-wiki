@@ -7,7 +7,7 @@ aliases: ["Flat discount", "Fixed amount discount", "Amount-off discount", "Cart
 tags: [marketing, discounts, flat]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 # Flat-amount discount (`-X EUR off`)
@@ -84,7 +84,7 @@ Cluster-wide rules summary. Detail (matrices, error strings, edge cases) lives i
 - [[products-vendors]] — target via `vendors[]`.
 - [[products-smart-collections]] — target via `selections[]`.
 - [[settings-hooks]] — `discount.*` webhooks; [[flat-discount-programmatic-access]] says when they fire.
-- [[settings-statuses]] — `discounts_used_statuses` determines what counts toward `max_uses`.
+- [[discounts-lifecycle]] — `discounts_used_statuses` determines what counts toward `max_uses`.
 - [[analytics-top-order-discounts]] — analytics: most-used order-level discounts.
 - [[discount]] — entity page.
 - [[marketing-discounts-flat-field-map]] — field groups, backend keys, and where each is documented.

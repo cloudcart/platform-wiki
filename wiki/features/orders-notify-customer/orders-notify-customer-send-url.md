@@ -7,7 +7,7 @@ aliases: ["Send notification URL", "Payment link", "Order payment link", "Paymen
 tags: [orders, notification, customer, email, draft, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -67,6 +67,7 @@ The link (`/checkout/order/...`, also the **Copy checkout link** in the header, 
 
 - An order that is already paid, completed or refunded redirects to the payment result page.
 - A wrong link, or an order that is fulfilled (unless it holds digital products), shows *"Order no longer exists"* / *„Поръчката вече не съществува"*.
+- Any other status opens the payment page as usual — a `cancelled`, `voided`, `timeouted` or custom-status order included. The link checks only for paid / completed / refunded and fulfilled, so on an unpaid order that was cancelled after a declined or abandoned payment the shopper is shown the payment step again.
 
 Until 2026-11-13, a customer who opened the link in a browser with no cart of the store could be sent to an empty cart page instead of the payment page.
 
@@ -74,9 +75,9 @@ Until 2026-11-13, a customer who opened the link in a browser with no cart of th
 
 For both paths the platform sets `notify_customer = 1` so the customer receives the email — this is one of the two automatic flips the platform performs (the other is banned-IP auto-cancel; see [[orders-notify-customer-suppression-scope]]). It is also why a draft, whose toggle starts effectively off, ends up notifying once committed.
 
-### Store-wide kill switch still applies
+### The store-wide switch does not apply
 
-Even though this is an explicit merchant action, the store-wide `customer_email_notifications` kill switch on [[settings-cart]] still governs whether the email actually leaves the platform — see [[orders-notify-customer-suppression-scope]].
+The store-wide `customer_email_notifications` switch does not stop this email ([[email-template-transactional]]); its template's own Active flag does.
 
 ### Distinct from the persistent toggle
 

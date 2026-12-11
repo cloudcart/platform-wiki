@@ -7,7 +7,7 @@ aliases: ["Activate payment provider", "Deactivate payment provider", "Pause pay
 tags: [settings, payments, providers, activation, audit-log]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -19,7 +19,7 @@ source_count: 3
 
 The Active / Inactive toggle on each installed provider row controls whether that provider is **shown to customers at checkout**. Toggling Inactive keeps the provider installed — its credentials, schemes, sort order, logo overrides are all preserved — but hides it from the storefront. This is the recommended path for **temporary suspension** (e.g., during a payment-gateway outage, or while the merchant rotates credentials); compare with full uninstall, which destroys the configuration (see [[settings-payment-providers-uninstall]]).
 
-Activation is not always immediate: the underlying gateway can **refuse** activation with an HTTP 422 error and a merchant-facing reason. This is the "activation guard" — providers like CloudCart Pay block activation until KYC is complete, BNPL providers block until a scheme is configured, card processors block until API credentials pass a verification ping.
+Activation is not always immediate: the gateway can **refuse** it with an HTTP 422 error and a merchant-facing reason (the "activation guard", below).
 
 ## Where to find it
 
@@ -52,7 +52,7 @@ When the merchant tries to activate, the gateway can respond with HTTP 422 and a
 
 | Reason | Provider example | Resolution |
 |--------|------------------|------------|
-| Onboarding not complete | CloudCart Pay account not yet submitted / KYC pending | Complete the onboarding flow on [[payment-providers-cloudcart-pay-onboarding]]. |
+| No connected account, or card payments not active on it yet | CloudCart Pay — the verbatim messages are on [[cloudcart-pay-activation-gate]] | Connect an account and wait for card payments to be activated ([[payment-providers-cloudcart-pay-onboarding]]). |
 | Scheme not configured | BNPL provider with no installments scheme | Configure schemes (e.g., [[payment-providers-dsk-bnpl-promotions]], [[payment-providers-dsk-zero-schemes]]). |
 | Required credentials missing | API keys empty, MID unset, certificate not uploaded | Fill in credentials on the provider's settings page (e.g., [[payment-providers-borica-way4]]). |
 | Compliance check failed | Processor reports account not yet approved | Wait for processor approval; retry later. |
@@ -62,7 +62,7 @@ When the merchant tries to activate, the gateway can respond with HTTP 422 and a
 
 ### Activation guard — provider can veto enabling
 
-When the merchant flips the badge from Inactive to Active, the platform asks the **underlying payment gateway service** whether activation is allowed right now. The service can refuse with HTTP 422 + a merchant-facing reason — this is the "activation guard". It's how CloudCart Pay blocks activation until KYC is complete, BNPL providers block until a scheme is configured, and card processors block until credentials pass a verification ping. The merchant sees a 422 toast with the provider-specific reason; the row stays Inactive, no audit-log entry is written for the failed attempt.
+When the merchant flips the badge from Inactive to Active, the platform asks the **underlying payment gateway service** whether activation is allowed right now. The service can refuse with HTTP 422 + a merchant-facing reason — this is the "activation guard". It's how CloudCart Pay blocks activation until card payments are active on the connected account, BNPL providers block until a scheme is configured, and card processors block until credentials pass a verification ping. The merchant sees a 422 toast with the provider-specific reason; the row stays Inactive, no audit-log entry is written for the failed attempt.
 
 **Reactivating an already-onboarded provider that was simply paused does NOT re-run the guard** — it succeeds immediately. The guard runs primarily on first-time activations and after a compliance flag is set by the gateway.
 

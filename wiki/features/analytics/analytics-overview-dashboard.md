@@ -7,7 +7,7 @@ aliases: ["Analytics dashboard shell", "Analytics boxes loading", "Analytics ser
 tags: [analytics, dashboard, ccanalytics, loading, kill-switch]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 4
 ---
 
@@ -37,7 +37,8 @@ The shell itself has no configurable fields — the date picker, Compare selecto
 |-------|---------|------------------------|
 | Normal | `disabled.cca` unset, data exists | Boxes render progressively. |
 | Per-box timeout | One box's query exceeds the platform 504 threshold | *"We cannot generate statistics for the selected period, please reduce it."* on that box only. |
-| Empty | Aggregation has not yet produced data for the range | *"No data available for the selected range."* per box. |
+| Empty | Aggregation has not yet produced data for the range | *"No data available for the selected range."* (BG *„Няма налични данни за избрания период.“*) per box. A range of only today holds just the clock hours already closed and processed, so early in the day it can be empty. |
+| Before data collection | The range starts before the date the store began collecting analytics | Yellow alert *"There is no data for the selected period. Please select a period after {date} to view data."* (BG *„Няма данни за избрания период. Моля, изберете период след {date}, за да видите данни.“*). |
 | Service unavailable | A kill switch is active (see Business rules) | A banner instead of (or covering) the boxes. |
 
 ## Business rules

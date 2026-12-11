@@ -7,7 +7,7 @@ aliases: ["Storefront language", "Admin panel language", "Customer name display"
 tags: [settings, general, language, multi-language, search, the search engine, customer-name]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-09-23
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -40,7 +40,7 @@ Sidebar → Settings → **Store settings** → Language settings box.
 | Field / Control | What it does | Notes |
 |-----------------|--------------|-------|
 | **Storefront Language** (`language`) | Language shown to customers on the public site. | Required. Searchable. Triggers heavy server-side rebuild on change — see Business rules. |
-| **Admin Panel Language** (`language_cp`) | Language of the admin panel itself. Applies immediately on save (UI reloads in the new language). | Required. Searchable. |
+| **Admin Panel Language** (`language_cp`) | Language of the admin panel itself, for every staff member of the store. Applies immediately on save. | Required. Searchable. Same 20 options as Storefront Language. |
 | **Customer name display format** (`customer_name_display`) | How customer names are shown in the admin: `{first_name} {last_name}` or `{last_name} {first_name}`. | Two options only. Defaults to `{first_name} {last_name}` on a fresh store. |
 
 ## Modals and sub-flows
@@ -82,12 +82,11 @@ When `language` changes on save, the following runs in this order, in the same r
 
 The storefront-language-change event also broadcasts on a **private WebSocket channel** called `settings` — any live admin UI listening on that channel gets notified. It does NOT propagate to merchant-subscribed webhooks (those are a separate system entirely — see [[settings-hooks]]).
 
-### Admin Panel language change applies immediately, but reload differs for CloudCart staff
+### Admin Panel Language is store-wide and applies at once
 
-When `language_cp` differs from the server's current admin language:
+The field is one value for the whole store; no staff account keeps its own admin language. After the save the labels switch to the new language without a page reload. The language picker on the admin translations screen switches the admin language for the current browser session only.
 
-- **For regular merchants:** the translation files for the new language are dynamically swapped in (the script tags for translations and help boxes are re-inserted with the new locale's source). The page does NOT reload; the merchant just sees the labels update in place.
-- **For CloudCart employees logged into the store:** a server-side language-switch request is made first, and on success the browser does a full page reload. This is because the employee's session needs the locale change persisted server-side.
+Both language fields offer the same 20 languages: English, Български, Deutsch, Ελληνικά, Русский, Français, Română, Türkçe, Italiano, Македонски, Shqip, Español, Polski, Suomi, Magyar, Bosanski, Hrvatski, Српски, Čeština, Nederlands.
 
 ### `customer_name_display` is a template used everywhere a customer name appears
 
@@ -104,15 +103,7 @@ Changing this value applies retroactively to all existing customers — there is
 
 ### Hidden `customer_name_template` override for shipping waybills
 
-There is a related hidden override setting `customer_name_template` (note: NOT `customer_name_display`) — when populated via API / back-channel, it overrides the display template specifically for the **shipping address full-name** sent to couriers. This setting is not exposed in any UI; it exists for stores that need a different name format on shipping waybills than in the admin (e.g., reversed last/first for postal services). Standard merchants should leave it unset — the shipping-address formatter falls back to `customer_name_display` when `customer_name_template` is empty.
-
-### Required validation
-
-`language`, `language_cp`, and `customer_name_display` are all required by the frontend before submit. Backend re-validates and rejects with a per-field error if anything is blank.
-
-### Two options only for customer name display
-
-The two options for `customer_name_display` are stored as literal template strings: `{first_name} {last_name}` and `{last_name} {first_name}`. These templates are then applied wherever a customer's full name is rendered.
+There is a related hidden override setting `customer_name_template` (note: NOT `customer_name_display`) — when populated via API / back-channel, it overrides the display template specifically for the **shipping address full-name** sent to couriers. It has no field in the admin; when it is empty the shipping-address name follows `customer_name_display`.
 
 ## Related
 

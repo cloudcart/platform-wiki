@@ -7,7 +7,7 @@ aliases: ["Checkout flow", "Order placement flow", "Cart to order flow", "Custom
 tags: [orders, checkout, cart, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 8
 ---
 
@@ -20,6 +20,8 @@ The **checkout flow** is the end-to-end journey that converts a customer's open 
 Along the way, the cart accumulates totals (subtotal, taxes, shipping, discounts), discounts attach automatically as conditions match, Cart Rules fire AFTER discounts, and a Cart entity tracks every change. If the customer leaves before submitting, the cart is **abandoned**; the platform attempts recovery via the abandoned-cart pipeline and may eventually convert the cart back into an order if the customer returns through a recovery link. If the customer submits, the cart's data is snapshotted into a new Order row (`status = pending`), the payment provider takes over, and the order's lifecycle ([[order-status-workflow]]) begins.
 
 The single most-important boundary: this concept covers everything **up to and including** order creation. What runs AFTER the order is placed (status-machine rules, full pipeline side-effects, payment money-lifecycle) lives in [[order-status-workflow]] + [[order-processing-pipeline]] + [[payment-status]]. The state-machine snapshot at the moment of creation is documented here; per-status transition rules are not.
+
+The [[checkout-v2|new checkout]] writes the same carts and orders and sends the same order e-mails and events; the storefront steps described here are the old checkout's.
 
 ## Sub-pages (in this cluster)
 

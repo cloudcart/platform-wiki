@@ -7,7 +7,7 @@ aliases: ["Landing pages by sales", "Top landing pages by sales", "Sales by land
 tags: [analytics, ccanalytics, orders, traffic, landing-pages-by-sales]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 9
 ---
 # Landing pages by sales
@@ -18,7 +18,7 @@ Answers: **which store pages start the journeys that end in a purchase?** Ranks 
 
 Tooltip (EN / BG): *"Top landing pages where visitors entered your online store and placed an order, depend on selected order statuses in Settings."* / *"Най-популярните страници посещавани във Вашия онлайн магазин, на които е попаднал клиентът и е реализирал поръчка. Данните се визуализират спрямо избраните статуси на поръчки в Настройки."*
 
-Unlike the Products / Bundles by-sales boxes (which use a hardcoded status set), this box honours the merchant's Settings → Analytics → Order statuses picker — see [[analytics]].
+Unlike the Products / Bundles by-sales boxes (which use a hardcoded status set), this box honours the merchant's Order statuses picker of the Analytics settings panel — see [[analytics]].
 
 ## Where to find it
 
@@ -96,7 +96,7 @@ So the table can include any of the seven types, not only the home page + conten
 
 When no specific product / category page was recorded (`record_id == 0`), the row shows `page_name = 'Home page'` — **hardcoded, not translated** (it appears as "Home page" even in the BG admin) — with the URL being the store's primary frontend URL from [[settings-domains]]. Orders with no explicit landing page are still credited to this row.
 
-### Status filter — driven by Settings → Analytics → Order statuses
+### Status filter — driven by Order statuses in the Analytics settings panel
 
 The dashboard and Details views apply the merchant's status picker (unlike the by-sales Products / Bundles boxes). **ViewMore is asymmetric**: its per-date time-series ignores the status picker and shows **all** orders for that landing page, regardless of the selected statuses. Flagged in Open questions.
 
@@ -105,9 +105,9 @@ Unlike the Products / Bundles boxes, Details runs the full unbounded paginated l
 ### Export flow
 
 1. Click **Export** → ExportModal opens (with an *"Include comparison data (separate csv file)"* checkbox when comparison is on; otherwise straight to 2FA).
-2. **CC2FaAction** modal — see [[account-cc2fa]] — 6-digit code; auto-submits `cc` if 2FA is off on the account.
+2. **CC2FaAction** modal — see [[account-cc2fa]] — a code only while CloudCart's code step is on ([[csv-exports]]).
 3. The export queues, with toast *"The export is being processed. You will receive an email with the download link."* (queue `export7`).
-4. The CSV(s) generate async; the merchant gets an email with the download link; the file is listed in [[settings-import-history]].
+4. The CSV(s) generate async; the merchant gets an email with the download link; the file is listed in Settings → Files ([[settings-files-tabs]]).
 
 Export queue limit: **150 000 rows**.
 
@@ -122,7 +122,7 @@ The dashboard box caches its result for **60 seconds**, keyed by route, box, dat
 - [[analytics-orders-by-social-source]] — sibling box, credits source / medium / campaign.
 - [[analytics-top-order-products-by-sales]] — sibling Products box.
 - [[settings-domains]] — primary frontend URL used for the home-page fallback.
-- [[settings-import-history]] — where exported CSVs land.
+- [[settings-files-tabs]] — Settings → Files, where a finished export file is kept.
 - [[account-cc2fa]] — 2FA gate on export.
 - [[product]] — `product` is the most common landing-page type.
 - [[category]] — `category` is the second most common type.
@@ -130,4 +130,4 @@ The dashboard box caches its result for **60 seconds**, keyed by route, box, dat
 
 ## Open questions
 
-- ViewMore ignores the Settings → Analytics status picker while Dashboard / Details honour it — confirm whether this asymmetry is intentional.
+- ViewMore ignores the status picker of the Analytics settings panel while Dashboard / Details honour it — confirm whether this asymmetry is intentional.

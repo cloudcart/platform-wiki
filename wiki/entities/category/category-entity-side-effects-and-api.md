@@ -4,7 +4,7 @@ nav_path: "Entity → Category → Side effects and API"
 aliases: ["Category side effects", "Category webhooks", "Category JSON-API v2", "Category cascade cleanup", "Category path table rebuild", "Tree reorder atomicity"]
 tags: [entity, catalog, categories, side-effects, api, json-api-v2]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -14,13 +14,11 @@ source_count: 1
 
 ## Identity
 
-What fires when a [[category|Category]] is created, updated, reorganised (via drag-drop or parent edit), or deleted — the **transaction-bound** tree-reorder sequence, the materialised `category_paths` rebuild that keeps subtree queries fast, the cascade cleanup on delete, the downstream events (search re-index, customer-cart cache flush, SEO cache invalidation, `category.*` webhook fire), and the JSON-API v2 surface that exposes the same operations programmatically. This is the page the AI Assistant cites when a merchant asks *"What happens when I move a category?"* or *"Why did my checkout cart restrictions update right after I edited the category?"*.
+What fires when a [[category|Category]] is created, updated, reorganised (via drag-drop or parent edit), or deleted — the **transaction-bound** tree-reorder sequence, the materialised `category_paths` rebuild that keeps subtree queries fast, the cascade cleanup on delete, the downstream events (search re-index, customer-cart cache flush, SEO cache invalidation, `category.*` webhook fire), and the JSON-API v2 surface that exposes the same operations programmatically.
 
 ## Aliases
 
-- **Category side effects** — the chain of events fired on save / delete.
-- **Tree reorder atomicity** — the transaction-bound drag-drop sequence on the Organize tab.
-- **Materialised path rebuild** — the `category_paths` sync on parent change.
+- **Tree reorder atomicity** — the drag-drop sequence on the Organize tab; **materialised path rebuild** — the `category_paths` sync on parent change.
 - **`category.*` webhooks** — `category.created` / `category.updated` / `category.deleted` events to [[settings-hooks]] subscribers.
 
 ## Key Attributes
@@ -44,7 +42,7 @@ The platform maintains a denormalised `category_paths` table holding every ances
 - **On create** — ancestor rows for the new category are inserted in one batch. A child appearing under "Electronics → Phones" gets paths for "Electronics" and for "Phones" inserted.
 - **On parent change** — when the merchant moves a subtree (`parent_id` changes), the platform re-walks the affected branch and rewrites every descendant's path table to reflect the new ancestry chain.
 
-Both triggers also fire the `category.created` / `category.updated` webhook event and dispatch the dedicated the application framework events for downstream listeners (cache flush, search reindex, smart-collection recompute). See [[settings-hooks]].
+Both triggers also fire the `category.created` / `category.updated` webhook event (search reindex, smart-collection recompute follow). See [[settings-hooks]].
 
 ### Cascade cleanup on category delete
 
@@ -53,13 +51,14 @@ When a category row is deleted (after the deletion guard's "has products?" check
 - **Fire `category.deleted`** event AND the dedicated the application framework event (downstream listeners: storefront cache flush, search index sync, smart-collection invalidation, redirect cascade).
 - **Delete every `category_paths` row** referencing this category (both as ancestor and as descendant).
 - **Delete every restriction row** (per-category payment / shipping rules) tied to this category.
+- **Delete the URL-handle history** of the category and its subcategories, so their old handles answer 404 from then on, and every category-type rule on [[marketing-seo-301-redirects]] that points to the category.
 - **Propagate the `category.deleted` webhook** to [[settings-hooks]] subscribers.
 
 What is **NOT** cascade-cleaned:
 
 - The **category image file** — orphan in [[settings-files]] storage. See [[category-entity-lifecycle]].
 - The **products** that were assigned to the category — the deletion guard requires them to be re-assigned manually first, so by the time delete runs there are zero products to worry about.
-- The **301 redirect entries** in [[marketing-seo-301-redirects]] for any past URL-handle rename — they remain, so external bookmarks of the renamed handle still forward (though to a now-404 final destination).
+- Manual, external and section rules on [[marketing-seo-301-redirects]] whose address names the category — they stay until the merchant removes them.
 
 ### Save-time side effects
 
@@ -67,9 +66,9 @@ Every save (create / update) — whether from the Add / Edit modal, the drag-dro
 
 - **Storefront search-index rebuild** for the affected categories, so search reflects the new name / hierarchy.
 - **Customer-cart cache flush** so cart-rule restrictions change immediately (the cached "allowed payment methods" / "allowed shipping methods" lists are invalidated).
-- **SEO cache invalidation** for the category page.
+- **No full-page cache clear** — a category save does not clear the storefront's cached pages: signed-in visitors see the change at once, guests within 20 minutes, crawlers within 1–2 days ([[storefront-arch-caching-invalidation]]).
 - **`category.created` / `category.updated` webhook event** to [[settings-hooks]] subscribers.
-- **301-redirect entry creation** in [[marketing-seo-301-redirects]] when `url_handle` changes.
+- **30-day old-handle redirect** when `url_handle` changes — kept in a hidden history; no row is added on [[marketing-seo-301-redirects]] ([[seo-301-redirects-auto-tracking]]).
 
 ## Programmatic access (JSON-API v2)
 
@@ -81,11 +80,11 @@ The Category entity can also be read, created, updated, or deleted via **JSON-AP
 - Customer-cart cache flush.
 - Materialised path-table rebuild for the moved subtree (when `parent_id` changes).
 - `category.*` webhook fire to [[settings-hooks]] subscribers.
-- 301-redirect entry creation when `url_handle` changes.
+- 30-day old-handle redirect when `url_handle` changes.
 
 **Same validation.** The transaction-bound drag-drop reorder validations (target exists, not self, not own descendant, depth ≤ 6, sibling-scoped name uniqueness) all enforce on the API path too — invalid payloads return 422 with the same error messages.
 
-**One difference from the admin form**: duplicate `url_handle` is REJECTED with a validation error on the admin Add / Edit modal but SILENTLY auto-suffixed (`-1`, `-2`, ...) on the CSV / XML import path. JSON-API v2 mirrors the **admin behaviour** — duplicate handles return 422, not auto-suffixed. See [[category-entity-business-rules]] for the full duplicate-handle matrix.
+**Duplicate `url_handle`**: JSON-API v2 rejects it with 422 like the admin form (CSV / XML import auto-suffixes instead) — see [[category-entity-business-rules]].
 
 **Deletion is BLOCKED while products remain inside the category** — the API returns 422 with the *"Cannot delete category. The category has products"* error, identical to the admin block. The same XML-import lock applies. Multi-language naming, the 6-level depth cap, and the orphan-image-on-delete behaviour all apply on both paths.
 
@@ -101,9 +100,7 @@ See [[json-api-v2]] for authentication, rate limit, and the side-effects princip
 
 - [[products-categories]] — the Add / Edit modal + drag-drop on the Organize tab triggers everything above.
 - [[settings-hooks]] — where merchants subscribe to `category.*` events.
-- [[api-categories]] — JSON-API v2 endpoint definition.
-- [[json-api-v2]] — programmatic-access hub.
-- [[marketing-seo-301-redirects]] — receives URL-handle rename entries.
+- [[marketing-seo-301-redirects]] — where a permanent redirect for an old handle is added by hand.
 - [[apps-csv-import]] — the import path that triggers the same side effects (with the duplicate-handle auto-suffix exception).
 - [[settings-files]] — where the orphan category image remains after delete.
 
@@ -116,8 +113,7 @@ See [[json-api-v2]] for authentication, rate limit, and the side-effects princip
 - [[category-entity-relationships]] — the entities cascade-cleaned on delete (path rows + restriction rows).
 - [[api-categories]] — JSON-API v2 resource.
 - [[json-api-v2]] — programmatic-access hub.
-- [[settings-hooks]] — webhook subscription management.
-- [[marketing-seo-301-redirects]] — URL-handle rename history.
+- [[seo-301-redirects-auto-tracking]] — the 30-day old-handle redirect.
 
 ## Open Questions
 

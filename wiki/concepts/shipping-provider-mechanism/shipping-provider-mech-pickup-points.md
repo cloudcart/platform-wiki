@@ -5,7 +5,7 @@ aliases: ["Pickup point selection", "Office picker", "Locker picker", "To office
 tags: [shipping, couriers, providers, checkout, pickup-points, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -15,7 +15,7 @@ source_count: 4
 
 ## Definition
 
-**Pickup-point selection** is the checkout-time step where a customer who chose a "to office" or "to locker" delivery channel picks a *specific* carrier-owned location to collect from. The storefront calls the carrier's offices API, renders the nearby locations on a map / list, and stores the chosen pickup point on the cart so the waybill (issued later via [[shipping-provider-mech-waybill]]) knows the exact destination.
+**Pickup-point selection** is the checkout-time step where a customer who chose a "to office" or "to locker" delivery channel picks a *specific* carrier-owned location to collect from. The storefront reads the carrier's offices and lockers from the platform's synced copy of the carrier's list, renders the nearby locations on a map / list, and stores the chosen pickup point on the cart so the waybill (issued later via [[shipping-provider-mech-waybill]]) knows the exact destination.
 
 This is the moment the customer commits to "Econt office #42 in Sofia Mladost", "BoxNow locker on Vitosha Blvd", or "Speedy APT 27 in Plovdiv". For "to address" channels the picker is skipped entirely — the customer's saved delivery address is used directly.
 
@@ -24,7 +24,7 @@ This is the moment the customer commits to "Econt office #42 in Sofia Mladost", 
 Covered:
 
 - When the picker appears and when it's skipped.
-- The carrier's offices API + server-side cache window (cache and stale pickup points on [[shipping-provider-mech-pickup-points-stale]]).
+- The carrier's offices list, synced into the platform once a day, GLS's every 30 minutes (sync, search cache and stale pickup points on [[shipping-provider-mech-pickup-points-stale]]).
 - Per-carrier network coverage (Econt, Speedy, BoxNow, Cargus).
 - How the chosen pickup point is stored on the cart and surfaces in the waybill.
 
@@ -44,7 +44,7 @@ Not covered:
 
 ### The picker at checkout
 
-When the customer picks a delivery channel that requires a specific pickup point (to office or to locker), the storefront's office / locker picker calls the carrier's offices API. The picker shows nearby carrier-owned locations with addresses, working hours (for offices), and any locker-specific notes (e.g., maximum parcel size). The customer picks one; the chosen pickup point is stored on the cart and travels with the order through to [[orders-shipping-waybill]].
+When the customer picks a delivery channel that requires a specific pickup point (to office or to locker), the storefront's office / locker picker searches the platform's copy of the carrier's list. The picker shows nearby carrier-owned locations with addresses, working hours (for offices), and any locker-specific notes (e.g., maximum parcel size). The customer picks one; the chosen pickup point is stored on the cart and travels with the order through to [[orders-shipping-waybill]].
 
 For the "to address" channel the picker is skipped — the customer's saved delivery address (or the address they typed) is used directly.
 
@@ -52,13 +52,15 @@ For the "to address" channel the picker is skipped — the customer's saved deli
 
 Each carrier offers different pickup network coverage:
 
-- **Econt**: thousands of Econt offices + Econtomat lockers across Bulgaria + Romania.
+- **Econt**: Econt offices + Econtomat lockers in Bulgaria, Greece and Romania.
 - **Speedy**: thousands of Speedy offices + Speedy APT lockers across Bulgaria + Romania.
 - **BoxNow**: locker-only network across Bulgaria, Romania, Greece, Cyprus, Croatia.
 - **Cargus**: home delivery + office network across Romania.
-- **DPD / DHL / GLS**: home delivery + limited pickup point networks in some markets (verify per carrier).
+- **GLS**: GLS ParcelShops + GLS parcel lockers in the GLS account's country — Hungary, Croatia, Czechia, Romania, Slovenia or Slovakia ([[apps-gls-pickup-points]]).
+- **MPL (Magyar Posta)**: post offices, PostaPont counters and parcel lockers across Hungary ([[apps-mpl]]).
+- **DPD / DHL**: home delivery + limited pickup point networks in some markets (verify per carrier).
 
-The merchant doesn't manage these networks — they belong to the carrier. The carrier updates its own office / locker registry; CloudCart reads it via the carrier's API.
+The merchant doesn't manage these networks — they belong to the carrier. The carrier updates its own office / locker registry; CloudCart syncs it from the carrier once a day (GLS every 30 minutes, because locker availability changes during the day). The sync takes the points as the carrier lists them: for Econt, every office and Econtomat Econt returns for those three countries is kept, with no filter of the platform's own, and an office Econt drops from its list leaves the picker at the next sync. Which offices take parcels is Econt's own list.
 
 ### Locker / office size + weight limits
 
@@ -75,7 +77,7 @@ Once chosen at checkout:
 
 ## Aspect pages
 
-- [[shipping-provider-mech-pickup-points-stale]] — the server-side offices / lockers cache window, and how a pickup point saved on the customer's address is restored and, when stale, blocks checkout with the generic red error.
+- [[shipping-provider-mech-pickup-points-stale]] — the daily sync of the offices / lockers list and its search cache, and how a pickup point saved on the customer's address is restored and, when stale, blocks checkout with the generic red error.
 
 ## Related
 
@@ -97,4 +99,4 @@ Once chosen at checkout:
 
 ## Open Questions
 
-The open item on per-carrier cache TTL moved with its section to [[shipping-provider-mech-pickup-points-stale]].
+None.

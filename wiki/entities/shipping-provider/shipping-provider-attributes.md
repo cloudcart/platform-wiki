@@ -4,7 +4,7 @@ nav_path: "Entity → Shipping Provider → Attributes"
 aliases: ["Shipping provider attributes", "Shipping provider fields", "Courier configuration fields", "Provider credentials", "Sender address book", "Delivery channel toggles"]
 tags: [entity, shipping, couriers, providers, attributes, credentials, settings]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -28,10 +28,10 @@ Each installed Shipping Provider stores a configuration record with credentials,
 | Field | What it stores | Notes |
 |-------|----------------|-------|
 | **Provider code** (internal key) | Stable identifier (`econt`, `dpdbulgaria`, `boxnow`, `cargus`, `gls`, etc.; `speedy` is the discontinued old Speedy app) | Used internally to pick the right integration; never edited by the merchant. |
-| **Storefront name** | Customer-facing label at checkout | Editable per provider — e.g., the merchant can rename "Econt" to "Express delivery". Each shipping method (per delivery channel) can have its own label. |
+| **Storefront name** | Customer-facing label at checkout | Editable per provider — e.g., the merchant can rename "Econt" to "Express delivery". One name covers the whole provider: the courier Settings have a single **Name** field in the Name & logo box and no name per delivery channel (address / office / locker). |
 | **Logo** | Provider-logo image | Defaults to the courier's logo; merchant can upload a custom override for Custom methods. |
 | **Active** | yes / no | Master on/off toggle on [[settings-shipping]]. When `no`, the provider's methods are hidden at checkout; when `yes`, they appear (subject to other scoping). Toggling persists immediately. |
-| **Credentials (per-provider)** | API username + password / client ID + secret / API key | Shape varies: Econt and DPD Bulgaria (Speedy v2) use username + password ([[apps-dpdbulgaria-speedy-credentials]]); DHL / GLS use client ID + client secret; BoxNow and some Romanian carriers use an API key. Saved during the carrier's onboarding form. |
+| **Credentials (per-provider)** | API username + password / client ID + secret / API key | Shape varies: Econt and DPD Bulgaria (Speedy v2) use username + password ([[apps-dpdbulgaria-speedy-credentials]]); DHL uses client ID + client secret; GLS uses username, password and client ID ([[apps-gls]]); BoxNow and some Romanian carriers use an API key. Saved during the carrier's onboarding form. |
 | **Sender address book** | Pickup addresses from which the courier collects parcels | Most merchants store ONE default sender (warehouse / office); multi-warehouse merchants can store multiple and pick per order. Format is carrier-specific — Econt requires `key_word` (auto-fills city / office / quarter / street); DPD Bulgaria picks one of the DPD account's sender client addresses, an office or a locker; DHL / GLS use standard country + city + postcode + street. |
 | **Allowed delivery channels** | `to_address` / `to_office` / `to_locker` toggles | Most Bulgarian / Romanian carriers expose three options the merchant individually enables / disables. BoxNow is locker-only — only "to locker" is offered. See [[shipping-provider-delivery-channels-waybill]] for full channel semantics. |
 | **COD agreement number** | Carrier-side cash-on-delivery contract ID (e.g., Econt's `cod_account`) | Required for COD to work end-to-end. Econt and Speedy verify the configured COD account against the merchant's registered carrier-side clients before each quote; outdated configs are silently dropped. See [[shipping-provider-cod]]. |

@@ -7,14 +7,14 @@ aliases: ["Barsy", "Barsy ERP", "Barsy retail", "enable disable button", "app ac
 tags: [apps, erp, retail]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 # Barsy (retail ERP)
 
 ## Purpose
 
-**Barsy** (barsys.eu) is a Bulgarian retail and restaurant/hospitality management system (POS + ERP). The integration syncs products, inventory, prices, customers, and orders between CloudCart and Barsy, so a merchant running physical stores or restaurants can share the POS catalogue with their CloudCart storefront and push storefront orders back to Barsy.
+**Barsy** (barsys.eu) is a Bulgarian retail and restaurant/hospitality management system (POS + ERP). The integration syncs products, inventory and prices from Barsy and sends orders, with their customer, to Barsy, so a merchant running physical stores or restaurants can share the POS catalogue with their CloudCart storefront and push storefront orders back to Barsy.
 
 > **On/off control appears only when the integration is configured.** Every ERP that uses this shared screen supports being switched on and off, but the **Enable / Disable** button (and the enabled / disabled indicator next to the app name) stays hidden until the connection credentials are filled in and saved — so a missing button on a fresh install is not a fault. Fill in the credentials on the **Settings** tab, save, and the button appears.
 
@@ -85,6 +85,8 @@ Bad credentials show *"Invalid Barsy login details."* / *"Invalid credentials."*
 Barsy's settings are not a single switch — they form **independent axes** (inbound catalogue/stock/price via **Action mode**, outbound order export via the **Order export trigger**, plus location and delivery), and a store's behaviour is the *combination* of those choices. The full behavioural model — each axis, its modifiers, and worked combinations — is on [[barsy-sync-modes]].
 
 ## Business rules
+
+- **Customers travel with the orders.** Each sent order is matched to a Barsy client by e-mail, else carries the order's name, phone, e-mail and address. Barsy never creates or changes a CloudCart customer.
 
 - **Catalogue / stock pull runs every 8 hours.** Order pushes are not scheduled — they fire on the order event (creation, payment, fulfilment, cancellation) with a short delay of a few seconds.
 - **Order-push rules** — trigger timing, no duplicate pushes, automatic cancellation and the success / error events in order history are on [[apps-barsy-order-push]].

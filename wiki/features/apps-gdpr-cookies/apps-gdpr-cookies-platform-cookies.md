@@ -7,7 +7,7 @@ aliases: ["Storefront cookie inventory", "CloudCart cookies list", "Cookie polic
 tags: [apps, gdpr, cookies, consent, storefront, privacy]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 # GDPR — Cookies: the platform's own cookies
@@ -33,7 +33,7 @@ There is no admin screen for these cookies. When the GDPR app is installed, its 
 
 | Cookie | Set when | Lifetime | Purpose |
 |---|---|---|---|
-| `_ccs` | Every page | 7 days, renewed on each request | The store session: it ties the visitor to their cart and sign-in and keeps the visit's traffic source until an order. HttpOnly, Secure. |
+| `_ccs` | Every page | 7 days, renewed on each request | The store session: it ties the visitor to their cart and sign-in and keeps the visit's traffic source until an order. HttpOnly, Secure (sent by the browser over `https` only), and bound to the host that set it, so each attached host has its own session. |
 | `XSRF-TOKEN` | Every page | 7 days, renewed on each request | Protects forms and requests against cross-site request forgery. |
 | `uuid` | First page view of a visitor without one (not for crawlers) | 10 years | The visitor's ID for CloudCart Analytics, also used to connect forms, push subscriptions and orders to the same visitor. Secure, readable by scripts. |
 | `_ccases` | With `uuid` | 10 years | The CloudCart Analytics session token issued with `uuid`. |
@@ -47,7 +47,7 @@ There is no admin screen for these cookies. When the GDPR app is installed, its 
 |---|---|---|
 | `remember_customer_…` (name ends in a hash) | A customer signs in with "remember me" | 400 days |
 | `store_location` | A visitor picks a location in [[apps-store-locations]] | The app's cookie lifetime, 7 days by default; 1 day when set at checkout |
-| `policies_popup` | A signed-in customer must re-accept the store's policies (GDPR app) | Until the popup is answered |
+| `policies_popup` | At sign-in, for a customer with no policy acceptance on record, while the re-acceptance popup is on (GDPR app) | 30 days, or until the popup is answered |
 
 ## Business rules
 
@@ -61,7 +61,7 @@ A guest's cart is tied to the `_ccs` session, not to a cart cookie. There is no 
 
 ### The classification is the seed's, the policy is the merchant's
 
-The seed files these cookies as strictly necessary and describes CloudCart Analytics as anonymous visit statistics. Whether that classification suits the store's own cookie policy is for the merchant (and their lawyer) to decide; the entries can be edited or moved to another group in **Apps → GDPR → Cookies**, but moving them changes only the text shown to visitors, not when the cookies are set.
+The seed files these cookies as strictly necessary and describes CloudCart Analytics as anonymous visit statistics. Whether that classification suits the store's own cookie policy is for the merchant (and their lawyer) to decide; the entries can be edited, or deleted and added again under another group, in **Apps → GDPR → Cookies** ([[apps-gdpr-cookies-definitions]]). That changes the text shown to visitors, not when the cookies are set; under a group a visitor can refuse, a refusal also deletes the listed cookies from that visitor's browser, and the platform sets them again as before.
 
 ## Related
 

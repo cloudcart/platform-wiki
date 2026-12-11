@@ -7,7 +7,7 @@ aliases: ["UBB", "United Bulgarian Bank", "Обединена Българска
 tags: [paymentproviders, payment-providers, ubb, card-gateway, bulgaria]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-22
+updated: 2026-12-11
 source_count: 0
 ---
 # UBB
@@ -114,7 +114,7 @@ The provider has no plan gate. Any plan that allows payment providers can instal
 - [[settings-payment-providers]] — global payment-providers list.
 - [[orders-payment-refund]] — initiates a manual refund flag on the order (financial reversal happens in UBB's portal).
 - [[orders-payment-manual]] — manual payment entry (offline / outside UBB).
-- [[payment-providers-borica-way4]] — multi-bank alternative if the merchant wants saved cards / Authorize + Capture / wallets / partial refunds.
+- [[payment-providers-borica-way4]] — multi-bank alternative if the merchant wants saved cards / Authorize + Capture / wallets (Borica Way4 refunds only the full amount).
 - [[payment-providers-cloudcart-pay]] — CloudCart's own card gateway if the merchant doesn't have a UBB e-commerce contract.
 - [[payment-provider]] — entity definition.
 - [[payment-status]] — Completed / Canceled / Pending mapping for UBB charges.

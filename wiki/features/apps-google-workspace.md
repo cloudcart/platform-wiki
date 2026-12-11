@@ -7,7 +7,7 @@ aliases: ["Google Workspace", "G Suite", "Google for Business"]
 tags: [apps, google, email, workspace, marketing-only]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-28
+updated: 2026-12-11
 source_count: 4
 ---
 # Google Workspace
@@ -57,7 +57,6 @@ Standard apps permission scope.
 ## Related
 
 - [[apps]] — App Store.
-- [[apps-google-connect]] — OAuth foundation.
 - [[apps-smtp]] — alternative SMTP-based custom email sending.
 - [[settings-domains]] — sender domain DNS configuration.
 - [[marketing-campaigns]] — campaign emails (different system, may also benefit from Workspace setup).

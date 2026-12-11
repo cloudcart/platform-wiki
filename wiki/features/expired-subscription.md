@@ -7,7 +7,7 @@ aliases: ["Expired subscription", "Expired plan", "Plan expired screen", "Subscr
 tags: [base, core, expired-subscription, subscriptions, billing, blocking-screen]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -32,9 +32,9 @@ The merchant does NOT navigate here intentionally — they are redirected by the
 This feature is split into 4 aspect pages. Drill into the one that matches the question rather than reading every page.
 
 - [[expired-subscription-redirect]] — how the merchant lands here: the two trigger conditions, the hardcoded billing-only allowlist, the 402 (AJAX) vs 302 (browser) responses, middleware-before-controller ordering, and the reseller redirect exception.
-- [[expired-subscription-paid-timing]] — paid-plan timing: the dunning takeover at first failed renewal, the 2 / 3 / 4 / 5-day retry backoff, the ~30-day grace before the site-level Expired flip, canceled-no-grace, bank-transfer invoice windows, and immediate re-activation on a successful Renew.
+- [[expired-subscription-paid-timing]] — paid-plan timing: the dunning takeover at first failed renewal, the retry attempts on days 0, 3 and 7, the 10-day grace before the site-level Expired flip, canceled-no-grace, bank-transfer invoice windows, and immediate re-activation on a successful Renew.
 - [[expired-subscription-free-plan]] — free Start Up plan: inactivity-driven expiry (30 days BG / 14 days DE), graduated warning emails, and automatic reactivation on log-in / sandbox disable.
-- [[expired-subscription-data-lifecycle]] — data preservation during the block, the 3-month (free) / 6-month (paid) destroy sweeps, and why the storefront's availability is decided independently of the admin takeover.
+- [[expired-subscription-data-lifecycle]] — data preservation during the block, the 3-month (free) / 6-month (paid) destroy sweeps, and the storefront's "currently unavailable" page for an Expired store.
 
 ## What the merchant can do here
 
@@ -65,12 +65,10 @@ There are NO input fields, NO Cancel button on the modal (`show-no: false`), and
 
 ## Business rules
 
-The detailed rules live on the aspect pages. The cluster-level summary:
-
-- **Two triggers fire the takeover** — the `plan_expired` flag, OR a Past due / Expired site status combined with a Past due / Expired plan subscription. Full conditions + the exempt-path allowlist on [[expired-subscription-redirect]].
-- **Paid merchants get ~30 days** from `next_billing_date` to recover before the site-level Expired flip; CANCELED subscriptions get no grace; re-activation after a successful Renew is immediate. See [[expired-subscription-paid-timing]].
-- **Free Start Up plans expire on inactivity** (30 days BG / 14 days DE) and auto-reactivate when the merchant logs in or disables sandbox during the warning window. See [[expired-subscription-free-plan]].
-- **No data is deleted by the takeover itself.** Long-term destroy sweeps drop the site database after 3 months (free) / 6 months (paid) of continuous expiry. The storefront's customer-facing availability is decided independently. See [[expired-subscription-data-lifecycle]].
+- **The takeover starts at the first failed plan renewal** — a Past due or Expired plan subscription (or an Expired store) locks the admin. Full conditions + the exempt-path allowlist (which includes [[plans]]) on [[expired-subscription-redirect]].
+- **Paid merchants get 10 days** from `next_billing_date` to recover before the site-level Expired flip (1 month under a long-term contract); CANCELED subscriptions get no grace; re-activation after a successful Renew is immediate. See [[expired-subscription-paid-timing]].
+- **Free Start Up plans expire on inactivity** (30 days BG / 14 days DE) and reactivate when the merchant logs in, unless the store is still in the test environment past the limit. See [[expired-subscription-free-plan]].
+- **No data is deleted by the takeover itself.** Long-term destroy sweeps drop the site database after 3 months (free) / 6 months (paid) of continuous expiry. An Expired store's storefront shows an *"is currently unavailable"* page. See [[expired-subscription-data-lifecycle]].
 
 ## Related
 
@@ -81,7 +79,7 @@ The detailed rules live on the aspect pages. The cluster-level summary:
 - [[plans]] — destination when the merchant's expired plan is no longer in the catalog; they must buy a new plan from here.
 - [[plans-purchase]] — the per-plan purchase flow.
 - [[details-billing]] — transaction history showing the failed renewal attempts.
-- [[plan-gates]] — the platform's broader paywall engine; the takeover is the top-level case where ALL gates fail because there's no active plan.
+- [[plan-gates]] — the platform's broader paywall engine; the takeover blocks a request before any plan gate is checked.
 - [[background-queue-inventory]] — full catalogue of the daily renewal, notify, expire, and destroy jobs that drive the lifecycle.
 - [[merchant-subscription-lifecycle]] — comprehensive merchant-question hub answering "what happens when my plan expires?" with cross-references to all related screens.
 

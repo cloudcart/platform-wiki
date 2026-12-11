@@ -4,7 +4,7 @@ nav_path: "Entity → Category → Business rules"
 aliases: ["Category business rules", "Display subcategories", "Per-category payment shipping", "Category URL handle 301", "Category sibling uniqueness", "Make interval", "Category multi-language"]
 tags: [entity, catalog, categories, business-rules]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -34,15 +34,15 @@ A category page lists the products assigned to the category **and to all its sub
 
 The rule that needs the most explanation:
 
-- A category with "Define custom payment methods = ON" and 3 selected methods means: for ANY order containing at least one product from this category, only those 3 payment methods are offered.
+- A category with "Define custom payment methods = ON" and 3 selected methods means: for any order containing at least one product whose **main category** it is, only those 3 payment methods are offered. A product's additional categories are not checked, and a restriction does not pass down to subcategories ([[products-categories-cart-restrictions]]).
 - If the cart contains products from TWO categories that BOTH have restrictions, the **intersection** of the two sets is offered. If the intersection is empty, the customer sees no payment methods and cannot complete checkout.
 - Same logic for shipping.
 
 **Practical pitfall**: restrictions on multiple categories can produce an empty intersection — customers see "no payment methods available" at checkout for mixed-category orders. Coordinate restrictions carefully, OR keep them on a single "special" category.
 
-### URL handle changes generate 301 redirects
+### URL handle changes generate 301 redirects for 30 days
 
-Editing the URL handle records the previous handle as an entry in [[marketing-seo-301-redirects]]. The storefront serves a permanent (HTTP 301) redirect from the old URL to the new one. Search engines update their indexes over time; bookmarked links continue to work.
+Editing the URL handle keeps the previous handle in a hidden history for **30 days**; during that time the storefront serves a permanent (HTTP 301) redirect from the old URL to the new one. No row is added on [[marketing-seo-301-redirects]]; for a redirect past 30 days the merchant adds one there ([[seo-301-redirects-auto-tracking]]). Search engines update their indexes over time; bookmarked links continue to work.
 
 ### Sibling-scoped name uniqueness
 
@@ -54,7 +54,7 @@ When a new Category is saved with no explicit `order`, the platform scans siblin
 
 ### Publish requires at least one category on products
 
-A [[product|Product]] cannot be `active = yes` without a `category_id` set — the product save rejects the publish. Categories are a hard prerequisite for publishing the catalog — the merchant must create at least one before publishing any product. Drafts (`active = no`) can exist without a category.
+A [[product|Product]] cannot be `active = yes` without a `category_id` set — the product save rejects the publish. Categories are a hard prerequisite for publishing the catalog — the merchant must create at least one before publishing any product. A product without a category exists only as a draft made by the Add product popup, a copy or an import; the product editor asks for a main category on every save ([[products-editor-save-and-validation]]).
 
 ### Multi-language naming is per-locale; taxonomy is store-wide
 
@@ -88,7 +88,7 @@ The image field is protected from mass-assignment — uploads go through the ded
 - [[apps-shipping-hours]] — consumes `make_interval` for the delivery date picker.
 - [[apps-seo-spinner]] — writes SEO descriptions; sets `seo_generated_through_spinner`.
 - [[multi-language]] — per-locale name / description / SEO / URL handle.
-- [[marketing-seo-301-redirects]] — receives URL-handle rename entries.
+- [[marketing-seo-301-redirects]] — where a permanent redirect for an old category URL is added by hand.
 - [[apps-csv-import]] — auto-suffix path for duplicate handles.
 
 ## Related

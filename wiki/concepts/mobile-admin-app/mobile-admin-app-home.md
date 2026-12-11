@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → CloudCart Admin mobile app → Home, analytics and help"
-aliases: ["App home screen", "App insights", "App analytics", "App support", "Customer Service Center in the app", "Account manager in the app", "App notifications inbox", "Начало", "Статистики", "Анализи", "Top products in the app", "Customer value", "Return rate", "Настройки на анализите", "Топ продукти по продажби", "Стойност на клиента", "Процент връщания", "Център за обслужване", "Вашият акаунт мениджър", "Известия", "Някои системи са недостъпни", "Platform status", "Network error", "Справката не може да бъде заредена"]
+aliases: ["App home screen", "App insights", "App analytics", "App support", "Customer Service Center in the app", "Account manager in the app", "App notifications inbox", "Начало", "Статистики", "Анализи", "Top products in the app", "Customer value", "Return rate", "Настройки на анализите", "Топ продукти по продажби", "Стойност на клиента", "Процент връщания", "Център за обслужване", "Вашият акаунт мениджър", "Създай тикет", "Резервирай среща", "Обади се", "Известия", "Някои системи са недостъпни", "Platform status", "Network error", "Справката не може да бъде заредена"]
 tags: [mobile-app, dashboard, analytics, support, notifications, concepts]
 plan_gates: []
 created: 2026-10-06
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -50,8 +50,8 @@ The menu holds CloudCart's support contacts:
 
 | Card | What it offers |
 |---|---|
-| **Customer Service Center** (Център за обслужване) | "For technical issues and questions related to the CloudCart platform." — **Create ticket**, **Help center**, and **Book a meeting with the technical support team**. |
-| **Your Account Manager** (Вашият акаунт мениджър) | "For questions and inquiries related to sales of services, and new features." — name, **Call**, and **Book a meeting with** them. When none is assigned: "Currently no Success Manager assigned to your store". |
+| **Customer Service Center** (Център за обслужване) | "For technical issues and questions related to the CloudCart platform." — **Create ticket** (Създай тикет), **Help center** (Помощен център), and **Book a meeting with the technical support team** (Резервирай среща с екипа за техническа поддръжка). |
+| **Your Account Manager** (Вашият акаунт мениджър) | "For questions and inquiries related to sales of services, and new features." — name, **Call** (Обади се), and **Book a meeting with** *name* (Резервирай среща с *name*). When none is assigned: "Currently no Success Manager assigned to your store" (В момента няма назначен акаунт мениджър към вашия магазин). |
 
 The menu also has **Switch store**, **Open admin panel**, **Account** (with **Delete account**), **Privacy policy** and **Sign out** — see [[mobile-admin-app-sign-in]] and [[mobile-admin-app-account-deletion]].
 
@@ -80,3 +80,4 @@ The menu also has **Switch store**, **Open admin panel**, **Account** (with **De
 - Whether the Insights tiles open the matching lists (for example, out-of-stock products) or are figures only.
 - Which period the Home screen opens on.
 - What makes the app show "Network error", and which host and endpoints it calls for Home and Analytics.
+- Whether the app shows its two **Book a meeting** entries only on plans with the meeting features, as the web [[dashboard]] does: that choice sits in the app's own code.

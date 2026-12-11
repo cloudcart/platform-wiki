@@ -7,7 +7,7 @@ aliases: ["Export 2FA modal", "Orders export 2FA", "Export OTP", "Export authent
 tags: [orders, export, 2fa, otp, modal]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-Documents the **Export** button click + the two-factor authentication modal that gates the export. Two variants exist: an **email-2FA** modal (default for most merchants) and an **authenticator-app TOTP** modal (when the admin has an authenticator app configured). The modal can also be entirely skipped on stores where the platform `2fa_email` flag is OFF and the admin has no TOTP credential.
+Documents the **Export** button click + the two-factor authentication modal that gates the export. Two variants exist: an **email-2FA** modal (default for most merchants) and an **authenticator-app TOTP** modal (when the admin has an authenticator app configured). Whether the modal opens depends only on the platform `2fa_email` switch: while it is OFF, no modal opens for any admin, authenticator app or not.
 
 ## Where to find it
 
@@ -39,8 +39,8 @@ The form embeds CSRF + the merchant's filter scope payload (`extra` query param)
 |---|---|---|
 | Avatar | image (50 × 40 px) | Signed-in admin profile image. |
 | *"Signed in as"* line | static | Email of the signed-in admin, bolded. |
-| OTP code label | label | *"Authentication code"* (the platform code). |
-| OTP code input | text input | Free text, autocomplete disabled, masked with dots. Placeholder *"Enter code"* (the platform code). |
+| OTP code label | label | *"Enter your authentication code here"* (*"Въведете вашия код за удостоверяване тук"*). |
+| OTP code input | text input | Free text, autocomplete disabled, masked with dots. Placeholder *"XXX XXX"*. |
 | Expiry notice | static text | *"This code expires at <formatted-date> <timezone>"* (the platform code). Only the email-2FA modal renders this line. |
 | OTP info helper | static text | *"Enter the code from your email"* (the platform code). |
 | Setup helper | static text | *"To configure 2FA setup..."* (the platform code). |
@@ -49,12 +49,12 @@ The form embeds CSRF + the merchant's filter scope payload (`extra` query param)
 
 | 2FA type | Expires after | When used |
 |----------|---------------|-----------|
-| 2FA email (default) | **60 minutes** | Admin has email-based two-factor active and the store has the `2fa_email` flag ON. |
-| 2FA app (TOTP) | **2 minutes** | Admin has an authenticator app set — authenticator app code. |
+| 2FA email (default) | **60 minutes** | The `2fa_email` switch is ON and the admin has no authenticator app. Nothing has to be set up by the admin. |
+| 2FA app (TOTP) | **2 minutes** | The `2fa_email` switch is ON and the admin has an authenticator app. |
 
 ### Conditional `2fa_email` platform flag
 
-The 2FA email modal only appears when the platform `2fa_email` functionality flag is enabled for the store. The flag defaults to **OFF** platform-wide. When OFF, clicking Export skips the modal entirely (no verification code) and the export fires immediately — provided the merchant has the staff permission grant (see [[orders-export-permissions-plan]]). When ON (or when the admin has TOTP), the modal appears.
+The modal appears only while CloudCart's `2fa_email` switch is on; the switch is CloudCart's, not a store setting. When OFF, clicking Export skips the modal entirely (no verification code) and the export fires immediately — provided the merchant has the staff permission grant (see [[orders-export-permissions-plan]]). When ON, the modal appears for every admin, with the code type chosen as in the table above.
 
 ### CC2FaTasks task lifecycle
 
@@ -68,7 +68,7 @@ The form inside the modal submits POST to the same route with the OTP code. The 
 
 ## Business rules
 
-- **2FA is per-admin, not per-store.** Modal appearance depends on the signed-in admin's 2FA configuration, not the store's. If the admin has neither email-2FA nor TOTP active (and the store flag is OFF), the export runs without a verification step.
+- **Switch decides, admin decides the code type.** The `2fa_email` switch decides whether the modal opens at all; the admin's authenticator app decides only which code is asked.
 - **Verification gates access, not the file.** The 2FA step gates access to the export endpoint. Once verified, the actual CSV data is NOT encrypted in transit beyond standard HTTPS. The 2FA protects against unauthorised exports (e.g., a compromised admin session); it does not encrypt the resulting file.
 - **One task, one export.** A verified task is marked `STATUS_VERIFIED` and cannot fire a second export — the merchant must re-click to spawn a new task.
 - **Expired code blocks the export.** If the merchant doesn't submit within 60 minutes (email) / 2 minutes (TOTP), the task expires and the OTP no longer validates — the merchant must close and re-open the modal.

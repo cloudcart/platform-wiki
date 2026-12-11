@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Dashboard → Connect your store to an AI agent → Connecting"
-aliases: ["Connect AI agent", "Connect your store to an AI agent card", "AI agent bar", "Hide for 7 days", "Copy the setup instruction", "Fetch and follow the instructions", "prompt.md", "Set up my AI agent", "Копирай инструкцията", "Свържи магазина си с AI агент", "Как да свържа AI агент"]
+aliases: ["Connect AI agent", "Connect your store to an AI agent card", "AI agent bar", "Hide for 7 days", "Copy the setup instruction", "AI agent button", "AI agent sidebar button", "Fetch and follow the instructions", "prompt.md", "Set up my AI agent", "Копирай инструкцията", "Свържи магазина си с AI агент", "Как да свържа AI агент"]
 tags: [ai, agent, setup, dashboard, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -23,10 +23,12 @@ Connecting takes one copied sentence. The merchant copies it from the admin and 
 
 | Where | What it shows |
 |---|---|
-| **[[dashboard]]** | A card with a **New** badge (*НОВО*), titled *Connect your store to an AI agent* (*Свържи магазина си с AI агент*). Always there, on the onboarding and the full dashboard alike. |
-| **Every other admin page** | A bar above the navigation with the same title and button. Its **X** (*Hide for 7 days*) hides it for 7 days on that browser, then it comes back. The dashboard card stays either way. |
+| **[[dashboard]]** | A card with a **New** badge (*НОВО*), titled *Connect your store to an AI agent* (*Свържи магазина си с AI агент*). Always there, on the onboarding and the full dashboard alike; while setup steps are still open it sits above the setup guide. |
+| **Every other admin page** | A bar above the navigation with the same title and button. Its **X** (*Hide for 7 days*) hides it for 7 days on that browser, then it comes back. The dashboard card stays either way. On a phone the bar slides away when the page scrolls down and comes back on scroll up. |
+| **The sidebar, on every page** | An **AI agent** button just above the profile, under the line *"Copy the setup instruction and paste it into Claude, ChatGPT or another agent."* A click copies the same sentence and the button reads **✓ Copied**. In the narrow sidebar of the older admin screens it is an icon only. |
+| **The mobile menu** | The same **AI agent** button as the last item of the menu. |
 
-Both show to **every admin** of the store, owner or moderator, on every plan; the bar is left off the dashboard, where the card is. Copying creates no token or key and changes nothing in the store: the agent gets in only once the merchant gives it a sign-in. A moderator may copy the sentence, but then needs a token from the owner or signs the agent in with their own admin session ([[ai-agent-access]]).
+All of them show to **every admin** of the store, owner or moderator, on every plan. The bar and the sidebar button are on the older admin screens too. The bar is left off the dashboard, where the card is. Hiding the bar does not hide the sidebar button. Copying creates no token or key and changes nothing in the store: the agent gets in only once the merchant gives it a sign-in. A moderator may copy the sentence, but then needs a token from the owner or signs the agent in with their own admin session ([[ai-agent-access]]).
 
 The card's text: *"Copy the setup instruction with one click and paste it into Claude, ChatGPT or another AI agent. It connects to your store, and from there you can ask it questions and give it tasks in plain language."*
 
@@ -37,14 +39,16 @@ In a Bulgarian admin: *"Копирай инструкцията с един кл
 **Copy the setup instruction** (*Копирай инструкцията*) copies this sentence, in English in every admin language because it is read by the agent:
 
 ```
-Fetch and follow the instructions at https://raw.githubusercontent.com/cloudcart/ai-toolkit/main/prompt.md to set up my AI agent for CloudCart
+Fetch and follow the instructions at https://raw.githubusercontent.com/cloudcart/ai-toolkit/main/prompt.md to set up my AI agent for my store {store domain} at CloudCart
 ```
+
+`{store domain}` is the store's own domain, filled in by the admin, so the agent knows which store it is for.
 
 The button then reads *"✓ Copied — now paste it into your agent"*. If the browser blocks copying, it reads *"Select the text and press Ctrl+C"* and shows the sentence in a field to copy by hand.
 
 ### The backup offer
 
-After a copy, a store that can have [[settings-backups|daily backups]] and has no backup subscription sees a window, at most once in 30 days on that browser:
+After a copy (on the older admin screens the sidebar button and the bar copy without it), a store that can have [[settings-backups|daily backups]] and has no backup subscription sees a window, at most once in 30 days on that browser:
 
 > *"Protect your store before your agent gets to work"*
 > *"An AI agent can change products, prices and settings in your store. With daily backups you can restore the whole store or just part of it in a few clicks."*
@@ -74,7 +78,7 @@ The instructions have the agent **run commands on a computer**, so it needs an a
 
 ## Contrasts
 
-- **The card vs the bar.** They copy the same sentence. Hiding the bar does not remove the card.
+- **The card, the bar and the sidebar button.** They copy the same sentence. Hiding the bar removes neither the card nor the button.
 - **Connecting vs installing an app.** Nothing is installed in the store and no app appears under [[apps]]. The installation is on the merchant's side.
 
 ## Where it applies

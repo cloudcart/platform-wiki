@@ -7,7 +7,7 @@ aliases: ["COD sync quota", "COD sync capacity", "COD sync subscription", "Add m
 tags: [orders, cod, sync, plan-gate, billing]
 plan_gates: ["shipping_payment_sync"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 # COD sync — quota
@@ -40,7 +40,7 @@ COD sync is a plan-gated feature with **explicit usage metering** — distinct f
 
 ### Period — calendar month, not billing month
 
-The "Period" line shows the **calendar month** range as `d.m.Y - d.m.Y` (e.g., `01.05.2026 - 31.05.2026`), derived from start-of-month / end-of-month. This is the same window used for the quota count and the list query, so usage stats, the log view, and quota all align on calendar months. Merchants whose plan billing cycle differs from the calendar month still see the COD quota reset at month-end (00:00 on day 1).
+The "Period" line shows the **calendar month** range as `d.m.Y - d.m.Y` (e.g., `01.05.2026 - 31.05.2026`), derived from start-of-month / end-of-month. The quota count and the list both use this month, but on different dates: the count takes orders by the date of their last payout sync, the list takes orders by the date they were placed ([[orders-sync-cod-log-view]]). An order placed last month and paid out this month counts in this month's quota but is not in this month's list. Merchants whose plan billing cycle differs from the calendar month still see the COD quota reset at month-end (00:00 on day 1).
 
 ### Per-store quota — no shared pool
 
@@ -64,6 +64,10 @@ When the `shipping_payment_sync` quota is exhausted for the period, the backgrou
 
 Before doing any work, each run of the polling job checks that plan capacity is available; if not, the run stops with an access-denied-by-plan condition. So an exhausted quota blocks the whole run, not just individual orders. See [[orders-sync-cod-polling-job]].
 
+### Orders that came due during the stop
+
+A stopped run touches no order: no attempt is counted and no check time is recorded. Once capacity is back, the next run applies the usual rules ([[orders-sync-cod-eligibility]]): every order still `pending`, fulfilled and placed within the last 3 months is picked up, up to 100 per run, and the courier's payout status is read then. An order that passed the 3-month mark during the stop is no longer polled; one marked paid or completed by hand in the meantime is skipped.
+
 ### Plan-expired / suspended sites get no sync
 
 The same job-level pre-checks also bail out on a plan-expired, suspended, or in-maintenance site (see [[orders-sync-cod-polling-job]]). A merchant whose plan has lapsed will see zero sync events even with quota nominally remaining.
@@ -74,7 +78,9 @@ Failed attempts never use quota (only an order marked paid counts). The platform
 
 ### Couriers that can sync
 
-COD sync works for couriers whose integration can read their cash-on-delivery payouts: [[apps-econt|Econt]], [[apps-dpdbulgaria-speedy|DPD Bulgaria (Speedy)]], [[apps-dpdromania|DPD Romania]], [[apps-pigeonexpress|Pigeon Express]], MPL, [[apps-nextlevel|Next Level]] and [[apps-berry|Berry]], plus the retired Speedy and Rapido apps. Each waybill keeps the courier login it was made with, and the sync uses that login.
+COD sync works for couriers whose integration can read their cash-on-delivery payouts: [[apps-econt|Econt]], [[apps-dpdbulgaria-speedy|DPD Bulgaria (Speedy)]], [[apps-dpdromania|DPD Romania]], [[apps-pigeonexpress|Pigeon Express]], [[apps-mpl|MPL]], [[apps-nextlevel|Next Level]] and [[apps-berry|Berry]], plus the retired Speedy and Rapido apps. Each waybill keeps the courier login it was made with, and the sync uses that login.
+
+The switch **Mark cash on delivery orders as paid when … delivers them** of [[apps-wolt|Wolt Drive]], [[apps-glovo|Glovo]] (ODR) and [[apps-gls|GLS]] uses the same allowance: each order it marks paid counts like a synced one ([[shipping-provider-mech-delivered-order]]).
 
 ## Related
 

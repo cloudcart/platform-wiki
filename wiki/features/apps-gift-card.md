@@ -7,7 +7,7 @@ aliases: ["Gift Card", "Gift card app", "Gift cards", "Gift voucher", "Sell gift
 tags: [apps, gift-card, wallet, store-credit, hub]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 # Gift Card
@@ -66,6 +66,7 @@ All fields are on [[apps-gift-card-settings]]. The API behind the tabs needs the
 - **Once redeemed, the credit never expires.** The validity setting limits only how long a code can be redeemed ([[apps-gift-card-settings]]).
 - **Bought on its own checkout.** A gift card cannot share a cart with products, and is paid by online methods only ([[wallet-gift-instrument-checkout]]).
 - **No invoice or VAT at purchase.** See [[virtual-wallet-vat-documents]].
+- **Plan.** The app's code checks no plan feature. Its hidden gift card product is one of the platform's internal products (digital type `gift_card`), created by the app, so the `digital_products` feature, which governs the merchant's own file products, does not apply to it ([[digital-products]]). The app installs on its own: it relies on the [[virtual-wallet|Virtual Wallet]], which is part of the platform.
 - **Billing.** The app bills monthly and has no trial. It can be uninstalled. Its price depends on production and is not stated here. (verify)
 - **The wallet need not be switched on.** Redeeming a code works with wallet top-ups off: the wallet page then shows the redeem form directly ([[customer-wallet]]).
 - **Manual Voucher is separate.** The [[payment-providers-voucher|Voucher]] payment method is an offline method with no codes and no balance tracking.
@@ -74,6 +75,7 @@ All fields are on [[apps-gift-card-settings]]. The API behind the tabs needs the
 
 - [[virtual-wallet]] — where the redeemed value lives.
 - [[storefront-gift-card]] — the page that sells the card.
+- [[headless-wallet-gift-cards]] — gift cards on a Nitrogen storefront.
 - [[customer-gift-cards]] — My account → Gift cards.
 - [[wallet-gift-instrument-checkout]] — how the purchase works.
 - [[apps]] — the App Store hub.
@@ -81,4 +83,3 @@ All fields are on [[apps-gift-card-settings]]. The API behind the tabs needs the
 ## Open questions
 
 - The app's price in production. (verify)
-- No plan gate was found in the code. (verify)

@@ -5,7 +5,7 @@ aliases: ["Discount counter race", "Uses counter wrong", "Customer total spent s
 tags: [orders, lifecycle, edge-cases, background-jobs, notifications, troubleshooting, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -31,7 +31,7 @@ Not covered here: the full per-stage chains — see [[order-pipeline-stage-1-pla
 
 ### Discount-counter race (15× retry)
 
-Stage 2 step 8 runs an in-memory `uses` increment for every [[discount]] on the order, plus a fallback queued job 10 seconds later (belt-and-suspenders for races). That job retries up to 15× on duplicate-key errors before giving up. If all 15 fail (very rare), the *"Uses"* column on [[marketing-discounts]] stays behind reality — open a support ticket; CloudCart can manually reconcile.
+Stage 2 step 8 recounts `uses` for every [[discount]] on the order (a recount of the orders in counted statuses, not a +1; see [[discount-stacking-uses-counter]]), plus a fallback queued recount 10 seconds later. That job retries up to 15× on duplicate-key errors before giving up. If all 15 fail (very rare), the *"Uses"* column on [[marketing-discounts]] stays behind reality — open a support ticket; CloudCart can manually reconcile.
 
 ### Customer lifetime-spend lag
 

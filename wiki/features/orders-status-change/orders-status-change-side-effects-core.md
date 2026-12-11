@@ -7,7 +7,7 @@ aliases: ["Status change stock decrement", "Why didn't the paid email go out", "
 tags: [orders, status, side-effects, pipeline, stock, webhook, email]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 5
 ---
 
@@ -31,7 +31,7 @@ Nothing directly — the chain runs automatically. Use the rules below to explai
 
 - [[settings-cart]] — `order_status_for_quantity_decrease` (decrement timing, snapshotted per order at placement).
 - [[settings-invoicing]] — invoicing provider; without one, no invoice / receipt numbers are issued.
-- [[marketing-omnichannel-mails-list]] — the single status-change email template, its active flag, and the store-wide `customer_email_notifications` kill switch.
+- [[marketing-omnichannel-mails-list]] — the single status-change email template, its active flag; the store-wide `customer_email_notifications` switch (not checked for this email, [[email-template-transactional]]).
 - [[settings-hooks]] — `order.updated` webhook subscriber URLs.
 
 ## Business rules
@@ -58,7 +58,7 @@ Every status change checks for invoice and receipt numbers; each is issued once,
 Fired in that order:
 
 - **`order.updated`** to every active subscriber in [[settings-hooks]].
-- **Customer status-change email**, queued with a ~10-second delay, when the three switches allow it — the order's `notify_customer` flag, the status-change template's own active flag, and the store-wide `customer_email_notifications`. There is ONE template for all statuses. The store's own copy of that notification rides inside this same step, so suppressing the customer email suppresses the admin one too. See [[orders-status-change-notification]].
+- **Customer status-change email**, queued with a ~10-second delay, when the two switches allow it — the order's `notify_customer` flag, the status-change template's own active flag; the store-wide `customer_email_notifications` switch (not checked for this email, [[email-template-transactional]]). There is ONE template for all statuses. The store's own copy of that notification rides inside this same step, so suppressing the customer email suppresses the admin one too. See [[orders-status-change-notification]].
 - **Two history rows** on [[orders-history]] — the typed action row (matching the new status; `order_custom_status` for a custom one) plus a separate previous → new row. The source namespace is `admin` for the breadcrumb pill / bulk action and `api2` (rendered "API") for JSON-API v2 changes.
 
 **This whole block is skipped on the payment-gateway return / webhook paths**, except for a cancellation and for a recovery (a negative status moving back to Paid / Authorized / Completed). So a routine online payment flipping the order `pending → paid` produces **no customer email, no `order.updated`, and no history row** — the most common explanation for *"the paid email never went out"* and *"my ERP never saw the order go paid"*. The storefront checkout-submit path suppresses the same block. Everything else in the chain still runs.

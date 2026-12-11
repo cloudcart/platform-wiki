@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Payment methods → CloudCart Pay → Transactions → Export"
 route_name: apps.cloudcart_pay.transactions
 route_path: /admin/payment-providers/cloudcart_pay/transactions
-aliases: ["Export CloudCart Pay transactions", "CloudCart Pay CSV", "Download CloudCart Pay payments", "CloudCart Pay payments export", "CloudCart Pay transactions Excel", "Експорт на транзакции CloudCart Pay", "Плащания през CloudCart Pay", "Изтегляне на плащанията CloudCart Pay"]
+aliases: ["Export CloudCart Pay transactions", "CloudCart Pay CSV", "Download CloudCart Pay payments", "CloudCart Pay payments export", "CloudCart Pay transactions Excel", "Експорт на транзакции CloudCart Pay", "Плащания през CloudCart Pay", "Изтегляне на плащанията CloudCart Pay", "Arrives on", "Gross", "Пристига на", "Бруто"]
 tags: [paymentproviders, payment-providers, cloudcart-pay, transactions, export, csv, 2fa]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -17,7 +17,7 @@ source_count: 1
 
 ## Purpose
 
-**Export** on the Transactions tab downloads the list as a CSV file: the same payments and refund lines the screen shows for the applied filters, with their fees, net amounts and payouts. It is for accounting and for reconciling CloudCart Pay with the books. The export of a single payout's lines is on [[cloudcart-pay-payouts-history]].
+**Export** on the Transactions tab downloads the list as a CSV file: the same payments and refund lines the screen shows for the applied filters, with their fees, net amounts and payouts. It is for accounting and for reconciling CloudCart Pay with the books. A payout's **Download CSV** on [[cloudcart-pay-payouts-history]] is this export narrowed to that payout.
 
 ## Where to find it
 
@@ -51,7 +51,7 @@ One row per line of the list, newest first:
 | **Fee** | Такса | CloudCart Pay's fee. | — |
 | **Net** | Нето | Captured less the fee. | The minus amount. |
 | **Payout** | Изплащане | **Paid out** (Изплатено) or **Pending payout** (Очаква изплащане). | **Deducted from payout**, **Deduction not confirmed**, **Refunded before payout** or **Pending payout** (Удържано от изплащане, Удържането не е потвърдено, Възстановено преди изплащане, Очаква изплащане). |
-| **Paid out on** | Изплатено на | The payout day. | The day of the payout it was taken from, when known. |
+| **Paid out on** | Изплатено на | The payout's bank day ([[cloudcart-pay-transactions-payouts]]). | The day of the payout it was taken from, when known. |
 | **Paid out amount** | Изплатена сума | The payment less its fee. | The minus amount, when the payout is known. |
 | **Currency** | Валута | | |
 | **Card** | Карта | Brand and last four digits. | The refunded payment's card. |
@@ -62,8 +62,10 @@ One row per line of the list, newest first:
 | **Customer ID** | ID на клиент | The saved-card customer record, if any. | |
 | **Payment ID** | ID на плащане | | The refunded payment's ID. |
 | **Refund ID** | ID на възстановяване | — | The refund's ID. |
+| **Arrives on** | Пристига на | The day CloudCart Pay gives for its payout to reach the bank. | The same, for the payout it was taken from. |
+| **Gross** | Бруто | What it brought into its payout before fees. | Empty. |
 
-The column names follow the admin's language. The meaning of the payout values is on [[cloudcart-pay-transactions-payouts]].
+The column names follow the admin's language. **Arrives on** and **Gross** are empty for a line in no payout yet; they are the last two columns, so a reader of the earlier columns by position is unaffected. The meaning of the payout values is on [[cloudcart-pay-transactions-payouts]].
 
 ## Business rules
 

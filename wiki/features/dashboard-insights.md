@@ -7,7 +7,7 @@ aliases: ["Insights", "Executive Insights", "Predictive Alerts", "Store health s
 tags: [dashboard, insights, analytics, recommendations, plan-gated]
 plan_gates: ["smart_daily_actions"]
 created: 2026-06-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 # Insights (Executive Insights)
@@ -39,8 +39,8 @@ No merchant-configurable settings. The page is driven by the `smart_daily_action
 | **Trends** | Revenue this month vs last month (and related period-over-period movement). |
 | **Predictive alerts** | Early warnings computed from the trends (e.g. metrics moving the wrong way). |
 | **Top products** | Best-performing products for the current period. |
-| **Stuck orders** | Orders sitting too long in a non-final state (need action). |
-| **Dead stock** | Products with stock but no recent sales. |
+| **Stuck orders** | Orders in status `paid` and fulfilment `not_fulfilled` that were placed more than 3 days ago: the count, plus the 5 oldest (number, date, total). Fulfilled orders and orders in any other status (pending, authorized, completed) are not counted. |
+| **Dead stock** | Active, stock-tracked products with stock above 0 and no paid or completed order in the last 30 days. |
 | **Reviews pulse** | Recent review activity / rating signal. |
 | **Refunds & returns** | Refund / return volume for the period. |
 

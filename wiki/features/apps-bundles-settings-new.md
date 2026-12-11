@@ -7,7 +7,7 @@ aliases: ["Bundles Settings (modern)", "Bundles config new"]
 tags: [apps, administration, bundles, settings, modern-vue]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-11
+updated: 2026-12-11
 source_count: 4
 ---
 # Bundles → Settings (modern Vue)
@@ -20,7 +20,7 @@ For the full Bundles feature set, see [[bundles-list]] and [[apps-bundles-overvi
 
 ## Where to find it
 
-Sidebar → Apps → Bundles → **Settings tab**. Route: `/admin/products/bundles` (`apps.bundles.settings` is the Bundles parent route, with `bundles-list`, `bundles-add` and `bundles-edit` as children; the Overview tab is `/admin/products/bundles/overview`). Until the Vue pages moved, these paths had a `-new` suffix.
+Sidebar → Products → **Bundles** (the app's Settings tab). Route: `/admin/products/bundles` (`apps.bundles.settings` is the Bundles parent route, with `bundles-list`, `bundles-add` and `bundles-edit` as children; the Overview tab is `/admin/products/bundles/overview`). Until the Vue pages moved, these paths had a `-new` suffix.
 
 ## What the merchant can do here
 
@@ -42,7 +42,7 @@ The create/edit page renders these five sections, in order:
 | Bundle details | **Bundle details** | Name (required, max 191 chars); Short description; Logo (image upload — jpg/jpeg/jpe/gif/png/svg/webp, max 10 MB); Display photo in detailed page (`meta.show_image` switch); Mark as new (`new`); Mark as featured (`featured`); Hide from store (`hidden`). |
 | Show in category | **Show in category** | Category (single select, clearable — a bundle can stay uncategorised). |
 | Select products | **Select products** | Pricing type radio (Price vs Percent); the constituent-products list with per-product flags (below); Products per row (1–6 dropdown, default 3). |
-| Date range | **Date range** | Publish date (`publish_date`); Active to (`active_to`); Active till switch (`activeTill`); Show timer in products listing (`meta.timer_list`); Show timer in product details page (`meta.timer_details`). Both timer switches are disabled while Active to is empty. |
+| Date range | **Date range** | Start date (`publish_date`); **Active till** switch with the end date (`active_to`) — with the switch off the end date is cleared on save; Show timer in products listing (`meta.timer_list`); Show timer in product details page (`meta.timer_details`). Both timer switches are disabled while no end date is set. Storefront effect of the dates: [[bundles-list-creation]]. |
 | Advanced SEO settings | **Advanced SEO settings** | SEO title (`seo_title` — defaults to the bundle name if left empty); SEO description (`seo_description`, no auto-fallback); URL handle (`url_handle`). |
 
 ### Pricing type (per bundle)

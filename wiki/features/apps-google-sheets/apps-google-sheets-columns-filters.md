@@ -7,7 +7,7 @@ aliases: ["Google Sheets columns", "Sheets column picker", "Sheets product filte
 tags: [apps, google, sheets, columns, filter, settings]
 plan_gates: ["google_sheets"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 8
 ---
 # Google Sheets → Columns & filters
@@ -47,7 +47,7 @@ The merchant picks any combination of these built-in columns:
 - Meta description
 - Brand
 - Category
-- Shipping
+- Shipping — the product's **Requires shipping** switch, `yes` or `no`
 - Track quantity
 - Continue selling
 - Sort order
@@ -66,9 +66,9 @@ The merchant picks any combination of these built-in columns:
 
 **Default-checked columns at first install:** Product name, Variations, Images, Url. `allowed_columns` is required — the merchant cannot save an empty selection (*"You have not selected any columns to export"*).
 
-### The 5 filter modes
+### The filter modes
 
-`filter_group` decides WHICH products get pushed on Upload:
+`filter_group` offers six choices (only the first four narrow the Upload, see Business rules):
 
 - `all` — all products.
 - `category` — products in selected categories.
@@ -77,7 +77,7 @@ The merchant picks any combination of these built-in columns:
 - `tag` — products with specific tags.
 - `selection` — products in smart collections (Product Selections).
 
-The Settings UI resolves all five to human-readable chip labels (Category names, Vendor names, etc.) for display.
+The Settings UI shows each choice as chips with the names (category, vendor, product, tag, collection).
 
 ## Business rules
 
@@ -85,13 +85,21 @@ The Settings UI resolves all five to human-readable chip labels (Category names,
 
 The Discount dropdown is populated **only with `fixed`-price discount campaigns**. Percent / bulk / quantity discounts never appear — so a merchant who only runs percent discounts has nothing to pick. If the Discount column is selected, a `discount_id` is required at save (*"You have not selected a discount"*); without a chosen discount, the Discount column is dropped from the allowed-columns list at save time. The chosen discount's discounted price fills the column on Upload.
 
-### Upload honours only 3 filter modes (not 5)
+### Upload honours only `all`, `category`, `vendor` and `product`
 
-This is the key gotcha. The Settings save endpoint **accepts** `category`, `vendor`, `product`, `tag`, and `selection`, and the UI shows chips for all of them — but the **upload job only branches on `category`, `vendor`, and `product`**. If the merchant picks `tag` or `selection`, the upload silently falls through to **"all products"** — the filter is effectively ignored. So in practice only **category, vendor, and the individual product picker** actually narrow the upload set.
+The Settings screen **accepts** `tag` and `selection` and shows their chips, but the **upload job only branches on `category`, `vendor`, and `product`**. If the merchant picks `tag` or `selection`, the upload silently falls through to **"all products"** — the filter is effectively ignored. So in practice only **category, vendor, and the individual product picker** actually narrow the upload set.
 
 ### No column ordering or value transforms
 
 The column picker is a multi-select against the fixed catalogue above. There is no UI to reorder columns in the spreadsheet or to transform values (uppercase, regex-replace, etc.) — the platform writes whatever each column's value is. Choosing **Variations** adds one row per variant, with Variant ID, SKU, Barcode, Variety 1–3 name and value, Price, Quantity, Minimum quantity and Weight columns. **Featured**, **Active**, **New** and **Hidden** are always added, whatever is picked.
+
+### Prices, weight and barcode live in the Variations rows
+
+There is no product-level Price, Weight or Barcode column: these are per variant, so they reach the sheet only when **Variations** is chosen. A product without variant options still has its one variant, so it gets exactly one row, with its price, SKU, barcode, quantity and weight. The Weight is written in the store's weight unit (kg or lb, up to 3 decimals), the same value the product form shows. Without Variations the sheet carries no prices at all.
+
+### Stores column
+
+With [[apps-stores]] installed, **Stores** adds the columns Store ID and Store name. The Upload leaves both empty: it writes no per-store quantities. On Download, a variant row that carries a Store ID sets that store's quantity of the row's Variant ID to the row's **Quantity**; 0 is saved as 0 and the store's row is kept. A Store ID that is not one of the store's stores makes that product fail to save ([[apps-google-sheets-download]]).
 
 ## Related
 

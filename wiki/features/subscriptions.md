@@ -7,7 +7,7 @@ aliases: ["My subscriptions", "Subscriptions list", "Active subscriptions", "Sub
 tags: [subscriptions, list, billing, account]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 # Subscriptions
@@ -22,7 +22,7 @@ The legacy Smarty list (`/admin/subscriptions`) is now a thin redirect — the c
 
 ## Where to find it
 
-Top-right **profile avatar** dropdown → **My subscriptions**.
+**Profile menu** (name at the bottom of the left menu) → **My subscriptions**.
 
 The page's breadcrumb / title reads **Subscriptions** (translated per locale). The canonical URL is `/admin/details/subscriptions`. Old links and the legacy `/admin/subscriptions` URL bounce to the same Vue screen.
 
@@ -43,11 +43,11 @@ What the merchant **cannot** do here: bulk-cancel / bulk-renew, edit price / bil
 This feature is split into 6 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
 
 - [[subscriptions-feature-list-columns]] — the 9 list columns, default sort, expandable-row transaction preview, 2 filters, source endpoint.
-- [[subscriptions-feature-actions]] — per-row Cancel / Renew buttons; state-driven visibility; AJAX endpoints + toasts; backend guards (LTA contracts, unpaid turnover); plan-purchase modal on inactive plans.
+- [[subscriptions-feature-actions]] — per-row Cancel / Renew buttons; state-driven visibility; AJAX endpoints + toasts; backend guards (LTA contracts, unfinished plan change); plan-purchase modal on inactive plans.
 - [[subscriptions-feature-status-state-machine]] — the 4-state enum (Active / Canceled / Past due / Expired), transitions, "Cancel doesn't terminate" semantics, "Renew triggers immediate charge" semantics, soft-delete behaviour.
-- [[subscriptions-feature-renewal-retry]] — the 5-attempt retry schedule with backoff, the renewal-pipeline gating conditions, the daily Expired sweep, and "Active doesn't mean currently being charged".
+- [[subscriptions-feature-renewal-retry]] — the 3-attempt retry schedule (days 0, 3 and 7), the renewal-pipeline gating conditions, the daily Expired sweep, and "Active doesn't mean currently being charged".
 - [[subscriptions-feature-types]] — the 5 subscription types (Plan, Application, Feature, Service, Theme), what each affects, LTA-contract carve-out, one-time subscriptions, owner-only access gate.
-- [[subscriptions-feature-notifications-pricing]] — pre-billing 7-day notify pipeline, per-attempt failure emails (no separate Past-due notify), promo first-cycle pricing semantics, Cancel-flow UX divergence between Smarty and Vue.
+- [[subscriptions-feature-notifications-pricing]] — pre-billing 7-day notify pipeline, no platform email on a failed renewal attempt, promo first-cycle pricing semantics, the cancel confirmation.
 
 ## Settings & fields
 
@@ -63,7 +63,7 @@ The business-rule surface for this screen is broad enough that it's split across
 - **Retry pipeline** (when renewal charges retry, when they stop, when Expired flips) — see [[subscriptions-feature-renewal-retry]].
 - **Action gating** (when buttons appear, what they fire, backend rejections) — see [[subscriptions-feature-actions]].
 - **Subscription types** (what Plan / App / Feature / Service / Theme means, LTA carve-out, one-time semantics, owner-only access) — see [[subscriptions-feature-types]].
-- **Notifications + pricing** (when emails fire, promo first-cycle pricing, UX divergence) — see [[subscriptions-feature-notifications-pricing]].
+- **Notifications + pricing** (when emails fire, promo first-cycle pricing) — see [[subscriptions-feature-notifications-pricing]].
 
 A single cross-cutting rule worth restating at the hub level: **Cancel is "soft"**. Cancel sets the row's status to `Canceled` but never deletes — past cancelled subscriptions remain visible (filterable by Status = Canceled) and their transaction history / invoices remain downloadable.
 
@@ -78,7 +78,7 @@ A single cross-cutting rule worth restating at the hub level: **Cancel is "soft"
 - [[plan-services]] — Expert Services that create `cloudcart_service`-type subscriptions.
 - [[billing-cards]] — saved card used for the auto-renewal charge.
 - [[details-billing]] — sibling **Billing** tab in the same Account-Details area; also surfaces invoicing details / recipient settings reflected on each renewal's invoice PDF.
-- [[expired-subscription]] — the takeover screen the merchant sees when their plan subscription has fully expired.
+- [[expired-subscription]] — the takeover screen while the plan subscription is Past due or Expired.
 - [[merchant-subscription-lifecycle]] — comprehensive merchant-question hub for "where do I see my subscription / how do I cancel / what happens at expiry" — bookmark this for support-agent reference.
 
 ## Open questions

@@ -7,7 +7,7 @@ aliases: ["Countdown plan gates", "Countdown plan limit", "urgency_timers", "Cou
 tags: [marketing, discounts, countdown, plan-gates]
 plan_gates: ["discount_global", "urgency_timers", "total_discounts"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -30,7 +30,7 @@ A second Countdown can be saved, but checkout uses only the first active one fou
 ## What the merchant can do here
 
 - Create a Countdown while under the plan's limits.
-- Switch the countdown timer on when the plan includes `urgency_timers`.
+- Run a Countdown, with its checkout pop-up and ticking totals row, on a plan without `urgency_timers`: that feature does not apply to it.
 - Free a slot by deleting a discount (deactivating does not lower the count).
 
 ## Settings & fields
@@ -40,7 +40,7 @@ This feature is gated by these plan-features (see [[plan-gates]], [[plan-vs-feat
 | Mapping | Shape | What it controls |
 |---|---|---|
 | `discount_global` | Numeric | Checked when a Countdown is created, on every path: refused once usage reaches the limit. A Countdown counts in it, active or not; only deleting lowers it. |
-| `urgency_timers` | On / off | Needed to switch the countdown timer on (in listings or on the product page); a timer already on can be re-saved after a downgrade. |
+| `urgency_timers` | On / off | Gates the end-date timers of other discounts (in listings or on the product page). The Countdown form sends no such timer, so a Countdown is never refused for it and its checkout timer runs on any plan. |
 | `total_discounts` | Numeric | The overall count of all discounts, checked on create. |
 
 ## Business rules

@@ -7,7 +7,7 @@ aliases: ["Admin profile", "Account", "Профил на администрат�
 tags: [account, hub]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 # Admin profile
@@ -18,50 +18,49 @@ Hub for everything tied to **the currently signed-in admin's personal account**.
 
 - Edit their **profile** (name, email, avatar, address, phone).
 - **Change their password** (modal accessed via the profile screen).
-- Enable / configure **two-factor authentication** (TOTP via [[account-cc2fa]]) and its **backup codes** ([[account-cc2fa-codes]]) and the **email-2FA fallback** ([[account-cc2fa-email]]).
+- Enable / configure **two-factor authentication** (TOTP via [[account-cc2fa]]) and its **backup codes** ([[account-cc2fa-codes]]) and see the e-mailed sign-in code ([[account-cc2fa-email]]), which is used only by people without the app.
 - **Connect / disconnect social accounts** (Google, Facebook).
 - See the store's **disk-storage usage** progress bar (shared with [[settings-files]]).
-- For the **store owner** editing another admin: assign the moderator's `type` (predefined role) and tweak per-area `permissions[]` checkboxes — this is where staff RBAC is wired.
+- For the **store owner** editing another admin: the permissions checkboxes (the same tree as [[settings-staff]]).
 
-It is the entry point the profile dropdown lands on (top-right user menu) and the `Admin profile` sidebar group.
+The profile menu (the name at the bottom of the left menu) does not open this page: its **Staff management** entry opens [[settings-staff]], or, for a Moderator without the Staff permission, the same Edit window for their own record.
 
 The same profile menu also holds **Appearance** (**Външен вид**): the light / dark / system colour theme of the admin, chosen per browser by every Owner and Moderator. See [[admin-appearance]].
 
 ## Where to find it
 
-- **Top-right user menu (profile dropdown) → Admin profile** OR sidebar `sidebar.account` group.
-- The own-profile page lives at `/admin/account/profile` (route `admin.account.profile`).
+- The own-profile page lives at `/admin/account/profile`: typed in, or through the **Profile** breadcrumb of the two-factor setup and backup-code pages ([[account-cc2fa]]).
 - The store owner editing another staff member opens `/admin/account/profile/{admin_id}` from the [[settings-staff]] list.
 
-Breadcrumb on the profile page reads `Admin profile → Profile`. From the *Profile* page the merchant clicks **Change your password** (top-right) to open the password modal, or **Two-factor authentication → Configure** to land on [[account-cc2fa]].
+On the page, **Change your password** (top-right) opens the password modal and **Two-factor authentication → Configure** opens [[account-cc2fa]].
 
 ## What the merchant can do here
 
 ### Edit own profile (self)
 
-The own-account `/admin/account/profile` page is built from the Smarty template `protected/templates/sitecp/account/profile.tpl`. Visible sections, in order:
+Visible sections of `/admin/account/profile`, in order:
 
 #### Header strip
 
-- **Avatar circle** (150×150) — clicking opens the OS file picker; uploads to `POST /admin/account/profile/change-avatar/{admin_id}` (route `admin.account.change-avatar`). On success the topbar avatar refreshes too.
-- **Display name** — concatenated `first_name` + `last_name` if either is set; falls back to `username` then `email`.
+- **Avatar circle** — clicking opens the file picker; on success the top-bar avatar refreshes too.
+- **Display name** — first + last name, else the username, else the e-mail.
 - **Change your password** button → opens the password-change modal (see below).
-- **Save** button → submits the profile form with a confirmation dialog (*"Are you sure you want to save changes?"*).
+- **Save** button → a confirmation dialog (*"All settings will be applied"*, «Всички настройки ще бъдат подновени»), then the form is saved. Saving asks for **no** two-factor code, also when the Email (the sign-in address) is changed; only the password modal can ask for one.
 - **Storage progress bar** — green bar at the top showing `used / total` from the store's disk quota; matches the indicator on [[settings-files]].
 - **Hire an expert** (owner-only) — direct link to [[services]] for purchasing CloudCart professional services.
 
 #### Connect social accounts
 
-Two cards: **Google** and **Facebook**. Each one shows:
+Two cards: **Google** and **Facebook**. On this page they show for whoever opens it, a Moderator included; the Staff screens of the profile menu show the Google card on the Owner's record only ([[staff-member-profile-fields]]). Each one shows:
 
-- If NOT connected: a `Connect with Google` / `Connect with Facebook` button → GET `/admin/account/profile/connect/{provider}` (route `admin.account.connect`).
-- If connected: shows the linked account's avatar + name + email; clicking the card disconnects via GET `/admin/account/profile/disconnect/{provider}` (route `admin.account.disconnect`).
+- If NOT connected: a `Connect with Google` / `Connect with Facebook` button.
+- If connected: shows the linked account's avatar + name + email; clicking the card disconnects it.
 
 #### Two-factor authentication block
 
 Status indicators inline on the profile:
 
-- **Email 2FA** row — visible only when platform-level `2fa_email` functionality is ON AND the admin has NOT set up authenticator 2FA. Shows a green checkmark when active.
+- **Email 2FA** row (*"Email two factor authentication is active"*) — visible when the platform-level `2fa_email` switch is ON (it is on for all stores) AND the person has NOT set up an authenticator app. The Edit modal of [[settings-staff]] shows the same text on one's own record without these two conditions ([[settings-staff-2fa]]).
 - **Authenticator-app 2FA** row — always visible. Shows a green checkmark if an authenticator app is set; provides a **Configure** button → [[account-cc2fa]].
 
 #### Name section
@@ -87,14 +86,14 @@ Status indicators inline on the profile:
 
 These two sections render only when `self.type == 'owner' AND admin_id != site_owner.id`:
 
-- **Moderator type** — select dropdown of the predefined admin types (excluding `owner`). Help text from `account.help.moderator_type`.
+- **Moderator type** — a select whose only option is **Moderator**: the platform has two role types, the Administrator (owner) and Moderator, and no role templates ([[settings-staff-roles-list]]). Help text from `account.help.moderator_type`.
 - **Permissions checkboxes** — a nested checkbox tree of every permission section (from `App\Helper\SiteCp\Settings\Config::$sections`). Each parent has children grouped under it; toggling a parent affects children via `class="parent-{id}"`.
 
 ### Change password (modal)
 
-Triggered by the **Change your password** button. Loads `protected/templates/sitecp/account/change_password.tpl` via `GET /admin/account/profile/change-pass/{admin_id}` (route `admin.account.change-pass`).
+Triggered by the **Change your password** button.
 
-If the platform requires 2FA (`isRequiredCC2FA($admin) == true`), the modal first asks for a 2FA OTP code before showing the password form — uses the platform code view.
+When a code is required (see Business rules), the modal first asks for the authenticator code, then shows the password form.
 
 Fields in the password modal (when not blocked by 2FA):
 
@@ -104,45 +103,27 @@ Fields in the password modal (when not blocked by 2FA):
 | Old password | editing OWN account AND existing password is NOT empty | required |
 | Repeat new password | always | must match `password` |
 
-On submit → `POST /admin/account/profile/change-pass/{admin_id}` → toast `account.succ.password_changed`.
+On submit a toast confirms the change. The modal sets no minimum length or strength rule: any non-empty password that matches its repetition is saved. Errors: *"Новата парола е задължителна"*, *"Повторение на новата парола е задължително"*, *"Паролите не съвпадат"*, *"Старата парола е задължителна"*, *"Старата парола е грешна"*.
+
+Saving a new password does not end the person's other signed-in sessions; to end them, the Administrator uses **Force sign out** ([[settings-staff-force-signout]]). When the password of **another** person is changed, that person gets the `admin_account_password_change` e-mail.
 
 ### Upload / change avatar
 
-`POST /admin/account/profile/change-avatar/{admin_id}` (multipart). On success, the topbar avatar refreshes via FileReader + dataURL injection (no page reload). The same file can't be uploaded twice in a row — the form caches the input value and toasts *"Same file chosen"* if the merchant retries.
-
-### Disconnect social account
-
-Click the connected Google/Facebook card → opens `/admin/account/profile/disconnect/{provider}` which removes the `SocialAccount` row and redirects back to `/admin/account/profile`.
+The avatar changes at once, without a page reload. Choosing the same file twice in a row gives the toast *"Same file chosen"*.
 
 ## Settings & fields
 
-See per-section table above. All fields submit together via `POST /admin/account/profile/{admin_id}` (handled by the request handler).
+See per-section table above. All fields are saved together.
 
 ## Business rules
 
-### `@deprecated` controller, still in production
-
-The PHP class the platform code carries an `@deprecated` annotation but it is **the live controller** — no replacement has been wired. The Smarty template is still rendered for all profile edits. Treat the page as actively supported.
-
 ### Owner can edit any admin; staff can edit only themselves
 
-The page resolves `admin_id` to the platform code if missing — so non-owner staff always edit their own row. Owners pass an `{admin_id}` URL segment to edit a different staff member; the route's `{admin_id?}` is optional.
+Opened without a staff member in the address, the page edits the signed-in person's own record. The Administrator reaches another person's record through [[settings-staff]].
 
-### Permissions tree is the same one used in Settings → Staff
+### When the password change asks for a code
 
-The permissions checkbox tree is rendered from `App\Helper\SiteCp\Settings\Config::$sections` — exactly the source [[settings-staff]] uses. Both screens write to the `admins.permissions` JSON column.
-
-### Storage progress bar reflects S3 bucket usage
-
-The `storage` data variable is populated by the platform code — the same call that drives the [[settings-files]] quota gauge. When this profile is opened, the bar shows current bucket usage in real time.
-
-### 2FA-required-for-password-change is platform-level
-
-When the platform-level `2fa_email` is ON OR the admin already has an authenticator app, the change-password modal first prompts for the OTP. This is enforced via `isRequiredCC2FA` in the platform code.
-
-### Address fields are stored separately
-
-The address fields (country, city, street, postal_code, phone, first_name, last_name) live on `admin_infos` (one-to-one to `admins`), NOT on the admin row itself. The `addressInfo` is upserted on save.
+The change-password modal asks for the authenticator code first only when the person changes **their own** password and has set up the authenticator app. A Moderator changing someone else's password is asked for it when the Moderator has the app; the Administrator changing someone else's password is not asked. A code entered once lets the next such action through without asking again. The e-mail sign-in switch plays no part here.
 
 ## Related
 
@@ -158,4 +139,4 @@ The address fields (country, city, street, postal_code, phone, first_name, last_
 
 ## Open questions
 
-(none — verified against controllers + Smarty templates.)
+None.

@@ -4,7 +4,7 @@ nav_path: "Entity → Bundle → App and storefront"
 aliases: ["Bundle app", "Bundles app install", "Bundle plan gate", "Bundle storefront URL", "Bundle settings new", "Bundle no analytics dashboard", "Bundle no per-group pricing", "Bundle no auto generation", "Bundle no CSV import"]
 tags: [entity, catalog, products, bundles, app, storefront]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -29,7 +29,7 @@ This aspect is the "shape of the Bundles feature in the platform" view, distinct
 
 ### Bundles app must be installed first
 
-The Bundles app must be installed from [[apps]] before the Bundles section appears in the sidebar. Installation creates the necessary tables and registers the routes. The app ships an empty list (no preloaded sample bundles, no tutorial overlay); the merchant builds each Bundle manually via the **+ Create bundle** CTA.
+The Bundles app must be installed from [[apps]] before the Bundles section appears in the sidebar. Installation creates the necessary tables and registers the routes. The app ships an empty list (no preloaded sample bundles, no tutorial overlay); the merchant builds each Bundle manually via the **+ Add bundle** CTA.
 
 Uninstalling the app does NOT auto-delete existing Bundles — it only hides the admin screens. If the merchant reinstalls later, all Bundles reappear intact. So uninstall is a "hide the feature" action, not a "wipe the data" action.
 
@@ -43,7 +43,7 @@ Note: while the `bundles` plan cap limits how many Bundles the merchant can crea
 
 ### Storefront landing page + URL
 
-Bundles get their own storefront URL (driven by the SEO URL handle), just like regular products. Customers can browse Bundles directly via category navigation, search results, or product-page cross-links. The Bundle page shows:
+Bundles get their own storefront URL (driven by the SEO URL handle), just like regular products. Customers can browse Bundles directly via category navigation, search results, or product-page cross-links. A Bundle needs no category to be published: the main-category requirement that applies to an active regular product is not applied to Bundles, so an uncategorised active Bundle is live at its own URL and appears on a category listing only once it is given a category. The Bundle page shows:
 
 - The bundled price (and, if configured, the per-component sum + "savings vs individual" calculation).
 - The list of components (filtered by the per-component `visible_product_details` and `price_visible_product_details` toggles — see [[bundle-entity-component-overrides]]).

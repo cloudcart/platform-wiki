@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Payment Providers → Borica Way4 → Refund & Sync"
+nav_path: "Settings → Payment methods → Borica Way4 → Refund & Sync"
 route_name: apps.borica_way4.overview
 route_path: /admin/payment-providers/borica_way4
 aliases: ["Borica refund", "Borica TRTYPE 24", "Borica reversal", "Borica sync", "Borica reconciliation", "Borica -24", "Borica idle timeout", "Borica retry", "Borica partial refund"]
 tags: [paymentproviders, payment-providers, borica-way4, refund, sync, reconciliation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -43,9 +43,13 @@ Full refunds are fully supported via Borica's `TRTYPE=24` (reversal). The platfo
 
 - The platform always sends the **payment row's stored amount** as the refund amount.
 - The refund button on the order details page does **not** surface an editable amount input.
-- Borica's protocol accepts a smaller amount in the `TRTYPE=24` request — partial refunds via API integration would work — but a merchant cannot trigger a partial refund from the UI. `(verify)`
+- Borica's protocol accepts a smaller amount in the `TRTYPE=24` request, but no admin action sends one: a partial order return offers no card refund for Borica Way4 (see [[orders-payment-refund-partial-refunds]]).
 
 If the response is flagged as a reversal and `RC=00`, the platform flips the payment to `Refunded`.
+
+### Refund timing and failures
+
+CloudCart sets no time limit for a refund after the payment: the reversal is sent to Borica whenever the merchant starts it, and Borica's answer decides. A refusal shows Borica's own message. When Borica answers with an error page instead of a result, the admin shows *"BORICA did not confirm the refund: its gateway answered with an error page instead of a result. Check the transaction in the BORICA merchant portal before you try again."* and the attempt is kept in the payment's transaction log. When the money reaches the cardholder after a successful reversal is decided by Borica and the card-issuing bank, outside CloudCart.
 
 ### Refund vs Cancel authorization — different stages
 
@@ -111,5 +115,4 @@ The sync call calls Borica's transaction-fetch endpoint with the stored `INT_REF
 
 ## Open questions
 
-- ⏸️ Whether the order-details refund flow will ever expose an editable amount input for partial refunds. Today it always sends the full stored amount. `(verify)`
 - ⏸️ Exact idempotency guarantees on re-delivered IPNs (whether the platform suppresses re-firing the `payment.refunded` webhook on a duplicate Borica reversal IPN). `(verify)`

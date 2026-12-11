@@ -4,7 +4,7 @@ nav_path: "Entity → Marketing Campaign → Lifecycle"
 aliases: ["Campaign lifecycle", "Campaign states", "Campaign status flow", "Active campaign edit lock", "Auto-archive on completion", "Campaign archive vs delete", "Campaign copy", "Campaign banned", "Жизнен цикъл на кампания"]
 tags: [entity, marketing, campaigns, lifecycle, state-machine]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -19,7 +19,7 @@ A Campaign moves through a defined sequence of states from creation to retiremen
 ## Aliases
 
 - **Status** — the merchant-visible state label (Active / Inactive / Draft / Archived) — backed by `active` integer column + `archived_at` timestamp on the DB row.
-- **Activation** = flipping the inline status toggle ON.
+- **Activation** = starting the campaign from the editor; for Automated campaigns, also the list's inline status switch (Regular campaigns have no switch).
 - **Deactivation** = flipping it OFF.
 - **Archive** = soft-archive — moves off the active list, preserves all data.
 - **Delete** = soft-delete (trash icon) — sets `deleted_at`; the bulk-delete action on the Archived tab is the only true delete.
@@ -35,25 +35,21 @@ A Campaign moves through a defined sequence of states from creation to retiremen
 | **Draft** | Created but not configured to send yet. Lives in the Draft tab. Can be saved indefinitely without sending. | Created via Create-campaign modal. | Merchant fully configures + activates → Active. |
 | **Active (scheduled)** | Fully configured, segment chosen, messages written, status flipped to Active. | Regular: queued for the scheduled send time. Automated: live and listening for the trigger event. | Scheduled time arrives → Active (executing). Merchant deactivates → Inactive. |
 | **Active (executing / dispatching)** | The platform is currently sending messages. Per-action counts climb on the Statistics screen. | Scheduled time arrived (Regular) OR trigger fired (Automated). | Regular: full dispatch done → Completed (auto-archives). Automated: stays Active indefinitely. Merchant deactivates → Inactive (pauses). |
-| **Inactive (paused)** | The merchant flipped the inline status switch to OFF. | Merchant action. | Merchant flips back to Active → resumes. Pending Automated step-deliveries are paused; existing in-funnel subscribers stay parked. |
+| **Inactive (paused)** | Automated only: the merchant flipped the inline status switch to OFF. A started Regular campaign has no switch and cannot be paused; the nearest stop is **Archive campaign**. | Merchant action. | Merchant flips back to Active → resumes. Pending Automated step-deliveries are paused; existing in-funnel subscribers stay parked. |
 | **Completed** | Regular only: the one-shot send is done. Automated campaigns don't strictly "complete" while subscribers continue to enter the trigger. | Hourly aggregation detects `successfully_sent >= subscribers_to_campaign_count > 0`. | Auto-archives to Archived. |
 | **Archived** | Soft-archive. Hidden from the active list (filter the Archived tab to see it). Data preserved including all log rows. | Merchant manually archives OR auto-archive on completion. | Bulk-delete from Archived tab → permanent delete. |
 | **Banned** | Anti-spam moderation flagged the campaign. `banned_reason` populated. Cannot send. | Channel suspension or platform moderation. | Merchant resolves flagged issue → resume. See [[campaign-entity-consent-gating]]. |
 
 ### Edit-time locks
 
-- A campaign cannot be edited while **Active** — the editor is read-only. To edit, the merchant must:
-  1. Toggle the status to Inactive (or move to Draft).
-  2. Edit the messages / segment / schedule.
-  3. Toggle back to Active.
-- This prevents accidental mid-flight message changes.
+- Only a **Draft** campaign can be edited. Once started, the editor opens view-only for every non-draft campaign — Active, Inactive and Archived alike; switching an Automated campaign off does not make it editable. To change a started campaign, the merchant **Copies** it ([[marketing-campaigns-copy]]), edits the copy (a new Draft) and starts the copy, archiving the original if it should stop ([[campaigns-edit-scheduled-start]]).
 - Copying a campaign duplicates the campaign + all its actions + templates as a new Draft; the copy starts fresh in Draft state.
 
 ### Archive ≠ delete
 
 - **Archiving** moves the campaign off the active list but **preserves the entity + all log rows + all statistics**. A historical campaign's per-recipient log can be referenced for years for audit / GDPR-data-export purposes.
 - **Bulk-delete on the Archived tab** is the only true delete (the trash icon on individual rows is the archive action, not delete).
-- **Archived campaigns do NOT count against the `campaigns` plan-feature cap** (verified) — the count that drives the cap excludes archived campaigns (only those with no archive timestamp count), so archiving frees up cap headroom immediately. To stay under cap, the merchant archives old campaigns instead of deleting them — log rows and statistics are preserved either way.
+- **Archived and Inactive campaigns DO count against the `campaigns` plan-feature cap.** The "used" figure is the number of campaigns that are not deleted, whatever their state; archiving frees nothing, only deleting does ([[campaigns-list-rules]]).
 
 ## Where it appears
 

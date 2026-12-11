@@ -7,7 +7,7 @@ aliases: ["Module storage", "Module cache", "Module save pipeline", "Module rese
 tags: [design, modules, storefront-customisation, storage, cache]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -62,7 +62,7 @@ The edit panel is blocked in two cases:
 
 ### Save pipeline — schema-derived validation
 
-Save validates submitted values against the module's declared field rules. Fields not in the schema are **silently dropped** — a hand-crafted submission with extra keys can't widen the stored data. The row is then upserted, the cache key bumped, and the message *"Module successfully edited"* is returned.
+Save validates submitted values against the module's declared field rules. Fields not in the schema are **silently dropped** — a hand-crafted submission with extra keys can't widen the stored data. The row is then upserted, the cache key bumped, and the message *"Widget successfully edited"* is returned.
 
 ### Reset pipeline — can re-seed shared Configuration group
 

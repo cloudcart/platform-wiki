@@ -7,7 +7,7 @@ aliases: ["Utility modules catalogue", "Utility module list", "Утилити м
 tags: [design, modules, storefront-customisation, catalogue]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -81,7 +81,7 @@ There are no settings here — this page is the catalogue. Each module has its o
 - `providers` — payment-method icon row in footer / checkout; data from active payment providers.
 - `leasing` — credit / leasing badges + calculators on product pages; data from CREDIT-type providers.
 - `authorize` — `/login`, `/register`, `/forgotten-password`, `/reset-password` forms; behaviour from Customers admin.
-- `utilities` — homepage + global-context container; SEO from [[settings-general]].
+- `utilities` — homepage + global-context container; home title and description from [[marketing-seo-meta]] (Section Home).
 - `page` — static merchant page renderer at `/page/{slug}`; content from [[marketing-landing-pages]] static pages.
 - `wishlist` — full wishlist page at `/site/account/wishlist`; per-customer state.
 - `wishlistMenu` — header wishlist dropdown / counter; reads last N favourites.
@@ -89,7 +89,7 @@ There are no settings here — this page is the catalogue. Each module has its o
 
 **Page-builder modules (Dynamic pages only):**
 
-- `code` — raw HTML / JS embed inside an `<iframe srcdoc>`; up to 3,000,000 characters.
+- `code` — raw HTML / JS written into the page as typed; up to 3,000,000 characters.
 - `store_locations` — list of physical shops from the Store Locations app.
 - `yotpo-reviews` — Yotpo reviews block with per-site or per-product mode.
 - `brand-model` — vehicle / device compatibility picker from the Brand-Model app.

@@ -5,8 +5,8 @@ aliases: ["Plan billing cycles", "Plan pricing", "Plan price-detail variants", "
 tags: [entity, billing, plans, pricing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
-source_count: 0
+updated: 2026-11-18
+source_count: 1
 ---
 
 > Part of [[plan]]. See the hub for the other aspects (catalog structure, feature restrictions, lifecycle, free-plan expiry + demo, LTA + partner overrides).
@@ -31,7 +31,7 @@ This page documents the variants themselves, their currency rules, and the soft-
 |-------|----------------|-------|
 | **Billing cycle** | Monthly / yearly / 2-year | Per-Plan choice — a Plan may publish any subset of cycles. Each cycle is a separate price-detail variant. |
 | **Price** | Per-variant amount | Set per cycle. The cheapest variant per Plan drives the sort order on [[plans]] (see [[plan-entity-catalog-structure]]). |
-| **Currency** | Per-variant currency code | Driven by the issuer company's invoicing currency — BGN for BG, EUR for DE, etc. A BG merchant cannot view EUR prices for the BG plan; only the issuer's currency renders. |
+| **Currency** | Per-variant currency code | Driven by the issuer company's invoicing currency — EUR for both the Bulgarian and the German issuer (Bulgaria is in the eurozone; plan prices are in EUR without VAT, [[terms-of-use-billing-renewal]]). The merchant cannot switch currency; only the issuer's currency renders. |
 | **Active flag** | yes / no per variant | Per-variant published flag. CloudCart soft-disables a plan by deactivating ALL its variants (the plan record stays but it disappears from the catalog). |
 
 A Plan must have **at least one ACTIVE detail variant** to appear in the [[plans]] catalog — this is the mechanism CloudCart uses to retire a plan without deleting the underlying record (existing subscribers continue uninterrupted).
@@ -46,15 +46,15 @@ This is different from `Active in catalog = no` (see [[plan-entity-catalog-struc
 
 ### Currency is bound to the issuer company
 
-Each price-detail variant's currency is the issuer's invoicing currency — BGN for BG plans, EUR for DE plans, etc. There is **no admin-side currency switcher** on [[plans]]. Each plan card shows the issuer-company's invoicing currency only. A BG merchant cannot view EUR prices for a BG plan; only BGN renders. CloudCart staff create separate plan records per issuer-company when both currencies are needed.
+Each price-detail variant's currency is the issuer's invoicing currency — EUR for BG and DE plans. There is **no admin-side currency switcher** on [[plans]]. Each plan card shows the issuer-company's invoicing currency only. CloudCart staff create separate plan records per issuer-company when both currencies are needed.
 
 ### The cheapest active variant drives sort order
 
-Plans are sorted on [[plans]] by the **lowest** billing-cycle price ascending. A plan with monthly = 50 BGN and yearly = 480 BGN sorts on 50 (the cheapest cycle, not the cheapest per-month-equivalent). This is why long-cycle-only plans tend to land higher in the list — their cheapest cycle is by definition a larger absolute number than a monthly-available competitor.
+Plans are sorted on [[plans]] by the **lowest** billing-cycle price ascending. A plan with monthly = 50 EUR and yearly = 480 EUR sorts on 50 (the cheapest cycle, not the cheapest per-month-equivalent). This is why long-cycle-only plans tend to land higher in the list — their cheapest cycle is by definition a larger absolute number than a monthly-available competitor.
 
 ### Cycle choice is per-purchase, not per-Plan
 
-The merchant chooses the billing cycle at purchase time on [[plans-purchase]]. The same Plan can be bought on different cycles by different merchants — the active subscription record carries the chosen cycle. Switching cycles requires a new purchase (replacing the existing subscription); the same plan, different cycle, is a new subscription record.
+The merchant chooses the billing cycle at purchase time on [[plans-purchase]]. The same Plan can be bought on different cycles by different merchants — the active subscription record carries the chosen cycle. Switching cycles requires a new purchase; the same subscription record is moved to the new cycle, and the unused days of the old one are credited ([[subscription-plan-change-credit]]).
 
 ### Renewal charges fire on the cycle anniversary
 

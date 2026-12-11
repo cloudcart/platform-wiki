@@ -7,7 +7,7 @@ aliases: ["Facebook Pixel Settings", "Meta Pixel Settings", "Facebook CAPI Setti
 tags: [apps, facebook, meta, pixel, capi, settings]
 plan_gates: ["facebook.capi"]
 created: 2026-06-08
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 # Facebook Pixel + CAPI → Settings
@@ -18,7 +18,7 @@ The **Settings** tab is where the merchant enters the **Pixel ID** + **Access To
 
 ## Where to find it
 
-Sidebar → Apps → XML Feed → Facebook → **Settings tab**. Route: `/admin/apps/xml_feed/facebook/settings`.
+Sidebar → Apps → XML Feed → Facebook → **Settings tab** (`/admin/apps/xml_feed/facebook/settings`). The Pixel has no app of its own: it is part of the Facebook catalogue feed app, so the merchant installs **XML Feed → Facebook** to set it.
 
 ## What the merchant can do here
 
@@ -28,61 +28,67 @@ The Settings UI exposes these fields for the Pixel + CAPI half of the integratio
 
 | Field | Stored as | Notes |
 |---|---|---|
-| **Facebook Pixel ID** | `pixel` | Numeric only — e.g. `432543676657523`. Placeholder advises **NOT** to paste the full Pixel JS snippet, only the numeric ID. |
-| **Access Token** | `token` | Long-lived system-user token generated in Meta Events Manager → Settings → Conversions API. Required for CAPI. |
-| **Test Event Code** | `test_event_code` | Optional — pastes the temporary code from Meta Events Manager → Test Events. When set, CAPI events get tagged with this code so they surface in the Test Events panel. Leave empty in production so real events are not filtered out. |
-| **Enable CAPI** | `capi_status` | Switch (1/0). Activates the server-side path. |
+| **Facebook Pixel ID** (BG: *Facebook Pixel ID*) | `pixel` | Numbers only, e.g. `432543676657523`; not the whole Pixel code. |
+| **Access token** (BG: *Access token*) | `token` | The Conversions API token from Meta Events Manager → the Pixel → Settings → Conversions API → *Generate access token* (Meta shows that link only to users with developer rights for the business). Required for the server path. |
+| **Test event code** (BG: *Test event code*) | `test_event_code` | Optional: the code from Meta Events Manager → Test events. While it is filled, every server (Conversions API) event carries it; browser-pixel events never do. Meta still counts tagged events for ads, so empty it after testing. |
+| **Enable CAPI** (BG: *Enable CAPI*) | `capi_status` | Switches the server path on. |
+| **Enable Extended ViewContent** (BG: *Активиране на разширен изглед на съдържанието*) | `product_group` | Help: *"Enable custom ViewContent event for products listings pages"*. On: category, collection, vendor and tag pages also send a ViewContent event (content type `product_group`). Off: only product pages send ViewContent. |
 
-The same Settings page ALSO carries the **product catalog feed** configuration (currency, category mapping, included-products filter) — see [[apps-xml-feed]] for those fields. The two halves (Pixel/CAPI tracking + catalog feed) live in the same page because they share the app key `app.xml_feed.facebook`.
+The same Settings page also carries the **product catalogue feed** fields (the included-products filter); the feed has no currency field and no category-mapping tab ([[apps-xml-feed-facebook]]). Pixel, Conversions API and catalogue feed are one configuration: they share the app key `app.xml_feed.facebook`.
 
-### Privacy / consent integration
+### Advanced matching
 
-When [[apps-gdpr-overview]] is active and the visitor rejects the **Targeting** cookie group, NEITHER the browser pixel NOR the server-side CAPI fires. There is no per-event consent: one gate, the `targeting` group.
+There is no advanced-matching field here. The pixel itself is started with a signed-in customer's e-mail and phone, and the events carry the customer fields listed on [[apps-facebook-pixel-payload-reference]]. Meta's own Automatic Advanced Matching is a setting of the pixel in Meta Events Manager.
 
 ### What the merchant CANNOT do here
 
-- View Pixel analytics inside CloudCart — go to Meta Events Manager.
-- Use without a Meta Business account + Pixel created in Events Manager.
-- Per-event toggles — events fire automatically per the standard vocabulary.
-- Add custom events.
+- View Pixel analytics inside CloudCart (Meta Events Manager does that), toggle single events or add custom ones ([[apps-facebook-pixel-events]]).
 
 ## Settings & fields
 
-App key: `app.xml_feed.facebook`. Same Manager as the product catalog feed half.
+App key: `app.xml_feed.facebook`, shared with the catalogue feed.
 
 ## Business rules
 
 ### Plan gate
 
-CAPI requires the `facebook.capi` plan feature. Merchants on plans without it can fill the form, but the server-side CAPI path is short-circuited (only the browser pixel fires). The UI surfaces the plan-meter warning when the plan feature is missing.
+The server path (CAPI) needs the plan feature `facebook.capi`. Saving with **Enable CAPI** on and a token filled, on a plan without it, is refused with *"The Facebook Conversions API (CAPI) service is paid"* (*"Услугата Facebook Conversions API (CAPI) е платена"*) and a button to buy the feature ([[plan-features]]). Without it only the browser pixel sends events. When a paid feature lapses for a missed payment, **Enable CAPI** is switched off and the admin shows an important alert: *"The "…" functionality for the "…" application has been disabled due to a missed or delayed payment."* (*"Функционалността "…" за приложението "…" е деактивирана поради пропуснато или забавено плащане."*); after payment the merchant switches it on again.
+
+With the feature, the save sends Meta one server event named `testCustomEvent` with the token; when **Test event code** is filled in, the event carries that code, which routes it to that code's test view in Meta's Events Manager. If Meta refuses it, the save is refused and Meta's own message is shown under **Access token**. The fields have no length check of CloudCart's own.
 
 ### Access Token
 
-Long-lived system-user token, generated by the merchant in Meta Events Manager → Settings → Conversions API → Generate Access Token. CloudCart does not refresh the token automatically — if Meta invalidates it, the merchant has to regenerate and paste in. Token failure logs as `Facebook CAPI error` in the router logs and silently degrades to browser-pixel-only.
+CloudCart does not refresh the token: if Meta invalidates it, the merchant pastes a new one; meanwhile only the browser pixel sends.
 
 ### Test Event Code workflow
 
-1. Merchant opens Meta Events Manager → Test Events.
-2. Copies the displayed test event code (changes per session).
-3. Pastes into the **Test Event Code** field here and saves.
-4. Triggers events on the storefront — they appear within ~5s in Meta's Test Events panel tagged with the code.
-5. Once verified, the merchant clears the field so production events aren't filtered.
+1. Open Meta Events Manager → Test Events and copy the code shown (it changes per session).
+2. Paste it into **Test Event Code** and save.
+3. Trigger events on the storefront: the **server** events appear in Meta's Test Events panel tagged with the code. Browser-pixel events never carry it, so with **Enable CAPI** off nothing is tagged.
+4. Empty the field and save; the tag stops from the next event on. Meta counts events sent with the code for ads too (*"Events sent with test_event_code are not dropped"*, https://developers.facebook.com/documentation/ads-commerce/conversions-api/using-the-api, read 18.11.2026).
+
+### Switching the Pixel off
+
+- **Empty the Facebook Pixel ID** and save: the browser pixel no longer loads, and with it the Conversions API leg, which is sent from the same storefront script.
+- **Uninstall** the Facebook sub-feed of XML Feed: Pixel, Conversions API and catalogue feed all stop.
+- **Stop task** on the Status tab ([[apps-xml-feed-status-tab]]) stops only the feed's generation; the Pixel and Conversions API keep running.
+- **Enable CAPI** off stops only the server leg.
+
+### Other pixels on the page
+
+The app's pixel is independent of any Meta pixel the merchant places in Google Tag Manager or Custom CSS/JS: each runs, and emptying the Pixel ID here stops only the app's. The app's pixel waits for the Targeting group; a Tag Manager container waits for the Performance group and the tags in it follow the consent settings made in Tag Manager ([[apps-google-tags]]). A Nitrogen storefront loads its pixels itself ([[headless-analytics-consent]]).
 
 ### Cookie consent gating — Targeting group
 
-Both the browser-pixel and server-side CAPI paths check whether the visitor accepted the `targeting` cookie group. Before any answer it counts as the group's saved **Default state**: accepted as shipped; saved off, nothing fires until the visitor accepts ([[apps-gdpr-cookies-groups]]). See [[apps-gdpr-overview-script-gating]].
+Both legs wait for the `targeting` cookie group; when the GDPR app is off nothing gates them. Before any answer it counts as the group's saved **Default state**: accepted as shipped; saved off, nothing fires until the visitor accepts ([[apps-gdpr-cookies-groups]]). See [[apps-gdpr-overview-script-gating]].
 
 ### One Pixel ID per store
 
-Only one Pixel ID per store install. For multi-pixel routing the merchant has to use [[apps-google-tags]] (GTM) and disable CAPI here.
-
-### Permission
-
-Standard apps permission scope. Plan-gated by `facebook.capi`.
+One Pixel ID per store; further pixels go through [[apps-google-tags]].
 
 ## Related
 
-- [[apps-facebook-pixel]] — hub (event vocabulary, dedup, `event_source_url` known issue).
+- [[apps-facebook-pixel]] — hub (event vocabulary, dedup, page address on server events).
 - [[apps-xml-feed]] — the product catalog feed half (same app key, same settings page).
 - [[apps-facebook-comments]] — sister Facebook integration (different scope).
 - [[apps-gdpr-cookies]] — Targeting cookie group gating.
@@ -91,40 +97,18 @@ Standard apps permission scope. Plan-gated by `facebook.capi`.
 
 ## How it works (verified against backend)
 
-### Settings whitelist — these are the exact saved fields
+### When the server leg sends
 
-Only `pixel`, `token`, `test_event_code`, and `capi_status` are read by the CAPI controller from the merchant's saved settings. Additional fields in the form (catalog-feed currency, mapping, filter — see [[apps-xml-feed]]) are persisted but consumed by the feed generator, not the CAPI path.
+With the plan feature, a token, **Enable CAPI** on and the visitor's consent to the Targeting group; never for a browser signed into the store's admin. Details on [[apps-facebook-pixel-capi]].
 
-### CAPI fires only when ALL of these are true
+### Page address on server events
 
-1. Plan: `facebook.capi` feature enabled.
-2. Settings: `token` is non-empty AND `capi_status` = 1.
-3. Consent: visitor accepted the `targeting` cookie group.
-4. Request: storefront sent a valid `_token` CSRF in the AJAX body, and the request carries a non-empty `data.eventID` + `data.external_id`.
-5. Auth: the request is NOT from an authenticated admin user (admins are excluded so admin previews don't fire conversion events).
-
-If any gate fails, only the browser pixel fires (and the browser pixel itself is gated by the Targeting cookie group).
-
-### Test Event Code routing
-
-When `test_event_code` is set, every CAPI request adds the code before execution. This tags every event with the test code regardless of which event type fires — there's no per-event-type test mode.
-
-### Clearing the code — empty the field and Save
-
-The code is attached to an event **only while the field holds a value**. Emptying it on the Settings form and saving is all that is required: the field stays empty, and from the next event onwards nothing carries the test code.
-
-This matters because the field is easy to leave behind after a test session, and while it is set **every production event is tagged as test data** — which is what makes Meta filter real conversions out of reporting. A merchant whose conversions stopped appearing shortly after they tested their setup should check this field first.
-
-### Event source URL — known critical gap (BUG, 2026-06-08)
-
-See [[apps-facebook-pixel]] → "Known issues — `event_source_url`" for full details. Short version: `event_source_url` is sent only for `PageView`, `ViewContent`, `InitiateCheckout`, and `Purchase` (the last two with a relative path, not absolute URL). `AddToCart`, `AddToWishlist`, and `Search` send NO URL. Meta has warned this will cause event blocking in ~3 days. Engineering fix pending; merchant cannot work around from this Settings page.
+Every server event carries a full page address since 8 June 2026; nothing on this page affects it ([[apps-facebook-pixel-event-source-url]]).
 
 ### Errors never surface to the storefront
 
-CAPI failures (timeout, 5xx from Meta, invalid token, malformed payload) get caught and logged as `Facebook CAPI error` into the router logs entity. The storefront page renders normally, the user sees nothing wrong, and no retry is queued. So degraded CAPI is invisible to the merchant until they check Meta Events Manager → Diagnostics.
+A server event that fails (time-out, an error from Meta, a token that stopped working) is recorded as *Facebook CAPI error* in the store's error records, which CloudCart support can read; nothing is retried, and the shopper sees nothing. The admin shows no alert. The merchant sees the effect in Meta Events Manager (the dataset's Overview and Test events).
 
 ## Open questions
 
-- **`event_source_url` engineering fix ETA** — when will the storefront JS + backend safety-net land? Tracked in [[apps-facebook-pixel]] Open Questions.
-- **(verify)** Are CAPI errors surfaced anywhere in the admin? The merchant's only signal today is Meta Events Manager → Diagnostics — no in-admin alert.
-- **(verify)** Min/max length validation on the Access Token + Pixel ID fields. The TikTok analog ([[apps-tiktok-pixel-settings]]) enforces min 10 chars on Access Token and min 3 chars on Pixel Code — does the Facebook settings save apply equivalent rules?
+- What an App Store search for "Facebook Pixel" returns: the catalogue's search words are not in the platform's code.

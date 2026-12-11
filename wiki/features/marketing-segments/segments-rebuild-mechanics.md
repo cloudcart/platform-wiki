@@ -7,7 +7,7 @@ aliases: ["Segment rebuild", "Segment cadence", "set_subscriber_to_segment", "se
 tags: [marketing, segments, background-jobs, queues, events]
 plan_gates: ["segments", "subscribers"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -17,7 +17,7 @@ source_count: 5
 
 ## Purpose
 
-This aspect documents the **backend cadence** that keeps segments in sync: the 5-minute Automated sweep, the on-save single-segment rebuild, the per-event incremental job, the anti-duplication logic on attach, the pause-on-import behaviour, the `subscribers.max_id` cap mechanism that enforces the `subscribers` plan feature, the cached `SegmentExists` family checks, and the exact firing semantics of the output events.
+This aspect documents the **background cadence** that keeps segments in sync: the 5-minute Automated sweep, the on-save rebuild, the per-event incremental job, the subscriber cap, and the output events.
 
 ## Where to find it
 
@@ -25,7 +25,7 @@ Mostly invisible to the merchant — surfaced indirectly via the **Last generate
 
 ## What the merchant can do here
 
-- Trigger a One-time rebuild by saving an edit on [[marketing-segments-editor]] OR by clicking manual re-generate.
+- Trigger a rebuild of one segment, One-time or Automated, by saving it on [[marketing-segments-editor]]. The segments list has no separate Generate button ([[segments-list-page]]).
 - Wait for the 5-minute sweep to catch Automated segments (no merchant action needed).
 - Observe the **Last generated at** column to know when the last rebuild completed.
 
@@ -40,13 +40,15 @@ This aspect has no direct settings/fields — it documents background behaviour.
 
 ### Automated-segment cadence — every 5 minutes
 
-The recurring background sweep that rebuilds **Automated** segments fires every **300 seconds (5 minutes)** by default (the `set_subscriber_to_segment` task, `interval: 300`). The sweep filters segments to `channel = 'cloudcart' AND active = 1 AND type = 'automated'` — **One-time segments are excluded from this sweep entirely**. The cadence is shorter (60 seconds) on dev environments. There is no separate cron for Automated segments — this single recurring task IS the cadence.
+The recurring background sweep rebuilds every **active Automated** segment every **300 seconds (5 minutes)**. **One-time segments are excluded from this sweep entirely**. This single recurring task is the full-rebuild cadence of Automated segments.
 
-When a single subscriber-side event fires (signup, order, opt-in change, etc.), an incremental job (`set_subscriber_to_segment_execute`) is enqueued with that one subscriber's id; it re-evaluates ALL active automated segments for that one subscriber rather than waiting for the next 5-minute sweep. This is what makes Automated segments feel "live" for individual subscribers while keeping full-population rebuilds on a slow cadence.
+When a single subscriber-side event fires (signup, order, opt-in change, etc.), an incremental job re-evaluates all active Automated segments for that one subscriber rather than waiting for the next sweep. This is what makes Automated segments feel "live" for individual subscribers.
+
+Confirming the email address (double opt-in) marks the Email channel as verified; an Automated segment that depends on it reflects the change at the latest at the next 5-minute sweep, a One-time segment when it is saved again.
 
 ### One-time rebuild — triggered explicitly on save
 
-When the merchant saves an edited segment (Create or Update), the API also dispatches `set_subscribers_to_single_segment` — this runs the rebuild for the just-saved segment **regardless of type** (One-time or Automated). So edits to a One-time segment DO cause a fresh rebuild — there is no separate manual "Generate" trigger needed after a conditions edit. The merchant manually re-generating later runs the same single-segment job again.
+When the merchant saves a segment (Create or Update), a rebuild of that segment runs **regardless of type**. For a One-time segment, saving it again is the way to refresh its membership.
 
 ### Subscriber attach is anti-duplication-aware
 
@@ -62,34 +64,30 @@ If a CSV subscriber import is in flight (the bulk-import job on the `subscribers
 
 ### Subscriber-cap implementation — `subscribers.max_id` setting
 
-The plan's `subscribers` feature cap is enforced via a stored `subscribers.max_id` setting, NOT a per-query limit. A background job (`get_set_max_id_for_subscriber`, 10-minute interval) walks the marketable subscribers in signup order (`bounced = 0`, `unsubscribed = 0`, `marketing = 1`) and stores the id of the Nth one (where N = plan limit). Every segment rebuild then only considers subscribers up to that stored id. Consequences:
+The plan's `subscribers` cap is enforced through a stored cut-off. Every 10 minutes a background job walks the marketable subscribers in signup order and stores the id of the Nth one (N = the cap). Every segment rebuild then only considers subscribers up to that id. Consequences:
 
 - The first N **chronologically-earliest** opt-ins are eligible; later signups are silently excluded from segment evaluations until the merchant upgrades.
 - If a merchant prunes old subscribers (bulk-delete bounced/unsubscribed), the next 10-minute job re-runs the max-id calculation and admits previously-blocked newer subscribers.
-- This is per-store and runs as a single-flighted job (no duplicate runs).
+- A member above the cut-off leaves the segment at its next rebuild (the 5-minute sweep for an Automated segment, the next save for a One-time one), like anyone who stops matching.
 
 ### Cached "are there any segments using condition X?" checks
 
-The platform caches an aggregate per condition family (`SegmentExists`) for **24 hours**. The cache keys it tracks: `cart`, `order`, `cart_order`, `last_active`, `payment`, `shipping`, `form`. Used to short-circuit downstream pipelines — e.g., a subscribe-form submission only queues `set_subscriber_to_segment_execute` if at least one segment uses the `form` condition. When a segment is created or deleted, the cache for any condition family it references is invalidated immediately.
+The platform caches an aggregate per condition family (`SegmentExists`) for **24 hours**. The cache keys it tracks: `cart`, `order`, `cart_order`, `last_active`, `payment`, `shipping`, `form`. Used to short-circuit downstream pipelines — e.g., a subscribe-form submission queues the per-subscriber evaluation only if at least one segment, active or not, uses the `form` condition; the evaluation itself then covers active Automated segments only. When a segment is created or deleted, the cache for any condition family it references is invalidated immediately.
 
 ### Output events — exactly when each fires
 
-- **`SubscribersAddedToSegment`** — fires inside the attach step once per 500-subscriber batch, carrying the actual added subscriber IDs (not all attempted). Listened to by the subscriber-log listener which queues `add_subscriber_to_segment_log` (writes a row to the segment log store on the `segments1` queue, single-flighted) — feeds [[marketing-segments-log]].
+- **`SubscribersAddedToSegment`** — fires inside the attach step once per 500-subscriber batch, carrying the actual added subscriber IDs (not all attempted). Feeds the segment log ([[marketing-segments-log]]).
 - **`SubscribersRemovedFromSegment`** — fires once per 500-subscriber batch of removals. Same log-write pipeline.
 - **`SubscribersResendFromSegment`** — fires when subscribers' `resend` flag is reset (after a campaign send completes); does NOT write to the segment log store by default.
 - **`SegmentCreated`** / **`SegmentUpdated`** — fire after the save commits, before the rebuild job is enqueued.
 - **`SegmentPopulated`** — fires after a rebuild completes (success OR mid-rebuild auto-disable — see [[segments-inactive-errors]]).
 - **`SegmentDeleted`** — fires after the segment is permanently deleted (after a soft-delete first); deletion also detaches every subscriber's segment membership. The segment log store is cleared only when the segment is permanently deleted (when its `deleted_at` timestamp is set).
 
-These events feed [[marketing-campaigns]] (re-trigger sends), the customer marketing-change log, and any installed app listening for them.
+These events feed [[marketing-campaigns]] (re-trigger sends), the subscriber's marketing-change log ([[segments-subscribers-modals]]), and any installed app listening for them.
 
 ### Allowed-combinations check at evaluation time, not just save
 
 When the evaluator runs, it ALSO calls the disable-check. If the result is non-empty, the segment self-disables mid-rebuild — see [[segments-inactive-errors]] for the full flow.
-
-### Segment delete cascade
-
-Deleting a segment detaches every subscriber's membership in it, then fires `SegmentDeleted`. The segment log store is cleared only on the permanent-delete path (when the `deleted_at` timestamp is already set AND the segment is being hard-deleted). Soft-deleted segments retain their logs.
 
 ### Cache placeholder while filtering
 
@@ -101,8 +99,8 @@ For large stores, recomputation is chunked (500-row batches). The merchant sees 
 - [[segments-types]] — One-time vs Automated decides cadence.
 - [[segments-list-page]] — shows the spinner / **Last generated at** that this aspect drives.
 - [[segments-inactive-errors]] — the mid-rebuild self-disable path.
-- [[segments-api-and-plan-gates]] — the `subscribers` cap that `subscribers.max_id` enforces.
-- [[marketing-segments-log]] — the segment log store written by `add_subscriber_to_segment_log`.
+- [[segments-api-and-plan-gates]] — the `subscribers` cap.
+- [[marketing-segments-log]] — the segment log.
 - [[marketing-campaigns]] — consumes the output events for re-sends.
 - [[background-queue-inventory]] — full catalogue of background processes; covers the 300-second automated-segment rebuild and 10-minute subscriber-cap recomputation.
 

@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → N18 Audit → Settings"
 route_name: apps.n18_audit.settings
 route_path: /admin/apps/n18_audit/settings
-aliases: ["N18 Audit Settings", "Naredba N-18 settings", "NAP fiscal config", "Virtual POS terminal number", "Payment service provider ID", "proc_id", "pos_n", "Идентификатор на доставчика на платежни услуги", "Номер на виртуален ПОС терминал"]
+aliases: ["N18 Audit Settings", "Naredba N-18 settings", "NAP fiscal config", "Virtual POS terminal number", "Payment service provider ID", "proc_id", "pos_n", "Идентификатор на доставчика на платежни услуги", "Номер на виртуален ПОС терминал", "УИН", "Интернет адрес на магазина според това, което сте подали към НАП", "Начин на връщане на сумата"]
 tags: [apps, administration, n18-audit, fiscal, compliance, bulgaria, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 # N18 Audit → Settings
@@ -22,11 +22,11 @@ Sidebar → Apps → N18 Audit → **Settings tab**. Route: `/admin/apps/n18_aud
 
 ## What the merchant can do here
 
-The **Settings** tab has three boxes (English labels as in the admin's code; the Bulgarian ones come from the admin's translations and are not quoted here):
+The **Settings** tab has three boxes. English labels are as in the admin's code; the Bulgarian strings the app carries in its own code are **УИН** (UIN), **Интернет адрес на магазина според това, което сте подали към НАП** (store address), **Начин на връщане на сумата** (return method: **По платежна сметка** / **По карта** / **В брой** / **Друг**) and **Идентификатор на доставчика на платежни услуги** (provider ID). The labels of the tabs and the other boxes come from the admin's translations.
 
 | Box / field | What it does |
 |---|---|
-| **N18 audit settings** → **Internet address of the store according to what you submitted to the NRA** | The `domain_name` of the file. Defaults to the store's primary address. |
+| **N18 audit settings** → **Internet address of the store according to what you submitted to the NRA** | The `domain_name` of the file. Until the tab is first saved, the box shows the store's primary address, and saving stores the shown value; from then on the box keeps it, and a later change of the primary domain does not change it. Only while nothing is stored does a generation take the primary address of that moment. A file already generated keeps the address it was written with. |
 | **N18 audit settings** → **UIN** | The NAP-issued e-shop number (`e_shop_n`). Required. |
 | **N18 audit settings** → **How to return the amount** | **By bank** / **By credit/debit card** / **Cash** / **Other**: the `r_paym` written on every reversal. |
 | **Virtual POS terminal number** (until 2026-11-13 titled **Terminal ID**) | One field per active payment provider whose NAP type (`n18_type`) is 2 or 4, labelled with the provider's name. A type-2 provider whose own settings hold a terminal ID shows it pre-filled and locked. The value feeds `pos_n` (see below). |
@@ -53,20 +53,20 @@ An agent can list, download, create and delete audit files (`n18AuditFiles`, `n1
 
 ### No fiscal-device settings
 
-There are no fiscal-device, operator or real-time reporting fields. Each sale's document number comes from the store's invoicing — see [[apps-n18-audit]].
+There are no fiscal-device, operator or real-time reporting fields. Each sale's document number is the order receipt's number — see [[apps-n18-audit-report-contents]].
+
+### Values with no box here
+
+The company registration number (`eik`) comes from the invoicing company details ([[settings-invoicing-issuer-block]]); the app asks for it in a **Company data** panel before the first generation ([[apps-n18-audit-generation]]). The e-shop type (`e_shop_type`) is always 1, the own-domain indicator ([[apps-n18-audit-file-values]]).
 
 ### Where `pos_n`, `trans_n` and `proc_id` come from
 
-- **`pos_n`** (every sale except a wallet-only one): the terminal ID the gateway returned with the payment, if any, otherwise the provider's **Virtual POS terminal number** box.
-- **`trans_n`**: CloudCart's own payment number, not the gateway's transaction ID.
-- **`proc_id`** (every sale except a wallet-only one), in this order: the provider's **Payment service provider ID** box when filled; otherwise CloudCart's built-in identifier for providers that have one (**myPOS: 700880**, the identifier of myPOS Limited); otherwise the provider's **Virtual POS terminal number**, as before.
-- A store that fills nothing keeps the old `proc_id` (the terminal number, repeated from `pos_n`), except myPOS, which now gets 700880; NAP had rejected such a myPOS file. To stop the repeat for another provider, enter its ID. The box was added on 2026-11-13.
-- Each provider's `n18_type` is a field of CloudCart's payment-provider catalogue. The code sets it only where a provider's registration ships with it: **4** for Revolut, iCard, PayPal credit & debit cards and SimplePay, **2** for Fusion Pay RO. For the others (CloudCart Pay, myPOS, Stripe, Borica Way4, …) the value is held only in the production catalogue; the `paym` of that provider's sales in a generated file shows it.
+How the terminal number, the transaction number and the provider ID of each sale are filled from these boxes, the gateway and CloudCart's built-in identifiers is on [[apps-n18-audit-file-values]].
 
 ## Related
 
 - [[apps-n18-audit]] — hub.
-- [[apps-fgo]] — Bulgarian invoicing (sister compliance integration).
+- [[apps-n18-audit-file-values]] — how the file's values are filled.
 - [[apps-szamlazz]] — Hungarian counterpart (Online Számla).
 - [[apps-smart-bill]] — Romanian counterpart (e-Factura).
 - [[orders]] — orders that trigger reporting.
@@ -89,26 +89,14 @@ ONLY `uin` is required (and only when `active = 1`). Everything else is optional
 
 The N18 Audit Settings view extends the standard app-settings layout with one extra tab — **List** — pointing at the generated-XML list (route `apps.n18_audit.list`). Save behaviour: after the merchant saves the Settings form, the platform pushes them straight to the List tab. The active-switch is hidden (`:show-active-button="false"`) — activation happens implicitly when `uin` is set and the merchant saves.
 
-### Adaptive box layout
-
-With 3 or fewer providers the **Virtual POS terminal number** and **Payment service provider ID** boxes open as an inline slide panel; with 4 or more, as a separate full-width panel.
-
 ### NAP registration is prerequisite, not in-app
 
-The merchant must register their e-shop with NAP via Annex 33 BEFORE installing this app. NAP issues the UIN — there's no in-app NAP registration workflow. For CloudCart Pay, the payment details Annex 33 asks for (provider, Merchant ID, virtual POS ID, receiving account) are on the **NRA declaration information** card ([[ccpay-onboarding-nra-declaration]]); for another provider they come from that provider.
+The merchant must register their e-shop with NAP via Annex 33 BEFORE installing this app. NAP issues the UIN — there's no in-app NAP registration workflow. What the form asks for (the e-shop's name and domain, the merchant's data, platform or own e-shop) is on [[apps-n18-audit-regulation]]; the filing itself is done in NAP's information system. For CloudCart Pay, the payment details Annex 33 asks for (provider, Merchant ID, virtual POS ID, receiving account) are on the **NRA declaration information** card ([[ccpay-onboarding-nra-declaration]]); for another provider they come from that provider.
 
 ### No sandbox / test mode
 
 There is no test mode. Generating a file submits nothing to NAP (the merchant uploads it), so files for past periods can be generated freely to check them.
 
-### Historical backfill IS supported
-
-The merchant can generate XML for any past month after installing — see [[apps-n18-audit]]. There's no time-of-installation restriction.
-
-### B2B-only stores
-
-Whether a B2B-only merchant falls under the **alternative regime for absentee payments** depends on their NAP registration; see B2B-only stores on [[apps-n18-audit]].
-
 ## Open questions
 
-- The `n18_type` of CloudCart Pay, myPOS, Stripe, Borica Way4 and the other providers without a registration file: held only in the production payment-provider catalogue. A development copy of the catalogue has CloudCart Pay 2, Borica Way4 2, myPOS 4 and Stripe 4; production is not confirmed.
+(none — the providers' `n18_type` question is on [[apps-n18-audit-file-values]])

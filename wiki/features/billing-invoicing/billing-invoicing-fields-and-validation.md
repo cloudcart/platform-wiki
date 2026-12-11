@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Profile → Billing → Invoice details → Fields & validation"
+nav_path: "User menu → Merchant profile → Invoice details → Fields & validation"
 route_name: admin.billing.invoicing
 route_path: /admin/billing/invoicing
 aliases: ["Invoice details fields", "Billing invoicing fields", "Invoicing validation messages", "InvoicingRequest"]
 tags: [billing, invoicing, fields, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -36,18 +36,22 @@ The side panel is a single form with these fields, ordered top to bottom:
 | Field | Required | What it does | Validation |
 |-------|----------|--------------|------------|
 | **Country** (`country`) | yes | Country of the invoiced entity. **Drives the rest of the form** — see [[billing-invoicing-country-driven-form]]. | `required`. Country list (full ISO list, searchable, flag-prefixed). |
-| **Company ID** (`company_id`) | yes | Local company-registration number. In BG = the EIK / Bulstat number (9 or 13 digits). Outside BG = whatever the local equivalent is. | `required\|eik`. The `eik` rule is **conditional** — it only enforces real EIK checks when `country = BG`. See [[billing-invoicing-eik-apis-lookup]]. |
+| **Company ID** (`company_id`) | in Bulgaria (see *Which rules apply where*) | Local company-registration number. In BG = the EIK / Bulstat number (9 or 13 digits). Outside BG = whatever the local equivalent is. | `required\|eik`. The `eik` rule is **conditional** — it only enforces real EIK checks when `country = BG`. See [[billing-invoicing-eik-apis-lookup]]. |
 | **VAT ID** (`vat`) | only if VIES says the country collects VAT | The EU VAT ID, in `<country-code><digits>` format. For BG this is the EIK digits with `BG` prefix (often left blank — the EIK is enough). | `vat_number`. Validated against EU VIES for EU countries; skipped for BG and Switzerland; skipped for non-VAT-collecting countries. See [[billing-invoicing-vat-vies-lookup]]. |
 | **Company or business name** (`company`) | yes | Legal name of the company / sole trader. Printed at the top of every CloudCart-issued invoice. | `required`. Locked (readonly) when auto-filled from a registry. |
 | **Address** (`address`) | yes | Full street address (street + number + city + postal code, as one free-text line). Printed below the company name on every invoice. | `required`. Locked (readonly) when auto-filled from a registry. |
 | **Materially Responsible Person** (`name`) — labelled "MOL" in BG | no (placeholder says "optional") | Person responsible for the company financially — typically the manager / director. Printed on the invoice. | No format validation; free text. Defaults to the merchant's own user name on first open. Note: the Smarty route's request marks this `required` — see "Required validation on save" below. |
 | **Email** (`email`) | yes | Where CloudCart sends the PDF invoice every time. Independent of the merchant's account login email. | `required\|email`. Defaults to the merchant's own user email on first open. |
 
+### Which rules apply where
+
+The **Invoice details** card on Merchant profile (`/admin/merchant`) and every Checkout panel save through the same Vue editor and its rules ([[billing-invoicing-vue-checkout-editor]]): Company ID and MOL are required only when Country is Bulgaria (Hungary has its own Company ID and VAT checks), and the EIK check runs only for Bulgaria. The stricter rules below belong to the old form at `/admin/billing/invoicing` only.
+
 ### Required validation on save (Smarty route)
 
 The Smarty `POST /admin/billing/invoicing` route enforces ALL of these as `required` regardless of country:
 
-- `company_id` — `required|eik` (even outside BG the merchant must provide a company identifier, and the `eik` rule runs on it).
+- `company_id` — `required|eik`: a value is required in every country, while the `eik` check itself only tests it when Country is Bulgaria.
 - `company` — legal name (`required`).
 - `address` — full address line (`required`).
 - `name` — the MOL field (`required`). Note: the UI placeholder says "MOL (optional)" but this route's validator marks it `required`; leaving it blank fails the save with a per-field error.

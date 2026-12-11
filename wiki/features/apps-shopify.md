@@ -7,16 +7,16 @@ aliases: ["Shopify", "Shopify Importer", "Migrate from Shopify"]
 tags: [apps, migration, shopify, import, competitor-platform]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 1
 ---
 # Shopify Importer
 
 ## Purpose
 
-**Shopify Importer** is a one-way migration tool from a **Shopify** store to CloudCart. The merchant configures credentials for their Shopify store; the app pulls in products and imports them into the merchant's CloudCart catalog.
+**Shopify Importer** is a one-way migration tool from a **Shopify** store to CloudCart. The merchant uploads the product CSV file exported from that store, and the app imports its products into the CloudCart catalog. It does not connect to the other store: there are no credentials.
 
-Compared to the more comprehensive [[apps-magento]] importer, Shopify is currently a **minimal flow** per the available translations: products only, no documented customer / category / variant migration. (Verify whether the actual implementation goes deeper than the lang file's brief description.)
+Compared to the more comprehensive [[apps-magento]] importer, this is a **minimal flow**: products with their variants, SKUs, barcodes, prices, quantities and images; no customers or orders.
 
 ## Where to find it
 
@@ -35,7 +35,7 @@ Description (`info.title`): "Shopify". Capabilities (`title.able_to` + `info.ins
 ### Configure (Header: "Shopify settings")
 Help text: *"Set up the settings below in order to configure correctly your online store with Shopify."*
 
-(Verify the exact credential fields the merchant must supply — Shopify Partner API key / admin API access token / store domain typically.)
+The settings form has an **Active** switch, a **File** upload for the CSV, and the switches **Publish as active**, **Publish as featured** and **Publish as new** for the imported products.
 
 ### What the merchant CANNOT do here
 - Migrate orders (per lang file, only products are documented).
@@ -53,15 +53,13 @@ The lang file (`/lang/en/shopify.php`) currently exposes only:
 - `header.setting` = "Shopify settings".
 - `title.able_to` = "With Shopify you will be able to:".
 
-The exact credential fields are not documented in the lang file — likely live in Smarty templates / older PHP controllers.
+The form's fields are listed under Configure above; the CSV format is under How it works.
 
 ## Business rules
 
 ### Import-only model
 Like [[apps-magento]], Shopify Importer is one-way. After import, CloudCart is the master; Shopify is not modified.
 
-### Limited scope per documentation
-Current lang strings suggest products-only import (no customers / orders / categories). May expand in future.
 
 ### Permission
 Standard apps permission scope.
@@ -70,7 +68,7 @@ Standard apps permission scope.
 
 ### CSV upload — not an API connection to Shopify
 
-The Shopify importer is a **file upload**, not an API integration. The merchant exports their catalog from Shopify as the standard CSV file (Products → Export from the Shopify admin), then uploads it here. There is no Shopify store URL, API key, or access token field — that whole credential model does not exist for this app. The settings form has exactly two inputs: an **Active** toggle and a **File** upload (the file field reuses the WooCommerce label).
+The Shopify importer is a **file upload**, not an API integration. The merchant exports their catalog from Shopify as the standard CSV file (Products → Export from the Shopify admin), then uploads it here. There is no store URL, API key or access token field. Besides the **Active** switch and the **File** upload, the form has the three publish switches (active, featured, new).
 
 ### CSV columns mapped by index — standard Shopify export format
 

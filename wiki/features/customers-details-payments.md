@@ -7,7 +7,7 @@ aliases: ["Customer payments", "Customer transactions", "Payment history", "Пл
 tags: [customers, payments, transactions]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 8
 ---
 # Customer payments
@@ -30,7 +30,7 @@ From [[customers-details]] → **Payments** tab. The route is `/admin/customers/
 
 Sorting is fixed at ID descending (newest first) — see Business rules.
 
-The merchant **cannot** issue a refund, re-attempt a failed payment, edit a transaction record, or mark a payment paid here — every one of those happens on the order's edit page.
+The merchant **cannot** issue a refund, re-attempt a failed payment, edit a transaction record, or mark a payment paid here — every one of those happens on the order's edit page. The tab lists transactions only: a customer's saved cards are not shown here or anywhere else in the admin; the customer sees them at the checkout's payment step ([[checkout-step-payment]]).
 
 ## Settings & fields
 

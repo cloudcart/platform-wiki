@@ -7,7 +7,7 @@ aliases: ["Blog list module", "Blog listing block", "Blog feed block", "Моду
 tags: [design, modules, page-builder, blog, marketing]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ The **Blog list** block renders a paginated list of the store's blog articles in
 
 ## Where to find it
 
-Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** → pick **Blog list** from the block picker.
+Open a Dynamic page in [[marketing-landing-pages]] → in a column click **+ Add new widget** (*+ Добави нов модул*) → pick **Blog list** from the block picker.
 
 > **Status note.** The module class (the platform code) and the settings template (`blog-list.tpl`) are both implemented in the codebase, but the entry in the page-builder module registry is currently **commented out** (annotated `//@todo 50-60% ready`). At the time of writing the block does NOT appear in the picker — track this against the current production state. (verify)
 
@@ -45,9 +45,9 @@ Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** →
 | `enabled` | toggle | `bool` | `true` | Master on/off. Hidden when the module class returns `canDisable == false`. |
 | `per_page` | number | `int:2,50` | 10 | Articles per page in the listing. |
 
-### Save / Reset / Cancel
+### Saving the block
 
-Page-builder side panel — see [[marketing-landing-pages]] for the builder's save flow.
+The block's settings open in a modal with **Откажи** (*Cancel*) and **Запази** (*Submit*). **Запази** puts the change on the canvas, which is auto-saved as a draft until **Публикувай** — see [[landing-pages-builder-rules]].
 
 ## Business rules
 

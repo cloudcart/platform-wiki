@@ -5,7 +5,7 @@ aliases: ["Product business rules", "Product publish rules", "Product hidden vs 
 tags: [entity, catalog, products, rules, validation, plan-gates]
 plan_gates: ["products", "bundles"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -36,7 +36,7 @@ Even a "simple" product with no merchant-defined variant parameters gets exactly
 
 ### Publish requires at least one category
 
-A product cannot be `active = yes` without `category_id` set; the save rejects the publish. Drafts can exist without a category. The Bulk Publish action on [[products-products]] detects category-less drafts in the selection and forces the merchant to pick a category in a popup before proceeding.
+A product cannot be published without `category_id`. The editor asks for a main category on every save, published or not; a product without one exists only as a draft from the Add product popup, a copy or an import. Bulk **Publish** ([[products-bulk-actions]]) skips category-less products.
 
 ### Maximum 3 variant parameters per product
 
@@ -73,12 +73,9 @@ A low-stock `threshold` is **only allowed when `tracking = yes`**; otherwise sav
 
 When the merchant edits `url_handle`, the previous handle is recorded as a redirect entry. The storefront then serves a permanent redirect from the old URL to the new one, so search engines and bookmarked links keep working. See [[seo-redirect]].
 
-### Bundle: `individual_price` controls live vs fixed pricing
+### Bundle: `individual_price` follows the pricing mode
 
-A Bundle product (`type = bundle`) uses `individual_price = yes/no`:
-
-- `yes` → price is the **SUM of its children's current prices** (live; reacts as children change).
-- `no` → the bundle has its own **fixed bundle-level price** independent of children.
+A Bundle product (`type = bundle`) has `individual_price = 1` when it is priced in **Percent** mode (the products' prices minus a percent, recalculated whenever a product's price in it changes) and `0` in **Price** mode (a typed total, or the sum of per-item prices when an item has **Change product price** on). See [[bundles-list-pricing]].
 
 A Bundle doesn't own variants in the traditional sense — see [[product-entity-relationships]] + [[inventory-bundle-stock]].
 
@@ -99,7 +96,7 @@ The `physically` value in product-search and showcase filters is a **filter alia
 
 ### `sale` field is legacy
 
-Every product save writes `sale` as No, so it always reads No, also as the Admin GraphQL `sale` flag and filter. It says nothing about discounts: the storefront sale price and the smart-collection **Sale** rule come from active [[discount|Discount]] rows (see [[smart-collection-entity-discount-link]]).
+Every product save writes `sale` as No, so it always reads No, also as the Admin GraphQL `sale` flag and filter. Everything "on sale" reads active [[discount|Discount]] rows instead (discount and the product's entry both inside their dates): the sale price and badge, the listing's On sale chip (`?sale=1`), the Product showcase's Sale option, the Products-on-sale row and the smart-collection **Sale** rule ([[smart-collection-entity-discount-link]]).
 
 ### SEO Spinner cap frees up immediately on soft-delete
 
@@ -115,7 +112,6 @@ Products created via importers (CSV, XML, JSON, ERP integrations) carry `app_imp
 - [[products-bulk-actions]] — bulk publish + the category-required popup.
 - [[products-variants-matrix]] — where the 3-parameter and 500-variant caps surface.
 - [[settings-cart]] — `order_status_for_quantity_decrease` + `product_threshold` settings.
-- [[marketing-discounts]] — where merchants manage discounts now (replacing the legacy `sale` field).
 
 ## Related
 
@@ -126,7 +122,6 @@ Products created via importers (CSV, XML, JSON, ERP integrations) carry `app_imp
 - [[product-entity-side-effects-and-api]] — what fires when rules pass.
 - [[variant]] — the per-SKU record carrying SKU / barcode / price / quantity.
 - [[bundle]] — bundle-type Product.
-- [[discount]] — modern replacement for the legacy `sale` field.
 - [[plan-gates]] — `products` / `bundles` count caps.
 - [[seo-redirect]] — 301 redirects on URL-handle change.
 - [[inventory-tracking]] / [[inventory-decrement-timing]] / [[inventory-oversell]] / [[inventory-bundle-stock]] — stock semantics.

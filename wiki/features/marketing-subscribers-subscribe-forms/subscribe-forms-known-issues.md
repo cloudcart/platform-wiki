@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Subscribers → Subscribe Forms → Known issues"
+nav_path: "Marketing → Campaigns → Popup forms → Known issues"
 route_name: ""
 route_path: ""
 aliases: ["Subscribe forms limitations", "Subscribe forms missing features", "No pixel events on subscribe form", "No A/B testing on subscribe forms", "No CAPTCHA on subscribe form", "Subscribe form known issues", "Ограничения на формите за абонамент"]
 tags: [marketing, subscribers, forms, known-issues, limitations, analytics, security, storefront]
 plan_gates: ["subscriber_forms"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -76,11 +76,11 @@ Workaround: wire it via [[settings-hooks]] (the `subscriber.created` webhook fir
 | **Already-subscribed visitors** | YES | `displayForAll` — hide from identified subscribers (default) OR keep showing. |
 | **Per-device visibility** (only mobile / only desktop) | NO | Per-device *styling* exists (see [[subscribe-forms-layout]]), but no toggle to hide on one device. (verify) |
 | **Per-language / per-locale** | NO | No locale-targeting toggle. |
-| **Per-customer-group / per-tag** | NO | No customer-group filter on the form. (verify) |
+| **Per-customer-group / per-tag** | NO | The form record has no customer-group, tag or logged-in field; its audience switches are `displayForAll` and `cookies_consent` only. |
 | **Per-geo / per-region** | NO | No GeoIP-based gate. |
 | **Time-of-day / day-of-week scheduling** | NO | Gate by date only by manually toggling `active` on [[subscribe-forms-list]]. |
 | **After-N-page-views (frequency cap)** | NO | Only frequency cap is the binary per-form dismissal cookie (`popup-subscription-displayed_<form-id>`). |
-| **Per-page-type** (cart, product, checkout, homepage) | NO | URL-only — no page-type axis; enumerate URLs or prefixes. (verify) |
+| **Per-page-type** (cart, product, checkout, homepage) | NO | URL-only — no page-type axis; list the addresses, with `*` for any part ([[subscribe-forms-builder]]). |
 
 ### Trigger gaps — only 3 trigger types supported
 
@@ -139,5 +139,3 @@ Deleted forms stop being served, but the form record plus its `submitted` / `vie
 ## Open questions
 
 - Whether tablet truly inherits desktop position or has its own breakpoint. (verify)
-- Per-customer-group / per-tag visibility — confirmed absent in the builder UI, but worth re-checking against the form record schema for an undocumented field. (verify)
-- Per-page-type axis — confirmed targeting is URL-only, but the storefront module might expose route-name awareness that the builder doesn't surface. (verify)

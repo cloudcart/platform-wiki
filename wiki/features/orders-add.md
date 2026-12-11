@@ -7,7 +7,7 @@ aliases: ["Add order", "Manual order", "New order", "Phone order", "Manual order
 tags: [orders, manual, smarty, draft]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 10
 ---
 
@@ -57,6 +57,7 @@ The cross-cutting rules that hold across every aspect of the manual-order flow:
 - **Always starts in draft state** — `is_draft = 1`. Invisible to the customer, fires no notifications, decrements no stock. See [[orders-add-draft-state]].
 - **Customer is mandatory** — no "guest manual orders". A brand-new customer can be created inline via **+ Add customer**. See [[orders-add-customer]].
 - **Address — saved or new.** The address dropdown lists the customer's saved addresses. If they have none, the merchant creates one through a slide-out panel that opens **over** the order panel; the created address is saved to the customer's profile too. See [[orders-add-address-handling]].
+- **No billing address at creation.** The panel takes only the delivery target; the order is created without a billing address. It is added afterwards on the order page with **Choose existing address** or **Add address** in the billing block ([[orders-details-addresses]]). No control copies the shipping address into billing.
 - **Transaction wrapping.** The entire save is wrapped in a DB transaction — if any step fails (invalid customer reference, office-code parse error, tax setup error), the whole creation rolls back. See [[orders-add-validation-save]].
 - **No JSON-API v2 endpoint.** Orders cannot be created via the API. See [[orders-add-no-api]] for the rationale.
 - **Permission.** Standard orders permission scope. To create a customer inline, the merchant also needs the customers create permission.

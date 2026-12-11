@@ -7,7 +7,7 @@ aliases: ["Product listing module", "productsListing module", "product.listing",
 tags: [design, modules, products, listing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-The **Product listing** module (instance name `productsListing`, type `product.listing`) is a SIBLING of the `filters` module — it holds the pagination, sort, and price-range defaults for the storefront product-listing pages on themes that ship a separate listing module. On most modern themes the same job has migrated to the [[design-module-product-filters]] module; older themes still expose `productsListing` as the canonical settings card. Tuning this module controls the same listing pages (category, search, vendor, smart collection) but with a smaller field set.
+The **Product listing** module (instance name `productsListing`, type `product.listing`) is a SIBLING of the `filters` module — it holds the pagination, sort, and price-range defaults for the storefront product-listing pages on themes that ship a separate listing module. On the built-in themes the job is done by the [[design-module-product-filters]] module; none of them declares `productsListing`. Tuning this module controls the same listing pages (category, search, vendor, smart collection) but with a smaller field set.
 
 ## Where to find it
 
@@ -57,21 +57,16 @@ Only themes that declare a `productsListing` instance in their theme JSON expose
 
 | Scenario | Message |
 |----------|---------|
-| Save success | *"Module successfully edited"* |
-| Reset success | *"Module successfully reset"* |
-| Reset confirmation | *"Are you sure you want to reset this module?"* |
+| Save success | *"Widget successfully edited"* |
+| Reset success | *"Widget successfully reset"* |
+| Reset confirmation | *"Are you sure you want to reset this widget?"* |
 | `per_page` out of range | Field-level integer-range error |
 | `per_page_options` length out of 2-10 | Field-level array-length error |
 | `order_by` value not in enum | Field-level enum error |
 
 ## All themes vs theme-specific
 
-| Theme | `productsListing` instance present | Notes |
-|-------|-----------------------------------|-------|
-| a theme that ships it, `themex`, another custom theme | NO | Replaced by `product.filters` |
-| Older `delicious`, `happydreams`, similar | YES | Card visible; sole listing-settings module |
-
-Themes that ship BOTH (`filters` AND `productsListing`) are rare; if present, treat `filters` as authoritative and `productsListing` as the legacy duplicate.
+No built-in theme declares a `productsListing` instance: every theme, `delicious` and `happydreams` included, sets its listing pages on **Product Catalog Settings** ([[design-module-product-filters]]), whose sort options include **Ръчно сортиране** (manual sort, see [[design-module-product-filters-sorting]]). The card described here appears only where a theme still declares it.
 
 ## Business rules
 

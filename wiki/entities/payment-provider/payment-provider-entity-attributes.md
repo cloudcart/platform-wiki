@@ -4,7 +4,7 @@ nav_path: "Entity → Payment Provider → Attributes"
 aliases: ["Payment Provider fields", "Payment Provider attributes", "Payment Provider schema", "Payment Provider configuration fields"]
 tags: [entity, payments, payment-providers, integrations, fields, settings]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 1
 ---
 
@@ -38,7 +38,7 @@ The verbatim attribute catalogue for the [[payment-provider|Payment Provider]] e
 | **Discount** | Flat / percent / free-shipping | Optional incentive applied when the customer picks this provider (e.g., -2% when paying with CloudCart Pay). |
 | **Surcharge / fee** | Flat / percent | Optional fee added when the customer picks this provider (e.g., +1.50 BGN for COD). |
 | **Save Customer Card** | yes / no (per mode) | For tokenizing providers (Stripe, Borica Way4, CloudCart Pay, etc.) — controls whether the customer's card is stored on the gateway vault for one-click repeat purchases. Only applies to signed-in customers, never guests. See [[payment-provider-tokenization-3ds]]. |
-| **Authorization mode** | `auto-capture` / `authorize-then-capture` | For providers that support pre-auth (Borica Way4, Stripe with capture-later, Klarna). Gated by the `authorize_payment` plan-feature — see [[payment-provider-entity-plan-gating]]. |
+| **Authorize payment** (`authorize_payment`) | empty = Disabled (charge at once) / `auto` = Automatic capture (two-step, captured on shipping) / `manual` = Manual capture (two-step, captured from the order) | For BORICA Way4, BT ePOS, DSK Bank, Monri and Raiffeisen. Gated by the `authorize_payment` plan-feature — see [[payment-provider-entity-plan-gating]]. |
 | **3DS** | enforced / issuer-driven / N/A | Set by the provider and card-network rules — most BG bank gateways enforce 3DS 2.x mandatorily; global multi-currency gateways defer to the issuer. The merchant cannot disable it. |
 | **Webhook callback URL** | The URL the merchant pastes into the gateway's portal | Provider-side configuration — the merchant copies this from the CloudCart settings page and pastes into the gateway's onboarding form so the gateway can POST payment results back. See [[payment-provider-confirmation]]. |
 | **Currency support** | Provider-specific | Set by the gateway's commercial scope: BG bank gateways = BGN / EUR; global card gateways = 100+ currencies; BNPL = domestic-currency-only. Not validated at save time — see [[payment-provider-entity-plan-gating]] for the currency-mismatch failure mode. |

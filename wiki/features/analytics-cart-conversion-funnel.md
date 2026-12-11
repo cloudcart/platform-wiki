@@ -3,11 +3,11 @@ type: feature
 nav_path: "Analytics → Conversion Funnel"
 route_name: analytics
 route_path: /admin/analytics
-aliases: ["Conversion Funnel", "Cart conversion funnel", "Поведенческа фуния", "Фуния за реализация"]
+aliases: ["Conversion Funnel", "Cart conversion funnel", "Поведенческа фуния", "Фуния за реализация", "Конверсионна фуния"]
 tags: [analytics, ccanalytics, cart, conversion-funnel]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-27
+updated: 2026-11-18
 source_count: 7
 ---
 # Conversion Funnel
@@ -46,11 +46,13 @@ Box `key: "cart-conversion-funnel"`, `type: "funnel"` — the only Analytics box
 
 ### Funnel stages
 
+The box title is **Conversion Funnel** (BG *„Конверсионна фуния“*).
+
 | Stage | Label EN | Label BG | What it measures |
 |-------|----------|----------|------------------|
-| 1 | Cart | Кошница | Unique visitors who added at least one item to the cart in the period. |
-| 2 | Initiated Checkout | Започната поръчка | Unique visitors who advanced to the checkout page. |
-| 3 | Orders | Поръчки | Unique visitors who completed an order whose status is in the merchant-selected list (see [[analytics]] or settings for status selection). |
+| 1 | Cart | Кошница | Distinct carts with at least one add-to-cart, counted per hour (below). |
+| 2 | Initiated Checkout | Започната поръчка | Distinct carts that opened the checkout, counted per hour (below). |
+| 3 | Orders | Поръчки | Orders whose status is in the merchant-selected list (see [[analytics]] or settings for status selection). |
 
 ### Device groups (selectable in the box header)
 
@@ -89,7 +91,7 @@ Stages 1 and 2 draw from the same cart-analytics data as the Abandoned boxes, re
 
 Stages 1 and 2 are NOT raw visitor counts — they are **deduplicated carts** per hourly bucket:
 
-- **Stage 1 (Cart)** — distinct carts that had at least one add-to-cart in the period. A shopper who adds many items to the same cart in the same hour is counted **once**; a new cart in a later hour is a second count.
+- **Stage 1 (Cart)** — distinct carts that had at least one add-to-cart in the period. A shopper who adds many items to the same cart in the same hour is counted **once**; the same cart active again in a later hour is counted again in that hour, so a period's figure is the sum of the hourly counts.
 - **Stage 2 (Initiated Checkout)** — distinct carts that reached the checkout page. This fires the moment the **checkout page loads** (route `checkout`), NOT when the shopper clicks "Continue to checkout" in the cart drawer. So a shopper who lands on checkout from any entry point (cart, deep-link, abandoned-cart restore email) counts toward Stage 2 — even with no add-to-cart in the period.
 - **Stage 3 (Orders)** — count of orders matching the merchant's selected statuses, counted from the moment the order is created (regardless of later status changes).
 

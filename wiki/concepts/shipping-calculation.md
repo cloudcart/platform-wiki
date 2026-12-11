@@ -3,7 +3,7 @@ type: concept
 aliases: ["Shipping calculation", "Shipping cost", "Delivery cost", "Shipping rate", "How shipping is calculated", "Доставка", "Цена за доставка", "Изчисление на доставка", "Калкулация на доставка"]
 tags: [shipping, checkout, geo, couriers, omniship, concepts]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -11,7 +11,7 @@ source_count: 1
 
 ## Definition
 
-**Shipping calculation** is the platform-wide pipeline that decides — for every customer cart at checkout — which shipping methods are *available*, what each one *costs*, and which one is *pre-selected*. The platform takes the customer's **shipping address**, the cart's **subtotal + total weight + product categories + payment method + customer group**, then walks every method from [[settings-shipping]] through a cascade: active toggle → geographic gating → rate-model quote → category-rate split → COD surcharge → allowed-payment filter → customer-group filter → discount + Cart Rule layer → persist on cart/order.
+**Shipping calculation** is the platform-wide pipeline that decides — for every customer cart at checkout — which shipping methods are *available*, what each one *costs*, and which one is *pre-selected*. The platform takes the customer's **shipping address**, the cart's **subtotal + total weight + product categories + payment method**, then walks every method from [[settings-shipping]] through a cascade: active toggle → geographic gating → rate-model quote → category rate → COD surcharge → allowed-payment pairing → category, COD-only and pickup-point gates → discount + Cart Rule layer → persist on cart/order. A product line whose **Requires shipping** is off still counts in the cart value and weight the prices are worked out from, but not in the category rate or a category's shipping restriction ([[shipping-calc-rate-models]]).
 
 The merchant's mental model: **"I configure WHO ships (the methods), WHERE they ship to (the geo zones), and HOW they price (the rate table OR the carrier's quote)."** The customer picks one of the matching options. Free-shipping promotions layer on top via [[marketing-discounts-shipping]]; partial-shipping overrides ("10 % off shipping") only exist through [[apps-cart-rules]].
 
@@ -25,10 +25,10 @@ This concept is split into 8 aspect pages. The Assistant should drill into the a
 - [[shipping-calc-geo-gating]] — Step 2 of the cascade; `target = restofworld` vs `geo_zone`; the 11 zone rule types; polygon point-in-polygon test; spherical-law-of-cosines distance check; country normalization to ISO.
 - [[shipping-calc-carrier-integrations]] — the `getQuotes` live-API path; per-carrier behaviour (Econt pallets / weight cap, DPD Bulgaria delivery channels / EUR insurance, BoxNow locker-only, Cargus re-quote on payment switch); multi-currency FX conversion.
 - [[shipping-calc-rate-card-fields]] — the per-channel "Delivery price calculation" select and **the fields each type reveals** (processing fee, minimum-order-value for free delivery + free-service selects, the `fixed_*` rate tables, the fallback-price switch, the per-category sub-table) + which of the six types each courier offers.
-- [[shipping-calc-cascade]] — the full Step 1–8 checkout cascade; active → geo → rate → category → COD → allowed-payment → customer-group → present; zero-match debug checklist; auto-select-if-only-one rule.
+- [[shipping-calc-cascade]] — the full Step 1–8 checkout cascade; active → geo → rate → category rate → COD → allowed-payment → category / COD-only / pickup-point gates → present; zero-match debug checklist; auto-select-if-only-one rule.
 - [[shipping-calc-cod-surcharge]] — COD surcharge mechanics; custom methods (flat fee) vs. carrier integrations (carrier-quoted); the 10,000 BGN COD cap for BG carriers; re-quote on payment-method switch.
 - [[shipping-calc-discounts-rules]] — free-shipping discount with `order_over` vs. `$0` rate row; one-shipping-discount-per-cart cap; [[apps-cart-rules]] and their one shipping action, Free shipping; the order among free-shipping sources.
-- [[shipping-calc-persistence]] — how the chosen method + quote is saved to `cart_shipping_quotes`, copied to the order at checkout, frozen on the order, and re-quoted via the order-detail "Recalculate shipping" action.
+- [[shipping-calc-persistence]] — how the chosen method + quote is saved to `cart_shipping_quotes`, copied to the order at checkout, frozen on the order, and re-quoted when an order edit changes what the price depends on (there is no "Recalculate shipping" button).
 
 ## Why it matters to the merchant
 
@@ -37,19 +37,11 @@ Shipping is one of the few systems where misconfiguration silently breaks the st
 - **The cascade is silent.** A method that fails ANY gate simply *disappears* from checkout — no on-screen explanation, no log entry. The debug procedure on [[shipping-calc-cascade-zero-match-debug]] is the first port of call for "why don't I see Econt at checkout?".
 - **Per-method scope is a single value.** Each method has ONE geographic scope (whole world OR one geo zone) and ONE rate model. To offer the same carrier at different prices in different regions, the merchant creates MULTIPLE methods — see [[shipping-calc-geo-gating]].
 
-The other recurring pitfalls are each owned by a sub-page: free shipping is never a global setting (`$0` rate row OR `order_over` discount, see [[shipping-calc-discounts-rules]]); carrier-integration pricing is opaque and merchant-uneditable (see [[shipping-calc-carrier-integrations]]); the quote freezes on the order and only the "Recalculate shipping" action re-quotes it (see [[shipping-calc-persistence]]); and percentage/fixed shipping overrides like "10 % off shipping over 50 BGN" require [[apps-cart-rules]], not Discounts.
+The other recurring pitfalls are each owned by a sub-page: free shipping is never a global setting (`$0` rate row OR `order_over` discount, see [[shipping-calc-discounts-rules]]); carrier-integration pricing is opaque and merchant-uneditable (see [[shipping-calc-carrier-integrations]]); the quote is saved on the order and re-quoted only by the order edits that change what it depends on, unless its padlock keeps it (see [[shipping-calc-persistence]]); and percentage/fixed shipping overrides like "10 % off shipping over 50 BGN" require [[apps-cart-rules]], not Discounts.
 
 ## Scope
 
-What this concept covers (across the 8 sub-pages):
-
-- The five rate models + rate-row table semantics + category-rate split.
-- Geographic gating (zone, polygon, distance, post-code, country lookup).
-- Carrier-integration `getQuotes` mechanics + per-carrier behaviours + multi-currency FX.
-- The full 8-step checkout cascade + zero-match debug procedure.
-- COD surcharge mechanics + BG 10,000 BGN cap.
-- Free-shipping discount vs. `$0` rate row + Cart Rules overrides.
-- Quote persistence on cart / order + re-quote pattern.
+What this concept covers: the sub-pages listed above.
 
 What it does NOT cover:
 
@@ -76,14 +68,12 @@ The full application-surface catalogue is on each sub-page; the cross-cutting to
 - [[settings-boxes]] — package dimensions feeding volumetric carrier quotes.
 - [[checkout-flow]] — customer-facing screen.
 - [[orders-shipping-waybill]] — downstream waybill issuance.
-- [[orders-details]] — order detail with frozen shipping line + "Recalculate shipping".
+- [[orders-details-shipping-price]] — the shipping price on a placed order, its padlock and what recalculates it.
 - [[order-processing-pipeline]] — fulfillment side-effects fire here.
 
 ## Related
 
-- The pages under "Where it applies" above.
 - [[settings-geo-zones]] — geographic gating zones.
-- [[geo-polygons-settings-main-new]] / [[settings-geo-distances]] — polygon + radius zones.
 - [[shipping-provider-mechanism]] — structural provider abstraction.
 - [[geo-targeting]] — concept covering polygon + distance + zone rule semantics across the platform.
 - [[multi-currency]] — FX-rate sourcing for carrier-billed currency conversion.
@@ -92,9 +82,8 @@ The full application-surface catalogue is on each sub-page; the cross-cutting to
 - [[apps-cart-rules]] — shipping overrides beyond discounts.
 - [[apps-econt]] / [[apps-dpdbulgaria-speedy|Speedy]] / [[apps-boxnow]] / [[apps-cargus]] / [[apps-sameday]] / [[apps-dhl]] / [[apps-dhlexpress]] — carrier integrations.
 - [[apps-shipping-hours]] — delivery-time-slot promises.
-- [[customers-custom-groups]] — per-customer-group restrictions.
 - [[order-totals-pipeline]] — where the shipping quote lands in the total (stage 4, after goods discounts + VAT-on-goods; COD/payment fee rides here).
 
 ## Open Questions
 
-None — all previously-flagged items resolved or distributed to sub-pages. The two open items from the pre-split version (multi-package / split shipments, per-product shipping surcharge) are recorded on [[shipping-calc-rate-models]] and [[shipping-calc-carrier-integrations]] respectively.
+None.

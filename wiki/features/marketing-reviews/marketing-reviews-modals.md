@@ -7,7 +7,7 @@ aliases: ["Review detail modal", "Review answers modal", "Add new review modal",
 tags: [marketing, apps, reviews, modals, ui]
 plan_gates: ["product_reviews_added_rating"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -21,7 +21,7 @@ The Reviews page hosts THREE distinct modals, all driven from the same row but v
 
 ## Where to find it
 
-Sidebar → **Apps** → **Product Reviews** → **Reviews** tab. From a table row:
+Sidebar → **Marketing** → **Apps** → **CloudCart Reviews** → **Reviews** tab. From a table row:
 
 - Click the **Comment** text → opens the **Detail (rating + comment)** modal.
 - Click the **speech-bubble icon** with the answer count badge → opens the **Answers** modal.
@@ -88,7 +88,7 @@ The API always receives a fully-qualified timestamp regardless of the merchant's
 
 ### Per-feature gate banner inside the Add new review modal
 
-When the **`product_reviews_added_rating`** plan-feature is not currently available (e.g. quota exhausted), the modal shows a `CcHelpBox` banner at the top with `type="danger"` and label *"Paid feature"* + the underlying feature mapping + name. The fields below the banner are disabled until the merchant clicks the unlock CTA inside the help-box (which fires `@finalize → handleEnableFeature(index)` and mutates the local `application.features[index].current = true` so the form unlocks IN-PLACE without a page reload). If multiple required features are pending, ONE help-box banner is rendered per feature. Full plan-cap semantics: [[marketing-reviews-plan-cap]].
+When the **`product_reviews_added_rating`** plan-feature is not on the store's plan, the modal shows a `CcHelpBox` banner at the top with `type="danger"` and label *"Paid feature"* + the underlying feature mapping + name. The fields below the banner are disabled until the merchant clicks the unlock CTA inside the help-box (which fires `@finalize → handleEnableFeature(index)` and mutates the local `application.features[index].current = true` so the form unlocks IN-PLACE without a page reload). If multiple required features are pending, ONE help-box banner is rendered per feature. Full plan-cap semantics: [[marketing-reviews-plan-cap]].
 
 ## Business rules
 
@@ -119,4 +119,5 @@ The create modal, the detail modal, and the answers modal are ALL reused inside 
 
 ## Open questions
 
-- 📡 **Manual-add bypass of `product_reviews_added_rating` quota.** When the merchant manually adds a review while at the cap, does the backfill consume quota or is it exempt? (verify)
+
+None.

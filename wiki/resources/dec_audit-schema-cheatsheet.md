@@ -31,7 +31,7 @@ The XML file is wrapped in `<audit>` — "Стандартизиран одит�
 
 ## Order body — `<order>` → list of `<orderenum>`
 
-Each fulfilled (paid + delivered) order in the reporting month is a `<orderenum>` element with these fields:
+Each sale of the reporting month (the selection rules are on [[apps-n18-audit-report-contents]]) is a `<orderenum>` element with these fields:
 
 | Field | Documentation |
 |---|---|
@@ -109,7 +109,7 @@ Per Ordinance H-18/2006 article 52т:
 ## Related
 
 - [[apps-n18-audit]] — the CloudCart app that produces files in this schema.
-- [[apps-n18-audit-settings]] — settings that drive `eik`, `e_shop_n`, `domain_name`, `paym`-mapping, `r_paym` default.
+- [[apps-n18-audit-settings]] — settings that drive `e_shop_n`, `domain_name`, `r_paym`, `pos_n` and `proc_id`; `eik` comes from the invoicing company details and `e_shop_type` is always 1 ([[apps-n18-audit-file-values]]).
 - [[orders-receipt]] — per-order receipts are what get aggregated into the monthly Annex 38 audit XML.
 - [`naredba-n18-alt-rezhim.txt`](naredba-n18-alt-rezhim.txt) — focused ordinance extract (Чл. 52о–52у + Приложения 33 и 38); grep `^Чл\. 52т\.` for the file-submission obligation and `^Приложение № 38` for the schema's regulatory anchor.
 - [`dec_audit.xsd`](dec_audit.xsd) — the original schema (Windows-1251).

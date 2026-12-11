@@ -7,7 +7,7 @@ aliases: ["Segment editor operators", "Segment editor value controls", "Segment 
 tags: [marketing, segments, editor, operators, value-controls]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -27,8 +27,7 @@ Inside any condition row in the Segment editor modal, between the condition pick
 
 - **Pick the operator** — see the operator table below.
 - **Enter or pick the value** — see the value-control table below.
-- **Switch the City picker scope** by first picking a Country in a parent / sibling Country condition.
-- **Combine cascading dropdowns** for Device type (Type → Manufacturer → Model) and Subscriber custom field (Field → Option).
+- **Fill cascading pickers** — City after Country, Device type → Manufacturer → Model, custom Field → Option.
 
 ## Settings & fields
 
@@ -57,6 +56,7 @@ The operator-select control offers no clear button — the operator is always on
 | **Channel** (`subscriber.channel`) | Multi-select tags: Email / Phone / WebPush. (Messenger is currently commented out.) |
 | **Channel verified** (`subscriber.channel.verified`) | Single-select with one option "Verified" (no clear — value is always `1`). |
 | **Verified email / channel identifier substring** | Text input. |
+| **Subscribed by form** (`subscriber.from_form`, *Абониран от форма*) | Multi-select of the store's subscribe forms, shown by name; the segment keeps each form's id, so the condition text follows a later rename. |
 | **Date** (`date`) | Single date picker (emits `YYYY-MM-DD`). |
 | **Date interval** | Number input (0+) + interval-type select (Minutes / Hours / Days). When operator is `before_more_than` the labels read "Minutes ago / Hours ago / Days ago"; on `in_last` it is just "Minutes / Hours / Days". |
 | **Membership expiration** | Number + (Hours / Days) only. Same "ago" suffix logic as date interval. |
@@ -65,20 +65,20 @@ The operator-select control offers no clear button — the operator is always on
 | **Order last** / **Last comment** | Single-select with one option "Last" (no clear). |
 | **Country** (`country`) | Multi-select country picker (`CcCountries`). |
 | **City** (`country.region`) | Multi-select cities — **depends on the parent Country condition**: until at least one country is picked, the city picker is disabled and the search API is country-filtered. |
-| **Customer** | Multi-select autocomplete against `/admin/api/core/customers/autocomplete` — shows `<full_name> (<email>)`. |
-| **Products / Categories / Vendors** | The rich `CcProductsFilter` component with filter-type (Product / Category / Vendor), an in-filter operator (in / not_in mapped to `=` / `<>`), and a multi-select against `/admin/api/core/products/search` (or vendors / categories). Hidden when operator is `any`. |
-| **Page** (`page` / `membership`) | Multi-select tag-mode against `/admin/api/core/pages/search` (with `filter[private]=1` for membership pages). Hidden when operator is `any` for membership. |
-| **Browser**, **OS** | Multi-select tag-mode against `/admin/api/core/browser/search` / `/admin/api/core/os/search`. Hidden when operator is `any`. |
-| **Device type** | Three cascading dropdowns: **Type** → **Manufacturer** → **Model**. Manufacturer is disabled until a Type is picked; Model is disabled until a Manufacturer is picked. APIs: `/admin/segments/autocomplete/device-type`, `/admin/segments/autocomplete/device-manufacturer`, `/admin/segments/autocomplete/device-model`. |
-| **Subscriber custom field** | Two dropdowns: **Field** (against `/admin/segments/autocomplete/custom-fields`) → **Option** (against `/admin/segments/autocomplete/custom-fields-options` filtered by field id). Option is disabled until a field is picked. See [[marketing-subscribers-custom-fields]]. |
-| **Tag** (`tag`) | Tag picker — uses `/admin/autocomplete/customer-tags` (customer tag) by default; if the parent mapping includes `product_tag` the API switches to `/admin/api/core/product-tags/search`. |
-| **UTM source / medium / campaign** | Tag picker against `/admin/autocomplete/order-meta` with the corresponding `filter[parameter]` (`utm_source` / `utm_medium` / `utm_campaign`). |
-| **Order status** | Tag picker against `/admin/api/core/settings/statuses/order`. |
-| **Payment** | Tag picker against `/admin/payment-providers` — filtered client-side to only providers that are both `active = yes` AND `installed = true`. |
-| **Shipping** | Tag picker against `/admin/api/shipping/search`. |
-| **Discount** | Tag picker against `/admin/api/core/discounts/search`. |
-| **Customer group** | Tag picker against `/admin/api/core/customer-groups/search`. |
-| **Vendor** (standalone) | Tag picker against `/admin/api/core/vendors/search`. |
+| **Customer** | Multi-select autocomplete — shows `<full_name> (<email>)`. |
+| **Products / Categories / Vendors** | The rich `CcProductsFilter` component with filter-type (Product / Category / Vendor), an in-filter operator (in / not_in mapped to `=` / `<>`), and a multi-select of records. Hidden when operator is `any`. |
+| **Page** (`page` / `membership`) | Multi-select of pages (private pages for membership). Hidden when operator is `any` for membership. |
+| **Browser**, **OS** | Multi-select of recorded browsers / operating systems. Hidden when operator is `any`. |
+| **Device type** | Three cascading dropdowns: **Type** → **Manufacturer** → **Model**. Manufacturer is disabled until a Type is picked; Model is disabled until a Manufacturer is picked. |
+| **Subscriber custom field** | Two dropdowns: **Field** → **Option**. Option is disabled until a field is picked. See [[marketing-subscribers-custom-fields]]. |
+| **Tag** (`tag`) | Tag picker — customer tags, or product tags under a product condition. |
+| **UTM source / medium / campaign** | Tag picker of the values recorded on orders. |
+| **Order status** | Tag picker of order statuses. |
+| **Payment** | Tag picker of payment providers that are installed and active. |
+| **Shipping** | Tag picker of shipping providers. |
+| **Discount** | Tag picker of discounts. |
+| **Customer group** | Tag picker of customer groups. |
+| **Vendor** (standalone) | Tag picker of vendors. |
 | **Times** (under `view.product` etc.) | Number input + a **Grouped by record** switch (controls whether to count product views aggregated by product or by event row; serialised as `meta.group_by = 'record_id'`). |
 | **Amount / Price / Average** (currency) | Currency input. Under an order condition, **Order amount** (`Сума на поръчките`) is the **sum** of the totals of all the subscriber's orders that match the other order conditions; **Order price total** (`Сума на поръчката`) is **one** order's total; **Order average** is their average. |
 | **Click rate / Open rate** | Percentage input (0–100). |
@@ -87,10 +87,7 @@ The operator-select control offers no clear button — the operator is always on
 ## Business rules
 
 - **Operator depends on `value_kind`, not on the condition's identity.** Two conditions with the same `value_kind` get the same operator set. The `value_kind` is declared on the meta endpoint's schema (see [[segments-editor-validation]]).
-- **Cascading value controls gate child dropdowns on the parent.** City is disabled until a Country is picked; Device type Manufacturer is gated by Type and Model by Manufacturer; Subscriber custom field Option is gated by Field (see [[marketing-subscribers-custom-fields]]).
-- **Payment value control filters client-side.** Shows only providers with `active = yes` AND `installed = true`.
 - **`any` operator hides the rich filter** for Products / Categories / Vendors / Membership.
-- **Tag value-control switches API by parent mapping.** Customer-scoped parents hit `/admin/autocomplete/customer-tags`; parents whose mapping includes `product_tag` hit `/admin/api/core/product-tags/search`.
 - **`channel.verified` always emits `value = 1`** and **Date values emit `YYYY-MM-DD`** (time stripped) — the save-payload builder forces both (see [[segments-editor-save-pipeline]]).
 
 ## Related

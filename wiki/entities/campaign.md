@@ -4,7 +4,7 @@ nav_path: "Entity → Marketing Campaign"
 aliases: ["Marketing Campaign", "Campaign", "Newsletter campaign", "Promotional campaign", "Automation campaign", "Drip campaign", "Кампания", "Маркетингова кампания", "Имейл кампания", "Бюлетин"]
 tags: [entity, marketing, campaigns, automation, email, sms, viber, push]
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -87,6 +87,5 @@ The merchant-controlled identity of a campaign — the minimum to make it dispat
 
 ## Open Questions
 
-- ⏸️ Whether an Automated campaign whose trigger is "subscriber enters Segment X" re-fires when the same subscriber re-enters the segment after exiting — or whether each subscriber can pass through the flow only once. (Partial answer on [[campaign-entity-types-regular-automated]] — re-enrolment IS allowed by default on `subscriber_to_campaigns` separate pivot rows.)
 - ⏸️ The exact behavior when a Regular campaign's Segment changes between save time and send time (e.g., a subscriber added to the Segment 5 minutes before send: do they get the message?).
 - ⏸️ Whether a banned campaign that the merchant then resolves and re-activates resumes from where it stopped or restarts the funnel for in-progress subscribers.

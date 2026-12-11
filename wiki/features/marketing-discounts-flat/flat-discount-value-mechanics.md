@@ -7,7 +7,7 @@ aliases: ["Flat type_value", "Flat amount in cents", "Flat discount amount cap",
 tags: [marketing, discounts, flat, type_value, cents, validation]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -46,11 +46,11 @@ The **Discount value** field in the General settings block on the create / edit 
 
 The `type_value` is stored as an **integer in cents**. The UI shows the merchant 20.00 EUR; the DB stores 2000. Conversion happens in the format helper when displaying back to the merchant.
 
-Amounts are written in **cents** via the API as well — a 10 EUR flat discount is `type_value = 1000` regardless of source (see [[flat-discount-programmatic-access]]).
+JSON-API v2 takes the stored cents too: a 10 EUR flat discount is `type_value = 1000` there. The Admin GraphQL API takes and returns whole units like the form (`10` or `10.00`), see [[discounts-admin-graphql]].
 
 ### Amount value — no maximum
 
-There is **no maximum amount** on a flat discount. The form takes euros: typing 1000 means 1,000 EUR, stored as `100000`. Raw cents apply only through the API.
+There is **no maximum amount** on a flat discount. The form takes euros: typing 1000 means 1,000 EUR, stored as `100000`. Raw cents apply only through JSON-API v2.
 
 When the merchant genuinely wants:
 
@@ -60,12 +60,12 @@ When the merchant genuinely wants:
 
 ### Flat amount larger than the subtotal
 
-The amount is never capped. What happens depends on the discount — see [[discount-stacking-amount-by-target]]:
+What happens depends on the discount — see [[discount-stacking-amount-by-target]]. A code never takes a line or the total below zero:
 
 - **No code, `order_over`** — skipped, and no other `order_over` discount is tried.
 - **No code, products** — a product whose lowest price is below the amount gets no discount.
-- **Code, `all` or a specific target** — refused at entry if the matching lines add up to less than the amount (below). After that, lines and the total have no lower limit and can go below zero.
-- **Code, `order_over`** — only the threshold is checked, not the amount. The total can go below zero.
+- **Code, `all` or a specific target** — refused at entry if the matching lines add up to less than the amount (below). Once accepted, each line saves at most what it costs (unit price × quantity).
+- **Code, `order_over`** — only the threshold is checked; the amount is then cut to the subtotal.
 
 ### Flat code on `all` or a specific target requires matched subtotal ≥ amount
 
@@ -111,7 +111,7 @@ If the code's amount were 25 EUR instead, it would be **refused at entry** since
 - [[flat-discount-targeting]] — what the amount comes off per target.
 - [[flat-discount-eligibility]] — `maxused_user` cap + uses counter + counted statuses.
 - [[flat-discount-stacking]] — `code_apply` blocks (different reject path: existing discounts on lines, not matched-subtotal).
-- [[flat-discount-programmatic-access]] — `type_value` over JSON-API v2 + GraphQL is also in cents.
+- [[flat-discount-programmatic-access]] — `type_value` in cents over JSON-API v2, in whole units over GraphQL.
 - [[marketing-discounts-percent]] — sister type; same strictly-greater `order_over` rule.
 - [[marketing-discounts-fixed]] — different model (per-variant replacement price).
 - [[marketing-discounts-shipping]] — different model (no `type_value`; binary "remove shipping line").

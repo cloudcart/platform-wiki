@@ -3,11 +3,11 @@ type: feature
 nav_path: "Products → Variants → Option types"
 route_name: variants-list
 route_path: /admin/products/variants
-aliases: ["Variant types", "Variant display types", "Variant visualisation types", "Option types", "Variant parameter types", "Select option", "Radio button", "Image sample", "Color sample", "Colour sample", "2D schema", "Numeric alpha", "Типове варианти", "Видове разновидности", "Видове параметри", "Визуализация на разновидности", "Радио бутони", "Селект меню", "Цветни мостри", "Снимки на разновидности"]
+aliases: ["Variant types", "Variant display types", "Variant visualisation types", "Option types", "Variant parameter types", "Select option", "Radio button", "Image sample", "Color sample", "Colour sample", "2D schema", "Numeric alpha", "Типове варианти", "Видове разновидности", "Видове параметри", "Визуализация на разновидности", "Радио бутони", "Селект меню", "Цветни мостри", "Снимки на разновидности", "Падащо меню", "Радио бутон", "Малка снимка", "Цветови семпъл", "2D схема"]
 tags: [products, variants, option-types, validation, storefront-rendering]
 plan_gates: ["multi_variants"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -35,14 +35,14 @@ The type radio sits on **Products → Variants → + Add variant → Step 1 → 
 
 ### The 6 types — full reference table
 
-| # | Type label (BG (verify) / EN) | Type key | Admin Value form fields | Storefront picker | Best use case |
+| # | Type label (BG / EN) | Type key | Admin Value form fields | Storefront picker | Best use case |
 |---|---|---|---|---|---|
-| 1 | **Селект меню** / **Select option** | `select` | Name only (max 150 chars) | Dropdown; customer picks one | Many values (10+) — country, language, voltage |
-| 2 | **Радио бутони** / **Radio button** | `radio` | Name only (max 150 chars) | Row of radio buttons, all visible; one click | 2–5 options shown all at once |
-| 3 | **Снимки** / **Image sample** | `image` | Name + **Image upload per Value** (jpg / jpeg / jpe / gif / png / svg / webp, up to 30 MB; counts against the [[settings-files|storage quota]]). On edit, a **Delete image** link appears | Row of clickable image tiles; a Value with no image gets the store's no-image placeholder | Patterns, fabrics, designs, prints |
-| 4 | **Цветни мостри** / **Color sample** | `color` | Name + **Hex colour picker per Value** (default `#FFFFFF`, pattern `#?[a-f0-9]{3,6}`) | Row of clickable colour swatches filled with the Value's hex | Colour pickers (Red / Blue / Black) |
+| 1 | **Падащо меню** / **Select option** | `select` | Name only (max 150 chars) | Dropdown; customer picks one | Many values (10+) — country, language, voltage |
+| 2 | **Радио бутон** / **Radio button** | `radio` | Name only (max 150 chars) | Row of radio buttons, all visible; one click | 2–5 options shown all at once |
+| 3 | **Малка снимка** / **Image sample** | `image` | Name + **Image upload per Value** (jpg / jpeg / jpe / gif / png / svg / webp, up to 30 MB; counts against the [[settings-files|storage quota]]). On edit, a **Delete image** link appears | Row of clickable image tiles; a Value with no image gets the store's no-image placeholder | Patterns, fabrics, designs, prints |
+| 4 | **Цветови семпъл** / **Color sample** | `color` | Name + **Hex colour picker per Value** (default `#FFFFFF`, pattern `#?[a-f0-9]{3,6}`) | Row of clickable colour swatches filled with the Value's hex | Colour pickers (Red / Blue / Black) |
 | 5 | **2D схема** / **2D schema** | `2d` | Name + 2D coordinate data (X axis + Y axis) | 2D table — X axis as columns, Y axis as rows; each cell a clickable radio | Clothing measurements, anything 2-axis |
-| 6 | **Цифрово-буквена** / **Numeric alpha** | `numeric_alpha` | Name only — **must match `<digits><letters>` pattern** (e.g., `36A`, `40B`, `5XL`). Pure-digit (`36`) or pure-letter (`XL`) rejected at save with *"Размерът трябва да съдържа цифра и буква"* | 2D table identical to `2d`; each cell is one concatenated size (cell X=`A`, Y=`36` submits `36A`) | Sizes with width-and-length axes (`36A`, `36B`, `40A`, `40B`); enables the smart numeric-then-alpha sort |
+| 6 | **Numeric alpha** (the same in Bulgarian) | `numeric_alpha` | Name only — **must match `<digits><letters>` pattern** (e.g., `36A`, `40B`, `5XL`). Pure-digit (`36`) or pure-letter (`XL`) rejected at save with *"Размерът трябва да съдържа цифра и буква"* | 2D table identical to `2d`; each cell is one concatenated size (cell X=`A`, Y=`36` submits `36A`) | Sizes with width-and-length axes (`36A`, `36B`, `40A`, `40B`); enables the smart numeric-then-alpha sort |
 
 The per-Value form opens from **+ Add variant value** on the [[products-variants-values|Values]] sub-page. The same modal serves Create + Edit, so a `select`-type Parameter simply has no image or colour field. On the storefront, every picker shares the same JS hook `js-parameter-choose` (class `parameter-value-js`), so one script listens to all six shapes; only the clickable shape inside differs.
 
@@ -50,7 +50,7 @@ The per-Value form opens from **+ Add variant value** on the [[products-variants
 
 ### Type is locked once products use the Parameter
 
-The Parameter's type cannot be changed after any Variant references it (the Edit modal in [[products-variants-wizard]] rejects the change on save). To switch types, the merchant must delete the Parameter and recreate it — which is blocked while products still use it (see [[variants-parameter]]). So **pick the type carefully on first creation**: switching later means recreating the Parameter, its Values and every product's variants.
+The Parameter's type cannot be changed after any Variant references it (the Edit modal in [[products-variants-wizard]] rejects the change on save). To switch types, the merchant must delete the Parameter and recreate it — which is blocked while products still use it (see [[variants-parameter]]). Switching later means recreating the Parameter, its Values and every product's variants.
 
 ### Cross-Parameter limits on the same product
 
@@ -60,7 +60,7 @@ Within a single product's Variant matrix (max 3 Parameters per product — see [
 - **At most 2 `2d` Parameters per product.** A third is rejected.
 - **If `numeric_alpha` is present, at most 1 `2d` Parameter** on the same product.
 
-These limits do **not** restrict store-wide Parameter creation — the merchant can have many numeric-alpha Parameters in their catalogue, but only one can be applied per product, on top of the 3-Parameter cap.
+These limits apply per product, not to how many such Parameters the store has.
 
 ### Numeric-alpha smart sort
 
@@ -70,13 +70,9 @@ The strict `<digits><letters>` pattern on `numeric_alpha` Values enables CloudCa
 
 The hex picker emits `#`-prefixed values, but the validation pattern treats the prefix as optional. Three-digit shorthand (`#0F0`) and six-digit (`#FF0000`) are both valid; the swatch renders the value verbatim.
 
-### Image-sample storage quota
-
-An upload needs about twice the file's size free in the [[settings-files|storage quota]], otherwise *"You have reached your storage limit"*. The storefront shows the image as a 150 × 150 px thumbnail, resized automatically with its proportions kept, so no swatch size is set. Formats, size and messages: [[products-variants-values]].
-
 ### Type ≠ Variant image gallery
 
-A `color` or `image` Parameter type drives the **Option-level swatch** the customer clicks in the picker — a catalogue-level dictionary image shared across every product using this Option. This is separate from the **per-Variant gallery** a merchant uploads on the product editor's Variants section to override the main photo when a Variant is selected. See [[variants-image-mapping]] for the 3-layer image model (Product → Option → Variant fallback chain) — confusing these two layers is a common merchant mistake.
+A `color` or `image` Parameter type drives the **Option-level swatch** the customer clicks in the picker — a catalogue-level dictionary image shared across every product using this Option. This is separate from the **per-Variant gallery** a merchant uploads on the product editor's Variants section to override the main photo when a Variant is selected. See [[variants-image-mapping]] for the 3-layer image model (Product → Option → Variant fallback chain).
 
 One consequence catches merchants out: for the **`image` type specifically**, on the **product detail page** the picker tile shows the **per-Variant gallery image** when one is linked to that value in Управление на разновидности — it *replaces* the uploaded value icon there (by design; the per-product image has priority). The original icon still shows on catalogue-level surfaces (category-page variant filter, listings). The `color` type is never overridden this way. The full priority order is on [[variants-image-mapping]].
 
@@ -85,12 +81,11 @@ One consequence catches merchants out: for the **`image` type specifically**, on
 - [[products-variants-options]] — hub.
 - [[products-variants-wizard]] — where the type is chosen (Step 1 radio).
 - [[products-variants-values]] — the per-Parameter Values modal that switches fields per type.
-- [[products-variants-data-model]] — the 3-Parameters-per-product cap + type-locked-after-use rule.
+- [[products-variants-data-model]] — the 3-Parameters-per-product cap.
 - [[variants-parameter]] — Parameter concept; the type is one of its attributes.
 - [[variants-option]] — Option concept; Value fields adapt to the parent type.
 - [[variants-image-mapping]] — 3-layer image chain; Option swatch (type-driven) vs Variant gallery (per-product).
 - [[product-detail]] — storefront page where the picker renders.
-- [[settings-files]] — Image-sample Value images count against this storage quota.
 - [[products-property]] — sister system for descriptive specs; own type taxonomy (not Variant types).
 
 ## Open questions

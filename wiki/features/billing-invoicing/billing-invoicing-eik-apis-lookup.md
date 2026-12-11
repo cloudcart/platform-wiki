@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Profile → Billing → Invoice details → EIK / APIS lookup"
+nav_path: "User menu → Merchant profile → Invoice details → EIK / APIS lookup"
 route_name: admin.billing.invoicing
 route_path: /admin/billing/invoicing
 aliases: ["EIK auto-fill", "APIS Trade Register lookup", "Bulgarian company ID lookup", "EIK validator", "EGN sole trader"]
 tags: [billing, invoicing, eik, apis, bulgaria, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -63,7 +63,7 @@ Numbers that do not pass this check never reach the APIS call.
 
 ### EGN fallback for sole traders
 
-The 10-digit Bulgarian personal-identity number (EGN), used by sole traders billing under their own name, is accepted by an additional EGN validator. Sole traders enter their EGN in the same Company ID field; the platform routes it through the EGN check rather than the EIK algorithm.
+The 10-digit Bulgarian personal-identity number (EGN), used by sole traders billing under their own name, is accepted by an additional EGN validator. Sole traders enter their EGN in the same Company ID field; the platform routes it through the EGN check rather than the EIK algorithm. Either number must then also be found by the Trade Register lookup below, so with Country Bulgaria the invoiced party is an entity the registry knows; a private person with no registry entry cannot save Bulgarian invoice details. Outside Bulgaria Company ID may be left empty ([[billing-invoicing-vue-checkout-editor]]).
 
 ### APIS endpoint
 

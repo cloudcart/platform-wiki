@@ -7,7 +7,7 @@ aliases: ["Inventory save side effects", "Inventory webhooks", "Inventory search
 tags: [products, inventory, webhooks, search, plan-gates, api]
 plan_gates: ["products", "multi_variants", "digital_products", "hidden_products"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 > Part of [[products-inventory]]. See the hub for the other aspects (table, quantity editing, price editing, oversell toggle).
@@ -42,7 +42,7 @@ There are no fields on this aspect. The relevant configuration lives elsewhere:
 Each row save (price, quantity, bulk selling-toggle) dispatches a search-sync and a product-updated event keyed on the **parent product id**:
 
 - **Search re-index** — the affected product re-indexes; quantity changes that move a SKU between in-stock / out-of-stock states are reflected on storefront search results once the queue processes. See [[background-queue-inventory]].
-- **Storefront cache invalidation** — affected product and category pages flush their caches.
+- **Storefront cache** — no full-page copy is cleared: guests see the change when their cached copy expires (up to 20 minutes; crawlers 1–2 days). See [[storefront-arch-caching-invalidation]].
 - **`product.updated` webhook** — dispatched for any product whose stock or price changed, so receivers subscribed via [[settings-hooks]] are notified.
 
 The bulk-update path is keyed on item_id so each product is touched exactly **once per save batch** — not per Variant. Updating 50 Variants on the **same** product fires 1 webhook for that product; updating 50 Variants across 50 **distinct** products fires 50 webhooks.

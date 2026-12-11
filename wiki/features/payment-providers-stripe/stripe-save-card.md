@@ -7,7 +7,7 @@ aliases: ["Stripe save card", "Stripe saved card", "Stripe off-session", "Stripe
 tags: [paymentproviders, payment-providers, stripe, save-card, off-session, tokenisation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -21,12 +21,12 @@ This aspect documents the **Save Customer Card** feature: when it stores a card,
 
 ## Where to find it
 
-The two **Save Customer Card** toggles (one for test mode, one for live mode) are on the Stripe settings screen — see [[stripe-settings-fields]]. Saved cards for an individual customer appear on [[customers-details-payments]]. This page documents the behaviour those toggles control; it is otherwise runtime, not a merchant screen.
+The two **Save Customer Card** toggles (one for test mode, one for live mode) are on the Stripe settings screen — see [[stripe-settings-fields]]. Saved cards are shown to the customer at the checkout's payment step ([[checkout-step-payment]]); the admin has no saved-card view. This page documents the behaviour those toggles control; it is otherwise runtime, not a merchant screen.
 
 ## What the merchant can do here
 
 - **Turn Save Customer Card on or off**, independently for test and live mode — on [[stripe-settings-fields]].
-- **See a customer's saved cards** on the customer's payments panel — see [[customers-details-payments]].
+- Saved cards are not listed in the admin; the customer details Payments tab ([[customers-details-payments]]) lists payment transactions.
 - There is no merchant action to manually charge a saved card; the off-session charge fires automatically on the customer's next purchase.
 
 ## Settings & fields
@@ -74,7 +74,7 @@ This is a **silent in-place charge** — no redirect and no 3DS step, unless the
 - [[stripe-settings-fields]] — the two Save Customer Card toggles + key configuration.
 - [[stripe-checkout-flow]] — the first-purchase flow that stores the card via `setup_future_usage`.
 - [[stripe-refunds-sync]] — how the off-session charge's status is resolved; refunds.
-- [[customers-details-payments]] — where a customer's saved cards appear.
+- [[customers-details-payments]] — the customer's payment transactions.
 - [[payment-status]] — the completed / cancelled values produced by the off-session charge.
 
 ## Open questions

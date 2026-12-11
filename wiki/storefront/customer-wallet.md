@@ -6,7 +6,7 @@ themes_using: [all]
 aliases: ["My wallet", "Customer wallet page", "Top up wallet", "Wallet balance on account", "Виртуален портфейл", "Зареди портфейла", "Наличност в портфейла", "Моят портфейл"]
 tags: [storefront, customer, account, wallet, store-credit]
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -82,7 +82,7 @@ All themes use the shared template. Some labels may be restyled through the `cc-
 - **By design:** the Amount on a credit does not shrink as it is spent. Spends are their own rows.
 - **By design:** a manual credit or deduction by the merchant sends no email. It only appears here.
 - **By design:** on a store that never set up top-ups, the menu item appears only once the customer has wallet history. The page itself still opens at its address, which is where the gift card links lead.
-- **By design:** the headless storefront has no wallet page. See [[virtual-wallet-checkout]].
+- **Headless storefronts** read the balance, the activity and the top-up options, and start a top-up, through the Storefront API. See [[headless-wallet-gift-cards]].
 
 ## Related
 

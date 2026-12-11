@@ -7,7 +7,7 @@ aliases: ["Details grouping", "Time grouping", "Hourly daily weekly monthly", "A
 tags: [ccanalytics, analytics, details, grouping, dates, timezone]
 plan_gates: ["cc_analytics.compare_range"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 9
 ---
 # Details — Grouping & Dates
@@ -43,19 +43,19 @@ The group selector renders only if the box opts in via `details.group` (defaults
 
 The grouping selector re-filters its own options as the date range changes: **Hourly** is dropped above 7 days, **Daily** is dropped above 90 days. So the merchant cannot pick a grouping the range can't support.
 
-### Server-side auto-grouping ladder
+### Auto-grouping ladder
 
-The merchant can pick `Hourly`, but the chart smartly downgrades if the range is wide. Server-side group-type guessing enforces:
+With `group = auto` (the dashboard boxes' default) the server picks the grouping from the length of the range, counted in whole days:
 
-| Range | Forced grouping |
-|-------|-----------------|
-| < 3 days | Hourly |
+| Range | Grouping |
+|-------|----------|
+| 1 – 2 days | Hourly |
 | 3 – 60 days | Daily |
-| 61 – 90 days | Daily (capped — UI hides Hourly above 7) |
+| 61 – 90 days | Weekly |
 | 91 – 730 days | Monthly |
 | > 730 days | Yearly |
 
-If `group = auto` (the dashboard box default), the server picks one automatically by this same rule.
+A grouping the merchant picks explicitly is used as picked; the selector itself keeps impossible choices off the list (above).
 
 ### Date-range parsing uses the store's primary timezone
 

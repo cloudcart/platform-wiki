@@ -7,7 +7,7 @@ aliases: ["Credit note numbering", "Credit note number", "credit_number", "credi
 tags: [orders, credit-note, refund, invoicing, numbering]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 7
 ---
 # Credit note — numbering & one-per-order
@@ -20,13 +20,14 @@ How credit-note numbers are assigned, why an order can hold exactly **one whole-
 
 ## Where to find it
 
-There is no numbering UI on the order — the number is assigned automatically on Create from the **View credit note** dropdown ([[orders-credit-actions]]). The formatting (prefix / padding / suffix) is configured on [[settings-invoicing-numbering]]; for external accounting apps, the external system owns the sequence.
+There is no numbering UI on the order — the number is assigned automatically by **Issue credit note** in the **Returns & exchanges** box ([[orders-credit-actions]]). The formatting (prefix / padding / suffix) is configured on [[settings-invoicing-numbering]]; for external accounting apps, the external system owns the sequence.
 
 ## What the merchant can do here
 
 - Trigger number assignment by clicking Create (or Send, which creates on the fly).
 - Configure how the number is *formatted* on [[settings-invoicing-numbering]] — not what it starts at.
 - For a partial refund: issue a **return** for the affected lines and issue that return's credit note ([[orders-returns-lifecycle]]).
+- An issued credit note cannot be cancelled or deleted in the admin. CloudCart issues no debit notes.
 
 ## Settings & fields
 
@@ -52,7 +53,7 @@ The next number is the highest already used **across both**, plus one. So a merc
 
 ### One WHOLE-ORDER credit note per order — partial ones go through returns
 
-The order holds exactly one `credit_number` / `credit_date`, so the merchant cannot stack several whole-order credit notes on one order, and the **View credit note** dropdown has no partial-amount field.
+The order holds exactly one `credit_number` / `credit_date`, so the merchant cannot stack several whole-order credit notes on one order, and a partial amount is credited through a return instead.
 
 A partial credit is issued a different way: raise a **return** for the lines being credited, and issue the credit note on that return ([[orders-returns-lifecycle]]). An order can carry several such partial notes over time.
 
@@ -83,9 +84,9 @@ After successful issuance the credit-note number is permanent — kept for audit
 
 The platform does NOT allow re-issuing a credit note with a different number for the same order.
 
-### Cancel credit note
+### No cancel and no debit note in the admin
 
-The Invoicing service also exposes a cancel-credit-note operation for credit notes issued in error. There may NOT be a merchant-facing button for this — the merchant might need to contact CloudCart support (verify the UI surface).
+An issued credit note has no cancel action anywhere in the admin or the API, and the return that carries it can no longer be cancelled: *"A return with an issued credit note cannot be cancelled — reverse it with a debit note."* CloudCart issues invoices, receipts and credit notes only and has no debit-note action, so a debit note is a document made outside the store's order screens.
 
 ### External providers assign their own numbers
 
@@ -104,4 +105,4 @@ When an external accounting app is active (Szamlazz, FGO, SmartBill, FlixFacts),
 
 ## Open questions
 
-- Whether the cancel-credit-note operation is ever surfaced as a merchant button, or remains support-only.
+_None._

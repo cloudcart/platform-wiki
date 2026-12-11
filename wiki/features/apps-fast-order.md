@@ -7,7 +7,7 @@ aliases: ["Fast Order", "Quick Order", "One-click order", "Бърза поръч
 tags: [apps, others, conversion, checkout, conversion-rate]
 plan_gates: ["checkout"]
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 5
 ---
 # Fast Order (one-click order button)
@@ -37,7 +37,7 @@ Sidebar → Apps → install → **Fast Order**. The configuration tab is docume
 
 ### What the merchant CANNOT do here
 - Use Fast Order with online payment providers — the flow is hard-coded to COD (see [[apps-fast-order-payment-cod]]).
-- Collect a full street address in the popup — only a geolocation-derived address is stored (see [[apps-fast-order-payment-cod]]).
+- Collect a full street address or a shipping method in the popup — only a geolocation-derived address is stored (see [[apps-fast-order-payment-cod]]), and the order is created with no shipping method; the merchant adds the address and courier on the order's page ([[apps-fast-order-popup-flow]]).
 - Apply countdown discounts to a Fast Order cart — they are explicitly disabled (see [[apps-fast-order-tracking]]).
 - Set per-language button titles — the titles are single-string fields (see [[apps-fast-order-popup-flow]]).
 

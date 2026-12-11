@@ -4,7 +4,7 @@ nav_path: "Entity → Category → Relationships"
 aliases: ["Category relationships", "Category links", "Category to product", "Category tree", "Category properties link"]
 tags: [entity, catalog, categories, relationships, taxonomy]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -32,10 +32,10 @@ A [[category|Category]]:
 - **Has many** [[category-property|Category Properties]] — per-category metadata definitions (e.g., for "Smartphones": Display size, RAM, Battery). Products in the category fill in these property values on the product edit page. Managed on [[products-property]]; the read-only `properties_count` shows how many are attached — see [[category-entity-attributes]].
 - **References many** [[payment-provider|Payment Providers]] when "Define custom payment methods" is ON — restricts which providers are offered at checkout for carts containing products from this category. AND-combined across cart products — see [[category-entity-business-rules]].
 - **References many** [[shipping-provider|Shipping Providers]] when "Define custom shipping methods" is ON — same pattern for shipping.
-- **Has many** SEO entries — per-locale meta tags (title, description) and URL handle drive how the category page appears in search engines. Renames write 301 redirect entries to [[marketing-seo-301-redirects]].
+- **Has many** SEO entries — per-locale meta tags (title, description) and URL handle drive how the category page appears in search engines. A URL-handle rename keeps the old handle redirecting (301) for 30 days, without a row on [[marketing-seo-301-redirects]] ([[seo-301-redirects-auto-tracking]]).
 - **Has one** category image stored in [[settings-files]] — uploaded via the dedicated upload pipeline on the edit modal. Not auto-deleted when the category is deleted (orphan in storage).
 - **Is referenced by** apps and importers — Google Shopping feed apps (via `taxonomy_id`), CSV imports ([[apps-csv-import]]), and XML sync apps.
-- **Appears in** storefront menu navigation (depending on the theme's menu source — categories are the default).
+- **Appears in** the storefront menu only where the merchant adds it as a menu item ([[design-navigation]]).
 - **Appears in** analytics aggregations — [[analytics-top-categories-by-sales]] and [[analytics-top-categories-by-traffic]] roll up at the category level.
 
 ## Materialised path table
@@ -53,14 +53,15 @@ The path table is rebuilt on category create + parent change + delete via three 
 A [[product|Product]] can belong to many categories simultaneously. **One** of them is the **primary category** (the `category_id` on the product record), which drives:
 
 - **Storefront breadcrumbs** — the trail shown above the product page.
-- **Default sorting** — products list inside a category in `sort_order` then ID order.
 - **Required-for-publish check** — a product cannot be `active = yes` without a primary category set.
+
+The order of products on a category page does not depend on the primary category: it follows the default sort of the Product Catalog Settings card or the shopper's choice ([[design-module-product-filters-sorting]]).
 
 Additional category assignments are M2M only — they let the product surface on multiple category pages but don't override the breadcrumb or publish guard. The primary `category_id` is set on the product edit page; additional categories are toggled via the category multi-select.
 
 ## Storefront menu source
 
-The default storefront theme's main menu reads from the category tree (top-level categories as menu items, children as submenu). Themes can override this to use a different menu source (manual menu items, smart-collection-driven menu, blog categories) — the choice is theme-controlled, not category-controlled. The `icon` field on the category surfaces in the menu when the theme supports it.
+The storefront's main menu is the merchant-built `main` tree from Design → Navigation, on every theme; it is not generated from the category tree. A category appears in it only as an item the merchant adds with **Add link** and the Category type ([[design-navigation-item-types]]); the item follows the category's current URL. An empty main tree renders an empty menu, and creating or moving a category does not change the menu.
 
 ## Search facets
 

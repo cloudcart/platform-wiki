@@ -7,7 +7,7 @@ aliases: ["Order history triggers", "What writes a history row", "Order history 
 tags: [orders, history, audit, api, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -56,7 +56,7 @@ Mutations made through JSON-API v2 (see [[api-orders]]) appear in the **same** h
 
 ### `api2` is the only externally-recognised namespace
 
-When an action is triggered through JSON-API v2, the platform stores `api2` in the row's `namespace` field. This is the **only** namespace value that gets a friendly display label — it renders as **"API"** in the timeline. All other integration namespaces (apps, listeners) render the row as *"No such admin"*. See [[orders-history-acting-party]] for the full chain.
+When an action is triggered through JSON-API v2, the platform stores `api2` in the row's `namespace` field. This is the **only** namespace value that gets a friendly display label — it renders as **"API"** in the timeline. All other integration namespaces (apps, listeners) render the row as *"There is no such admin"* (*"системата"* in Bulgarian). A change made through the Admin GraphQL API (personal access token, AI agent, CLI, mobile admin app) is made as the admin the token or sign-in belongs to, so its row shows that admin's name, not "API". See [[orders-history-acting-party]] for the full chain.
 
 ### The audit log is NOT a JSON-API v2 resource
 
@@ -73,7 +73,7 @@ None on this read surface. The history WRITE is itself the side effect of the or
 ## Related
 
 - [[orders-history]] — hub.
-- [[orders-history-acting-party]] — why `api2` is shown as "API" and others as "No such admin".
+- [[orders-history-acting-party]] — why `api2` is shown as "API" and others as the fallback text.
 - [[orders-history-synthetic-entries]] — why "order created" is not a stored trigger.
 - [[orders-history-timeline-ui]] — the recovery banner rendering.
 - [[api-orders]] — JSON-API v2 endpoint whose mutations emit `api2` rows.

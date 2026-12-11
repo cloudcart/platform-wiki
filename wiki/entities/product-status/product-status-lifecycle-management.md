@@ -4,7 +4,7 @@ nav_path: "Entity → Product Status → Lifecycle and management"
 aliases: ["Product Status lifecycle", "Default Product Statuses", "Status cache", "Delete Product Status", "Status seed at install", "No active flag"]
 tags: [entity, catalog, products, statuses, lifecycle]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -40,8 +40,8 @@ A Product Status moves through:
 
 When a new store is provisioned, the platform inserts two default Conditional Statuses:
 
-1. **In stock** — operator *"Greater than"*, quantity 0 — translation key `product.stock.install.in_stock`.
-2. **Out of stock** — operator *"Lower than"*, quantity 1 — translation key `product.stock.install.out_stock`.
+1. **In stock** — operator *"Greater than"*, quantity 0, action **Show "Buy" Button** (`in_stock`) — translation key `product.stock.install.in_stock`.
+2. **Out of stock** — operator *"Lower than"*, quantity 1, action **Hide "Buy" Button** (`out_stock`) — translation key `product.stock.install.out_stock`. So on a fresh store an out-of-stock product shows the badge and no Buy button — no request button and no Notify-me form until the merchant creates such a status ([[product-status-actions-buy-button]]).
 
 The merchant can rename / delete them like any other Status. These exist purely so a freshly-installed storefront has working badges before the merchant has configured anything.
 

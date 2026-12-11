@@ -8,7 +8,7 @@ aliases: ["Product-to-Discount API", "Fixed-discount price overrides API", "JSON
 tags: [api, json-api-v2, discounts, fixed-discounts]
 plan_gates: ["discount_fixed"]
 created: 2026-05-26
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 6
 ---
 # Product-to-Discount (JSON-API v2)
@@ -17,7 +17,7 @@ source_count: 6
 
 `product-to-discount` is the JSON-API v2 resource for the **per-variant price overrides under a Fixed-type discount** — the pivot rows that bind one variant to one Fixed Discount at one override price. Integrations use it to push price overrides from an ERP, bulk-update sale prices, read the active override set, and remove an override when a product is no longer on sale.
 
-Fixed discounts work differently from percent / flat: instead of *"X% off everything"*, a Fixed discount is *"this specific variant now costs exactly Z cents"*. The override price is row-specific — two variants of the same product under the same Fixed Discount can carry different override prices. Each row links three FKs: the parent **Discount** (must be `type = fixed`), the parent **Product** (for grouping), and the specific **Variant** being repriced.
+A Fixed discount says *"this variant now costs exactly Z cents"*, so two variants of one product under the same Fixed Discount can carry different prices. Each row links the parent **Discount** (must be `type = fixed`), the **Product** and the **Variant** being repriced.
 
 ## Endpoint
 
@@ -80,33 +80,17 @@ All three are **required at create** and **immutable thereafter** (the validator
 
 **Sparse-field append** — none; `?append[product-to-discount]=...` returns 422. The `discount_type` accessor is appended unconditionally.
 
-```json
-// GET /api/v2/product-to-discount/300 → 200 OK
-{ "data": {
-    "type": "product-to-discount", "id": "300",
-    "attributes": {
-      "price": 2999, "save": 1000, "active": 1, "discount_type": "fixed",
-      "discount_id": 17, "product_id": 101, "variant_id": 5001, "target_id": 9001,
-      "date_start": "2026-07-01", "date_end": "2026-09-30",
-      "created_at": "2026-05-26T10:14:02+00:00", "updated_at": "2026-06-04T07:22:11+00:00" },
-    "relationships": {
-      "discount": { "data": { "type": "discounts", "id": "17" } },
-      "product": { "data": { "type": "products", "id": "101" } },
-      "variant": { "data": { "type": "variants", "id": "5001" } } },
-    "links": { "self": "https://<store-host>/api/v2/product-to-discount/300" } } }
-```
-
 ## Side effects
 
-- **Fixed-only parent validation on EVERY save** (POST and PATCH) — the save hook throws 422 if the parent's `type` isn't `fixed`. Flipping a parent's type via [[api-discounts]] doesn't retroactively invalidate existing rows, but any subsequent PATCH against them then fails.
-- **Duplicate-row dedup on save** — after save, any other row with the same `(discount_id, product_id, variant_id)` triple is DELETEd: one active override per variant per Fixed Discount. POSTing the "same" override twice silently replaces the prior row (latest write wins). The DB unique index `uk_insert (variant_id, target_id, discount_id, customer_group_id)` enforces this too.
+- **Fixed-only parent on every save** (POST and PATCH) — 422 if the parent's `type` isn't `fixed`; rows of a parent whose type was changed later fail their next PATCH.
+- **Duplicate-row dedup on save** — after save, any other row with the same `(discount_id, product_id, variant_id)` triple is deleted: one override per variant per Fixed Discount. POSTing the "same" override twice keeps the new row, with its own id and `created_at`, and deletes the prior one.
+- **Customer group follows the parent** — a row's `customer_group_id` is not taken from the request; the save copies it from the parent discount's customer groups. A parent with no group restriction gives a row for everyone. A parent restricted to several groups still ends with one row per variant, carrying the last of those groups: each group is written onto the same row in turn. The admin save of a group-restricted Fixed discount writes one row per group instead ([[marketing-discounts-fixed]]).
 - **Per-product target materialisation** — on save the platform writes the per-product target row feeding the storefront's "from X / now Y" pricing display.
-- **Storefront search re-index** — every save re-indexes the affected `product_id`; the search engine reflects it within a few minutes ([[apps-listing-engine]]). Bulk migrations fire one event per row — pace writes to avoid queue thrashing.
-- **No dedicated webhook event** for pivot CRUD. Only `discount.created` / `discount.updated` / `discount.deleted` exist; writes here fire none (the parent's `updated_at` is untouched). See [[settings-hooks]].
-- **Plan-feature gate inherited from parent** — the parent's create on [[api-discounts]] consumed the `discount_fixed` slot; this endpoint runs no per-row gate. A failed gate (on a parent create) surfaces as **HTTP 402 Payment Required**, not 403.
-- **Discount-uses recompute (parent-level)** — the parent's `uses` counter is recomputed (not incremented) on every related order's status change via a 10-second-delayed job; cancelled orders free the slot — see [[discount-stacking]].
+- **Storefront search re-index** — every save re-indexes the affected product; the search engine reflects it within a few minutes ([[apps-listing-engine]]).
+- **No webhook event** — writes here fire none of the `discount.*` events ([[settings-hooks]]).
+- **Plan gate on the parent only** — the `discount_fixed` check runs when the parent is created on [[api-discounts]]; this endpoint runs no per-row gate.
 - **No audit log** — no actor, no diff history; only `created_at` / `updated_at`.
-- **No-op override allowed** — when the POSTed `price` equals `variant.price`, the platform writes `save = 0` and stores the row anyway. The *"you save X"* badge then won't render, and the next product save deactivates the row. Verify intent before bulk-importing from a tool that may pass already-current prices.
+- **No-op override allowed** — a `price` equal to the variant's price is stored with `save = 0`; no *"you save X"* badge renders, and the next product save deactivates the row.
 
 ## Equivalent UI
 
@@ -116,21 +100,12 @@ All three are **required at create** and **immutable thereafter** (the validator
 
 ## Open questions
 
-- Confirm whether the dedup DELETE-then-INSERT (same `discount_id + product_id + variant_id`) preserves the original `created_at` or stamps a fresh one — audit-history continuity may break.
 - Confirm whether parent-and-child category Fixed-discount conflict validation (per [[marketing-discounts]]: *"Parent and Child product categories can not be included"*) applies to per-row writes here or only to the parent create-flow on [[api-discounts]].
-- Verify whether bulk POSTs trigger one search-re-index event per row or batch, and whether a batch import path that suppresses individual events exists.
-- Confirm whether `customer_group_id` (per-segment Fixed pricing) is writable here — the column is in the migration's unique index but not in the validator's rules.
-- Verify whether deleting a parent Fixed Discount via [[api-discounts]] cascades through `fk_product_to_discount_discount_id` (`ON DELETE CASCADE`) for integrations holding row IDs from this endpoint.
 
 ## Related
 
 - [[json-api-v2]] — API hub.
-- [[api-discounts]] — parent Fixed Discount endpoint (set `discount_type = fixed`). Parent creation consumes the `discount_fixed` plan-counter.
+- [[api-discounts]] — parent Fixed Discount endpoint (`discount_type = fixed`).
 - [[api-products]] — product resource (pivot's `product` relationship).
 - [[api-variants]] — variant resource (pivot's `variant` relationship). Override prices are per-variant.
-- [[discount]] — Discount entity reference (covers Fixed-type semantics).
-- [[discount-stacking]] — Fixed discounts attach first in the implicit evaluation order; per-product Fixed + code-based discount + `apply_regular_price` max-of-two interaction.
-- [[marketing-discounts-fixed]] — admin-panel Fixed discount edit + per-product override sub-page.
-- [[marketing-discounts]] — admin-panel master discount list.
-- [[apps-listing-engine]] — search-engine re-index queue triggered by every save.
-- [[settings-hooks]] — `discount.*` events (no dedicated `product_to_discount.*` event exists).
+- [[discount-stacking]] — where Fixed rows sit in the evaluation order.

@@ -5,8 +5,8 @@ aliases: ["Plan lifecycle", "Plan switching", "Plan upgrade downgrade", "Plan re
 tags: [entity, billing, plans, lifecycle, subscription]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
-source_count: 0
+updated: 2026-12-11
+source_count: 1
 ---
 
 > Part of [[plan]]. See the hub for the other aspects (catalog structure, billing cycles, feature restrictions, free-plan expiry + demo, LTA + partner overrides).
@@ -43,7 +43,7 @@ The Plan record itself does not carry per-merchant lifecycle state — that live
 
 ### The merchant has exactly ONE active Plan at any time
 
-The [[site|Site]] carries one active plan-mapping. Every gate check resolves against that mapping. The merchant cannot be on two plans simultaneously — they can only have ONE plan-type subscription Active at a time. Switching plans replaces the old subscription with a new one (typically pro-rated at the purchase moment).
+The [[site|Site]] carries one active plan-mapping. Every gate check resolves against that mapping. The merchant cannot be on two plans simultaneously — they can only have ONE plan-type subscription Active at a time. Switching plans moves the same plan subscription onto the new plan and credits the unused days of the old one — see [[subscription-plan-change-credit]].
 
 ### Catalog lifecycle states
 
@@ -56,16 +56,16 @@ The [[site|Site]] carries one active plan-mapping. Every gate check resolves aga
 
 From the merchant's perspective, the Plan they're on goes through these events via the underlying [[subscription-lifecycle]]:
 
-- **Purchase** — the merchant clicks **Upgrade now** on a plan card on [[plans]], picks a billing cycle on [[plans-purchase]], pays through admin checkout. A new plan-type subscription is created with status `Active` and the merchant's [[site|Site]] is bound to the new Plan mapping.
-- **Renew** — at `next_billing_date`, the subscription's saved card is charged; on success, the subscription stays Active for another cycle. On failure, status → `Past due`; the platform retries (5 attempts with 2/3/4/5/5-day spacing) per [[subscription-lifecycle]].
+- **Purchase** — the merchant clicks **Choose `{plan name}`** on a plan card on [[plans]], picks a billing cycle on [[plans-purchase]], pays through admin checkout. A new plan-type subscription is created with status `Active` and the merchant's [[site|Site]] is bound to the new Plan mapping.
+- **Renew** — at `next_billing_date`, the subscription's saved card is charged; on success, the subscription stays Active for another cycle. On failure, status → `Past due`; the platform tries 3 times in total (days 0, 3 and 7 after the renewal date) per [[subscription-renewal-retry]].
 - **Cancel** — the merchant clicks Cancel; the subscription's auto-renewal stops but the Plan remains usable until `next_billing_date`.
-- **Expire** — 5 consecutive renewal failures exhausts retries; status → `Expired`. (For the free *Start Up* plan, auto-expiry also fires on inactivity — see [[plan-entity-free-expiry-and-demo]].) The merchant is redirected to [[expired-subscription]] until they switch to a paid plan or log in.
-- **Downgrade** — the merchant picks a lower plan on [[plans]] → new subscription replaces the old; over-quota data (excess products / customers / etc.) is not auto-deleted but new additions are gated by the new lower caps (see the "preserved on downgrade" rule below).
+- **Expire** — after the 3 failed attempts the subscription stays Past due; 10 days after the renewal date the daily expiry sweep sets status → `Expired` (1 month under a long-term contract). (For the free *Start Up* plan, auto-expiry also fires on inactivity — see [[plan-entity-free-expiry-and-demo]].) The merchant is redirected to [[expired-subscription]] until they switch to a paid plan or log in.
+- **Downgrade** — the merchant picks a lower plan on [[plans]] → the plan subscription moves to the lower plan; over-quota data (excess products / customers / etc.) is not auto-deleted but new additions are gated by the new lower caps (see the "preserved on downgrade" rule below).
 - **LTA migration** — see [[plan-entity-overrides-lta-and-partner]].
 
 ### Existing data is preserved on downgrade
 
-The [[plans]] catalog does NOT visually distinguish upgrades from downgrades — every card shows *Upgrade now* regardless of relative price. Merchants can downgrade, but over-quota data (products / customers above the lower cap) is **preserved** — new additions are gated by the new lower cap, but existing rows stay intact. To recover headroom, the merchant either prunes data or buys a feature pack to top up.
+The [[plans]] catalog does NOT visually distinguish upgrades from downgrades — every other card shows **Choose `{plan name}`** regardless of relative price. Merchants can downgrade, but over-quota data (products / customers above the lower cap) is **preserved** — new additions are gated by the new lower cap, but existing rows stay intact. To recover headroom, the merchant either prunes data or buys a feature pack to top up.
 
 The [[plan-gates]] engine implements this as a soft-block: existing records are not deleted, hidden, or warned-against on their own. The next *new* record write at the cap point gets the *"Plan limit reached"* paywall. Common gates that behave this way: `products`, `customers`, `categories`, `staff_members`, `segments`.
 
@@ -75,12 +75,12 @@ A merchant on a soft-disabled plan continues to renew normally. Soft-disable onl
 
 ### Switching cycles is also a plan switch
 
-Changing from monthly → yearly on the same Plan is implemented as a replacement subscription — the old subscription is cancelled and a new one created with the new cycle. The Plan record itself is unchanged; the change is in the subscription's chosen variant. Pro-ration handles the partial cycle on the old subscription.
+Changing from monthly → yearly on the same Plan is a plan change: the same subscription is moved to the new cycle, which starts that day. The Plan record itself is unchanged; the change is in the subscription's chosen variant. The unused days of the old cycle are credited against the new price — see [[subscription-plan-change-credit]].
 
 ## Where it appears
 
-- [[plans]] — the merchant clicks *Upgrade now* on any card to enter purchase / switch flow.
-- [[plans-purchase]] — pro-rated purchase summary on switch; renewal-detail confirmation.
+- [[plans]] — the merchant clicks **Choose `{plan name}`** on a card to enter the purchase / switch flow.
+- [[plans-purchase]] — purchase summary, with the credit rows on a switch ([[subscription-plan-change-credit]]); renewal-detail confirmation.
 - [[subscriptions]] / [[subscriptions-detail]] / [[subscription-details]] — current Plan subscription with its lifecycle status (Active / Past due / Cancelled / Expired).
 - [[subscriptions-transactions]] — per-charge log including renewal attempts.
 - [[expired-subscription]] — the takeover screen on Expired status.
@@ -99,4 +99,4 @@ Changing from monthly → yearly on the same Plan is implemented as a replacemen
 
 ## Open Questions
 
-- Whether downgrade pro-ration credits the unused portion of the previous Plan's cycle in full or partially (verify against [[plans-purchase]]'s pro-ration logic).
+None.

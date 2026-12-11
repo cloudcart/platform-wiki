@@ -7,7 +7,7 @@ aliases: ["Maintenance visitor view", "Who sees the store during maintenance", "
 tags: [settings, general, maintenance, storefront-access, ip-whitelist]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -40,7 +40,7 @@ The fields (**Enable maintenance mode**, **Select a landing page**, **Allow IP a
 - **No page chosen, or the chosen page is no longer active:** the theme's own short maintenance notice.
 - **Browser tab title** (since 13.11.2026): the chosen page's SEO title, or the page's name when it has no SEO title. Without a chosen page it is the store's name. Before that date the tab read "SITE". The page's SEO description is used as its search description.
 - Search engines get a normal page with a signal that the store is under maintenance and a request to come back in an hour ([[maintenance]]).
-- What visitors get is kept for up to 5 minutes, so a change to the maintenance page can take that long to reach them; turning maintenance **off** is immediate.
+- Turning maintenance **on** takes effect from the next request: from then on no visitor is served a cached copy of a live page. The maintenance page itself is kept for up to 5 minutes, so a change to it can take that long to reach visitors; turning maintenance **off** is immediate.
 
 Fixed 13.11.2026: a background request on the store could fill that 5-minute copy first, and every visitor then saw a line of raw code (beginning with `{"status":"success","html":`) instead of the maintenance page until it expired. Visitors now always get the page.
 
@@ -52,9 +52,11 @@ Fixed 13.11.2026: a background request on the store could fill that 5-minute cop
 
 The admin panel and its sign-in page are never closed by maintenance, whatever **Allow IP addresses** holds. A wrong or missing address cannot lock the merchant out: they sign in to the admin as usual and switch maintenance off themselves.
 
-### Customer sessions are NOT cleared on maintenance entry
+### Checkout, orders and payments while maintenance is ON
 
-Switching maintenance ON does not log out existing customer sessions — it only changes what happens on the **next request**. Any customer currently inside the checkout flow can complete their order as long as their request hits the server while the maintenance flag flips (race-window behaviour). For a deterministic "all customers locked out at moment T" semantic, the merchant should plan around the inherent eventual-consistency.
+- Nobody is signed out. A guest who was in the cart or checkout gets the maintenance page on the next click; a visitor who still sees the live store (above) browses and checks out as usual, so the merchant signed in to the admin can place a test order through the storefront in the same browser.
+- Links that open store addresses — a payment link sent for an order created in the admin, a checkout link handed over by another system — open the maintenance page for a guest. An integration that drives the storefront checkout as a guest gets it too. Orders created in the admin or through the API are not affected, and neither is anything that works through the Storefront API, such as a headless storefront ([[headless-legacy-vs-nitrogen]]): that API stops only for the platform's own maintenance ([[maintenance]]).
+- The payment provider's confirmation and the customer's return after paying go to CloudCart's payment address, not to the store's pages, so a payment made during maintenance is still recorded on the order. The store page the customer is then sent to shows the maintenance page unless they are let through.
 
 ## Related
 

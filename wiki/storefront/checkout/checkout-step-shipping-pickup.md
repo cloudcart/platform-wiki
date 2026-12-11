@@ -8,7 +8,7 @@ aliases: ["Checkout to-office", "Checkout to-locker", "Pickup point picker store
 tags: [storefront, checkout, shipping, office, locker, pickup-points, google-maps]
 plan_gates: []
 created: 2026-06-12
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -40,12 +40,12 @@ The form has **two blocks** stacked top to bottom:
 
 ### Block 1 — Customer-info fields (always rendered)
 
-The same per-field hide/required catalogue applies as [[checkout-step-shipping-address]]:
+First and last name follow the same hide / required switches as [[checkout-step-shipping-address]]; the phone does not:
 
 - **First name** (gated by `checkout_hide_first_name`).
 - **Last name** (gated by `checkout_hide_last_name`).
 - **Email** — shown ONLY for guests (`hasGuestEmailInShippingForm`); registered customers don't repeat their email.
-- **Phone** — always required (`required=true` is hardcoded in the template).
+- **Phone** — always shown and always required on this form; the **Phone** switch of [[settings-cart-checkout-fields]] (`checkout_hide_phone`) does not hide it or make it optional here.
 - **"Use a different billing address" checkbox** — same rendering rules as the parent shipping step.
 - **Custom fields** (type=shipping) — chunked into 2-column rows.
 - **GDPR / marketing consent** — shown for guests only.
@@ -73,7 +73,7 @@ The box contains a **`<select>` typeahead** ALWAYS, plus (conditionally) a Googl
 
 ## With Google Maps configured
 
-When `hasGoogleMapKey` returns true AND `checkout_hide_office_map` / `checkout_hide_locker_map` is NOT set:
+When the store has a Google Maps key with **Show Google Map** on ([[settings-cart-google-maps]]) AND `checkout_hide_office_map` / `checkout_hide_locker_map` is NOT set:
 
 - The map renders below the `<select>` (class `js-{officeType}s-map`).
 - A "localize me" affordance lets the customer use their browser geolocation to recentre the map (`cc-form-field-geolocate`).
@@ -99,10 +99,10 @@ The office tab and the locker tab each hold the points of **every** active carri
 
 | Setting | Where set | Effect |
 |---|---|---|
-| `google_map_api_key` | [[settings-cart]] (Box: Google Maps) | Master switch for map + localize-me. |
+| `google_map_api_key` + `show_google_map` | [[settings-cart-google-maps]] | Map and localize-me need a key with **Show Google Map** on; that switch off works as if no key were set. |
 | `checkout_hide_office_map` | [[settings-cart]] | Hides the map for office mode even when Maps is configured. |
 | `checkout_hide_locker_map` | [[settings-cart]] | Same for locker mode. |
-| `checkout_hide_first_name` / `_last_name` / `_phone` | [[settings-cart]] | Per-field hide / optional / required. |
+| `checkout_hide_first_name` / `_last_name` | [[settings-cart]] | Per-field hide / optional / required (the phone stays required here). |
 
 ## Business rules
 

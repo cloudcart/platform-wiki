@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → Withdraw from contract → Compliance"
 route_name: ""
 route_path: ""
-aliases: ["Aftercare compliance", "Right of withdrawal EU", "Directive 2023/2673", "Directive 2011/83/EU", "Article 11a", "Article 9 withdrawal", "14-day cooling-off", "withdrawal window", "cooling-off period", "terms snapshot", "durable medium acknowledgement", "withdrawal exemptions", "window starts on delivery"]
+aliases: ["Aftercare compliance", "Right of withdrawal EU", "Directive 2023/2673", "Directive 2011/83/EU", "Article 11a", "Article 9 withdrawal", "14-day cooling-off", "withdrawal window", "cooling-off period", "terms snapshot", "durable medium acknowledgement", "withdrawal exemptions", "window starts when the order is completed", "within N days of receiving the parcel"]
 tags: [apps, aftercare, compliance, eu, withdrawal, legal]
 plan_gates: []
 created: 2026-07-24
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -38,11 +38,13 @@ No settings live on this aspect. The compliance-relevant settings (`withdrawal_w
 
 ## Business rules
 
-### The withdrawal window starts on DELIVERY, not the order date
+### The withdrawal window starts when the order is COMPLETED
 
-The cooling-off clock starts on **physical possession**: `window_start` is read from the order's latest shipment record — its **delivery date**, else its dispatch date, else the date the order was fulfilled (for digital lines, the auto-fulfilment date). A delivery date still in the future does not start the in-account countdown. It is **null until the order ships** — before that there is no deadline yet. `window_end` = `window_start` + `withdrawal_window_days` (default / minimum **14**; the merchant may extend to 365 but never shorten below 14).
+The cooling-off period runs from **receipt of the goods** (Directive 2011/83/EU Art. 9), and the store confirms receipt by moving the order to **`completed`**. So `window_start` is the **first time the order became `completed`**. The shipment's dates are not used: the dispatch date is not receipt, and the delivery date a courier integration fills in on dispatch is often only the expected one. For an order completed before the platform kept its status history, the shipment's delivery date (else dispatch, else fulfilment date) is used instead.
 
-The **right to withdraw exists from the moment the contract is concluded**, so a customer may withdraw **before** delivery too (Directive 2011/83/EU Art. 9). Only the countdown waits for delivery; the withdrawal function itself is available throughout.
+Until the order is completed there is **no deadline yet**: with Pro, the customer's order page shows *"You'll have the right to withdraw within N days of receiving your parcel."* (*Ще имаш право на отказ до N дни след получаване на пратката.*) instead of a countdown. `window_end` = `window_start` + `withdrawal_window_days` (default / minimum **14**; the merchant may extend to 365 but never shorten below 14).
+
+The **right to withdraw exists from the moment the contract is concluded**, so a customer may withdraw **before** receipt too. Only the clock waits for completion; the withdrawal function itself is available throughout. Whether the order was already shipped still decides whether the request is handled as a cancellation or a withdrawal ([[aftercare-scenarios]]).
 
 ### Statutory exemptions are NOT modelled
 

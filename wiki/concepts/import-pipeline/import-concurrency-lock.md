@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Import pipeline → Concurrency lock"
-aliases: ["Single-import lock", "Import 409 error", "Concurrent imports lockout", "There cannot be more than imports running simultaneously", "Import working flag"]
+aliases: ["Single-import lock", "Import 409 error", "Concurrent imports lockout", "Another import is already running", "Import working flag"]
 tags: [ops, imports, concurrency, locks, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 

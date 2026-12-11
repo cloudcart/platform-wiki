@@ -7,7 +7,7 @@ aliases: ["Minimum order amount not working", "Max order amount", "Cart cap", "N
 tags: [settings, cart, checkout, orders, limits]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -35,14 +35,14 @@ The fields are listed with their labels and notes on [[settings-cart-limits-and-
 
 ### Min/Max order value is checked when the customer OPENS checkout
 
-The `checkout_min_price` / `checkout_max_price` checks run when the customer **arrives at the checkout page** — not while they build the cart, and not when they submit the order.
+The `checkout_min_price` / `checkout_max_price` checks run when the customer **arrives at the checkout page**, not when they submit the order. The maximum is also checked while the cart is built: an add to cart or a quantity change that would take the products total over `checkout_max_price` is refused with the same message. The minimum is checked only at checkout.
 
-The cart itself does not enforce them. The customer can fill a cart that violates the limit, and the **Proceed to checkout** button stays active and works. What happens next is the part that surprises merchants: instead of the checkout form, the page shows **only the error message** — the entire step sequence is replaced by it, so there is no form to fill in and nothing to submit.
+A cart below the minimum can be filled, and the **Proceed to checkout** button stays active and works. Instead of the checkout form, the page then shows **only the error message**: the step sequence is replaced by it, so there is no form to fill in and nothing to submit.
 
-- Below `checkout_min_price` → *"…allowed checkout"* (`sf.checkout.err.checkout_min_price_%1$s_allowed_checkout`), with the minimum formatted in the store currency.
-- Above `checkout_max_price` → *"…allowed in cart"* (`sf.store.err.max_price_%1$s_allowed_in_cart`).
+- Below `checkout_min_price` → *"The value of your order must be greater than {amount}"* (BG *"Минимална сума за поръчка е {amount}"*), with the minimum formatted in the store currency.
+- Above `checkout_max_price` → *"The maximum amount for products in the cart is {amount}"* (BG *"Максималната сума за продукти в количката е {amount}"*).
 
-The customer's way out is to go back to the cart and change the quantities. A merchant reporting *"customers reach checkout and see nothing but a message"* is describing this working as designed — the fix is to lower the minimum, not to chase a broken checkout.
+The customer's way out is to go back to the cart and change the quantities.
 
 ### `cart_max_products` and `cart_max_quantity` cap different things, both at add-to-cart
 
@@ -53,7 +53,9 @@ Neither is a per-customer cap, and neither waits for submit — both are enforce
 | `cart_max_products` | the quantity of a **single variant** on one cart line |
 | `cart_max_quantity` | the **total quantity across the whole cart** |
 
-Exceeding either is refused at that moment with *"no more than N allowed in cart"* (`sf.store.err.variant_no_more_than_%1$s_allowed_in_cart`), so a cart that breaks a cap cannot be built in the first place. Blank = 0 = no cap.
+Exceeding either is refused at that moment with *"Cannot purchase more than N product"* (BG *"Можете да поръчате максимум N"*), so a cart that breaks a cap cannot be built in the first place. Blank = 0 = no cap.
+
+These are the platform's default texts; a theme or the store's own translations can word them differently.
 
 ### Numeric defaults on save
 

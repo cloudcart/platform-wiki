@@ -7,7 +7,7 @@ aliases: ["Event subscribers", "Webhook fan-out", "Order event subscriber", "the
 tags: [settings, queue, events, webhooks, subscribers]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -103,7 +103,7 @@ The `order.deleted` event type is intentionally absent from the platform's webho
 - [[settings-queue-view]] — hub.
 - [[settings-queue-view-queue-families]] — `worker-order-events` daemon and the `order-events8` queue.
 - [[settings-queue-view-visibility-rules]] — why webhook deliveries usually don't show on the Queue page.
-- [[settings-queue-view-recurring-jobs]] — `order_hooks_send` one-shot mapping.
+- [[settings-queue-view-recurring-jobs]] — the recurring jobs and their intervals.
 - [[settings-hooks]] — webhook subscription, auto-disable, retry policy.
 - [[settings-statuses]] — status-change notification email / SMS pipeline driven by the platform code.
 

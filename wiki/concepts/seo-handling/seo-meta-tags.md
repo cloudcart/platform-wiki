@@ -5,7 +5,7 @@ aliases: ["Meta title", "Meta description", "Per-section meta", "Per-entity meta
 tags: [seo, meta-tags, title, description, fallback, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -55,6 +55,8 @@ Leaving a section meta blank just falls back to the platform default for that la
 ### Per-entity meta — on the entity editor, not here
 
 Per-product / per-category / per-vendor / per-CMS-page / per-blog-article meta titles, descriptions, and OG images live on the entity's OWN admin screen — see [[product]], [[category]], [[vendor]], [[blog-article]], and the CMS Pages editor. The section meta on [[marketing-seo-meta]] is the FALLBACK used when the per-entity field is empty; it does NOT control per-entity meta.
+
+**Empty SEO fields are filled on save.** When a product, category, vendor, static page, blog, blog article, smart collection, tag, filter value or store location is saved with an empty SEO title, the title is set to the item's own name (a static page's **Page name**); an empty SEO description is set from its description text, cut to 2,000 characters (a page-builder page takes its name instead). So a saved item's browser title falls back to its name, not to the section meta.
 
 ### Per-section meta is per-language AND per-theme
 

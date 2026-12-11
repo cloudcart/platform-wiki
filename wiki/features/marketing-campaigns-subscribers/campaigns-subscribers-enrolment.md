@@ -7,7 +7,7 @@ aliases: ["Campaign subscriber enrolment", "Campaign enrolment data source", "Re
 tags: [marketing, campaigns, subscribers, recipients]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 # Campaign subscribers — enrolment model
@@ -56,7 +56,7 @@ The route doesn't gate on campaign type — both Regular and Automated campaigns
 ### Who is enrolled — the channel filter
 
 - **At start.** A Regular campaign always enrols the segment's existing members; an Automated one only when *"Execute campaign for existing subscribers in segment"* is ON. Only members with a marketable row on the step's channel are enrolled. For Email: marketing on, not bounced, not unsubscribed, plus verified when *"Sending emails to unverified subscribers"* is OFF. Members excluded here leave **no log row anywhere**, so the list can be much shorter than the segment, which counts any channel (see [[segments-rebuild-mechanics]]).
-- **New entrants (Automated).** Attached without the channel filter; an ineligible one is logged with its reason at dispatch. Entrants are skipped when the campaign's start time has already passed.
+- **New entrants (Automated).** Attached without the channel filter as soon as the segment takes them in, and the campaign is queued for them at once, so a first step set to *Immediately* sends when a background worker picks it up. An ineligible entrant (for Email: no marketing consent, bounced, unsubscribed, or unverified while *"Sending emails to unverified subscribers"* is OFF) is logged with its reason at dispatch and removed from the campaign; confirming the email later does not resume that step. The editor gives Automated campaigns no start time (**Start delay** is a Regular-only field), so entrants are not held back by one.
 
 ### Repeating campaigns reuse the enrolment record
 

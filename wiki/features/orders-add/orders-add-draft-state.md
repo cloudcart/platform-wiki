@@ -7,7 +7,7 @@ aliases: ["Add order draft state", "Manual order draft", "is_draft is_admin", "M
 tags: [orders, manual, smarty, draft, geoip, notifications]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -37,7 +37,7 @@ The merchant cannot configure the draft-state flags through any UI — they're s
 | `status_fulfillment` | `not_fulfilled` | Nothing has shipped. |
 | `abandoned` | `0` | Not abandoned (manual order, not a cart). |
 | `notify_customer` | `0` | Notifications OFF — no emails. See [[orders-notify-customer]]. |
-| Meta `is_draft` | `true` | Marks this as a draft order. Hides from default list views. |
+| Meta `is_draft` | `true` | Marks this as a draft order. Drafts stay in the default Orders list; the **Draft orders** filter shows only them ([[orders-list-filters]]). |
 | Meta `is_admin` | `true` | Counts toward [[orders]] filter "Created by admin". |
 
 ### Order context fields auto-populated

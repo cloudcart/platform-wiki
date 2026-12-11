@@ -5,7 +5,7 @@ aliases: ["Translate metafields", "Metafield translations", "Multilingual metaob
 tags: [metafields, metaobjects, use-case, multi-language, nitrogen]
 plan_gates: []
 created: 2026-10-20
-updated: 2026-10-20
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -31,7 +31,7 @@ This is the pattern that matches how the rest of the catalogue is translated.
 
 ### Pattern 2: one store, a field per language
 
-One store and one Nitrogen storefront show two languages, switching texts on the storefront side.
+The store keeps its one language; its Nitrogen storefront shows a second language for metafield content, choosing between the paired fields on the storefront side.
 
 | `namespace.key` | Type |
 |---|---|

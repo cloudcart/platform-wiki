@@ -7,7 +7,7 @@ aliases: ["Geo polygons", "Polygons", "Delivery zones (custom)", "Гео пол�
 tags: [settings, geo, polygons, shipping, maps]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 5
 ---
 # Geo polygons
@@ -23,13 +23,14 @@ This page is the **hub** for the Geo polygons feature. The detail surfaces are s
 ## Sub-pages (in this cluster)
 
 - [[geo-polygons-settings-list-form]] — the list view + Add/Edit form: routes, `name` field, save/delete flow, validation.
-- [[geo-polygons-settings-drawing-limits]] — the Google Map drawing module: how to outline a polygon, plus the hard limits (one outline per record, no numeric entry, no file import, Maps API key prerequisite).
+- [[geo-polygons-settings-drawing-limits]] — the drawing tool on the Google map: how to outline a polygon, plus the hard limits (one outline per record, no numeric entry, no file import, Maps API key prerequisite).
+- [[geo-polygons-settings-api-import]] — loading an outline that already exists as coordinates (GeoJSON) through the Admin GraphQL API; Google My Maps / KML; reading polygons back.
 - [[geo-polygons-settings-zone-integration]] — how geo zones reference polygons (operation 9), the stored coordinate shape, runtime address matching, and the performance trade-off of complex outlines.
 - [[geo-polygons-settings-delete-cascade]] — the verified `ON DELETE CASCADE` behaviour: deleting a polygon silently removes its rule from every zone that used it.
 
 ## Where to find it
 
-Sidebar → Settings → **Geo polygons**. The breadcrumb reads "Settings → Geo polygons" (with the active sub-action appended on add/edit). The route is `/admin/settings/geo-polygons` — the `-new` suffix is the modern Vue interface URL. (The legacy `/admin/settings/geo-polygons` route still works but the merchant is documented to use this version.) The header icon is the globe-africa icon, and a single "Polygons" tab is shown, with a conditional "Add Polygon" / "Edit Polygon" tab on create/edit routes.
+Sidebar → Settings → **Geo polygons**. The breadcrumb reads "Settings → Geo polygons" (with the active sub-action appended on add/edit). The sidebar item opens the current (Vue) screen at `/admin/settings/geo-polygons`; add and edit are `/admin/settings/geo-polygons/add` and `/admin/settings/geo-polygons/edit/{id}`. The older screen still answers at `/admin/old-geo-polygons`, but the menu does not lead there. The header icon is the globe-africa icon, and a single "Polygons" tab is shown, with a conditional "Add Polygon" / "Edit Polygon" tab on create/edit routes.
 
 For the full route table and the list / Add / Edit surfaces, see [[geo-polygons-settings-list-form]].
 
@@ -42,6 +43,10 @@ At a glance (each item is detailed in an aspect page):
 - **Reference polygons from geo zones** to scope shipping, taxes, and discounts to a drawn area — see [[geo-polygons-settings-zone-integration]].
 
 What the merchant **cannot** do here: draw more than one outline per record, import polygons from KML / GeoJSON / shapefile, enter coordinates numerically, or draw without a Google Maps API key — all detailed in [[geo-polygons-settings-drawing-limits]].
+
+## What the merchant cannot do here
+
+- **Show the delivery area to shoppers.** Polygons, distances and zones work only in the background (which shipping methods, prices and taxes apply); the storefront never draws them. The storefront maps are the address pin and the office and locker pickers ([[settings-cart-google-maps]]). To show the area, the merchant puts a picture or text of it on a page of the store ([[marketing-landing-pages]]); at checkout an address outside it simply gets no matching shipping method.
 
 ## Settings & fields
 

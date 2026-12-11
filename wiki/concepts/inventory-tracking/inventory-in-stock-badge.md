@@ -5,7 +5,7 @@ aliases: ["In-stock badge logic", "Out-of-stock badge logic", "Notify me when in
 tags: [catalog, inventory, stock, storefront, notifications, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -52,9 +52,9 @@ Not covered here:
 
 The storefront decides what to render for each Variant per these three rules:
 
-1. **If `tracking = no`** (master OFF) → **ALWAYS in stock**. The storefront shows the merchant's in-stock label (defaults to "In stock", customisable per Variant via `status_id` foreign key to [[product-status]]). The Variant's `quantity` is irrelevant.
+1. **If `tracking = no`** (master OFF) → **ALWAYS in stock**. The storefront shows the merchant's in-stock label (defaults to "In stock", or the product's own in-stock pick via `status_id`, set once per product for all its variants; see [[product-status]]). The Variant's `quantity` is irrelevant.
 2. **If `tracking = yes` AND (`quantity > 0` OR `continue_selling = yes` OR `quantity IS NULL`)** → **in stock**. Storefront uses the in-stock label.
-3. **If `tracking = yes` AND `quantity <= 0` AND `continue_selling = no`** → **out of stock**. Storefront uses the out-of-stock label (defaults to "Out of stock", customisable per Variant via `out_of_stock_id` to [[product-status]]). The "Notify me when in stock" button appears here if the product's status enables it — see [[products-missing-product]].
+3. **If `tracking = yes` AND `quantity <= 0` AND `continue_selling = no`** → **out of stock**. Storefront uses the out-of-stock label (defaults to "Out of stock", or the product's own out-of-stock pick via `out_of_stock_id`, shared by all its variants; see [[product-status]]). The "Notify me when in stock" button appears here if the product's status enables it — see [[products-missing-product]].
 
 So a Variant with `quantity = 0` and `continue_selling = yes` shows in-stock: the store's **Continue selling** status if it has one, otherwise an in-stock rule that matches or the default in-stock label. Since 11.11.2026 an out-of-stock, Request or Notify-me quantity rule (e.g. *"Lower than 1"*) can no longer take over such a Variant and hide its Buy button — see [[products-statuses-evaluation]]. A Variant with `quantity = 5` and `tracking = no` also shows in-stock (the count is ignored). The `quantity` field itself never goes negative — the platform clamps on every decrement per [[inventory-oversell]].
 
@@ -76,6 +76,8 @@ The `enable_sell` flag on each Variant is computed live as:
 
 **Practical consequence**: a Variant with `quantity = 3` and `minimum = 5` (minimum order quantity) is **unsellable** — the storefront greys out Add-to-cart even though there are 3 units in stock. The out-of-stock label appears in this scenario despite the positive count. The merchant has to either raise quantity above the minimum or lower the minimum.
 
+The minimum is compared with the Variant's **stock**, not with the shopper's cart line: adding to the cart checks the quantity against stock only, and a cart line below the minimum is not refused. A line that a cross-sell offer adds starts at the minimum.
+
 ### The low-stock email — `product_quantity_low`
 
 When a Variant's `quantity` drops below the configured threshold (per-product `threshold` overrides the store-wide `product_threshold` from [[settings-cart]]), the platform queues the `product_quantity_low` admin email. Three gates must ALL be ON for the email to actually send:
@@ -84,7 +86,7 @@ When a Variant's `quantity` drops below the configured threshold (per-product `t
 2. **`mail_product_quantity_low = yes`** (per-notification toggle on [[settings-admin-notifications]]).
 3. **`administrator_email_notifications = yes`** (master switch on [[settings-admin-notifications]]).
 
-Recipient: the store's `site_email` from [[settings-general]], or a per-notification override on [[settings-admin-notifications]].
+Recipient: the store's `site_email` from [[settings-general]]; there is one recipient for all store notifications ([[admin-notifications-recipient-routing]]).
 
 ### The out-of-stock email — `product_out_of_stock`
 

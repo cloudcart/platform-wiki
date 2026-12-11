@@ -5,7 +5,7 @@ aliases: ["Variant Option", "Parameter Option", "Option value", "Option entity",
 tags: [catalog, variants, parameters, options, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -28,8 +28,7 @@ Covered here:
 - Option fields (name, image / colour / 2D coords, sort order, Active / `visible`).
 - The **Merge values** action — irreversible consolidation.
 - Cascade renames — Option name changes propagate to every Variant's `v1` / `v2` / `v3` denormalised label catalogue-wide.
-- The deletion guard — analogous to Parameter deletion.
-- Why Options carry no SKU / no stock / no price.
+- The deletion guard, and what Active OFF does and does not stop.
 
 Not covered here:
 
@@ -41,7 +40,7 @@ Not covered here:
 ## Contrasts
 
 - **Option vs Variant** — an Option is a catalogue-level value ("Red"); a [[variant|Variant]] is a product-specific combination ("Red T-shirt size M") carrying the SKU + quantity + price. Multiple Variants across multiple products can reference the same Option.
-- **Option Active OFF vs deletion** — Active OFF (`visible = no`) hides the Option from storefront pickers but preserves it on every Variant that already uses it. Deletion is blocked while any Variant references the Option.
+- **Option Active OFF vs deletion** — Active OFF (`visible = no`) keeps the value on every Variant that uses it. Deletion is blocked while any Variant references the Option.
 - **Option image vs Variant image** — an Option image (e.g., a colour swatch) is a catalogue-level dictionary image — one swatch used everywhere the Option appears. A Variant can also have its own gallery attached directly to the Variant record — that's a different image set. See [[variants-image-mapping]].
 
 ## Where it applies
@@ -62,9 +61,9 @@ Options surface on:
 | **Width / Height** | Not in the admin value form; the swatch size is not set per value. |
 | **Settings** | JSON blob — type-specific extras (image cropping coordinates, 2D-overlay positioning, etc.). |
 | **Sort order** | integer. Drag-reorder on the Values sub-page; controls the order on storefront pickers. |
-| **Active** (`visible`) | yes / no. When `no`, the Option is hidden from storefront pickers but Variants that already reference it keep their data. |
+| **Active** (`visible`) | yes / no, switched on the Values list. The product page picker and the listing filters are built from the products' own Variants, so the values of those Variants keep showing and the Variants stay buyable whatever this switch says. |
 
-The Option field set depends on the parent [[variants-parameter|Parameter]]'s display type — a Select-type Parameter shows only name; a Colour sample type shows name + hex code; an Image sample type shows name + image upload; a 2D schema type shows the overlay editor. The merchant cannot upload an image to a Select-type Option — the form simply doesn't expose that field. The **full per-type form + validation table** is on [[products-variants-types]] (also documents the storefront DOM each type renders on [[product-detail]]).
+The Option field set depends on the parent [[variants-parameter|Parameter]]'s display type (Select: name only; Colour sample: name + hex; Image sample: name + image; 2D schema: overlay editor). The **full per-type form + validation table** is on [[products-variants-types]] (also documents the storefront DOM each type renders on [[product-detail]]).
 
 ### Cascade rename — Option name propagates to every Variant
 
@@ -76,21 +75,21 @@ The **Merge values** action on the per-Parameter Values sub-page consolidates tw
 
 **Merge is irreversible.** Re-creating "Dark red" and "Burgundy" as new Options after a merge does NOT re-tag the Variants — those Variants stay on "Red". The merchant has to manually edit every previously-affected product to redistribute the Variants.
 
-Typical use: cleaning up a sloppy colour palette ("Red", "Dark red", "Burgundy", "Wine red" sitting on different products that should be one) — merge once, accept the loss of fine-grained distinction.
-
 ### Deletion guard
 
-An Option cannot be deleted while any Variant references it. The error message is analogous to the Parameter deletion guard (see [[variants-parameter]]). To delete, the merchant first detaches every Variant or deletes the affected products.
+An Option cannot be deleted while any Variant references it, on every path: the Values sub-page answers *"Some variant options still has products: {options}"*, the Admin GraphQL and bulk delete refuse it, and JSON-API v2 answers *"Cannot delete a variant option which is in use by a variants resource."* Deleting an Option therefore never removes Variants. To delete it, the merchant first removes the value from every product's variants in the product editor ([[variant-entity-lifecycle]]) or deletes those products.
+
+### What Active OFF does not stop
+
+Variants of an inactive value stay on the product page picker, can be added to the cart and ordered, and open by direct URL. To stop selling one combination, the merchant removes that Variant in the product editor or sets its quantity to 0 with tracking on and continue-selling off ([[variant-entity-lifecycle]]).
 
 ### Why Options carry no SKU / stock / price
 
-Options describe what's possible, not what's sold. The sellable attributes (SKU, barcode, quantity, price, weight, delivery price, minimum order quantity, unit-of-measure fields) live on the per-product [[variant|Variant]] row that combines specific Options for a specific product. A single Option ("Red") can be referenced by hundreds of Variants across hundreds of products, each with its own SKU and stock count.
-
-This separation lets one Colour palette serve the entire catalogue — adding a "Yellow" Option once on the Colour Parameter's Values sub-page makes Yellow available on every product using Colour. The merchant still has to visit each product to add the Yellow Variant row to sell it; a globally-available Option doesn't create per-product Variants automatically.
+Options describe what's possible, not what's sold: one Option ("Red") can be referenced by hundreds of Variants, each with its own SKU and stock. Adding "Yellow" once on the Colour Parameter makes it available to every product using Colour, but the merchant still adds the Yellow Variant row on each product to sell it.
 
 ### Per-product, never-reused Options — not supported
 
-The merchant cannot create a per-product Option that exists only on one product — Options are always catalogue-level. A "special edition only on this hoodie" colour still has to be added to the global Colour Parameter; to keep it off other products' pickers, simply don't add a Variant row using it on those products.
+Options are always catalogue-level. A colour used on one product only is still added to the global Colour Parameter; other products show it only if they get a Variant row with it.
 
 ## Related
 

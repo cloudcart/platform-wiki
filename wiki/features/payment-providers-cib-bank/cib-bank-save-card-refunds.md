@@ -7,7 +7,7 @@ aliases: ["CIB Bank save card", "CIB OCID", "CIB tokenised card", "CIB refund", 
 tags: [paymentproviders, payment-providers, cib-bank, hungary, card, save-card, refund, huf]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # CIB Bank — save-card, refunds & currency
@@ -22,7 +22,7 @@ This page covers the [[payment-providers-cib-bank|CIB Bank]] features that act o
 
 - **Save customer card** is a switch on Sidebar → **Payment Providers** → **CIB Bank** (`/admin/payment-providers/cib_bank`) — see [[cib-bank-settings]].
 - **Refunds** are initiated from the order page via **Refund payment** — see [[orders-payment-refund]].
-- **Saved cards** appear on the customer profile — see [[customers-details-payments]].
+- **Saved cards** are shown to the customer at the checkout's payment step ([[checkout-step-payment]]); the admin has no saved-card view.
 
 ## What the merchant can do here
 
@@ -54,7 +54,7 @@ When **Save customer card = yes**:
 
 ### Saved-card UI on the customer profile
 
-The saved-card panel on [[customers-details-payments]] is only rendered when the customer has at least one OCID on file. If the customer has never paid with CIB (no saved OCID), the integration returns an empty string for the customer-details panel — the merchant sees nothing CIB-specific on the customer profile.
+The saved-card panel at the checkout's payment step is only rendered when the customer has at least one OCID on file. If the customer has never paid with CIB (no saved OCID), the panel is empty and the customer sees nothing CIB-specific.
 
 ### Refunds — with retransfer fallback
 
@@ -72,7 +72,7 @@ This auto-fallback between `refund` and `retransfer` is specific to CIB's bank-b
 - [[payment-providers-cib-bank]] — hub.
 - [[cib-bank-settings]] — where the Save-card switch lives (cross-aspect reference).
 - [[orders-payment-refund]] — refund initiation (with auto-fallback to retransfer).
-- [[customers-details-payments]] — saved customer cards visible on the customer profile.
+- [[customers-details-payments]] — the customer's payment transactions.
 - [[payment-status]] — Refunded status mapping.
 - [[multi-currency]] — context for the HUF auto-conversion behaviour.
 

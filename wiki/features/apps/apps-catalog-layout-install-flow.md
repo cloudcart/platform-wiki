@@ -7,7 +7,7 @@ aliases: ["App Store layout", "Install app", "Uninstall app", "Start trial app",
 tags: [apps, install, uninstall, billing]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -45,7 +45,7 @@ The page is rendered by `AppsList.vue` and has three main sections, top-to-botto
 | **Featured** | Hero swiper with the merchant's curated featured apps. |
 | **Searchbar + category filter** | Free-text search input + multi-select category picker. Includes a "Recommended" pseudo-category. |
 | **Two tabs** | "My apps" (only installed) vs "All apps for &lt;Country&gt;" (everything filtered to the merchant's country). The "All apps" tab additionally shows the country flag from the store's country code. |
-| **App grid** | Cards with logo, name, install/uninstall button, and category. |
+| **App grid** | Cards with logo, name, install/uninstall button, and category. A free app that is not installed shows its badge text (for example a short offer line) or, without one, **Install**; a paid one shows its price. The **Featured** row follows the same rule; an app's intro page still falls back to **Free**. |
 | **Empty state** | a not-found error when search/filter yields zero matches; the query is also reported via Sentry for analytics. |
 
 ## Install / Uninstall sub-flow (per app card)
@@ -65,6 +65,11 @@ After install/uninstall the navigation sidebar is updated via `$updateNavigation
 
 - A paid app installs only with a paid or trial subscription, and the trial is once per store and app (step 2 above; [[plan-gates-paid-apps]]).
 - Uninstall has no confirmation modal (step 6 above).
+- **Uninstalling a paid app cancels its subscription**, so it does not renew (Let's Encrypt and every other paid app alike). The app stays paid until the end of the period already paid for; installing it again within that period turns the same subscription back on. See [[plan-gates-paid-apps]].
+
+## Through the Admin GraphQL API
+
+The same install flow is open to the [[admin-graphql-api]] (a connected AI agent, the CLI, the merchant's scripts): `installApplication`, `uninstallApplication`, `activateApplication`, `deactivateApplication` and `startApplicationTrial`, each by the app's key, and the `application` / `applications` queries. They need the staff **Apps** permission, or a token with the `settings` scope ([[admin-graphql-api-permissions-scopes]]). The same rules hold as on the card: the plan must include the app, and a paid app installs only with a paid or trial subscription; otherwise the result names the app as paid and installs nothing. An app's own settings are separate operations that only some apps offer.
 
 ## Related
 

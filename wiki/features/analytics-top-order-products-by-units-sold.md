@@ -7,7 +7,7 @@ aliases: ["Products by units sold", "Top products by units sold", "Best-selling 
 tags: [analytics, ccanalytics, orders, products, top-order-products-by-units-sold]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 8
 ---
 # Products by units sold
@@ -18,7 +18,7 @@ Answers: **which products move the most physical units?** Ranks the catalog by *
 
 Tooltip (EN / BG): *"Products with the most individual units sold. The data is visualized according to the following statuses of orders - Paid, Completed, Pending, Authorized payment, Fulfilled."* / *"Най-продавани продукти според продадено количество. Данните се визуализират спрямо следните статуси на поръчки - Платена, Изпълнена, Изчакваща, Оторизирано плащане, Изпратена."*
 
-**The status set is platform-fixed** — the Settings → Analytics order-status picker does NOT control this box. It is the only Analytics box that surfaces its hardcoded-status policy in the UI: a permanent inline alert above the Details table reads (EN) *"Data is visualized according to the default statuses in Settings and cannot be changed → Paid, Completed, Pending, Authorized payment, Fulfilled"*.
+**The status set is platform-fixed** — the Analytics settings panel order-status picker does NOT control this box. Its Details page shows the policy in a permanent inline alert (as do Brands by sales, Categories by sales, Product discounts and Order discounts, see [[analytics-dashboard-reads]]); above the Details table it reads (EN) *"Data is visualized according to the default statuses in Settings and cannot be changed → Paid, Completed, Pending, Authorized payment, Fulfilled"*.
 
 ## Where to find it
 
@@ -73,9 +73,9 @@ The dashboard box shows no date / compare / group / export controls — those ar
 ### Export flow (modal / 2FA / queue)
 
 1. Click **Export** → if compare ≠ `no`, ExportModal opens with checkbox *"Include comparison data (separate csv file)"*; if compare = `no`, straight to 2FA.
-2. **CC2FaAction modal** ([[account-cc2fa]]) — 6-digit code (email or TOTP). If 2FA is disabled, auto-submits with code `cc`.
+2. **CC2FaAction modal** ([[account-cc2fa]]) — A code only while CloudCart's code step is on ([[csv-exports]]).
 3. POST `/admin/api/import-export/export_analytics` → toast *"The export is being processed. You will receive an email with the download link."*
-4. The export writes the CSV(s), emails the merchant; the file appears in [[settings-import-history]]. Row limit: **150 000 rows**.
+4. The export writes the CSV(s), emails the merchant; the file appears in Settings → Files ([[settings-files-tabs]]). Row limit: **150 000 rows**.
 
 The dashboard box caches results client-side for 60 seconds, invalidating on range/compare change or `cacheHash` update.
 
@@ -102,7 +102,7 @@ This box and Products by sales read from the **same** pre-aggregated daily colle
 
 ### Status filter is hardcoded at ingest
 
-The set baked into the per-day aggregation is **Paid, Completed, Authorized payment, OR (Pending AND not fulfilled), OR Fulfilled**. There is no per-store override and the box cannot be widened from Settings → Analytics — the inline Details alert (quoted under Purpose) announces it.
+The set baked into the per-day aggregation is **Paid, Completed, Authorized payment, OR (Pending AND not fulfilled), OR Fulfilled**. There is no per-store override; the Details alert (quoted under Purpose) announces it.
 
 ### Force-limit at 1000 distinct products
 

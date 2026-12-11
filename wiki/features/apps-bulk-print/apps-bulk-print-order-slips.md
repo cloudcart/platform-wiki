@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Enable Bulk print → Orders print"
 route_name: orders.bulk-print.list
 route_path: /admin/orders/bulk-print
-aliases: ["Orders print", "Print selected", "bulk print order slips", "order slips in batches", "packing slips in bulk", "Printed column", "Not printed filter", "Print status", "Exclude declined", "Bulk print product filter", "print orders containing a product", "Печат на поръчки", "Отпечатай избраните", "Статус на печат", "Отпечатани", "Неотпечатани", "Без отказаните", "Разписки за поръчки", "стокови разписки", "поръчки с даден продукт"]
+aliases: ["Orders print", "Print selected", "bulk print order slips", "order slips in batches", "packing slips in bulk", "Printed column", "Not printed filter", "Print status", "Exclude declined", "Waybills for the selected", "Товарителници за избраните", "Bulk print product filter", "print orders containing a product", "Печат на поръчки", "Отпечатай избраните", "Статус на печат", "Отпечатани", "Неотпечатани", "Без отказаните", "Разписки за поръчки", "стокови разписки", "поръчки с даден продукт"]
 tags: [apps, bulk-print, orders, order-slips, packing-slip, pdf]
 plan_gates: ["bulk_print_daily_orders"]
 created: 2026-10-05
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 12
 ---
 
@@ -25,9 +25,10 @@ The **Orders print** tab turns a selection of orders into **order slips** — th
 
 ## What the merchant can do here
 
-- Filter the list, also by the products the orders contain, tick orders (a whole page at once), and press **Print selected** (Отпечатай избраните) in the list's toolbar, where other lists have the **Tools** menu. This screen has no Tools menu, so orders cannot be deleted from it.
+- Filter the list, also by the products the orders contain, tick orders (a whole page at once), and press **Print selected** (Отпечатай избраните) in the list's toolbar. There is no **Tools** menu, so orders cannot be deleted here.
 - See above the list how the selection will be split: *"{count} selected ({batches} batch of {size})"*.
-- Sort by **Order #**, **Date** or **Amount**. The list opens newest first.
+- Sort by **Order #**, **Date** or **Amount**. The list opens newest first; selection across pages, sort direction and page sizes: [[apps-bulk-print-mode]].
+- Press **Waybills for the selected** (*Товарителници за избраните*), next to **Print selected**, to open the **Waybills print** tab with the same orders. After a print run, with the selection cleared, it reads **Waybills for the {count} printed** and hands over the orders just printed ([[apps-bulk-print-waybills]]).
 
 ## Settings & fields
 
@@ -36,9 +37,9 @@ The **Orders print** tab turns a selection of orders into **order slips** — th
 | Filter | Options / behaviour |
 |---|---|
 | **Print status** (Статус на печат) | **Not printed** (Неотпечатани) / **Printed** (Отпечатани). |
-| **Number from** / **Number to** (Номер от / Номер до) | An order number range. Empty or 0 is ignored. |
+| **Number from** / **Number to** (Номер от / Номер до) | An order number range. |
 | **Date from** / **Date to** (Дата от / Дата до) | The date the order was placed. Either end can be left open. |
-| **Status** (Статус) | **Exclude declined** (Без отказаните) — everything except declined and cancelled — or exactly **Pending**, **Paid**, **Completed**, **Declined**. |
+| **Status** (Статус) | **Exclude declined** (Без отказаните) — leaves out every negative status: cancelled, refunded, voided, timed out, failed, chargebacked, disputed — or exactly one order status. The list is every status the Orders list's status filter offers, with the same names, the store's own statuses included ([[orders-list-status-taxonomy]]). |
 | **Search term** (Търсене) | *"Name/city/number..."* — order number, customer first or last name, shipping city. |
 | **Products** | Last, on a row of its own. Type to search, pick one or several products; the list keeps orders that contain **any** of them, in any variant, as the Orders list's **Products** filter does ([[orders-list-filters]]). The picked names stay after a reload. |
 
@@ -52,7 +53,7 @@ The **Orders print** tab turns a selection of orders into **order slips** — th
 | **Delivery** (Доставка) | The shipping method. |
 | **Payment method** (Начин на плащане) | The payment method. |
 | **Amount** (Сума) | Order total. |
-| **Status** | Order status badge. |
+| **Status** | Order status badge, with the name and colour the Orders list uses. |
 | **Waybill** (Товарителница) | The waybill number, or **No**. |
 | **Printed** | **Yes** / **No**. |
 

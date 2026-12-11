@@ -7,7 +7,7 @@ aliases: ["Cart rule actions", "Cart rule action types", "Cart rule action trigg
 tags: [apps, cart-rules, marketing, promotions, actions, discounts]
 plan_gates: ["cart_rules_actions"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -19,7 +19,7 @@ source_count: 4
 
 An **action** is the *then* in *if-this-then-that*. Every row has exactly **one** action, which fires when all the row's [[cart-rules-conditions|conditions]] match. The action defines **what** the discount is (`value_type`) and **how big** (`value`); its own **action-triggers** narrow **which cart lines** receive it — independent of the row-triggers that decided whether the rule fires at all.
 
-The `action_type` is currently fixed to `"discount"` — no auto-add-free-product, upgrade-shipping-tier, or send-notification action (see [[apps-cart-rules]] under *What the merchant CANNOT do here*).
+The `action_type` is currently fixed to `"discount"` — no auto-add-free-product, upgrade-shipping-tier, send-notification, surcharge or fee action (a Cart Rule cannot add or remove a cash-on-delivery fee) (see [[apps-cart-rules]] under *What the merchant CANNOT do here*).
 
 ## Where to find it
 
@@ -51,9 +51,13 @@ Cart-level ranking compares the stored values across units, so a **percent-off r
 ### The target — **On**: Cart or Product(s)
 
 - **Cart** — one discount on the cart. Free shipping is always this.
-- **Product(s)** — a discount on each targeted line. **Add action condition** adds **Where** filters.
+- **Product(s)** — a discount on each targeted line. **Add action condition** adds **Where** filters; a Product(s) target needs at least one, and the save is refused without it.
 
-On product lines a percent comes off each targeted line in full. An amount comes off each targeted line **once, not per unit**, and only where the line's unit price is at least the amount. A rule applies once per cart: *"buy 3, pay 2"* frees the cheapest line once, so with 6 units it still frees one line, and a line holding 2 units is freed whole.
+On product lines a percent comes off each targeted line in full. An amount comes off each targeted line **once, not per unit**, and only where the line's unit price is at least the amount. A rule applies once per cart: *"buy 3, pay 2"* frees the cheapest line once, so with 6 units it still frees one line, and a line holding 2 units is freed whole. So a 100% gift line frees every unit on it; to give **one** free unit, use an **amount** equal to the gift's unit price, which comes off the line once however many units it holds.
+
+### Free shipping on a mixed cart
+
+The row's conditions only decide whether the rule fires; free shipping then zeroes the whole shipping line. With a category condition, one product of that category is enough, whatever else the cart holds. With a vendor condition followed by a cart amount condition (vendor = Brand A, then cart amount ≥ 50), the amount counts Brand A's lines only; once it passes, the whole shipping line is zeroed. Another matching cart-level rule competes with it ([[cart-rules-stacking]]).
 
 ### A cart condition inside the action's list
 

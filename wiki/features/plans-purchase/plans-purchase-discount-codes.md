@@ -7,7 +7,7 @@ aliases: ["Plan discount code", "Plan promo code", "Promo code seeding", "Discou
 tags: [plans, purchase, discount, promo-code, marketing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -46,15 +46,6 @@ Backend endpoint: `POST /admin/api/core/cart/discount` (server-side coupon appli
 
 ## Business rules
 
-### The PlanPanel has no code field
-
-The plan-purchase PlanPanel does **NOT** expose an "enter coupon code" field. The merchant either:
-
-1. Visits a promotional landing URL first (set by CloudCart marketing) that seeds the code into their session. When they then go through the purchase flow, the cart picks up the seeded code automatically.
-2. Enters the code on the Discount card in the Checkout side-panel below.
-
-If a merchant has a code but no landing URL, they should contact CloudCart support / their account manager for the right entry URL.
-
 ### Session-seeded codes flow through cart reset
 
 When the bulk-cart promo endpoint clears the cart on PlanPanel submit and re-seeds it with the plan + add-ons (see [[plans-purchase-business-rules]]), it **also re-applies** any active promo code from the session. So the cart-reset rule preserves the session-seeded discount — the merchant doesn't have to re-enter it.
@@ -75,6 +66,8 @@ CloudCart staff can limit a code to certain countries, to once per store, or to 
 | Countries | *"This promo code is not available for your country"* | *"Този код не е валиден за вашата държава"* |
 | Once per store | *"This promo code has already been used for this store"* | *"Този код вече е използван за този магазин"* |
 | First plan only | *"This promo code is valid only for a store's first plan purchase"* | *"Този код важи само за първа покупка на план"* |
+
+The once-per-store limit counts a code as used when a payment carrying it has gone through: the store then has an invoice with that code. A refused card leaves no invoice. A code can also carry a total number of uses; once they are reached it is no longer accepted.
 
 A store "has a plan" when it has a paid plan invoice or any plan subscription, whatever the price or status, including a plan granted free by staff or a partner. A trial store has none, so a plan change or a re-purchase does not qualify.
 
@@ -101,10 +94,9 @@ When a billing-cycle discount AND/OR a coupon discount applies to a cart item, t
 - [[plans-purchase]] — hub.
 - [[plans-purchase-checkout-panel]] — the Checkout panel hosting the Discount card.
 - [[plans-purchase-business-rules]] — cart-reset rule that preserves session-seeded codes.
-- [[marketing-discounts]] — the storefront coupon / discount surface (note: storefront discounts and plan-purchase coupons are separate code namespaces — *(verify)*).
+- [[marketing-discounts]] — the storefront coupon / discount surface (storefront discount codes and plan-purchase codes are separate: a code of one is not valid in the other).
 - [[plans-purchase-billing-cycle]] — the variant whose price the discount is applied to.
 
 ## Open questions
 
 - *(verify)* Whether `cart.hide_discount` is set only on LTA-bundle carts or on other cart shapes too.
-- *(verify)* Whether plan-purchase discount codes share a namespace with storefront coupons or live in a separate marketing catalog.

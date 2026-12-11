@@ -7,7 +7,7 @@ aliases: ["Customer group integration", "Group assignment on signup", "Guest gro
 tags: [customers, groups, integration, lifecycle, caching]
 plan_gates: ["customer_groups"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 # Customer groups — integration & lifecycle
@@ -28,6 +28,7 @@ Adding a group from [[customers-custom-groups-management]] makes it **immediatel
 
 - Assign a customer to a group via the Add Customer modal or the per-customer Edit modal on [[customers]].
 - Bulk-reassign customers between groups via the [[customers]] list bulk action **"Change customer's group"**.
+- Move customers into a group automatically with a marketing campaign's **Set customer group** action ([[campaigns-edit-step-3-actions]]): when a subscriber of the campaign's segment reaches that step, the customer accounts linked to it are moved into the chosen group. The step only sets the group; nothing moves a customer back when they later leave the segment. A segment on its own never changes anyone's group.
 - Target a group with a promotion in [[marketing-discounts]].
 - Build a segment that filters by group in [[marketing-segments]].
 

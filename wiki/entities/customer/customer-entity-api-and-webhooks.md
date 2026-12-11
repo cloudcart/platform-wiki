@@ -5,7 +5,7 @@ aliases: ["Customer API", "Customer webhooks", "Customer plan gate", "Customer i
 tags: [entity, customers, api, webhooks, plan-gates, aggregates]
 plan_gates: ["customers"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -38,7 +38,6 @@ Customer records can be **read, created, updated, or deleted** via JSON-API v2 �
 **Same side effects apply.** Creates / updates / deletes through JSON-API v2 fire the same lifecycle as admin-panel operations:
 
 - `customer.created` / `customer.updated` / `customer.deleted` webhooks.
-- Guest dedup at create-time on email match (see [[customer-entity-lifecycle]]).
 - `email_for_confirmation` pending-state flow on email change (see [[customer-entity-auth]]).
 - `RegisterGuest` distinct event for `group_id = guests`.
 - `CustomerMarketingChange` segment recompute when `marketing` flips.
@@ -49,7 +48,7 @@ Customer records can be **read, created, updated, or deleted** via JSON-API v2 �
 **Same protection layer**:
 
 - `customers` plan-cap enforced (exceeding the cap blocks new customer creation through the API).
-- Email uniqueness within the store's customer table (per-scope: `customer` vs `guest` scopes).
+- Email uniqueness across all customer records, guest or registered.
 - Password 3-20 chars; note 191-char cap; libphonenumber phone format check.
 - Banned customers cannot place orders even if the order is created via API.
 
@@ -80,11 +79,15 @@ This cap applies to both:
 - Storefront registration.
 - Guest-customer creation at checkout (this can break checkout when the cap is hit — surface to the merchant via the plan-upgrade prompt).
 
-### Email is the unique identifier for registered customers
+### One email, one customer record
 
-A registered customer (`group_id != guests-group-id`) is uniquely identified by **email**. The `existsByEmail` check prevents two registered customers with the same email.
+Email identifies a customer record, guest or registered, and every path keeps one record per email:
 
-**Guest customers with the same email CAN coexist** with a registered customer — the scopes `customer` and `guest` filter them apart. This is why a guest checkout from a buyer who also has a registered account creates a parallel record (see [[customer-entity-lifecycle]] for the dedup rule at checkout).
+- **Admin + Add customer and JSON-API v2 create** refuse an email that any record already has, guest included (the admin answers *"Customer email already exists"*).
+- **Guest checkout** reuses the guest record with that email. A registered email cannot continue as a guest: the code popup opens ([[checkout-code-popup]]).
+- **Storefront registration** with an email held by a guest record turns that guest record into the account (it moves to the default group and keeps its orders); an email held by a registered customer is refused.
+
+New stores also carry a database-level uniqueness rule on the email; older stores get it once their duplicate guest records are merged.
 
 ### Validation-error catalogue
 
@@ -93,7 +96,7 @@ The full set of validation errors customers can hit during admin or API create /
 | Error key | When it fires |
 |-----------|---------------|
 | `customer.err.email_required` | Email field empty. |
-| `customer.err.email_taken` | Another customer already uses this email (case-sensitive comparison; `WHERE email = '...'`). |
+| `customer.err.email_taken` | Another customer already uses this email. Letter case is ignored: the request handler.bg` and `ivan@x.bg` are the same email. |
 | `customer.err.no_longer_exists` | The customer record being edited has been deleted concurrently (race condition). |
 | `customer.err.note_max_chars_191` | Note exceeds 191 chars. |
 | `customer.err.password_min_chars_3` | Password too short. |
@@ -108,8 +111,6 @@ Storefront-specific runtime errors (not validation):
 
 - `'sf.err.account.inactive'` — login attempt against `active = no` customer.
 - `'sf.global.err.customer_banned'` — login or order placement against `banned = yes` customer.
-
-See [[customer-entity-status-flags]] for the runtime errors.
 
 ### Aggregate stats — pre-computed snapshots
 

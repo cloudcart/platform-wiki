@@ -7,7 +7,7 @@ aliases: ["Customer shipping address Google Maps", "Google Maps autocomplete add
 tags: [customers, addresses, shipping, google-maps]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -42,7 +42,7 @@ Configured at [[settings-cart]] under `google_maps_api_key`. Without it, the aut
 
 ### API-version flag (server-side)
 
-The platform supports two Google Maps API versions, selected by `google_map_api_version`. When the value is `new`, the panel uses Google's **New API** autocomplete; otherwise Google's classic autocomplete. The merchant doesn't choose this directly — it's a server-side flag. `(verify)` how the merchant influences this in the UI.
+The platform supports two Google Maps API versions, selected by `google_map_api_version`. When the value is `new`, the panel uses Google's **New API** autocomplete; otherwise Google's classic autocomplete. The merchant doesn't pick it: it is detected when the Google Maps key is saved on [[settings-cart-google-maps]] (Places API (New) first, legacy as fallback) and switches to `new` after a successful **Validate** in the legacy-key warning. A store running on the platform's own key always uses `new`.
 
 ### Initial map state
 
@@ -81,6 +81,8 @@ Dragging the marker fires Google's `dragend` event. The platform then:
 2. Calls the platform's internal geo-zone-format endpoint `/admin/api/v1/geo-zones/format/<locale>/` to map the Google place to CloudCart's internal geo-name records (city / state / country IDs needed for tax + shipping lookups).
 3. Updates the country / state / city / street / postcode fields from the resolved place.
 
+The same endpoint serves autocomplete picks here, the checkout's address fields and the geo-zone screens, so the per-country remap ([[settings-geo-zones-google-maps]]: TR and CZ take the district as the city, GB takes level 2 as region and city, US/NY takes the state as the city) applies to customer and checkout addresses too.
+
 If step 2 fails, the fields are filled from Google's own values and an error message shows. If the Geocoder finds nothing for the dropped point, the address fields are cleared.
 
 ### One-way sync map → fields
@@ -117,4 +119,4 @@ Even when the merchant types the address manually with no autocomplete and no ma
 
 ## Open questions
 
-- How does the merchant select between the old and new Google Maps API variants? Is `google_map_api_version` exposed in [[settings-cart]] or only a backend flag? `(verify)`
+None.

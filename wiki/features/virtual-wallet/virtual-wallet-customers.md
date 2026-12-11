@@ -7,7 +7,7 @@ aliases: ["Wallet customers", "Customer wallet balance", "Add wallet credit", "D
 tags: [wallet, store-credit, customers, export]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 # Virtual Wallet — Customers tab and the profile tab
@@ -39,7 +39,7 @@ Two screens show wallets per customer. The **Customers tab** lists everyone who 
 |---|---|
 | **Customer** | Links to the profile |
 | **Email** | The customer's email |
-| **Ever had** | All approved credit ever received |
+| **Ever had** | All approved credit ever received, less manual deductions |
 | **Spent** | What left the wallet |
 | **Current balance** | **Ever had** minus **Spent** |
 | **Expiring soon** | Amount and nearest date. Tooltip: *"Unspent funds expiring within the next 30 days"* |
@@ -68,6 +68,7 @@ The tab shows **Wallet balance**, **Expiring soon**, and the [[virtual-wallet-tr
 
 - **A manual credit counts at once.** It is saved with type Manual and status Approved.
 - **A deduction cannot exceed the balance.** The refusal reads *"The amount exceeds the wallet balance."*
+- **A deduction is recorded as its own transaction** with a negative amount: Type **Manual**, Status **Approved**, Source the name of the admin who added it, and the message as its note. It is not linked to an order, so it is not marked as used in an order. It lowers **Ever had** (the sum of the credits, deductions included), not **Spent**, which counts only what orders used; the **Current balance** drops by the amount. Like a manual credit it can be deleted, which gives the amount back.
 - **No email for a manual change.** The customer sees it in their activity on [[customer-wallet]].
 - **A manual credit can be deleted** while nothing of it is spent; see [[virtual-wallet-transactions]].
 - **The tab shows for every customer outside the Guests group**, even if the store never set up top-ups. For a customer in that group, adding credit is refused with *"The customer is a guest and has no wallet."*

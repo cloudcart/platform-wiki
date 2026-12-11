@@ -4,7 +4,7 @@ nav_path: "Entity → Category"
 aliases: ["Category", "Product category", "Catalog category", "Категория", "Категория на продуктите"]
 tags: [entity, catalog, products, categories, navigation, taxonomy]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -50,7 +50,7 @@ Categories sit at the centre of **storefront navigation, checkout method scoping
 - [[products-products]] — products are assigned to categories from the product editor; the list also supports filtering by category.
 - [[products-property]] — Category Properties are attached to categories here, not directly to products.
 - [[product]] — every published product has at least one category.
-- Storefront menu navigation — categories drive the default menu structure.
+- Storefront menu navigation — as items the merchant adds in Design → Navigation ([[design-navigation]]); the menu is not built from the category tree automatically.
 - Storefront search facets — categories appear as filter chips.
 - [[analytics-top-categories-by-sales]] — category sales rollups.
 - [[analytics-top-categories-by-traffic]] — category traffic rollups.

@@ -7,7 +7,7 @@ aliases: ["Subscribers list", "Subscribers table", "Subscribers filters", "Subsc
 tags: [marketing, subscribers, list, filters]
 plan_gates: ["subscribers"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-The list view is the merchant's primary surface for browsing the audience pool. It shows one row per subscriber (across all channels merged onto that subscriber), exposes 9 filter slots above the table, and exposes a 4-control header strip that launches the import wizard, the settings modal, and the limits modal.
+The list view is the merchant's primary surface for browsing the audience pool. It shows one row per subscriber (across all channels merged onto that subscriber), exposes 10 filter slots above the table, and exposes a 4-control header strip that launches the import wizard, the settings modal, and the limits modal.
 
 ## Where to find it
 
@@ -26,7 +26,7 @@ Sidebar → **Marketing** → **Subscribers**. Route `/admin/marketing/subscribe
 ## What the merchant can do here
 
 - Browse every subscriber row, sorted by most recent first (default).
-- Filter the population down to a target slice (9 filters — see below).
+- Filter the population down to a target slice (10 filters — see below).
 - Search by name, email, country, or channel identifier.
 - Click any row's **Name** to open the per-subscriber detail modal (see [[subscribers-detail-modal]]).
 - Use the 4 header controls to import CSV, open settings, view plan limits, or read the page header.
@@ -49,35 +49,37 @@ The header strip at the top of the page:
 
 | Column | Source field | Notes |
 |--------|--------------|-------|
-| Name | `full_name` (first_name + last_name) or channel identifier fallback | Clickable — opens detail modal via `viewRule` on the column. |
-| Email / Identifier | Default channel's `channel_identifier` | A small green check icon marks the subscriber's "current communication channel". |
-| Country | `country` (ISO-2 → name) | Detected via MaxMind at signup or set explicitly. |
-| Channels | List of channels the subscriber accepts | "Emails", "Phone", "Messenger", "Web Push" (per-channel rows). |
-| Accept marketing | `marketing` boolean | Per-row toggle; mandatory for sending campaigns. See [[subscribers-bulk-actions]]. |
-| Verified | Email `verified` flag | Unverified emails are excluded from most campaign sends unless the email channel has `unconfirmed_send` enabled. |
-| Subscribed by | One of the source constants | "Customer login", "Popup and Form builder", "Import", "From system", "API", … — see [[subscribers-lifecycle]]. |
-| Tags | Custom tags assigned to subscriber | Merchant-managed taxonomy used in segments and reports. |
-| Subscribed on | `created_at` | The moment the subscriber row was first created. |
-| Last active on | `last_active_at` | Updated on every storefront interaction; underpins the `last_active` segment condition. |
-| Identified on | `identified_at` on the subscriber-channel | When the channel was first matched to a real identifier. |
+| Name | `full_name` | Clickable — opens the detail modal. Under the name: a Customer / Subscriber badge and the RFM bucket badge ([[subscribers-rfm]]). |
+| Channels | Active channels | One line per active channel with its identifier; the icon turns red with the tooltip *"Not verified"* for an unverified channel (*"Verified"* otherwise). |
+| Country | `country` (ISO-2 → name) | Detected at signup or set explicitly. |
+| Subscribed | `created_at` | When the subscriber row was created. |
+| Last active | `last_active_at` | Underpins the `last_active` segment condition. |
+| Orders | Order count | Orders in the revenue statuses ([[subscribers-settings]]). |
+| Turnover | Income | Sum of those orders. |
+| Accepts marketing | `marketing` | Per-row toggle. See [[subscribers-bulk-actions]]. |
+| Segments | Segment count | Number of segments the subscriber is in. |
+| Subscribed from | `subscribed_from` | The source label: "Customer login", "Import", "Order creating", "Contacts form", "System", … — the source, not the name of the form ([[subscribers-lifecycle]]). |
 
-### Filters bar — 9 filter options
+### Filters bar — 10 filter options
 
 Above the table is the filter bar with these options (each opens a dropdown / search input as appropriate):
 
 | Filter key | Label | Type / source |
 |---|---|---|
-| `marketing` | Allow marketing | Yes / No |
+| `marketing` | Allow marketing | Yes = at least one channel that can receive marketing (marketing on, not bounced, not unsubscribed, and for Email verified unless unverified sending is on); No = none |
 | `tagged` | Tagged with | Multi-select against `/admin/api/core/customers/tags` |
 | `segment` | Segment | Search-select against `/admin/api/core/marketing/segments/search` |
 | `campaign` | Campaign | Search-select against `/admin/api/core/marketing/campaigns/search` |
 | `country` | Country | Country picker |
 | `channel` | Subscribed to | Pick one of: Email / Messenger / Phone / WebPush |
 | `channel_only` | Subscribed only for | Pick one of: Email / Messenger / Phone / WebPush — narrower than `channel` (subscriber must NOT have any other channel) |
+| `channel_active_only` | Subscribed only for (no other active channel) | Pick a channel — the subscriber has that channel active and no other channel active (inactive channels of other types are allowed) |
 | `no_channels` | No channels (ghost) | Yes / No — finds "ghost" subscribers with zero channel rows |
 | `subscribed_from` | Subscribed from | Pick one of the source constants (Customer login / Import / Order creating / Messenger / etc.) |
 
 `channel_only` is the under-used filter that catches single-channel subscribers — useful when auditing why Email-only contacts don't appear in a Phone campaign's reach.
+
+The per-channel states (verified, bounced, unsubscribed) are read on the subscriber's Channels card ([[subscribers-detail-modal]]); in the list they combine into the **Allow marketing** filter and the red channel icon.
 
 ## Business rules
 
@@ -94,7 +96,7 @@ Above the table is the filter bar with these options (each opens a dropdown / se
 - [[subscribers-bulk-actions]] — bulk-action bar + per-row actions.
 - [[subscribers-import]] — the CSV-import wizard launched from the header.
 - [[subscribers-settings]] — the settings + limits modals launched from the header.
-- [[subscribers-lifecycle]] — source taxonomy that drives the "Subscribed by" filter.
+- [[subscribers-lifecycle]] — source taxonomy that drives the "Subscribed from" filter.
 
 ## Open questions
 

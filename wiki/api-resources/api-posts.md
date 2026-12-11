@@ -8,7 +8,7 @@ aliases: ["Posts API", "Blog Articles API", "JSON-API v2 posts", "API стати
 tags: [api, json-api-v2, content]
 plan_gates: []
 created: 2026-05-26
-updated: 2026-06-05
+updated: 2026-12-11
 source_count: 4
 ---
 # Posts (JSON-API v2)
@@ -42,7 +42,7 @@ Authentication, host resolution, common headers, status codes, and rate limits: 
 |---|---|---|---|---|---|
 | `name` | string | yes | yes | **yes** on POST; `sometimes` on PATCH | `min:3` chars. Article title. |
 | `content` | string | yes | yes | **yes** on POST; `sometimes` on PATCH | Rich-text HTML body. No declared length limit. |
-| `url_handle` | string | yes | yes | no | `alpha_dash`, `max:191`, unique. URL slug — drives `/blog/<slug>`; renaming auto-creates a 301 redirect. |
+| `url_handle` | string | yes | yes | no | `alpha_dash`, `max:191`, unique. URL slug — drives `/article/<slug>`; on a rename the old slug is kept in a hidden 30-day history ([[seo-301-redirects-auto-tracking]]). |
 | `image_url` | URL | yes | yes | no | Uploaded synchronously on save (see Side effects). |
 | `excerpt` / `short_description` | string | yes | yes | no | Summary on blog index / feeds / newsletter. Falls back to truncated `content`. |
 | `active` | enum `yes` / `no` | yes | yes | no | Master visibility flag; `no` removes the article from `/blog/`. |

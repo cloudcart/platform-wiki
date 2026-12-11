@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Geo Zones"
 route_name: geo_zones.settings.main
 route_path: /admin/settings/geo-zones, /admin/settings/geo-zones/add, /admin/settings/geo-zones/edit/:id
-aliases: ["Geo Zones", "Geographic zones", "Shipping zones", "Tax zones", "Geo-зони", "Гео зони", "Региони"]
+aliases: ["Geo Zones", "Geographic zones", "Shipping zones", "Tax zones", "Geo-зони", "Гео зони", "Региони", "Гео полигони", "Географска дистанция", "Нова Географска Зона"]
 tags: [settings, geo, shipping, tax, zones]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 12
 ---
 # Geo Zones
@@ -22,7 +22,7 @@ A Google Maps API key on [[settings-cart]] unlocks the Google Places autocomplet
 
 ## Where to find it
 
-Sidebar → Settings → **Geo Zones**.
+Sidebar → Settings → **Geo Zones** (BG: *Гео зони*). Sibling items: **Geo Polygons** (*Гео полигони*), **Geo Distances** (*Географска дистанция*), **Shipping methods** (*Методи за доставка*). Buttons: *Нова Географска Зона*, *Нов географски полигон*, *Нова Географска дистанция*.
 
 The route is `/admin/settings/geo-zones` (`/add` and `/edit/:id` for the form).
 

@@ -7,7 +7,7 @@ aliases: ["Categories", "Category tree", "Product categories", "Категори
 tags: [products, categories, taxonomy, navigation]
 plan_gates: ["categories", "category_properties"]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 10
 ---
 
@@ -78,7 +78,8 @@ Each rule below is documented in full on the linked aspect — the merchant-faci
 - **URL handle duplicate-behaviour split** — admin form + JSON-API v2 **reject** with 422; CSV / XML import **silently auto-suffixes**. URL-handle change records a 301 redirect. See [[products-categories-seo]].
 - **SEO fields do NOT inherit from parent** — child categories with blank SEO fields fall back to **their own** name / description, not the parent's. See [[products-categories-seo]].
 - **Side-effects parity** — every save / API write fires search re-index, cart-cache flush, materialised-path rebuild on parent change, and the `product.updated` / category-change-log entries. See [[products-categories-api-validation]].
-- **Plan gates** — `categories` numeric cap (per-plan, add-on packs available) + `category_properties` boolean (URL access for `/admin/category/property/create`). See [[products-categories-api-validation]] and [[plan-features]].
+- **Plan gates** — `categories` numeric cap (per-plan, add-on packs available) + `category_properties` boolean (URL access for `/admin/category/property/create`). See [[products-categories-api-validation]] and [[plan-features]]. The cap is checked whenever a category is created, whatever creates it: categories made by a CSV, XML or Google Sheets import count too, and once the cap is reached an import cannot add new ones.
+- **No publish / hide switch on a category** — the storefront leaves out a category with no active product in it or its subcategories ([[storefront-category]]).
 
 ### Permission
 

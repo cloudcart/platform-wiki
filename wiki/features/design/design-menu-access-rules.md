@@ -7,7 +7,7 @@ aliases: ["Design menu permissions", "Who sees the Design menu", "Design pillar 
 tags: [design, storefront, permissions, plan-gates]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -47,9 +47,9 @@ The Design pillar is shown to a staff member if their role grants any of these p
 
 ### Per-sub-screen visibility cascades down
 
-Each child has its own permission gate — e.g. **Nitrogen** requires `nitrogen` (the **Nitrogen Storefronts** permission); **Choose Design** requires `store` or `store.templates`; **Navigation** requires `store` or `store.navigation`; **Modules** requires `store` or `store.widgets`; **Theme Editor** and **Page Builder** require `store` or `store.builder`. So a "design only" role can be narrowed to "Themes only" or "Navigation only" via the deeper keys.
+Each child has its own permission gate — e.g. **Nitrogen** requires `nitrogen` (the **Nitrogen Storefronts** permission); **Choose Design** requires `store` or `store.templates`; **Navigation** requires `store` or `store.navigation`; **Modules** requires `store` or `store.widgets`; **Theme Editor** and **Page Builder** require `store` or `store.builder`; **Custom CSS/JS** has no gate of its own and shows to everyone who sees the Design menu ([[design-custom-assets-storage]]). So a "design only" role can be narrowed to "Themes only" or "Navigation only" via the deeper keys.
 
-**Homepage**, **Thank you page** and **Error 404 page** also need a theme with the page builder.
+The **Homepage**, **Thank you page** and **Error 404 page** menu items also need a theme with the page builder. The same three builders are offered on every store as cards of the **Choose page type** window when adding a page ([[landing-pages-types]]); the theme flag only decides whether the menu links show.
 
 ### Theme decides what modules and page-builder blocks are available
 
@@ -61,7 +61,7 @@ If the merchant is on a **paid theme that hasn't been paid for yet** (`unpaid_te
 
 ## How it works (verified against backend, 2026-11-05)
 
-- The label comes from translation key `sidebar.storefront` (**"Дизайн"** in `lang/bg/sidebar.php`, **"Design"** in `lang/en/sidebar.php`). The choice page and the themes, navigation and Custom CSS/JS screens are all pages of the modern admin, at `/admin/design` and under it; **Modules** stays at `/admin/storefront/widgets`. Each sub-item has its own narrower permission gate (e.g., `store.builder` for Colors & typography; `store.modules` for Модули / Widgets).
+- The label comes from translation key `sidebar.storefront` (**"Дизайн"** in Bulgarian, **"Design"** in English). The choice page and the themes, navigation and Custom CSS/JS screens are all pages of the modern admin, at `/admin/design` and under it; **Modules** stays at `/admin/storefront/widgets`. Each sub-item has its own narrower permission gate (e.g., `store.builder` for Colors & typography; `store.widgets` for Модули / Widgets).
 - The **Theme Editor** (Colors and Fonts) and **Page Builder** open separate full-screen builder apps at `/admin/builder` and `/admin/marketing/pages/builder` respectively (NOT embedded admin views). The Page Builder is the same surface as the builder-type Landing Pages editor in [[marketing-landing-pages]].
 - The Page Builder URL is gated by the `storefront_builder` plan feature ([[design-modules-page-builder]]); which plans carry it is set in the billing catalog (verify).
 - BG↔EN label asymmetry: the Bulgarian `sidebar.widgets` translation reads "Модули"; the English value is still "Widgets". The merchant sees different sub-item labels depending on UI locale. See [[admin-sidebar-navigation]] for the full BG / EN label table.

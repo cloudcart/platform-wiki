@@ -4,7 +4,7 @@ nav_path: "Entity → Shipping Provider"
 aliases: ["Shipping Provider", "Shipping carrier", "Courier", "Courier integration", "Shipping integration", "Shipping method provider", "Delivery provider", "Доставчик", "Куриер", "Куриерска фирма", "Метод за доставка"]
 tags: [entity, shipping, couriers, providers, integrations, settings]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -31,9 +31,9 @@ This entity is split into 6 aspect pages. The Assistant should drill into the as
 - [[shipping-provider-attributes]] — the configuration fields the merchant edits: Provider code, Storefront name, Active toggle, credentials, sender address book, allowed delivery channels, COD agreement number, pallet rules, pricing-model type. Includes save-time field normalisation.
 - [[shipping-provider-lifecycle]] — the six states (Available → Installed → Configured → Active → Suspended → Uninstalled), credential validation, permanent Type, delete protection, cascade cleanup of shipping-hours / external-provider / meta rows.
 - [[shipping-provider-pricing-models]] — the three pricing patterns: live API quote (`integration`), rate rows (`price` / `weight` / `price_and_weight`), Local Pickup / Fixed flat (`marketplace`). Plus category-rate split, multi-currency conversions, Econt-only pallet rules.
-- [[shipping-provider-checkout-filters]] — Geo Zone scope, allowed-payment-methods filter, customer-group restrictions, country-default Recommended filter, default selection, *"Automatically select shipping if only one is available"* toggle, Cart Rules override, per-carrier re-quote-on-payment-change.
+- [[shipping-provider-checkout-filters]] — Geo Zone scope, allowed-payment-methods filter (no customer-group filter), country-default Recommended filter, default selection, *"Automatically select shipping if only one is available"* toggle, Cart Rules free shipping, re-quote on payment change.
 - [[shipping-provider-cod]] — COD surcharge, **10,000 BGN cap** (currency-aware), automatic COD-paid sync via [[orders-sync-cod]], the three preconditions, silent drop of outdated COD agreements.
-- [[shipping-provider-delivery-channels-waybill]] — three delivery channels (to address / to office / to locker), BoxNow locker-only, Econt 1,000 kg office cap, pickup-point picker, waybill generation via [[orders-shipping-waybill]], webhook vs poll tracking, no native multi-package split.
+- [[shipping-provider-delivery-channels-waybill]] — three delivery channels (to address / to office / to locker), BoxNow locker-only, Econt 1,000 kg office cap, pickup-point picker, waybill generation via [[orders-shipping-waybill]], courier tracking vs the order's shipping status, no native multi-package split.
 
 ## Key Attributes
 
@@ -45,11 +45,11 @@ For the full field-by-field table see [[shipping-provider-attributes]]. High-lev
 - **Customer side** — Allowed delivery channels (`to_address` / `to_office` / `to_locker`), pickup-point cache window.
 - **COD** — COD agreement number, COD-sync toggle.
 - **Pricing** — Pricing model (`integration` / `price` / `weight` / `price_and_weight` / `marketplace`), category-rate split (Custom only), Econt-only pallet rules, insurance, additional services.
-- **Targeting** — `target` (`regions` / `restofworld`), `geo_zone_id` (Custom only), allowed-payments multi-select, allowed-customer-groups multi-select (Custom only).
+- **Targeting** — `target` (`regions` / `restofworld`), `geo_zone_id` (Custom only), allowed-payments multi-select.
 
 ## Relationships
 
-A Shipping Provider **has many** shipping methods (e.g. "Econt to address" + "Econt to office" as two rows). It is **referenced by** the [[order|Order]] (shipping line) and the [[cart|Cart]] (in-progress selection). It is **scoped / filtered by** [[settings-geo-zones|Geo Zones]], [[payment-provider|Payment Provider]] (allowed-payments list), [[customer-group|Customer Group]], and [[category|Category]] — see [[shipping-provider-checkout-filters]] + [[shipping-provider-pricing-models]]. It **drives** [[shipping-status]] transitions via carrier webhooks / polling (see [[shipping-provider-delivery-channels-waybill]]) and [[payment-status]] for COD orders (see [[shipping-provider-cod]] + [[orders-sync-cod]]).
+A Shipping Provider **has many** shipping methods (e.g. "Econt to address" + "Econt to office" as two rows). It is **referenced by** the [[order|Order]] (shipping line) and the [[cart|Cart]] (in-progress selection). It is **scoped / filtered by** [[settings-geo-zones|Geo Zones]], [[payment-provider|Payment Provider]] (allowed-payments list) and [[category|Category]] (not by customer group) — see [[shipping-provider-checkout-filters]] + [[shipping-provider-pricing-models]]. Its waybill sets the order's [[shipping-status]] to fulfilled (see [[shipping-provider-delivery-channels-waybill]]); courier tracking does not change it. The COD payout sync sets the [[payment-status]] of COD orders (see [[shipping-provider-cod]] + [[orders-sync-cod]]).
 
 A Shipping Provider is NOT the same as [[shipping-status]] (parcel-state enum), a per-order shipping line (one captured quote), or [[payment-provider]] (sister entity for payment integrations).
 
@@ -78,7 +78,7 @@ A Shipping Provider is NOT the same as [[shipping-status]] (parcel-state enum), 
 - [[order]] — every non-digital Order has a shipping line associated with one Shipping Provider.
 - [[cart]] — the customer's in-progress checkout, carrying the picked shipping method before order creation.
 - [[payment-provider]] — sister entity; both are third-party integrations gated at checkout.
-- [[customer-group]] — groups can restrict shipping methods per loyalty tier.
+- [[customer-group]] — group prices and discounts; shipping methods are not filtered by group.
 - [[geo-zone]] — Custom methods are scoped by Geo Zones.
 - [[settings-boxes]] — package dimensions fed into carrier weight / volumetric calculations.
 
@@ -87,7 +87,7 @@ A Shipping Provider is NOT the same as [[shipping-status]] (parcel-state enum), 
 - [[shipping-provider-mechanism]] — the shared lifecycle every courier follows (configure → activate → quote at checkout → waybill on fulfillment → sync delivery status).
 - [[shipping-calculation]] — the full arithmetic of how the chosen shipping cost is computed.
 - [[checkout-flow]] — the cart-to-order transition where the shipping method is selected.
-- [[multi-currency]] — FX-rate conversions for carrier API calls (Speedy = BGN, Cargus = RON, etc.).
+- [[multi-currency]] — FX-rate conversions for carrier API calls (DPD Bulgaria / Speedy = EUR, Cargus = RON, etc.).
 - [[payment-provider-mechanism]] — sister concept for payment integrations.
 - [[geo-targeting]] — geographic gating used by Custom methods.
 

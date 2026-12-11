@@ -7,7 +7,7 @@ aliases: ["Aftercare order return sync", "auto_create_return", "withdrawal core 
 tags: [apps, aftercare, orders, returns, withdrawal, pro]
 plan_gates: ["aftercare_pro"]
 created: 2026-07-24
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -66,7 +66,8 @@ Aftercare never changes the order's status: confirming, approving or closing a r
 
 - **Partial withdrawal.** **Receive** on its return restocks the lines and marks the return `returned`; the order keeps its status, like any partial return.
 - **Whole-order withdrawal.** The order is reversed through its status, by the merchant: an **Issue return** for the whole order moves it to `refunded` when it was paid or completed, otherwise to `cancelled`; the merchant can also set that status directly, and a full card refund moves it to `refunded` ([[orders-returns-lifecycle]], [[order-status-action-gates]]).
-- A full reversal cancels any return still `pending` on the order. If the withdrawal's own return is still pending at that moment, it is cancelled and the request follows it to `cancelled`, which sends the customer the request's status email (verify).
+- A full reversal cancels any return still `pending` on the order. If the withdrawal's own return is still pending at that moment, it is cancelled and the request follows it to `cancelled`, which sends the customer the request's *cancelled* status email.
+- Replacing a mirrored whole-order return with a goods-only one is two separate steps: cancelling the pending mirrored return moves the request to `cancelled` and e-mails the customer that status; a new partial return issued from the order ([[orders-returns-lifecycle]]) is an ordinary return, not linked to the request.
 
 ## Related
 

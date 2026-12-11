@@ -7,7 +7,7 @@ aliases: ["File upload", "Chunked upload", "S3 multipart upload", "Upload progre
 tags: [settings, files, upload, s3, chunked]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -60,7 +60,7 @@ Invalid files trigger the **Upload Error inline strip** (red, replaces the progr
 
 ### Auto-resize for images
 
-Image MIME-type files (`image/*`) are run through `resizeImageIfNeeded` before chunking. This protects against the merchant uploading an 8000×6000 photo that nobody needs — it's reduced to a sensible storefront-friendly resolution before bytes are sent to S3. The merchant doesn't see this happen; they just see the resulting file row.
+Image MIME-type files (`image/*`) are run through `resizeImageIfNeeded` before chunking. This protects against the merchant uploading an 8000×6000 photo that nobody needs — an image whose longer side is over 5760 px is scaled down to 5760 px, in its own format (JPEG and WebP at 95 % quality), before bytes are sent to S3; SVG and GIF are never resized. The merchant doesn't see this happen; they just see the resulting file row.
 
 ### Chunked S3 multipart upload — the transfer mechanism
 

@@ -7,7 +7,7 @@ aliases: ["Generate waybill", "Save waybill", "Издаване на товар�
 tags: [orders, shipping, waybill, courier, fulfillment]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -21,13 +21,13 @@ The action of opening a courier-specific waybill form on a given order, filling 
 
 ## Where to find it
 
-[[orders-details]] → Shipping action row → **Generate waybill** button. Button is visible when `status_fulfillment = not_fulfilled` AND a shipping provider is set AND at least one product is non-digital.
+[[orders-details]] → Shipping action row → **Fulfill products** button (*Подготви за изпращане*; "generate waybill" is the merchant's word for it, not a label on the screen). When the button shows is on [[orders-details-shipping-fulfill]].
 
 The button opens one of TWO forms — see [[waybill-generic-modal]] for the fallback minimal modal and the routing rule.
 
 ## What the merchant can do here
 
-- Review and adjust pre-populated fields: recipient, sender, package weight / dimensions, declared value (insurance), COD amount, payer side (see [[waybill-payer-side]]), service tier, additional courier-specific fields (Econt office, BoxNow locker, Speedy depot — see [[waybill-courier-specifics]]).
+- Review and adjust pre-populated fields: recipient, sender, package weight / dimensions, declared value (insurance), COD amount, payer side (see [[waybill-payer-side]]), service tier, additional courier-specific fields (Econt office, BoxNow locker, the DPD Bulgaria delivery-point buttons — see [[waybill-courier-specifics]]).
 - Click **Save** to commit. A draft cannot be kept on the platform — Save IS the dispatch.
 - Click **Complete order** (alternative submit on the generic modal — `#fulfillComplete`) to save the waybill AND flip order status to `completed` in one click.
 
@@ -47,7 +47,7 @@ The button opens one of TWO forms — see [[waybill-generic-modal]] for the fall
 
 ### Validation gauntlet (on Save)
 
-In order — first failure aborts:
+Save checks no payment: the order's status only decides whether the button shows (Pending, Paid, Authorized or a custom status — [[orders-details-shipping-fulfill]]), so an unpaid Pending order, such as a cash-on-delivery order, can be fulfilled. In order — first failure aborts:
 
 - Order must not be archived: *"Cannot perform this operation on archived order"*.
 - Order must have a shipping provider: *"Products cannot be fulfilled without a shipping method"*.
@@ -72,7 +72,7 @@ All wrapped in one DB transaction:
 
 - Order's `status_fulfillment` flips to `fulfilled`.
 - **Stock decremented** for shipped products (regardless of cart settings — fulfillment ALWAYS decrements). See [[inventory-decrement-timing]].
-- **Invoice number generated** if not already issued — see [[orders-invoice]].
+- **Invoice number generated** if not already issued and **Generate Invoice** is Automatic; under Manual the number waits for **Create Invoice** — see [[settings-invoicing-activation-modes]]. The number stays when the waybill is later removed ([[waybill-remove-void]]), so the billing address stays locked as on any invoiced order ([[orders-details-addresses]]).
 - **Receipt number generated** if applicable — see [[orders-receipt]].
 - **Pre-authorised payment auto-captured** if the payment provider supports `captureAutomaticAuthorization` AND there's a pending authorization. So for some gateways, Save waybill effectively settles payment. See [[orders-payment-capture]].
 - Order status history entry: `not_fulfilled → fulfilled`.
@@ -93,7 +93,7 @@ Once a fulfillment exists, editing the order's products / quantities / address i
 
 ### Form UI mechanics
 
-- Generate waybill: `data-ajax-panel` opens a side-panel form.
+- **Fulfill products**: opens a side-panel form.
 - Save: `ajaxForm` submission.
 - On error: the courier's error message surfaces as a toast; the order stays `not_fulfilled`.
 

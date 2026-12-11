@@ -5,7 +5,7 @@ aliases: ["Order initial state", "Positive lifecycle", "Negative branch", "Payme
 tags: [orders, checkout, lifecycle, status, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -62,28 +62,28 @@ The order can show any of seven negative statuses, depending on what happened:
 
 | Status | When | Recovery |
 |--------|------|----------|
-| `cancelled` | Payment declined at the gateway, cancelled or timed out (the payment keeps `failed`, `cancelled` or `timeouted`); merchant cancelled via [[orders-status-change]]; banned-IP auto-cancel ([[settings-banned-ip]]). | Returns stock if applicable — see [[inventory-restock]]. A late successful payment or a new attempt moves the order on. Customer-side retry is provider-dependent: many providers (Stripe, Borica, Adyen) display a *Try again* button on the failure page; others (typically bank-redirect methods) require a new checkout. |
+| `cancelled` | Payment declined at the gateway, cancelled or timed out (the payment keeps `failed`, `cancelled` or `timeouted`); merchant cancelled via [[orders-status-change]]; banned-IP auto-cancel ([[settings-banned-ip]]). | Returns stock if applicable — see [[inventory-restock]]. A late successful payment or a new attempt moves the order on. A shopper sent back with a cancelled or declined payment returns to the checkout with the message and the cart still full, and can pay again from there; CIB Bank and SimplePay show their result page instead ([[checkout-return-status-display]]). |
 | `voided` | Pre-auth was cancelled before capture (merchant clicked *Cancel authorization*). | No money ever charged. |
 | `failed`, `timeouted` | Older orders only: new declined or timed-out payments leave the order `cancelled`. | A late successful payment still moves the order to `paid`. |
 | `refunded` | Money returned to customer via [[orders-payment-refund]]. | Issue a credit note ([[orders-credit]]) for accounting. |
 | `chargebacked` | Bank-initiated chargeback against the captured payment. | Dispute via gateway tools; not editable from the admin. |
 | `disputed` | Pre-chargeback dispute / investigation. | Awaiting resolution. |
 
-Orders in `NEGATIVE_STATUS` are excluded from revenue analytics, do NOT count toward discount-usage counters (see [[discount-stacking]]), and do NOT count toward the free-plan `orders_amount` / `orders_revenue` quotas ([[plan-gates]]).
+Orders in `NEGATIVE_STATUS` are excluded from revenue analytics and do NOT count toward discount-usage counters (see [[discount-stacking]]). The `orders_amount` plan allowance is different: it sums every order's total whatever its status ([[orders-list-api-plan-gates]]).
 
 ### The three payment-status lifecycle shapes
 
 Independent of the order's `status`, the payment record's `payment.status` has 13 possible values that walk one of three lifecycle shapes — see [[payment-status]] for the full state breakdown:
 
 - **Direct charge** (most card-on-file, redirect-then-capture providers): `initiated` → `requested` → `pending` → `completed`.
-- **Authorize-then-capture** (pre-auth providers like Klarna, some Stripe flows): `initiated` → `requested` → `authorized` → `completed` (or → `voided`).
+- **Authorize-then-capture** (card gateways with a separate capture: BORICA Way4, BT ePOS, DSK Bank, Monri, Raiffeisen, Revolut): `initiated` → `requested` → `authorized` → `completed` (or → `voided`).
 - **Manual / offline** (cash on delivery, bank transfer): `initiated` → `requested` → `pending` (merchant manually flips to `completed` via [[orders-payment-mark-paid]]).
 
 The order's `status` typically tracks the payment's `status` (paid → paid, completed → completed) but they're separate fields — the merchant can mark an order `paid` even before the payment is actually captured at the gateway (via [[orders-payment-manual]]).
 
 ### Stock decrement runs on `authorized` orders under default config
 
-The **Reduce items on Paid order** setting (`order_status_for_quantity_decrease = paid`) actually decrements stock when an order reaches ANY of `paid`, `authorized`, OR `completed`. So pre-auth providers (Klarna, Stripe pre-auth, Borica Way4) that move orders straight to `authorized` reserve stock at the auth step, not just at the eventual capture. Merchants using these providers should treat *"auth received"* as *"stock gone"* for inventory-availability purposes. See [[inventory-decrement-timing]] for the full matrix.
+The **Reduce items on Paid order** setting (`order_status_for_quantity_decrease = paid`) actually decrements stock when an order reaches ANY of `paid`, `authorized`, OR `completed`. So pre-auth providers (BORICA Way4, DSK Bank and the other capture-style card gateways) that move orders straight to `authorized` reserve stock at the auth step, not just at the eventual capture. Merchants using these providers should treat *"auth received"* as *"stock gone"* for inventory-availability purposes. See [[inventory-decrement-timing]] for the full matrix.
 
 ## Related
 
@@ -101,9 +101,8 @@ The **Reduce items on Paid order** setting (`order_status_for_quantity_decrease 
 - [[orders-status-change]] — manual status transitions.
 - [[orders-payment-mark-paid]] / [[orders-payment-capture]] / [[orders-payment-refund]] / [[orders-payment-manual]] — payment actions that move orders along the lifecycle.
 - [[orders-credit]] — credit note for `refunded` orders.
-- [[plan-gates]] — `orders_amount` / `orders_revenue` quotas excluding negative statuses.
+- [[plan-gates]] — plan quotas; `orders_amount` counts every order whatever its status.
 
 ## Open Questions
 
 - Confirm `order_complete` default value in the platform code / `settings` table (verify).
-- Confirm which providers actually emit `authorized` vs going straight to `paid` (Klarna, Stripe pre-auth, Borica Way4 listed — others?) (verify).

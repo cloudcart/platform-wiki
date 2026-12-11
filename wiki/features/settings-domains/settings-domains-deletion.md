@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Domains → Deletion + uniqueness"
 route_name: domains.settings
 route_path: /admin/settings/domains
-aliases: ["Delete domain", "Remove domain", "Deactivate domain", "Domain uniqueness", "Domain already exists", "Cleanup on host deletion"]
+aliases: ["Delete domain", "Remove domain", "Deactivate domain", "Domain uniqueness", "Domain already exists", "Cleanup on host deletion", "Премахни", "The domain already exists in the system"]
 tags: [settings, domains, deletion, cleanup, uniqueness]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -75,9 +75,13 @@ So even if the application-level controller is bypassed (e.g., ops scripts manag
 
 ### Same domain can NOT belong to two stores — platform-wide uniqueness
 
-Adding an existing domain runs the platform code against the global `hosts` table — any match (in any other store) blocks the add with *"Domain already exists in system"*. This is enforced platform-wide; the `hosts` table is shared.
+Adding an existing domain is checked against every domain on the platform, this store's own included — any match blocks the add with *"The domain already exists in the system"*.
 
-The check also matches the `www.` variant against the bare form (and vice versa) — so a merchant can't sneak in `www.example.com` if another store has `example.com`. The same uniqueness applies after deletion: once a domain is removed from store A, it becomes available for store B to add (or for store A to re-add).
+The check also matches the `www.` variant against the bare form (and vice versa): `www.example.com` cannot be added next to `example.com`, whether `example.com` sits in another store or in this one. The same uniqueness applies after deletion: once a domain is removed from store A, it becomes available for store B to add (or for store A to re-add).
+
+### What a visitor gets afterwards
+
+A deactivated domain still belongs to the store. A request for it that reaches CloudCart is answered with the 301 to the same path on the primary domain, as for any other non-primary address ([[settings-domains-primary]]). A removed domain belongs to no store: a request for it that reaches CloudCart gets the platform's *site not found* page with HTTP 404. Whether the request reaches CloudCart at all depends on where the domain's DNS points ([[settings-domains-dns-move-away]]).
 
 ### Deactivate vs Delete — when to use which
 

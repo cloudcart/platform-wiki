@@ -5,7 +5,7 @@ aliases: ["Fulfillment add", "Fulfillment remove", "Waybill side-effects", "Stag
 tags: [orders, lifecycle, fulfillment, shipping, side-effects, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -53,7 +53,7 @@ Every fulfillment surface enters here:
 | # | Side-effect | Conditional |
 |---|---|---|
 | 1 | **Stock decrement** (idempotent — already-decremented orders from Stage 2 don't double-count) | Per-product `tracked` flag |
-| 2 | **Invoice + receipt number generation** | Active invoicing provider |
+| 2 | **Invoice + receipt number generation** | Active invoicing provider; the invoice number only when **Generate Invoice** is Automatic ([[settings-invoicing-activation-modes]]) |
 | 3 | **Order history row "fulfillment add"** | Always |
 | 4 | **Status-history transition: `not_fulfilled` → `fulfilled`** | Always |
 | 5 | **Customer lifetime-spend recalculation queued** | Always |

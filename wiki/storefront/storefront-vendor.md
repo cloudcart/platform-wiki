@@ -5,7 +5,7 @@ route_path: /vendor/{slug}
 themes_using: [all]
 tags: [storefront, vendor, brand, listing, seo]
 created: 2026-06-08
-updated: 2026-06-08
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -28,7 +28,7 @@ If the slug resolves to no vendor, the controller 404s with `sf.global.err.page_
 
 ## How it loads
 
-1. The vendor controller resolves the slug via the vendor model's filter scope (the platform code). Returns the active vendor or 404.
+1. The vendor controller resolves the slug by its URL handle. Returns the vendor or 404; a vendor has no active flag of its own, so the page answers while the vendor exists, also with no visible products.
 2. Sets the filter module's "current vendor" so the breadcrumb and page heading surface the vendor's name.
 3. Calls `$this->loadProducts('vendor', ['vendor_id' => $vendor->id])` — the abstract listing pipeline paginates this vendor's products.
 4. The vendor filter in the sidebar is force-hidden on this route — `AbstractProductsListing` explicitly disables the `vendors` filter when the active route is `site.vendor.view` (and its three AJAX variants).
@@ -66,7 +66,7 @@ The vendor header (image + description) only renders on page 1 — pages 2+ hide
 | Vendor name, slug, logo, description, SEO meta | [[products-vendors]] |
 | Which products belong to the vendor | [[products-products]] → product edit → vendor field |
 | Whether the vendor appears in the storefront menu | [[design-navigation]] |
-| Whether the vendor appears on [[vendors-list]] (only vendors with active products show) | Implicit — driven by the vendor having at least one active product |
+| Whether the vendor appears on [[vendors-list]] | Implicit — driven by the vendor's products and the store's listing engine (rules on [[vendors-list]]) |
 | Filter sidebar / sort / per-page in the listing | [[design-modules]] → Products filters module |
 | Per-vendor SEO meta | [[products-vendors]] (verify) + [[marketing-seo-meta]] (global rules) |
 | Promote a vendor on the home page | [[design-modules]] → Featured brands module (`showcaseBrand`) |
@@ -81,8 +81,9 @@ The vendor header (image + description) only renders on page 1 — pages 2+ hide
 
 - **By design**: the vendor filter is hidden in the sidebar on `/vendor/{slug}` and its AJAX endpoints — re-filtering by vendor on a vendor page is meaningless.
 - **By design**: the vendor header (logo + description) only renders on page 1 — paginated pages hide it.
-- **By design**: a deleted / inactive vendor 404s with the page-not-found message.
-- **By design**: [[vendors-list]] only shows vendors with at least one active product — vendors with all products archived disappear from the directory.
+- **By design**: a deleted vendor or an unknown handle 404s with the page-not-found message.
+- **By design**: a vendor whose products are all unpublished (inactive, draft, hidden, outside their publish window) shows the same page as a vendor with no products: its name and header, an empty product list, status 200. The page carries no `noindex` for being empty. The vendors sitemap lists every vendor, with or without products ([[marketing-seo-sitemap]]); a 301 redirect set on a vendor address does not take that address out of the sitemap.
+- **By design**: which vendors [[vendors-list]] shows depends on the vendor's products and the store's listing engine (with the search index, a vendor whose products are all Hidden is not listed); the rules are on [[vendors-list]]. This vendor page opens either way.
 - See [[storefront-known-issues]] for cross-page bugs.
 
 ## Related

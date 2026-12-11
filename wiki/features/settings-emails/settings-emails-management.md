@@ -8,7 +8,7 @@ tags: [settings, emails, mailbox, password, delete, webmail, discontinued]
 plan_gates: []
 status: DISCONTINUED
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -35,7 +35,7 @@ Opens `https://mail.cloudcart.com` in a new tab. The merchant signs in there wit
 Standard b-modal (centred, not side-mounted). Header title: *"Change email account password"*. Body is a single-column b-card with three stacked PasswordInputComponent rows:
 
 1. **Current password** (`current_password`) — required, validated server-side by Modoboa.
-2. **New password** (`password`) — required.
+2. **New password** (`password`) — required; at least 8 characters with an uppercase letter, a lowercase letter, a digit and one of `# ? ! @ $ % ^ & * -`. A password that fails is refused with *"Your password must be more than 8 characters long, should contain at-least 1 Uppercase, 1 Lowercase, 1 Numeric and 1 special character."* (shorter than 8: *"Password must be at least 8 characters"*).
 3. **Confirm your password** (`password_confirmation`) — required, must match.
 
 PATCHes the password-change endpoint. Modoboa returns 400 on wrong current password, surfaced inline.
@@ -85,7 +85,7 @@ On success:
 | Password | Modal | `PATCH /admin/api/core/settings/emails/<id>` (password change) |
 | Quota | Modal | `PATCH` change-quota endpoint |
 | Instructions | Modal | `GET /admin/api/core/settings/emails/instructions/<account_id>/<domain_id>` |
-| Activate (if unpaid) | Redirect | `/admin/services/purchase` — see [[settings-emails-billing]] |
+| Activate (if unpaid) | Redirect | `/admin/checkout` — see [[settings-emails-billing]] |
 | Delete | Direct (no confirm) | `DELETE /admin/api/core/settings/emails/<id>` |
 
 ## Business rules
@@ -94,7 +94,7 @@ On success:
 
 The change-password endpoint requires the current password as a separate input. Modoboa rejects the change if the current password is wrong. The platform surfaces the rejection as a JSON 400 error.
 
-There is **no admin-override "reset" button**. If the mailbox owner forgets their password, the merchant must delete the mailbox and recreate it (which loses inbox contents).
+There is **no admin-override "reset" button**: the **Password** action works only with the current password. With new mailbox creation no longer available ([[settings-emails-discontinued]]), a mailbox whose password is lost cannot be replaced from the admin; deleting it removes the address and its inbox.
 
 ### Password rotation does NOT invalidate Webmail sessions
 
@@ -112,7 +112,7 @@ Deleting a mailbox:
 - Deactivates the paid subscription.
 - Removes the local row from CloudCart's database.
 
-There is no soft-delete / recovery. If the merchant deletes a mailbox by mistake, they must recreate it via [[settings-emails-create]] (losing all historical inbox content) and re-pay the subscription.
+There is no soft-delete / recovery, and with new mailbox creation unavailable a deleted mailbox cannot be created again.
 
 ### Delete does NOT remove auto-DNS records
 
@@ -133,7 +133,7 @@ If Modoboa returns a 404 during delete (i.e., the mailbox doesn't exist on Modob
 - [[settings-emails]] — hub.
 - [[settings-emails-create]] — create modal (the source of new mailboxes that then surface these row actions).
 - [[settings-emails-billing]] — Activate action, subscription state, change-quota re-billing path.
-- [[settings-emails-dns-records]] — Instructions modal contents (DKIM key + IMAP / SMTP / POP3 details).
+- [[settings-emails-dns-records]] — Instructions modal contents (DNS records, Webmail login, IMAP / SMTP settings).
 
 ## Open questions
 

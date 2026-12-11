@@ -7,7 +7,7 @@ aliases: ["Payouts enabled status", "Payouts Disabled CloudCart Pay", "Payout St
 tags: [paymentproviders, payment-providers, cloudcart-pay, payouts, capability, status]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -42,7 +42,7 @@ Settings → Payment methods → CloudCart Pay → **Payouts** tab → **Payout 
 
 The badge reads **Enabled** when the account reports payouts as enabled **or** its payouts capability is active. The account can take some time to report payouts as fully enabled after the capability has been granted; counting the capability keeps the badge accurate in the meantime. The **Payouts** card on the onboarding **Status** step uses the same rule, so the two screens always show the same answer ([[ccpay-onboarding-status-capabilities]]).
 
-When it reads **Disabled**, the onboarding **Status** step shows what is still needed — often a document, the identity verification or the bank account. Approval of a new account takes from a few hours to 2 business days after submission, longer for a complicated company structure (operator statement; see [[ccpay-onboarding-review-alerts]]). A change in the payouts status also arrives as an admin notification and an email.
+When it reads **Disabled**, the onboarding **Status** step shows what is still needed — often a document, the identity verification or the bank account. Approval of a new account takes from a few hours to 2 business days after submission, longer for a complicated company structure (operator statement; see [[ccpay-onboarding-review-alerts]]). A change of this card (payouts enabled or disabled) also arrives as an admin notification and an email; a single payout's status in **Payout History** is not notified ([[cloudcart-pay-payouts-history]]).
 
 ### "No bank accounts configured."
 

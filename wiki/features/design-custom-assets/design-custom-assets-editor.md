@@ -7,7 +7,7 @@ aliases: ["Custom CSS/JS editor", "Custom code editor", "CodeMirror custom asset
 tags: [design, custom, css, js, advanced]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 > Part of [[design-custom-assets]]. See the hub for the other aspects (injection point, storage & lifecycle).
@@ -50,7 +50,6 @@ Where that pasted markup actually lands is covered in [[design-custom-assets-inj
 - The merchant cannot **see syntax errors** — the editor has no JS / CSS linter. A typo (e.g., a missing closing brace) only surfaces when the storefront renders, where the broken script silently fails or breaks the whole page.
 - The merchant cannot **roll back** — there is no version history. Saving replaces the previous content entirely; the merchant must keep their own backup. See [[design-custom-assets-storage]].
 - The merchant cannot **enable / disable** the custom code without deleting it. To turn it off temporarily, clear the editor or wrap everything in HTML comments (`<!-- ... -->`).
-- The merchant cannot **set a size limit** — the field has no documented maximum (other than database-column limits). Pasting tens of KB is allowed but inflates every storefront page response.
 - The merchant cannot **A/B test or schedule** — the code is always-on once saved; there's no time-window, audience-segment, or A/B-split UI.
 
 ## Settings & fields
@@ -59,13 +58,13 @@ Where that pasted markup actually lands is covered in [[design-custom-assets-inj
 
 | Field | Editor | Format | Required | Maximum |
 |-------|--------|--------|----------|---------|
-| `custom_assets` | CodeMirror `htmlmixed` mode (line numbers, wrapping) | Free-form HTML / CSS / JS (any combination) | No (an empty save removes all custom code) | No documented limit (constrained by the database column, typically large-text). |
+| `custom_assets` | CodeMirror `htmlmixed` mode (line numbers, wrapping) | Free-form HTML / CSS / JS (any combination) | No (an empty save removes all custom code) | 60,000 characters. |
 
 ### Save action
 
 | Action | Trigger | Confirmation | Result |
 |--------|---------|--------------|--------|
-| **Save changes** | The *You have unsaved changes* bar, shown once the code differs from the saved value | None (leaving with unsaved changes asks first) | Saves in the background; the bar confirms *All settings are saved successfully*. The storefront serves the new code on the next page load (within seconds — there's no cache flush step). |
+| **Save changes** | The *You have unsaved changes* bar, shown once the code differs from the saved value | None (leaving with unsaved changes asks first) | Saves in the background; the bar confirms *All settings are saved successfully*. The admin's own browser and signed-in customers get the new code on the next page load; guests get it when their cached copy of the page expires, within up to 20 minutes, since the save does not clear cached pages ([[design-custom-assets-storage]]). |
 
 
 ## Business rules
@@ -74,9 +73,21 @@ Where that pasted markup actually lands is covered in [[design-custom-assets-inj
 
 The editor is CodeMirror in `htmlmixed` mode with line numbers and line wrapping, built into the admin. It has no linter, folding or preview.
 
-### Save stores the raw value with no validation
+### Character counter and the 60,000 cap
 
-The save endpoint receives a POST with one field — `custom_assets` — and stores its raw value verbatim, for the active theme. There is no parsing and no validation. Failures (e.g., database connection errors) bubble up as standard errors and the merchant sees a generic toast failure. The reasons there is no sanitisation, and the per-theme storage behaviour, are on [[design-custom-assets-injection]] and [[design-custom-assets-storage]] respectively.
+Above the editor a counter reads *Characters: n / 60,000*. Past 3,000 characters it becomes a warning: *"This code is added to every page of the store. For larger CSS or JavaScript, upload it as a file in Settings > Files and link it here with <link> or <script src>."*, with an **Open Files** button that opens [[settings-files]]. Past 60,000 the warning turns red and reads *"The code is over the limit and cannot be saved. Upload the CSS or JavaScript as a file in Settings > Files and link it here with <link> or <script src>."*; **Save changes** then sends nothing, keeps the unsaved changes and scrolls to the warning. The server refuses a longer value too ([[design-custom-assets-storage]]).
+
+### Linking a file uploaded on Settings → Files
+
+1. Upload the `.css` or `.js` file on [[settings-files]] (both types are accepted, [[settings-files-allowed-types]]).
+2. Copy the file's address from its row: `cdncloudcart.com/{site_id}/files/{dir}/{name}` ([[settings-files-storage-backend]]).
+3. Paste a tag with the full address, starting `https://`, into the editor: `<link rel="stylesheet" href="https://cdncloudcart.com/…/style.css">` or `<script src="https://cdncloudcart.com/…/app.js" defer></script>`, and save.
+
+Uploading a changed file creates a new address, so the tag is updated to the new one.
+
+### Save stores the raw value without parsing
+
+The save endpoint receives a POST with one field — `custom_assets` — and stores its raw value verbatim, for the active theme. There is no parsing; the only check is the length. Failures (e.g., database connection errors) bubble up as standard errors and the merchant sees a generic toast failure. The reasons there is no sanitisation, and the per-theme storage behaviour, are on [[design-custom-assets-injection]] and [[design-custom-assets-storage]] respectively.
 
 ## Related
 

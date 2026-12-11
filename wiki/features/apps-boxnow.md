@@ -7,7 +7,7 @@ aliases: ["BoxNow", "Box Now", "BoxNow locker", "Locker delivery", "Activate cas
 tags: [apps, shipping, locker, multi-country, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 # BoxNow (locker shipping)
@@ -32,7 +32,7 @@ Sidebar → **Apps** → install → **BoxNow**, or via direct routes. Four sub-
 
 - **Configure credentials** and connect to BoxNow's API (Settings).
 - **Pick a pricing model** and rate card (locker channel only).
-- **Choose the sender pickup point** from BoxNow's API list.
+- **Choose the sender locker** for each waybill, from the pickup lockers on the BoxNow account.
 - **Generate waybills** (creates the BoxNow shipment, returns a tracking number).
 - **Print labels** in bulk (A4 / A6).
 - **Issue return shipments** via the Shipments return sub-page (merchant-initiated; the customer drops the parcel in a BoxNow locker).
@@ -58,7 +58,9 @@ A **Connect** button validates the credentials against BoxNow's API; "Invalid cr
 
 > **Rate-table rules** (both bounds inclusive, a blank `до` / `to` = no upper limit, cheapest overlapping row wins, no matching row = BOX NOW not offered, per-category rows price the whole parcel): [[apps-boxnow-checkout-availability]].
 
-**Package types** picked when generating a waybill: **Small** / **Medium** / **Large**.
+**Waybill form.** Generating a waybill opens a form on the order with: **Sender locker** (a list of the account's pickup lockers, fetched live from BoxNow; it opens on the locker used before for that order, otherwise the first), the delivery locker, **Package type** (**Small** / **Medium** / **Large**), **Weight**, **Description of the shipment**, and **Edit the amount for cash on delivery** with **Cash on delivery amount**. Bulk generation ([[apps-bulk-print]]) uses the account's first pickup locker; an account with none stops it with *"Please select a Boxnow sender locker."* (*"Моля, изберете Boxnow автомат за изпращане."*).
+
+**Shipments** and **Shipments return** are the shared courier shipment lists, the same screen as described in [[econt-shipments]]: fulfilled BoxNow orders, and return vouchers, with date filters and label printing.
 
 **8. Additional settings** — two backend-driven `SettingsBox` panels:
 
@@ -72,10 +74,11 @@ A **Connect** button validates the credentials against BoxNow's API; "Invalid cr
 - **Locker-only design.** BoxNow does not operate home delivery, so the "To address" radio is hidden in [[orders-address-edit]] for both merchant and customer — only a locker can be selected.
 - **No platform-side country restrictions.** Which markets a merchant ships to is decided entirely by their BoxNow contract plus what the lockers API returns — not by CloudCart. BoxNow does not expose detailed city/country APIs; locker selection is via the lockers API.
 - **Lockers, COD and checkout availability.** Locker selection and fit (up to 20 kg), the locker list and its refresh, real-time locker capacity, and the COD gates (contract, `cd` toggle, cap, no Payments tab, COD-only store): [[apps-boxnow-checkout-availability]].
-- **Default sender pays** for the shipment; can be overridden per shipment if the contract allows. Each merchant typically has one configured pickup location — no automatic rotation between senders.
-- **Open-before-pay requires the SENDER to pay.** Per the in-app help text: *"The option 'Open before paying' can only be used if the payer of the shipment is the SENDER"* — if the customer is set to pay (typical for COD), Open-before-pay is silently disabled.
-- **Default weight 100 g** when a product has no weight.
-- **Side effects.** Saving settings validates credentials against BoxNow's API; waybill generation calls the API to create the shipment record (returns a tracking number; BoxNow then SMSes the customer's pickup code). Standard apps permission scope applies.
+- **The sender pays** for every BoxNow shipment; the waybill has no payer choice.
+- **No open-before-pay option.** The BoxNow settings and waybill form carry no "Open before paying" choice.
+- **Default weight for one item** (100 g unless changed) counts for every unit with no weight, both in the checkout weight lookup of the rate table and in the waybill's weight.
+- **Side effects.** Saving settings validates credentials against BoxNow's API; waybill generation calls the API to create the shipment record (returns a tracking number; BoxNow then SMSes the customer's pickup code). Removing the waybill from the order ([[waybill-remove-void]]) sends BoxNow a cancel request for that shipment. Standard apps permission scope applies.
+- **No COD payment sync.** BoxNow reports no cash-on-delivery collections back, so a BoxNow COD order is not marked paid automatically; its payment status is changed by hand. The payout of collected cash runs under the merchant's BoxNow contract.
 
 ## Aspect pages
 
@@ -91,7 +94,7 @@ A **Connect** button validates the credentials against BoxNow's API; "Invalid cr
 - [[apps-dpdbulgaria-speedy|Speedy]] — sister Bulgarian courier; Speedy Box lockers are one of several options (not locker-only).
 - [[settings-payment-providers]] — COD configuration.
 - [[settings-geo-zones]] — geo-zone filtering (BoxNow available only in served countries).
-- [[orders-sync-cod]] — COD sync (when supported).
+- [[orders-sync-cod]] — COD sync on carriers that report collections (not BoxNow).
 
 ## Open questions
 

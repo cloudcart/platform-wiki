@@ -7,7 +7,7 @@ aliases: ["Themes", "Templates", "Storefront theme", "Theme picker", "Storefront
 tags: [design, themes, templates]
 plan_gates: ["change_theme"]
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-11-18
 source_count: 5
 ---
 
@@ -55,14 +55,14 @@ Each theme is identified by a `mapping` slug (the theme's machine name, e.g., `f
 
 - See the **desktop preview** and **mobile preview** of the currently active theme side-by-side, with the active theme's name + description.
 - Click **Theme Editor** to jump to `/admin/builder` (same as the Design → Theme Editor sidebar link) — see [[design-theme-editor]].
-- Click **Hire expert** to open the in-platform paid-services catalogue (button: `adorimo.help.hire_expert_btn`) for paid customisation help.
+- Order paid design help from **Services** ([[services]]); the Themes screen itself has no expert button. Each service in that list carries its own description and price. (The **Hire an expert** / *Наеми експерт* button of some older screens opens the same list.)
 - Browse the Free and Paid tabs of the theme catalogue — see [[design-themes-catalogue]].
 - Install a free or already-purchased theme — see [[design-themes-install]].
 - Buy a paid theme — see [[design-themes-purchase]].
 
 ## What the merchant cannot do here
 
-- Cannot **preview** a theme on their own store with their own products — only the public demo URL is available.
+- Cannot **preview** a theme on their own store with their own products — only the public demo URL is available. Nor can a theme be duplicated, or a private (staging) copy of the store made: custom code is tried on the live store for the administrator only ([[design-custom-assets-injection]]).
 - Cannot **install a paid theme** without buying it first.
 - Cannot **return / refund** a purchased theme through this screen.
 - Cannot **revert** to a previous theme by undo — switching back means installing the previous theme again (customisations are preserved per theme).

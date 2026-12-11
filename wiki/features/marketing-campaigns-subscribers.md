@@ -7,7 +7,7 @@ aliases: ["Campaign subscribers", "Campaign recipients", "Subscribers in this ca
 tags: [marketing, campaigns, subscribers, recipients]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # Campaign subscribers
@@ -48,7 +48,7 @@ The page shows one row per enrolled subscriber across six columns (`name`, `chan
 
 - **Enrolment ≠ "received the message".** A subscriber on this list may be waiting, may have been removed before any send, or may have received only some steps. To see who actually received a specific message, use [[marketing-campaigns-statistics-log]]. Full semantics on [[campaigns-subscribers-progress]].
 - **Removed subscribers don't disappear** — the `remove_from_campaign` action flips progress to `removed` but keeps the pivot row, for auditability. See [[campaigns-subscribers-progress]].
-- **Repeating campaigns can show the same subscriber multiple times** — each re-entry creates a fresh enrolment row. See [[campaigns-subscribers-enrolment]].
+- **A repeating campaign lists each subscriber once** — a re-entry reuses the subscriber's enrolment record and **Times completed** counts the runs. See [[campaigns-subscribers-enrolment]].
 - **Draft campaigns have no enrolled subscribers** — enrolment fires only on activation. See [[campaigns-subscribers-enrolment]].
 - **The list is always paginated and never sortable** from the UI. See [[campaigns-subscribers-columns]].
 - **Anti-spam policy gate + standard campaign permission** apply to this route — see [[campaigns-subscribers-enrolment]].

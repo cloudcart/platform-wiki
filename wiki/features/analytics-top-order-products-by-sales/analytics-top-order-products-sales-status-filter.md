@@ -7,7 +7,7 @@ aliases: ["Products by sales status filter", "Products by sales hardcoded status
 tags: [analytics, ccanalytics, orders, products, top-order-products-by-sales, order-statuses]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 9
 ---
 > Part of [[analytics-top-order-products-by-sales]]. See the hub for the other aspects (UI surface, data source, export).
@@ -16,7 +16,7 @@ source_count: 9
 
 ## Purpose
 
-Explains **which order statuses count** toward the "Products by sales" ranking, why that set is **fixed** (Paid, Completed, Pending, Authorized payment, Fulfilled), and why — unlike most analytics boxes — the merchant cannot change it from Settings → Analytics → Order statuses. This is the single most common point of confusion for this report, so it has its own page.
+Explains **which order statuses count** toward the "Products by sales" ranking, why that set is **fixed** (Paid, Completed, Pending, Authorized payment, Fulfilled), and why — unlike most analytics boxes — the merchant cannot change it from Order statuses in the Analytics settings panel. This is the single most common point of confusion for this report, so it has its own page.
 
 ## Where to find it
 
@@ -24,7 +24,7 @@ The constraint surfaces in two places on the Analytics dashboard: the box **tool
 
 ## What the merchant can do here
 
-Nothing configurable — this aspect is read-only behaviour. The merchant can only **read** the status set (from the tooltip / banner) to understand why a revenue figure here differs from a figure on a box that honours the configurable status set. To change which statuses count for OTHER analytics boxes, see [[analytics]] (Settings → Analytics → Order statuses), but note it has no effect here.
+Nothing configurable — this aspect is read-only behaviour. The merchant can only **read** the status set (from the tooltip / banner) to understand why a revenue figure here differs from a figure on a box that honours the configurable status set. To change which statuses count for OTHER analytics boxes, see [[analytics]] (Order statuses in the Analytics settings panel), but note it has no effect here.
 
 ## What the merchant sees
 
@@ -46,14 +46,14 @@ There is no Settings field for this box's status set. For contrast, the relevant
 
 | Key | Where | Effect on THIS box |
 |-----|-------|--------------------|
-| `cc_analytics.statuses` | Settings → Analytics → Order statuses | **None.** Used by other boxes (e.g. [[analytics-top-order-discounts]]) at query time, ignored here. |
+| `cc_analytics.statuses` | Order statuses in the Analytics settings panel | **None.** Used by other boxes (e.g. [[analytics-top-order-discounts]]) at query time, ignored here. |
 | (ingestion `$match`) | Platform pipeline | The fixed status `$or` below; not exposed in any merchant Setting. |
 
 ## Business rules
 
 ### The set is enforced at ingestion, not at query time
 
-The by-sales pipeline uses the **base** match filter (date + site_id only — no per-status condition). The status set is applied **when the daily aggregation job writes the collection**, not when the box reads it. So changing Settings → Analytics → Order statuses does NOT alter what enters the data — it's a platform-fixed list for these "top products" boxes.
+The by-sales pipeline uses the **base** match filter (date + site_id only — no per-status condition). The status set is applied **when the daily aggregation job writes the collection**, not when the box reads it. So changing Order statuses in the Analytics settings panel does NOT alter what enters the data — it's a platform-fixed list for these "top products" boxes.
 
 ### Exact list (verified against backend)
 
@@ -77,7 +77,7 @@ This differs from boxes like [[analytics-top-order-discounts]], which apply the 
 
 - [[analytics-top-order-products-by-sales]] — hub.
 - [[analytics-top-order-products-sales-data-source]] — the pre-aggregated collection the status set is baked into.
-- [[analytics]] — Settings → Analytics → Order statuses (controls other boxes, not this one).
+- [[analytics]] — Order statuses in the Analytics settings panel (controls other boxes, not this one).
 - [[analytics-top-order-discounts]] — contrasting box that honours the configurable status set.
 - [[order]] — order entity; status / status_fulfillment fields.
 

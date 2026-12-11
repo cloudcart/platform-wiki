@@ -5,7 +5,7 @@ aliases: ["Storefront route catalog", "Indexable routes", "Noindex routes", "Alw
 tags: [seo, routes, storefront, middleware, indexing, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -124,7 +124,7 @@ The 301 lookup is not a step in this chain: it runs before the page renders, and
 - [[seo-handling]] — hub.
 - [[seo-canonical-noindex]] — what canonical / noindex actually mean and how they're emitted on these routes.
 - [[seo-301-redirects]] — the redirect middleware activates on the indexable-routes list.
-- [[seo-sitemap-robots]] — noindex'd URLs are omitted from the sitemap.
+- [[seo-sitemap-robots]] — the sitemap, which lists clean item addresses and does not check noindex.
 - [[seo-plan-overrides]] — overrides that short-circuit this whole route logic.
 
 ## Open Questions

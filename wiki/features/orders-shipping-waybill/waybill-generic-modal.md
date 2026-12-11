@@ -7,7 +7,7 @@ aliases: ["Generic waybill modal", "Minimal waybill form", "Fallback waybill", "
 tags: [orders, shipping, waybill, generic, fallback, tracking, manual]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -23,7 +23,7 @@ This is the form for "internal / generic shipping" and custom couriers that lack
 
 ## Where to find it
 
-[[orders-details]] → Shipping action row → **Generate waybill** button — BUT only when the courier doesn't expose `apps.<courier>.waybill`. The routing rule is documented below.
+[[orders-details]] → Shipping action row → **Fulfill products** button (*Подготви за изпращане*) — BUT only when the courier doesn't expose `apps.<courier>.waybill`. The routing rule is documented below.
 
 ## What the merchant can do here
 
@@ -38,25 +38,25 @@ The merchant CANNOT toggle insurance from this form (the insurance block is code
 
 ### TWO distinct waybill entry points — courier-specific vs generic
 
-**This is the single biggest UI nuance.** The Generate waybill button on [[orders-details]] routes to ONE of TWO different forms depending on whether the order's shipping provider exposes its own waybill route:
+**This is the single biggest UI nuance.** The **Fulfill products** button on [[orders-details]] routes to ONE of TWO different forms depending on whether the order's shipping provider exposes its own waybill route:
 
 | Condition | Button opens | Form complexity |
 |-----------|--------------|-----------------|
 | Provider has `apps.<courier>.waybill` route registered (Econt, Speedy, DPD-BG, BoxNow, Sameday, GLS, etc.) | The COURIER'S own waybill page — see [[waybill-courier-specifics]] | Rich — per-courier fields. |
 | Provider has NO `apps.<courier>.waybill` route (internal / generic shipping, custom couriers without their own form) | Generic platform modal `admin.internal.waybill` | Minimal — 4 fields. |
-| Order currency = BGN (post-2026-01-01 transition) | `admin.eur.waybill` route is FORCED instead | Hard-throws "Convert order to EUR" error before any form opens. |
+| Order currency = BGN and the provider has its own waybill route | `admin.eur.waybill` route is used instead | Only the "convert the order to EUR" refusal; no form opens. |
 
-So a Bulgarian merchant using Econt for an EUR order opens Econt's rich form; the same merchant on a BGN order gets the EUR-block error; a Romanian merchant on a custom courier gets the minimal generic form.
+So a Bulgarian merchant using Econt for an EUR order opens Econt's rich form; the same merchant on a BGN order gets the refusal; a merchant on a custom shipping method without a courier integration gets the minimal generic form, BGN order included.
 
 ### Generic waybill modal fields (`product/waybill.tpl`) — verified template
 
 | Field | Element | Default | Notes |
 |-------|---------|---------|-------|
-| **Shipping expedition date** | Date picker (no minutes) | empty | Format from site's current date format. Stored as `shipping_date_expedition`. |
-| **Shipping delivery date** | Date picker (no minutes) | empty | Format from site's current date format. Stored as `shipping_date_delivery`. |
-| **Tracking number** | Text input | empty | Free-text. Stored as `shipping_tracking_number`. |
-| **Tracking URL** | Text input | empty | Optional. Max 255 chars (silently rejected if longer). Stored as `shipping_tracking_url`. |
-| **Email notification** | Hidden input controlled by a switch | `yes` | Modal-switch toggle (on/off labels from data attrs). When OFF, the customer is NOT emailed the fulfillment notification. |
+| **Fulfillment** (*Дата на изпращане*; placeholder — the dispatch date) | Date picker (no minutes) | empty | Format from site's current date format. Stored as `shipping_date_expedition`. |
+| **Delivery date** (*Дата на доставка*) | Date picker (no minutes) | empty | Format from site's current date format. Stored as `shipping_date_delivery`. |
+| **Tracking #** (*Номер товарителница*) | Text input | empty | Free-text. Stored as `shipping_tracking_number`. |
+| **Optional tracking URL** | Text input | empty | Optional. Max 255 chars (silently rejected if longer). Stored as `shipping_tracking_url`. |
+| **Email notification** | Hidden input, no switch | `yes` | Always sent as yes from this form; whether the customer is emailed then follows the order's notify flag and the template ([[orders-notify-customer-suppression-scope]]). |
 | **Products to ship** | Hidden inputs | (auto) | One hidden `products_ids[]` per non-digital, non-fulfilled product on the order (server-prefilled). Merchant has no checkbox to deselect individual products on this generic form. |
 | **Order ID** | Hidden input | (auto) | Stored as `order_id`. |
 | **Submit "Fulfill products"** | Submit button | — | Saves waybill (`status_fulfillment` → `fulfilled`; status stays as-is). |
@@ -76,15 +76,13 @@ The template has a `shipping_provider_insurance` checkbox + `change-shipping-pro
 
 ## Business rules
 
-### EUR-variant waybill — disabled after 2026-01-01
+### BGN orders: no courier waybill
 
-The `admin.eur.waybill` route is hard-coded to throw the Bulgarian-language error message: *"Поръчки в BGN не могат да се изпращат след 01.01.2026. Моля, конвертирайте поръчката в EUR."* (Orders in BGN cannot be shipped after 01.01.2026. Please convert the order to EUR.)
+For an order whose currency is BGN, **Fulfill products** on a shipping method with a courier integration goes to `admin.eur.waybill`, which only answers *"Orders in BGN cannot be shipped after 01.01.2026. Please convert the order to EUR."* (*"Поръчки в BGN не могат да се изпращат след 01.01.2026. Моля, конвертирайте поръчката в EUR."*). The same refusal applies to a waybill created through the Admin GraphQL API. It applies to every BGN order, whatever its date. This is part of Bulgaria's BGN→EUR transition ([[apps-bgn2eur]]).
 
-This is part of Bulgaria's BGN→EUR transition. Merchants on BGN orders placed BEFORE 2026-01-01 use the standard waybill route normally; the EUR route was a temporary alias that now surfaces a hard-stop conversion-required error.
+The generic form of a shipping method without a courier integration is not blocked for a BGN order.
 
-The message is HARD-CODED in Bulgarian and is NOT localised. For non-Bulgarian merchants on the platform, this surface should not be hit — but if it is, they get a Bulgarian-only error.
-
-To proceed, the merchant must convert orders to EUR using the [[orders-details]] currency-convert action before dispatch.
+To get a courier waybill, the merchant converts the order to EUR with the [[orders-details]] currency-convert action first; the conversion is refused once the order has an invoice number ([[orders-details-actions-accounting]]).
 
 ### The merchant cannot use this form to talk to a courier
 

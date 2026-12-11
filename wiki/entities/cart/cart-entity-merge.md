@@ -4,7 +4,7 @@ nav_path: "Entity → Cart → Merge, bots & step reset"
 aliases: ["Cart merge on login", "merge_cart", "Cart merged message", "Bot cart sentinel", "Crawler cart key", "Cart step reset", "Bounced to shipping step", "Сливане на количка при вход", "Cart empty after login", "Add to cart refused after login"]
 tags: [entity, orders, cart, checkout, login, bots]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -19,7 +19,7 @@ This page covers three operational behaviours of the Cart entity that produce vi
 ## Aliases
 
 - **Merge cart on login** (`merge_cart` setting) — combining a guest cart into the logged-in customer's saved cart.
-- **"Your cart has been merged."** — the storefront message shown after a login-merge.
+- **"You have an incomplete order in your account, the products from it have been added to the current one."** — the storefront message shown after a login-merge.
 - **Bot sentinel key** — the hard-coded cart `key` assigned to bot / crawler requests.
 - **Step reset** — `step` reverting to `authorize` on cart-modifying operations.
 
@@ -27,9 +27,11 @@ This page covers three operational behaviours of the Cart entity that produce vi
 
 ### Merge cart on login (sums quantities for the same variant)
 
-When a logged-out customer with an anonymous cart logs in, the platform can merge that anonymous cart into the customer's existing logged-in cart (if any). Same-variant duplicates are merged by **summing quantities** (the existing line's quantity is incremented by the guest-cart item's quantity) — NOT replaced. Discount codes from the guest cart are preserved; the platform shows the message *"Your cart has been merged."* on the next page render.
+When a logged-out customer with an anonymous cart logs in (or registers), the platform merges the customer's saved cart from an earlier visit into the cart of the current browser session. The lines of the saved cart are added to the session cart; same-variant duplicates are merged by **summing quantities** — NOT replaced. The session cart is kept and attached to the account; the saved cart record is deleted. The message *"You have an incomplete order in your account, the products from it have been added to the current one. Review the ordered products before finalizing the order."* shows on the next page render when the saved cart had lines.
 
-Merge behaviour is governed by the `merge_cart` setting on [[settings-cart]] (default ON). Without the merge, the customer's anonymous cart is discarded on login and only the saved cart survives.
+**Discount codes after a merge:** when the saved cart held discount codes, those are the ones kept; the session cart's own codes survive only when the saved cart had none. One cart's codes are kept, not both.
+
+Merge behaviour is governed by the `merge_cart` setting on [[settings-cart]] (default ON). With it OFF, the session cart simply stays in use and is attached to the account; the earlier saved cart is not combined into it.
 
 **Wallet top-up and gift-card carts never merge.** A customer's unpaid [[virtual-wallet|wallet top-up]] or [[apps-gift-card|gift card]] cart is a separate cart ([[wallet-gift-instrument-checkout]]); the login merge takes only normal carts and never makes such a cart the customer's main cart. Until 2026-11-09 it could: after signing in, the customer's cart looked empty and every add to cart was refused with *"This product is purchased on its own…"* / *„Този продукт се купува самостоятелно…"*. A browser session still pointing at such a cart now falls back to the customer's normal cart by itself.
 
@@ -39,9 +41,9 @@ When the cart is loaded from a request the platform identifies as a bot / crawle
 
 ### Checkout step resets on cart-modifying operations
 
-The cart tracks the last checkout `step` the customer reached (`authorize`, `shippingAddress`, `billingAddress` — see [[cart-entity-model]]). When the cart is modified by certain operations (bulk cart update, shipping change, address change), the platform may reset `step` back to `authorize` (the start of checkout) — this clears the customer's pre-selected shipping method and shipping address.
+The cart tracks the last checkout `step` the customer reached (`authorize`, `shippingAddress`, `billingAddress` — see [[cart-entity-model]]). Any change of the cart's items (add, quantity change, remove, bulk update) and applying or removing a discount code set `step` back to `shippingAddress`: the address is kept, the chosen shipping method is cleared. Saving a new address clears the chosen method too. `step` returns to `authorize`, clearing the address as well, when a shippable cart reaches the shipping or payment submit without an address ([[checkout-flow-storefront-backend-bridge]]).
 
-The visible symptom for merchants is: a customer who edited the cart mid-checkout finds themselves bounced back to the shipping step instead of resuming at the payment step. This is expected behaviour — a cart edit can invalidate the previously-chosen shipping option, so the platform forces re-selection.
+The visible symptom for merchants is: a customer who edited the cart mid-checkout is taken back to the shipping-method choice instead of resuming at payment, because a cart edit can change the shipping price.
 
 ## Where it appears
 

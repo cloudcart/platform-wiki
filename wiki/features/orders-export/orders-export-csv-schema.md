@@ -7,7 +7,7 @@ aliases: ["Orders export columns", "Orders export schema", "Orders CSV columns",
 tags: [orders, export, csv, schema, columns]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,16 +17,15 @@ source_count: 4
 
 ## Purpose
 
-Documents the **fixed canonical column set**, multi-row layout, product-option "ghost row" representation, header translation, and encoding choices (UTF-8 BOM + CRLF) that determine what the orders-export CSV looks like once the merchant opens it. The merchant cannot customise the schema from this UI — for custom column sets they must transform the exported CSV in their own tools.
+The **fixed column set**, row layout, option rows, price basis, header language and encoding of the orders-export CSV. The schema cannot be customised.
 
 ## Where to find it
 
-The CSV is produced by both the synchronous and asynchronous paths described in [[orders-export-sync-vs-async]]. The schema below applies to both — the only differences are encoding choices on the async ZIP-bundled output (BOM + CRLF).
+The CSV is produced by both the synchronous and asynchronous paths described in [[orders-export-sync-vs-async]]. The schema below applies to both; both files start with the UTF-8 BOM and use CRLF line endings.
 
 ## What the merchant can do here
 
-- Read the produced file in Excel / Google Sheets / Numbers — column headers are language-translated for the merchant's admin UI language.
-- Re-shape columns in the merchant's own tooling after export (the schema is fixed at write time).
+- Open the file in Excel / Google Sheets / Numbers; headers are in the admin's language.
 
 The merchant CANNOT add / remove / re-order columns from the export UI, choose XLSX / XML / JSON output, or merge the multi-row line-item layout into one row per order.
 
@@ -63,13 +62,13 @@ The CSV uses a fixed column ordering across both sync and async paths. The full 
 | 23 | City |
 | 24 | Total |
 | 25 | Discount |
-| 26 | Tax amount |
+| 26 | Tax (BG *Такса*): every tax added on top of the prices: the fees, and the VAT when the prices are entered without VAT; VAT already included in the prices is not in it. 0.00 when none |
 | 27 | Delivery method |
 | 28 | Shipping price |
 | 29 | Payment provider |
 | 30 | Payment status |
 | 31 | Payment provider reference ID |
-| 32 | Order status |
+| 32 | Order status — the status as the store names it (a renamed or custom status shows its own name); a fulfilled order in an open status reads as fulfilled, a draft as draft |
 | 33 | Shipment status |
 | 34 | Tracking number |
 | 35 | Invoice number |
@@ -85,51 +84,59 @@ The CSV uses a fixed column ordering across both sync and async paths. The full 
 | 45 | Admin note |
 | 46 | Note from merchant |
 | 46+ | Shipping hours receiving (when ShippingHoursManager app installed) |
-| Last 5 | Referer + UTM campaign / medium / source + Discount code |
+| Last 8 | Referer, UTM campaign / medium / source, Discount code, Customer IP, VAT % (the line's own VAT rate; 0 when no VAT was charged, e.g. removed for a validated EU VAT number), Date fulfilled (when the waybill was created) |
 
 ### Row mode — one row per line item
 
-Multi-row: a single order with N line items produces **N rows** in the CSV (one per product line). The order-level fields (customer, totals, addresses, etc.) repeat on each row.
+A single order with N line items produces **N rows** (one per product line). **Total, Discount, Tax, Delivery method, Shipping price and Invoice number** are filled only on the order's first row and left empty on the others, so a column sum counts each order once. The other order fields (customer, email, phone, addresses, payment, statuses, tracking, invoice date, credit note, company, notes, UTM, date fulfilled) repeat on every row.
+
+There is no separate country column and no currency column: the country is part of the Shipping address and Billing address text.
 
 ### Product-option ghost rows
 
-For each order line with product options (custom text, file uploads, dropdowns selected by the customer at checkout), the export adds **one extra "ghost" row** per option after the product line. The ghost row has the option name as the product name and the option quantity / price filled in; all other columns are blank. This creates a parent-child layout in the CSV that flattens product-with-options into multiple lines per order item.
+For each order line with product options (custom text, file uploads, choices made at checkout), the export adds **one extra row per option** after the product line, carrying only the order ID, the date, the option name, its quantity and price.
 
 ## Business rules
 
 ### Headers translated per admin language
 
-The export's column headers are translated based on the admin's current language (`site('language_cp')`). When the merchant has the admin UI set to Bulgarian, headers come in Bulgarian. For multi-language stores, the merchant may want to switch admin language before exporting to match the destination system's expected language.
+The export's column headers are translated based on the admin's current language (`site('language_cp')`). When the merchant has the admin UI set to Bulgarian, headers come in Bulgarian.
 
-### UTF-8 BOM prepended on async CSV files
+### UTF-8 BOM on both files
 
-The asynchronous (queued) CSV writer prepends the UTF-8 BOM bytes (EF BB BF) at the start of each generated CSV file before upload. This ensures Excel on Windows opens the file in UTF-8 mode instead of falling back to Windows-1251 / mojibake. The synchronous browser-built CSV does NOT add the BOM directly — the frontend's CSV handler typically handles it client-side. Merchants opening the asynchronous file in Excel should see Bulgarian / Greek / Cyrillic / accented characters correctly without a manual import step.
+Both the direct download of a small export and the queued file start with the UTF-8 byte-order mark (EF BB BF), so Excel on Windows opens them as UTF-8: Bulgarian, Greek and other Cyrillic or accented text shows correctly on a double-click, with no import step.
 
-### CRLF line endings on async CSV
+### CRLF line endings
 
-The async CSV writer uses CRLF (`\r\n`) line endings on every row, including the header. This matches what Excel-on-Windows and locale-default text viewers expect — without it, some viewers collapse the entire CSV onto one line, which merchants typically describe as "wrong encoding." Both sync and async outputs end up CRLF-formatted once unzipped, so behaviour is effectively identical between the two delivery paths.
+Both files use CRLF (`\r\n`) line endings on every row, including the header. This matches what Excel on Windows expects.
 
 ### Date formatting follows merchant preference
 
-The `Created` column and any invoice / credit-note date columns are formatted using the merchant's `date_format` setting. A merchant who uses `d.m.Y` in their CloudCart settings will see `26.05.2026` in the CSV; a merchant on `Y-m-d` sees `2026-05-26`. This applies to BOTH sync and async paths.
+The date columns use the store's date format (e.g. `26.05.2026` for `d.m.Y`) and the store's timezone, on both paths.
 
 ### Currency formatting respects each order's currency
 
-The price columns (`Product price`, `Discounted price`, `Total price`, `Discount`, `Tax amount`, `Shipping price`) use each individual **order's** currency — not the store's default. For multi-currency stores, the CSV will contain rows with mixed currencies (e.g., one row in EUR, the next in USD). Merchants who need a single-currency export should filter the orders list by currency first — see [[orders-export-filter-scope]].
+The price columns are in each **order's** currency, not the store's default, so a multi-currency store gets mixed currencies; the file has no currency column.
 
-### Conditional last columns
+### The last columns
 
-The last block of columns is conditional:
+The file always ends with the same eight columns, in this order: Referer, UTM campaign, UTM medium, UTM source, Discount code, Customer IP, VAT %, Date fulfilled. The **Shipping hours receiving** column, present only when the Shipping Hours app is installed, sits just before them.
 
-- **Shipping hours receiving** — appears only when the `ShippingHoursManager` app is installed.
-- **Referer + UTM (campaign / medium / source) + Discount code** — always appear as the last 5 columns.
+### Price columns
+
+- **Product price** — the line's unit price before any discount.
+- **Discounted price** — the unit price after the discounts the line carries (its product discount and a discount code applied to it).
+- **Total price before discount** / **Total price after discount** — those two unit prices multiplied by the quantity.
+- **Discount** — the order-level discount total, on the order's first row.
+
+All of them hold the prices as the store keeps them: with VAT on a store whose prices include VAT, without VAT on a store whose prices exclude it. VAT that sits on top of the prices is in **Tax**; the file has no separate net-of-VAT price column, and **VAT %** gives the line's rate for working one out.
 
 ## Related
 
 - [[orders-export]] — hub.
-- [[orders-export-sync-vs-async]] — the two paths that both produce this same schema (with the BOM / CRLF difference noted above).
+- [[orders-export-sync-vs-async]] — the two paths that both produce this same schema (same encoding on both).
 - [[orders-export-delivery]] — where the file lands and how the merchant opens it.
-- [[orders-export-filter-scope]] — the currency-filter caveat for clean single-currency exports.
+- [[orders-export-filter-scope]] — which orders the export includes.
 - [[order]] — entity page (the exported records).
 
 ## Open questions

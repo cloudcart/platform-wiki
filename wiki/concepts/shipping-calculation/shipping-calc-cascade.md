@@ -5,7 +5,7 @@ aliases: ["Shipping checkout cascade", "Shipping method filter chain", "Why don'
 tags: [shipping, checkout, debugging, cascade, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -21,10 +21,10 @@ The **shipping cascade** is the deterministic 8-step pipeline the platform walks
 Step 1 Collect candidate methods (active = yes)
 Step 2 Filter by geographic scope (target = restofworld OR matching geo_zone)
 Step 3 Compute the quote per method (custom rate-row lookup OR carrier getQuotes)
-Step 4 Apply category-rate split (custom methods only, when enabled)
+Step 4 Pick the category rate (per-category rate rows, when enabled)
 Step 5 Apply COD surcharge (when payment = COD)
 Step 6 Allowed-payment pairing (chosen method's list limits the payment step)
-Step 7 Filter by customer-group (per-customer-group restrictions)
+Step 7 Category, COD-only and point gates (category shipping restriction; COD-only store; chosen office / locker)
 Step 8 Present matching methods (auto-select / collapse if only one)
 ```
 
@@ -32,13 +32,7 @@ Steps 9 and 10 — Discounts + Cart Rules, and persistence — happen AFTER the 
 
 ## Scope
 
-Covered:
-
-- The full Step 1–8 sequence with the responsibility of each step.
-- What "silently dropped" means at each step.
-- The auto-select-if-only-one rule on [[settings-cart]] (recap on [[shipping-calc-cascade-zero-match-debug]]).
-- The zero-matching-methods debug procedure (on [[shipping-calc-cascade-zero-match-debug]]).
-- Why the cascade is order-sensitive (rate computation must precede COD surcharge; allowed-payment filter must precede final presentation).
+Covered: the Step 1–8 sequence and what each step drops. The zero-matching-methods debug walk is on [[shipping-calc-cascade-zero-match-debug]].
 
 Not covered here:
 
@@ -54,7 +48,7 @@ Not covered here:
 - **Silent drop vs. explicit error** — every cascade gate fails silently; the merchant has no log of which gate dropped which method. The cascade's biggest support-ticket source.
 - **"Match" vs. "auto-select"** — survival means the method shows at checkout. Auto-selection means it's the pre-selected radio. The default-shipping-type on [[settings-cart]] picks the auto-select among survivors.
 - **Active gate vs. installed-but-misconfigured** — `active = no` (Step 1) drops cleanly; **installed-but-misconfigured carrier integration** drops at Step 3 because `getQuotes` rejects the request. Both look identical to the customer.
-- **Allowed-payment filter vs. customer-group filter** — both are explicit allow-lists per method, but they apply at different steps (6 and 7). A method can pass one and fail the other.
+- **Allowed-payment list vs. category shipping restriction** — the payment list limits the payment step once a method is chosen; a category's shipping restriction removes methods from the list. Shipping methods have no customer-group filter ([[shipping-provider-checkout-filters]]).
 
 ## Where it applies
 
@@ -75,9 +69,9 @@ Each candidate is checked against the customer's shipping address. See [[shippin
 
 This is the step where installed-but-misconfigured carriers silently disappear.
 
-### Step 4: apply category-rate split (custom methods only)
+### Step 4: pick the category rate
 
-If the method has "Different price for categories" turned on, the platform computes the rate from the category-specific table for matching lines and sums it with the default-table rate for the other lines. See [[shipping-calc-rate-models]] for the details.
+If the method has per-category rate rows turned on, a category row that matches the whole cart's value and a category of any product in the cart wins (the cheapest such row prices the whole method); otherwise the default table is used. The two tables are never summed or split per line. See [[shipping-calc-rate-models]].
 
 ### Step 5: apply COD surcharge
 
@@ -87,11 +81,15 @@ When the customer's payment method is **Cash on Delivery**, some shipping method
 
 Each method can have a list of allowed payment methods (on a courier: **Define payment methods**). It works the other way round: once a method is chosen, the payment step offers only its listed payment methods; an empty list allows all. The shipping method is not dropped by the payment choice ([[shipping-provider-checkout-filters]]).
 
-**Special case — when COD is the store's ONLY payment method.** A courier's settings warn: *"{app} is not available for cash on delivery orders, and cash on delivery is the only active payment method in your store. Customers will not see {app} at checkout until you enable another payment method."* On top of the per-method allow-list, the checkout applies one more filter: if the store has **exactly one configured payment provider and it is Cash on delivery**, only shipping methods that **actually support COD survive**. "Support COD" here is the *integration's own COD capability*, not the per-method allow-list — and **every** carrier integration gates that on its own *"Activate cash on delivery"* (`cd`) toggle plus the COD cap. So in a COD-only store, **any courier whose COD toggle is off is dropped entirely**, taking its destination types (locker / office) with it. This applies to all couriers (Econt, Speedy, DPD, Sameday, GLS, Cargus, BoxNow, …) — [[apps-boxnow|BoxNow]] is just the most visible because it is locker-only, so the symptom reads as "my lockers vanished". See [[shipping-provider-mech-cod]] for the per-provider toggle and the full rule. When the store also offers card / bank transfer / etc., this extra filter does **not** run.
+### Step 7: category, COD-only and pickup-point gates
 
-### Step 7: filter by per-customer-group restrictions
+These gates remove methods from the list the customer sees:
 
-If the merchant has configured customer-group restrictions (e.g., wholesale customers see a different set of shipping methods), those gates run here. Standard customers see one set, VIPs see another. Configured via [[customers-custom-groups]] — the per-method allowed-customer-groups multi-select (verify per-method UI).
+- **Category shipping restriction** — when a cart product's **main** category has a shipping restriction, only the shipping methods allowed by that category stay. With several restricted products, a method must be allowed by every one of their categories; products whose main category has no restriction do not limit the list. An empty result leaves the checkout with no method ([[products-categories-cart-restrictions]]).
+- **COD-only store** — if the store's only payment method is Cash on delivery, only shipping methods that support COD stay. For a courier that means its own **Enable cash on delivery** switch is on and the cart is within its COD limit, so a courier with that switch off disappears with all its delivery types (office, locker). See [[shipping-provider-mech-cod]].
+- **Chosen office or locker** — once the customer has picked an office or locker, only that point's courier stays, and it stays only while the point still takes the cart ([[shipping-provider-mech-locker-fit]]).
+
+Shipping methods have no customer-group filter ([[shipping-provider-checkout-filters]]).
 
 ### Step 8: present matching methods at checkout
 
@@ -116,7 +114,7 @@ The customer sees every method that survived Steps 1–7. Behaviour depends on [
 - [[shipping-calc-persistence]] — Step 10 cart / order save.
 - [[settings-shipping]] — method-list + active toggle (Step 1).
 - [[settings-cart]] — default-shipping-provider + auto-select-if-only-one (Step 8).
-- [[customers-custom-groups]] — customer-group restrictions (Step 7).
+- [[products-categories-cart-restrictions]] — category shipping restriction (Step 7).
 - [[checkout-flow]] — customer-facing screen presenting the surviving methods.
 
 ## Open Questions

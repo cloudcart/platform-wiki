@@ -7,7 +7,7 @@ aliases: ["Review submission form", "Leave a review", "Review validation", "Repl
 tags: [apps, others, reviews, qa, storefront, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -49,7 +49,12 @@ The merchant does not fill in these forms — customers do. This page is the can
 
 ### Time-window enforcement
 
-The default `max_days` is 7. The setting (configured on [[apps-product-review-settings]], range 1-365) limits how many days after purchase a customer can leave a review. E.g., 30 days means customers have 30 days post-purchase to leave a review. Beyond this window the review form is hidden / disabled per the storefront templates.
+The default `max_days` is 7 (configured on [[apps-product-review-settings]], range 1-365). The window counts from the order's creation date, and where it applies depends on the path:
+
+- **Product page** — only when **Add reviews from** is **Only purchased the product**: the buyer's order for that product must be within the window. With **All users** there is no order to check and no window.
+- **Campaign review page** ([[apps-product-review-campaign-link]]) — always, in either mode: a review for an order line past the window is refused on submit.
+
+Rules of both paths: [[marketing-reviews-submission-rules]].
 
 ### No photo / video uploads on reviews
 

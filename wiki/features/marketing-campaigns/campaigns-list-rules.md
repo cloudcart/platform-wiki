@@ -7,7 +7,7 @@ aliases: ["Campaigns business rules", "Campaign validation", "Campaign quota", "
 tags: [marketing, campaigns, rules, validation, quota, attribution]
 plan_gates: ["campaigns"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -92,7 +92,7 @@ Only Draft campaigns are editable — saving any other status returns *"Campaign
 
 ### Attribution on "orders" / "turnover" columns is last-touch
 
-A campaign link carries `?cc_campaign=...`; clicking through stores the campaign in the customer's session, and later clicks **overwrite** it — so an eventual order is stamped with the last-clicked campaign. **Last-touch wins**, with no first-touch, multi-touch, or split-credit model. See [[marketing-campaigns-statistics-full]].
+A campaign link carries `?cc_campaign=...`; clicking through stores the campaign in the customer's session, and later clicks **overwrite** it — so an eventual order is stamped with the last-clicked campaign. **Last-touch wins.** See [[marketing-campaigns-statistics-full]].
 
 ### Channel-status flip cascades to campaigns
 
@@ -108,7 +108,7 @@ Deleting a campaign (including bulk delete via [[campaigns-list-row-actions]]) i
 
 ### Plan-tier quota enforced on every campaign-create
 
-Every campaign creation — manual, predefined-clone, copy, or AI-from-suggestion — passes the plan-limit check. At quota the request fails with **402 Payment Required** (API) or redirects to the plan-upgrade page (admin panel). The quota counts every non-deleted campaign, including Drafts, Inactive, and Archived; a merchant at their cap frees a slot only by **permanent-deleting** an Archived one. The **+ Create campaign** button fires the error only after the click.
+Every campaign creation — manual, predefined-clone, copy, or AI-from-suggestion — passes the plan-limit check. At quota the request fails with **402 Payment Required** (API) or redirects to the plan-upgrade page (admin panel). The quota counts every non-deleted campaign, including Drafts, Inactive, and Archived; a merchant at their cap frees a slot only by **permanent-deleting** an Archived one.
 
 ### Maximum action steps per campaign
 
@@ -120,7 +120,7 @@ At launch only members with a marketable row on the step's channel are enrolled:
 
 ### Channel credit check happens on save, not just on send
 
-Activating a campaign on a credit-based channel (SMS, Viber) compares `plan_remaining` against the subscriber count for the picked segment + channel intersection. If `plan_remaining < subscribers_count` the save returns *"You do not have enough credits for {name}"* and the campaign stays Draft / Inactive — shrink the audience or top up credits first.
+Activating a campaign on any channel with a numeric plan allowance (SMS, Viber, email when capped; unlimited channels are skipped) compares what is left with the segment's members reachable on that channel. If short, the save returns *"You do not have enough credits for {name}"* and the campaign stays Draft / Inactive — shrink the audience or top up credits first.
 
 ### No time-based autosave, but a navigation guard
 
@@ -128,11 +128,11 @@ The editor does NOT autosave on a timer — changes stay in-browser until **Save
 
 ### Scheduled start
 
-A campaign can have a future `start_at` ("Start delay") — until then its progress is `waiting_delayed` and it shows *"Scheduled for:date"*. See the progress-enum table on [[campaigns-list-tabs-and-filters]].
+A campaign can have a future `start_at` ("Start delay") — until then its progress is `waiting_delayed` and the list shows the badge **Waiting delayed** with no date; the planned moment is seen in Step 1 of the campaign ([[campaigns-edit-scheduled-start]]). See the progress-enum table on [[campaigns-list-tabs-and-filters]].
 
 ### Subscribers arriving after an Automated campaign's `start_at` get nothing
 
-Newly-arriving segment members are skipped for any Automated campaign whose `start_at` has already passed. So a subscriber entering the trigger segment today is **not** enrolled in a campaign scheduled for yesterday; they enrol only if `start_at` is null or still future. (Regular campaigns auto-archive after their single send, so this doesn't apply.)
+Newly-arriving segment members are skipped for any Automated campaign whose `start_at` has already passed. The admin offers **Start delay** only on Regular campaigns, so this concerns an Automated campaign given a start time through the API.
 
 ## Related
 

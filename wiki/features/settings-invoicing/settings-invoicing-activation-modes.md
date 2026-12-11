@@ -7,7 +7,7 @@ aliases: ["Invoicing activation", "Invoice generation modes", "invoice_number_ty
 tags: [settings, invoicing, activation, modes]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -20,10 +20,10 @@ source_count: 3
 Three hidden but consequential master switches decide **whether** the platform issues invoices, **when** invoice numbers get assigned, and **who** owns the number sequence. Two of them live in the "General settings" box at the top of the Invoice tab; the third is a hidden global setting:
 
 - `invoicing` — master toggle for in-platform invoice issuance.
-- `invoice_generate` — auto-issue vs merchant clicks "Generate invoice" on the order.
+- `invoice_generate` — auto-issue vs merchant clicks **Create Invoice** (*Създай фактура*) on the order.
 - `invoice_number_type` — who assigns the next number (system / manual / external app).
 
-These three combined with the external-provider mutex (`invoicing_provider`) describe the full activation surface. Mis-set them and either no invoices are issued or they collide with a third-party invoicing App.
+With the external-provider mutex (`invoicing_provider`) they make up the whole activation surface.
 
 ## Where to find it
 
@@ -31,11 +31,7 @@ Sidebar → Settings → **Invoicing** → top of page → "General settings" bo
 
 ## What the merchant can do here
 
-- Flip the **Activate invoicing** master switch (`invoicing`) on/off. Subject to the external-provider mutex below.
-- Pick **Generate Invoice** mode (`invoice_generate`): `1` = Automatic, `2` = Manual.
-- Pick **Invoice number** source (`invoice_number_type`): `1` = Automated by system, `2` = Manual by admin, `3` = External system. Visible only when `invoice_generate=2`.
-- Pick the **External system** App (`invoice_external_number`) when `invoice_number_type=3`. Required in that mode (validation `required_if:invoice_number_type,3`), and the picker is only shown in that mode.
-- Flip **Issue an invoice only if a billing address is selected** (`billing_invoicing`, shown only while **Activate invoicing** is on) — when ON, an order with no billing address cannot be invoiced at all.
+- Set the five controls in the table below. **Issue an invoice only if a billing address is selected** is shown only while **Activate invoicing** is on.
 
 ## Settings & fields
 
@@ -57,33 +53,29 @@ There can be only ONE active invoicing service at a time. The save validator (`a
 - Default: `invoicing_provider='platform'` — the merchant can flip `invoicing=yes` and CloudCart issues invoices.
 - External-app provider (e.g., Szamlazz): activating the Szamlazz App automatically sets `invoicing_provider=szamlazz`; disabling it reverts to `platform`. While Szamlazz is the active provider, trying to turn on the platform's own invoicing here is rejected with *"Invoicing is not available for the selected provider"*.
 
-Merchants who installed a full external invoicing App cannot accidentally double-issue invoices — they must deactivate the App first to revert to platform invoicing. The **Gensoft** App is different — it supplies invoice numbers to the platform in mode 3 rather than replacing invoicing, and it does not flip `invoicing_provider` — see [[settings-invoicing-external-systems]].
+Merchants who installed a full external invoicing App cannot accidentally double-issue invoices — they must deactivate the App first to revert to platform invoicing. Szamlazz keeps its document number in its own record on the order, not in the order's invoice number, so the order edit locks keyed on the invoice number (line items, billing address — [[orders-details-editability]]) do not engage when Szamlazz issues the invoice. The **Gensoft** App is different — it supplies invoice numbers to the platform in mode 3 rather than replacing invoicing, and it does not flip `invoicing_provider` — see [[settings-invoicing-external-systems]].
 
 ### Three invoice-number generation modes (`invoice_number_type`)
 
-The merchant chooses HOW invoice numbers are assigned per order:
-
 - **`1` (system, default)** — CloudCart auto-generates the next number using the formatting pattern + padding when the invoice is issued. No manual input. See [[settings-invoicing-numbering]] for the formatting.
-- **`2` (manual)** — When the merchant clicks "Generate invoice" on an order, a modal opens asking them to type the invoice number themselves. Used by merchants who keep a manual pre-printed number sequence.
+- **`2` (manual)** — When the merchant clicks **Create Invoice** on an order, a modal opens asking them to type the invoice number themselves.
 - **`3` (external)** — CloudCart asks the selected External App for the next number; the App owns the sequence. If the App returns nothing, generation fails and the merchant sees an error on the order page.
-
-The setting is global (per-store), and the picker is only shown when `invoice_generate=2`.
 
 ### `invoice_generate=2` — manual click-to-generate workflow
 
-When `invoice_generate=2`, the order detail page shows a "Generate invoice" button that the merchant must click manually before an invoice number is assigned. Combined with `invoice_number_type=2` this prompts a modal for manual number entry; with `invoice_number_type=3` it fetches the number from the external App. At the default (`invoice_generate=1`), invoices are auto-issued on the platform's normal trigger conditions inside the [[order-processing-pipeline]].
+When `invoice_generate=2`, the order detail page shows a **Create Invoice** button (row **Invoicing** / *Фактуриране*) that the merchant must click manually before an invoice number is assigned. Combined with `invoice_number_type=2` this prompts a modal for manual number entry; with `invoice_number_type=3` it fetches the number from the external App. At the default (`invoice_generate=1`), invoices are auto-issued on the platform's normal trigger conditions inside the [[order-processing-pipeline]]: payment completed, waybill saved (fulfilment) and the other numbering triggers. Under `invoice_generate=2` none of these triggers assigns a number — a waybill Save or a payment leaves the order without an invoice until **Create Invoice** is clicked.
 
 ### Manual generation always reports success — even when no invoice was issued
 
-The **Generate invoice** action returns *"Successfully generated invoice"* unconditionally, without checking whether a number was actually assigned. When the order was not eligible, or the billing-address gate below blocked it, the merchant sees the same success message and **no invoice number appears on the order**. The only reliable check is whether the order now shows an invoice number (and whether the invoice can be downloaded). The single exception is external mode: when the external App itself returns nothing, that path answers with the error *"No invoice has been created in the selected external system"*.
+The **Create Invoice** action returns *"Successfully generated invoice"* unconditionally, without checking whether a number was actually assigned. When the order was not eligible, or the billing-address gate below blocked it, the merchant sees the same success message and **no invoice number appears on the order**. The single exception is external mode: when the external App itself returns nothing, that path answers with the error *"No invoice has been created in the selected external system"*.
 
-### Customer email is sent on invoice generation, in every mode
+### How the invoice reaches the customer
 
-Whenever an invoice number is assigned — automatically by the pipeline or manually from the order page, in any of the three number modes — the platform queues the customer invoice email with the PDF attached. There is no UI affordance to defer or suppress it at generation time. Merchants who want to inspect the invoice before the customer sees it must use a test order. What CAN stop the mail is covered on [[orders-invoice-single-customer-email]].
+Generating the invoice from the order page (manual generation, any number mode) queues the `send_invoice` email with the PDF attached; there is no option to defer it at generation time. With automatic generation no `send_invoice` email goes out: the invoice is attached as `order-invoice.pdf` to the order confirmation, status-change and fulfilment emails once the order qualifies. Detail and what stops each mail: [[orders-invoice-single-customer-email]].
 
 ### `billing_invoicing` blocks manual issue too
 
-When ON (the default), an order with **no billing address** cannot be invoiced **at all** — not by the automatic pipeline and not by the merchant clicking **Generate invoice**. The manual attempt fails silently: the success toast still appears, but no number is assigned (see above). Typical for B2C stores that don't need to issue invoices unless the customer supplied billing details.
+When ON (the default), an order with **no billing address** cannot be invoiced **at all** — not by the automatic pipeline and not by the merchant clicking **Create Invoice**. The manual attempt fails silently: the success toast still appears, but no number is assigned (see above).
 
 To invoice such an order the merchant must first add a billing address on [[orders-address-edit]] (or turn the switch off).
 
@@ -95,7 +87,7 @@ To invoice such an order the merchant must first add a billing address on [[orde
 - [[settings-invoicing-issuer-block]] — issuer fields required when `invoicing=1`.
 - [[orders-invoice-single-customer-email]] — what does and does not stop the customer invoice email.
 - [[orders-address-edit]] — where the billing address the `billing_invoicing` gate looks for is added.
-- [[orders-details]] — where the "Generate invoice" button appears under `invoice_generate=2`.
+- [[orders-details]] — where the **Create Invoice** button appears under `invoice_generate=2`.
 - [[order-processing-pipeline]] — pipeline that invokes the invoicing provider.
 - [[settings-payment-providers]] — payment providers referenced by the credit-note picker.
 - [[invoice]] — entity.

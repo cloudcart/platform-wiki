@@ -7,7 +7,7 @@ aliases: ["Nitrogen Overview tab", "Copy this and give it to your AI agent", "Co
 tags: [nitrogen, storefronts, headless, ai-agent, deploy]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -46,7 +46,7 @@ The **Overview** tab of a Nitrogen storefront: the one instruction the merchant 
 | State | What it says |
 |---|---|
 | Building | *"GitHub Actions is building and deploying your project."* with **View build logs** |
-| Uploaded, first deploy | *"The storefront is uploaded. Its address can take a few minutes to answer the first time."* |
+| Deploying (the upload is under way) | *"The storefront is uploaded. Its address can take a few minutes to answer the first time."* |
 | Failed, GitHub | *"The build or deployment encountered an error. Push a new commit to try again."* with **View build logs** |
 | Failed, command line | *"The upload was refused. Run the deploy again."* |
 | Nothing deployed | *"No production deployments yet"*, then *"Push to the {branch} branch to deploy."* or *"Deploy from the command line to get started."* |

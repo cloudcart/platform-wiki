@@ -7,7 +7,7 @@ aliases: ["Google Map module", "googleMap module", "Map module", "Модул к�
 tags: [design, modules, engagement, contact, google-map, maps]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -71,7 +71,7 @@ Universal — every theme with a `/contacts` page can render this module, and th
 
 ### Where the map centers
 
-The map centers on the **average** of all pin coordinates. With one pin, the center is that pin. With **zero pins** at default zoom 11, the map shows a generic, blank-ish world view — so a brand-new instance (or one where the merchant deleted every pin and saved an empty list) renders a world map until a pin is added.
+The map centers on the **first pin** in the list, at the module's zoom (default 11); the other pins are drawn around it and may fall outside the visible area at a close zoom, so the pin listed first should be the main location. With **zero pins** the platform does not take the store address: the map centers on a fixed point in central Europe at the set zoom, and shows no marker, until a pin is added.
 
 ### Geocoding can fail
 
@@ -79,7 +79,7 @@ When the merchant types an address in **Add a pin**, the platform geocodes it to
 
 ### Reset wipes pins
 
-Clicking **Reset module** restores defaults — `pins: []`, `zoom: 11`, all controls back to platform defaults. There is no undo and pins must be manually re-added. The confirmation prompt warns: *"Are you sure you want to reset this module?"*. Saving or resetting may take a short moment to appear on the storefront while the cache refreshes.
+Clicking **Reset widget** restores defaults — `pins: []`, `zoom: 11`, all controls back to platform defaults. There is no undo and pins must be manually re-added. The confirmation prompt warns: *"Are you sure you want to reset this widget?"*. Saving or resetting may take a short moment to appear on the storefront while the cache refreshes.
 
 ### Disabled state
 
@@ -107,7 +107,6 @@ The `key` field accepts a custom Google Maps API key — useful when the merchan
 - [[design-module-contact-form]] — sibling; usually rendered next to the map on `/contacts`.
 - [[design-module-contact-information]] — sibling; the prose block above the map.
 - [[apps-store-locations]] — multi-store data overlay that complements this module's pin set.
-- [[settings-general]] — store address default (used to seed the first pin when no pins are configured).
 - [[design-themes]] — theme controls where the map renders (most themes use `/contacts`; some also use it in the footer).
 
 ## Open questions

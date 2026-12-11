@@ -7,7 +7,7 @@ aliases: ["Product details module", "Product detail page module", "productsDetai
 tags: [design, modules, products, product-detail]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -33,7 +33,7 @@ The module controls every product detail page on the storefront.
 
 ## What the merchant can do here
 
-- Toggle visibility for every field on the product page (price, status, SKU, vendor, category, characteristics, gallery, tags, descriptions, social-share) — see Settings & fields for the full list of toggles.
+- Toggle visibility for every field on the product page (price, status, SKU, vendor, category, characteristics, gallery, tags, descriptions) — see Settings & fields.
 - Show or hide the exact stock quantity inside the status badge.
 - Show or hide the BUY button, QUANTITY selector, COMPARE and WISHLIST actions.
 - Link to a static page (e.g., "Delivery info") from the product page; optionally render the link as a side-panel popup.
@@ -44,46 +44,45 @@ The module controls every product detail page on the storefront.
 
 - Cannot show the exact stock quantity without `show_product_status` (see Business rules), or pick WHERE each field renders (see Settings & fields).
 - Cannot link to multiple static pages — `details_page_id` is a single page ID.
-- Cannot disable the H1 product name — only fields BESIDES the name are toggleable.
 - Cannot hide the product images entirely (only the GALLERY toggle — the main image still renders).
 
 ## Settings & fields
 
-| Setting key | Type | Default | Allowed values | Limits / range | Validation rule | Notes |
-|---|---|---|---|---|---|---|
-| `show_price` | toggle | `true` | on / off | — | freeform | Price block |
-| `details_show_buy` | toggle | `true` | on / off | — | freeform | BUY / Add-to-cart button |
-| `show_product_status` | toggle | `true` | on / off | — | freeform | In-stock / out-of-stock badge |
-| `show_product_quantity_in_status` | toggle | `false` | on / off | — | freeform | Exact stock number in the badge ("3 in stock") |
-| `show_SKU` | toggle | `true` | on / off | — | freeform | SKU field |
-| `show_brand` | toggle | `true` | on / off | — | freeform | Vendor / brand link |
-| `show_category` | toggle | `true` | on / off | — | freeform | Category link |
-| `show_categories_characteristics` | toggle | `true` | on / off | — | freeform | Category-characteristics table (specs) |
-| `show_categories_characteristics_with_images` | toggle | `false` | on / off | — | freeform | Render characteristic values with images (swatches) |
-| `show_images_in_gallery` | toggle | `true` | on / off | — | freeform | Show all product images in the gallery |
-| `show_compare` | toggle | `true` | on / off | — | freeform | Add-to-compare action |
-| `show_wishlist` | toggle | `true` | on / off | — | freeform | Add-to-wishlist action |
-| `choose_quantity` | toggle | `true` | on / off | — | freeform | Quantity selector |
-| `show_product_description` | toggle | `true` | on / off | — | freeform | Full description block |
-| `short_product_description` | toggle | `true` | on / off | — | freeform | Short description block |
-| `social_media_share` | toggle | `true` | on / off | — | freeform | Social-share buttons |
-| `choose_display_pages` | toggle | `true` | on / off | — | freeform | Saved, but no theme reads it: it changes nothing on the storefront |
-| `show_page` | toggle | `false` | on / off | — | freeform | Show a link to a static page |
-| `details_page_id` | int | `0` | any existing CMS page ID | 1-2 000 000 | `int:1,2000000` | Page to link to when `show_page=on`; page from [[marketing-landing-pages]] |
-| `show_link_as_popup` | toggle | `true` | on / off | — | freeform | Render the page link as a side-panel popup instead of nav-away |
-| `pre_selected_variant` | toggle | `true` | on / off | — | freeform | **Default variant is selected** (*Варианта по подразбиране да бъде преизбран*): pre-select a variant on load (which one: see [[design-module-product-details-info-variants]]) |
-| `hide_tags` | toggle | `false` | on / off | — | freeform | Hide tag chips |
-| `variant_in_name` | toggle | `false` | on / off | — | freeform | Append selected variant to the H1 product name |
+| Setting key | Default | Label / what it controls |
+|---|---|---|
+| `show_price` | `true` | **Show Price** (*Покажи Цена*) — price block |
+| `details_show_buy` | `true` | **Show "Add to cart" button** (*Показване на бутон "Купи"*) — Buy button |
+| `show_product_status` | `true` | **Show Products statuses** (*Покажи Статус на продукти*) — stock-status badge |
+| `show_product_quantity_in_status` | `false` | **Show product quantity in status** (*Покажи количеството в статуса*) — quantity in the badge (see Business rules) |
+| `show_SKU` | `true` | SKU field |
+| `show_brand` | `true` | Vendor / brand link |
+| `show_category` | `true` | Category link |
+| `show_categories_characteristics` | `true` | Category-characteristics table (specs) |
+| `show_categories_characteristics_with_images` | `false` | Render characteristic values with images (swatches) |
+| `show_images_in_gallery` | `true` | Show all product images in the gallery |
+| `show_compare` | `true` | Add-to-compare action |
+| `show_wishlist` | `true` | Add-to-wishlist action |
+| `choose_quantity` | `true` | Quantity selector |
+| `show_product_description` | `true` | Full description block |
+| `short_product_description` | `true` | Short description block |
+| `social_media_share` | `true` | Not on the panel any more, and no theme reads it: no effect |
+| `choose_display_pages` | `true` | Saved, but no theme reads it: it changes nothing on the storefront |
+| `show_page` | `false` | **Show Static page** (*Покажи Статична страница*) — link to a static page |
+| `details_page_id` | `0` | Page to link to when `show_page` is on (a page from [[marketing-landing-pages]]) |
+| `show_link_as_popup` | `true` | **Show as sidepanel** (*Покажи като страничен панел*) — open the page link in a side panel |
+| `pre_selected_variant` | `true` | **Default variant is selected** (*Варианта по подразбиране да бъде преизбран*): pre-select a variant on load (which one: see [[design-module-product-details-info-variants]]) |
+| `hide_tags` | `false` | Hide tag chips |
+| `variant_in_name` | `false` | Append selected variant to the H1 product name |
 
 ### Validation strings
 
 | Scenario | Message |
 |----------|---------|
-| Save success | *"Module successfully edited"* |
-| Reset success | *"Module successfully reset"* |
+| Save success | *"Widget successfully edited"* |
+| Reset success | *"Widget successfully reset"* |
 | `details_page_id` out of 1-2 000 000 | Field-level integer-range error |
 
-All toggles above are universal — every theme that ships a product detail page reads them. Only the SLOT (where each field renders, and styling such as a heart icon vs a button for wishlist) is theme-controlled; the merchant controls visibility, not placement.
+Apart from `social_media_share` and `choose_display_pages`, the toggles above are read by every theme's product detail page. Only the SLOT (where each field renders, and styling such as a heart icon vs a button for wishlist) is theme-controlled; the merchant controls visibility, not placement.
 
 ## Business rules
 
@@ -93,15 +92,19 @@ All toggles above are universal — every theme that ships a product detail page
 
 ### `show_product_quantity_in_status` requires `show_product_status`
 
-The exact-quantity hint renders INSIDE the status badge. Turning `show_product_status` off hides the whole badge, so the quantity has nowhere to show. The merchant must enable both for "Only 3 left" to appear.
+The quantity is added to the status badge, so the badge must be on too. The badge then reads *<status name>: <quantity>* (for example *In stock: 3*), for the variant being viewed. The quantity is added only when that variant's status is an in-stock status and the product tracks quantity; with tracking off, or an out-of-stock, request or subscribe status, the badge shows the status name alone ([[product-status-actions-buy-button]]).
+
+### Price and Buy are separate switches
+
+Turning **Show Price** off hides the price on the product page only; the Buy button stays as long as **Show "Add to cart" button** is on. To hide both, switch both off. Hiding prices from guests (**Show product price only for logged in users**, [[settings-cart-accounts-registration]]) is different: for a guest it removes the price and the buying area together.
 
 ### Static page link supports popup mode
 
-When `show_page=on`, the merchant picks a static / dynamic page from [[marketing-landing-pages]]. `show_link_as_popup=on` renders that page as a side panel instead of navigating away — useful for "Delivery info" or "Returns policy" snippets.
+When `show_page=on`, the merchant picks a page from [[marketing-landing-pages]]. The link sits with the vendor and category lines and its text is the page's own name, so a page named *Delivery info* gives a *Delivery info* link. `show_link_as_popup=on` opens the page in a side panel instead of navigating away.
 
 ### Save rebuilds the storefront
 
-Saving stores every toggle and rebuilds the storefront apps. Allow up to a few minutes for the product page to fully reflect the new settings. Save / reset also clear the per-site cache.
+Saving stores every toggle and clears the store's page cache; allow a few minutes for product pages to reflect it.
 
 ## Related
 
@@ -116,5 +119,4 @@ Saving stores every toggle and rebuilds the storefront apps. Allow up to a few m
 
 ## Open questions
 
-- 📡 **Per-theme slot overrides.** Themes can re-order or re-style each visibility region; a per-theme audit could map slot positions if needed.
 - ✅ Resolved (2026-11-17): `choose_display_pages` is saved with the module, but no theme template or storefront script reads it, so it has no visible effect.

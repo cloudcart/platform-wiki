@@ -7,7 +7,7 @@ aliases: ["Email designer", "Unlayer designer", "Campaign email designer", "Emai
 tags: [marketing, campaigns, message, template, email, unlayer]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -68,12 +68,16 @@ Validation errors for **Name** and **Subject** render inline.
 
 ### Designer pane and Product block
 
-The pane hosts a drag-and-drop email designer (the Unlayer editor, lazy-loaded on first open so it does not slow down the campaign editor itself). It is themed with CloudCart styling and adds one custom block on top of Unlayer's defaults.
+The pane hosts a drag-and-drop email designer (the Unlayer editor, lazy-loaded on first open so it does not slow down the campaign editor itself). It is themed with CloudCart styling and keeps the editor's standard blocks: Columns, Button, Divider, Heading, HTML, Image, Menu, Social, Text, Video (and Timer where the editor offers it). The **Button** block links to an address the merchant types (open a website, send an email or call a phone number); an **Image** can carry a link too.
 
-**Custom Product block** — the merchant can drag a **Product** block into their email. Its editor exposes:
+**Custom product block** — CloudCart adds one block, **Products list**. Its settings:
 
-- **Product source:** *"Selected product"* / *"Triggered products"* / *"Best sellers"*
-- **Products per row:** 1 / 2 / 3 / 4
+- **Tool type** (the product source): *"Selected product"* / *"Triggered products"* / *"Best sellers"*.
+- **Box title**, its text colour and alignment, and the box background colour.
+- **Products Settings:** *Add Product from store*, *Number of products*, *Products per row* (1–4), *Product Image*, *Hide name*, *Name*, **Name Color**, *Description*, *Hide price*, *Price*, **Price Background**, **Price Color**, *Price Position*, **Discounted price color**, price and discounted-price font sizes.
+- **Button:** *Hide button*, *Action Type* (the link), *Button Name*, *Button Position*, **Button Color**, **Button Text Color**, padding, top margin and corner radius; *Text Alignment*.
+
+Colours are set on the block itself; they are not taken from the surrounding design.
 
 While the designer is loading, the pane shows a spinner and all save buttons stay disabled until it is ready.
 
@@ -87,7 +91,7 @@ When the designer opens it decides what to show: a customer-mail or campaign tem
 |-------|----------|-------|
 | Subject | Yes | Max 191 chars; validated on save — see [[message-template-validation]]. |
 | Template name | Yes for library save | Max 191 chars. |
-| Send to | Yes for demo | Defaults to the current admin's email; pre-filled with the store's `site_email`. |
+| Send to | Yes for demo | Starts with the address last saved on this step's template, otherwise the email of the store owner's CloudCart account — see [[message-template-demo-send]]. |
 | Email design | Yes | The drag-and-drop layout, stored as-is for re-editing. |
 | Rendered email | Yes | The final HTML sent to recipients; rejects locally-pasted (base64) images — see [[message-template-validation]]. |
 

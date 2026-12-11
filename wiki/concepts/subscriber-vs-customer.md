@@ -7,7 +7,7 @@ aliases: ["Subscriber vs Customer", "Customer vs Subscriber", "Marketing record 
 tags: [customers, subscribers, marketing, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -32,7 +32,7 @@ Drill into the aspect page that matches the question:
 
 - [[subscriber-vs-customer-records]] — the two-record model; what each side carries; the "what creates which record" matrix per storefront action; the guest-Customer case; "Mark as subscriber" on Customer import; data overlap vs divergence.
 - [[subscriber-vs-customer-channels]] — the 4 channels (Email / Phone / WebPush / Messenger), the SubscriberChannel row shape, the 4 per-channel deliverability flags (`marketing`, `verified`, `unsubscribed`, `bounced`).
-- [[subscriber-vs-customer-consent]] — the two-layer consent gate (Customer-level `marketing` AND per-channel `marketing`); the "Second marketing" auto-reset rule; opt-OUT cascade from Customer to all channels; opt-IN does NOT auto-cascade back.
+- [[subscriber-vs-customer-consent]] — Customer-level and per-channel `marketing`; campaigns check the channels; every Customer-level change is copied to all linked channels, both ways; the checkout box and the GDPR marketing policy; the GDPR marketing switch.
 - [[subscriber-vs-customer-linkage]] — the `subscriber_to_customer` join; cardinality; Subscriber → Customer and Customer → Subscriber conversion paths; the anonymous-visitor / UUID-anchored upgrade path.
 - [[subscriber-vs-customer-privacy]] — channel-specific unsubscribe; Customer delete also deletes the Subscriber (not the reverse); Customer ban does NOT cascade; GDPR erasure.
 - [[subscriber-vs-customer-limits]] — independent `customers` and `subscribers` plan caps; `subscribers.max_id` chronological-cap mechanism; over-cap Subscribers are visible but excluded from sends.
@@ -45,7 +45,7 @@ This is the single most-confused distinction in the admin panel. Merchants typic
 Concrete consequences:
 
 - **Marketing-campaign reach is the Subscriber count, NOT the Customer count.** A store can have 10,000 Customers and 1,200 Subscribers — only those 1,200 receive a newsletter. The other 8,800 bought without consenting to marketing.
-- **GDPR / unsubscribe affects the Subscriber, not the Customer.** When a buyer clicks "unsubscribe" the **Subscriber**'s Email channel flips to `unsubscribed = yes`; the **Customer** record stays intact — order history, login, transactional emails keep working. See [[subscriber-vs-customer-privacy]].
+- **GDPR / unsubscribe affects the Subscriber, not the Customer.** When a buyer clicks "unsubscribe" the **Subscriber**'s Email channel flips to `unsubscribed = yes`; the **Customer** record stays intact — order history and login keep working, and the store-side flag does not stop order emails (the email provider's own Unsubscribed status does — [[notification-delivery-provider-suppression]]). See [[subscriber-vs-customer-privacy]].
 - **Plan limits are different.** [[subscriber-vs-customer-limits]] covers the independent caps + the chronological cap mechanism.
 - **Exports are different.** [[customers-export]] dumps Customer fields. [[marketing-subscribers]] → Import dumps Subscriber fields. The exports overlap in name + email and little else. See [[subscriber-vs-customer-records]].
 - **Segments only see Subscribers.** [[marketing-segments]] are built on the Subscriber pool. A Customer who never opted into marketing is invisible to segments.
@@ -53,7 +53,7 @@ Concrete consequences:
 
 ## Scope
 
-Covered across the 7 sub-pages: the two-record data model; the two-layer consent gate; the 4 channels + deliverability flags; conversion in both directions; the `subscriber_to_customer` join; privacy / unsubscribe / deletion (Customer → Subscriber only); independent plan caps; the "Second marketing" auto-reset; the anonymous-visitor upgrade path.
+Covered across the 7 sub-pages: the two-record data model; consent and its cascade; the 4 channels + deliverability flags; conversion in both directions; the `subscriber_to_customer` join; privacy / unsubscribe / deletion; independent plan caps; the anonymous-visitor upgrade path.
 
 NOT covered:
 
@@ -68,7 +68,7 @@ NOT covered:
 - **Subscriber vs Customer Group** — Customer Group is a loyalty / discount tier assigned per Customer (static, manual). Segments are NOT Groups — segments select Subscribers dynamically by rule.
 - **Subscriber vs Segment** — a [[segment|Segment]] is a rule-based set of Subscribers. Segments LIVE on Subscribers — a Customer with no Subscriber is invisible to every segment.
 - **Subscriber row vs SubscriberChannel row** — see [[subscriber-vs-customer-channels]].
-- **Marketing send vs transactional send** — see [[subscriber-vs-customer-consent]]. The two-layer gate covers marketing only.
+- **Marketing send vs transactional send** — see [[subscriber-vs-customer-consent]]. Consent gates marketing only.
 - **Customer delete vs Subscriber delete** — see [[subscriber-vs-customer-privacy]]. Customer delete removes the Subscriber; not the reverse.
 - **`customers` plan cap vs `subscribers` plan cap** — see [[subscriber-vs-customer-limits]]. Separate meters.
 
@@ -76,7 +76,7 @@ NOT covered:
 
 The Customer-vs-Subscriber distinction touches a large surface of the admin panel and the storefront. The detailed navigation map is on [[subscriber-vs-customer-surfaces]]. High-level landing points:
 
-- **Storefront** — [[checkout-flow]] (the consent checkbox), [[marketing-subscribers-subscribe-forms]] (popup forms create Subscribers), storefront account preferences (Customer-level toggle).
+- **Storefront** — [[checkout-flow]] (the consent checkbox), [[marketing-subscribers-subscribe-forms]] (popup forms create Subscribers), the Storefront API's `acceptsMarketing` on headless storefronts (Customer-level flag).
 - **Admin lists / detail** — [[customers]], [[customers-details]], [[marketing-subscribers]], [[subscriber]] detail.
 - **Imports / exports** — [[customers-import]] (with the "Mark as subscriber" option), [[customers-export]], [[marketing-subscribers]] → Import.
 - **Plan / privacy** — [[plan-gates]], [[notification-delivery]], [[settings-hooks]] (`customer.*` and `subscriber.*` webhook families).
@@ -89,7 +89,7 @@ The Customer-vs-Subscriber distinction touches a large surface of the admin pane
 - [[marketing-subscribers]] — Subscribers list screen.
 - [[customer-group]] — Customer-only loyalty / discount tier.
 - [[segment]] — Subscriber-only; groups Subscribers by rule.
-- [[notification-delivery]] — applies the two-layer consent gate.
+- [[notification-delivery]] — how store notifications are delivered.
 - [[marketing-campaigns]] — broadcasts; target Subscribers.
 - [[marketing-segments]] — built on Subscribers.
 - [[marketing-subscribers-subscribe-forms]] — popups that create Subscribers (not Customers).

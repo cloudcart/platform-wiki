@@ -7,8 +7,8 @@ aliases: ["Plan details", "Plan breakdown", "Plan info", "Plan summary", "Plan p
 tags: [plans, plan-details, plan-purchase, subscription]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
-source_count: 6
+updated: 2026-12-11
+source_count: 7
 ---
 # Plan details
 
@@ -24,7 +24,7 @@ This page is a **hub**. Each merchant-facing aspect of the screen is documented 
 
 ## Sub-pages (in this cluster)
 
-- [[plan-details-billing-cycle]] — the billing-cycle radio picker; variant labels (price / period / savings); pre-selection of the deepest discount; period-text mapping; switching cycle = full new term, no proration.
+- [[plan-details-billing-cycle]] — the billing-cycle radio picker; variant labels (price / period / savings); pre-selection of the deepest discount; period-text mapping; switching cycle mid-period.
 - [[plan-details-recommendations]] — the *Recommended services* + *Recommended apps* checkbox blocks; why they're merchant-wide (not plan-specific); the default-issuer-only visibility condition.
 - [[plan-details-checkout]] — *Proceed to checkout*: cart shape (one plan + N services + N apps), the bulk-cart reset, the checkout side-panel, subscriptions created only at confirm, success → dashboard redirect.
 - [[plan-details-access-variants]] — how the screen is reached (catalog card, direct URL, plan badge, gate redirect); side-panel vs full-page chrome; currency follows invoicing country; DE free-plan substitution; LTA override; 404 on plans without active variants.
@@ -33,7 +33,7 @@ This page is a **hub**. Each merchant-facing aspect of the screen is documented 
 
 - **From [[plans]]**, clicking the **Choose** button on a plan card opens this screen as a side-panel (the URL doesn't change in panel mode).
 - **Direct URL** — `/admin/plans/{mapping}` opens the same view as a full page (e.g. `/admin/plans/cc-pro`, `/admin/plans/business`).
-- **From the profile dropdown's *Plan* badge** — the badge label "Plan: <current-plan>" links here for the merchant's current plan, where they can change billing cycle without changing plan.
+- **From the profile dropdown's *Plan* line** — *"Plan: <current-plan>"* opens the Plans side panel over the current screen with the store's own plan only (its plan details, billing cycles and **Proceed to checkout**), so the merchant can change billing cycle without changing plan. The address does not change.
 - **From plan-gate redirects** that need plan-level upgrade (some funnels send the merchant straight to a specific plan's purchase page).
 
 URL pattern: `/admin/plans/{mapping}`. The full breakdown of every entry point — plus the side-panel vs full-page distinction — is on [[plan-details-access-variants]].
@@ -72,7 +72,7 @@ The header shows the plan title (e.g. *Plan Pro*, *Plan Business*) with the cale
 - **Currency follows the merchant's invoicing country** — fixed by company setup, not selectable. See [[plan-details-access-variants]].
 - **Recommendation blocks are merchant-wide, not plan-wide** — the same suggestions appear on any plan's detail page. See [[plan-details-recommendations]].
 - **Pre-select the deepest discount** — the last (longest) cycle is selected by default. See [[plan-details-billing-cycle]].
-- **Switching billing cycle ≠ proration** — a switch pays a full new term; the old subscription is cancelled and unused time is forfeit. See [[plan-details-billing-cycle]].
+- **Switching plan or billing cycle mid-period credits the unused days** — a full new cycle starts that day, minus the value of the days left on the old one. See [[subscription-plan-change-credit]].
 - **DE free-plan special-case + LTA override** — a German Start Up request renders the DE Starter breakdown; LTA-contract merchants are redirected before they reach this screen. See [[plan-details-access-variants]].
 - **Downgrade preserves data** — no records are deleted; new (lower) gates take effect immediately for new creates/edits. See [[plan-gates]].
 

@@ -7,7 +7,7 @@ aliases: ["Multilang translation engine", "Google Cloud Translation", "Multilang
 tags: [apps, administration, multi-language, storefront, sync]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -34,7 +34,6 @@ Sidebar → Apps → Multilang. Translations are triggered from the catalog / [[
 
 - Send a translation through an approval / review gate before it goes live — there is no review queue (see Business rules).
 - See Google's wholesale per-character cost — only their own plan-feature quota balance.
-- Opt out of the in-body master-URL rewrite during translation.
 
 ## Settings & fields
 
@@ -69,9 +68,13 @@ Each translation record (a product, category, etc.) has an `attempts` counter. T
 
 When the platform translates an entity's name and generates a fresh URL handle for the sister site, it checks whether that slug already exists on the target table; if so, the slug becomes `<translated-slug>-<id>` to avoid collisions. The sister site's slugs are independent from the master's but always unique within the sister. (Per-site slug semantics: see [[apps-multilang-main-model]].)
 
-### Anti-redirect rewrite: master URLs in product description bodies get rewritten
+### Master-site links inside product descriptions follow the sister's URL setting
 
-When translating a product `description` or `short_description`, the Translate job rewrites any in-body URL that points to the master site to point to the equivalent sister-site URL. This prevents a translated EN page from linking back to the BG master mid-paragraph. The merchant cannot opt out — the rewrite is automatic.
+When translating a product `description` or `short_description`, the translation step looks for links whose address points to the master site and treats them according to the sister site's **Manipulating URLs in descriptions** setting (`url_manipulation`, on [[apps-multilang-stores-config-modal]]):
+
+- **1 — Remove the URLs**: the link's address is replaced with `#` (the link text stays).
+- **2 — Do not change the URLs**: links are left as they are. With no value saved, links are also left unchanged.
+- **3 — Try to change the URLs with the new domain**: a link to a master product / category / page that has a sister-side counterpart is pointed to the sister's own URL; a link with no counterpart is replaced with `#` when the fallback switch (`url_remove`) is on, and left unchanged when it is off.
 
 ### Internal cost accounting: Google's $20 per million characters
 

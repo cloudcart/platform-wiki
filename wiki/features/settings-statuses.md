@@ -7,7 +7,7 @@ aliases: ["Statuses", "Order statuses", "Shipping statuses", "Payment statuses",
 tags: [settings, statuses, orders, payments, shipping]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
 # Statuses
@@ -68,6 +68,8 @@ Saves are immediate per row — there is no page-level draft / Save All button. 
 - [[settings-cart]] — `order_status_for_quantity_decrease` (picks `paid` vs `pending` for when stock decrements — see [[inventory-decrement-timing]]).
 - [[settings-translations]] — per-language overrides of platform translation keys for status labels (see [[settings-statuses-rename-mechanic]] for precedence).
 - [[settings-admin-notifications]] — `order_status_change` and `order_payment_status_change` notification toggles.
+
+The order statuses that count toward a discount's uses (`discounts_used_statuses`) are not set here: they are picked with the **Statuses** button in the header of Marketing → Discounts ([[discounts-lifecycle]]).
 
 ## Business rules
 

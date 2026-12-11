@@ -7,7 +7,7 @@ aliases: ["Article validation", "Article business rules", "Tag caps", "500-per-c
 tags: [marketing, blog, articles, rules, validation, plan-gates, permissions]
 plan_gates: ["blog_articles", "blog_categories"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,7 +17,7 @@ source_count: 2
 
 ## Purpose
 
-This aspect catalogues every server-side rule that gates create / save / delete / bulk-publish for blog articles — the verbatim validation message strings, per-category cap, tag caps, granular permission keys, and plan-feature caps. It is the canonical reference for support tickets of the form *"why won't my article save"* / *"why does it say I've reached my limit"* / *"why can't my staff user see Comments"*.
+The server-side rules that gate create / save / delete / bulk-publish for blog articles: validation messages, the per-category cap, tag caps, permission keys and plan caps.
 
 ## Where to find it
 
@@ -38,18 +38,19 @@ There are no merchant-facing settings here — it is a rules reference. The erro
 
 ### Server-side validation rules
 
-These rules are enforced on every create + update:
+The admin editor and the GraphQL article mutations run these rules on every create and update. The JSON-API v2 path has its own rules (name min 3 with no length rule, content required, `url_handle` alpha-dash, max 191 and unique — a duplicate is refused there); see [[api-posts]]. The CSV import cuts a title to 191 characters.
+
 
 | Field | Rules | Wording on failure |
 |---|---|---|
 | `name` | **required**, min 3 chars, max 191 chars | *"Name is required"* / *"Name is too short"* / *"Name is too long"* |
-| `content` | string (no length cap; very long body text is allowed) | *"Content must be a string"* |
+| `content` | **required** (the editor refuses an empty body before sending; a new article with an empty body is also refused by the server). No length cap. | *"Field is required"* / *"The 'content' field is empty"* |
 | `seo_title` | string, max 191 | *"SEO title is too long"* |
 | `seo_description` | string, max 191 chars. The [[marketing-seo-meta]] guidance lists 320 chars as the practical limit — the stricter 191 wins on save. | *"SEO description is too long"* |
 | `author_id` | **required**, integer, must be an existing admin | *"Author is required"* / *"Author does not exist"* |
 | `blog_id` | **required**, integer, must be an existing blog category | *"Blog is required"* / *"Blog does not exist"* |
 | `tags` | array (optional; the tags themselves are auto-created — see Tag caps below) | *"Tags must be an array"* |
-| `publish_date` | optional date | *"Publish date must be a date"* |
+| `publish_date` | optional, in the store's date and time format | *"The publish date format is invalid. Format should be: …"* |
 | `active` | `yes` / `no` | *"Active must be yes or no"* |
 
 The minimum **3-character name** blocks a 1- or 2-character title placeholder (*"On"*, *"Hi"*) — the *"Name is too short"* error shows and the modal stays open.
@@ -102,38 +103,31 @@ The Marketing → Blog area splits into four independent permission keys checked
 
 A role can have access to comments but NOT categories, for example — so a "moderator" admin role can be configured to only see the comment queue.
 
-Standard admin roles include all four keys; restricted roles (cashier, fulfilment-only) typically do not. See [[settings-staff]] for the permission matrix.
+See [[settings-staff]] for the permission matrix.
 
 ### Delete cascades wipe comments, orphan on category deletion
 
 - **Article delete**: Hard delete (no soft-delete, no recovery). The article and all of its comments are removed together in the same operation.
 - **Parent blog-category delete**: Does NOT delete the article. The article survives orphaned — visible in the [[blog-articles-list]] with no category chip. The merchant must re-assign it. See [[marketing-blog-category]].
 
-### Title-driven slug locks after first save
+### URL handle: generated, never refused as a duplicate
 
-Once an article has been saved at least once, the URL handle field stops auto-syncing from the title. When the slug is edited afterwards, the old handle is kept in a hidden 30-day history ([[seo-301-redirects-auto-tracking]]), not as a row on [[marketing-seo-301-redirects]]; add a rule there for a permanent redirect. The lock applies regardless of whether the merchant saved through the editor, the API, or the CSV import.
-
-### Slug uniqueness per store
-
-The `url_handle` must be unique per store. A collision on save throws the standard uniqueness error and the merchant is asked to edit the slug.
+Through the admin editor and the CSV import the handle is reduced to lowercase Latin letters, digits and dashes (Cyrillic transliterated), cut to 180 characters, and a handle already used by another article gets a numeric suffix (`-1`, `-2`, …), so the save is never refused for a duplicate. Typing in the editor's title rewrites the handle (see [[blog-articles-editor]]). When a saved handle changes, the old one is kept in a hidden 30-day history ([[seo-301-redirects-auto-tracking]]), not as a row on [[marketing-seo-301-redirects]].
 
 ## Related
 
 - [[marketing-blog-articles]] — hub.
 - [[blog-articles-list]] — the list page where bulk-status updates respect these rules.
 - [[blog-articles-editor]] — the editor whose Save runs this validation.
-- [[blog-articles-csv-import]] — bulk import where the 500-cap + plan caps + tag caps still apply.
-- [[blog-articles-api]] — JSON-API v2 path that runs the same validation.
+- [[blog-articles-csv-import]] — bulk import.
+- [[blog-articles-api]] — JSON-API v2 path with its own validation.
 - [[blog-articles-storefront-visibility]] — how `active` and `publish_date` are interpreted on the storefront once the validation passes.
 - [[marketing-blog-category]] — parent category; orphan-on-delete behaviour.
 - [[marketing-blog-tags]] — auto-create target for tag chips.
-- [[marketing-seo-meta]] — SEO field semantics; the 191 char cap on `seo_description` is stricter than the 320 char SEO guidance.
-- [[marketing-seo-301-redirects]] — auto-created when `url_handle` changes.
+- [[marketing-seo-meta]] — SEO field semantics.
+- [[marketing-seo-301-redirects]] — permanent redirects for a renamed handle.
 - [[settings-staff]] — list of admins eligible to be authors + permission matrix for the four blog keys.
 - [[plan-features]] — per-tier counts for `blog_articles` and `blog_categories`.
-- [[plan-vs-feature-pack]] — how numeric caps extend via packs.
-- [[plan-gates]] — overall plan-gate catalogue.
-- [[plan]] — plan tiers.
 
 ## Open questions
 

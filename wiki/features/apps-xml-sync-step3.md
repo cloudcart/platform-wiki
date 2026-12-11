@@ -7,7 +7,7 @@ aliases: ["XML Sync Step 3", "XML Sync operations", "XML Sync rules"]
 tags: [apps, imports, xml, sync, operations, rules, wizard]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 # XML Sync → Step 3 (Operations & Rules)
@@ -108,7 +108,7 @@ Saving checks only that the task still exists; the rows are not validated (a row
 
 ### "Re-activate returned products" opt-in (`active_disabled`)
 
-A separate task-metadata flag `active_disabled` enables a **second** sync-specific behaviour: when a product that was previously deactivated re-appears in the feed with quantity > 0, the importer flips it back to active. Off by default. When ON and the merchant has linked XML Import tasks via `imports_active`, the reactivation is scoped to products that originated from those linked imports only — preventing reactivation of products from a different supplier feed.
+A separate task-metadata flag `active_disabled` enables a **second** sync-specific behaviour: a product whose feed row has quantity > 0 is set active, whatever made it inactive, and even with the Status row's Update box unticked ([[apps-xml-sync-discontinued]]). Off by default. When ON and the merchant has linked XML Import tasks via `imports_active`, the reactivation is scoped to products that originated from those linked imports only — preventing reactivation of products from a different supplier feed.
 
 ### Save Step 3 deletes pending records + resets timestamps
 
@@ -120,7 +120,7 @@ Opening Step 3 also reads up to 3 products from the start of the feed, but the s
 
 ### Operations are evaluated in stored order, identical to XML Import
 
-Operations persist as a serialised PHP array in the order the merchant entered them. The importer walks the array linearly per row. **Has** operations with `unsetRow` short-circuit the row entirely — dropped silently, not counted as failed. See [[apps-xml-import-step3]] for the per-field operation availability table; XML Sync uses the same set.
+Operations persist as a serialised PHP array in the order the merchant entered them. The importer walks the array linearly per row. **Has** operations set to drop a row short-circuit it entirely — dropped silently, not counted as failed. The product of a dropped row is left untouched and still counts as present in the feed, so **Disable missing products** does not deactivate it. See [[apps-xml-import-step3]] for the per-field operation availability table; XML Sync uses the same set.
 
 ## Open questions
 

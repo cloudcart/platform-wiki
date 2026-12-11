@@ -5,7 +5,7 @@ aliases: ["Gateway callback suppression", "No webhook after online payment", "No
 tags: [orders, lifecycle, edge-cases, webhooks, payments, troubleshooting, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -44,7 +44,7 @@ A merchant moving an order back to a previous status from [[orders-details]] run
 
 ### Gateway timeouts + duplicate webhook delivery
 
-Payment gateways occasionally deliver the same webhook twice (e.g. the receiver returned a slow 200, so the gateway retried) or time out the original `purchase` call but later succeed in the background. The platform guards against double-decrementing stock via the per-line decrement-tracking flag (see [[inventory-restock]]). Webhook-side idempotency is per-gateway and not guaranteed by the order pipeline — the platform processes each delivery (verify).
+Payment gateways occasionally deliver the same webhook twice (e.g. the receiver returned a slow 200, so the gateway retried) or time out the original `purchase` call but later succeed in the background. The platform guards against double-decrementing stock via the per-line decrement-tracking flag (see [[inventory-restock]]). Each delivery is processed, but a status change to the status the order already has does nothing: a repeated delivery reporting the same outcome runs no second Stage 2 chain (no second stock move, invoice number, email or webhook). A later delivery that reports a different outcome is an ordinary status change.
 
 ### Sync vs queued webhook decision is per-subscriber
 
@@ -67,4 +67,4 @@ Retries are **linear, not exponential**: a failed queued delivery is retried up 
 
 ## Open Questions
 
-- **Idempotent webhook receipt** — does the order pipeline dedupe duplicate gateway webhooks, or does each receipt process a fresh Stage 3 chain (verify).
+None.

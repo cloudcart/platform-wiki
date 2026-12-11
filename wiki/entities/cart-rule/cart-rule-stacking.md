@@ -4,7 +4,7 @@ nav_path: "Entity → Cart Rule → Stacking"
 aliases: ["Cart Rule stacking", "Cart Rule priority", "Cart Rule sort order", "Cart-level vs product-level stacking"]
 tags: [entity, marketing, automation, discounts, rules-engine, stacking]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -14,7 +14,7 @@ source_count: 5
 
 ## Identity
 
-How [[cart-rule|Cart Rules]] interact with each other and with [[discount|Discounts]] when more than one could apply to the same cart at the same time. The headline rule: **cart-level actions are winner-takes-all; product-level actions accumulate.**
+How [[cart-rule|Cart Rules]] interact with each other and with [[discount|Discounts]] when more than one could apply to the same cart at the same time. The headline rule: **cart-level actions are winner-takes-all; a product line is discounted by at most one rule, the first (by `sort_order`) that targets it.**
 
 ## Aliases
 
@@ -27,7 +27,7 @@ How [[cart-rule|Cart Rules]] interact with each other and with [[discount|Discou
 Stacking semantics ride on these per-rule + per-action fields:
 
 - **`sort_order`** (rule) — evaluation priority; higher = first. Auto-set to `MAX(sort_order)+1` on create.
-- **`group`** (action) — `cart` (whole-cart) vs `product` (per-line). Drives the winner-takes-all vs accumulate split.
+- **`group`** (action) — `cart` (whole-cart) vs `product` (per-line). Drives the winner-takes-all vs first-rule-claims-the-line split.
 - **`value`** (action) — used by the cart-level highest-`value`-wins tiebreaker.
 
 ## Cart Rules run after product discounts and line-level codes
@@ -38,7 +38,7 @@ Order-level discounts come after the rules: an "Orders over" discount with or wi
 
 ## Rules stack — split by scope
 
-Stacking behaviour is **split by scope** (verify — recorded against the cart-rule cart event handler):
+Stacking behaviour is **split by scope**:
 
 ### Cart-level (whole-cart) action stacking — HIGHEST-VALUE wins
 
@@ -46,19 +46,19 @@ When multiple rules each produce a cart-level match (whole-cart actions like *"5
 
 This is hard-coded behaviour — there is NO merchant-toggleable setting to change it. (Older wiki phrasing referred to a `combine_rules` setting; no such setting exists anywhere on the platform.)
 
-### Product-level (per-line) action stacking — ACCUMULATE on affected lines
+### Product-level (per-line) actions — the first rule claims the line
 
-When multiple rules each produce a product-level match (per-line actions like *"15% off Brand X items"*, *"3 EUR off Summer category"*), each matching rule contributes its modification independently to the targeted lines. So a category rule giving 5% off summer items AND a brand rule giving 10% off Brand X products will both attach to a *"Brand X summer T-shirt"* line.
+Rules are evaluated from the highest `sort_order` down, and within a rule the first row that fires wins. When a product-level row fires, the lines its action discounts are **removed from the pool**, so later rules no longer see them. A category rule giving 5% off summer items and a brand rule giving 10% off Brand X products do **not** both land on a *"Brand X summer T-shirt"* line: whichever rule is evaluated first takes it, and the other discounts only the lines left. Lines a rule's conditions matched but its action did not discount stay in the pool for later rules. Full mechanism: [[cart-rules-stacking-between-rules]].
 
 One defensive cap: a fixed-amount modification is silently dropped if it would push the per-unit price below zero (percent modifications are always allowed). See [[cart-rule-actions]].
 
 ### Merchant implication
 
-The *"stack 3 deals on one cart"* design pattern only works for product-level actions, OR for a mix of one cart-level + multiple product-level. Two competing cart-level percent rules → only the higher one applies. To run *"5% category-wide + 3% loyal-customer bonus + free shipping"*, the 5% and 3% must be **product-level** (targeting specific lines) and the free shipping is a **cart-level** standalone; the merchant cannot define both 5% and 3% as cart-level whole-cart rules and expect them to combine.
+Several deals on one cart combine only when they touch **different lines** (product-level rules on separate products) or when one cart-level action is added to product-level ones. Two competing cart-level percent rules → only the higher one applies; two product-level rules on the same line → only the first-evaluated one applies. A combined *"5% + 3%"* on the same products is set up as one rule with an 8% action.
 
 ## `sort_order` = evaluation priority, NOT winner picker
 
-The `sort_order` field controls evaluation order for purposes of running rules through the engine in a defined sequence, but does NOT change the cart-level winner-takes-all rule. Drag-and-drop reorder on the list updates `sort_order` for the affected rules in one operation. Higher = evaluated first.
+The `sort_order` field decides which rule claims a product line first; it does NOT change the cart-level winner-takes-all rule. Drag-and-drop reorder on the list updates `sort_order` for the affected rules in one operation. Higher = evaluated first.
 
 ### Auto-assigned sort order on create
 

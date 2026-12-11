@@ -3,7 +3,7 @@ type: concept
 aliases: ["CSV exports", "Export files", "Exported CSV", "Tab before the value in the export", "Phone number with a tab in the export", "Formula in exported CSV", "CSV injection", "null in the export", "Not enough permissions granted", "Export code", "Export two-factor code", "Who can export", "Експорт в CSV", "Експортиран файл", "Код за експорт", "Права за експорт", "Таб пред стойността в експорта"]
 tags: [export, import, csv, 2fa, permissions, security, concepts]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 4
 ---
 
@@ -70,6 +70,7 @@ The GDPR export is an Excel file with typed cells, so it gets no tab.
 
 - **Export permission vs list permission** — the box that opens a list (for example the **Customers** row) does not allow its export. The export has its own row, or comes with the group or the section above it.
 - **Code step vs signing in** — the export code is asked per export, on top of the admin's sign-in. Signing in with two-factor ([[account-cc2fa-email]]) does not skip it.
+- **No export of the product catalogue** — products have no file export in the admin. The catalogue leaves through the Google Sheets app or an XML product feed: see [[products]].
 - **CSV vs the API** — the [[admin-graphql-api]] runs the customers export and import with the same code step and the same file; [[json-api-v2]] reads records page by page with no code and no file.
 
 ## Where it applies

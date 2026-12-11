@@ -5,7 +5,7 @@ aliases: ["GDPR subscriber customer", "Right to erasure subscriber customer", "U
 tags: [customers, subscribers, marketing, gdpr, privacy, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -42,10 +42,10 @@ Not covered:
 
 ## Contrasts
 
-- **Unsubscribe vs delete** — unsubscribe blocks future marketing on one channel; delete removes the record entirely. Unsubscribed Subscribers still count toward the `subscribers` plan limit; deleted Subscribers don't.
+- **Unsubscribe vs delete** — unsubscribe blocks future marketing on one channel; delete removes the record entirely. Neither takes a slot under the `subscribers` cap: the cap counts only subscribers with at least one channel that accepts marketing and is neither unsubscribed nor bounced ([[subscriber-vs-customer-limits]]).
 - **Customer delete vs Subscriber delete** — the first also deletes the linked Subscriber; the second leaves the Customer. Each fires its own webhook (`customer.deleted`, `subscriber.deleted`).
 - **Customer ban vs Customer delete** — ban stops login + ordering and leaves the Subscriber alone; delete removes the record and the linked Subscriber.
-- **Marketing send vs transactional send** — unsubscribe / Customer-level `marketing = no` block marketing only. Transactional sends (order confirmation, password reset, refund notification) bypass the gate and keep flowing.
+- **Marketing send vs transactional send** — the store's unsubscribe and Customer-level `marketing = no` block marketing only; order confirmations, password resets and refund notifications are not gated by them. **Store flags vs the email provider's status** — an address the email provider itself holds as Unsubscribed, Invalid or Complaint in the shared notification account receives no notification from any store, order confirmations included ([[notification-delivery-provider-suppression]]).
 
 ## Where it applies
 
@@ -53,7 +53,7 @@ Not covered:
 
 When a recipient interacts with marketing they received from CloudCart:
 
-- **Clicks "Unsubscribe" in an email footer** → Email-channel `unsubscribed = yes`. Customer record untouched. Other channels (Phone, WebPush, Messenger) untouched. Future Email campaigns skip this Subscriber. Order-confirmation emails still go through (transactional sends bypass marketing flags — see [[subscriber-vs-customer-consent]]).
+- **Clicks "Unsubscribe" in an email footer** → on the Email channel, `unsubscribed = yes` and `marketing = no`. Other channels are untouched. Future Email campaigns skip this Subscriber. This store-side flag does not stop order-confirmation emails; the email provider's own Unsubscribed status does ([[notification-delivery-provider-suppression]]). When none of the subscriber's channels still accepts marketing, the linked Customer's `marketing` is also set to `no`.
 - **Hits the Web Push "block this site" browser dialog** → WebPush-channel `unsubscribed = yes`. Email keeps working.
 - **Phones in and asks the merchant to remove all marketing** → the merchant uses [[marketing-subscribers]] bulk-decline-marketing, OR opens the Subscriber and toggles every channel's `marketing = no`, OR opens the Customer and toggles Customer-level `marketing = no` (which cascades to per-channel `no` via the consent propagation rule).
 

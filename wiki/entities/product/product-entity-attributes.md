@@ -5,7 +5,7 @@ aliases: ["Product attributes", "Product fields", "Product validation", "Product
 tags: [entity, catalog, products, attributes, validation]
 plan_gates: ["products", "bundles"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -48,7 +48,7 @@ The full per-field schema for the [[product|Product]] record — every attribute
 | `price_from`, `price_to` | Computed price range | Min/max across variants. Storefront shows `price_from` for single-variant, `from X to Y` for multi-variant. |
 | `price_percent` | Computed discount % | Driven by per-variant discounts. |
 | `price_type` | Display mode | Storefront strike-through MSRP layout vs flat price. |
-| `individual_price` | yes / no | Bundle-specific. `yes` = bundle price is SUM of children's current prices; `no` = bundle has its own fixed price. |
+| `individual_price` | 1 / 0 | Bundle-specific. `1` = **Percent** pricing; `0` = **Price** pricing (typed total or per-item prices). See [[bundles-list-pricing]]. |
 | `description` | Long-form HTML body | Rich-text — HTML, images (lifted into [[file-asset]] storage on save), Cloudio-AI content. Capped at **250,000 characters**; save fails above that. |
 | `short_description` | Short summary HTML | Storefront product-card caption. |
 | `description_title` | Section heading on storefront | Optional override of the "Description" section title. |
@@ -62,7 +62,7 @@ The full per-field schema for the [[product|Product]] record — every attribute
 | `threshold` | Low-stock alert threshold | When `quantity` drops to / below this, the [[settings-cart]] `product_threshold` admin notification fires. Requires `tracking = yes`; else save fails with *"Cannot have threshold if not tracked"*. |
 | `unit_id` | FK to measurement unit | Sold-by unit (piece, kg, m², etc.). Affects price/quantity formatting. |
 | `per_row` | Storefront layout | Forces a products-per-row count on the category page. |
-| `sort_order` | Manual sort number | Lower = earlier; tie-break is insertion ID. Assign distinct values for deterministic order. |
+| `sort_order` | Manual sort number | Counts only under manual sort; ties go Featured first, then oldest ([[design-module-product-filters-sorting]]). |
 | `app_import`, `imported`, `xml_import_id`, `xml_import_product_id`, `xml_import_name` | Import provenance | Which importer / sync app created the product. Drives "Imported with" filter on [[products-products]]. |
 | `views` | Hit counter | Public product-page views. Read-only. |
 | `date_added`, `date_modified` | Timestamps | `date_added` = creation; `date_modified` = last save. |

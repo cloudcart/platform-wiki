@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Details → Products"
 route_name: admin.orders.details
 route_path: /admin/orders/details/:order_id
-aliases: ["Order products section", "Order summary products", "Order line items", "Order line edit", "Per-line discount", "Add product to order"]
+aliases: ["Order products section", "Ед. цена", "Междинна сума", "Безплатна доставка", "Order summary products", "Order line items", "Order line edit", "Per-line discount", "Add product to order"]
 tags: [orders, order-details, products, line-edit, discount]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -54,6 +54,18 @@ The `+` button under the products table opens an **Add product** browser (a wide
 
 - **Comments** (admin-only note) — see [[orders-details-actions]] for the Save flow.
 - **Totals** — subtotal + shipping + discount + tax + total. A small lock / unlock icon next to the shipping subtotal toggles the **Recalculate lock** — see [[orders-details-actions]].
+
+### How a line and the totals read
+
+| Element | What it shows (EN / BG) |
+|---|---|
+| Unit-price column, **Unit price** (*Ед. цена*) | Price per unit after the line's discounts, with length / area options included; on a discounted line the price before the discount is shown beside it. |
+| Quantity, e.g. `1 / 18` | Ordered quantity / stock left of that variant now (with [[apps-store-locations]] and a delivery zone: stock in that zone's shops). `/ ∞` when stock is not tracked; *"Not available"* (*"Няма наличност"* / *"Недостатъчно количество"*) when stock is short. |
+| Discount under the name (red) | Per-unit amount, then the name: `-<amount> (Discount: <name>)` / *(Отстъпка: …)*; a cross-sell discount reads *Cross Sell* / *Крос продажби*; a code adds *"Discount code: "* / *"Код за отстъпка: "*. |
+| Other options | One sub-row each: *Option name: value*, the option's price, quantity (1, or the line's quantity for a per-item option) and a total for a once-per-line option. |
+| Totals rows | The order's own rows, named in the store's language when the order was placed: **Subtotal** (*Междинна сума*), **Shipping: <method>** (*Доставка: …*), discount rows, tax rows, **Total** (*Общо*). A free-shipping row from a payment method or from a cart rule reads **Free Shipping (<name>)** (*Безплатна доставка (…)*) in both cases; only the name in brackets tells the source. |
+
+Line prices are the product prices copied onto the order, so they are with or without VAT exactly as the store's catalogue prices are ([[tax-pricing-models]]); the Price field of the line **Edit** window works in the same basis. Control labels: **Add product** (*Добави продукт*), **Edit** (*Редактирай*), **Replace** (*Замяна*), **Delete** (*Изтриване*), **Add product discount** (*Добави отстъпка към продукта*), **Add order discount** (*Добави отстъпка към поръчката*).
 
 ## Settings & fields
 

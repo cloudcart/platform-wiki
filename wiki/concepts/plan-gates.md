@@ -7,7 +7,7 @@ aliases: ["Plan gates", "Plan limits", "Plan restrictions", "Plan feature gates"
 tags: [billing, plans, gating, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -51,7 +51,7 @@ A plan gate restricts what the *store* can do, based on what was paid for. It is
 Plan gates are the most-referenced concept in the wiki — they touch virtually every feature page. Every feature page that lists `plan_gates` in its frontmatter is gated (e.g. [[marketing-discounts-code-pro]] by `discount-code-pro`, [[customers-import]] by `customer_import`, [[settings-ssl]] by `ssl_certificate`, [[apps-mailchimp]] by `mailchimp`). The four landing points:
 
 - **The paywall** — [[plan-features]] (the `/admin/plan/feature/<mapping>` upsell screen, destination of every quota-exhausted redirect), backed by the [[plans]] catalog and the [[plans-purchase]] flow.
-- **Numeric quotas** — pages that show "X of Y used": [[products]], [[customers]], [[orders]], [[settings-staff]], [[settings-files]], [[marketing-segments]], the XML apps, etc. The per-feature key for each (e.g. `products`, `customers`, `orders_amount` / `orders_revenue`, `xml_sync_limit`) follows the naming scheme catalogued on [[plan-gates-feature-naming]].
+- **Numeric quotas** — pages that show "X of Y used": [[products]], [[customers]], [[settings-staff]], [[settings-files]], [[marketing-segments]], the XML apps, etc. The per-feature key for each (e.g. `products`, `customers`, `orders_amount` / `orders_revenue`, `xml_sync_limit`) follows the naming scheme catalogued on [[plan-gates-feature-naming]].
 - **Boolean on/off features** — [[settings-ssl]] (`ssl_certificate`), the Page Builder on [[landing-pages-builder-rules]] (`storefront_builder`; the Theme Editor is not gated by it), [[apps-cloudio-overview]] (`cloudio_ai`), [[customers-import]] / [[customers-export]], [[orders-abandoned]] (`abandoned_notification`), [[analytics-pipeline]] (`cc_analytics`), and similar.
 - **Service / consumable quotas** (deplete-as-used) — [[marketing-channels-viber]] (`viber_messages`), [[apps-multilang-stores]] (`machine_translation`).
 
@@ -73,7 +73,8 @@ The full per-prefix key catalogue (entity counters, `discount_*`, `cart_rules_*`
 - [[discount-stacking]] — explains how `discount_global` vs. `discount_coupon` counters split.
 - [[cart-vs-order-lifecycle]] — orders count toward the `orders_amount` / `orders_revenue` numeric quotas.
 - [[checkout-flow]] — `users_traffic` and `orders_amount` accumulate via this flow.
-- [[order-status-workflow]] — only orders in counted statuses (`paid` / `completed`) drive the revenue cap.
+- [[orders-list-api-plan-gates]] — `orders_amount` sums the totals of every order the store has taken, whatever its status (cancelled and refunded included); `orders_revenue` has no active calculator.
+- [[subscription-plan-turnover]] — the separate 6-month revenue limit: warning e-mails at 80% and 90%, automatic move to the higher plan at 110%.
 - [[backups-and-restore]] — `backups` plan-feature governs backup retention / count.
 - [[notification-delivery]] — admin alerts include plan / subscription warnings.
 - [[marketing-discounts]] — discount counts gate-split by codeless vs. code-based.

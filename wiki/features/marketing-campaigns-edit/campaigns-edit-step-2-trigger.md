@@ -3,11 +3,11 @@ type: feature
 nav_path: "Marketing → Campaigns → Edit → Step 2 (Trigger)"
 route_name: campaigns-edit
 route_path: /admin/marketing/campaigns/edit/:type(regular|automated)/:id
-aliases: ["Campaign trigger", "Campaign segment", "Trigger condition", "Subscribers count chip", "Inline create segment"]
+aliases: ["Campaign trigger", "Campaign segment", "Trigger condition", "Subscribers count chip", "Inline create segment", "Попадне в сегмент", "Излезе от сегмент"]
 tags: [marketing, campaigns, edit, segments, step-2]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -76,7 +76,9 @@ The query auto-refetches on segment change and skips `refetchOnWindowFocus`. The
 
 ## Business rules
 
+- **An Automated campaign reacts to segment membership changes, not to each event.** The segment re-evaluates a subscriber on the events listed on [[segment-entity-types-onetime-automated]] — an order's status change among them — and the campaign starts for that subscriber only when the re-evaluation moves them into the segment (or out of it, for `gets_out_of_segment`). A subscriber who is already in the segment does not enter again on a later qualifying order; with **Repeat** on, the flow starts over only after they leave the segment and enter it again ([[campaign-entity-types-regular-automated]]).
 - **Regular campaigns hardcode `trigger_condition` to `gets_in_segment`.** The When-customer dropdown is hidden; the field is sent as a fixed value in the save payload.
+- **A picked segment is saved on the campaign at once** (since 23.11.2026), before **Save draft**: a new campaign is saved as a draft at that moment to hold it. The message editors build their variable list from the saved segment, so they offer the picked segment's variables.
 - **`trigger_segment` is required to save.** A campaign without a segment fails the pre-flight checks on Start (*"You haven't filled all the settings!"* — see [[campaigns-edit-validation-rules]]).
 - **Trigger segment swap rules by state:**
   - For an **unsaved (Draft)** campaign, segment changes are free.

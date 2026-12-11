@@ -3,11 +3,11 @@ type: feature
 nav_path: "Products → Product statuses"
 route_name: product-statuses-index
 route_path: /admin/products/statuses
-aliases: ["Quantity operators", "If the quantity is dropdown", "Buy button action types", "Show as request", "Show as subscribe for quantity"]
+aliases: ["Quantity operators", "If the quantity is dropdown", "Buy button action types", "Show as request", "Show as subscribe for quantity", "Покажи статуса като запитване", "Покажи статуса като записване за наличен", "Продължи продажбата"]
 tags: [products, statuses, stock, customer-facing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 9
 ---
 # Product statuses — operators & action types
@@ -42,7 +42,7 @@ The dropdown lists 8 options. Their stored IDs (shown for support reference; the
 | 4 | **Greater than** | Product quantity is strictly above the value. |
 | 8 | **Greater than or equal** | Product quantity is at or above the value. |
 | 5 | **Not tracked** | The product has stock tracking turned OFF (doesn't compare against a value — used for products the merchant intentionally doesn't count). |
-| 6 | **Continue selling** | The product has "Continue selling when sold out" ON AND its quantity is below its minimum selling quantity (doesn't compare against a value). |
+| 6 | **Continue selling** | The product's continue-selling flag is ON (*"Continue selling when out ot stock"* on the product editor, *"Continue selling when sold out"* in the Inventory bulk action) AND its quantity is below its minimum selling quantity (doesn't compare against a value). |
 
 Leave the dropdown EMPTY to make this a **Non-conditional** status (manual assignment only). Operators **Not tracked** (5) and **Continue selling** (6) are non-value operators — the Quantity field is hidden for them (see [[products-statuses-modal]]).
 
@@ -67,9 +67,9 @@ The **Continue selling** operator is the way merchants who allow oversell (per t
 
 When a status uses **Show as subscribe for quantity**, the storefront button collects customer emails. When stock returns, nothing is sent by itself: the subscribers are reached by a campaign on a back-in-stock segment, and drop off the waiting list once a campaign has messaged them. Subscriptions and the campaign route are on [[products-missing-product]].
 
-### "Show as request" depends on the Request app
+### "Show as request" needs no app
 
-The **Show as request** action requires the Request app (or a similar inquiry-form app) to be installed. Without it, the request button submits to a default contact form OR shows an error.
+The **Show as request** button opens the store's built-in product-request form (`/contacts/<product URL>`) in a popup; no app is installed for it. The form, its prefilled subject and message, and where it is delivered are on [[product-status-actions-buy-button]].
 
 ## Related
 

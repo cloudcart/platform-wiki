@@ -7,7 +7,7 @@ aliases: ["Cookie definitions", "Add cookie modal", "Cookie name", "Cookie descr
 tags: [apps, gdpr, compliance, cookies, consent, storefront]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 6
 ---
 # GDPR — Cookies: cookie definitions
@@ -42,7 +42,31 @@ The per-cookie modal is far simpler than typical cookie-policy editors. It expos
 
 **There are NO fields for vendor, duration, expiry, or domain** — those concepts don't exist in the modal. The merchant captures vendor + duration + domain as prose inside the free-form **description**; the storefront renders that description verbatim and does not structure or surface it separately.
 
+### Entries the install seeds
+
+The first install fills each group with these entries (names in the store's language where the seed has one):
+
+| Group | Entry | Technical names |
+|---|---|---|
+| Strictly necessary | CloudCart Platform | `_ccs`, `cc`, `cc-cookie-consent`, `cc-history`, `ccchc`, `XSRF-TOKEN` |
+| Strictly necessary | CloudCart Analytics | `_ccases`, `uuid` |
+| Performance | Google Analytics | `_ga`, `_ga_XXXX`, `_gat_system`, `_gat_client`, `_gcl_au`, `_gid` |
+| Functional | AddThis social sharing | `__atuvs`, `__atuvc` |
+| Targeting | Facebook ADs | `_fbp` |
+| Targeting | Retargeting | `__ra`, `__ralv` |
+| Targeting | Glami | `gp_s` |
+| Google Consent Mode | one entry per Google signal | `ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage`, `functionality_storage`, `personalization_storage`, `security_storage` |
+
+They are ordinary entries: the merchant edits or deletes them like any other.
+
 ## Business rules
+
+### What an entry does, and what deleting or moving it changes
+
+An entry is text for the visitor plus a list of cookie names. Scripts wait for a **group**, never for an entry ([[apps-gdpr-overview-script-gating]]), so deleting an entry, or listing a cookie under another group, does not change when any script runs. The entry's cookie names matter in one place: when a visitor refuses a group, the cookies listed under that group's entries are deleted from the browser. An entry deleted from the list is no longer shown to visitors and its cookies are no longer cleaned up on a refusal.
+
+The modal has no group field and the tab has no move action: to show an entry under another group, the merchant deletes it and adds it again in that group.
+
 
 ### `mapping` slug is auto-generated + duplicates are rejected
 

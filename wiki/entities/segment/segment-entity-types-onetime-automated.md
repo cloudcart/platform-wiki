@@ -5,7 +5,7 @@ aliases: ["One-time segment", "Automated segment", "Regular segment", "Segment t
 tags: [entity, marketing, segments, automation, conditions]
 plan_gates: ["segments"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -47,7 +47,7 @@ Each event class is mapped to a listener that incrementally evaluates the affect
 
 ### No fixed cron for Automated segments
 
-There is **no fixed cron** for Automated segments — they rely entirely on these incremental events. Full rebuilds run only on **Generate** click (for One-time segments) or on conditions-edit (for both types). The merchant can manually trigger a full rebuild from [[marketing-segments]]. The mechanics of that rebuild (the `segments` queue, 500-row chunks) are on [[segment-entity-lifecycle]].
+Besides these incremental events, a recurring sweep rebuilds every active Automated segment every 5 minutes ([[segments-rebuild-mechanics]]). A full rebuild of one segment also runs whenever it is saved, for both types; the segments list has no separate Generate button. The mechanics of that rebuild (the `segments` queue, 500-row chunks) are on [[segment-entity-lifecycle]].
 
 ## Where it appears
 

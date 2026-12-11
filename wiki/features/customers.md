@@ -7,7 +7,7 @@ aliases: ["Customers", "Customer list", "Customer database", "Клиенти", "
 tags: [customers, list, core, hub]
 plan_gates: ["customers", "total_customers"]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 13
 ---
 
@@ -65,7 +65,7 @@ This is a hub — the cross-cutting business rules live on the aspect pages. Thr
 
 ### Permission
 
-This page requires the `customers` permission section. Per [[settings-staff]] restrictions, moderators may see only customers in specific groups depending on permission grants. Sub-features require additional grants: `customers.custom_fields` for [[customers-custom-fields]], `customers.customer_groups` for [[customers-custom-groups]]. All admin API endpoints under `/admin/api/core/customers` are protected by `hasApiPermission:customers` middleware. Moderators without the grant get 403.
+A Moderator needs the **Customers** (**Клиенти**) row of the permission tree. Its sub-screens open with the whole **Customers** row or with their own row: **Customer groups** (**Клиентски групи**) for [[customers-custom-groups]], **Custom fields** (**Допълнителни полета**) for [[customers-custom-fields]]. There is no limit by customer group. A request without the right row is refused with *"Forbidden! You do not have permission to access this page."*
 
 ### Side effects (cluster-wide)
 

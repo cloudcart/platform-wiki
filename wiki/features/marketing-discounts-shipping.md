@@ -7,7 +7,7 @@ aliases: ["Shipping discount", "Free shipping discount", "Free shipping", "Free 
 tags: [marketing, discounts, shipping, free-shipping]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 # Shipping discount (Free shipping)
@@ -115,7 +115,7 @@ The form and CRUD endpoints are scoped under the standard `marketing.discounts` 
 - [[geo-zone]] — region restriction via `geo_zone_id`, on the code form.
 - [[customers-custom-groups]] — customer-group restriction (e.g., "Free shipping for VIPs only").
 - [[settings-hooks]] — `discount.created` / `updated` / `deleted` webhooks.
-- [[settings-statuses]] — `discounts_used_statuses` setting controls which statuses count toward `max_uses`.
+- [[discounts-lifecycle]] — `discounts_used_statuses` setting controls which statuses count toward `max_uses`.
 - [[shipping]] — store's shipping providers; the free-shipping discount zeroes out the provider's quote.
 - [[orders-shipping-waybill]] — the waybill picker that hides the receiver-pays option when "has free shipping" is set.
 - [[analytics-top-order-discounts]] — analytics dashboard surfacing top order-level discounts including shipping discounts.

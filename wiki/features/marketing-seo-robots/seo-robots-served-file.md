@@ -7,7 +7,7 @@ aliases: ["robots.txt served file", "Assembled robots.txt", "Robots.txt appended
 tags: [marketing, seo, robots, storefront, cache]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -47,7 +47,7 @@ This aspect has no editable fields of its own. The inputs are the merchant's sav
 
 The pipeline on every `/robots.txt` request is:
 
-1. Fetch the merchant's saved value (cached 5 minutes). If empty, fetch the platform default template.
+1. Fetch the merchant's saved value (cached 5 minutes). If empty, fetch the platform default template. On a trial or expired store the blanket block of [[seo-robots-trial-block]] takes the place of both.
 2. Append these mandatory lines:
    ```
    Disallow: /checkout
@@ -59,7 +59,7 @@ The pipeline on every `/robots.txt` request is:
    Disallow: /bbt/*
    Crawl-Delay: 3
    ```
-3. When the store serves an llms.txt (any live or development store; not trial or expired), append `Llms: <store URL>/llms.txt` ([[marketing-seo-llms]]).
+3. When the store serves an llms.txt, append `Llms: <store URL>/llms.txt` ([[marketing-seo-llms]]). A trial or expired store serves no llms.txt, so its file has the blanket block and the lines above but no Llms line. The address in the line is the domain the file was fetched from; every other domain of the store first redirects to the primary domain, so in practice it names the primary domain.
 4. Return as `text/plain` with a `Last-Modified` header derived from the `update_robots` timestamp.
 
 So even if the merchant writes a totally empty robots.txt, checkout / cart / wishlist / bbt are still blocked from crawling. The merchant cannot accidentally make those URLs crawlable from the editor card.
@@ -87,8 +87,6 @@ Crawl-Delay: 3
 
 This default blocks the tag listings, vendor sub-contact pages (`/contacts/<vendor>`), and the standard checkout / cart / wishlist URLs. The default already contains the checkout-cart-wishlist lines that the platform also appends — so a store that never edited robots.txt, or saved the text the editor pre-fills (the default), serves those lines twice. Repeating an identical line changes nothing in what is allowed.
 
-The default template file is read fresh on every cache miss, so if the platform updates the default via a deploy, stores that have NOT customized pick it up within 5 minutes.
-
 ### 5-minute cache
 
 The storefront caches the assembled robots.txt body under the fixed key `robots-txt` for **5 minutes**. After the merchant saves, the live file updates within 5 minutes — not instantly. The cache key is fixed per store (no per-language / per-host variants), and there is **no proactive flush on save** — the merchant just waits up to 5 minutes for the TTL to expire. The `Last-Modified` time is cached together with the body, so it changes when the body does.
@@ -97,9 +95,22 @@ The storefront caches the assembled robots.txt body under the fixed key `robots-
 
 The HTTP response includes a `Last-Modified` header derived from the `update_robots` setting timestamp (or the max of `last_build` and `stylesheet_version` for the default-template fallback). This timestamp updates on every save — including a save with no actual content change (see [[seo-robots-editor]]). Crawlers use `Last-Modified` to skip re-parsing if nothing has changed since their last fetch.
 
+### Google Shopping writes into the saved body
+
+Installing the Google Shopping app adds these lines to the end of the merchant's saved robots.txt body, the one the editor card shows ([[seo-robots-editor]]):
+
+```
+User-agent: Googlebot
+Disallow:
+User-agent: Googlebot-image
+Disallow:
+```
+
+They are ordinary text in the body from then on: the merchant can see, edit or delete them, and uninstalling the app does not remove them. On a store whose saved body was empty, the body then holds only these lines, so the platform default template above is no longer served.
+
 ### Sitemap reference — not auto-injected
 
-The platform does NOT automatically add a `Sitemap:` line pointing at [[marketing-seo-sitemap]] (`https://<host>/sitemap.xml`) to the served robots.txt. If the merchant wants crawlers to discover the sitemap from robots.txt, they have to paste a line like `Sitemap: https://<their-domain>/sitemap.xml` into the editor textarea themselves. Most search engines can discover the sitemap independently when it's submitted via their webmaster tools, so this isn't strictly required — but it's a common SEO best practice.
+The platform does NOT automatically add a `Sitemap:` line pointing at [[marketing-seo-sitemap]] (`https://<host>/sitemap.xml`) to the served robots.txt. A merchant who wants one pastes `Sitemap: https://<their-domain>/sitemap.xml` into the editor textarea.
 
 ### Mixed line endings in the appended block
 

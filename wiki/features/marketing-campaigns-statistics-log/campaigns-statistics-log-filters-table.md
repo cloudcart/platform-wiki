@@ -7,7 +7,7 @@ aliases: ["Campaign log filter bar", "Per-send log columns", "Status filter mult
 tags: [marketing, campaigns, statistics, logs, ui]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,7 +17,7 @@ source_count: 2
 
 ## Purpose
 
-The log UI's job is to let the merchant narrow ~hundreds-of-thousands of rows down to the handful they actually need to inspect (the bounced ones, the unopened ones, the specific customer asking for support). This page documents the filter bar (Status / Date / Search), the table columns the merchant sees, the per-row drill-downs (channel icon → view message; subscriber link → details), and the exact semantics of each filter input — including the gotchas (the date filter compares `updated_at` not `sent_at`; the Search box ANDs words across 5 fields).
+This page documents the filter bar (Status / Date / Search), the table columns the merchant sees, the per-row drill-downs (channel icon → view message; subscriber link → details), and the exact semantics of each filter input — including the gotchas (the date filter compares `updated_at` not `sent_at`; the Search box ANDs words across 5 fields).
 
 ## Where to find it
 
@@ -50,7 +50,7 @@ Inside the [[marketing-campaigns-statistics-log|per-send delivery log]] — the 
 
 | Column key | Label | What it shows |
 |------------|-------|---------------|
-| `channel` | Channel | Icon + name of the channel that sent this log row (Email, SMS, Viber, Web Push). Clickable — opens view-message. |
+| `channel` | Channel | Icon + name of the channel that sent this log row (Email, SMS, Viber, Web Push). Clickable — opens the same Message Preview as the channel logs, which shows the dispatch time (`sent_at`) as its own field ([[channels-logs-message-preview]]). |
 | `subscriber` | Subscriber | Link to the recipient's subscriber profile + name. |
 | `messages_send` | Messages | For SMS, the number of SMS chunks (`data.smsCount`). Defaults to 1 for non-SMS. |
 | `channel_identifier` | Destination | The actual destination (email address, phone number, web-push endpoint hash) — what the message was sent TO. |

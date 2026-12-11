@@ -7,7 +7,7 @@ aliases: ["Message editor", "Campaign message editor", "Set message", "Edit camp
 tags: [marketing, campaigns, message, template, editor]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -76,11 +76,11 @@ Full per-channel rules — including error strings — on [[message-template-val
 
 ### Channel must be registered
 
-The route 404s if the requested channel type isn't registered, protecting against orphaned action types.
+The route 404s for a channel type that isn't registered.
 
 ### Variables resolve at SEND time
 
-Variables are stored verbatim — substitution happens inside the per-channel send job. The editor shows `{$variable_name}` as literal strings. Some variables (like `{$dynamic_discount_code}`) require campaign-level setup — see [[message-template-merge-tags]].
+Variables are stored verbatim and filled per recipient when the step runs for them. The editor shows `{$variable_name}` as literal strings. Some variables (like `{$dynamic_discount_code}`) require campaign-level setup — see [[message-template-merge-tags]].
 
 ### Demos bypass scheduling AND plan caps
 

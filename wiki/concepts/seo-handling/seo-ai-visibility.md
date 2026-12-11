@@ -5,7 +5,7 @@ aliases: ["AI visibility", "ChatGPT visibility", "GPTBot", "ClaudeBot", "Perplex
 tags: [seo, ai, crawlers, robots, verification, feeds, captcha, performance, concepts]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -62,16 +62,16 @@ Analytics groups visits arriving from ChatGPT, Perplexity, Claude, Gemini, Copil
 
 What the platform does:
 
-- images are served from the store's own image address, resized to the size the theme asks for;
+- images are served from the store's own image address, resized to the size the theme asks for. Each theme decides the sizes: many themes give product grids a set of sizes by screen width and the browser picks one (Motivation themes: 300×300 on screens 992 px and wider, 600×600 on narrower screens); others ask for one fixed size;
 - guests and crawlers get pages from a full-page cache;
-- banners carry width and aspect-ratio and lazy-load (even at the top of the page); listing images lazy-load by script;
-- the main product or banner image gets no preload hint, and the theme's core script loads before the page renders.
+- banners carry width and aspect-ratio and use the browser's own lazy loading (even at the top of the page); images a theme marks for script lazy loading are swapped in by the platform's shared script ([[storefront-arch-js-bundles]]);
+- the main product or banner image gets no preload hint; jQuery and the platform's page config load blocking in the head, the shared storefront script at the end of the page, and the theme's own script in the footer with `defer`.
 
 What the merchant controls: the theme, image sizes uploaded, the number of banners and sliders, and every script added through [[design-custom-assets]] or tracking apps. A storefront built on Nitrogen is the route to a fully custom, speed-tuned front end ([[nitrogen-vs-themes]]).
 
 ### Testing changes before publishing
 
-There is no theme copy, draft theme or staging store. A theme can be previewed only on its public demo, and theme-editor changes go live on save ([[design-themes]]). Nitrogen storefronts have preview deployments ([[nitrogen-deployments]]).
+There is no theme copy, draft theme or staging store. A theme can be previewed only on its public demo, and theme-editor changes go live on save ([[design-themes]]). A Nitrogen storefront has no preview deployment either: only production is served ([[headless-nova-platform]]).
 
 ### A paid SEO service
 

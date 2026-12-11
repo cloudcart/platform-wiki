@@ -7,7 +7,7 @@ aliases: ["Admin notification recipient", "site_email recipient", "Where do admi
 tags: [settings, notifications, email]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,7 +17,7 @@ source_count: 2
 
 ## Purpose
 
-Documents who receives admin notifications. For 15 of the 17 notification types, the recipient is a single address — the store's primary email (`site_email`) configured on [[settings-general]]. The other two types (`email_confirmation`, `two_factor_action`) route to specific addresses for security reasons. The sender (From header) is CloudCart-branded for all admin notifications, not the store's own configured sender.
+Documents who receives admin notifications. Notifications about the store (orders, customers, stock, reviews, alerts) go to a single address, the store's primary email (`site_email`) configured on [[settings-general]]. Six types go to a specific person instead: the e-mail confirmation code, the two-factor code, and the four staff-account e-mails (new account, password reset, password changed, account changed by someone else), which go to the staff member's own address. The sender (From header) is CloudCart's platform address for all admin notifications, not the store's own configured sender.
 
 This is a single-recipient model — there is no per-administrator opt-in, no copy-everybody fan-out, and no "send to all moderators" option.
 
@@ -33,7 +33,7 @@ The recipient address itself is not edited on the admin notifications page. It l
 The merchant cannot:
 
 - Configure per-administrator opt-in or per-administrator copies. The single-recipient model has no fan-out layer.
-- Configure a different recipient per notification type. The 15 non-exception types all share `site_email`.
+- Configure a different recipient per notification type. The store notifications all share `site_email`.
 - Override the From / sender header. Admin notifications always send from CloudCart's platform sender.
 - Add a CC or BCC. The platform sends to exactly one recipient per dispatch.
 
@@ -43,7 +43,7 @@ The relevant fields all live on other pages (none on this one):
 
 | Setting | Where to edit | What it does |
 |---------|---------------|--------------|
-| `site_email` | [[settings-general]] → Store Details → Email | Default recipient for 15 of 17 notification types. |
+| `site_email` | [[settings-general]] → Store Details → Email | Recipient of every store notification (not of the six personal ones above). |
 | Admin user's email | [[settings-staff]] → Edit user | Recipient for `two_factor_action` codes for that specific admin. |
 | Sender / From address | (not editable) | Fixed to CloudCart's platform sender for admin notifications. |
 
@@ -53,18 +53,20 @@ None on this page. The two-code email-change flow that triggers `email_confirmat
 
 ## Business rules
 
-### Recipient is `site_email` (with two exceptions)
+### Recipient is `site_email` (with six personal exceptions)
 
-For 15 of the 17 notification types, the recipient is `site_email` — the store's primary email configured on [[settings-general]]. This means:
+For the store notifications, the recipient is `site_email` — the store's primary email configured on [[settings-general]]. This means:
 
 - If the merchant has multiple administrators or moderators, **only the store email gets the notifications**. Individual admins do not receive their own copies. There is no per-administrator opt-in/opt-out.
 - Changing the store email on [[settings-general]] redirects ALL admin notifications to the new address starting from the next dispatched email.
 - If `site_email` is wrong or has a typo, **every admin notification is silently misdelivered** until corrected.
 
-The two exceptions:
+The exceptions, each sent to a person's own address:
 
 - **`email_confirmation`** — addressed to the specific email being verified during the two-step email change flow (one code to the OLD address, one to the NEW). Documented under [[settings-general]] → Business rules and on [[admin-notifications-mandatory-three]].
 - **`two_factor_action`** — addressed to the user's own email (the admin attempting the 2FA-protected action), not the store email.
+- **`new_admin_account`**, **`admin_account_password_reset`**, **`admin_account_password_change`** — addressed to the e-mail of the staff record concerned (the new Moderator, the person who asked for the reset, the person whose password changed), never to the store email.
+- **`admin_account_changes`** — sent to the staff member whose record another person edited in [[settings-staff]], at the address the record holds after the save. An edit to one's own record sends nothing. See [[merchant-roles-notifications-audit]].
 
 ### Single-recipient — no per-administrator copies
 
@@ -77,10 +79,10 @@ The platform itself does not implement any fan-out — that's the merchant's ema
 
 ### Sender is CloudCart, not the store
 
-Outgoing admin notifications use a CloudCart-branded From header — the platform's system sender, not the store's own configured sender (which is used for customer-facing transactional mail). Merchants should expect admin notifications to arrive from a CloudCart-branded address, not from their store's own domain. This means:
+Outgoing admin notifications come From CloudCart's system sender (`noreply@cloudcart.com`, name CloudCart), with Reply-To the same address; customer notifications carry the store's name and Reply-To the store's email instead ([[notification-delivery-email-accounts]]). With the [[apps-smtp|SMTP app]] active, admin notifications travel through the store's mail server but keep this CloudCart sender. Merchants should expect admin notifications to arrive from a CloudCart-branded address, not from their store's own domain. This means:
 
 - Filtering rules in the merchant's inbox should match the CloudCart sender domain, not the store's domain.
-- The admin notification will not appear in the "Sent" folder of the store's own SMTP / Gmail-with-aliases setup, because the store's sender wasn't used.
+- With the [[apps-smtp]] app active and connected, admin notifications travel through the store's own mail server, still with CloudCart's platform address as the From. The two-factor code is the exception: it always goes through CloudCart's own mail service.
 - SPF / DKIM alignment is on the CloudCart domain, not the store's domain.
 
 ### Typo in `site_email` = silent misdelivery

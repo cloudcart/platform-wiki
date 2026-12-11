@@ -7,7 +7,7 @@ aliases: ["Multilang network mechanics", "Master vs sister site", "Multilang cro
 tags: [apps, administration, multilang, stores, sister-sites, provisioning]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -52,7 +52,7 @@ The existing-site picker shows only the CURRENT merchant's own sites. The mercha
 
 ### Currency CAN differ per sister site
 
-The create-new-site flow accepts a `currency` field independent of the master's currency. Each sister site is provisioned as a CloudCart store with its own currency setting — so a Bulgarian sister can use BGN while a Romanian sister uses RON. Per-site currency is stored as part of the standard site settings, not as a Multilang-specific override.
+The create-new-site flow accepts a `currency` field independent of the master's currency. Each sister site is provisioned as a CloudCart store with its own currency setting — so a Bulgarian sister can use EUR while a Romanian sister uses RON. Per-site currency is stored as part of the standard site settings, not as a Multilang-specific override.
 
 ### Theme is seeded from the master, then independent
 
@@ -62,9 +62,9 @@ When a new sister site is provisioned, it copies the master's theme/template ID 
 
 The sister site is a separate CloudCart store; its catalog is fully separable from the master's — same engine, different products allowed. The per-sister `products` setting (in the [[apps-multilang-stores-config-modal|Configuration modal]]) controls whether new master products are copied automatically. With copy OFF the sister catalog stays manually curated, and the merchant can add/remove specific products via [[apps-multilang-products]].
 
-### New sisters auto-install a bundle of prerequisite apps
+### Apps offered for a new sister
 
-The integration installs a bundle of related apps on each sister: `gdpr`, `lets_encrypt`, `stores-sync`, `domain_redirect`, `bumper_offer`. A new sister gets these auto-installed alongside Multilang — the merchant doesn't opt in; they're prerequisites for the sister's operation (`lets_encrypt` for SSL, `domain_redirect` for canonical-domain handling, `stores-sync` for quantity sync between master + sister).
+Step 4 of the wizard offers five apps for the new sister: GDPR, Let's Encrypt, Stores Sync, Domain Redirect and Bumper Offer (those not already installed on the master store). The merchant ticks the ones wanted, and the paid ones go into the step-5 order. The master's other apps are not copied; see [[apps-multilang-create-step]].
 
 ### Domain not auto-verified at submit; checked when LetsEncrypt provisions
 
@@ -78,7 +78,7 @@ The address the button sends the merchant to is always the linked store's own cu
 
 ### Delete is a HARD delete — no grace period
 
-The delete action removes the `@app_multylanguage_sites` row immediately, then queues `multylang_sites` to propagate the removal. There is no "trash" / "restore within 30 days" UI flow on Multilang's side. The underlying CloudCart Site record (the sister storefront itself) follows its own deletion lifecycle (per [[apps-stores]] and the broader platform). Side effects of delete: the sister's domain stops resolving; translation data is retained for some period (verify) then purged; customers who bookmarked the sister domain land on a 404.
+The delete action removes the `@app_multylanguage_sites` row immediately, then queues `multylang_sites` to propagate the removal. There is no "trash" / "restore within 30 days" UI flow on Multilang's side. The underlying CloudCart Site record (the sister storefront itself) follows its own deletion lifecycle ([[site-entity-tenancy-resolution]]). Side effects of delete: the sister's domain stops resolving; translation data is retained for some period (verify) then purged; customers who bookmarked the sister domain land on a 404.
 
 ### Master uninstall cascades to every sister; sister uninstall just detaches
 
@@ -91,7 +91,7 @@ The master's uninstall flow iterates EVERY sister site and runs the uninstall + 
 - [[apps-multilang]] — Multilang feature hub; translation queue tasks.
 - [[apps-multilang-products]] — per-product translation / manual catalog curation.
 - [[apps-lets-encrypt]] — SSL certs for sister-site domains; the DNS-verification gate.
-- [[apps-stores]] — underlying CloudCart Site lifecycle.
+- [[site-entity-tenancy-resolution]] — the underlying store records under one account.
 - [[settings-domains]] — sister-site domain configuration.
 
 ## Open questions

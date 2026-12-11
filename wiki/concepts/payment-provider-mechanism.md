@@ -7,7 +7,7 @@ aliases: ["Payment provider mechanism", "Payment provider pattern", "How payment
 tags: [payments, payment-providers, integrations, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-03
+updated: 2026-11-18
 source_count: 1
 ---
 
@@ -15,7 +15,7 @@ source_count: 1
 
 ## Definition
 
-The **payment provider mechanism** is the common pattern CloudCart uses across all 72+ payment-provider integrations on the platform — Stripe, PayPal, iCard, Borica Way4, Mokka, Klarna, MyPos, Paynetics, DSK BNPL, FiBank, Iute, CloudCart Pay, Cash on Delivery, bank transfer, and every other gateway in [[settings-payment-providers]]. Despite the wildly different protocols (card networks, BNPL underwriting, instant bank transfers, voucher schemes, COD), every provider plugs into CloudCart through the same five-stage lifecycle: **configure credentials → activate at checkout → take the customer through the provider → confirm payment status → refund / capture / sync as needed**. The merchant configures each gateway in [[settings-payment-providers]] with provider-specific fields (merchant ID, terminal ID, API keys, certificates, etc.), the platform stores both live and test credentials side-by-side, and the customer sees the gateway at checkout as a payment method row.
+The **payment provider mechanism** is the common pattern CloudCart uses across all 72+ payment-provider integrations on the platform — Stripe, PayPal, iCard, Borica Way4, Mokka, MyPos, Paynetics, DSK BNPL, FiBank, Iute, CloudCart Pay, Cash on Delivery, bank transfer, and every other gateway in [[settings-payment-providers]]. Despite the wildly different protocols (card networks, BNPL underwriting, instant bank transfers, voucher schemes, COD), every provider plugs into CloudCart through the same five-stage lifecycle: **configure credentials → activate at checkout → take the customer through the provider → confirm payment status → refund / capture / sync as needed**. The merchant configures each gateway in [[settings-payment-providers]] with provider-specific fields (merchant ID, terminal ID, API keys, certificates, etc.), the platform stores both live and test credentials side-by-side, and the customer sees the gateway at checkout as a payment method row.
 
 This concept page describes the **shared mechanism** — what every payment provider has in common — so the 72+ per-provider feature pages (e.g., [[payment-providers-stripe]], [[payment-providers-icard]], [[payment-providers-borica-way4]], [[payment-providers-mokka]]) don't have to repeat the boilerplate. When a merchant asks the AI Assistant "how do I configure a payment provider?", "what statuses are possible?", "how does a refund work?", or "why am I not seeing this provider at checkout?", the answer derives from this pattern; provider-specific quirks live on each provider's page.
 

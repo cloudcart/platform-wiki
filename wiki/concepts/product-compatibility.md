@@ -7,7 +7,7 @@ aliases: ["Product compatibility", "Fitment", "Sell by compatibility", "Automoti
 tags: [compatibility, fitment, brand-model, automotive, catalog, concepts, hub]
 plan_gates: []
 created: 2026-06-11
-updated: 2026-06-11
+updated: 2026-12-11
 source_count: 1
 ---
 # Product compatibility & fitment
@@ -21,7 +21,7 @@ source_count: 1
 - The **Brand → Model** catalogue — [[brand-model-brand]] (top level: Toyota, Apple) and [[brand-model-model]] (per-brand: Corolla, iPhone 15 Pro).
 - **Tagging products** with one or more models on the product editor (multi-assign; the brand is derived from the chosen model) — see [[products-products]].
 - A **storefront filter** (brand → then model) on category pages, plus dedicated `/brand/<handle>/` and `/model/<handle>/` SEO pages, and a Page Builder block ([[design-module-pb-brand-model]]) to surface the picker.
-- Bulk load via [[apps-csv-import]] / [[apps-xml-import]] (verify field mapping).
+- Bulk load via [[apps-xml-import]] (**Brand group** mapping: **Brand** + **Model/s**; missing brands and models are created). The CSV import has no Brand-Model field.
 
 ## Contrasts
 
@@ -47,4 +47,3 @@ source_count: 1
 ## Open Questions
 
 - Whether year / trim is ever modelled as a Brand-Model extension or only via variants / naming (verify).
-- Exact CSV / XML field mapping for bulk brand-model import (verify).

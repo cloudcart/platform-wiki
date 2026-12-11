@@ -7,7 +7,7 @@ aliases: ["Layout modules", "Layout settings", "Header layout", "Footer layout",
 tags: [design, modules, layout]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -30,7 +30,7 @@ The Layout tab on the Modules screen renders these four cards (only the ones the
 
 ## Sub-pages (in this cluster)
 
-- [[design-module-header-settings]] — `headerConfiguration` (`layout.header`) — header template picker, menu type, mobile menu type, sticky / transparent toggles.
+- [[design-module-header-settings]] — `headerConfiguration` (`layout.header`) — header template picker, menu type, mobile menu type, toggle-on-scroll / transparent switches.
 - [[design-module-footer-settings]] — `footerConfiguration` (`layout.footer`) — footer template picker + footer column count (theme-specific).
 - [[design-module-buttons-settings]] — `buttonsConfiguration` (`layout.button`) — border-radius (four corners) for every button on the storefront.
 - [[design-module-grid-settings]] — `gridConfiguration` (`layout.grid`) — product grid width, full-width toggle, desktop / mobile offsets.
@@ -44,7 +44,7 @@ The route is `/admin/storefront/widgets`; the Layout tab key is `layout`. Each c
 ## What the merchant can do here
 
 - Pick a header template from the image-preview select — image previews are theme-shipped.
-- Pick a menu type (dropdown / vertical menu / mega-menu / mega-menu click) + a mobile menu type (sidemenu / dropdown).
+- Pick a menu type (dropdown / vertical menu / mega-menu / mega-menu two / mega-menu click) + a mobile menu type (sidemenu / dropdown).
 - Pick a footer template — image-preview select identical to the header.
 - Adjust the global button corner-radius (per corner — top-left, top-right, bottom-left, bottom-right).
 - Adjust the product grid width (in `px`) or set it to full-width.
@@ -61,7 +61,7 @@ The route is `/admin/storefront/widgets`; the Layout tab key is `layout`. Each c
 
 This hub does not document fields directly — see the aspect that owns the field:
 
-- A field on the header template, menu type, or sticky / transparent header → [[design-module-header-settings]].
+- A field on the header template, menu type, or the header's scroll / transparent behaviour → [[design-module-header-settings]].
 - A field on the footer template or footer column count → [[design-module-footer-settings]].
 - A field on button border-radius → [[design-module-buttons-settings]].
 - A field on grid width or offset → [[design-module-grid-settings]].
@@ -70,8 +70,8 @@ This hub does not document fields directly — see the aspect that owns the fiel
 
 | Button | Action | Confirmation | Success message |
 |--------|--------|--------------|------------------|
-| **Save module** | Persists settings; regenerates storefront cache | None | *"Module successfully edited"* |
-| **Reset module** | Reverts to theme defaults | *"Are you sure you want to reset this module?"* | *"Module successfully reset"* |
+| **Save widget** | Persists settings; regenerates storefront cache | None | *"Widget successfully edited"* |
+| **Reset widget** | Reverts to theme defaults | *"Are you sure you want to reset this widget?"* | *"Widget successfully reset"* |
 | **Cancel** | Closes panel | None | — |
 
 ## Business rules

@@ -7,7 +7,7 @@ aliases: ["Gensoft", "Gensoft ERP", "Gensoft integration", "GenSoft", "enable di
 tags: [apps, erp, diagnostics, bulgaria]
 plan_gates: ["gensoft_total_products"]
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 4
 ---
 # Gensoft (ERP)
@@ -62,9 +62,9 @@ This app is gated by these plan-features (see [[plan-gates]], [[plan-vs-feature-
 | Mapping | Shape | What it controls |
 |---|---|---|
 | `gensoft_total_products` | Numeric (global cap) | App-specific cross-task cap on imported products. When the cap is hit, additional products are skipped on subsequent imports. |
-| `gensoft_update` | Feature flag | When enabled, all Gensoft order-related jobs route to the faster `system8` queue (prioritised order sync); otherwise the default queue. |
+| `gensoft_update` | Feature flag | Needed to save **Update in 10 minutes** on (the 10-minute product sweep); also routes all Gensoft order-related jobs to the faster `system8` queue. |
 
-No install-level access gate — the app can be installed on any plan, but the total-product cap and queue-priority feature apply during runtime. See [[plan-vs-feature-pack]] for downgrade rules.
+No install-level access gate — the app can be installed on any plan, but the total-product cap, the 10-minute sweep and the queue priority depend on the plan. See [[plan-vs-feature-pack]] for downgrade rules.
 
 ## Related
 

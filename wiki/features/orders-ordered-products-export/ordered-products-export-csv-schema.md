@@ -7,7 +7,7 @@ aliases: ["Ordered Products export columns", "Products by orders CSV columns", "
 tags: [orders, products, export, csv, schema, columns, suppliers]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -45,7 +45,11 @@ The merchant CANNOT add / remove / re-order columns from the export UI, choose X
 | **Single product price** | Per-unit price at order time. |
 | **Discounted price** | Per-unit price after applied discounts. |
 | **Product quantity** | Aggregated SUM of quantities across matching orders. |
-| **Total** | Line total (quantity × price). |
+| **Total** | **Product quantity** × **Single product price** (the price before discounts). |
+
+### VAT basis of the amounts
+
+The price columns are the product's price as copied onto the order line when the order was placed, which is the catalogue price as entered. They include VAT when the store's prices are entered with VAT and exclude it when they are entered without ([[tax-pricing-models]]); the export has no separate with-VAT / without-VAT column and does not convert.
 
 ### Suppliers-app columns (3 appended → 13 total)
 

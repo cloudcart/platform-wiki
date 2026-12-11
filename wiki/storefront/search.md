@@ -5,7 +5,7 @@ route_path: /search
 themes_using: [all]
 tags: [storefront, search, results, listing, autosuggest]
 created: 2026-06-08
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -21,22 +21,19 @@ Search results also feed **search analytics** when the Aura Search app is enable
 
 - **Route name**: `products.search`
 - **Route path**: `/search`
-- **Controller**: the search controller, the request handler
-- **Middleware**: `uuid_generate`, `subscriber_uuid`, `TSStatistic:search`. The controller adds an inline middleware that aborts with **403 + `X-Robots-Tag: noindex`** when the request is detected as a crawler (`isCrawlerRequest`) — search-result pages must not be indexed.
+- A crawler requesting the page gets **403** with `noindex`: search-result pages are not indexed.
 
 Query-string params:
 
 - `?query=...` (preferred) or `?q=...` (legacy alias). Both are normalised — trimmed and truncated to 200 characters.
-- All filter / sort / pagination params from [[products-list]] apply (`?page=`, `?sort=`, facet params, etc.).
-
+- All filter / sort / pagination params from [[products-list]] apply (`?page=`, `?order_by=`, facet params, etc.).
 
 ## How it loads
 
-1. The controller reads `?query` (or `?q`), trims it, and truncates to 200 chars.
-2. Calls the platform code to emit the search SEO meta.
-3. Calls `$this->loadProducts('search', ['search' => $searchQuery])` — the abstract listing pipeline runs the active search-engine driver with the query as the where-clause.
-4. If the query is non-empty, calls `logSearchAnalytics($query, $products->total)` — records the query + hit count for analytics.
-5. Returns the platform code — the same template as [[products-list]].
+1. The query is trimmed and cut to 200 characters; the search SEO meta is emitted.
+2. The listing pipeline runs the store's search engine with the query.
+3. A non-empty query is logged for analytics with its hit count (see Purpose).
+4. The page renders with the same template as [[products-list]].
 
 ## What the customer sees
 
@@ -46,14 +43,14 @@ The visible structure is identical to [[products-list]]:
 - **Page heading** — typically shows the query string and result count (depends on the products-or-bundles-title module setting).
 - **Sort dropdown** — hidden by default (relevance order); shown in every theme when Aura Search's **Show sort dropdown on the search results page** is on ([[apps-advanced-search-settings]]).
 - **Per-page dropdown** — shown.
-- **Filter sidebar** — shown, scoped to facets present in the matching products.
+- **Filter sidebar** — shown, scoped to facets present in the matching products, under the same Product Catalog Settings filter switches as other listings ([[design-module-product-filters-sidebar]]). Category characteristics appear only with Aura Search's **Show property filters on all listing pages** on ([[apps-advanced-search-settings]]); otherwise characteristic filters are on category pages only.
 - **Product grid** — paginated results. A product with variants shows the variant the search's words name, synonyms included: *бели обувки* shows the white variant's photo even when the main image is the black one (matching rule: [[headless-search]]).
 - **"No results" state** — when the query returns 0 products, the product-list module renders an empty-state message (translation strings under `sf.products.no_results.*`) (verify).
 
 ## Storefront behaviour
 
 - Same AJAX behaviour as [[products-list]] — filter / per-page / pagination changes swap content via AJAX.
-- Without the Aura Search sort dropdown (above), relevance order is fixed.
+- Without the Aura Search sort dropdown (above), the order is: relevance first, then in-stock products before sold-out ones, then the oldest product first (lowest product ID). The default sort saved in Product Catalog Settings (*Подреди по*) is not applied to search results; with out-of-stock products pushed to the end (`order_latest_out_of_stock`, [[design-module-product-filters-out-of-stock]]), sold-out products go last before anything else. Aura Search's ranking weights reorder within relevance ([[apps-advanced-search-settings]]).
 - Results keep their order for one visitor: near-equal products no longer swap places between page loads or repeat across pages (since 2026-11-05).
 - The search bar in the header (which appears on every page) is a separate module — see [[design-modules]] → Search module. Typing into it typically opens an **autosuggest** dropdown that calls `/ajax/search` (route `ajax.search`) for live suggestions and links each result either to the product detail page or to `/search?query=...` for the "see all results" link (verify per theme).
 
@@ -90,8 +87,7 @@ The visible structure is identical to [[products-list]]:
 
 ## Known issues / by-design vs bug
 
-- **By design**: crawlers (e.g., Googlebot) get 403 + `X-Robots-Tag: noindex` instead of the search page — search-result pages are intentionally excluded from indexing.
-- **By design**: the sort dropdown is hidden on `/search` and results are ranked by relevance, unless the merchant turns on Aura Search's **Show sort dropdown on the search results page**.
+- **By design**: crawlers (e.g., Googlebot) get 403 instead of the search page.
 - **By design**: query strings are truncated to 200 characters server-side — longer queries are silently shortened.
 - **By design**: the `?search=...` legacy param on `/products` 301-redirects to `/search?query=...` (handled by [[products-list]]'s controller).
 - **By design**: empty query (`/search` with no `?query=`) renders the page with zero results — does not 404 or redirect.
@@ -101,11 +97,8 @@ The visible structure is identical to [[products-list]]:
 
 - [[storefront-search-new]] — the **new (Liquid-engine) predictive search** for the same `/search` URL; this page is the legacy Smarty path.
 - [[headless-search]] — search on a headless (Nitrogen) storefront, through the Storefront API.
-- [[storefront-architecture]] — request lifecycle.
 - [[storefront-themes-catalog]] — per-theme search bar / autosuggest variations.
 - [[products-list]] — same template, full catalogue.
-- [[storefront-category]] — same template, category scope.
-- [[product-detail]] — destination of result click.
 - [[design-modules]] — search module + filter module configuration.
 - [[apps-advanced-search]] — the Aura Search app (synonyms, pinned products, ranking signals, analytics).
 - [[storefront-known-issues]] — cross-storefront issue register.

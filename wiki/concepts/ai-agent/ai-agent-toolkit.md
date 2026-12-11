@@ -5,7 +5,7 @@ aliases: ["CloudCart AI Toolkit", "ai-toolkit", "cloudcart-plugin", "CloudCart C
 tags: [ai, agent, cli, mcp, setup, developer, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-05
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -33,7 +33,7 @@ The **CloudCart AI Toolkit** is what an AI agent needs to work with a store. It 
 The agent asks which one fits before it installs anything:
 
 - **Manage my store** (the default, if the merchant is unsure): products, prices, stock, orders, customers, questions about the platform.
-- **Build or develop on my store**: all of the above plus the Storefront MCP, for a Nitrogen storefront or other custom work. It can be added later.
+- **Build or develop on my store**: all of the above plus the Storefront MCP, for a Nitrogen storefront or other custom work. It can be added later. The profile adds no access to the store: its reads and writes go through the same CLI sign-in and Admin GraphQL operations as the other profile. On a store that runs a ready-made theme it can change only what those operations offer, such as the store's custom CSS/JS ([[design-custom-assets]]), not the theme's own templates ([[nitrogen-vs-themes]]).
 
 ### The instruction for a Nitrogen storefront
 

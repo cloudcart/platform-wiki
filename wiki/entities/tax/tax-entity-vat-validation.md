@@ -5,7 +5,7 @@ aliases: ["VAT validation", "VIES", "HMRC VAT check", "APIS Trade Register", "B2
 tags: [entity, taxes, vat, validation, vies, hmrc, b2b]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -88,6 +88,9 @@ The validation result influences `isWithVat`:
 - **Valid VIES result + EU B2B sale + OSS off** → reverse charge applies; rule's `without_vat_reasons` text prints on the invoice; VAT amount on the line is zero.
 - **Valid VIES result + EU B2B sale + OSS ON** → OSS suppresses reverse-charge (see [[tax-oss-semantics]]); destination-country VAT-rule rate applies normally.
 - **Invalid / unreachable VAT validation** → reverse charge does NOT apply; the standard VAT rule fires as if the customer were a B2C buyer.
+- **`checkout_validate_company_vat` off** → no check runs, so the address has no result and VAT is charged, whatever company VAT number the customer typed.
+
+In full, for a store whose country is in the EU: a buyer in the store's own country always pays VAT; a buyer in another EU country goes without VAT only when the company VAT number starts with that country's prefix (`EL` for Greece), the check returned valid, and the applied VAT rule is not OSS-registered; a buyer outside the EU goes without VAT unless the rule is OSS-registered. A store outside the EU always charges VAT. No zero-rate VAT rule is needed: the valid result alone takes the VAT off.
 
 ## Reverse-charge configuration on the entity
 

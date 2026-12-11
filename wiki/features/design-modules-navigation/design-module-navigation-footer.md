@@ -7,7 +7,7 @@ aliases: ["Footer navigation module", "navigationFooter", "navigation.footer", "
 tags: [design, modules, navigation, footer, menu]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -36,7 +36,7 @@ The underlying module mapping is `navigation.footer`; the instance name is `navi
 
 Because the module has no Modules-screen card, the merchant configures it indirectly:
 
-- **Edit the menu items** in [[design-navigation]] (the `footer` tree) — same 4-level nesting and 12 link types as the main tree.
+- **Edit the menu items** in [[design-navigation]] (the `footer` tree) — same 4-level nesting and 12 link types as the main tree ([[design-navigation-item-types]]).
 - **Pick the footer template** in **Foot settings** (`footerConfiguration`) — determines the column layout the footer tree renders into.
 - **Optionally use sibling flat-link modules** ([[design-module-navigation-links]] instances `footerLinks1` / `footerLinks2` / `footerLinks3`) to fill EXTRA footer columns alongside this tree.
 
@@ -96,5 +96,4 @@ Themes that ship multi-column footers (construction, motivation-businessindustri
 
 ## Open questions
 
-- 📡 **Per-language footer links.** With `multylang` installed, the `footer` tree supports per-language captions via the language switcher in [[design-navigation]]. GraphQL-resolvable: query whether the `multylang` app is installed.
 - ⏸️ **Footer tree → column mapping.** Confirm per-theme whether the `footer` tree's top-level items become column headers or whether the tree is flattened into a single list.

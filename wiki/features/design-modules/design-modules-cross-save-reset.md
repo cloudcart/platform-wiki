@@ -3,11 +3,11 @@ type: feature
 nav_path: "Design → Modules → Cross-cutting → Save and reset"
 route_name: admin.storefront.widget_save
 route_path: /admin/storefront/widgets
-aliases: ["Save module", "Reset module", "Cancel module", "Module save pipeline", "Module reset pipeline", "Module validation", "Module restrictions", "widget_save", "widget_reset", "widget_load", "blog_panel"]
+aliases: ["Save widget", "Reset widget", "Save module", "Reset module", "Запази разширението", "Възобнови разширението", "Откажи", "Module save pipeline", "Module reset pipeline", "Module validation", "Module restrictions", "widget_save", "widget_reset", "widget_load", "blog_panel"]
 tags: [design, modules, save, reset, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,7 +17,7 @@ source_count: 2
 
 ## Purpose
 
-Three buttons control every module editor — **Save module**, **Reset module**, **Cancel**. This aspect documents the pipeline behind each one (validation, persistence, default restoration) plus the two supporting routes (`widget_load` for inline "+ Add" rows; `blog_panel` for the embedded blog-module picker).
+Three buttons control every module editor — **Save widget** (*Запази разширението*), **Reset widget** (*Възобнови разширението*) and **Cancel** (*Откажи*). This aspect documents the pipeline behind each one (validation, persistence, default restoration) plus the two supporting routes (`widget_load` for inline "+ Add" rows; `blog_panel` for the embedded blog-module picker).
 
 Use this aspect when investigating: *"my module save returned a field error"*, *"reset wiped settings I didn't want to lose"*, *"the + Add Banner button isn't appending a new row"*, *"how does the validation know which fields are allowed?"*.
 
@@ -38,35 +38,35 @@ Three buttons at the top of every module edit panel:
 
 | Button | Action | Confirmation | Success message |
 |--------|--------|--------------|------------------|
-| **Save module** | Persists the form input to the module's saved settings | None | *"Module successfully edited"* |
-| **Reset module** | Wipes the merchant's saved settings — the module reverts to the theme-shipped defaults | *"Are you sure you want to reset this module?"* | *"Module successfully reset"* |
-| **Cancel** | Closes the panel without saving | None | — |
+| **Save widget** / *Запази разширението* | Persists the form input to the module's saved settings | None | *"Widget successfully edited"* / *"Разширението е редактирано успешно"* |
+| **Reset widget** / *Възобнови разширението* | Wipes the merchant's saved settings — the module reverts to the theme-shipped defaults | *"Are you sure you want to reset this widget?"* / *"Сигурни ли сте, че искате да възобновите това разширение?"* | *"Widget successfully reset"* / *"Разширението е обновено успешно"* |
+| **Cancel** / *Откажи* | Closes the panel without saving | None | — |
 
 Additional in-form actions:
 
-- For modules with repeating rows (`extra.banner` banners, `navigation.links` link list), an inline **+ Add** button appends a new row by fetching a `widget_load` partial. The row is added to the form DOM; nothing is persisted until **Save module** is clicked.
+- For modules with repeating rows (`extra.banner` banners, `navigation.links` link list), an inline **+ Add** button appends a new row by fetching a `widget_load` partial. The row is added to the form DOM; nothing is persisted until **Save widget** is clicked.
 - For modules in the `blog` tab, an embedded "blog module picker" can be opened via the `blog_panel` route — used by the page-builder and a few admin areas that want the blog-module list without opening the full module grid.
 
 ## Settings & fields
 
 ### Save pipeline — per-type restriction validation
 
-When the merchant clicks **Save module**, the server validates the submitted POST body against the module type's declared restrictions:
+When the merchant clicks **Save widget**, the server validates the submitted POST body against the module type's declared restrictions:
 
 - Each module type declares a restriction map — a flat `key → validation-rule` dictionary.
 - Fields submitted but NOT in the restrictions map are **silently dropped** before persistence. A hand-crafted POST with extra keys cannot widen the stored JSON.
 - Remaining fields are validated against their rules. Validation errors are returned as field-level errors keyed by the form-input name, with array notation for nested fields (e.g., `banners[1][src]` for the banner-row image source).
-- On success the row is upserted into the per-instance storage (see [[design-modules-cross-storage]]), the per-site cache key is bumped (see [[design-modules-cross-cache-invalidation]]), and the success message *"Module successfully edited"* is returned.
+- On success the row is upserted into the per-instance storage (see [[design-modules-cross-storage]]), the per-site cache key is bumped (see [[design-modules-cross-cache-invalidation]]), and the success message *"Widget successfully edited"* is returned.
 
 ### Reset pipeline — defaults restored, no undo
 
-**Reset module** deletes the merchant's saved settings row for the instance:
+**Reset widget** deletes the merchant's saved settings row for the instance:
 
 - The module falls back to whatever the theme config declares as defaults.
 - For modules that expose a shared Configuration group (rare — typically the `productsRelated` family), reset also re-publishes that shared group with the module class's defaults. So on those modules reset is more than per-instance — it restores defaults at the global level too. (verify)
 - The per-site cache key is bumped (see [[design-modules-cross-cache-invalidation]]).
 - There is no "undo reset" — the merchant must re-enter their custom values.
-- The reset confirmation prompt reads: *"Are you sure you want to reset this module?"*.
+- The reset confirmation prompt reads: *"Are you sure you want to reset this widget?"*.
 
 ### Cancel — purely client-side
 

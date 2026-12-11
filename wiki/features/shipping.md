@@ -7,7 +7,7 @@ aliases: ["Shipping", "Couriers", "Courier integrations", "Shipping providers", 
 tags: [shipping, couriers, providers, directory, hub]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 # Shipping — courier integrations directory
@@ -38,6 +38,7 @@ This is a directory — it has no settings of its own. All shipping configuratio
 - [[apps-dpdbulgaria-speedy]] — DPD Bulgaria (Geopost network).
 - [[apps-pigeonexpress]] — Pigeon Express (address / office / locker).
 - [[apps-nextlevel]] — Next Level Delivery (address / office / locker, COD + insurance).
+- [[apps-evropat]] — Evropat (Bulgarian offices).
 - [[apps-dpdbulgaria-speedy-credentials|Speedy]] — the old Speedy app (v1) — **discontinued**: at checkout it shows nothing and switches itself off (→ DPD Bulgaria, "Speedy v2").
 - [[apps-rapido]] — Rapido — **discontinued** (→ DPD Bulgaria).
 
@@ -62,13 +63,16 @@ This is a directory — it has no settings of its own. All shipping configuratio
 - [[apps-mikmik]] — MikMik (Kosovo / Albania / North Macedonia).
 - [[apps-ntclogistics]] — NTC Logistics (Montenegro).
 - [[apps-albanian-courier]] — Albanian Courier (Albania).
-- [[apps-evropat]] — Evropat.
+
+### Hungary
+
+- [[apps-mpl]] — MPL (Magyar Posta); address / post office or PostaPont / parcel locker, with daily posting lists.
 
 ### International / pan-European
 
 - [[apps-dhl]] — DHL; worldwide parcel network.
 - [[apps-dhlexpress]] — DHL Express; premium time-definite international.
-- [[apps-gls]] — GLS; pan-European parcel network.
+- [[apps-gls]] — GLS; pan-European parcel network (address / ParcelShop / parcel locker).
 
 ### Locker-only
 

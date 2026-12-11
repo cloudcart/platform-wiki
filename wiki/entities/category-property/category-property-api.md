@@ -4,7 +4,7 @@ nav_path: "Entity → Category Property → JSON-API v2"
 aliases: ["Category Property API", "Property JSON-API v2", "Property programmatic access", "Property API side effects", "Property type-surface gap"]
 tags: [catalog, products, properties, api, json-api-v2, entity]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -32,7 +32,9 @@ How a [[category-property|Category Property]] is read, created, updated, or dele
 
 **Same side effects apply.** A POST / PATCH / DELETE through JSON-API v2 fires the same storefront search re-index and the `categories_properties.keys.v1` URL-handle cache invalidation as the admin Save. The re-index re-syncs every affected product to the storefront search engine; the cache invalidation refreshes the `url_handle → property_id` map used to parse storefront filter URLs.
 
-**Same validations enforce.** The **type-locked-after-create**, **delete-blocked-while-in-use**, **Range-must-be-all-numeric**, **191-character-name**, and **per-Property-unique-url_handle** validations all enforce on the API path too. The delete-in-use block returns the same HTTP 422 messages documented on [[category-property-business-rules]].
+**Validations on the API path.** The **type-locked-after-create**, **Range-must-be-all-numeric**, **191-character-name**, and **per-Property-unique-url_handle** validations enforce on the API path too.
+
+**Delete is not blocked on the JSON-API v2 path.** The in-use guard belongs to the admin panel only ([[category-property-business-rules]]). A JSON-API v2 `DELETE` of a Property removes it together with its option values, its category attachments and every product's value for it; a `DELETE` of a single option value removes it from every product that held it. There is no warning and no undo.
 
 **Type-surface gap worth noting.** The underlying table supports `checkbox`, `range`, `select`, and `radio` types, but the admin Vue wizard only exposes the first two. JSON-API v2 reads / writes all four — but new API-created properties should default to `checkbox` or `range` to match the admin edit surface; `select` and `radio` records lack a Vue management UI. See [[category-property-types]].
 

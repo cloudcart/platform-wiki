@@ -7,7 +7,7 @@ aliases: ["Staff management", "Staff", "Moderators", "Administrators", "Перс
 tags: [settings, staff, access, permissions]
 plan_gates: ["administrators"]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 15
 ---
 # Staff
@@ -16,7 +16,7 @@ source_count: 15
 
 Manages the people who can log into the admin panel of the store. There is exactly one **Administrator** (the store owner — the person who created the store on CloudCart) and any number of **Moderators** (subordinate staff with limited, per-section permissions). This is where the owner adds new Moderators, edits their profile and granular permissions, removes them, configures two-factor authentication, and — owner-only — force-signs-out everyone in case of suspected credential compromise.
 
-Creating a new Moderator is plan-gated, requires two-factor verification at the moment of creation, and emits an admin notification on success. Editing and deletion are constrained by role: the owner manages other accounts; a Moderator edits their own.
+Creating a new Moderator is plan-gated and emits an admin notification on success. Editing and deletion are constrained by role: the owner manages other accounts; a Moderator edits their own.
 
 ## Where to find it
 
@@ -29,7 +29,7 @@ Breadcrumb reads "Settings → Staff". URL: `/admin/settings/staff`.
 - See the full list of staff (owner + all moderators) with username, email, address, phone, and last-updated timestamp.
 - Sort the list by username, email, or last updated.
 - Click any row to edit the person's profile (everything except deleting the owner row).
-- (Owner only) Click **Add moderator** to create a new Moderator (opens a 2FA verification modal, then a profile form).
+- (Owner only) Click **Add moderator** to create a new Moderator.
 - Upload a profile avatar and change the password on the edit form for users they have permission to modify.
 - Configure authenticator-app two-factor authentication (QR setup) on your own account, in the Edit modal.
 - Edit a Moderator's granular per-section permissions (checkbox tree).
@@ -49,8 +49,6 @@ The screen has three interactive surfaces; full mechanics live in the aspect pag
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 7 aspect pages. The Assistant should drill into the aspect that matches the question.
-
 - [[settings-staff-roles-list]] — Administrator vs Moderator role types; the staff list table (columns, sorting, default sort); the `#user-<id>` deep link; only two role types exist in the platform.
 - [[settings-staff-create-moderator]] — Add Moderator three-step chain (2FA → Create modal → optional QR); plan-limit gating + upsell modal; one-time hash lifecycle (2 min / 60 min).
 - [[settings-staff-edit-profile]] — Edit modal sections; avatar upload constraints (250×250, 25 KB); change-password rules; validation caps; field-level edit restrictions (non-owner editing owner blocked).
@@ -66,7 +64,7 @@ This feature is split into 7 aspect pages. The Assistant should drill into the a
 - Edit the owner's profile if the current user is not the owner.
 - Promote a moderator to owner (no UI control; type is fixed at `moderator` on creation; ownership transfer requires CloudCart support).
 - Grant a moderator permissions that the current acting user does not themselves possess (see [[settings-staff-permissions-tree]]).
-- Skip 2FA when adding a new Moderator — gate enforced both client-side and server-side via a one-time hash.
+- Skip the one-time hash when adding a new Moderator — the server checks it on every create.
 
 ## Business rules (cross-cutting — details in aspects)
 
@@ -77,7 +75,7 @@ There is exactly one `type=owner` per store — created when the store was origi
 ### Moderator creation is gated by three sequential checks
 
 1. **Plan limit** — current staff count vs the `administrators` quota on the plan.
-2. **2FA** — the user must complete a 2FA challenge for the `create_moderator` action.
+2. **2FA** — a code for the `create_moderator` action, asked only where CloudCart's e-mail sign-in is on.
 3. **One-time hash** — the create step verifies a one-time hash before saving.
 
 Full mechanics on [[settings-staff-create-moderator]].
@@ -99,7 +97,7 @@ A moderator without the `settings.admins.all` permission cannot even open or lis
 
 ### No merchant-facing audit log
 
-No log of staff changes is kept, for the merchant or for support; the store's event log records staff sign-ins only. The four emails above, each sent to the person changed, are the only trace.
+No log of staff changes is kept, for the merchant or for support. CloudCart's own record of the store holds staff sign-ins only (time, address, browser, and whether it was the mobile app); no admin screen shows it. The four emails above, each sent to the person changed, are the only trace.
 
 ### Cache behavior
 
@@ -111,7 +109,7 @@ This feature is gated by these plan-features (see [[plan-gates]], [[plan-vs-feat
 
 | Mapping | Shape | What it controls |
 |---|---|---|
-| `administrators` | Numeric quota | How many staff seats (owner + moderators) the merchant's plan allows. The owner counts toward the cap. Plan downgrade does NOT auto-remove existing moderators — only NEW creates are blocked. Extendable via packs ([[plan-vs-feature-pack]]). |
+| `administrators` | Numeric quota | How many staff seats (owner + moderators) the merchant's plan allows. The owner counts toward the cap. Plan downgrade does NOT auto-remove existing moderators — only NEW creates are blocked. Extendable via packs ([[plan-vs-feature-pack]]). The screen shows no used / allowed counter: the limit surfaces only as the upsell modal when **Add moderator** is clicked with every seat taken. |
 
 A second plan-conditional carve-out: the `backups` permission node is removed from the permissions tree when the merchant's plan doesn't enable `backups` — see [[settings-staff-permissions-tree]] and [[settings-backups]].
 

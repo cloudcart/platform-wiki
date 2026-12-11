@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay save card", "CloudCart Pay saved card", "CloudCart Pay 
 tags: [paymentproviders, payment-providers, cloudcart-pay, saved-cards]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-10-06
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -42,16 +42,18 @@ A store that has never saved this setting behaves as if it were on.
 
 Saving works only for customers signed in to their account. A guest checkout never saves a card, whatever the switch says.
 
-When the switch is on, the card form lets a signed-in customer save the card while paying. A card saved this way can also be charged later without the customer present, which is what subscription renewals need.
+When the switch is on, every card payment a signed-in customer makes in the card form (inline, popup or payment page) saves the card, together with the permission to charge it later without the customer present, which is what subscription renewals need. The card form shows no save tick box: CloudCart Pay hides it because the payment already asks for the card to be kept.
+
+An Apple Pay or Google Pay payment made in the card form is saved the same way. An **express** button payment saves the card only when the order holds a selling-plan product ([[cloudcart-pay-express-checkout]]); otherwise nothing is saved, also when the order is placed on an existing account through the wallet e-mail.
 
 ### Paying with and removing a saved card
 
-The saved cards are kept by CloudCart Pay; the store keeps only the link to the customer. They are listed live at checkout.
+The saved cards are kept by CloudCart Pay; the store keeps only the link to the customer. They are listed live at checkout, as CloudCart Pay returns them: the store does not merge two entries for the same card. They are offered only while **Save Customer Card** is on: switched off, the cards already saved are no longer shown at checkout (they are not deleted, and reappear if the switch is turned back on). A cart holding a selling-plan product is the exception: its card form still offers them.
 
-- **Inline card form (default):** saved cards are offered inside the card form. Below it, **Manage saved cards** (Управление на запазените карти) opens the list of cards, each with **Delete**. After a card is deleted the form reloads without it.
+- **Inline card form (default):** saved cards are offered, and one is picked or a new card typed, inside the card form, which is CloudCart Pay's own secure frame. Below it, **Manage saved cards** (Управление на запазените карти) opens the list of cards, each with **Delete**. After a card is deleted the form reloads without it.
 - **Popup window:** the payment step shows the saved cards with the texts *"You can remove a saved card from this list at any time."* and *"The card to pay with is selected after clicking the complete order button."*, each card with **Delete**. The card itself is picked inside the popup.
 
-Deleting asks for confirmation and removes the card at CloudCart Pay. A customer can delete only their own cards.
+Deleting asks for confirmation and removes the card at CloudCart Pay. A customer can delete only their own cards. Saved cards are seen and removed only in the checkout's payment step; the storefront customer account has no saved-cards section.
 
 ### Subscriptions always save the card
 
@@ -74,4 +76,4 @@ Saved cards belong to the connected account they were saved under. If the store 
 
 ## Open questions
 
-- Whether a customer can see or remove CloudCart Pay saved cards from their storefront account page as well as at checkout.
+- None.

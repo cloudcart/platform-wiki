@@ -5,7 +5,7 @@ route_path: /restore-abandoned/{code}/{source}/{discount_code?}
 themes_using: [all]
 tags: [storefront, abandoned-cart, recovery, marketing, discount]
 created: 2026-06-08
-updated: 2026-06-08
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -13,9 +13,7 @@ source_count: 4
 
 ## Purpose
 
-The landing URL the abandoned-cart recovery system emails to customers once their cart is classified as abandoned. Clicking the link **restores the abandoned cart into the customer's current session** (merging with any cart they already have), **optionally applies a recovery discount code**, **tags the restoration source** for attribution, and **redirects to `/cart`** so the customer continues checking out as if they'd never left.
-
-This is the single mechanism behind every recovery touch — recovery emails (and SMS / push where configured) link here.
+The landing URL the abandoned-cart recovery system emails to customers once their cart is classified as abandoned. Clicking the link **restores the abandoned cart into the customer's current session** (merging with any cart they already have), **optionally applies a recovery discount code**, **tags the restoration source** for attribution, and **redirects to `/cart`** so the customer continues checking out as if they'd never left. Every recovery email links here.
 
 ## URL & route
 
@@ -26,7 +24,7 @@ This is the single mechanism behind every recovery touch — recovery emails (an
 URL parameters:
 
 - **`{code}`** — the abandoned cart's recovery lookup key, generated when the cart is classified as abandoned ([[abandoned-cart-recovery]]).
-- **`{source}`** — free-form attribution string for the recovery channel. Conventionally `email-1` / `email-2` / `email-3` (position in the sequence), `sms`, `push`, `recover-link` (manual). Stored on the cart as `restore_source`.
+- **`{source}`** — free-form attribution string for the recovery channel. The platform's recovery email uses `email`; a link carrying another value stores that value as it is. Stored on the cart as `restore_source`.
 - **`{discount_code}`** (optional) — a code applied automatically for incentive campaigns ("Come back and get 10% off"); applied as a discount-code or a discount-container-code depending on which it matches.
 
 ## How it loads
@@ -48,8 +46,8 @@ The page has **no template** — it is pure redirect logic. Verified flow:
 
 ## Storefront behaviour
 
-- **Additive merge, not replacement** — items already in the current cart are merged with the restored ones, not overwritten. The merge is idempotent (quantities coalesced), so repeat clicks don't bloat it.
-- **The abandoned cart is never deleted here** — the link can be clicked repeatedly (each re-merges), supporting retry / multi-device. Purging is handled by separate retention rules ([[abandoned-cart-recovery]]).
+- **Additive merge, not replacement** — the restored items are added to the current cart, not overwritten; a variant already there gets the quantities summed. Clicking in the browser that still holds the abandoned cart merges nothing (it is already the current cart); clicking again from another cart adds the items again.
+- **The abandoned cart is never deleted here** — the `{code}` is the cart's own key, the same in every send, so the link is reusable for as long as the cart exists. Purging is handled by separate retention rules ([[abandoned-cart-recovery]]).
 - **Address restoration is gated on customer match** — addresses restore only if the abandoned cart was owned by a customer AND the current session's customer matches; guests restore items only.
 - **Step restoration mirrors prior progress** — `shippingAddress` only if the cart is shippable AND a shipping address existed; `billingAddress` only if `has_billing_address` was set.
 - **URL discount overrides the cart-restored discount** — it is applied last.
@@ -61,24 +59,21 @@ The page has **no template** — it is pure redirect logic. Verified flow:
 
 ## Customisations available to the merchant
 
-- **Recovery email templates + sequence** — admin → Marketing → Abandoned-cart recovery → configure the copy, the email sequence and intervals (e.g. 1h / 24h / 72h), discount-code inclusion, and the `{source}` value per email. See [[abandoned-cart-recovery]].
-- **Recovery discount-code campaigns** — admin → Marketing → Discounts → create a code, bind it to the recovery flow; its value becomes the `{discount_code}` parameter.
-- **Channel beyond email** — apps (SMS, push) fire the same URL with their own `{source}`.
-
-The page has **no Theme Editor presence** because it has no UI; the customisation surface is the recovery campaign and the cart page the customer lands on.
+- **Recovery reminder** — one reminder per abandoned cart, switched on and timed (30, 45, 60, 90 or 180 minutes) at Settings → Cart and checkout → Abandoned cart reminder ([[settings-cart-abandoned-reminder]]); its wording is the `abandoned_restore_link` template in [[marketing-omnichannel-mails-list]]. The platform's own email puts `email` in the `{source}` segment.
+- **Recovery discount code** — create a code in Marketing → Discounts and write it into the abandoned-cart email template's link variable as `{$link:CODE}`; its value becomes the `{discount_code}` parameter ([[orders-abandoned-auto-recovery]]).
 
 ## Theme variations
 
-None — the URL has no template. Whichever theme is active, the customer is redirected to that theme's cart.
+None: the URL has no template and no Theme Editor presence; the customer is redirected to the active theme's cart.
 
 ## Known issues / by-design vs bug
 
-- **Silent fallback to empty cart** — every failure path (missing/expired recovery code, cart already converted to an order, cart purged by retention, transaction error) drops the customer on a fresh `/cart/{newKey}` with no message. "I clicked the link but my cart is empty" tickets usually land here. By design (avoids leaking abandoned-cart state) but support-confusing.
-- **Multi-use link affects analytics** — repeat clicks re-merge harmlessly, but each re-sets `restore_source` and `abandoned = true`, so a cart can read as restored repeatedly.
+- **Silent fallback to empty cart** — every failure path (missing/expired recovery code, cart already converted to an order, cart purged by retention, transaction error) drops the customer on a fresh `/cart/{newKey}` with no message.
+- **Multi-use link affects analytics** — each click re-sets `restore_source` and `abandoned = true`, so a cart can read as restored repeatedly.
 - **Guests get no address recovery** — gated on customer match, so a returning guest always starts at the shipping-address step (no stable identity to bind addresses to). By design.
 - **No crawler guard** — a bot indexing a recovery email could trigger restoration. Recovery URLs should be `nofollow` from the email side. (verify whether the recovery-email templates apply `nofollow`.)
 - **Discount code is publicly visible** — anyone with the link sees `{discount_code}`; a forwarded email hands it to a friend. By design — a recovery incentive, not user-locked.
-- **Exceptions are silently swallowed** — no message and no log on transaction failure, so "I clicked and nothing happened" can't be traced without replaying the URL. (verify whether the silent fallback writes anywhere.)
+- **Exceptions are silently swallowed** — no message and no log on transaction failure, so "I clicked and nothing happened" can't be traced without replaying the URL.
 - **Container-code vs discount-code** — a code that doesn't match a discount is stored as a "discount container code" (the same dual-path as the cart/checkout discount submit, see [[discount-stacking]]). Whether it reduces the total depends on cart contents (e.g. minimum-spend rules), so "Discount applied" can show with no reduction.
 
 ## Related
@@ -94,6 +89,4 @@ None — the URL has no template. Whichever theme is active, the customer is red
 
 ## Open questions
 
-- Whether the `{code}` can be rotated (single-use vs reusable). This page never rotates it; does the email trigger? (verify)
-- The canonical list of `{source}` strings used by the platform's own recovery sequence. (verify)
 - Whether SMS / push channels use this exact URL or a different short-link. (verify)

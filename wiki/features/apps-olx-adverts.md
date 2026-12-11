@@ -7,7 +7,7 @@ aliases: ["OLX Adverts", "OLX live listings", "OLX adverts download"]
 tags: [apps, olx, marketplace, adverts, live-listings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-11
+updated: 2026-12-11
 source_count: 2
 ---
 # OLX → Adverts
@@ -68,7 +68,12 @@ Each OLX advert record returns: OLX advert ID, title, description, price, catego
 
 ### Status values (surfaced 1:1 from OLX)
 
-`new` / `active` / `limited` / `outdated` / `unconfirmed` / `unpaid` / `moderated` / `blocked` / `disabled` / `removed_by_user` / `removed_by_moderator`. An advert that no longer exists on OLX (deleted there) shows as `removed`.
+`new` / `active` / `limited` / `outdated` / `unconfirmed` / `unpaid` / `moderated` / `blocked` / `disabled` / `removed_by_user` / `removed_by_moderator`, shown as **New**, **Active**, **Limited**, **Outdated**, **Unconfirmed**, **Unpaid**, **Moderation**, **Blocked**, **Disabled**, **Removed by user**, **Removed by moderator**. An advert that no longer exists on OLX (deleted there) shows as `removed`.
+
+- **Active** is the only status in which OLX shows the advert. Every other status means OLX holds the advert but is not showing it; CloudCart's data still reaches it and becomes visible once OLX publishes it. These statuses are set by OLX, and what clears them (paying, raising the account's category limit, confirming, waiting for moderation) is done in the merchant's OLX account.
+- **Limited** — the OLX account's limit for that category has been reached (the app's Bulgarian string: *Достигнат лимит за категория*).
+- **Outdated** — the advert's validity has ended (*Изтекла*); its date is in **Valid until**.
+- Neither Sync nor a re-publish from CloudCart changes a status; the **Activate the ad on OLX** switch on the Products tab sends OLX's activate command, which OLX may accept or refuse ([[apps-olx-products-sync]]).
 
 ### Pagination
 
@@ -102,7 +107,7 @@ When the merchant triggers **Sync** on an advert, the platform re-formats the cu
 
 ### Sync can re-map the category from OLX
 
-During Sync the platform first reads the advert's **current OLX category**, formats the push using that OLX category (not the CloudCart category mapping), and if it differs, updates the CloudCart record's category to match. This silent category re-sync is unique to the Adverts tab.
+During Sync the platform first reads the advert's **current OLX category**, formats the push using that OLX category (not the CloudCart category mapping), and if it differs, updates the local OLX advert record's category to match. The CloudCart product's own category is not changed.
 
 ### Deleted-on-OLX adverts show as `removed` and are not auto-cleaned
 

@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Abandoned"
 route_name: admin.abandoned.list
 route_path: /admin/abandoned
-aliases: ["Abandoned carts", "Abandoned orders", "Cart recovery", "Abandoned cart list", "Изоставени поръчки", "Изоставени колички"]
+aliases: ["Abandoned carts", "Abandoned orders", "Незавършени", "Незавършени поръчки", "Cart recovery", "Abandoned cart list", "Изоставени поръчки", "Изоставени колички"]
 tags: [orders, abandoned, cart-recovery, smarty]
 plan_gates: ["abandoned_orders", "abandoned_orders_info", "abandoned_notification"]
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 10
 ---
 
@@ -18,6 +18,8 @@ source_count: 10
 The **abandoned-cart list** — shows shopping carts where a customer (or identified email subscriber) added products, stayed inactive past the recovery threshold, but did NOT place an order. The merchant uses this page to manually send the customer a **restore link** encouraging them to return and complete checkout.
 
 This page complements the automated abandoned-cart recovery email flow — the merchant can send the recovery link on demand (for VIP customers, or as a manual nudge) instead of relying solely on the scheduled email that runs every 3 minutes. See [[orders-abandoned-auto-recovery]] for the scheduled flow.
+
+In the sidebar the item is **Orders → Abandoned** (BG **Поръчки → Незавършени**); the page title is **Abandoned Orders** (BG **Незавършени поръчки**). Bulgarian column and button labels are on [[orders-abandoned-list-view]].
 
 When the store has zero abandoned carts, the page shows a dedicated empty-state screen — see [[orders-abandoned-list-view]].
 
@@ -80,7 +82,7 @@ Three plan-features control this cluster (see [[plan-gates]] / [[plan-vs-feature
 | `abandoned_orders_info` | Boolean (dashboard tile) | Controls the abandoned-orders dashboard tile only — does NOT affect this list. |
 | `abandoned_notification` | Numeric cap (sends per plan year) | Blocks the per-cart Send action and the auto-job once the counter hits the cap; the 12-hourly plan check then switches **Abandoned cart reminder** off until the merchant turns it on again. |
 
-Plus the `test_mail` plan feature gates the per-cart Send button on the detail view and acts as a store-wide outbound-email suppression. Full details — including the disabled-state landing template and counter persistence semantics — on [[orders-abandoned-plan-gates]].
+Plus the `test_mail` plan feature: without it the per-cart Send button on the detail view is disabled, and customer emails reach only the store's own email address. Full details — including the disabled-state landing template and counter persistence semantics — on [[orders-abandoned-plan-gates]].
 
 ## Related
 

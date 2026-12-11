@@ -5,7 +5,7 @@ aliases: ["COD availability at checkout", "COD missing at checkout", "10000 BGN 
 tags: [shipping, couriers, providers, payments, cod, checkout, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -15,7 +15,7 @@ source_count: 2
 
 ## Definition
 
-Whether a courier offers cash on delivery at checkout is decided by four gates: the currency-aware COD cap (plus any per-courier lower cap), the courier's own "Activate cash on delivery" toggle, the COD-only-store filter, and the carrier-side validation of the configured COD account. Each fails silently. This page holds those gates and the "COD missing at checkout" checklist.
+Whether a courier offers cash on delivery at checkout is decided by four gates: the currency-aware COD cap (plus any per-courier lower cap), the courier's own "Enable cash on delivery" toggle, the COD-only-store filter, and the carrier-side validation of the configured COD account. Each fails silently. This page holds those gates and the "COD missing at checkout" checklist.
 
 ## Scope
 
@@ -45,7 +45,7 @@ For **any other currency**, no platform-side cap applies (an "unlimited" sentine
 
 ### The per-provider COD toggle (`cd`)
 
-**Every carrier integration has its own "Activate cash on delivery" toggle.** A courier reports COD support only when its contract allows COD, the merchant has turned the **`cd`** toggle ON in *that* courier's settings (EuShipment / Sendcloud store it as `settings.cod`), AND the order is within the COD cap. Toggle OFF → no COD for that courier even if the contract allows it. Identical across all couriers (Econt, Speedy, DPD, Sameday, GLS, BoxNow, …).
+**Every carrier integration has its own "Enable cash on delivery" toggle.** A courier reports COD support only when its contract allows COD, the merchant has turned the **`cd`** toggle ON in *that* courier's settings (EuShipment / Sendcloud store it as `settings.cod`), AND the order is within the COD cap. Toggle OFF → no COD for that courier even if the contract allows it. Identical across all couriers (Econt, Speedy, DPD, Sameday, GLS, BoxNow, …).
 
 ### A COD-only store hides every non-COD method at checkout
 
@@ -55,7 +55,7 @@ When the store's **only** payment provider is Cash on delivery, checkout keeps o
 
 Econt and Speedy verify the configured COD account against the merchant's registered carrier-side clients before each quote. If the account number is invalid, expired, or doesn't match the carrier credentials, the COD option is **silently dropped at checkout** — the customer never sees it. This is intentional: better to lose a sale than to ship goods the carrier won't collect cash for. (verify — exact silent-drop behaviour for non-BG carriers.)
 
-For "COD missing at checkout" support tickets, the answer is almost always one of: (a) cart total above 10,000 BGN in a BGN store, (b) COD account number not configured or invalid, (c) carrier didn't return a COD-capable rate for the destination, (d) Cart Rules ([[apps-cart-rules]]) explicitly hide the COD option for this cart, or (e) the courier's own **"Activate cash on delivery" (`cd`) toggle is OFF**. Note the knock-on effect of (e): if COD is the store's *only* payment method, a courier with its COD toggle off does not just lose COD — it disappears from checkout **entirely** (see "A COD-only store hides every non-COD method" above).
+For "COD missing at checkout" support tickets, the answer is almost always one of: (a) cart total above 10,000 BGN in a BGN store, (b) COD account number not configured or invalid, (c) carrier didn't return a COD-capable rate for the destination, or (d) the courier's own **"Enable cash on delivery" (`cd`) toggle is OFF**. Note the knock-on effect of (d): if COD is the store's *only* payment method, a courier with its COD toggle off does not just lose COD — it disappears from checkout **entirely** (see "A COD-only store hides every non-COD method" above).
 
 ## Related
 
@@ -64,7 +64,6 @@ For "COD missing at checkout" support tickets, the answer is almost always one o
 - [[shipping-calc-cascade]] — Step 6 special case (COD-only store).
 - [[shipping-calc-cod-surcharge]] — the cap from the shipping-calculation side.
 - [[multi-currency]] — currency rules that make the 10,000 BGN cap currency-aware.
-- [[apps-cart-rules]] — Cart Rules can hide the COD option.
 - [[apps-boxnow|BoxNow]] / [[apps-econt]] / [[apps-dpdbulgaria-speedy|Speedy]] — couriers named above.
 
 ## Open Questions

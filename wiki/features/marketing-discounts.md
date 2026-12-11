@@ -7,30 +7,28 @@ aliases: ["Discounts", "Promo codes", "Coupons", "Coupon codes", "Sales", "Promo
 tags: [marketing, discounts, coupons, promo-codes, promotions]
 plan_gates: ["total_discounts", "discount_global", "discount_fixed", "discount_coupon", "discount_quantity", "discount_banner", "discount-code-pro", "discount-code-pro-generator"]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 8
 ---
 # Discounts
 
 ## Purpose
 
-The **Discounts** page is the merchant's main promotions toolbox — a catalogue of discount **types** that cover virtually every promotion model an online store needs. Compared to the more flexible [[apps-cart-rules]] (composable trigger + action engine), Discounts are simpler **single-condition** rules — one type, one target, one threshold — but cover the most common 80 % of merchant promotions: holiday sales, customer rewards, inventory liquidation, volume incentives, and flash sales.
-
-This page is the **hub** for the Discounts area: per-type pages (create-form fields, save-time validation, a worked example) and cross-cutting aspect pages are listed below.
+The **Discounts** page is the merchant's main promotions toolbox — a catalogue of discount **types** that cover virtually every promotion model an online store needs. Compared to [[apps-cart-rules]] (a composable trigger + action engine), Discounts are simpler **single-condition** rules — one type, one target, one threshold.
 
 ## Where to find it
 
-**Sidebar → Marketing → Discounts.** The breadcrumb reads "Marketing → Discounts". The route is `/admin/marketing/discounts` (modern Vue UI). The old address `/admin/discounts/` redirects permanently to it; the legacy Smarty discount pages were removed on 2026-10-21.
+**Sidebar → Marketing → Discounts.** The route is `/admin/marketing/discounts` (modern Vue UI). The old address `/admin/discounts/` redirects permanently to it; the legacy Smarty discount pages were removed on 2026-10-21.
 
 ## What the merchant can do here
 
 From the list view:
 
-- See every discount with name, type, code, date window, uses-count, max-uses limit, and active status. **Uses** on a plain code with uses above 0 opens `/admin/orders?filters[discountCode]=<code>` in a new tab. A barcode-prefix code shows a display form with no copy action.
+- See every discount with its name, action, date window, uses, limit and active status ([[discounts-list-view]]). **Uses** on a plain code with uses above 0 opens `/admin/orders?filters[discountCode]=<code>` in a new tab.
 - **+ Add discount** — opens the **type-picker modal** (cards listed below); picking a card opens its create form. Only the **Discount code** (PRO) card can show an upgrade panel (*"To create a discount code, you need to upgrade your plan."*); the other cards always open their form.
-- Toggle a discount **active / inactive** with the row switch. The change takes effect immediately, any number of times (see [[discounts-lifecycle]]). The switch is locked on discounts created by integrations.
+- Toggle a discount **active / inactive** with the row switch. The change takes effect immediately, any number of times (see [[discounts-lifecycle]]). The switch is greyed out on the **Default Fixed Discount**; the bulk status actions still switch it.
 - Bulk-toggle status or bulk-delete via the table action bar.
-- Filter / sort by type (**Quantity discount** among them), code, date window (**Exactly**, before, after), uses, active state, etc.
+- Search by name or code, filter (type, code, dates, uses, active state and more) and sort. The list opens unfiltered, newest first, 25 rows per page; filters live in the address only, and every discount is listed, scheduled and expired included — see [[discounts-list-view]].
 - Drill into per-type sub-pages — Code management ([[marketing-discounts-code-pro]]), Container codes ([[marketing-discounts-codes]]), per-product overrides ([[marketing-discounts-products]]).
 
 Things the merchant CANNOT do:
@@ -57,9 +55,11 @@ The **+ Add discount** modal offers **10 cards, in this order**: the first opens
 
 Behaviour that applies uniformly across every discount type:
 
+- [[discounts-list-view]] — the list: columns, search, filters, sort, default view, finding a discount.
 - [[discounts-lifecycle]] — `active`, date window, "No expiration", hourly auto-disable, immediate status switch, counted statuses.
 - [[discounts-eligibility]] — customer-group / geo-zone / guest gating, `maxused_user`, `code_apply` stacking, `apply_regular_price`, `force_save`, resolution order.
-- [[discounts-storefront-display]] — per-product attachment regen, cache invalidation, strikethrough, countdown timer / popup, smart-collection refresh.
+- [[discounts-storefront-display]] — per-product attachment regen, cache invalidation, strikethrough, smart-collection refresh.
+- [[discounts-badge-and-countdown]] — badge amount and number format, the SALE ribbon, the listing and product-page countdown.
 - [[discounts-audit-trail]] — webhooks, per-order discount rows, `uses` mechanics, no internal audit log.
 - [[discounts-known-issues]] — Countdown, Quantity per product, strict-greater rules, code lookup, JSON-API 5-type allowlist + HTTP 402.
 
@@ -68,14 +68,13 @@ Behaviour that applies uniformly across every discount type:
 - [[marketing-discounts-type-cards]] — the 10 **+ Add discount** cards: what each targets and how its amount applies.
 - [[marketing-discounts-plan-gates]] — plan counters per kind of discount and when they are checked.
 - [[marketing-discounts-routes-and-api]] — sub-screen routes, staff-only backend endpoints, JSON-API v2 / GraphQL paths.
+- [[discounts-admin-graphql]] — the Admin GraphQL API: amounts in whole units, what a write checks, updates keep unsent fields, Fixed and variant sale prices.
 
 ## Sub-screens (routes)
 
 Create is `/admin/marketing/discounts/create/:type` and edit `/admin/marketing/discounts/edit/:id`; the other sub-screen addresses (Fixed products, Code PRO, Container codes) and the backend endpoints are on [[marketing-discounts-routes-and-api]].
 
 ## Settings & fields
-
-The hub adds no fields; they are documented on the per-type and aspect pages:
 
 - Scheduling fields (`date_start`, `date_end`, `max_uses`, timer switches) → [[discounts-lifecycle]].
 - Eligibility / stacking fields (`customer_groups[]`, `geo_zone_id`, `only_customer`, `maxused_user`, `code_apply`, `apply_regular_price`, `force_save`) → [[discounts-eligibility]].
@@ -85,21 +84,20 @@ The hub adds no fields; they are documented on the per-type and aspect pages:
 
 ## Business rules
 
-All cross-cutting rules live on the aspect pages:
-
 - **Active = `active=yes` AND in date window AND `max_uses > uses`** → [[discounts-lifecycle]].
 - **Customer-group / region / guest gating; `code_apply` stacking; ONE no-code `order_over` winner (highest threshold passed); Cart Rules run after line-level discounts and before order-level discounts** → [[discounts-eligibility]] / [[discounts-eligibility-stacking]].
-- **Per-product attachment regen + cache invalidation + countdown rendering** → [[discounts-storefront-display]].
+- **Per-product attachment regen + cache invalidation** → [[discounts-storefront-display]]; badge and countdown rendering → [[discounts-badge-and-countdown]].
 - **`discount.created` / `discount.updated` / `discount.deleted` webhooks; no internal audit log** → [[discounts-audit-trail]].
+- **Staff access:** a Moderator needs **Marketing** (**Маркетинг**) or its **Discounts** (**Отстъпки**) row; it opens the list, create and edit alike. Without either, **Discounts** is missing from the sidebar and the list, create and save requests are refused with *"Forbidden! You do not have permission to access this page."* The **Customer groups** picker also needs a Customers row → [[percent-discount-editor]].
 - **Edge cases (Countdown, Quantity per product, strict-greater `order_over`, code lookup, JSON-API 5-type allowlist + HTTP 402)** → [[discounts-known-issues]].
 
 ## Plan gates
 
-Plan counters limit how many discounts of each kind the store has ("used / limit" in the panel); the check runs on every path on create and when an edit changes the kind. Counters per kind, the answers at the limit (admin HTTP 403, JSON-API v2 HTTP 402) and code-generation caps: [[marketing-discounts-plan-gates]]. Model: [[plan-gates]], [[plan-vs-feature-pack]], [[plan-features]].
+Plan counters limit how many discounts of each kind the store has, checked on every path when a discount is saved: [[marketing-discounts-plan-gates]].
 
 ## Programmatic access
 
-Discounts can be driven via [[json-api-v2]] ([[api-discounts]] and related resources) for 5 types; Quantity and Countdown are created in the admin panel or through the Admin GraphQL API. Saving sends the same webhooks as the form. Detail: [[marketing-discounts-routes-and-api]].
+[[json-api-v2]] covers 5 types; Quantity and Countdown only the admin and the Admin GraphQL API: [[marketing-discounts-routes-and-api]].
 
 ## Related
 
@@ -117,7 +115,6 @@ Discounts can be driven via [[json-api-v2]] ([[api-discounts]] and related resou
 - [[customers-custom-groups]] — `customer_groups[]` restriction.
 - [[geo-zone]] — `geo_zone_id` restriction.
 - [[settings-hooks]] — discount webhooks.
-- [[settings-statuses]] — `discounts_used_statuses` setting.
 - [[analytics-top-order-discounts]] / [[analytics-top-order-product-discounts]] — analytics dashboards.
 - [[marketing-segments]] — segment conditions reference discount usage.
 - [[marketing-campaigns]] — campaigns can include dynamic-code replacements via PRO codes.

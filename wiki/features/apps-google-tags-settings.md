@@ -7,7 +7,7 @@ aliases: ["Google Tag Manager Settings", "GTM settings", "GTM container config"]
 tags: [apps, google, tag-manager, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 # Google Tag Manager → Settings
@@ -28,7 +28,7 @@ The Vue Settings UI exposes a SINGLE field:
 
 | Field | Notes |
 |---|---|
-| **GTM Container ID** (`code`) | Text input labelled *"Insert the code provided by Google Tag Manager"*, placeholder `GTM-XXXXXXX` from tagmanager.google.com. Validated against `/GTM-[0-9A-Z]{5,}/i`. |
+| **GTM Container ID** (`code`) | Text input labelled *"Insert the code provided by Google Tag Manager"* (BG: *GTM Code*), placeholder `GTM-XXXXXXX` from tagmanager.google.com. Validated against `/GTM-[0-9A-Z]{5,}/i`. |
 
 There is **NO** Server-side GTM URL field, ecommerce-event toggle, customer-identifier toggle, or order-metadata toggle here — the data layer emission is governed by [[apps-datalayer]] separately.
 
@@ -46,11 +46,9 @@ Per [[apps-google-tags]] Manager:
 
 ### Container snippet injection
 
-When the container ID is configured + the app is active, CloudCart injects:
-- The GTM `<script>` snippet in `<head>`.
-- The GTM `<noscript>` fallback at the start of `<body>`.
-
-These are the standard GTM bootstrap requirements.
+When the container ID is configured + the app is active:
+- The shared apps JS file, referenced from `<head>`, loads the container (`gtm.js`) asynchronously once the Performance cookie group counts as accepted ([[apps-google-tags]]).
+- The GTM `<noscript>` fallback sits at the start of `<body>`.
 
 ### Data layer pushes
 
@@ -90,17 +88,17 @@ The variables available in the data layer are NOT configured on this Settings pa
 
 ### GTM Preview Mode works out of the box
 
-There is no special toggle for GTM Preview Mode here. Because CloudCart injects the standard GTM `<script>` / `<noscript>` snippets unchanged, GTM's Preview Mode (`?gtm_debug=...`) functions normally on a CloudCart storefront — the merchant enables Preview from inside tagmanager.google.com and navigates to their storefront URL.
+There is no special toggle for GTM Preview Mode here. Because CloudCart loads the standard `gtm.js` with the container ID unchanged, GTM's Preview Mode (`?gtm_debug=...`) functions normally on a CloudCart storefront — the merchant enables Preview from inside tagmanager.google.com and navigates to their storefront URL.
 
 ### Settings save → JS rebuild
 
 Saving a new GTM container ID triggers a rebuild of the shared `cc_applications_config.js` on S3 (because the Google Tags manager implements `AppJsRegenerate`). Its address carries a version stamp written into the page HTML, so signed-in visitors get the new file on the next page load and guests once their cached page copy expires (up to 20 minutes, [[storefront-arch-caching-invalidation]]).
 
-### Wiki note: no "Server-side GTM URL" field exists
+### No server-side container address
 
-This page's earlier table mentions a "Server-side GTM URL" field; verified against backend, that field does NOT exist — the only saveable setting is the GTM container ID. Server-side GTM routing is handled inside the merchant's own GTM container configuration.
+There is no field for a server-side GTM address: the only saveable setting is the container ID. The container is always loaded in the shopper's browser from `www.googletagmanager.com`, and the store sends no events to a server-side container itself; the data layer exists only in the browser ([[apps-datalayer]]). Where the container's own tags send their data is set inside the GTM container.
 
-### Wiki note: no "Push ecommerce events" / "Include customer identifiers" toggles on this page
+### No "Push ecommerce events" / "Include customer identifiers" toggles
 
 Those toggles don't exist as saveable fields, and the data layer pushes have no switch anywhere: they are part of every storefront page.
 

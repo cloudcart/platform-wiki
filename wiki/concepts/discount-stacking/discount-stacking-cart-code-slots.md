@@ -5,7 +5,7 @@ aliases: ["discount_code slot", "discount_container_code slot", "Cart code mutua
 tags: [marketing, discounts, stacking, container-codes, cart, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -64,7 +64,7 @@ Container codes are **one store-wide pool, attached to no Container**. All activ
 
 An order does not use a code up: it stays reusable until turned off or deleted. Turning a code off stops typing it.
 
-A cart that mixes `flat` and `percent` codes takes the `type` of the last code in the list for the whole Container total. A flat Container targeted at specific products gives no reduction.
+A cart that mixes `flat` and `percent` codes takes the `type` of the last code in the list for the whole Container total. A Container is percent in the admin form and the JSON-API v2; a flat one (saved through the Admin GraphQL API) targeted at specific products gives no reduction.
 
 ### One stand-alone code at a time
 

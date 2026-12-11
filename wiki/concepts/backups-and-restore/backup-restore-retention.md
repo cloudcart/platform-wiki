@@ -5,7 +5,7 @@ aliases: ["Backup retention window", "Backup retention pack", "Extend Period bac
 tags: [backups, ops, retention, storage, concepts]
 plan_gates: ["backups"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -79,7 +79,7 @@ The merchant's only interaction with the file is to click **Restore** on the [[s
 
 The merchant cannot download a raw backup file. There is no "export backup as ZIP / SQL / CSV" button anywhere on [[settings-backups]] or anywhere else in the admin. All restoration runs server-side; backups never leave CloudCart infrastructure.
 
-For a portable export of store data the merchant must use the platform's separate export pipeline (Products → Export, Orders → Export, Customers → Export) — NOT this system. Exports cover one entity type at a time, produce a downloadable CSV / XLSX file, and cannot be used to "restore" via [[settings-backups]].
+For a portable export of store data the merchant must use the platform's separate export pipeline (Orders → Export, Customers → Export) — NOT this system. Exports cover one entity type at a time, produce a downloadable CSV file, and cannot be used to "restore" via [[settings-backups]].
 
 ### Server column is informational only
 

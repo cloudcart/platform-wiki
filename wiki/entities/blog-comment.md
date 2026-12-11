@@ -4,7 +4,7 @@ nav_path: "Entity → Blog Comment"
 aliases: ["Blog Comment", "Comment", "Article comment", "Blog post comment", "Visitor comment", "Reader comment", "Коментар", "Коментар на статия", "Коментар в блога"]
 tags: [entity, blog, marketing, content, comments, moderation]
 created: 2026-05-24
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -51,7 +51,7 @@ This entity is split into 6 aspect pages, each covering one well-scoped slice. T
 - [[marketing-blog-comment]] — the master moderation queue. Filters, search, bulk actions, Manage modal, per-row delete. Primary admin surface for everything in this cluster.
 - [[marketing-blog-articles]] — inline "Comments (N)" link on each article row navigates to the comment queue pre-filtered by that article.
 - [[marketing-blog-category]] — the category's `comments` setting decides the initial status of comments on articles in this category — see [[blog-comment-moderation-policy]].
-- The storefront `/blog/<slug>` article page — comment module renders approved comments and (for logged-in authors) their own pending comments. The submission form posts to `POST /blog/article/create-comment/{article_id}`.
+- The storefront `/article/<slug>` article page — comment module renders approved comments and (for logged-in authors) their own pending comments. The submission form posts to `POST /blog/article/create-comment/{article_id}`.
 - Admin sidebar / dashboard — "%n comments pending for approval" badge linking to the queue.
 
 ## Related

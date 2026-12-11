@@ -7,7 +7,7 @@ aliases: ["DSK Bank settings", "DSK Bank fields", "DSK test credentials", "DSK l
 tags: [paymentproviders, payment-providers, dsk-bank, card-gateway, settings, bulgaria]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 1
 ---
 
@@ -28,7 +28,7 @@ Sidebar → **Payment Providers** → **DSK Bank** → the **Settings** tab (the
 - **Switch between Test and Live** environments using the **Mode** radio.
 - **Enter test credentials** — Test Username, Test Password, Test API Version (`2020` or `2022`), Test Currency (BGN / EUR / USD / RON).
 - **Enter live credentials** — Live Username, Live Password, Live API Version, Live Currency.
-- **Configure standard payment-method options** shared with all providers: Logo / Title / Description, Min / Max amount, optional Discount, Authorization mode (auto / manual capture — see [[dsk-bank-authorize-capture]]).
+- **Configure standard payment-method options** shared with all providers: Logo / Title / Description, Min / Max amount, optional Discount, Authorize payment (disabled / automatic / manual capture — see [[dsk-bank-authorize-capture]]).
 
 ## Settings & fields
 
@@ -39,7 +39,7 @@ Sidebar → **Payment Providers** → **DSK Bank** → the **Settings** tab (the
 | **Mode** radio | Test or Live environment. | Test | Switching to Live requires Live credentials to be filled. |
 | **Amount from / to** | Order total range in which DSK Bank appears at checkout. | Empty (any amount) | Standard. |
 | **Discount** | Optional fixed / percent discount when buyer picks DSK Bank. | None | Standard. |
-| **Authorization mode** | Auto-capture vs Manual (Two-Step) capture — see [[dsk-bank-authorize-capture]]. | Auto | Plan gate: server returns *"Your plan does not support authorized payments."* if the plan lacks `authorize_payment`. |
+| **Authorize payment** | **Disabled** (charge at once), **Automatic capture** (two-step, captured when the order is shipped) or **Manual capture** (two-step, captured from the order) — see [[dsk-bank-authorize-capture]]. | Disabled | Plan gate: server returns *"Your plan does not support authorized payments."* if the plan lacks `authorize_payment`. |
 | **Test Username** | DSK-issued username for the test environment (`epgtest.dskbank.bg`). | Empty | Required if mode is Test. Error: *"Test username is required."* |
 | **Test Password** | DSK-issued password for the test environment. | Empty | Required if mode is Test. Error: *"Test Password is required."* |
 | **Test API Version** | DSK gateway API version — `2020` or `2022`. | `2020` | DSK tells the merchant which version their terminal supports. |
@@ -90,7 +90,7 @@ Configuration is stored per environment as `username_test|live`, `password_test|
 - [[dsk-bank-refund-currency]] — how the terminal Currency field interacts with the order currency.
 - [[payment-providers]] — parent payment-providers hub.
 - [[settings-payment-providers]] — global payment-providers list.
-- [[plan-gates]] — the `authorize_payment` plan feature gating the Authorization mode.
+- [[plan-gates]] — the `authorize_payment` plan feature gating the Authorize payment.
 
 ## Open questions
 

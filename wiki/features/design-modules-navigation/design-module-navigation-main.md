@@ -7,7 +7,7 @@ aliases: ["Main navigation module", "navigationMain", "navigation.main", "Header
 tags: [design, modules, navigation, header, menu]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -36,9 +36,9 @@ The underlying module mapping is `navigation.main`; the instance name is `naviga
 
 Because this module has no Modules-screen card, the merchant configures it indirectly:
 
-- **Edit the menu items** in [[design-navigation]] — add / remove / reorder up to four levels of links (12 link types: Product, Product Category, Vendor, Blog, Article, Page, Section, External URL, Snippet, Mega-menu, Banner, Heading).
-- **Pick the menu layout** in **Header settings** (`headerConfiguration`) — choose between mega-menu, sidemenu, dropdown, mega-menu two, or top-bar (see *Theme-specific notes* below).
-- **Pick the mobile menu layout** in **Header settings** — `sidemenu` (off-canvas drawer) or `dropdown` (accordion).
+- **Edit the menu items** in [[design-navigation]] — add / remove / reorder up to four levels of links (12 link types: Web link, product, category, vendor, article category, article, static page, store section, Smart Collection, Group menu, newsletter subscription, snippet code — see [[design-navigation-item-types]]).
+- **Pick the menu layout** in **Header settings** (`headerConfiguration`), on the themes that have that card — dropdown, vertical menu, mega-menu, mega-menu two or mega-menu click ([[design-module-header-settings]]).
+- **Pick the mobile menu layout** in **Header settings** — `sidemenu` (off-canvas drawer) or `dropdown`.
 
 The merchant cannot:
 
@@ -55,24 +55,14 @@ For completeness, the related settings the merchant adjusts in OTHER screens to 
 | Setting | Where to edit | Effect |
 |---------|---------------|--------|
 | Menu items (the link tree) | [[design-navigation]] → **Main menu** tab | Source of every link the module renders |
-| Menu layout type | **Modules** → **Header settings** → `menu` field | Mega-menu / sidemenu / dropdown / mega-menu two / top-bar |
-| Mobile menu type | **Modules** → **Header settings** → `menu_mobile` field | `sidemenu` or `dropdown` |
+| Menu layout type | **Modules** → **Header settings** → `menu_type` field | `dropdown` / `vertical_menu` / `megamenu` / `megamenu_two` / `megamenu_click` |
+| Mobile menu type | **Modules** → **Header settings** → `menu_mobile_type` field | `sidemenu` or `dropdown` |
 | Header template | **Modules** → **Header settings** → `header` field | Picks which theme header file to use; changes where the menu slot lives |
-| Sticky / transparent / search-icon toggles | **Modules** → **Header settings** | Affect surrounding chrome, not the menu items themselves |
+| Full width / transparent / toggle on scroll / menu position | **Modules** → **Header settings** | Affect surrounding chrome, not the menu items themselves |
 
 ### Theme-specific notes
 
-The list of available menu LAYOUTS is theme-shipped. Common variants:
-
-| Layout key | Visual |
-|------------|--------|
-| `mega-menu` | Multi-column dropdown panels with category / sub-category trees |
-| `mega-menu-two` | Richer mega-menu variant; forces sidemenu on mobile |
-| `sidemenu` | Left-rail collapsible vertical tree |
-| `dropdown` | Classic hover-dropdown horizontal bar |
-| `top-bar` | Single horizontal row above the header |
-
-Different themes ship different subsets — e.g., Echappe ships mega-menu + sidemenu + dropdown; Themex adds mega-menu-two. The exact options appear as an image-preview select inside **Header settings**.
+The **Header settings** card, and with it the menu-type choice, exists on the Jobs, Knowledge Freedom and Motivation theme families. There the menu types are `dropdown`, `vertical_menu`, `megamenu`, `megamenu_two` (forces the side menu on mobile) and `megamenu_click` (submenus open on click), each with an image preview. On the other classic themes the menu's look is fixed by the theme's header.
 
 ## Business rules
 
@@ -82,11 +72,11 @@ Different themes ship different subsets — e.g., Echappe ships mega-menu + side
 
 ### Layout is theme-driven
 
-Whether the menu appears as a mega-menu, sidemenu, or dropdown is set in **Header settings**, not in the navigation editor or this module. Two different themes can render the SAME `main` tree as a mega-menu and a sidemenu just by picking a different header template.
+On the themes with **Header settings**, whether the menu appears as a dropdown, vertical menu or mega-menu is set there, not in the navigation editor or this module; on the other themes the header decides. The same `main` tree can look entirely different between themes.
 
 ### The module is universal but the layouts are theme-specific
 
-Every theme ships a `navigationMain` instance and a header that renders it — the merchant always has a main-menu slot. But which menu layouts are available depends on the theme; switching themes can change the picker options in **Header settings**.
+Every theme ships a `navigationMain` instance and a header that renders it — the merchant always has a main-menu slot. But whether a menu layout can be picked depends on the theme; switching themes can add or remove the **Header settings** card.
 
 ### Empty `main` tree → empty header
 
@@ -107,5 +97,4 @@ If the merchant deletes all links from the `main` tree, the header renders with 
 
 ## Open questions
 
-- 📡 **Per-language navigation links.** With `multylang` installed, the `main` tree supports per-language captions via the language switcher in [[design-navigation]]. GraphQL-resolvable: query whether the `multylang` app is installed.
 - ⏸️ **Default theme variant per-merchant.** Different themes ship different default menu layouts; verify with the theme designer if a specific store needs a non-default header layout out-of-the-box.

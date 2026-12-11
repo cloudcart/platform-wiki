@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Payment methods → CloudCart Pay → Payouts → Payout History"
 route_name: apps.cloudcart_pay.payouts
 route_path: /admin/payment-providers/cloudcart_pay/payouts
-aliases: ["Payout breakdown", "Payout CSV", "Which orders are in this payout", "Why is my payout smaller", "Other Movements", "Whole Payout (All Stores)", "Payout lines not published", "The payout lines could not be loaded", "Разбивка на изплащане CloudCart Pay", "Кои поръчки са в това изплащане"]
+aliases: ["Payout breakdown", "Payout CSV", "Which orders are in this payout", "Why is my payout smaller", "Other Movements", "Whole Payout (All Stores)", "Payout lines not published", "The payout lines could not be loaded", "Arrives on", "Gross", "Пристига на", "Бруто", "Разбивка на изплащане CloudCart Pay", "Кои поръчки са в това изплащане"]
 tags: [paymentproviders, payment-providers, cloudcart-pay, payouts, reconciliation, csv]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -26,7 +26,7 @@ Settings → Payment methods → CloudCart Pay → **Payouts** tab → **Payout 
 ## What the merchant can do here
 
 - **Open a payout** to see its payments, refunds and fees, and open each line's order.
-- **Download CSV** of one payout's lines, to match the bank transfer to orders in a spreadsheet.
+- **Download CSV** of one payout's lines (after the code step), to match the bank transfer to orders in a spreadsheet.
 
 ## Settings & fields
 
@@ -57,7 +57,12 @@ Payments come first, then refunds, each oldest first.
 
 ### Download CSV
 
-The file `cloudcart-pay-payout-<day>.csv` has one row per line, with the columns **Payout ID**, **Paid Out On**, **Arrives On**, **Type**, **Order**, **Payment ID**, **Refund ID**, **Date**, **Payment Method**, **Gross**, **Fee**, **Amount**, **Currency**. Amounts are plain decimals with a point (e.g. "6289.07", "-16.48"), so a spreadsheet adds them up; the file opens with Cyrillic intact in Excel. It is made in the browser from the lines on screen, at once, with no confirmation code. The export of the whole Transactions list is a different file: see [[cloudcart-pay-transactions-export]].
+**Download CSV** runs the [[cloudcart-pay-transactions-export|Transactions export]] narrowed to this payout, so the file has the same columns in the same order as that export and one spreadsheet or importer reads both. Like every admin export it asks for the two-factor code first ([[account-cc2fa]]). The file `cloudcart-pay-payout-<payout ID>.csv` has one row per payment paid out in the payout and per refund taken from it. Its last two columns come from the payout:
+
+- **Arrives on** (Пристига на) — the day CloudCart Pay gives for the money to reach the bank account.
+- **Gross** (Бруто) — what a payment brought into the payout before fees; empty on refund rows, for which CloudCart Pay gives no gross.
+
+Amounts are plain decimals with a point (e.g. "6289.07", "-16.48"), and the file opens with Cyrillic intact in Excel. The button is greyed out while the lines load or when there are none.
 
 ## Business rules
 
@@ -67,7 +72,7 @@ A payout pays out payments less their fees, and takes off any refund made after 
 
 ### Contents follow the payout
 
-A payout's lines are published once it is paid and CloudCart Pay has reconciled it. Until then the opened row says *"The payments and refunds in this payout are not published by Paypercut yet."* (Paypercut is the payment institution behind CloudCart Pay), and **Payments** and **Refunds Deducted** show "-". CloudCart checks for new payouts about every hour and reads a payout's lines in the hour after they are published, newest payouts first. These checks run while CloudCart Pay is switched on (**Active**) in a store on the account; with it switched off, new payouts stop appearing until it is on again. Once a refund's payout is known, the Transactions tab shows that payout's day on the refund ([[cloudcart-pay-transactions-payouts]]).
+A payout's lines are published once it is paid and CloudCart Pay has reconciled it. Until then the opened row says *"The payments and refunds in this payout are not published by Paypercut yet."* (Paypercut runs the payment platform behind CloudCart Pay), and **Payments** and **Refunds Deducted** show "-". CloudCart checks for new payouts about every hour and reads a payout's lines in the hour after they are published, newest payouts first. These checks run while CloudCart Pay is switched on (**Active**) in a store on the account; with it switched off, new payouts stop appearing until it is on again. Once a refund's payout is known, the Transactions tab shows that payout's day on the refund ([[cloudcart-pay-transactions-payouts]]).
 
 If the lines cannot be loaded when a payout is opened, it shows *"The payout lines could not be loaded."*; opening it again (or reloading the page) retries.
 
@@ -76,7 +81,8 @@ If the lines cannot be loaded when a payout is opened, it shows *"The payout lin
 - [[payment-providers-cloudcart-pay-payouts]] — hub.
 - [[cloudcart-pay-payouts-history]] — the payout list, empty states, shared accounts, read-only rules.
 - [[cloudcart-pay-transactions-payouts]] — the payout day of each payment on the Transactions tab.
-- [[cloudcart-pay-transactions-export]] — the CSV of the Transactions list.
+- [[cloudcart-pay-transactions-export]] — the export the payout CSV is narrowed from.
+- [[account-cc2fa]] — the code step before the download.
 - [[cloudcart-pay-pricing]] — the fees.
 - [[cloudcart-pay-merchant-terms]] — chargebacks and costs taken from payouts.
 - [[orders-details]] — the order each line links to.

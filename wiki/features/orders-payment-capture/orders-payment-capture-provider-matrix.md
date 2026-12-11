@@ -7,7 +7,7 @@ aliases: ["Capture provider matrix", "Authorized-state gateways", "Two-phase gat
 tags: [orders, payment, capture, authorization, providers, gateway]
 plan_gates: ["authorize_payment"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -35,16 +35,18 @@ These are the only card gateways that create CloudCart payments in **Authorized*
 
 - **Borica WAY4** — Bulgarian merchant cards via Borica's WAY4 platform.
 - **DSK Bank** — DSK card processor.
-- **Btepos** — Borica's POS-issued e-commerce flow.
+- **Btepos** — BT ePOS, the e-commerce card acquiring of Banca Transilvania (Romania) ([[payment-providers-btepos]]).
 - **Raiffeisen** — RBI card processor.
 - **Monri** — Croatian / regional card processor.
-- **Revolut Business** — when Revolut returns `authorised` state.
+- **Revolut Business** — when Revolut returns `authorised` state. Its capture sends no amount, so Revolut captures the **full authorised amount** even after the order was edited down.
+
+**SimplePay** shows Authorized when SimplePay reports an authorisation, but CloudCart has no capture or cancel call for it.
 
 ### Gateways that NEVER produce Authorized state
 
 **Stripe, PayPal, CloudCart Pay, Mollie, Mokka, Klear, Iute** go straight from Pending to Completed — they never reach Authorized, so the Capture / Cancel buttons never appear. For these providers the Refund flow ([[orders-payment-refund]]) is the only post-charge reversal available.
 
-A notable detail: **Stripe's `capture_method = manual` flag exists in the code but is commented out**, so two-phase Stripe is NOT available in CloudCart today `(verify)`. A merchant expecting Stripe pre-auth will not get it on the current platform.
+A notable detail: **Stripe's `capture_method = manual` flag exists in the code but is commented out**, so two-phase Stripe is NOT available in CloudCart (checked in the released code, 18.11.2026). A merchant expecting Stripe pre-auth will not get it on the current platform.
 
 ## Business rules
 
@@ -63,17 +65,16 @@ Provider support is gate #2 of the three Capture-visibility gates (status Author
 
 ### Loyalty-split providers
 
-**Btepos and BoricaWay4** can split a purchase into a loyalty / points portion plus a cash portion, which makes their capture / cancel a two-call sequence. That mechanic is documented on [[orders-payment-capture-side-effects]].
+**Btepos** can split a purchase into a loyalty / points portion plus a cash portion, which makes its capture / cancel a two-call sequence. That mechanic is documented on [[orders-payment-capture-side-effects]].
 
 ## Related
 
 - [[orders-payment-capture]] — hub.
 - [[orders-payment-capture-buttons]] — the three visibility gates (provider support is gate #2).
-- [[orders-payment-capture-side-effects]] — Btepos / BoricaWay4 loyalty split-call detail.
+- [[orders-payment-capture-side-effects]] — Btepos loyalty split-call detail.
 - [[settings-payment-providers]] — where two-phase mode is configured per gateway.
 - [[orders-payment-refund]] — the only reversal for providers that never reach Authorized.
 - [[orders-details]] — where the buttons render (or not).
 
 ## Open questions
 
-- Confirm Stripe two-phase remains disabled (the `capture_method = manual` flag is commented out) `(verify)`.

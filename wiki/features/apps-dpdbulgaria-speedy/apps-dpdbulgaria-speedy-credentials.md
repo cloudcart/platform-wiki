@@ -7,7 +7,7 @@ aliases: ["Speedy v2", "Спиди v2", "Speedy v1", "old Speedy app", "Speedy d
 tags: [apps, shipping, courier, bulgaria, credentials]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-11-18
 source_count: 1
 ---
 
@@ -42,7 +42,7 @@ The **DPD Bulgaria** app is what the platform's own notice calls **"Speedy v2"**
 Two fields, **Username** and **Password**, and a **Connect** button. Spaces before or after a value are removed when it is sent. **Connect** checks the pair with DPD at once:
 
 - **Accepted**: the credentials are saved immediately (no need to click the page's Save) and the settings reload with the account's data.
-- **Rejected**: both fields show *"Invalid credentials"*; the check itself answers *"Incorrect username or password"* / *"Невалидни потребителското име и/или парола"*. Nothing is saved: the store keeps using the credentials it had, and the typed values stay in the form for correction.
+- **Rejected**: both fields show *"Invalid credentials"* (BG *„Невалидни данни за достъп“*); the check itself answers *"Incorrect username or password"* / *"Невалидни потребителското име и/или парола"*. Nothing is saved: the store keeps using the credentials it had, and the typed values stay in the form for correction.
 
 While the typed credentials differ from the connected ones, the rest of the settings are hidden until **Connect** succeeds.
 

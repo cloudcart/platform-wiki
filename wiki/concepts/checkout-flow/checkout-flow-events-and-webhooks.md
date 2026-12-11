@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Checkout flow → Events & webhooks"
-aliases: ["OrderCreated event", "PostOrderCreated", "OrderStatusChange", "PostOrderStatusChange", "DiscountUsageSync", "order.created webhook", "order.updated webhook", "order.deleted webhook", "cart.created webhook", "cart.updated webhook", "order-events8 queue", "notify_customer", "Status change side-effects"]
+aliases: ["OrderCreated event", "PostOrderCreated", "OrderStatusChange", "PostOrderStatusChange", "DiscountUsageSync", "order.created webhook", "order.updated webhook", "order.deleted webhook", "order-events8 queue", "notify_customer", "Status change side-effects"]
 tags: [orders, checkout, events, webhooks, queues, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -15,7 +15,7 @@ source_count: 4
 
 ## Definition
 
-This aspect documents the **event + webhook fan-out** during the checkout flow: the `OrderCreated` chain at submit, the `OrderStatusChange` / `PostOrderStatusChange` four-stage side-effect sequence on every status transition, the per-status customer-email gating via [[settings-statuses]] + `notify_customer`, and the three platform-wide order webhook events (`order.created` / `order.updated` / `order.deleted`) plus the cart-side pair (`cart.created` / `cart.updated`). All webhook delivery runs on the `order-events8` queue when triggered from web requests, with the platform's standard **6-attempt retry over 20 minutes** (final-attempt auto-disable + merchant email — see [[settings-hooks-retry]]).
+This aspect documents the **event + webhook fan-out** during the checkout flow: the `OrderCreated` chain at submit, the `OrderStatusChange` / `PostOrderStatusChange` four-stage side-effect sequence on every status transition, the customer status-change email (one shared template + `notify_customer`), and the order webhook events (`order.created` / `order.updated`); there are no cart webhook events. All webhook delivery runs on the `order-events8` queue when triggered from web requests, with the platform's standard **6-attempt retry over 20 minutes** (final-attempt auto-disable + merchant email — see [[settings-hooks-retry]]).
 
 ## Scope
 
@@ -23,7 +23,7 @@ Covered:
 
 - The `OrderCreated` event chain fired at submit (step 8 of [[checkout-flow-submit-order-creation]]).
 - The 4-stage `OrderStatusChange` / `PostOrderStatusChange` side-effect sequence on every status transition.
-- Per-status customer-email gating + `notify_customer` per-order suppression.
+- The customer status-change email + `notify_customer` per-order suppression.
 - The three order webhooks + cart webhooks + `order-events8` queue routing.
 - Draft-gating of `order.created` (the `is_draft` early-return).
 
@@ -39,7 +39,7 @@ Not covered here:
 
 - **`OrderCreated` (event) vs `order.created` (webhook)** — the event is internal the application framework-side fan-out (jobs + listeners); the webhook is one of the outbound HTTP deliveries that the event triggers. The event ALWAYS fires at submit; the webhook does NOT fire if the order is `is_draft = 1`.
 - **Inline status-change side-effects vs delayed fallback** — discount-usage increment runs inline on `OrderStatusChange` AND via a delayed `DiscountUsageSync` job (10s delay) as a fallback. The dual-path guarantees the counter is reconciled even if the inline path deadlocked.
-- **Customer-notification email vs webhook** — the email is gated by the per-status toggle on [[settings-statuses]] AND the per-order `notify_customer` flag. The webhook is gated only by the webhook subscription's status filter on [[settings-hooks]] — not by `notify_customer`.
+- **Customer-notification email vs webhook** — the email is gated by the status-change template's active switch AND the per-order `notify_customer` flag. The webhook is gated only by the webhook subscription's status filter on [[settings-hooks]] — not by `notify_customer`.
 
 ## Where it applies
 
@@ -47,7 +47,7 @@ Not covered here:
 
 Fired at the moment the Order row is persisted (after draft confirmation if applicable). Fans out to:
 
-- The **order-confirmation email** job (transactional email to the customer).
+- The **merchant's new-order notification** (to the store's admin address). The customer's order email is not sent here: on the storefront checkout it goes out from the return page ([[checkout-return-emails-tracking]]).
 - The **per-order analytics** job (`analytics2` queue, 60-second delay).
 - The merchant's `order.created` **webhook** deliveries ([[settings-hooks]]).
 - Any **app-specific listeners** (e.g. shipping-courier app pre-flight checks, ERP sync).
@@ -65,23 +65,22 @@ When the order's `status` changes (via `changeStatus` or directly), the platform
 
 ### Customer email at each transition
 
-Each canonical status (`pending`, `paid`, `completed`, etc.) has a customer-notification toggle on [[settings-statuses]]. When the order's status changes and the new status's toggle is ON, the platform queues a transactional email to the customer's email address. Custom statuses (merchant-defined sub-labels) also have their own toggles.
+One status-change email template serves every status, custom statuses included; [[settings-statuses]] holds only names, with no per-status email switch. When the order's status changes, the customer is emailed if that template is active and the order's `notify_customer` is on — see [[order-status-side-effects-customer-email]].
 
-Per-order, the merchant can **suppress** future status-change emails via [[orders-notify-customer]] (sets `notify_customer = 0` on the order). Toggling does NOT re-send the current status's email — the merchant must re-apply the status to re-fire.
+Per-order, the merchant can **suppress** future status-change emails via [[orders-notify-customer]] (sets `notify_customer = 0` on the order). Toggling does NOT re-send the current status's email, and choosing the status the order already has sends nothing: only a move to a different status sends the status email.
 
 ### Order webhooks
 
-Three platform-wide order webhook events fire via [[settings-hooks]]:
+Two order webhook events can be subscribed to via [[settings-hooks]] (`order.deleted` is not offered — orders are not deleted):
 
 | Event | When |
 |-------|------|
 | `order.created` | New order is persisted (after draft confirmation if applicable). |
 | `order.updated` | Order is edited — status change, address edit, payment confirmation, line-item change, archive toggle. |
-| `order.deleted` | Order is permanently deleted (NOT fired on archive). |
 
 Webhooks deliver with 6 attempts over 20 minutes — see [[notification-delivery]] for the retry profile.
 
-Cart-side webhook events also fire (`cart.created` / `cart.updated`) — but most merchants subscribe only to the order events.
+There are no cart webhook events: the Webhooks catalogue has none ([[settings-hooks-events]]).
 
 ### Draft gating — `is_draft` early-return
 
@@ -103,7 +102,7 @@ The `order.created` and `order.updated` webhooks are dispatched via the **`order
 - [[order-status-workflow]] — per-status transition rules.
 - [[notification-delivery]] — webhook + email delivery infrastructure + retry profile.
 - [[settings-hooks]] — webhook subscriptions for `order.*` / `cart.*`.
-- [[settings-statuses]] — order-status taxonomy + `discounts_used_statuses` (no per-status notification toggle exists).
+- [[settings-statuses]] — order-status taxonomy (no per-status notification toggle exists); `discounts_used_statuses` is set on [[discounts-lifecycle]].
 - [[orders-notify-customer]] — per-order `notify_customer` suppression.
 - [[orders-history]] — `OrderHistory` row written by stage 2.
 - [[orders-add]] — draft-to-live conversion that re-fires `hooks('created')`.

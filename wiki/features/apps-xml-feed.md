@@ -7,7 +7,7 @@ aliases: ["XML Feed", "Predefined feed exports", "Price comparison feeds", "Pric
 tags: [apps, exports, xml, feed, marketplace, price-comparison]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 # XML Feed (predefined marketplace feeds)
@@ -45,28 +45,18 @@ Sidebar → Apps → install → **XML Feed**.
 Each sub-feed has its own settings page; activation toggles per sub-feed; no global settings — every consumer is independent. Per-consumer controls:
 
 - **Product filter** — `filter` (`category`, `vendor`, `product`, `tag`, `selection`, or `all`) plus `filter_value`. Scopes the feed to a subset of products.
-- **`stock`** — `in_stock` (only in-stock products) vs all.
-- **`hidden_products`** — include / exclude hidden products.
-- **Category mapping** — appears **only for consumers that publish a target taxonomy** (Google product category, Glami, ShopZilla, etc.): a per-row mapping UI — left column = internal CloudCart category path, right column = the consumer's external category. Add / Edit / Delete per row; explicit per-category only (no pattern matching); the mapped-row count is returned as `total_mapped`. **Consumers WITHOUT a target taxonomy (Pazaruvaj, Compari, Arukereso, Sravni, ShopMania, …) have no mapping step — their feed sends the product's own store category *path* as a breadcrumb string, and nothing is excluded for being "unmapped."** Do not send a merchant to a category-mapping screen for those feeds — see e.g. [[apps-xml-feed-pazaruvaj]].
+- **Filter products** (`stock`) — **Include only available products** (`in_stock`, the default) or **All products**. Available means the variant can be sold: stock not tracked, **continue selling** on, an empty quantity, or a quantity that reaches the minimum order. A product listed once is kept while any of its variants is available; on per-variant rows each variant is judged on its own.
+- **Hidden products** (`hidden_products`) — **Append hidden products**, off by default.
+- **Category mapping** — a per-row mapping tab **only for [[apps-xml-feed-glami|Glami]] and [[apps-xml-feed-shopzilla|ShopZilla]]**: left column = internal CloudCart category path, right column = the consumer's external category. Google, FaceBook and Criteo read the category's Google taxonomy instead (see *Category handling at a glance*). Add / Edit / Delete per row, explicit per category. **Every other feed sends the product's own store category *path*; nothing is excluded for being "unmapped"** (e.g. [[apps-xml-feed-pazaruvaj]]).
 - **Consumer-specific toggles** — each template declares its own fields the merchant fills in (e.g., Facebook's pixel and Conversions API token; Google AdWords has none).
 
-**Currency and language are NOT separate config knobs** — the feed uses the site's primary currency + locale. To publish in multiple currencies/languages, use separate sites (see [[apps-multilang]]). Free-form custom XML attributes are not supported here — use [[apps-xml-feed-generator]] for that.
+**Currency and language** are the store's own; a feed in another language comes from that language's store ([[apps-multilang]]).
 
 ## Business rules
 
 ### Each sub-feed is independent
 
 Activating Skroutz doesn't activate Glami; each sub-feed has its own settings and Start/Stop state.
-
-### Consumer-specific schema compliance
-
-Each sub-feed is engineered to match the consumer's EXACT XML requirements:
-- Google AdWords → Google Ads business-data CSV.
-- Facebook Pixel → Facebook Catalog format.
-- Skroutz → Skroutz's required tags.
-- (etc.)
-
-Schema changes upstream (Google updates its required attributes) → the platform updates the sub-feed accordingly.
 
 ### Public feed URL per sub-feed
 
@@ -79,6 +69,13 @@ Each active sub-feed exposes a unique URL the merchant pastes into the consumer'
 Each consumer regenerates on a fixed interval the merchant cannot override:
 - **Facebook, Google, TikTok**: every **2 hours** (`7200s`).
 - **All other consumers** (CloudCart, Pazaruvaj, Sravni, ShopMania, ShopZilla, Compari, Arukereso, Google AdWords, Trendo, Criteo, ChannelSight, Emag, Retargeting, ProfitShare, CommerceConnector, Glami, Skroutz, Hotdeals, AdScout): every **4 hours** (`14400s`).
+
+Only saving the sub-feed's Settings or starting it on the Status tab queues an extra build. A product, price or stock save does not: the change reaches the feed with the next scheduled build.
+
+### Bundles, expired plan, maintenance
+
+- **Bundles** are in every sub-feed except Retargeting. Gift card and wallet products are in none.
+- While the store's plan is **Expired**, or the store is in **maintenance**, no build runs and the feed address answers with the store's unavailable page instead of the file. The feed comes back with the store.
 
 ### Variant representation (template default + the `parameter_type` setting)
 
@@ -95,13 +92,11 @@ A one-row-per-product row carries the product's plain name.
 
 ### Per-sub-feed plan-gating
 
-Plan-gating is per consumer, not global: a given sub-feed may require a plan upgrade while another is unlocked on the same plan. The app surfaces a plan-feature meter only when the relevant plan feature applies.
+Plan-gating is per consumer: one sub-feed may need an upgrade while another is unlocked on the same plan.
 
 ### Related to apps-google-shopping
 
-[[apps-google-shopping]] is the OAuth-based direct integration with Google Merchant Center (uploads via API). XML Feed's Google AdWords sub-feed is the legacy URL-pull alternative — Merchant Center crawls the URL on a schedule.
-
-The OAuth-based [[apps-google-shopping]] is generally preferred (faster updates, better disapproval feedback) but URL-pull works for merchants who prefer the simpler setup.
+[[apps-google-shopping]] is the OAuth-based direct integration with Google Merchant Center (uploads via API). XML Feed's **Google** sub-feed ([[apps-xml-feed-google]]) is the URL-pull alternative: Merchant Center fetches the file on its own schedule. The **Google AdWords** sub-feed is something else, a CSV for Google Ads dynamic remarketing ([[apps-xml-feed-googleadwords]]).
 
 ## Per-consumer pages
 
@@ -121,7 +116,7 @@ Every predefined consumer has its own page. Drill into the one the merchant asks
 
 - [[apps]] — App Store.
 - [[apps-xml-feed-generator]] — custom XML for arbitrary consumers.
-- [[apps-google-shopping]] — direct OAuth Merchant Center integration (alternative to Google AdWords sub-feed).
+- [[apps-google-shopping]] — direct OAuth Merchant Center integration (alternative to the Google sub-feed).
 - [[apps-facebook-pixel]] — Facebook Pixel + Conversions API (shares the same app key `app.xml_feed.facebook` and the same Settings page as the Facebook product catalog sub-feed).
 - [[apps-facebook-pixel-settings]] — Pixel ID / Access Token / Test Event Code / Enable CAPI settings.
 - [[apps-facebook-comments]] — Facebook sister integration.

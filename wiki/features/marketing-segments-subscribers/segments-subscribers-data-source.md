@@ -7,7 +7,7 @@ aliases: ["Segment subscriber data source", "Forced segment filter", "Segment su
 tags: [marketing, segments, subscribers, plan-gating, data-source]
 plan_gates: ["segments", "subscribers"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 > Part of [[marketing-segments-subscribers]]. See the hub for the other aspects (list, add, remove, modals).
@@ -25,12 +25,12 @@ The behaviours here are not buttons — they govern the page at `/admin/marketin
 ## What the merchant can do here
 
 - Bookmark the page URL and trust that it always shows only this one segment — the segment filter is re-applied on mount regardless of query string.
-- Read the plan-limit notice (when at/above the subscriber limit) to understand why only the first `:limit` subscribers feed campaign sends.
+- Read the plan-limit notice (when above the subscriber limit) to understand why only the first `:limit` subscribers are in segments.
 
 ## What the merchant cannot do here
 
 - **Cannot clear the segment filter** to see the whole subscriber base from this page — clearing it either no-ops (URL preserved) or is re-applied on the next fetch.
-- **Cannot raise the subscriber processing limit** here — that is a plan-level limit; upgrading the plan is the only path.
+- **Cannot raise the subscriber processing limit** here — the `subscribers` value comes from the plan plus any paid subscriber feature packs, so a plan upgrade or a pack raises it ([[segments-api-and-plan-gates]]).
 - **Cannot access the page without the right permission** — staff users lacking the segment permission get a 403 on the underlying API calls and see an empty list.
 
 ## Settings & fields
@@ -38,7 +38,7 @@ The behaviours here are not buttons — they govern the page at `/admin/marketin
 This aspect has no merchant-editable fields. The governing values are:
 
 - **`segments`** plan feature — whether the page is reachable at all (inherited from [[marketing-segments]]).
-- **`subscribers`** plan limit — the maximum number of subscribers eligible for segment-based campaign sends.
+- **`subscribers`** plan limit — the maximum number of subscribers that segments process.
 - The **`customers.customer_segments`** API permission (alongside the `marketing` permission group) — gates every API call the page makes.
 
 ## Business rules
@@ -53,11 +53,11 @@ The list endpoint here is the same one that powers [[marketing-subscribers]], wi
 
 ### Plan-gating + subscriber-count limit
 
-The page is reachable only if the merchant's plan includes the **`segments`** feature (inherited from [[marketing-segments]]). Separately, on stores at or above the **`subscribers`** plan limit, the merchant sees a plan-limit notice on the editor modal:
+The page is reachable only if the merchant's plan includes the **`segments`** feature (inherited from [[marketing-segments]]). Separately, on stores above the **`subscribers`** plan limit, the merchant sees a plan-limit notice on the editor modal:
 
 > *"You have reached your subscriber limit. At the moment, the system can process the first {limit} subscribers from your list, the rest are not processed and are not included in your segments. The total number of subscribers you have is {total}."*
 
-The subscriber list itself still renders in full, but only the first `:limit` subscribers are eligible for segment-based campaign sends — see [[marketing-segments]] → "Plan-gated feature with subscriber-count limit". This is the usual cause of "my segment audience is smaller than my subscriber count" questions.
+This table lists the segment's members, and a subscriber above the cut-off is not a member: segment rebuilds consider only the first `:limit` marketable subscribers by signup order, and one who falls above the cut-off leaves the segment at its next rebuild ([[segments-rebuild-mechanics]]). The full list of subscribers stays on the Subscribers screen. This is the usual cause of "my segment audience is smaller than my subscriber count" questions.
 
 ### Permission gate
 

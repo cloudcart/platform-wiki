@@ -5,7 +5,7 @@ aliases: ["External record mapping", "ExternalMetaData", "external_record_key", 
 tags: [integrations, erp, import, sync, mapping, debug, concepts]
 plan_gates: []
 created: 2026-06-25
-updated: 2026-06-25
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -39,7 +39,7 @@ Any integration that needs to recognise an external item across syncs: ERPs ([[a
 
 ### Deletion detection rides it
 
-At import an integration typically diffs the **incoming** set of external keys against the **stored** `externalRecordKey`s for its `integration`; records whose key is **no longer sent** are treated as removed upstream (deactivated / cleaned per the integration's action). A "reset import" drops the integration's mapping rows (and clears `app_import`).
+At import an integration typically diffs the **incoming** set of external keys against the **stored** `externalRecordKey`s for its `integration`; records whose key is **no longer sent** are treated as removed upstream (deactivated / cleaned per the integration's action). An incremental import, such as Gensoft's, receives only changed records, so a key it no longer sends changes nothing in the store ([[apps-gensoft-product-matching]]). A "reset import" drops the integration's mapping rows (and clears `app_import`).
 
 ## Related
 

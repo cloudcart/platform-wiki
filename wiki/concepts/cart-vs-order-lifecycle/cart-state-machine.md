@@ -5,7 +5,7 @@ aliases: ["Cart state machine", "Cart lifecycle states", "Active cart", "Cart id
 tags: [cart, order, lifecycle, state-machine, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ A cart progresses through six internal states (Active, Abandoned, Recovered, Con
 
 ## Scope
 
-Covered: cart data shape (line items, customer association, token, shipping / payment, address, discounts, Cart Rules, attribution); the six internal cart states + transitions; the four identity states (anonymous, UUID-tracked, subscriber-identified, logged-in); cart auto-touch (10-min refresh) and the cart `key` bot sentinel; cart-record TTL (7 days) and post-Order soft-delete cascade; login / logout cart-merge gated by `merge_cart` on [[settings-cart]]; cart-side webhooks (`cart.created`, `cart.updated`).
+Covered: cart data shape (line items, customer association, token, shipping / payment, address, discounts, Cart Rules, attribution); the six internal cart states + transitions; the four identity states (anonymous, UUID-tracked, subscriber-identified, logged-in); cart auto-touch (10-min refresh) and the cart `key` bot sentinel; cart-record TTL (7 days) and post-Order soft-delete cascade; login / logout cart-merge gated by `merge_cart` on [[settings-cart]].
 
 Not covered here: the Place-order snapshot moment (see [[cart-to-order-handoff]]); order statuses after creation (see [[order-state-machine]]); abandoned threshold + recovery email pipeline (see [[cart-abandonment]]); restore-link semantics (see [[cart-restore]]).
 
@@ -72,7 +72,7 @@ Recovered --[updated_at > threshold again]--> Abandoned (back to abandoned)
 | **Subscriber-identified** | NULL | set (newsletter, popup, etc.) | YES | YES — if Email channel subscribed + verified | YES |
 | **Logged-in customer** | set | optional link | YES | YES — via account email | YES |
 
-Anonymous → identified happens on login / register (`user_id` populated; cart-merge may run — below), on newsletter signup from a storefront popup / form (`subscriber_id` populated), or when the customer enters an email at the checkout shipping-address step (creates a subscriber if marketing consent is granted). UUID-tracked anonymous visitors (see [[subscriber-vs-customer]]) have a cookie UUID but no addressable email/phone — they cannot receive any email, including abandoned-cart recovery.
+Anonymous → identified happens on login / register (`user_id` populated; cart-merge may run — below), on newsletter signup from a storefront popup / form (`subscriber_id` populated), or when a guest enters an e-mail at checkout (a guest Customer becomes the cart's `user_id` at once; a Subscriber follows within minutes — [[subscriber-vs-customer-records]]). UUID-tracked anonymous visitors (see [[subscriber-vs-customer]]) have a cookie UUID but no addressable email/phone — they cannot receive any email, including abandoned-cart recovery.
 
 **Cart auto-touch — 10-minute refresh.** When a cart is loaded (page-view, AJAX) and its `updated_at` is older than **10 minutes** (platform `cart.autoupdate` config), the platform silently moves the timestamp forward. The abandoned threshold therefore measures meaningful activity, not idle revisits — a customer returning at the 55-minute mark resets `updated_at` to "now", pushing the abandoned trigger back another full interval.
 
@@ -82,19 +82,12 @@ Anonymous → identified happens on login / register (`user_id` populated; cart-
 
 **Login / logout cart-merge — gated by `merge_cart`.** On login / register / social-login the merge fires if `merge_cart` on [[settings-cart]] is ON (default 1):
 
-- **Anonymous → logged-in**: guest session cart and the customer's saved cart merge into ONE (items combined; saved-cart discount codes preserved); the old guest cart is deleted.
+- **Anonymous → logged-in**: guest session cart and the customer's saved cart merge into ONE (items combined; codes per [[cart-entity-merge]]); the saved cart record is deleted.
 - **Logged-in A → logged-in B**: when A logs out and B logs in, the merge runs against B's saved cart + session cart. A's cart is NOT lost (stays on A's `user_id` row, reappears if A logs back in) — caution on shared browsers.
 - **`merge_cart = 0`**: no item merging; session cart is re-associated to the new customer's `user_id`.
 - A [[wallet-gift-instrument-checkout|top-up or gift-card cart]] never merges ([[cart-entity-merge]]).
 
-**Cart-side webhook events.** Fired via [[settings-hooks]]:
-
-| Event | When |
-|-------|------|
-| `cart.created` | A new cart is created (first add to cart). |
-| `cart.updated` | The cart is modified (item added / removed, quantity changed, etc.). |
-
-Most merchants subscribe only to order events — `cart.*` traffic is high-volume and mainly useful for personalisation / abandoned-cart-bot integrations.
+**No cart webhooks.** The Webhooks screen has no cart events ([[settings-hooks-events]]); a cart reaches a webhook only once it becomes an order (`order.created`).
 
 ## Related
 
@@ -104,7 +97,7 @@ Most merchants subscribe only to order events — `cart.*` traffic is high-volum
 - [[subscriber-vs-customer]] — UUID-tracked anonymous vs subscribers vs customers.
 - [[customer]] — Customer entity; `user_id` association.
 - [[settings-cart]] — `merge_cart`, `abandoned_remainder_interval`, cart caps.
-- [[settings-hooks]] — `cart.*` webhook subscriptions.
+- [[settings-hooks-events]] — the webhook event catalogue (no cart events).
 - [[orders-abandoned]] — abandoned-cart admin list.
 - [[analytics-abandoned-carts]] — abandoned-cart trends.
 - [[analytics-abandoned-checkout]] — checkout funnel drop-off.

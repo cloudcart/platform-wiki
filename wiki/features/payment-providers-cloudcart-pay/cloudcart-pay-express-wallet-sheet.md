@@ -7,7 +7,7 @@ aliases: ["Express checkout wallet sheet", "Apple Pay sheet address", "Google Pa
 tags: [paymentproviders, payment-providers, cloudcart-pay, express-checkout, apple-pay, google-pay, shipping]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -45,7 +45,14 @@ The sheet always asks for an **e-mail** and a **phone number**.
 
 ### Couriers and the total
 
-For the address entered, the store quotes every active courier that **delivers to an address**, live, and lists them cheapest first, labelled "Courier (Service)". Delivery to a courier office or locker is not offered in express checkout. The sheet shows **Subtotal** (Междинна сума) and **Shipping** (Доставка), and the total updates when the shopper picks another option. The final amount is always worked out by the store, never taken from the shopper's device.
+For the address entered, the store quotes every active courier that **delivers to an address**, live, and lists them cheapest first, labelled "Courier (Service)". Delivery to a courier office or locker is not offered in express checkout: the wallet sheet hands the store a postal address only and has no office or locker picker, so every quote is for door delivery. A shopper who wants office or locker delivery uses the regular checkout, where the card form's Apple Pay and Google Pay pay with the delivery chosen there ([[cloudcart-pay-checkout-flow]]). The sheet shows **Subtotal** (Междинна сума) and **Shipping** (Доставка), and the total updates when the shopper picks another option. The final amount is always worked out by the store, never taken from the shopper's device.
+
+The sheet's total is what the order will charge, priced as the order step prices it with CloudCart Pay as the payment method:
+
+- **Subtotal** is the cart as the order totals it before delivery: products with the cart's discounts and fees, the **Discount** of the CloudCart Pay payment method ([[payment-providers-cloudcart-pay-settings]]), less any [[virtual-wallet|wallet]] balance the customer applies.
+- Each courier option shows what it adds to that: the courier's price after free shipping and with the delivery's VAT, as the store's [[order-totals-pipeline|order totals]] work it out.
+
+So the lines add up to the total, and the total before an address is entered is worked out the same way.
 
 ### Refused addresses
 
@@ -58,6 +65,7 @@ A wallet address with no courier is treated as not deliverable. An address in a 
 - [[cloudcart-pay-express-countries-agreements]] — how **Delivery countries** limits the sheet.
 - [[cloudcart-pay-express-button-settings]] — the switches.
 - [[wallet-gift-instrument-checkout]] — gift card and wallet top-up.
+- [[order-totals-pipeline]] — how the order's totals are built.
 
 ## Open questions
 

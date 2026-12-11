@@ -7,8 +7,8 @@ aliases: ["Plan billing cycle", "Plan billing variant", "Monthly vs yearly plan"
 tags: [plans, pricing, billing, subscription, purchase]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
-source_count: 3
+updated: 2026-11-18
+source_count: 4
 ---
 
 > Part of [[plans-purchase]]. See the hub for the other aspects (recommended add-ons, plan detail view, checkout panel, business rules, subscription outcomes, discount codes).
@@ -35,7 +35,7 @@ Plan `{mapping}` values are stable slugs: `startup`, `basic`, `cc-pro`, `busines
 
 | Field / Control | What it does | Default | Notes |
 |-----------------|--------------|---------|-------|
-| **Billing-cycle radio** (per variant) | Selects which billing-cycle variant to purchase | Middle variant (typically yearly) is pre-selected | Variants are ordered as defined in the catalog. |
+| **Billing-cycle radio** (per variant) | Selects which billing-cycle variant to purchase | Pre-selected: the billing cycle the merchant was viewing on the Plans list when they clicked to choose the plan, if this plan is sold on it; otherwise the **longest** cycle (the last one) | Variants are ordered as defined in the catalog. |
 | **Variant label** | *<plan-name> <billing-period>* + description (price + period + savings) | — | Template: `'{plan_name} {plan_price} {plan_period} {plan_save}'`. Example: *Plan Pro Yearly — 199.00 EUR per year (save 49.00 EUR)*. |
 | **Variant period** | Billing interval | — | Typically: monthly = 1 month, yearly = 12 months, *every 2 years* = 24 months. (verify exact period strings per plan in catalog) |
 | **Variant savings** | Inline savings vs the monthly rate | — | Only rendered when the variant has a positive `plan_save` value. |
@@ -47,9 +47,9 @@ Plan `{mapping}` values are stable slugs: `startup`, `basic`, `cc-pro`, `busines
 
 The picker is a radio (not a checkbox). The cart accepts a single `plan_details` ID per cart — the merchant cannot buy *both* monthly *and* yearly at once. To switch billing cycles later, they re-enter this screen.
 
-### Middle variant pre-selected
+### Which cycle is pre-selected
 
-The middle option (typically yearly) is pre-selected on entry. This guarantees the cart always has exactly one plan variant from first render, so the totals are computed and the **Proceed to checkout** button can be enabled immediately.
+Pre-selected on entry: the billing cycle the merchant was viewing on the Plans list when they clicked to choose the plan, if this plan is sold on it; otherwise the **longest** cycle (the last one). This guarantees the cart always has exactly one plan variant from first render, so the totals are computed and the **Proceed to checkout** button can be enabled immediately.
 
 ### Variant availability comes from the catalog
 
@@ -67,9 +67,9 @@ The currency sign + decimal formatting are determined by the merchant's invoicin
 
 Every figure (price, original price, discount, period text, currency, VAT) is read from the plan-details catalog row. The merchant cannot override any of them — the only choice is *which* variant to pick.
 
-### Switching billing cycles — no proration
+### Switching billing cycles mid-period — unused days are credited
 
-There is NO proration logic when switching between Monthly and Yearly. When a merchant on Pro Monthly switches to Pro Yearly through the **Current plan** option on the purchase screen, they pay a FULL new term and their old monthly subscription is cancelled. Any unused monthly time is not credited back. Merchants should switch at the end of a billing cycle to avoid losing time. See [[plans-purchase-business-rules]] for the full set of cart-entry rules.
+When a merchant on Pro Monthly switches to Pro Yearly through the **Current plan** option on the purchase screen before the paid month ends, they buy a full yearly cycle that starts on the day of the switch, and the unused days of the monthly cycle are credited against its price. The same subscription is moved to the new cycle; there is no need to wait for the end of a cycle. The conditions, the calculation and a worked example are on [[subscription-plan-change-credit]]. See [[plans-purchase-business-rules]] for the full set of cart-entry rules.
 
 ## Related
 
@@ -77,7 +77,8 @@ There is NO proration logic when switching between Monthly and Yearly. When a me
 - [[plans]] — the plan catalog the merchant arrives from.
 - [[plan-details]] — the entity carrying per-variant pricing (`plan_save`, `plan_period`, etc.).
 - [[plans-purchase-recommended-addons]] — the optional services/apps blocks rendered below this picker.
-- [[plans-purchase-business-rules]] — cart-reset, single-variant, no-proration rules in detail.
+- [[plans-purchase-business-rules]] — cart-reset and single-variant rules in detail.
+- [[subscription-plan-change-credit]] — the credit for unused days on a mid-period cycle or plan change.
 - [[billing-invoicing]] — invoicing-country setup that determines the displayed currency.
 
 ## Open questions

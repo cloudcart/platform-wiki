@@ -5,7 +5,7 @@ aliases: ["Background imports", "CSV import queue", "XML import queue", "ERP fee
 tags: [background, async, imports, exports, images, support, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -26,7 +26,7 @@ Covered:
 - CSV imports for products, customers, subscribers, blog articles, URL redirects.
 - XML / JSON imports from ERP and vendor-catalogue feeds (manual *Sync now* and recurring).
 - Missing-product de-activation on recurring feed sync.
-- Async exports of customer / order / product lists to CSV / XLSX / PDF.
+- Async exports of customer, order, ordered-product, return, wallet and CloudCart Pay transaction lists, as CSV files; bulk invoice and credit-note downloads as PDF; the consent log as an XLSX file.
 - Subscription-statement PDF generation.
 - Image processing: remote-URL image fetch, auto-generated variant images, dominant-colour detection, text-overlay placeholder generation.
 
@@ -65,7 +65,7 @@ Per-import field-mapping, error reporting, and the row-level outcome are surface
 
 | What happens | When | Visible on Queue View |
 |---|---|---|
-| Customer / order / product export to CSV / XLSX / PDF (subscribers have no file export) | Merchant clicks **Export** on the relevant screen | No |
+| Customer / order / ordered-products / returns export to CSV, bulk invoices and credit notes as PDF (subscribers and the product catalogue have no file export) | Merchant clicks **Export** on the relevant screen | No |
 | Subscription-statement PDF generation | Merchant requests an invoice from [[subscriptions]] | No |
 
 The merchant typically receives the exported file by email or via a download link in the admin panel. Large exports may take a few minutes for the file to arrive; the merchant can re-trigger the export if they didn't receive it.
@@ -81,7 +81,7 @@ The merchant typically receives the exported file by email or via a download lin
 
 The dominant-colour detection feeds the storefront colour filter; if the merchant complains *"my colour filter shows the wrong tile"* shortly after upload, the detection job may not have run yet. Re-saving the image usually re-queues it.
 
-**Failed on-demand processes stay failed.** Unlike recurring processes that auto-retry on the next schedule, a failed import or image fetch does not retry on its own. The merchant must re-upload the CSV / re-trigger the sync / re-save the product image. The Failed row on Queue View carries the one-line error message — see [[background-queue-view-and-stuck]].
+**Failed on-demand processes stay failed.** Unlike recurring processes that auto-retry on the next schedule, a failed import does not retry on its own: the merchant re-uploads the CSV or re-triggers the sync. The one exception is a product image fetched from an address during an import: a timeout or unreachable host is retried about every minute, up to 10 times, while a 404 or a 429 answer drops that image at once ([[apps-csv-import-row-pipeline]]). For an import or sync, the Failed row on Queue View carries the one-line error message — see [[background-queue-view-and-stuck]]. Image fetches and the other image jobs are never listed on Queue View, whether they succeed or fail.
 
 ## Related
 

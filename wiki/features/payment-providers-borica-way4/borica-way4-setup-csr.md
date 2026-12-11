@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Payment Providers → Borica Way4 → Setup & CSR"
+nav_path: "Settings → Payment methods → Borica Way4 → Setup & CSR"
 route_name: apps.borica_way4.overview
 route_path: /admin/payment-providers/borica_way4
 aliases: ["Borica CSR generation", "Borica certificate upload", "Borica Terminal ID", "Borica V1800001", "Borica test terminal", "Borica certificate"]
 tags: [paymentproviders, payment-providers, borica-way4, csr, certificate, onboarding]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -21,7 +21,7 @@ This aspect documents how a Bulgarian merchant goes from "I have a Borica e-comm
 
 ## Where to find it
 
-Sidebar → **Payment Providers** → click **Borica Way4** ("Pay with card"). Route: `/admin/payment-providers/borica_way4`. While no Terminal ID has been entered the page renders the **"Invalid"** onboarding state described below.
+Sidebar → **Settings** → **Payment methods** (*Методи за плащане*) → click **Borica Way4** ("Pay with card"). Route: `/admin/payment-providers/borica_way4`. While no Terminal ID has been entered the page renders the **"Invalid"** onboarding state described below.
 
 ## What the merchant can do here
 
@@ -41,7 +41,7 @@ The screen renders a single onboarding card titled *"Generating a Certificate Si
 | Field / Control | What it does | Default | Validation / notes |
 |-----------------|--------------|---------|--------------------|
 | **Terminal ID** | Borica-issued terminal identifier (e.g., `V1900145`). | Empty | Required, latin letters + digits. Special test terminal `V1800001` is pre-configured by the platform and works without uploading anything. |
-| **Generate CSR** button | Generates an RSA private key + CSR for both test and live, server-side, signed for `OU=<terminal_id>` and `CN=<site host>`. | — | Posts to `/admin/api/payment_providers/borica_way4/csr/generate`. Disabled while `terminal_id` is empty. On error returns *"Invalid terminal ID"*. |
+| **Generate CSR** button | Generates an RSA private key + CSR for both test and live, server-side, signed for `OU=<terminal_id>` and `CN=<host>` (see Business rules). | — | Posts to `/admin/api/payment_providers/borica_way4/csr/generate`. Disabled while `terminal_id` is empty. On error returns *"Invalid terminal ID"*. |
 
 Submitting POSTs the terminal ID. On success the page emits `update:isValid=true` and re-renders into Phase 2. On error the input shows *"Invalid terminal ID"*. The standard rows (logo, mode, amount, discount, description, auth) render above this onboarding card.
 
@@ -74,10 +74,10 @@ ST = Sofia
 L = Sofia
 emailAddress = support@cloudcart.com
 OU = <terminal_id from merchant>
-CN = <store primary host>
+CN = <host name the admin was open on>
 ```
 
-One call generates two CSRs: test (`_D.csr`) and live (`_P.csr`).
+One call generates two CSRs: test (`_D.csr`) and live (`_P.csr`). The CN is the host name in the browser's address bar when **Generate CSR** was clicked (a custom domain or the store's `*.cloudcart.net` address), not a lookup of the domain marked Primary. It is written into the CSR once; a later change of the store's domains does not rewrite the CSR, the keys or the uploaded certificates. The return address shown as **EGW_MERCH_BACKREF** is separate from the CSR ([[borica-way4-settings-fields]]).
 
 ### Per-merchant key material — not shared
 

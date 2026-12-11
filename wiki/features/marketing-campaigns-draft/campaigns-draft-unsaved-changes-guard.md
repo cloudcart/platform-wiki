@@ -7,7 +7,7 @@ aliases: ["CampaignDraftGuard modal", "Leave draft campaign modal", "Draft auto-
 tags: [marketing, campaigns, draft, unsaved-changes]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -49,7 +49,7 @@ Clicking **Save draft** in the editor header:
 2. On success: toast *"Draft saved successfully."* and navigates to `campaigns-draft` (the Draft list tab). The draft guard's `allowLeave` is called so the navigation skips the leave-confirm modal.
 3. On error: stays on the editor page; errors surface via the global error store.
 
-Save draft skips most pre-flight validation — only schema-level checks (title required, segment required, ≥1 action with `action_type`) run. Channel-availability / credit-balance / message-set / segment-finished checks are deferred to the **Start campaign** flow — see [[campaigns-draft-preflight-checks]].
+Save draft runs the campaign's save validation (title, segment, steps, and the channel credit check — see [[campaigns-edit-validation-rules]]); the other activation checks are deferred to the **Start campaign** flow — see [[campaigns-draft-preflight-checks]].
 
 ### `CampaignDraftGuard` modal (in-app navigation)
 
@@ -116,7 +116,7 @@ There is no "recover unsaved draft" mechanism. Once edits are lost (via **Leave 
 
 ### Save draft does NOT run full pre-flight
 
-Only basic schema validation runs on Save draft (title required, segment required, ≥1 action with `action_type`). The full pre-flight (channel configured + active + credits + messages set + segment finished) only runs on **Start campaign** — see [[campaigns-draft-preflight-checks]]. This means a merchant can save a Draft that would fail to activate, then debug the pre-flight failures incrementally.
+Save draft runs the save validation, the channel credit check included; the remaining activation checks run only on **Start campaign** — see [[campaigns-draft-preflight-checks]]. This means a merchant can save a Draft that would fail to activate, then debug the pre-flight failures incrementally.
 
 ### The "differs from snapshot" check ignores three field families
 

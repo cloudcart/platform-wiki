@@ -3,7 +3,7 @@ type: entity
 aliases: ["Payment status values", "Payment status enum", "13 payment statuses", "Payment status meanings", "Стойности на платежен статус"]
 tags: [orders, payments, entity]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-18
 source_count: 1
 ---
 
@@ -31,8 +31,8 @@ The payment-status enum has **13 values** (verbatim keys preserved):
 | `initiated` | The payment record was created but the customer hasn't been sent to the gateway yet. | First step of a checkout — the platform created the record and is about to redirect the customer. |
 | `requested` | The customer has been redirected to the gateway; awaiting their action. | Set when the platform issued the checkout-session / payment-intent and is waiting for the customer's return. |
 | `pending` | Payment is in progress at the gateway — neither failed nor confirmed. | The gateway accepted the request but hasn't finalised yet (bank approval, async confirmation, manual review). |
-| `authorized` | Funds are reserved on the customer's card (pre-auth) but NOT captured. | Gateways with separate auth/capture flow (e.g., Stripe pre-auth, Klarna hold). The merchant must explicitly **Capture** to charge or **Cancel authorization** to release. |
-| `held` | Payment is held by the gateway for risk-review or compliance reasons. | Gateway-flagged for review; awaiting resolution. |
+| `authorized` | Funds are reserved on the customer's card (pre-auth) but NOT captured. | The card gateways with a separate capture: BORICA Way4, BT ePOS, DSK Bank, Monri, Raiffeisen, Revolut ([[orders-payment-capture-provider-matrix]]). The merchant must explicitly **Capture** to charge or **Cancel authorization** to release. |
+| `held` | An allowed value that no payment integration sets. | Never reached in practice; Capture / Cancel act only on `authorized`. |
 | `completed` | Money has been captured / settled. The order is "paid". | Final positive state. Triggers stock decrement, customer-notification email, and (with fulfillment) auto-completion of the order — see [[payment-status-vs-order-status]]. |
 | `failed` | Payment attempt failed (card declined, insufficient funds, gateway error). | Negative state. Unless another payment on the order is still open, the order moves to `cancelled`; a new attempt or a late successful payment moves it on. |
 | `refunded` | Money has been returned to the customer (full refund). | Set after a successful refund call to the gateway. |

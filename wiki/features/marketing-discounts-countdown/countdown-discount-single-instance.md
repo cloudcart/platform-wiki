@@ -7,7 +7,7 @@ aliases: ["Second Countdown", "Two Countdown discounts", "One Countdown per stor
 tags: [marketing, discounts, countdown, plan-gates]
 plan_gates: ["discount_global", "urgency_timers", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -72,7 +72,7 @@ Run one Countdown at a time. Three ways to switch:
 | Mapping | Shape | What it controls |
 |---------|-------|------------------|
 | `discount_global` | Numeric | Checked on create in the admin and the Admin GraphQL API: refused once usage reaches the limit. A Countdown counts in it, active or not; only deleting lowers it. Extendable via [[plan-vs-feature-pack|feature pack]]. The card never greys out. |
-| `urgency_timers` | On / off | Needed to switch the timer on. |
+| `urgency_timers` | On / off | Not checked for a Countdown: it gates the end-date timers of other discounts; the Countdown's checkout timer runs on any plan. |
 | `total_discounts` | Numeric | The overall count of all discounts, checked on create. |
 
 JSON-API v2 cannot create a Countdown. See [[marketing-discounts]] → Plan gates and [[plan-gates]].

@@ -5,7 +5,7 @@ aliases: ["Subscriber attributes", "Subscriber fields", "Subscriber-row schema",
 tags: [entity, marketing, subscribers, attributes]
 plan_gates: ["subscribers"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -32,8 +32,7 @@ The per-field schema of the **Subscriber row itself** — the identity, consent,
 |-------|----------------|-------|
 | **First name** / **Last name** | Identity name | Both optional. Displayed concatenated as `full_name` in the list and detail view. Falls back to the default channel's identifier when both empty. |
 | **Country** | ISO-2 country code → resolved to country name | Detected at signup via geo-lookup, or set explicitly on import. Used in segment filtering. |
-| **Marketing consent** (`marketing`) | yes / no | The Subscriber-row-level marketing flag. Bulk-togglable on [[marketing-subscribers]]. Distinct from the per-channel marketing flag — both are checked at send time. See [[subscriber-entity-consent-rules]]. |
-| **GDPR accepted** (`gdpr_accepted`) | yes / no | Records whether the Subscriber consented to the store's GDPR / marketing policy. Used in compliance audit. |
+| **Marketing consent** | Held on each channel, not on the Subscriber row | Every channel row carries its own `marketing` flag ([[subscriber-entity-channels]]); a linked Customer's flag is copied to those rows. Acceptance of the GDPR marketing policy is kept in the GDPR app's acceptance log. See [[subscriber-entity-consent-rules]]. |
 | **Subscribed from** (`subscribed_from`) | One of 13 sources (see below) | Set at creation; **immutable** afterwards. Drives the "Subscribed from" filter on [[marketing-subscribers]] and the `subscriber.from` segment condition. |
 | **Subscribed on** (`created_at`) | Datetime | When the Subscriber row was first created. Used by RFM and tenure-based segments. |
 | **Last active on** (`last_active_at`) | Datetime | Auto-updated on every storefront write — see [[subscriber-entity-lifecycle]] for the storefront-vs-admin namespace rule. Drives the `last_active` segment condition. |
@@ -79,12 +78,12 @@ Subscriber tags are managed in their own taxonomy (separate from Customer tags).
 
 ### RFM bucket recomputation
 
-Every Subscriber is scored into one of 17 RFM buckets (Champ, Active Loyal, New, Loyal, Potential, Occasional, Churned, etc., plus *Without RFM Analysis* for new or insufficient-history Subscribers). The recompute interval is configurable on [[marketing-subscribers]] → Settings (default 90 days, range 30 – 3652). The merchant can review the recompute history on the RFM Log screen.
+Every Subscriber is scored into one of 17 RFM buckets (Champ, Active Loyal, New, Loyal, Potential, Occasional, Churned, etc., plus *Without RFM Analysis* for new or insufficient-history Subscribers). The recompute interval is configurable on [[marketing-subscribers]] → Settings (default 90 days, range 30 – 3652).
 
 ## Where it appears
 
 - [[marketing-subscribers]] — list view shows `first_name`, `last_name`, the default-channel identifier, `subscribed_from`, RFM bucket, `marketing`, tags, `last_active_at`.
-- [[marketing-subscribers]] → detail page — full Subscriber-row edit (names, country, tags, custom fields, `marketing`, `gdpr_accepted`).
+- [[marketing-subscribers]] → detail page — full Subscriber-row edit (names, country, tags, custom fields).
 - [[marketing-subscribers-custom-fields]] — custom-field definitions.
 - [[marketing-segments]] — segment conditions reference `subscriber.from`, `last_active`, tag-membership, RFM bucket, custom-field values.
 - [[customers-import]] — when "Mark as subscriber" is enabled, the import creates Subscriber rows with `subscribed_from = 'import'`.

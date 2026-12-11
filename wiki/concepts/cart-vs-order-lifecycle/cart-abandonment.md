@@ -5,7 +5,7 @@ aliases: ["Cart abandonment", "Abandoned cart eligibility", "Abandoned remainder
 tags: [cart, order, lifecycle, abandonment, concepts]
 plan_gates: ["abandoned_notification"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,7 +17,7 @@ source_count: 3
 
 A cart is **abandoned** when it crossed the configured **abandoned threshold** (`abandoned_remainder_interval` on [[settings-cart]]; default 60 min; options 30 / 45 / 60 / 90 / 180), still has at least one line item, has an identifiable customer or subscriber, and no order has been placed against it yet. Abandoned carts show up in [[orders-abandoned]] and become eligible for the recovery email (which the merchant sends manually — see [[cart-restore]] for the restore-link mechanics).
 
-The platform sweeps for newly-abandoned carts every **3 minutes** (180 seconds) on the system queue. The actual recovery email therefore fires after threshold + up to 3 min of sweep-delay. Abandonment is gated by a per-plan-year quota (`abandoned_notification`) and by 7 distinct eligibility rules — when any fails, no abandoned-cart record is produced, which is the most-common reason a merchant complains "my abandoned cart email didn't fire".
+The platform sweeps for newly-abandoned carts every **3 minutes** (180 seconds) on the system queue. The actual recovery email therefore fires after threshold + up to 3 min of sweep-delay. The recovery email is gated by the `abandoned_orders` plan feature, a per-plan-year quota (`abandoned_notification`) and 7 distinct eligibility rules — when any fails, no abandoned-cart record is produced.
 
 ## Scope
 
@@ -31,12 +31,7 @@ Covered:
 - The Lost end-state for abandoned carts whose customers never return.
 - Why draft orders ([[orders-add]] with `is_draft = 1`) never appear in [[orders-abandoned]] (no cart row).
 
-Not covered here:
-
-- The Cart entity data shape + the six cart states (Active / Abandoned / Recovered / Converted / Lost / Soft-deleted) — see [[cart-state-machine]].
-- The restore-link click handler + `abandoned = 1` flag on the resulting order — see [[cart-restore]].
-- Currency / locale freeze on the order produced from a recovered cart — see [[cart-to-order-handoff]].
-- The full recovery-attribution analytics (Recovered source filter, conversion-rate reporting) — see [[orders-abandoned]] + [[analytics-abandoned-carts]].
+Not covered here: the cart states ([[cart-state-machine]]), the restore-link click ([[cart-restore]]), the order made from a recovered cart ([[cart-to-order-handoff]]), recovery reporting ([[analytics-abandoned-carts]]).
 
 ## Contrasts
 

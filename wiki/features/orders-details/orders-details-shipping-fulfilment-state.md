@@ -7,7 +7,7 @@ aliases: ["Per-line fulfillment badge", "Ready for pack", "Fulfillment popover",
 tags: [orders, order-details, shipping, fulfillment, status-badge]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -21,7 +21,7 @@ How the order's fulfilment state shows and changes on the details page: the per-
 
 ## Where to find it
 
-Main column of `/admin/orders/details/<order_id>`, below the **Payment** row — the single **Shipping** row. It is hidden entirely for digital-only orders. **A draft order has no shipping (or payment) buttons** — they appear only once the draft is committed.
+Main column of `/admin/orders/details/<order_id>`, below the **Payment** row — the single **Shipping** row. It is hidden entirely for digital-only orders. On a draft order the row shows the shipping-method dropdown (how the courier is chosen for the draft) but no buttons; they appear once the draft is committed ([[orders-details-shipping-provider-change]]).
 
 ## What the merchant can do here
 

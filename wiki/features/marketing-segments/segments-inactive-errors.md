@@ -7,7 +7,7 @@ aliases: ["Inactive segment", "Segment auto-disabled", "inactive_errors", "Segme
 tags: [marketing, segments, errors, notifications]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -63,6 +63,10 @@ Common causes:
 - An allowed-combinations rule that previously held has been broken (e.g., a condition that `subscriber.missing_product` was paired with was removed — see [[segments-conditions]]).
 
 The merchant then sees the segment greyed out with the banner on next page load. This means a segment can self-disable **between two scheduled rebuilds without any merchant action**.
+
+### Renamed or deleted subscribe forms
+
+A subscribe form that is renamed or deleted does not disable a segment that uses it in **Subscribed by form**. The condition keeps the form's id, so the subscribers who signed up through that form still match; the condition's description shows the form's current name, a deleted form's included. A segment name generated from the conditions at save keeps the old wording until the segment is saved again.
 
 ### Notification path
 

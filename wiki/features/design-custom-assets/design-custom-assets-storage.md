@@ -7,7 +7,7 @@ aliases: ["Custom CSS/JS storage", "Custom code per theme", "Custom assets lifec
 tags: [design, custom, css, js, advanced]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 > Part of [[design-custom-assets]]. See the hub for the other aspects (editor, injection point).
@@ -16,7 +16,7 @@ source_count: 1
 
 ## Purpose
 
-This aspect covers **how the custom code is persisted, scoped, and removed** on the [[design-custom-assets]] screen: the single per-theme storage row, why switching themes makes the code disappear, the empty-save "off switch", the absence of version history and cache invalidation, the plan / permission gating, and a server-side parse helper that exists but is currently disabled. These behaviours explain the "my custom code vanished" and "the old code is still showing" support tickets.
+This aspect covers **how the custom code is persisted, scoped, and removed** on the [[design-custom-assets]] screen: the single per-theme storage row, why switching themes makes the code disappear, the empty-save "off switch", the absence of version history and cache invalidation, and the plan / permission gating. These behaviours explain the "my custom code vanished" and "the old code is still showing" support tickets.
 
 ## Where to find it
 
@@ -46,9 +46,9 @@ There is only one storage row for custom code, keyed by `parameter='custom-css-j
 
 Saving with an empty editor stores an empty string in the custom-code row. The storefront's head-injection partial then renders nothing (the empty string is output verbatim — see [[design-custom-assets-injection]]). This is the only "off switch" — there is no toggle / status flag.
 
-### No size cap enforced
+### Size cap: 60,000 characters
 
-The CodeMirror editor accepts any amount of text the merchant pastes. The server-side save does no length check beyond what the database column allows (typically large-text, accommodating tens of thousands of characters). The merchant should keep the code small — every byte is included in every storefront page response.
+The custom code may hold at most **60,000 characters**. A longer save is refused with *"The custom code may be up to 60 000 characters. Upload larger CSS or JavaScript as a file in Settings > Files and link it here with <link> or <script src>."*; the screen itself does not send it ([[design-custom-assets-editor]]). The admin GraphQL mutation `updateCustomCssJs`, which writes the same code, applies the same cap with *"The custom code may be up to 60 000 characters. Put larger CSS or JavaScript in a file and link it with <link> or <script src>."* Every character is included in every storefront page response, so larger CSS or JavaScript belongs in a file uploaded on [[settings-files]] and linked from here.
 
 ### Cached pages keep the old code for up to 20 minutes
 
@@ -56,11 +56,7 @@ The save does not clear the platform's full-page cache. Every page rendered afte
 
 ### No plan gate, no permission of its own
 
-The route group has no `middleware('plan-feature:...')` attached, so every plan tier can use Custom CSS/JS. The sidebar link is inside the `store.builder` permission block — a staff role with `store.builder` (or the broader `store`) sees and can access the screen. There is no per-route middleware declaration for custom-assets specifically; access control is the standard admin-panel auth plus that sidebar permission gate. Whether the route enforces any auth beyond the standard admin-panel auth is unconfirmed `(verify)`.
-
-### Server-side parse helper (not currently used by save)
-
-The controller carries a helper method that can parse the submitted HTML and split it into three separate buckets — `cssContent` (everything in `<style>` tags), `jsContent` (everything in inline `<script>` tags without `src`), and `html` (everything else, with the `<style>` and inline-script tags stripped). This would allow targeted injection (CSS into a stylesheet block, inline JS into a script block, the rest in-place) but **it is currently disabled** (the parse call is commented out). For now, the save stores the merchant's raw input as one blob.
+Every plan tier can use Custom CSS/JS: neither the screen nor its save checks a plan feature. The screen has no staff permission of its own either. Its sidebar link (**Design → Custom CSS/JS**) shows to every staff member who sees the **Design** menu at all (any of the Design permissions, see [[design-menu-access-rules]]), and the page and its save check only the admin sign-in. The store owner always has access.
 
 ## Related
 
@@ -73,4 +69,3 @@ The controller carries a helper method that can parse the submitted HTML and spl
 ## Open questions
 
 - ✅ Resolved: a save leaves the full-page cache alone; guests see the change within 20 minutes, crawlers within 1–2 days.
-- ⏸️ **Auth beyond standard admin-panel auth.** `(verify)` whether the custom-assets route enforces any auth beyond standard admin-panel auth + the `store.builder` sidebar permission.

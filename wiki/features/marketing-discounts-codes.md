@@ -7,7 +7,7 @@ aliases: ["Container codes", "Promo code management", "Generated coupons", "Bulk
 tags: [marketing, discounts, coupons, container, generated-codes]
 plan_gates: ["discount_multi_coupon", "total_discounts"]
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 # Container codes (Promo code management)
@@ -26,7 +26,7 @@ The Container codes list sits one level under the Discounts page. From any Conta
 
 ### Creating a Container discount first
 
-Codes only work while at least one active Container discount exists. The merchant creates one via **+ Add discount → "Discount with multiple promo codes - Container"**. The form is short: **Discount status** (`active`), **Discount name** (`name`), the **Discount value** (a percentage `type_value`, the most the entered codes can add up to), the **Discount target**, **Customer groups**, **Regions**, and a **Date range** (no timer). Codes are generated separately from this Container codes page (see [[discounts-codes-generator]]). A Container is created with `is_container = 1` and `code_apply = 1`, and its form has no such switch, so its codes apply on discounted products too (see [[discounts-codes-redemption]]).
+Codes only work while at least one active Container discount exists. The merchant creates one via **+ Add discount → "Discount with multiple promo codes - Container"**. The form is short: **Discount status** (`active`), **Discount name** (`name`), the **Discount value** (a percentage `type_value`, the most the entered codes can add up to), the **Discount target**, **Customer groups**, **Regions**, and a **Date range** (no timer). The name and a start date are required (*"Name is required"*, *"Field is required"*); an end date is required unless no expiration is chosen (*"The end date is required"*, *"The end date must be after the start date"*). The value is a percentage above 0 and at most 100. The form has no usage-limit fields, so a Container saved here has no total or per-customer cap; `max_uses` / `maxused_user` can be set on a Container only through the JSON-API v2 ([[api-discounts]]) or the Admin GraphQL API ([[discounts-admin-graphql]]), and an admin save keeps them. Codes are generated separately from this Container codes page (see [[discounts-codes-generator]]). A Container is created with `is_container = 1` and `code_apply = 1`, and its form has no such switch, so its codes apply on discounted products too (see [[discounts-codes-redemption]]).
 
 ## What the merchant can do here
 
@@ -40,7 +40,7 @@ Codes only work while at least one active Container discount exists. The merchan
 ## Sub-pages (in this cluster)
 
 - [[discounts-codes-list-view]] — the list view: columns (Code / Value / Created At / Active), filters, sort, per-row toggle, bulk status + delete, and what the merchant cannot do here.
-- [[discounts-codes-generator]] — the "Generate codes" modal, field validation, the generator retry loop, the hard-coded 10-char `[A-Z0-9]` code shape, and the absence of an upper limit on the count.
+- [[discounts-codes-generator]] — the "Generate codes" modal, field validation, the generator retry loop, the hard-coded 10-char `[A-Z0-9]` code shape, and the limit of 1,000 codes per generation.
 - [[discounts-codes-redemption]] — reuse until turned off, the `/cart/discount:<CODE>` auto-apply link, case-insensitive lookup, and the cart-array stacking rule (Container codes vs stand-alone codes are mutually exclusive).
 - [[discounts-codes-parent-terms]] — what a code takes from the winning Container (target, dates, region), the value limit, plan-gating, and the `uses` recount.
 - [[discounts-codes-vs-code-pro]] — a shared pool with a percent per code vs Code PRO's full per-code terms; when to pick each.

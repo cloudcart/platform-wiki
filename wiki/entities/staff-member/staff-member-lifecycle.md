@@ -3,7 +3,7 @@ type: entity
 aliases: ["Staff member lifecycle", "Add moderator", "Edit staff member", "Delete moderator", "Add moderator checks", "Plan cap downgrade", "Жизнен цикъл на персонал"]
 tags: [settings, access, staff, permissions, admin, entity]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 0
 ---
 # Staff Member — Lifecycle
@@ -48,7 +48,7 @@ This page covers how a [[staff-member|Staff Member]] record comes into being, ge
 ### Adding a Moderator is gated by three sequential checks
 
 1. **Plan limit.** [[settings-staff]] reads the store's `administrators` plan-feature (allowed) and counts existing admins (used). If used ≥ allowed, the Add button opens the [[plan-features]] upgrade modal instead of proceeding. The Owner counts toward the cap too.
-2. **2FA verification.** The Add button opens a 2FA action modal with action `create_moderator`. The actor must complete the challenge — email code if no authenticator-app secret is configured, otherwise the authenticator code. On success, a one-time hash is issued. See [[staff-member-2fa]].
+2. **2FA verification.** Where CloudCart's e-mail sign-in is on, the Add button opens a 2FA action modal with action `create_moderator` — email code if no authenticator-app secret is configured, otherwise the authenticator code. Where it is off, no code is asked. Either way a one-time hash is issued. See [[staff-member-2fa]].
 3. **Server hash validation.** The create endpoint (`POST /admin/api/core/settings/account/admins/create/{hash}`) verifies the hash against the `create_moderator` 2FA action. Expired, missing, or wrong-action hashes are rejected. On success, the hash is marked used so it cannot be replayed, the Moderator row is created, the `new_admin_account` notification is queued, and the staff list re-fetches.
 
 ### Deleting a Staff Member follows visibility rules plus a server guard

@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Design → Modules → Engagement → Request review (request_review)"
-route_name: admin.storefront.widget
-route_path: /admin/storefront/widgets/{request_review_instance}
+nav_path: "Design → Static pages → Dynamic page → Page-builder modules → Request review"
+route_name: admin.pages.builder
+route_path: /admin/marketing/pages/builder/{page_id?}
 aliases: ["Request review module", "request_review module", "Review request module", "Leave a review module", "Модул покана за ревю"]
 tags: [design, modules, engagement, product-review, request-review, page-builder]
-plan_gates: []
+plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -29,7 +29,7 @@ This is a **page-builder block** — it appears in the **Add module** picker whe
 - Dedicated `/my-account/reviews` landing page.
 - A standalone review-collection campaign target reachable from a post-purchase email.
 
-The block does NOT appear on the **Design → Modules** tab list; it is page-builder-only.
+The block does NOT appear on the **Design → Modules** tab list; it is page-builder-only. The builder is open on plans with the `storefront_builder` feature ([[landing-pages-builder-rules]]).
 
 ## What the merchant can do here
 

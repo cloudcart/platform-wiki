@@ -4,7 +4,7 @@ nav_path: "Entity → Blog Article"
 aliases: ["Blog Article", "Blog post", "Article", "Post", "News article", "Блог статия", "Статия", "Публикация"]
 tags: [entity, blog, marketing, content]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 # Blog Article
@@ -15,7 +15,7 @@ A **Blog Article** is a chronological piece of content — an article, news post
 
 A Blog Article is distinct from a **product description** (which lives on a single [[product|Product]]) and from a **Static Page** (which is a one-off content page outside the chronological blog flow). Articles appear in dated lists ("Latest articles"), in [[blog-category|category]] feeds, in [[blog-tag|tag]] feeds, and in storefront modules (`recentArticles`, `blog-list`). The blog section is managed under Marketing → Blog Articles; see [[marketing-blog-articles]].
 
-Visibility is driven by the `active` flag plus `published_at` — there is **no** `draft / published / archived` status enum on the article (the wiki previously claimed one; the actual column is `active`). See [[blog-article-entity-lifecycle]].
+Visibility is driven by the `active` flag plus `publish_date` — there is **no** `draft / published / archived` status enum on the article (the wiki previously claimed one; the actual column is `active`). See [[blog-article-entity-lifecycle]].
 
 ## Aliases
 
@@ -27,7 +27,7 @@ Visibility is driven by the `active` flag plus `published_at` — there is **no*
 
 ## Key Attributes
 
-The article record carries a title, a unique `slug` / `url_handle`, a rich-text `body`, an optional `excerpt`, a featured `image`, an `active` visibility flag, a `published_at` datetime, SEO `meta_title` / `meta_description` overrides, a `sort_order` for pinning, plus the parent `category_id` FK and an M2M `tags` relationship. The full attribute table, cascade-delete rules (`category_id` is `ON DELETE SET NULL`), and per-language translation model live on [[blog-article-entity-data-model]].
+The article record carries a title, a unique `slug` / `url_handle`, a rich-text `body`, an optional `excerpt`, a featured `image`, an `active` visibility flag, a `publish_date` datetime, SEO `meta_title` / `meta_description` overrides, a `sort_order` for pinning, plus the parent `category_id` FK and an M2M `tags` relationship. The full attribute table, cascade-delete rules (`category_id` is `ON DELETE SET NULL`), and per-language translation model live on [[blog-article-entity-data-model]].
 
 Headline points:
 
@@ -42,7 +42,7 @@ Headline points:
 This entity is split into 5 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
 
 - [[blog-article-entity-data-model]] — the full field table; `ON DELETE SET NULL` parent-category FK; tag M2M cascade rules; per-language translations.
-- [[blog-article-entity-lifecycle]] — Draft / Scheduled / Published / Deleted states driven by `active` + `published_at`; passive timezone-aware scheduled publish; retire-vs-delete.
+- [[blog-article-entity-lifecycle]] — Draft / Scheduled / Published / Deleted states driven by `active` + `publish_date`; passive timezone-aware scheduled publish; retire-vs-delete.
 - [[blog-article-entity-business-rules]] — slug uniqueness, required-category-at-publish, SEO meta fallbacks, the 191/3191 title caps, `marketing.blog_articles` permission, plan limits, per-category comment moderation, comment-submission throttle.
 - [[blog-article-entity-storefront]] — relationships; storefront surfaces (`/blog`, category, tag, article pages); `recentArticles` / `blog-list` modules; async inline-image mirroring.
 - [[blog-article-entity-api]] — JSON-API v2 `posts` resource; identical side effects to the admin save; `publish_date` scheduled-publish (API/legacy only); sync cover vs async body images.
@@ -56,7 +56,7 @@ This entity is split into 5 aspect pages, each covering one well-scoped slice. T
 - [[design-module-blog-article]] — the `recentArticles` / `blog-list` storefront module.
 - [[api-posts]] — the JSON-API v2 `posts` resource for programmatic article management.
 
-Storefront surfaces (detailed on [[blog-article-entity-storefront]]): the blog index `/blog`, category page `/blog/category/<slug>`, tag page `/blog/tag/<slug>`, the article page `/blog/<slug>`, and newsletter campaign teasers.
+Storefront surfaces (detailed on [[blog-article-entity-storefront]]): the blog index `/blog`, category page `/blog/category/<slug>`, tag page `/blog/tag/<slug>`, the article page `/article/<slug>`, and newsletter campaign teasers.
 
 ## Related
 

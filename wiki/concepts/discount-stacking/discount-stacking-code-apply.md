@@ -5,7 +5,7 @@ aliases: ["code_apply", "The discount is applied even when the cart contains dis
 tags: [marketing, discounts, stacking, code_apply, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -15,7 +15,7 @@ source_count: 3
 
 ## Definition
 
-Every code-based [[discount|Discount]] carries a **`code_apply`** flag that decides what happens to cart lines that already hold a product discount. Only product-level discounts count as "already discounted": an order-level discount such as a no-code Orders over, Countdown or a payment-method discount neither blocks a code nor is blocked by it. No-code discounts have no such switch.
+Every code-based [[discount|Discount]] carries a **`code_apply`** flag that decides what happens to cart lines that already hold a product discount. Only product-level discounts count as "already discounted": the line's one product discount from step 1 of [[discount-stacking-evaluation-order]], which includes a bundle line priced below its regular price, an up-sell or cross-sell offer and a Quantity tier. An order-level discount such as a no-code Orders over, Countdown or a payment-method discount neither blocks a code nor is blocked by it. Nor does a Cart Rule: Cart Rules run after the code, on what the code left. No-code discounts have no such switch.
 
 **`code_apply = 1`** — label *"The discount is applied even when the cart contains discounted products."* The code also applies to lines holding a product discount, on the reduced amount.
 
@@ -24,7 +24,7 @@ Every code-based [[discount|Discount]] carries a **`code_apply`** flag that deci
 | Code | Result |
 |------|--------|
 | Orders over, or free shipping with a threshold | Refused at entry if any line holds a product discount, with *"This discount code can not be applied because you already have a discounted products at your cart"*. A flat Orders-over code already in the cart is removed without a message if a discounted product is added later; free shipping is not rechecked. |
-| Free shipping for all, and Code PRO | Refused at entry with *"Invalid discount code"*. |
+| Free shipping for all, and Code PRO | Refused at entry if any line holds a product discount, with *"Invalid discount code"* ([[code-pro-business-rules]]). |
 | Every product or a specific target | Accepted; lines with a product discount are skipped. If all are discounted, nothing comes off and no message shows. |
 | Container | Never refused for this. Its default is on, and its form has no such switch. |
 

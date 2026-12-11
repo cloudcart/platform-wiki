@@ -5,7 +5,7 @@ aliases: ["Zero matching shipping methods", "No shipping methods available", "Th
 tags: [shipping, checkout, debugging, cascade, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -42,8 +42,9 @@ When the customer sees *"There are no shipping methods available"* (BG: *"Не �
 2. **Step 2** — Does any active method's geo scope include the customer's country (or zone, polygon, distance)? If the only methods are `target = geo_zone` and the zone doesn't include the country, the customer sees nothing. Either add `target = restofworld` fallback or extend the zone via [[settings-geo-zones]].
 3. **Step 3 (custom)** — Does any active method's rate table cover the cart's subtotal / weight? If the lowest row's `from` is above the cart subtotal, the method is dropped. Add a low-bracket row.
 4. **Step 3 (carrier)** — Are the carrier's credentials valid on its app screen (e.g., [[apps-econt]], [[apps-dpdbulgaria-speedy|Speedy]])? Failed authentication drops the method silently.
-5. **Step 6** — A missing *payment* method after choosing shipping is that method's payment list. **Also**: if the store's ONLY payment method is COD, **any** courier whose *"Activate cash on delivery"* (`cd`) toggle is OFF is dropped entirely — [[apps-boxnow|BoxNow]] is the most visible (locker-only), but Econt / Speedy / etc. vanish the same way. The relevant gate is the courier's own COD toggle (see the Step 6 special case on [[shipping-calc-cascade]] + [[shipping-provider-mech-cod]]).
-6. **Step 7** — Has the customer been placed in a customer group that no method allows?
+5. **Step 6** — A missing *payment* method after choosing shipping is that method's payment list.
+6. **Step 7, COD-only store** — if the store's ONLY payment method is COD, **any** courier whose *"Enable cash on delivery"* (`cd`) toggle is OFF is dropped entirely — [[apps-boxnow|BoxNow]] is the most visible (locker-only), but Econt / DPD / etc. vanish the same way ([[shipping-provider-mech-cod]]).
+7. **Step 7, category shipping restriction** — does a cart product's main category carry a shipping restriction? Only the methods allowed by every restricted product's category stay; categories that allow no common method leave the cart with none ([[products-categories-cart-restrictions]]).
 
 The platform does not surface which gate dropped which method.
 

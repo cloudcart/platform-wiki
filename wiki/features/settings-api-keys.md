@@ -7,7 +7,7 @@ aliases: ["API keys", "API Keys", "REST API keys", "API ключове", "API to
 tags: [settings, api-keys, developer, integration]
 plan_gates: ["api_requests"]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -17,7 +17,7 @@ source_count: 7
 
 The screen where the merchant manages credentials for CloudCart's public REST API. Each **API key** is a long server-generated token that an external integration (Zapier, custom ERP, internal scripts, third-party app, etc.) uses to authenticate as the store when calling JSON-API v2 endpoints. From this screen the merchant creates, names, activates / deactivates, copies, and deletes keys. The page also surfaces the **Site ID**, the **API Base URL** (`<store-host>/api/v2`), and the current per-minute rate limit — the three pieces of information a developer needs to start consuming the API.
 
-Authentication is store-wide: every key authenticates as the store, paired with the Site ID (header `X-CloudCart-ApiKey` — verify). There is no per-key scope / endpoint restriction.
+Authentication is store-wide: every key, sent in the `X-CloudCart-ApiKey` header to the store's address, authenticates as the store; the Site ID is not sent. There is no per-key scope / endpoint restriction.
 
 This concept is split into 6 aspect pages — drill into the aspect that matches the question rather than reading every page.
 

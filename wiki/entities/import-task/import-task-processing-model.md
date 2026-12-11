@@ -4,7 +4,7 @@ nav_path: "Entity → Import Task → Processing model"
 aliases: ["Import task processing", "Chunked import", "500-row chunks", "Upsert default", "CSV import creates only", "Import validation handling", "Silent skip", "Counted error", "Import file format constraints"]
 tags: [entity, settings, ops, imports, processing, validation]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -57,7 +57,7 @@ There is no **"update only"** or **"create only"** toggle on any of these import
 | Behaviour | When |
 |-----------|------|
 | **Silent skip** — row dropped, no inline error | Missing required field on customer CSV, invalid email format, within-file duplicate detection. The row does NOT appear in the Errors count — it's just gone. The merchant detects silent skips by comparing input row count to imported count + error count. |
-| **Counted error** — recorded as failed in [[settings-import-history]] with reason | Required CSV columns missing entirely from the mapping, foreign-key resolution failure (category not found), business-rule violation (duplicate SKU). The error is visible in the per-record drill-in on [[settings-import-history]] with a human-readable reason. |
+| **Counted error** — recorded as failed in [[settings-import-history]] with reason | Required CSV columns missing entirely from the mapping, business-rule violation (duplicate SKU). The error is visible in the per-record drill-in on [[settings-import-history]] with a human-readable reason. |
 | **Abort the Task** — entire batch fails (Task → `failed`) | Critical errors during file upload (corrupt CSV), database connectivity loss mid-batch, fatal parser errors. The Task transitions to `failed` per [[import-task-lifecycle]]; no rows after the failure point are processed. |
 
 The per-record drill-in on [[settings-import-history]] shows the reason for every counted error and lets the merchant correct the source row and re-import.

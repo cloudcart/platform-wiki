@@ -7,7 +7,7 @@ aliases: ["Category JSON-API", "Category server-side validation", "Category vali
 tags: [products, categories, taxonomy, api, json-api-v2, validation, plan-gates]
 plan_gates: ["categories", "category_properties"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-Everything that runs **server-side** when a category is created, updated, or deleted — whether from the admin form or from an external integration: the field-length caps, the conditional validation rules (simple-create vs full-edit, plus the Shipping-Hours-app extra rule), the JSON-API v2 surface that mirrors the admin behaviour, the **plan-feature gating** (`categories` numeric cap and `category_properties` boolean access), and the **side-effects parity rule** — every API write fires the same hooks as a UI save. This is the page to cite for *"why was my API call rejected?"* and *"what's my plan limit on categories?"*.
+Everything that runs **server-side** when a category is created, updated, or deleted, from the admin form or an integration: field-length caps, the two validation modes, the Shipping Hours extra rule, the JSON-API v2 surface, the plan gates (`categories` cap, `category_properties`) and the side-effects parity rule.
 
 ## Where to find it
 
@@ -28,7 +28,6 @@ Everything that runs **server-side** when a category is created, updated, or del
 ## What the merchant can do here
 
 - Create / update / delete categories programmatically via [[api-categories]] using a JSON-API v2 token from [[settings-api-keys]].
-- Read categories with full attribute set, including `parent_id`, `display_child`, `taxonomy_id`, `make_interval`, SEO fields, and per-category payment / shipping restrictions.
 - Manage **Category Properties** attached to categories via [[api-properties]] and [[api-property-options]].
 - Purchase the `categories` per-plan add-on pack at [[plan-features]] when hitting the numeric cap (see [[plan-vs-feature-pack]]).
 
@@ -37,7 +36,6 @@ Everything that runs **server-side** when a category is created, updated, or del
 - Bypass the depth / sibling-uniqueness / deletion-block rules through the API — same validations as the admin form.
 - Use duplicate URL handles through the API — admin behaviour applies (rejected with 422); only the CSV / XML import path auto-suffixes.
 - Open `/admin/category/property/create` without the `category_properties` plan feature — the URL is access-gated.
-- Exceed the `categories` numeric cap without buying the per-plan add-on pack.
 
 ## Settings & fields
 
@@ -55,9 +53,9 @@ See [[api-categories]] for the full attribute / relationship surface.
 
 ### Server-side validation rules
 
-Validation runs in TWO modes depending on whether the merchant submitted a **simple** create (the quick "Add subcategory" inline action) or the full **edit** form.
+Validation runs in TWO modes: a **simple** create that sends only a name (accepted by the admin API; the Categories screen itself always sends the full form) and the full **edit** form.
 
-**Simple-create mode** (just a name in the inline create row):
+**Simple-create mode** (a name only):
 
 - `name` — **required**, max **191 chars**, must be unique within the same parent (scoped by `parent_id`). Error: *"Category name is already taken"*.
 

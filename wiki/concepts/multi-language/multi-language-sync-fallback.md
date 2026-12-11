@@ -5,7 +5,7 @@ aliases: ["Master to sister sync", "One-way sync", "Re-translation overwrite", "
 tags: [i18n, multi-language, multilang, sync, fallback, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -65,6 +65,8 @@ This is by design — the master is the canonical content source. If the merchan
 
 What sync DOES propagate (content + SEO meta) and what it does NOT propagate (per-sister commercial settings — pricing, payment, shipping, tax, theme) is covered in [[multi-language-sister-site-model]].
 
+**Design is copied once, at creation.** The wizard's initial copy (*Select items for initial copy* / Избор на елементи за първоначално копиране) can include **Design** (Дизайн): the theme, its settings with the storefront modules and banners, the logos and any own code. After that, each site keeps its own design: a banner or module changed on the master later is not carried to the sister and is set in the sister's own admin. The ongoing sync follows product, category, vendor and page changes.
+
 ### Rule 2 — Re-translation OVERWRITES sister-side manual polish
 
 When the merchant runs `multilang_product_translate` on a product that's already been translated AND manually polished on the sister:
@@ -103,13 +105,7 @@ This is sometimes called out by merchants as a feature gap ("why not just fall b
 
 ### Example — sister-side manual polish lost to re-translation
 
-1. Merchant runs `multilang_product_translate` on "Laptop Acer Aspire 5", sister EN. Google translates.
-2. Merchant goes to the EN sister's product editor and polishes the auto-translation (e.g., changes "laptop computer" → "laptop"). Manual polish saved on the sister.
-3. Merchant later updates the master product's description (e.g., adds a new feature paragraph).
-4. Merchant re-runs `multilang_product_translate`. Google translates the new master description from scratch.
-5. The fresh translation OVERWRITES the sister's polished version. The "laptop computer" → "laptop" edit is GONE.
-
-Right workflow: only update the master AFTER all sister polish is done (treating sister polish as "final"), then run translate once.
+A product is translated to the EN sister and polished there by hand. The master description is then updated and the product translated again: the fresh translation replaces the polished text on the sister.
 
 ## Related
 

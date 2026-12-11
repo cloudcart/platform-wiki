@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Cart and checkout → Accounts and registration"
 route_name: cart.settings
 route_path: /admin/settings/cart
-aliases: ["Customer accounts settings", "Guest vs registered checkout", "Convert guests to members", "Customer accounts verification", "Registration address requirement", "Hide prices for non-logged-in users"]
+aliases: ["Customer accounts settings", "Guest vs registered checkout", "Convert guests to members", "Customer accounts verification", "Registration address requirement", "Hide prices for non-logged-in users", "Поръчки ще могат да правят", "Регистрирани и нерегистрирани", "Само регистрирани", "Само нерегистрирани", "Без верификация на имейла", "Автоматично конвертиране на гост потребител в регистриран потребител", "Клиентски профили"]
 tags: [settings, cart, checkout, accounts, customers]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -37,21 +37,21 @@ Sidebar → Settings → **Cart and checkout** → boxes **Accounts and profiles
 
 > Help text: *"If you select to verify your customer's accounts, they will have to confirm their email addresses, used at the registration process. Choose whether only registered / non-registered customers can make purchases on your store. Choose both if you want both types of customers to be able to make purchases. If Convert guests into members is On, guests will be automatically converted into members and a password will be sent to their email addresses once they made a purchase at your store."*
 
-Header label: *"Customer Accounts — Choose if you want to prompt your customer to create an account when they check out."*
+Header label (BG "Клиентски профили"): *"Customer Accounts — Choose if you want to prompt your customer to create an account when they check out."*
 
 | Field / Control | What it does | Notes |
 |-----------------|--------------|-------|
-| **Customer accounts verification** (`unconfirmed_accounts_restrict`) | Pick whether unconfirmed (email-not-verified) customers can still place orders or not. | Backend validation requires one of `none`, `checkout`. Options come from `meta.unconfirmed_accounts_restrict_options` (backend-defined enum). |
-| **Customer profiles** (`checkout_customer_access`) | Storefront accepts orders from: registered customers only, guests only, or both. | Backend validation requires one of `both`, `member`, `guest`. Options come from `meta.checkout_customer_access`. |
-| **Convert guests into members** (`guest_to_customer`) | When ON, guests who place an order are auto-registered: a customer account is created and a generated password is emailed to them. | Visible only when **Customer profiles** = `both` (dependField rule). |
+| **Customer accounts verification** (`unconfirmed_accounts_restrict`) | Pick whether unconfirmed (email-not-verified) customers can still place orders or not. | Options: **Don't verify email addresses** (`none`, default; BG "Без верификация на имейла") and **Verify email addresses** (`checkout`; BG "Верифициране по имейл за всички регистрирани потрбители", spelled so in the translation). |
+| **Customer profiles** (`checkout_customer_access`; BG "Поръчки ще могат да правят") | Storefront accepts orders from: registered customers only, guests only, or both. | Options: **Guests and members** (`both`, default; BG "Регистрирани и нерегистрирани"), **Members only** (`member`; "Само регистрирани"), **Guests only** (`guest`; "Само нерегистрирани"). |
+| **Convert guests into members** (`guest_to_customer`; BG "Автоматично конвертиране на гост потребител в регистриран потребител") | When ON, guests who place an order are auto-registered: a customer account is created and a generated password is emailed to them. | Visible only when **Customer profiles** = `both` (dependField rule). |
 
 ### Box: Requirements upon registration (`reg_and_req`)
 
 | Field / Control | What it does | Notes |
 |-----------------|--------------|-------|
-| **Show product price only for logged in users** (`show_prices_only_for_logged_users`) | Hides all product prices from anonymous visitors. They see products but no prices until they sign in. | Useful for wholesale / B2B stores. |
-| **Require shipping address on registration** (`require_registration_shipping_address`) | Forces the merchant's customers to enter a shipping address during sign-up, not later at checkout. | |
-| **Require billing address on registration** (`require_registration_billing_address`) | Same idea for billing address. | |
+| **Show product price only for logged in users** (`show_prices_only_for_logged_users`; BG "Показвай продуктовите цени само на регистрирани потребители") | Hides all product prices from anonymous visitors. They see products but no prices until they sign in. | Useful for wholesale / B2B stores. |
+| **Require shipping address on registration** (`require_registration_shipping_address`; BG "Изисквай адрес за доставка при регистрация") | Forces the merchant's customers to enter a shipping address during sign-up, not later at checkout. | |
+| **Require billing address on registration** (`require_registration_billing_address`; BG "Изисквай адрес за плащане при регистрация") | Same idea for billing address. | |
 
 ## Business rules
 

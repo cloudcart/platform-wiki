@@ -7,7 +7,7 @@ aliases: ["GDPR request processing", "Processing a data subject request", "Erasu
 tags: [apps, gdpr, compliance, requests, workflow]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 # GDPR → Requests: processing workflow
@@ -20,30 +20,32 @@ This aspect documents the **merchant's operational workflow** for resolving a da
 
 ## Where to find it
 
-The merchant processes requests from the admin Requests tab (`/admin/apps/gdpr/requests` — see [[apps-gdpr-requests]]). The actual data actions — anonymising fields, generating an export, correcting a record — are performed on the related customer record via [[customers-details]], not inside the GDPR app's own UI.
+The merchant reads requests on the admin Requests tab (`/admin/apps/gdpr/requests` — see [[apps-gdpr-requests]]), a list with the columns ID, Client, Request type, Email, IP address, Saved on and Updated to. The actual data actions — anonymising fields, generating an export, correcting a record — are performed on the related customer record via [[customers-details]], not inside the GDPR app's own UI.
 
 ## What the merchant can do here
 
 - Read each request's type and message, then perform the matching action (export, anonymise, unsubscribe).
-- Mark the request **processed** once the action is complete (sets `processed_at` — see [[apps-gdpr-requests-data-model]]).
+- Keep track of which requests are done outside the app: the Requests tab has no action on a request (no processed mark, no reply, no delete), so the stored `processed_at` stays empty ([[apps-gdpr-requests-data-model]]).
 - Respond to the customer **directly by email** using the email captured on the request, since the platform sends no automatic status update.
 
-What the merchant **cannot** do here: see an overdue badge, undo an anonymisation, filter the list by type via a dropdown, or fully delete records the merchant is legally required to retain.
+What the merchant **cannot** do here: mark a request done, see an overdue badge, undo an anonymisation, filter the list by type via a dropdown, or fully delete records the merchant is legally required to retain.
 
 ## Settings & fields
 
-### Side effects per request type
+### What each request type asks for
 
-| Request type | Side effects |
+Filing a request only stores it; nothing in the store changes by itself. The merchant carries out each type by hand:
+
+| Request type | What the merchant does |
 |---|---|
 | `info` (Access) | Generate a customer-data export; no DB change. |
 | `download` (Portability) | Generate a machine-readable export. |
 | `delete` (Erasure) | Anonymise personal fields on the customer record + related (addresses, etc.); retain financial / audit records. |
-| `marketing_unsubscribe` | Remove the customer from marketing; no deletion. |
+| `marketing_unsubscribe` | Switch the customer's marketing consent off on [[customers-details]] and unsubscribe the e-mail in [[marketing-subscribers]]; nothing is deleted. |
 
 ### No built-in 30-day deadline indicator
 
-The only timestamps stored are `created_at` and `processed_at` (see [[apps-gdpr-requests-data-model]]). There is no deadline field, no "overdue" badge, no countdown, and no alert when 30 days approach. **The merchant must track GDPR's 30-day response window manually** by watching the `created_at` column.
+The only timestamps stored are `created_at` and `processed_at` (see [[apps-gdpr-requests-data-model]]). There is no deadline field, no "overdue" badge, no countdown, and no alert when 30 days approach. **The merchant must track GDPR's 30-day response window manually** by watching the **Saved on** column (`created_at`).
 
 ### No type-filter dropdown in the admin list
 
@@ -71,9 +73,11 @@ Erasure typically means anonymising the customer's personal identifiers (name, e
 
 Deleting the customer on [[customers]] removes their account and their carts, but not their orders: each order keeps its own copy of the customer's name, email and IP address, which the deletion does not change ([[subscriber-vs-customer-privacy]]). Policy acceptances stay ([[apps-gdpr-acceptance]]).
 
+The order's copy of the customer (name, email, order addresses) is the order's accounting record. It is edited per order only: name and email through the order customer edit, offered while the order is `pending`, `paid` or `disputed` ([[orders-customer-change]]), and addresses through [[orders-address-edit]]. No bulk anonymise action exists for orders.
+
 ### Erasure has no rollback / grace period
 
-There is no automated customer-erase action the GDPR Requests page calls, and no soft-delete / grace-period mechanism. The merchant marks a `delete` request processed (sets `processed_at`) but the actual anonymisation is done manually on [[customers-details]]. **Once the merchant manually anonymises the fields, there is no built-in undo** — recovery would require database backups outside the GDPR app's UI.
+There is no automated customer-erase action the GDPR Requests page calls, and no soft-delete / grace-period mechanism. The anonymisation is done manually on [[customers-details]]. **Once the merchant manually anonymises the fields, there is no built-in undo** — recovery would require database backups outside the GDPR app's UI.
 
 ### Portability format
 
@@ -81,16 +85,16 @@ Right-to-portability requires the export to be in a **structured, commonly-used,
 
 ### No customer-side notification on status change
 
-There is no event that fires when `processed_at` is set, no email template for status updates, and no notification integration triggered by marking a request processed. When the merchant resolves a request, the customer does NOT receive an automatic update — **the merchant must respond directly by email** using the captured email address.
+There is no e-mail template for status updates and no notification when a request is resolved. When the merchant resolves a request, the customer does NOT receive an automatic update — **the merchant must respond directly by email** using the captured email address.
 
-### Customer cannot track their request status from the storefront
+### What the customer sees in their account
 
-The storefront customer GDPR page (`/gdpr`) lets the customer SUBMIT a request but does NOT list previously-submitted requests or show their status. **Status tracking is admin-only** — customers cannot see whether their request is open or processed from their account page.
+A signed-in customer's account has a requests list (`/account/gdpr-requests`, route `site.account.gdpr.request`) with the columns Name, Created At and Processed (Име, Приемане, Изпълнен). Since no admin action sets the processed date, the Processed column stays empty for every request; it does not show whether the merchant has acted.
 
 ## Related
 
 - [[apps-gdpr-requests]] — hub.
-- [[apps-gdpr-requests-data-model]] — the `processed_at` flag the merchant sets to close a request (referenced inline above).
+- [[apps-gdpr-requests-data-model]] — the stored fields, including the `processed_at` date no action sets.
 - [[apps-gdpr-requests-types-channels]] — the request types whose side effects are tabled above.
 - [[customers-details]] — where the merchant performs the actual anonymisation / correction (referenced inline above).
 - [[apps-gdpr-acceptance]] — consent log retained (anonymised) through erasure.

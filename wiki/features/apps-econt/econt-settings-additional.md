@@ -7,7 +7,7 @@ aliases: ["Econt additional settings", "Econt general settings", "Econt parcel a
 tags: [apps, shipping, courier, bulgaria, omniship, econt, settings]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -33,12 +33,12 @@ Sidebar → Apps → install → **Econt** → **Settings** tab → **Additional
 ### 8. Additional settings — three inline-edit sub-boxes
 
 #### Box 1 — general settings
-- **Who pay the shipping cost** (`side`) — radio: sender / receiver / other.
-- **Default weight for one item** (`default_weight`) — required, weight unit.
+- **Who pay the shipping cost** (`side`) — radio: sender / receiver / other. The same setting is called the courier's default payer side on [[waybill-payer-side-default]].
+- **Default weight for one item** (`default_weight`) — required, weight unit; 0.1 when the app is installed. Every product line with no weight (0) is sent to Econt's price quote with this weight; the quoted weight is the sum of each line's weight times its quantity. The weight on a waybill is the one on the waybill form ([[econt-waybill-form]]).
 - **Send package dimensions** (`send_dimensions`) — switch.
 - **Default width / depth / height for one item** — cm; only when `send_dimensions = 1`.
 - **Offices from countries** (`officesCountries`) — multi-select; only when `to_office = 1`. Required.
-- **Choose a content description** (`order_content`) — **Product name**, **Product SKU** or **Product barcode**. It sets the **product-description note (заб.)** on the waybill, **not** the main "съдържание" field (the order number). Rule: [[shipping-provider-mech-waybill]].
+- **Choose a content description** (`order_content`) — **Product name**, **Product SKU** or **Product barcode**: what the waybill's content (съдържание) lists after *"Поръчка: <order number>, "* — each product's name, SKU or barcode (its name when it has none), duplicates dropped, comma-separated. Econt receives the whole text as one shipment description; there is no separate note field. Rule: [[shipping-provider-mech-waybill-request]].
 - **Fixed text for the shipment content** (`fixed_content`) — optional text, up to 100 characters, e.g. *"Car multimedia"*. When filled in, every new waybill's content (съдържание) becomes *"Поръчка: <order number>, <this text>"* instead of the order number plus the product names; this goes for the waybill form, where it can still be edited per waybill, and for waybills made without the form (Pick & Pack dispatch, [[apps-pick-and-pack]]). Help: *"When filled in, this text is used in the shipment content instead of the product names, e.g. "Car multimedia". You can still edit it on each waybill before generating it."* Empty = the product names, as before.
 - **Inventory Enable** (`packing_list`) — switch (submits a shipment опис).
 - **Use the fixed text in the inventory too** (`fixed_content_inventory`) — switch shown with **Inventory Enable**, **off by default**. On, every product line of the опис carries the fixed text instead of the product name; prices, quantities and weights stay the same. Off by default because under a department agreement Econt issues the customer's fiscal receipt from the опис, so the customer would see the fixed text instead of the product names (help: *"With a department agreement Econt issues the fiscal receipt from the inventory, so the customer will see this text instead of the product names."*). See [[online-sales-without-cash-register]].
@@ -70,6 +70,7 @@ Full COD / agreement / insurance semantics live on [[econt-cod-insurance]]; the 
 
 - **`dc` ↔ `dc_cp` and `pay_after_accept` ↔ `pay_after_test` are pairwise mutex** — see the Business rules of [[econt-settings-tab]].
 - Nothing auto-saves: changes are committed with the tab's sticky **Save changes** bar ([[econt-settings-tab]]).
+- **No "add shipping to the cash-on-delivery amount" setting.** Whether the delivery price is collected together with the COD amount follows **Who pay the shipping cost**: sender pays → the COD amount is the full order total with shipping included (the merchant recoups the fee); receiver pays → the COD amount leaves shipping out, as the customer pays the courier for it directly ([[shipping-provider-mech-cod-amount]]).
 
 ## Related
 

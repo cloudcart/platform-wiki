@@ -7,7 +7,7 @@ aliases: ["Braintree card flow", "Braintree Drop-in UI", "Braintree nonce", "Bra
 tags: [billing, payment-method, braintree, drop-in, nonce]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -63,13 +63,17 @@ The flow is:
 
 Every successful save sets the new payment method as the customer's default. The previously attached method is removed in the same step — only one card is kept per Braintree customer at a time. See [[billing-cards-replacement-and-deletion]].
 
-### Verification amount: 1 currency-equivalent
+### Verification amount: 1
 
-Braintree's card verification runs a real 3DS check against a **1 USD-equivalent** authorisation amount (`verificationAmount: 1`). The hold is released immediately and never settles. The merchant may briefly see a `$1` pending hold on their bank statement that disappears within hours.
+Braintree's card verification runs a real 3DS check against an authorisation of **1** (`verificationAmount: 1`) on CloudCart's Braintree merchant account for the account's issuing company; the notice above the module names the account's billing currency. It is an authorisation, not a charge, and is never settled; when the bank releases it is up to the bank.
 
 ### `liabilityShifted: true` is mandatory
 
 If the issuer's `threeDSecureInfo.liabilityShifted` flag is **not** true after the 3DS challenge, the save throws *"3D Secure validation error"* and no card is stored. The merchant must retry on a card whose issuer supports 3DS, or contact their bank — see [[billing-cards-3ds-and-security]].
+
+### When the bank refuses the card
+
+A card the bank or Braintree refuses at verification shows *"Unable to create a payment method: "* followed by Braintree's reason; errors inside the Drop-in form are shown by the form itself. Nothing is saved, the previous card stays, and no row is added to the Billing tab ([[details-billing]]): a card save is not a payment.
 
 ### First-time-customer creation is idempotent
 
@@ -89,7 +93,7 @@ The Checkout-embedded variant loads Braintree's Drop-in UI + 3D Secure SDK, open
 
 ### Per-charge 3DS challenge UI is Braintree's, not CloudCart's
 
-When a renewal or Pay-now triggers a 3DS challenge mid-flight (Braintree path), the merchant sees the issuer's bank-controlled 3DS challenge modal — typically OTP input or mobile-banking confirmation. This is the gateway's UI, not CloudCart's. After `liabilityShifted: true`, the original cart submits with the verified nonce. After failure, the merchant sees an inline error and the charge is not retried.
+Renewal charges never show a challenge: they run in the background ([[billing-cards-renewal-charging]]). A challenge appears only where the merchant is on screen — the card save, and a purchase in the admin that asks for 3DS before paying (for example a domain purchase). There the issuer's bank-controlled window opens (OTP or mobile-banking confirmation); after `liabilityShifted: true` the purchase is submitted, otherwise an error is shown and nothing is charged.
 
 ## Related
 

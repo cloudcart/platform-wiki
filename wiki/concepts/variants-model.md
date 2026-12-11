@@ -7,7 +7,7 @@ aliases: ["Variants model", "Parameter Option Variant", "Variant hierarchy", "Va
 tags: [catalog, products, variants, parameters, options, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 11
 ---
 
@@ -59,7 +59,7 @@ What it does NOT cover:
 ## Contrasts
 
 - **Variants vs Properties** — Variants create separate SKUs with separate stock — **purchase-determining** ("pick a size"). [[products-property|Properties]] are category-scoped descriptive specs — they don't split SKUs, don't gate Add-to-cart, and serve mostly as category-page filters. Variants are store-wide; Properties are category-scoped. *Rule of thumb:* per-SKU dimensions → Variant Parameter; descriptive-only dimensions → Property.
-- **Variants vs Product Options** — Variants are pre-defined SKU variations configured upfront. [[products-options-overview|Product Options]] are customer-input fields at the cart line (engraving text, gift wrap, date picker) — no SKU split, no per-Option stock. A T-shirt can have Size + Colour as Variants AND "Add custom name embroidery" as a Product Option.
+- **Variants vs Product Options** — Variants are pre-defined SKU variations configured upfront. [[products-options-overview|Product Options]] are customer-input fields at the cart line (engraving text, gift wrap, an uploaded file) — no SKU split, no per-Option stock. A T-shirt can have Size + Colour as Variants AND "Add custom name embroidery" as a Product Option.
 - **Variants list (catalogue-wide) vs Variants matrix (per-product)** — [[products-variants-options]] manages Parameters + Options catalogue-wide; the Variants section on each product's editor ([[products-products]]) generates the per-product Variant rows and sets sellable attributes. Two screens, two purposes; both surface the word "Variants" which causes confusion. See [[variants-matrix-generation]].
 - **Inventory tracking vs Variants model** — [[inventory-tracking]] covers `quantity` behaviour (decrement, oversell, restock); this cluster covers the structural Parameter / Option / Variant hierarchy. The Variant entity is shared. See [[variants-inventory-link]].
 
@@ -69,8 +69,8 @@ The Variants model touches catalogue management, per-product editing, bulk impor
 
 - **Catalogue-wide:** [[products-variants-options]] (Parameters + Options dictionary).
 - **Per-product:** [[products-products]] (editor with per-product Variants matrix); [[products-inventory]] (aggregated per-Variant stock).
-- **Bulk operations:** [[apps-csv-import]], [[apps-xml-import]], [[apps-xml-sync]] — all auto-create Parameters / Options / Variants from feeds.
-- **Discount / pricing:** [[marketing-discounts]] (per-Variant targeting), [[marketing-discounts-quantity]] (quantity-tier discounts on per-Variant stock).
+- **Bulk operations:** [[apps-csv-import]] and [[apps-xml-import]] auto-create Parameters / Options / Variants from files and feeds; [[apps-xml-sync]] only updates variants that already exist.
+- **Discount / pricing:** [[marketing-discounts-fixed]] (per-Variant prices), [[marketing-discounts-quantity]] (quantity-tier discounts on per-Variant stock).
 - **Storefront:** product detail page renders Parameter pickers in the chosen display type; category page shows one card per product by default, one card per Variant with `variants.listing` ON.
 - **Plan-gating:** [[plan-gates]] — `multi_variants` (gates the "Multi variant" product type) and `variants.listing` (gates "Show variants as separate products in listing").
 
@@ -86,8 +86,8 @@ The Variants model touches catalogue management, per-product editing, bulk impor
 - [[products-products]] — Product editor where per-product Variants matrices live.
 - [[products-inventory]] — Inventory tracks per-Variant `quantity`.
 - [[apps-csv-import]] — Bulk-create Variants from CSV.
-- [[apps-xml-import]] / [[apps-xml-sync]] — Bulk-create Variants from XML feeds.
-- [[marketing-discounts]] — Per-Variant discount targeting.
+- [[apps-xml-import]] — Bulk-create Variants from XML feeds; [[apps-xml-sync]] updates existing ones.
+- [[marketing-discounts]] — discounts; per-Variant prices only on the Fixed type.
 - [[marketing-discounts-quantity]] — Quantity-tier discounts per Variant.
 - [[inventory-tracking]] — Stock tracking; per-Variant quantities.
 - [[plan-gates]] — `multi_variants` and `variants.listing` plan gates.

@@ -7,7 +7,7 @@ aliases: ["Free shipping examples", "Free shipping recipes", "Free shipping over
 tags: [marketing, discounts, shipping, examples, recipes]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -129,7 +129,7 @@ Result: free shipping fires on every cart between the dates. Note the UTC-based 
 
 ### Recipe 6 — Code-based "Free shipping with WELCOME"
 
-Use case: *"Send a welcome email with a code that gives free shipping on the first order."*
+Use case: *"Send a welcome email with a free-shipping code."*
 
 | Field | Value |
 |---|---|
@@ -139,10 +139,10 @@ Use case: *"Send a welcome email with a code that gives free shipping on the fir
 | `settings` | `all` (or `order_over` with threshold) |
 | `force_save` | 1 |
 | `code_apply` | 1 (if you want to allow stacking on carts with per-product discounts) |
-| `maxused_user` | 1 (one redemption per customer — first-order semantic) |
+| `maxused_user` | 1 (one redemption per logged-in customer) |
 | `name` | "Welcome discount — free shipping" |
 
-Result: customer types `WELCOME` at checkout; free shipping applies. With `maxused_user = 1`, each logged-in customer can redeem once. Counted only when the order reaches the counted statuses (`paid`, `completed`, `fulfilled` by default — see [[shipping-discount-eligibility]]).
+Result: `WELCOME` at checkout gives free shipping, once per logged-in customer; the cap counts only this discount's uses, not earlier orders, so it is not a first-order check ([[discounts-eligibility]]). Counted only when the order reaches the counted statuses (`paid`, `completed`, `fulfilled` by default — see [[shipping-discount-eligibility]]).
 
 ### Recipe 7 — Multi-tier free shipping (NOT this feature — use per-method thresholds)
 
@@ -153,7 +153,7 @@ This recipe is **not** achievable with the native Free-shipping discount, becaus
 - A Free-shipping discount zeroes the whole shipping line, whatever the method, and only ONE applies per cart — the first that qualifies (see [[shipping-discount-stacking]]).
 - So a cart over the lower threshold gets free shipping on every method.
 
-The solution is the [[settings-shipping]] per-method *"Free shipping threshold"* (per-courier-method, runs at quote time). [[apps-cart-rules|Cart Rules]] have no condition on the delivery method.
+Per-method thresholds come from the methods themselves: an `amount = 0` row on a Custom method ([[settings-shipping-custom-rates]]) or a courier's **Minimum Order Value for Free Delivery** ([[shipping-calc-rate-card-fields]]). [[apps-cart-rules|Cart Rules]] have no condition on the delivery method.
 
 ### Recipe 8 — Partial-shipping discount (not available)
 
@@ -174,9 +174,8 @@ Not available. Shipping discounts are binary (free or nothing), and the only shi
 - [[marketing-discounts-shipping]] — hub.
 - [[shipping-discount-eligibility]] — all condition fields referenced in the recipes.
 - [[shipping-discount-stacking]] — why multi-tier shipping doesn't work as overlapping discounts.
-- [[shipping-discount-other-zero-paths]] — Cart Rules + waybill receiver-pays comparison.
+- [[shipping-discount-other-zero-paths]] — Cart Rules and receiver-pays.
 - [[apps-cart-rules]] — Cart Rule free shipping.
-- [[settings-shipping]] — per-method *"Free shipping threshold"* alternative.
 - [[customers-custom-groups]] — VIP group definition.
 - [[geo-zone]] — region-restriction zone definition.
 

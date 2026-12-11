@@ -5,7 +5,7 @@ aliases: ["Subscriber", "Marketing subscriber", "Newsletter subscriber", "Audien
 tags: [entity, marketing, subscribers, channels, audience, customers]
 plan_gates: ["subscribers"]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 8
 ---
 
@@ -37,13 +37,13 @@ This entity is split into 6 aspect pages. The Assistant should drill into the as
 - [[subscriber-entity-lifecycle]] — the 8 states (Created → Active → Pending → Suppressed → Unsubscribed → Bounced → Merged → Deleted); `last_active_at` auto-refresh from storefront writes; cascade-delete cleanup of 10 child tables; `subscriber.created` / `updated` / `deleted` webhook fires.
 - [[subscriber-entity-consent-rules]] — the two-layer consent gate (Customer-level AND per-channel); "place an order does NOT auto-subscribe"; Second-marketing auto-flip; Customer → Subscriber one-way sync of opt-outs; most-restrictive rule when linked to multiple Customers; GDPR precedence at checkout.
 - [[subscriber-entity-relationships]] — Customer linkage via `subscriber_to_customer`; multiple Subscribers per Customer; Customer hard-delete cascade; Segments membership; UUIDs / events; distinction from Customer, Customer Group, Segment.
-- [[subscriber-entity-api-and-plan]] — JSON-API v2 (`api-subscribers`, `api-subscribers-channels`, `api-subscribers-tags`); side effects; the `subscribers` plan cap; CSV-import truncation; segment self-limit; webhook event catalogue.
+- [[subscriber-entity-api-and-plan]] — JSON-API v2 (`api-subscribers`, `api-subscribers-channels`, `api-subscribers-tags`); side effects; the `subscribers` plan cap (the CSV import does not stop at it); segment self-limit; webhook event catalogue.
 
 ## Key Attributes
 
 The full per-field schema lives on [[subscriber-entity-attributes]] (Subscriber-row fields) and [[subscriber-entity-channels]] (per-channel SubscriberChannel rows). At a glance:
 
-- **Subscriber-row** carries identity (first/last name, country), consent (`marketing`, `gdpr_accepted`), source (`subscriber_from` — 13 enum values), tenure (`created_at`, `last_active_at`), tags, custom fields, UUIDs, RFM bucket (1 of 17).
+- **Subscriber-row** carries identity (first/last name, country), source (`subscriber_from` — 13 enum values), tenure (`created_at`, `last_active_at`), tags, custom fields, UUIDs, RFM bucket (1 of 17).
 - **SubscriberChannel** rows (one per reachable channel) carry the channel identifier (email / phone / PSID), per-channel `marketing`, `verified`, `unsubscribed`, `bounced`.
 
 A marketing send is gated by **both layers** — Customer-level marketing flag (when linked) AND per-channel marketing flag AND per-channel deliverability. Any one failing = no send. See [[subscriber-entity-consent-rules]] for the full gating model.

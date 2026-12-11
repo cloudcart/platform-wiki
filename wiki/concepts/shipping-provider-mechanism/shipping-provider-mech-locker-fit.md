@@ -5,7 +5,7 @@ aliases: ["Locker fit check", "Cart does not fit a locker", "Product too big for
 tags: [shipping, couriers, checkout, pickup-points, lockers, products, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -57,6 +57,8 @@ The largest compartment decides.
 | [[apps-dpdbulgaria-speedy]] | Per-point limits from DPD | Per point |
 
 The other networks ([[apps-fancourier]], [[apps-cargus]], [[apps-dpdromania]], the aggregators) are judged by what their point data carries.
+
+The fixed compartment sizes and weights above are built into each courier integration; no admin screen sets or changes them for a store. DPD Bulgaria's limits are each point's own maximum parcel size and weight, read from DPD with its office and locker list, which the platform refreshes once a day ([[shipping-provider-mech-pickup-points-stale]]).
 
 Econt offices take up to 1000 kg with no size limit ([[econt-coverage-and-caches]]).
 

@@ -7,7 +7,7 @@ aliases: ["Flat discount target", "Flat discount settings field", "Flat order_ov
 tags: [marketing, discounts, flat, targeting, settings, distribution]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -63,7 +63,7 @@ Each Flat discount targets exactly **one** of the seven values.
 
 See [[discount-stacking-amount-by-target]] for the full table.
 
-- **Target = `all`, code** — the full amount comes off every line, once per line, whatever the quantity. No split, no rounding fix, no lower limit on a line, so a line and the total can go below zero.
+- **Target = `all`, code** — the full amount comes off every line, once per line, whatever the quantity. No split and no rounding fix; a line cheaper than the amount saves only what it costs (unit price × quantity) and comes to zero.
 - **Target = `all`, no code** — off each unit, as the product's own price, listings included. A product whose lowest price is below the amount gets nothing. Bundles are left out.
 - **Target = `order_over`** — one amount off the order, shown as a row in the totals, when the subtotal is strictly above the threshold.
 - **Target = `product` / `product_category` / `product_vendor` / `selection` / `category_vendor`, code** — one amount split proportionally across the matching lines. Non-matching lines keep their full price.

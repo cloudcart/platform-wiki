@@ -5,7 +5,7 @@ aliases: ["Search Console page indexing", "Page indexing report", "Excluded by n
 tags: [seo, search-console, indexing, redirects, noindex, canonical, concepts]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -78,6 +78,7 @@ A CMS page assigned as the **home page** answers `/page/<its-slug>` with a 302 t
 - A renamed item's old address returns 404 once the 30-day window has passed, unless a rule on [[marketing-seo-301-redirects]] catches it.
 - `?page=N` past the last page of an indexable listing returns 404 (filtered, noindex listings do not).
 - Crawlers requesting cart or checkout addresses get a 404 with `noindex` ([[storefront-cart-customisation]]).
+- Any other address the store cannot serve, including a page asked with a request method it does not accept, gets the matching rule on [[marketing-seo-301-redirects]] if there is one, otherwise the store's 404 page. The store itself never answers 405.
 
 Action: if the old address had traffic, add a 301 rule to the closest live page; otherwise nothing is needed, Google drops 404s on its own.
 

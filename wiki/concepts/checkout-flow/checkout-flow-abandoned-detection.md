@@ -5,7 +5,7 @@ aliases: ["Abandoned cart detection", "abandoned_remainder_interval", "Cart reco
 tags: [orders, checkout, cart, abandoned, concepts]
 plan_gates: [abandoned_notification]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -23,7 +23,7 @@ Covered:
 
 - The `abandoned_remainder_interval` setting + its allowed values.
 - What "abandoned" enables — recovery email, Messenger message, admin list, segment condition.
-- Restore-link mechanics + `restore_source` capture (`email` / `messenger-bot`).
+- Restore-link mechanics + `restore_source` capture (`email`).
 - The direct-resubmit edge case where `abandoned = 1` is NOT set.
 
 Not covered here:
@@ -34,14 +34,14 @@ Not covered here:
 
 ## Contrasts
 
-- **Eligible vs sent** — eligibility is triggered by `updated_at` age; whether the email actually goes out depends on the `abandoned_notification` plan-feature ([[plan-gates]]) AND, for a guest cart only, the subscriber's Email-channel marketing consent ([[abandoned-cart-eligibility]]).
+- **Eligible vs sent** — eligibility is triggered by `updated_at` age; whether the email actually goes out depends on the `abandoned_orders` plan feature and the remaining `abandoned_notification` allowance ([[orders-abandoned-plan-gates]]) AND, for a cart with no customer record only, the subscriber's Email-channel marketing consent ([[abandoned-cart-eligibility]]).
 - **Recovered via restore link vs direct resubmit** — only the **restore-link handler** sets `abandoned = 1` on the cart (then copied to the order at submit) and records `restore_source`. A customer who returns directly to the site and submits the same cart produces a NORMAL order with `abandoned = 0` and no Recovered banner.
 
 ## Where it applies
 
 The abandoned threshold is checked by a background sweep (verify queue name) plus on every cart write:
 
-- The cart is eligible for the customer-facing **recovery email** (when the `abandoned_notification` plan-feature is enabled — see [[plan-gates]]) and / or **Messenger bot** message (when the Messenger app is connected).
+- The cart is eligible for the customer-facing **recovery email** (when the plan has `abandoned_orders` and `abandoned_notification` allowance left — see [[orders-abandoned-plan-gates]]) and / or **Messenger bot** message (when the Messenger app is connected).
 - The cart appears on the [[orders-abandoned]] admin screen and in the [[analytics-abandoned-carts]] / [[analytics-abandoned-checkout]] dashboards.
 - A *Begin order* segment condition fires on this same threshold — see [[marketing-segments]].
 
@@ -56,7 +56,7 @@ The interval is a single store-wide value — not per-customer, not per-product,
 ### Restore-link flow
 
 1. Recovery email contains the restore link (a signed URL pointing at the cart row).
-2. Customer clicks → the restore handler loads the cart into the visitor's session, sets `abandoned = 1` on the cart row, and writes `restore_source = email` (or `messenger-bot` for the bot variant).
+2. Customer clicks → the restore handler loads the cart into the visitor's session, sets `abandoned = 1` on the cart row, and writes `restore_source` from the link, `email` for the platform's recovery email.
 3. Customer continues from where they left off — items + selected shipping/payment intact.
 4. On submit, the cart's `abandoned` flag + `restore_source` are copied to the new Order row, which is what surfaces the "Recovered" banner + analytics attribution.
 
@@ -68,7 +68,7 @@ When the customer leaves an abandoned cart, the recovery email is sent (or never
 
 - [[checkout-flow]] — hub.
 - [[checkout-flow-cart-entity]] — the `updated_at` field that drives the threshold + auto-touch behaviour.
-- [[checkout-flow-events-and-webhooks]] — `cart.created` / `cart.updated` webhooks that fire during the abandoned window.
+- [[checkout-flow-events-and-webhooks]] — the order webhooks (there are no cart webhooks).
 - [[orders-abandoned]] — admin list of abandoned carts + recovery configuration.
 - [[settings-cart]] — `abandoned_remainder_interval` setting.
 - [[plan-gates]] — `abandoned_notification` plan-feature gate.
@@ -79,4 +79,3 @@ When the customer leaves an abandoned cart, the recovery email is sent (or never
 ## Open Questions
 
 - Confirm the queue / cron name used to dispatch the abandoned-cart sweep (verify).
-- Confirm whether `restore_source` accepts values beyond `email` and `messenger-bot` (e.g. SMS variants) (verify).

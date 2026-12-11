@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay capture", "CloudCart Pay payment session", "CloudCart P
 tags: [paymentproviders, payment-providers, cloudcart-pay, checkout]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -41,6 +41,10 @@ Every payment is captured at once on success. There is no authorize-then-capture
 ### Payment window and abandoned payments
 
 A payment session stays payable for **2 hours**. A declined card does not end it: the shopper can try another card in the same form, and the payment is marked failed only once the session can no longer be paid. A payment that is still open after **3 hours** is closed as timed out by a background check, so the order does not stay "requested" — see [[cloudcart-pay-refunds-webhooks]].
+
+### Cancelling an unpaid order
+
+Cancelling the order in the admin does not touch its CloudCart Pay payment: the session cannot be closed early, so it stays payable until its 2 hours run out, and the payment's status is not changed by the cancel. A payment completed on that session afterwards is not refused; it is recorded as paid on the order, like any late payment ([[order-status-auto-transitions]]).
 
 ### No double charge for the same cart
 

@@ -7,7 +7,7 @@ aliases: ["Google Shopping", "Google Merchant Center", "GMC", "Google Shopping f
 tags: [apps, google, marketing, feed, merchant-center, plan-gated]
 plan_gates: ["google_shopping"]
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 # Google Shopping (Merchant Center feed)
@@ -24,15 +24,16 @@ This is one of the most-installed apps. Plan-gated under the `google_shopping` f
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 7 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
+This feature is split into aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
 
-- [[apps-google-shopping-settings]] — OAuth connect / disconnect; 5 settings boxes (Merchant ID + verification, status mapping, condition + adult defaults, default dimensions / weight, automatic-update toggles + `update_columns` checklist); single Save.
-- [[apps-google-shopping-attributes]] — mapping CloudCart sources (variant parameters / category properties) to Google's category-driven attribute taxonomy; 4 hard-coded smart-resolution setters (`color` / `material` / `pattern` / `size`); replace-on-save per Google attribute.
-- [[apps-google-shopping-products]] — per-Variant table with Google approval status; **+ Add products** modal (launches a new batch); per-row Sync + Delete + Destination toggles; WebSocket-driven live status updates; "Show details" disapproval drill-down.
-- [[apps-google-shopping-status]] — aggregate progress monitor with auto-poll every 10 s while active; **Stop** control (cancels the Bus Batch); 5-field status response; cooperative cancellation.
-- [[apps-google-shopping-auto-sync]] — real-time event path (product created / updated / deleted, variant updating); the `update_products` master switch + `google_shopping_update_products` plan-gate; the 8-field `update_columns` allowlist; WebSocket broadcast for in-place row refresh.
-- [[apps-google-shopping-feed-formatter]] — per-Variant offer payload (one offer per Variant with shared `itemGroupId`); GTIN from barcode; sale price from `detailed_discount`; weight in grams; dimensions in cm (auto-converted from mm); custom labels; `checkout_link_template`; 9 Google status values; Grocery Store unit pricing.
-- [[apps-google-shopping-batch-upload]] — async catalog push via the application framework Bus Batch in 10-product chunks; merchant ID validation; site verification (HTML meta tag); robots.txt auto-injection on install; one-concurrent-batch rule; multi-store per-site partitioning; `UploadedProducts` table.
+- [[apps-google-shopping-settings]] — Google account connection; Merchant Center ID + verification, status mapping, condition + adult defaults, default dimensions / weight, automatic updates; Merchant API data source created on save.
+- [[apps-google-shopping-attributes]] — mapping variant parameters / category properties to Google's category-driven attributes (`color` / `material` / `pattern` / `size`).
+- [[apps-google-shopping-products]] — the uploaded-products table: search, Status / Has error / Destination filters, bulk destinations, **Re-send to Google**, **Refresh status**, delete; **+ Add products**. Aspects: [[apps-google-shopping-products-statuses]] (status values, daily refresh) and [[apps-google-shopping-products-disapprovals]] (**Show details**).
+- [[apps-google-shopping-account-issues]] — the initial-review warning and the **Your products in Google** card: account-wide counts per program and **What to fix**.
+- [[apps-google-shopping-status]] — progress of the current upload with **Stop**, and the **Upload history** of earlier runs.
+- [[apps-google-shopping-auto-sync]] — product and variant events that reach Google (create, update, delete, variant delete); the `update_products` switch + `google_shopping_update_products` plan gate.
+- [[apps-google-shopping-feed-formatter]] — one offer per variant grouped by product; content language, target country, sale price, weight, dimensions, labels, unit pricing; field table on [[apps-google-shopping-feed-formatter-payload]].
+- [[apps-google-shopping-batch-upload]] — the bulk upload in 10-product jobs, the **Re-send already uploaded products** switch, one run at a time.
 
 ## Where to find it
 
@@ -55,7 +56,8 @@ Before OAuth, the Attributes / Products / Status tabs are hidden from navigation
 - **Connect a Google account** + pick the target Merchant Center store — see [[apps-google-shopping-settings]].
 - **Map CloudCart fields to Google's required attributes** for the categories sold — see [[apps-google-shopping-attributes]].
 - **Push the catalog** via the bulk batch upload — see [[apps-google-shopping-batch-upload]] (launched from [[apps-google-shopping-products]]).
-- **Monitor the upload** + cancel it if needed — see [[apps-google-shopping-status]].
+- **Monitor the upload** + cancel it if needed, and read past runs — see [[apps-google-shopping-status]].
+- **See what blocks products in Merchant Center** — see [[apps-google-shopping-account-issues]].
 - **Fix disapproved products** by reading Google's per-product reason + re-syncing — see [[apps-google-shopping-products]].
 - **Enable auto-update** so admin saves propagate to Google in real time — see [[apps-google-shopping-auto-sync]].
 
@@ -116,7 +118,6 @@ Standard apps permission scope.
 - [[apps-google-shopping-auto-sync]] — real-time event sync.
 - [[apps-google-shopping-feed-formatter]] — per-Variant offer payload mapping.
 - [[apps-google-shopping-batch-upload]] — async catalog push pipeline.
-- [[apps-google-connect]] — OAuth flow that powers this integration.
 - [[apps-google-tags]] — sister Google integration for tracking.
 - [[apps-google-analytics]] — sister Google integration for measurement.
 - [[apps-google-dynamic]] — sister Google integration for dynamic remarketing.

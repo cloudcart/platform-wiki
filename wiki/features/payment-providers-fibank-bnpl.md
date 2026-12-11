@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Payment Providers → Fibank BNPL"
+nav_path: "Settings → Payment methods → Fibank BNPL"
 route_name: apps.fibank_bnpl.overview
 route_path: /admin/payment-providers/fibank_bnpl
 aliases: ["Fibank BNPL", "Fibank Buy Now Pay Later", "Fibank E-Credit", "First Investment Bank BNPL", "Fibank installment", "Фибанк БНПЛ", "Фибанк покупка на изплащане"]
 tags: [paymentproviders, payment-providers, fibank-bnpl, bnpl, installments, bulgaria]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-28
+updated: 2026-12-11
 source_count: 1
 ---
 # Fibank BNPL
@@ -16,22 +16,21 @@ source_count: 1
 
 **Fibank BNPL** ("Buy Now Pay Later") is the installment-loan payment method offered by Fibank (First Investment Bank, Bulgaria). The merchant signs a contract with Fibank for their E-Credit product, receives a **Store Unique ID** from the bank, enters it in this section of the admin panel, and the **Fibank BNPL** payment method becomes selectable on the storefront checkout. The customer picks an installment plan, fills in a credit application redirected from Fibank, and on approval the bank pays the merchant in full while the customer pays the bank back over the agreed number of months.
 
-This provider behaves almost identically to [[payment-providers-dsk-bnpl|DSK BNPL]] — same status sync, same Promotions tab. The one big difference for the merchant: **Fibank's public key is bundled with CloudCart**, so the merchant does NOT upload one — they only need the Store Unique ID. The configuration surface is shorter.
+It has the same shape as [[payment-providers-dsk-bnpl|DSK BNPL]] (a Promotions tab, a redirect to the bank's application), but **Fibank's public key is bundled with CloudCart**, so the merchant only enters the Store Unique ID. If Fibank rotates the key, CloudCart ships the new one.
 
-This page is the entry point — from here the merchant lands on three sub-tabs: **Overview** (this page), **Settings** (Store Unique ID + minimum order value), and **Promotions** (per-product promotion overrides). All loan-product configuration, eligibility rules, max loan amount, customer age limits, and which goods are eligible are managed by Fibank on their side — the merchant does NOT configure those in CloudCart.
+Three tabs: **Overview** (this page), **Settings** and **Promotions**. Loan products, eligibility, limits and eligible goods are managed by Fibank, not in CloudCart.
 
-**Target market: Bulgaria.** All amounts in BGN. The customer flow is conducted in Bulgarian by Fibank. Loan terms (number of installments, monthly payment, NIR, APR, total repayment) are returned by Fibank's pricing in real time per order.
+**Target market: Bulgaria.** Amounts go to Fibank in EUR. The customer flow is conducted in Bulgarian by Fibank. Loan terms (number of installments, monthly payment, NIR, APR, total repayment) are returned by Fibank's pricing in real time per order.
 
 ## Where to find it
 
-Sidebar → **Payment Providers** → click **Fibank BNPL**.
+Sidebar → **Settings** → **Payment methods** (*Методи за плащане*) → click **Fibank BNPL**.
 
 The route is `/admin/payment-providers/fibank_bnpl`. The hub page renders the standard payment-provider overview shared with other providers, with three tabs at the top: **Overview**, **Settings**, **Promotions**. Switching tabs is handled by the router; the URL becomes `/admin/payment-providers/fibank_bnpl/<tab>`.
 
 ## What the merchant can do here
 
-- **Read the overview card** — logo, description, and the standard install / activate / deactivate buttons that all payment providers share.
-- **Install / Uninstall the payment method** through the overview's standard buttons. Installing also provisions the Fibank promotions storage if it doesn't already exist.
+- **Install / Uninstall** the payment method with the overview's standard buttons.
 - **Activate the payment method** once the Store Unique ID is saved and verified against Fibank.
 - **Switch between the three tabs** to manage the lifecycle:
   - [[payment-providers-fibank-bnpl-settings]] — enter the Store Unique ID and set a minimum order value.
@@ -39,23 +38,20 @@ The route is `/admin/payment-providers/fibank_bnpl`. The hub page renders the st
 
 ## Settings & fields
 
-This is a hub page — the actual fields live on the two sub-tabs. The overview itself only exposes the standard payment-provider controls shared with every other provider:
+The overview holds only the standard controls every provider has:
 
 | Field / Control | What it does | Default | Validation / notes |
 |-----------------|--------------|---------|--------------------|
-| **Install** button | Installs the provider; also provisions the Fibank promotions storage if missing. | Not installed | One-click action. |
 | **Active** switch (header) | Turns the payment method ON / OFF for storefront checkout. | OFF | Activation is refused unless the Store Unique ID is saved AND Fibank's calculation responds successfully. |
 | **Logo / Title / Description** | Customer-facing label of the method on checkout. | Provider defaults | Standard payment-provider settings fields. |
 | **Min / Max amount** | Order-total range in which Fibank BNPL shows on checkout. | Empty | Independent of the **Minimum order value** field on the Settings tab — both must pass. |
 | **Discount** | Optional discount applied when the customer picks this method. | None | Standard. |
 
-The Store Unique ID and minimum order value live on the [[payment-providers-fibank-bnpl-settings|Settings sub-tab]]. Per-product promotion overrides live on the [[payment-providers-fibank-bnpl-promotions|Promotions sub-tab]].
-
 ## Business rules
 
 ### How Fibank BNPL works for the merchant
 
-Fibank BNPL is a **redirect-to-bank credit application** that ends with Fibank paying the merchant the full order amount. From the merchant's cash-flow perspective it behaves like any card-payment provider: a single payout from Fibank after the customer's loan is approved (minus Fibank's commission, settled outside CloudCart per the merchant's contract). From the customer's perspective they sign up for a consumer loan to buy a single basket.
+Fibank BNPL is a **redirect-to-bank credit application** that ends with Fibank paying the merchant the order amount, settled outside CloudCart under the merchant's contract.
 
 The customer flow is:
 
@@ -69,21 +65,32 @@ The customer flow is:
 
 Fibank's status codes map: **0-4 = PENDING; 5 = CANCELED; 6 = COMPLETED; 7 (and anything else) = FAILED.** (This differs from DSK BNPL's mapping.)
 
-### Eligibility is category-level
+### What CloudCart sends for each product
 
-Fibank's pricing accepts `product_category_ids`, and CloudCart sends the FIRST product/category ID. Fibank's loan-eligibility check is therefore **category-level** on their side: the bank assigns interest rates per merchant-uploaded product category, not per individual product. The [[payment-providers-fibank-bnpl-promotions|Promotions tab]] is what the merchant uses to override this with a Fibank-issued promotion ID for a specific product.
+- **Plan calculation:** a single ID in Fibank's `product_category_ids` field, taken from the first of the cart's products: its Fibank promotion ID when it has a row on the [[payment-providers-fibank-bnpl-promotions|Promotions tab]], otherwise its CloudCart product ID. Which plans Fibank offers for an ID is set on Fibank's side.
+- **Credit application:** each item carries its CloudCart product ID, name, quantity and price, and as its category the promotion ID, or an empty category when the product has no promotion row. Shipping is sent as its own item.
+
+The application (amount, customer, address, items) is sent once, when the customer is redirected to Fibank. Later edits to the order are not sent to Fibank.
+
+### On the storefront
+
+- **Checkout:** choosing the Fibank BNPL row opens, inside the row, the plan table from Fibank's calculation and below it the shopper's details (name, email, phone). When Fibank returns no plan for the cart, the table has no plan to pick. An application Fibank answers with an error at **Place order** marks the payment `failed` and returns Fibank's error text to the checkout; Fibank's answer is kept in the payment's data.
+- **Product page:** the theme's leasing module ([[design-modules-utility-system]]) lists Fibank BNPL among the credit methods when the product's price reaches the **Minimum order value**. Fibank BNPL has no badge or promo block of its own.
+- **Cart:** no Fibank BNPL element.
+
+### In the admin
+
+The plan the shopper picked (its number of instalments) is kept in the payment's provider data and the Full LOG ([[orders-details-payment-log]]); there is no separate readable card for it on the order.
 
 ### Status sync
 
-A scheduled task runs hourly and polls Fibank for every pending Fibank BNPL payment, updating the order's payment status. Fibank does not push status updates back to CloudCart; CloudCart polls.
+A scheduled task runs hourly and asks Fibank for the status of every Fibank BNPL payment that is still initiated, requested or pending, updating the payment. Fibank does not push status updates back to CloudCart; CloudCart polls.
+
+**Cancelling the order** in CloudCart sends nothing to Fibank: the credit application stays open on Fibank's side, and the payment keeps being checked hourly while it is not final. A stop of the application is arranged with Fibank.
 
 ### Refund handling
 
-Refunds for Fibank BNPL orders are NOT initiated through CloudCart's admin panel — the merchant contacts Fibank directly. There is no refund flow that goes through the Fibank BNPL API from the CloudCart side.
-
-### Mobile vs desktop
-
-`type_client` is sent: `1` for mobile/tablet, `0` for desktop — Fibank uses this to render a phone-friendly vs desktop credit-application page.
+Refunds are not sent to Fibank from CloudCart; the merchant arranges them with Fibank.
 
 ### Plan-gating
 
@@ -91,11 +98,7 @@ This provider is NOT gated by CloudCart plan — every plan can install Fibank B
 
 ### Country + currency
 
-BGN only, Bulgaria only. Customer addresses are expected to be Bulgarian. Fibank BNPL is not usable in other countries.
-
-### Public key shipping
-
-Unlike DSK BNPL where the merchant uploads the public key themselves, **Fibank's public key is bundled with CloudCart**. The merchant cannot upload their own — there's no key-rotation UI. If Fibank rotates the key, CloudCart ships an update with the new key.
+Bulgaria only. The credit application states the currency as EUR, and every request sends the order's amounts as they are, with no conversion; the method is meant for a store whose currency is EUR ([[multi-currency-payment-providers]]).
 
 ## Related
 
@@ -107,4 +110,4 @@ Unlike DSK BNPL where the merchant uploads the public key themselves, **Fibank's
 
 ## Open questions
 
-- ⏸️ Whether Fibank nets commission out of each settlement or invoices it separately — a Fibank E-Credit contract detail, not encoded in CloudCart. Merchants read this from their Fibank E-Credit agreement.
+_None._

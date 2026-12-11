@@ -4,7 +4,7 @@ nav_path: "Entity → Blog Article → Data model"
 aliases: ["Blog Article data model", "Blog Article fields", "Blog Article attributes", "Article slug", "Article body", "Article excerpt", "Article category_id", "Article translations", "Article cascade delete"]
 tags: [entity, blog, marketing, content, data-model, fields]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -34,15 +34,15 @@ Three structural rules recur across the other aspects of this entity and are enc
 | Field | What it stores | Notes |
 |-------|----------------|-------|
 | `title` | Article headline | Required. Displayed everywhere — list, edit header, storefront article page, RSS feed, newsletter teasers. |
-| `slug` / `url_handle` | URL slug | Drives the storefront path `/blog/<slug>`. On a rename the old slug is kept for 30 days in a hidden history, not as a redirect rule. Must be unique within the store. |
+| `slug` / `url_handle` | URL slug | Drives the storefront path `/article/<slug>`. On a rename the old slug is kept for 30 days in a hidden history, not as a redirect rule. Must be unique within the store. |
 | `body` | Rich-text content | The article's main HTML body. Supports formatting, images (lifted into [[file-asset]] storage on save), embedded videos, internal links, and CTAs. Same rich-text editor as product descriptions. |
 | `excerpt` / `short_description` | Summary text | Optional. Shown on the blog index, category feeds, and in newsletter teaser blocks. Falls back to a truncation of `body` when empty. |
-| `author` | Author name / byline | Free text. Optional. Shown on the storefront article page when set. |
+| `author_id` | Author | Required. An admin user of the store, picked in the editor's **Author** dropdown (see [[settings-staff]]); not free text. |
 | `category_id` | FK → [[blog-category]] | Required at publish. Drives which category page lists the article and the breadcrumb on the storefront. |
 | `tags` | M2M with [[blog-tag]] | Free-form tags for filtering and tag-feed pages. |
 | `image` / `image_id` | Featured image | The hero image shown at the top of the article and as the thumbnail in lists. Optional but recommended for visual appeal. |
 | `active` | yes / no | Master visibility flag. When `no`, the article is treated as Draft and hidden from the storefront. (There is no separate `status` enum on the article — the wiki previously claimed `draft / published / archived` values; the actual column is `active`.) |
-| `published_at` | Datetime when published | Drives the chronological order of articles on the index. When in the future, the article is scheduled (treated as Draft until that time). |
+| `publish_date` | Datetime when published | Drives the chronological order of articles on the index. When in the future, the article is scheduled (treated as Draft until that time). |
 | `meta_title` | SEO `<title>` | Optional override of the default (the article's title). Used in search results. |
 | `meta_description` | SEO `<meta name="description">` | Optional override. Falls back to a truncation of `excerpt` / `body`. |
 | `views` | Hit counter | Public article-page views. Read-only; updated by the storefront. |
@@ -63,7 +63,7 @@ The article carries **per-language translations** for `title`, `body`, `excerpt`
 
 - [[marketing-blog-articles]] — the master list + edit screen where every field above is set.
 - [[blog-article]] — entity hub.
-- The storefront article page (`/blog/<slug>`) renders `title`, `body`, `image`, `author`, and `published_at`.
+- The storefront article page (`/article/<slug>`) renders `title`, `body`, `image`, `author`, and `publish_date`.
 
 ## Related
 

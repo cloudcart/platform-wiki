@@ -7,7 +7,7 @@ aliases: ["Last viewed products module", "lastViewed module", "product.lastViewe
 tags: [design, modules, products, lastviewed, personalisation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -47,7 +47,7 @@ Slot placement is theme-controlled — typically homepage, cart sidebar, or prod
 | Setting key | Type | Default | Allowed values | Limits / range | Validation rule | Notes |
 |---|---|---|---|---|---|---|
 | `enabled` | toggle | `true` | on / off | — | freeform | Master on/off |
-| `title` | string | `""` | any string | 0-100 chars | `char:0,100` | Section title |
+| `title` | string | `""` (themes pre-fill `Last Viewed`) | any string | 0-100 chars | `char:0,100` | Heading above the row, printed exactly as saved. Empty → the row shows with no heading; there is no translated fallback text |
 | `products` | int | `4` | 2-30 | 2-30 | `int:2,30` | Cap on products in the row |
 | `color` | colour string | `""` | hex / preset | — | freeform | Section-header decoration colour (theme-dependent) |
 | `icon` | image select | `""` | uploaded image | — | freeform | Section-header decoration icon (theme-dependent); save derives `icon_data` |
@@ -56,8 +56,8 @@ Slot placement is theme-controlled — typically homepage, cart sidebar, or prod
 
 | Scenario | Message |
 |----------|---------|
-| Save success | *"Module successfully edited"* |
-| Reset success | *"Module successfully reset"* |
+| Save success | *"Widget successfully edited"* |
+| Reset success | *"Widget successfully reset"* |
 | `products` out of 2-30 | Field-level integer-range error |
 
 ## All themes vs theme-specific

@@ -4,7 +4,7 @@ nav_path: "Entity → SEO 301 Redirect"
 aliases: ["301 Redirect", "URL redirect", "Per-URL redirect", "SEO redirect", "Redirect rule", "Permanent redirect", "301 пренасочване", "URL пренасочване", "Пренасочване"]
 tags: [entity, seo, marketing, redirects, url-management, migration]
 created: 2026-05-24
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -63,7 +63,7 @@ Supplemented by but NOT the same as: **URL-handle history** (separate slug-renam
 
 ## Lifecycle
 
-A 301 Redirect rule moves through five states: **Created** (added manually, imported from CSV per [[seo-redirect-csv-import]], or auto-created on slug rename per [[seo-redirect-auto-tracking]]) → **Active** (looked up on every indexable storefront route — see [[seo-redirect-lookup-and-cache]]) → **Fired** (HTTP 301 returned with marketing parameters preserved per [[seo-redirect-marketing-passthrough]]) → **Cascaded** (auto-deleted with its target entity, for entity-typed rules — see [[seo-redirect-auto-tracking]]) → **Deleted** (single-row or bulk delete; `has_301_redirects` re-evaluated). Saving and deleting both invalidate the `redirects301` cache tag.
+A 301 Redirect rule moves through five states: **Created** (added manually or imported from CSV per [[seo-redirect-csv-import]]; a slug rename adds no rule, only a 30-day hidden redirect per [[seo-redirect-auto-tracking]]) → **Active** (looked up on every indexable storefront route — see [[seo-redirect-lookup-and-cache]]) → **Fired** (HTTP 301 returned with marketing parameters preserved per [[seo-redirect-marketing-passthrough]]) → **Cascaded** (auto-deleted with its target entity, for entity-typed rules — see [[seo-redirect-auto-tracking]]) → **Deleted** (single-row or bulk delete; `has_301_redirects` re-evaluated). Saving and deleting both invalidate the `redirects301` cache tag.
 
 ## Where it appears
 

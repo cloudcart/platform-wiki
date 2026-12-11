@@ -5,7 +5,7 @@ aliases: ["Order side-effects", "Order async fan-out", "Webhook delivery queue",
 tags: [background, async, orders, webhooks, campaigns, support, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -51,11 +51,11 @@ Not covered:
 | Discount-usage counters are updated for any [[discount]] applied to the order | On order placement / payment / cancellation | No |
 | Outbound webhooks to the merchant's external systems are delivered | On order placement / status change | No (visible on [[settings-hooks]]) |
 | Admin-panel alerts for the merchant (new order, low stock, payment failed) are queued | At the triggering event | No |
-| An online payment's result is asked from the provider, one check per payment, until it is final or the provider's window ends (most providers then time the payment out) | From the moment the shopper is sent to the payment page (Fibank: first at 11 minutes, then every 5 minutes, timeout at 180 minutes) | No |
+| For the providers that have one, an online payment's result is asked from the provider, one check per payment, until it is final or the provider's window ends (which providers then time the payment out: [[payment-provider-confirmation]]) | From the moment the shopper is sent to the payment page (Fibank: first at 11 minutes, then every 5 minutes, timeout at 180 minutes) | No |
 
 Webhook delivery deserves special attention: it is the **chattiest** of all background processes. `product.updated` fires on every stock change; `order.created` / `order.updated` / `order.status.changed` fire on the order lifecycle. Merchant integrations must be idempotent — the same event can deliver more than once on retry. See [[settings-hooks]] for the catalogue of event names and the delivery-retry policy.
 
-The per-payment check exists for Fibank, Stripe, CloudCart Pay, Revolut, CIB Bank, BNP, PayPal card payments, SimplePay and Fusion Pay RO; a provider without it (myPOS, for example) relies on its own notification, the shopper's return and the merchant's **Sync payment** button. Cadences are on each provider's page, e.g. [[fibank-payment-lifecycle]], [[stripe-refunds-sync]].
+The per-payment check exists for Fibank card payments, Stripe, CloudCart Pay, Revolut, CIB Bank, BNP, PayPal card payments, SimplePay and Fusion Pay RO; a provider without it (myPOS, for example) relies on its own notification, the shopper's return and the merchant's **Sync payment** button. Fibank BNPL instead has an hourly check of all its payments not yet final ([[payment-providers-fibank-bnpl]]). Cadences are on each provider's page, e.g. [[fibank-payment-lifecycle]], [[stripe-refunds-sync]].
 
 Admin-panel notification queuing is what feeds the admin's notification bell and triggers transactional-email sends for things like *"New order #N just arrived"*, *"Low stock on Product X"*, *"Payment failed on order #N"*. The actual transactional email send runs on a generic email queue downstream.
 
@@ -71,20 +71,17 @@ This runs once per new site, single-platform-wide-locked (only one site provisio
 
 | What happens | When | Visible on Queue View |
 |---|---|---|
-| Segment members are recalculated when subscribers come in / out of scope | When a campaign with a segment trigger fires | Yes |
-| Subscriber list is materialised for a scheduled campaign | Just before the campaign sends | Yes |
-| Individual campaign messages (email / SMS / Viber / web push) are dispatched | At campaign send time | Yes |
+| A campaign is executed (subscribers enrolled, parts prepared) | On Start / at the scheduled time | No |
+| Subscribers are added to or removed from a running campaign | As segment membership changes | No |
+| Individual campaign messages (email / SMS / Viber / web push) are sent, and their statuses read | At send time | No |
+| The campaign message queues are filled with due messages | Recurring | Yes |
 
-Campaign delivery is visible on Queue View because the merchant needs progress feedback for large sends — *"how many of my 50 000 subscribers have we hit so far?"* The visible processes surface the in-progress count; the actual per-message dispatch happens on per-channel sub-queues that are not individually surfaced (a stuck single email is invisible; only a stuck overall campaign is visible).
-
-**What "stuck campaign" looks like.** If a scheduled campaign shows **Running** on Queue View for more than 30 minutes without progress, escalate — most segment recalculations finish in under 10 minutes even for large subscriber bases. The watchdog automatically kills hung workers every 2 minutes (see [[background-queue-view-and-stuck]]) so a truly stuck row points to a deeper issue (broken segment query, dispatch credential failure, third-party SMS gateway outage) rather than a hung worker.
-
-**Failed campaign delivery.** A failed campaign typically points to a recipient-quota issue (plan limit) or a credential issue (SMS / push provider). The Failed row carries the one-line error message. The merchant can re-trigger the campaign once the underlying issue resolves.
+The store's Queue View therefore shows no per-campaign progress: a campaign's progress is on the campaign itself ([[campaigns-list-execution-internals]]). The one visible row is the recurring job that hands due campaign messages to the sending queues; it is not tied to one campaign.
 
 ## Related
 
 - [[background-queue-inventory]] — hub.
-- [[settings-queue-view]] — visible-campaign progress.
+- [[settings-queue-view]] — the Queue View screen.
 - [[settings-hooks]] — webhook delivery surface.
 - [[order-processing-pipeline]] — order status flow that fires these side-effects.
 - [[orders-status-change]] — status-transition triggers.

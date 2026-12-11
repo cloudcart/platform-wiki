@@ -3,18 +3,18 @@ type: feature
 nav_path: "Design → Nitrogen → (storefront)"
 route_name: nitrogen.storefront.overview
 route_path: /admin/nitrogen/:storefrontId, /admin/nitrogen/:storefrontId/general, /admin/nitrogen/:storefrontId/environment, /admin/nitrogen/:storefrontId/nova, /admin/nitrogen/:storefrontId/api, /admin/nitrogen/:storefrontId/domains
-aliases: ["Nitrogen storefront page", "Storefront detail", "Storefront settings", "Copy this and give it to your AI agent", "Copy the setup instruction", "Agent instruction", "Инструкция за агента", "Develop locally", "Production address", "Delete storefront", "Environments and variables", "Deployment tokens", "Storefront API tab", "Domains tab", "Route to this storefront", "Back to the store theme", "Настройки на витрината"]
+aliases: ["Nitrogen storefront page", "Storefront detail", "Storefront settings", "Copy this and give it to your AI agent", "Copy the setup instruction", "Agent instruction", "Инструкция за агента", "Develop locally", "Production address", "Delete storefront", "Environments and variables", "Deployment tokens", "Storefront API tab", "Access scopes", "Domains tab", "Route to this storefront", "Back to the store theme", "Настройки на витрината"]
 tags: [nitrogen, storefronts, headless, domains, tokens, staff-permission]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 # Nitrogen storefront page
 
 ## Purpose
 
-This is the page of one Nitrogen storefront. From it the merchant develops and deploys the storefront, renames or deletes it, manages its variables, deployment tokens and Storefront API tokens, and routes a store domain to it.
+This is the page of one Nitrogen storefront. From it the merchant develops and deploys the storefront, renames or deletes it, manages its variables, deployment tokens, Storefront API tokens and their access scopes, and routes a store domain to it.
 
 ## Where to find it
 
@@ -28,12 +28,13 @@ The header shows the storefront's name, its address, an **Active** or **Paused**
 - Rename the storefront, copy its address, delete it (**General**).
 - Add, delete and copy custom variables, and read the read-only ones (**Environments and variables**).
 - See the deployment source, connect or disconnect a GitHub account, create, turn off and on, and delete deployment tokens (**Deployments**).
-- Copy the public token and generate a new private one (**Storefront API**).
+- Copy the public token, generate a new private one, and choose each token's access scopes (**Storefront API**).
 - Route a store domain to the storefront, or send it back to the theme (**Domains**).
 
 ## Aspect pages
 
 - [[nitrogen-storefront-overview-tab]] — the **Overview** tab: the AI-agent setup instruction, the develop-locally and deploy commands, and the Production card's states.
+- [[nitrogen-storefront-api-tab]] — the **Storefront API** tab: the two tokens and the **Access scopes** card.
 - [[nitrogen-storefront-domains-tab]] — the **Domains** tab and routing a store domain to the storefront or back to the theme.
 
 ## Sub-screens
@@ -79,11 +80,7 @@ Key rules, the names and the limits are on [[headless-environment-variables]].
 
 ### Storefront API
 
-- **Public access token** — shown in full with a copy button; the `PUBLIC_STOREFRONT_API_TOKEN` variable. *"Sent with every Storefront API request, from the browser too."* It has no replace button.
-- **Private access token** — masked, or *"Not generated"*; the `PRIVATE_STOREFRONT_API_TOKEN` variable. *"Sent only from the storefront's server, never to a browser."* A link opens **Environments and variables**.
-- **Generate new token** asks for confirmation, then shows the new token once. The confirmation warns that a storefront on Nitrogen 2 deployed with the old token is refused until it is deployed again.
-
-The headers and token rules are on [[headless-storefront-api]].
+The public and private access tokens, **Generate new token**, and the **Access scopes** card with a **Public** and a **Private** switch per scope. Fields, messages and rules on [[nitrogen-storefront-api-tab]].
 
 ## Business rules
 
@@ -103,6 +100,7 @@ Every tab needs the **Nitrogen Storefronts** permission. The store owner always 
 
 - [[nitrogen]] — Nitrogen hub.
 - [[nitrogen-storefront-overview-tab]] — Overview tab.
+- [[nitrogen-storefront-api-tab]] — Storefront API tab and access scopes.
 - [[nitrogen-storefront-domains-tab]] — Domains tab and domain routing.
 - [[headless-starter]] — the starter the commands on **Overview** work from.
 - [[nitrogen-storefronts]] — the list of storefronts.

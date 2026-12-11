@@ -7,7 +7,7 @@ aliases: ["Content modules", "Banner module", "Carousel module", "Slider module"
 tags: [design, modules, content, banner, carousel, video]
 plan_gates: ["video_slider_widget", "storefront_builder", "static_pages"]
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -25,9 +25,10 @@ This page is the navigation pivot — drill into the aspect that matches the que
 
 ### Per-module pages (one module TYPE per page)
 
-- [[design-module-banner]] — image / script banner grid (1–24 slots, gallery / slider mode, 8 link kinds).
+- [[design-module-banner]] — image banner grid (1–24 slots, gallery / slider mode, 8 link kinds).
 - [[design-module-background-image]] — decorative background image for theme slots.
 - [[design-module-carousel]] — homepage hero slider (1–15 image / video slides, captions, HTML overlays, schedules).
+  - [[design-module-carousel-slides]] — each slide's fields and labels, phone image, video addresses, slide order, Active from / Active to.
 - [[design-module-text]] — static rich-text block (TinyMCE editor, 1–300 000 chars).
 - [[design-module-text-carousel]] — text-only rotating carousel (testimonials, quotes).
 - [[design-module-video-slider]] — Reels-style video carousel; PLAN-GATED by `video_slider_widget`.
@@ -73,14 +74,7 @@ What the merchant CANNOT do here:
 
 ## Settings & fields
 
-This hub does not document fields directly — every field table lives in the aspect that owns it. Use the catalogue to find the right aspect:
-
-- The hero slider `carousel` → [[design-modules-content-carousel]].
-- Any banner module (`bannersHomePage`, `homeSingleBanner`, etc.) → [[design-modules-content-banners]].
-- Any text block (`homeText1`, `footerText`, `cartText`, etc.) or `textCarousel` → [[design-modules-content-text]].
-- `videoSlider` or the page-builder `video` block → [[design-modules-content-video]].
-- `title`, `separator`, and page-builder-only `video` settings → [[design-modules-content-page-builder]].
-- The `htmlLine` promo strip — settings live on [[design-modules-navigation]] (sibling cluster); [[design-modules-content-banners]] explains why it is dual-classified.
+This hub does not document fields directly — every field table lives in the module or aspect page listed above. The `htmlLine` promo strip's settings live on [[design-modules-navigation]] (sibling cluster).
 
 Common field patterns across editable content modules:
 
@@ -103,19 +97,11 @@ The list of named instances is declared in the active theme's config. Switching 
 
 ### Per-slide scheduling for time-windowed campaigns
 
-The carousel, text carousel, and (in some themes) banner modules support per-slide **From / To** dates. Outside the window the slide is automatically hidden — useful for Black Friday / Christmas campaigns set up weeks in advance.
-
-### Image picker — Internal vs External
-
-For image-bearing modules the merchant picks the CloudCart file manager (Internal) or a CDN URL (External). External URLs are faster but require the merchant to keep the image alive on the third-party server.
+The carousel and text carousel modules support per-slide **From / To** dates; banner slots have none. Outside the window the slide is automatically hidden — useful for Black Friday / Christmas campaigns set up weeks in advance.
 
 ### Plan-gating
 
 Only `videoSlider` is plan-gated at the module level (requires `video_slider_widget` — see [[design-modules-content-video]]). The Page Builder is gated by `storefront_builder` and page count by `static_pages` — see [[design-modules-content-page-builder]]. All other content modules are universally available.
-
-### Page-builder-only modules
-
-`title`, `separator`, `video` exist as module form templates but are exposed ONLY through the Dynamic page builder in [[marketing-landing-pages]], not the Modules list. See [[design-modules-content-page-builder]].
 
 ### Cache invalidation is automatic
 

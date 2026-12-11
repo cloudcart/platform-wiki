@@ -3,11 +3,11 @@ type: feature
 nav_path: "Marketing → Segments → Editor → Create popup"
 route_name: segments.core_new.list
 route_path: /admin/marketing/segments
-aliases: ["Add segment popup", "Create segment popup", "Generate with AI", "Predefined templates", "Segment templates", "AI segment generation"]
+aliases: ["Add segment popup", "Create segment popup", "Generate with AI", "Predefined templates", "Segment templates", "AI segment generation", "The generated segment uses a condition that is not available in this store"]
 tags: [marketing, segments, editor, templates, ai]
 plan_gates: ["segments"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -60,9 +60,9 @@ Six templates are hard-coded in the Vue file. All template-created segments defa
 
 ### AI-generate flow
 
-The AI prompt submits to `POST /admin/api/core/marketing/segments/ai-generate`, which runs the **`mini` model**. The model is constrained to produce only valid condition trees: schema-known condition keys only, operator/value only where allowed, date-interval values expressed as an interval + `days`/`hours`/`minutes`, exact dates as `YYYY-MM-DD` (a bare year is rejected — a year reference becomes an `in_last` interval, not an exact date), and 1–3 root conditions. If unsure the model returns no conditions.
+The AI prompt runs the **`mini` model**. The model is constrained to produce only valid condition trees: schema-known condition keys only, operator/value only where allowed, date-interval values expressed as an interval + `days`/`hours`/`minutes`, exact dates as `YYYY-MM-DD` (a bare year is rejected — a year reference becomes an `in_last` interval, not an exact date), and 1–3 root conditions. If unsure the model returns no conditions.
 
-The generated tree is normalised and its names are resolved to ids (customers, products, categories, vendors, etc.), then validated by the same condition manager that handles user edits — see [[segments-editor-validation]] for that normaliser and validator. Invalid AI output returns HTTP 422 with `conditions.<path>.<rule>` errors, which the popup surfaces so the merchant can rewrite the prompt. On success the conditions open in the editor as a **One-time** segment, pre-filled, still editable before saving.
+The generated tree is normalised, its names are resolved to ids (customers, products, categories, vendors, etc.), and a child condition the AI put at the top level is moved under its parent (an orders-only condition under orders, and so on). It is then validated by the same condition manager that handles user edits — see [[segments-editor-validation]]. Invalid output shows *"Generated segment has validation errors."* with the failing fields, so the merchant can rewrite the prompt. A condition the store does not have (an app's condition where the app is not installed) shows *"The generated segment uses a condition that is not available in this store. Please rephrase the request."* On success the conditions open in the editor as a **One-time** segment, pre-filled, still editable before saving.
 
 ## Business rules
 

@@ -7,7 +7,7 @@ aliases: ["Credit note send quirks", "Send credit note behaviour", "Credit note 
 tags: [orders, credit-note, refund, invoicing, notifications]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 7
 ---
 # Credit note — Send behaviour & UI quirks
@@ -20,7 +20,7 @@ The non-obvious behaviour of the **Send credit note** action — the parts that 
 
 ## Where to find it
 
-These behaviours all attach to the **Send credit note** link in the View credit note dropdown on [[orders-details]] (see [[orders-credit-actions]]). There is no separate screen — this aspect documents what happens after the click.
+These behaviours attach to the credit-note email, sent when **Issue credit note** succeeds and again with **Send credit note to the customer** in the **Returns & exchanges** box on [[orders-details]] (see [[orders-credit-actions]]). There is no separate screen — this aspect documents what happens after the click.
 
 ## What the merchant can do here
 
@@ -41,7 +41,7 @@ When the merchant clicks Send, the queue dispatches a job to email the credit no
 Two other switches DO stop the mail, and either one is enough:
 
 1. **The `send_credit_notify` template's own Active toggle** on [[marketing-omnichannel-mails-list]] — off means this specific email never goes out.
-2. **The store-wide `customer_email_notifications` setting** — off means no customer emails at all.
+2. **The store-wide `customer_email_notifications` setting** — not checked for this send ([[email-template-transactional]]).
 
 Combined with the always-green toast below, this is the usual explanation for "I clicked Send, it said success, the customer got nothing": the template was switched off. See [[omnichannel-mails-toggles-gating]].
 

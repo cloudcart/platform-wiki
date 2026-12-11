@@ -7,7 +7,7 @@ aliases: ["OLX product validation", "OLX publish requirements", "OLX Add-advert 
 tags: [apps, olx, marketplace, products, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # OLX → Products — validation & eligibility
@@ -20,38 +20,22 @@ This aspect covers **what makes a product eligible to publish to OLX**: the pre-
 
 ## Where to find it
 
-The **Valid** column on the Products tab (`/admin/apps/olx/products`) shows each product's validation result (checkmark / X). The **+ Add advert** picker (see [[apps-olx-products-pipeline]]) only lists products that already clear the autocomplete pre-filter below.
+The Products tab (`/admin/apps/olx/products`) lists only the adverts OLX has created; a product OLX refused does not get a row, and its reason is in [[apps-olx-history]]. The **+ Add advert** picker (see [[apps-olx-products-pipeline]]) only lists products that already clear the autocomplete pre-filter below.
 
 ## What the merchant can do here
 
-- See per-product validation status in the **Valid** column.
-- Add a product even when it fails validation — it lands in the pipeline but the **Valid** column shows X and publish stays blocked until fixed.
+- See which products the **+ Add advert** picker offers (the pre-filter below).
 - Drill into [[apps-olx-history]] to read the exact field-level OLX error after a failed publish.
 
 ## Settings & fields
 
 ### Per-product OLX state
 
-| Field | Notes |
-|---|---|
-| **CloudCart product ID** | Source product. |
-| **OLX advert ID** | Returned by OLX after a successful publish. |
-| **External ID** | OLX-side identifier. |
-| **Status** | Pending / Created / Rejected / Expired. |
-| **Created date** | First publish date. |
-| **Validation errors** | When OLX rejected the product, the reasons. |
+Each row of the Products tab is an advert OLX created: **Product**, **OLX category**, **Created**, **Valid until** (the advert's expiry date on OLX) and **Status** — the advert's OLX status (**New**, **Active**, **Limited**, **Outdated**, **Unconfirmed**, **Unpaid**, **Moderation**, **Blocked**, **Disabled**, **Removed by user**, **Removed by moderator**; their meaning is on [[apps-olx-adverts]]). Refusal reasons are in History, not on the row.
 
-### Validation rules (pre-publish)
+### Who checks what
 
-Before submitting to OLX, CloudCart checks that the product:
-
-- Has a mapped CloudCart category ([[apps-olx-configuration]]).
-- Has all required parameters for the OLX category mapped ([[apps-olx-parameters]]).
-- Has all parameter values mapped ([[apps-olx-parameters-values]]).
-- Has at least one image (meeting OLX size / format requirements).
-- Has title length / description length within OLX limits.
-
-Failed validation → the product can be added but the **Valid** column shows X; publish is blocked until the issue is fixed.
+CloudCart itself checks only what the picker pre-filter below covers (price, main image, mapped category, not already published) and the price at publish time. Everything else — the required OLX parameters ([[apps-olx-parameters]]) and their values ([[apps-olx-parameters-values]]), image size and format, title and description length — is checked by OLX when it receives the advert. A refusal is written to [[apps-olx-history]] with OLX's field-level reason, and the product gets no row.
 
 ## Business rules
 
@@ -65,7 +49,7 @@ If a product somehow reaches publish with no price (regular or discounted), the 
 
 ### Validation errors are saved to History on failure
 
-When publishing an advert throws, a History row is created with `type=0`, the `product_id`, and the parsed `error_message`. The merchant sees the exact field-level OLX error (e.g., *"title - too short"*, *"category_id - required"*) in the History tab and on the failed product row. When OLX returns a 400/401/403/404/406/429/500, the parsed per-field validation message is stored with the product ID and image.
+When publishing an advert throws, a History row is created with `type=0`, the `product_id`, and the parsed `error_message`. The merchant sees the exact field-level OLX error (e.g., *"title - too short"*, *"category_id - required"*) in the History tab. When OLX returns a 400/401/403/404/406/429/500, the parsed per-field validation message is stored with the product ID and image.
 
 ### The merchant cannot override an OLX rejection
 

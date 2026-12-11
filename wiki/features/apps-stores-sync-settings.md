@@ -7,7 +7,7 @@ aliases: ["Stores Sync Settings", "Multi-store sync config", "CloudCart quantity
 tags: [apps, administration, stores-sync, multi-store, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-11
+updated: 2026-12-11
 source_count: 2
 ---
 # Stores Sync → Settings
@@ -28,7 +28,7 @@ Sidebar → Apps → Stores Sync → **Settings tab**. Route: `/admin/apps/store
 - **Trigger a Full sync** to re-push all quantities (subject to a 24-hour cooldown), with a live progress bar.
 
 ### What the merchant CANNOT do here
-- Use without [[apps-stores]] (multi-store concept dependency).
+- Add stores owned by a different account; the list holds only the account's own other stores.
 - Pick which **entities** sync — there is no products / categories / customers selector. Only quantity syncs.
 - Sync prices, currencies, names, or translations — these stay independent per store.
 - Add another person's CloudCart store. Only stores owned by the same account appear.
@@ -68,7 +68,7 @@ The **Full sync** button queues one background task per variant and runs them as
 ## Related
 
 - [[apps-stores-sync]] — hub.
-- [[apps-stores]] — multi-store concept.
+- [[site-entity-tenancy-resolution]] — several stores under one account.
 - [[apps-multilang]] — DIFFERENT concept (multi-language sister sites, not multi-store); shares the same same-account ownership rule for linking stores.
 - [[products-products]] — the catalog whose quantities are synced.
 

@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay status dashboard", "CloudCart Pay account status", "Act
 tags: [paymentproviders, payment-providers, cloudcart-pay, onboarding, status, capabilities, compliance]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -19,7 +19,7 @@ source_count: 4
 
 Step 7, **Account Status**, is the account's dashboard. It shows whether **card payments** and **payouts** are active, what the compliance team rejected and why, what has been sent and is waiting for review, what is still missing, and any compliance tasks. It is the page for "is my account approved?", "what is missing?" and "what does this red item mean?".
 
-Approval takes from a few hours to 2 business days after submission, longer for a complicated company structure (operator statement). See [[ccpay-onboarding-review-alerts]].
+How long approval takes is on [[ccpay-onboarding-review-alerts]].
 
 ## Where to find it
 
@@ -75,7 +75,7 @@ Each rejection carries the reviewer's reason when one was written; otherwise a s
 - A task with agreement documents says *"Agreement documents are reviewed and accepted in the Identity Verification step."*, lists the documents and has **Resolve** to step 5 ([[ccpay-onboarding-verification-attestation]]).
 - Other tasks list what they need, with ✓ for what is done.
 - Optional tasks (not required yet) are hidden, so an approved account does not show reminders it does not owe.
-- Tasks, their texts and the **Blocking** flag come from CloudCart Pay's review and are shown as received, except three reworded titles: **Activate card payments** (*"Submit your account details so card payments can be reviewed and activated."*), **Activate payouts**, **Three-party agreement**. Any other title (e.g. *Provide additional capability information*) is the review's wording.
+- Tasks, their texts and the **Blocking** flag come from CloudCart Pay's review and are shown as received, except three reworded titles: **Activate card payments** (*"Submit your account details so card payments can be reviewed and activated."*), **Activate payouts**, **Three-party agreement** (*„Тристранно споразумение“*). Any other title (e.g. *Provide additional capability information*) is the review's wording.
 - The status badge is red for **Action Required**, green for **Completed**, amber otherwise.
 - A task's **Resolve** opens the step of its first requirement that has one, with the same mapping as rejected items: a person's details or documents → step 3, business details → step 2, documents → step 4, agreements → step 5, bank account → step 6. A task whose requirements match no step has no **Resolve**.
 
@@ -97,7 +97,7 @@ Accounts with country Bulgaria also get the card **NRA declaration information**
 
 ### When step 7 counts as done
 
-When the account is submitted and nothing is outstanding, or when card payments and payouts are both enabled.
+When the account is submitted and nothing is outstanding, when card payments and payouts are both enabled, or once the agreement documents were accepted in step 5 ([[ccpay-onboarding-verification-attestation]]).
 
 ## Related
 

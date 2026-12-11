@@ -3,7 +3,7 @@ type: entity
 aliases: ["Subscribe form eligibility", "Subscribe form visibility", "When a subscribe form shows", "Popup display rules", "Subscribe form GDPR cookie gate", "Subscribe form dismissal cookie", "Видимост на форма за абонамент"]
 tags: [marketing, customers, gdpr, entity]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -53,7 +53,7 @@ For embedded mode (`embedded = true`), the single-fetch `GET /subscribers/forms/
 
 ## Per-visitor dismissal via cookies
 
-The module JS writes `popup-subscription-displayed_<form-id> = false` to the browser cookies when the visitor dismisses the popup. The storefront fetch then excludes that form id on subsequent page-loads (filter 7 above). This is per-form and per-browser — clearing cookies or switching browsers re-arms the popup. There is **no server-side rate limit / captcha** on form submissions; the only "anti-spam" is this dismissal cookie plus channel-identifier uniqueness (the same email maps to one [[subscriber|Subscriber]] row, so duplicate submissions update the existing row rather than creating duplicates — see [[subscriber-form-submission]]).
+How long a closed popup stays away is set in the form builder, in the **Stop displaying...** (**Спри показване...**) box (not shown for embedded forms). Its one condition is **After closure** (**След затваряне**): a number and a unit — **Minutes**, **Hours** or **Days** (default 1 day) — or *forever* ([[subscribe-forms-triggers]]). With it, closing the popup writes `popup-subscription-displayed_<form-id> = false` to the browser for that length of time, and the storefront fetch excludes that form until it expires (filter 7 above). A new form has no such condition: closing it writes nothing, so the popup comes back on the next page-load. There is no once-per-session option. The memory is per form and per browser — clearing cookies or switching browsers re-arms the popup. There is **no server-side rate limit / captcha** on form submissions; the only "anti-spam" is this dismissal cookie plus channel-identifier uniqueness (the same email maps to one [[subscriber|Subscriber]] row, so duplicate submissions update the existing row rather than creating duplicates — see [[subscriber-form-submission]]).
 
 ## CORS for storefront calls
 

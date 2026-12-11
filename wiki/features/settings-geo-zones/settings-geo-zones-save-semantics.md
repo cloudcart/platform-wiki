@@ -7,7 +7,7 @@ aliases: ["Geo zone save", "Geo zone form save", "Geo zone validation", "Geo zon
 tags: [settings, geo, zones, save, validation, form]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -104,9 +104,9 @@ CRUD on Geo Zones is **fully synchronous**: no background jobs queued, no admin 
 - **No webhook event fires** for geo-zone changes (`geo_zone.created` / `geo_zone.updated` are **not** part of the [[settings-hooks]] event catalogue).
 - An optional Geonames network call happens only when saving operations 5/6/7/8 without a region.
 
-### FK-protected delete? NO — see deletion cascade
+### Delete is not blocked by dependents
 
-The earlier wiki claim that "delete is FK-protected — must remove dependents first" is **incorrect**. Delete actually CASCADES / sets NULL silently — see [[settings-geo-zones-deletion-cascade]] for the full story.
+Deleting a zone, polygon or distance that is in use is allowed: the rules and links that used it are removed or cleared — see [[settings-geo-zones-deletion-cascade]].
 
 ### Permission
 
@@ -119,7 +119,7 @@ This page sits under the standard Settings permission scope — the same access 
 - [[settings-geo-zones-post-codes]] — pattern rows are also fully-replaced on save.
 - [[settings-geo-zones-google-maps]] — Google Places fills the fields that the save flow then persists.
 - [[settings-geo-zones-matching]] — why the silent Geonames-fail produces a non-matching zone.
-- [[settings-geo-zones-deletion-cascade]] — delete is NOT FK-protected, despite the legacy claim.
+- [[settings-geo-zones-deletion-cascade]] — what a delete removes or clears.
 - [[settings-translations]] — does NOT cover geo-zone name translation.
 - [[settings-hooks]] — geo-zone events are not in the webhook catalogue.
 - [[geo-zone]] — entity page.

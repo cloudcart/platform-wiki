@@ -7,7 +7,7 @@ aliases: ["Review replies", "Threaded answers", "Reply moderation", "accept_answ
 tags: [marketing, apps, reviews, replies, moderation]
 plan_gates: ["product_reviews_added_rating"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -23,7 +23,7 @@ For the *root review* lifecycle (single inbox, Publish / Hide / Delete), see [[m
 
 ## Where to find it
 
-Sidebar → **Apps** → **Product Reviews** → **Reviews** tab → click the **speech-bubble icon with the count badge** on a row → the Answers modal opens listing every reply.
+Sidebar → **Marketing** → **Apps** → **CloudCart Reviews** → **Reviews** tab → click the **speech-bubble icon with the count badge** on a row → the Answers modal opens listing every reply.
 
 The reply-feature toggles live on **Apps → Product Reviews → Settings** ([[apps-product-review]]).
 

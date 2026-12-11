@@ -7,7 +7,7 @@ aliases: ["COD order status", "COD payment requested", "Mark COD as paid", "COD 
 tags: [paymentproviders, payment-providers, cod, cash, offline, orders]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -27,7 +27,7 @@ On the order (see [[orders-payment-mark-paid]]); COD itself is set up in Payment
 
 - Click **Mark as paid** when the courier remits the cash.
 - Rely on a courier's COD sync to complete the payment ([[orders-sync-cod]]).
-- Refund by hand outside CloudCart (cancel the delivery, mark the order Cancelled, return the cash).
+- Record goods coming back with an order return; cash goes back by hand, outside CloudCart.
 
 ## Settings & fields
 
@@ -46,7 +46,11 @@ COD is tagged `offline` in the provider's `type` field:
 
 ### Purchase is a no-op
 
-On checkout submission with COD selected, the payment record is set to `requested`, with no redirect, popup or external call; the order commits at once and the customer sees the success page. No external API, webhook or signature can fail.
+On checkout submission with COD selected, the payment record is set to `requested`, with no popup or external call; the order commits at once and the customer is sent to the order's result page, `/checkout/return/requested/<payment code>`. No external API, webhook or signature can fail.
+
+### The success page
+
+The default result page shows the thank-you text with the COD **Description** from the provider settings ([[checkout-return-status-display]]). When the store has an active **Thank you** system page, that page is shown instead of the default one, for COD as for every other method, and the default text with the COD description is not rendered ([[checkout-return-load-flow]]).
 
 ### Seller pays shipping is FALSE for COD
 
@@ -54,7 +58,13 @@ The seller-pays-shipping flag (`is_seller_payer_shipping`) is FALSE for COD: the
 
 ### No refund flow
 
-There is no refund flow. To refund a COD order, the merchant cancels the courier delivery, marks the order Cancelled, and physically refunds the cash if the goods were already received — CloudCart never received money to "pull back".
+There is no gateway refund: CloudCart never received the money. Cash goes back to the customer outside CloudCart.
+
+### Returns on a COD order
+
+A COD order can carry an order return once it is returnable: invoiced, or paid, completed or fulfilled, and not in a negative status ([[orders-details-returns]]). The return form never offers **By card** for COD; the money's way back is recorded as **By bank transfer**, **CloudCart Wallet** (registered customers), **Exchange** or **No refund** ([[orders-returns-refunds]]). A full return of a COD order that was never paid (a parcel that came back unclaimed, for instance) moves the order to `cancelled` ([[orders-returns-full-reversal]]).
+
+The core return does not create a courier waybill: it records the return's carrier and tracking number as typed by the merchant. A return label is made in the courier's own integration where it offers one, e.g. [[apps-sameday-return-waybill]].
 
 ## Related
 

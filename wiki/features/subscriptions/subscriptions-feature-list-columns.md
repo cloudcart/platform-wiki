@@ -7,7 +7,7 @@ aliases: ["Subscriptions list columns", "Subscriptions list grid", "My subscript
 tags: [subscriptions, list, billing, account, columns, filters]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -21,7 +21,7 @@ This aspect documents the **list grid itself** on [[subscriptions]] — the 9 co
 
 ## Where to find it
 
-Top-right **profile avatar** dropdown → **My subscriptions**. The grid renders at `/admin/details/subscriptions`. See the hub [[subscriptions]] for the broader navigation context.
+**Profile menu** (name at the bottom of the left menu) → **My subscriptions**. The grid renders at `/admin/details/subscriptions`. See the hub [[subscriptions]] for the broader navigation context.
 
 ## What the merchant can do here
 
@@ -38,10 +38,10 @@ Top-right **profile avatar** dropdown → **My subscriptions**. The grid renders
 |--------|----------|-------|
 | **Name** | No | The subscription's description: e.g., *Plan: Business — Year*, *Application: Algolia*, *Feature: 1000 extra products*. Has an **expand toggle** that drops the row open to show this subscription's recent transactions inline (see "Expandable row" below). |
 | **ID / Date** | No | The subscription's `unique_id` + the `updated_at` date. The ID is also a clickable link into [[subscriptions-detail]]. |
-| **Price** | No | The subscription's current per-cycle price, formatted in the subscription's currency. |
+| **Price** | No | The subscription's current per-cycle price without VAT, formatted in the subscription's currency. |
 | **Billing period** | No | `One time` / `Monthly` / `Year` / `2 years` — translated from the underlying `billing_period` value. One-time subscriptions render with no recurring fields. |
 | **Next billing date** | No | When the next renewal will be attempted. Empty for one-time subscriptions and for permanently terminated subscriptions. |
-| **Next billing amount** | No | The amount that will be charged at the next renewal (may differ from `Price` for promo / first-cycle pricing — see [[subscriptions-feature-notifications-pricing]]). |
+| **Next billing amount** | No | The amount of the next renewal without VAT; VAT is added to the charge per the invoice details ([[subscriptions-detail-screen]]) (may differ from `Price` for promo / first-cycle pricing — see [[subscriptions-feature-notifications-pricing]]). |
 | **Status** | **Yes** (default sort) | Badge — `Active` / `Canceled` / `Past due` / `Expired`. See [[subscriptions-feature-status-state-machine]] for what each badge means. |
 | **Failed attempts** | No | Count of consecutive failed renewal charges (0 when healthy). After 5 the auto-retry loop stops; see [[subscriptions-feature-renewal-retry]]. |
 | **Actions** | No | State-conditional buttons: **Cancel** (Active), **Renew** (Canceled / Expired), or **Renew + Cancel** (Past due). See [[subscriptions-feature-actions]] for the full button matrix. |

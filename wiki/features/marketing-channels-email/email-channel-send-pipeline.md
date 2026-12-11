@@ -7,7 +7,7 @@ aliases: ["Email send pipeline", "Email pre-flight checks", "Email merge tags", 
 tags: [marketing, channels, email, send, templates, merge-tags, utm, validation]
 plan_gates: ["campaign.channel.email"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -31,7 +31,7 @@ Once the channel is configured ([[email-channel-setup-wizard]]) and verified ([[
 - Manage **Saved templates** — merchant-curated reusable HTML email layouts. The thumbnail image is auto-generated from the rendered HTML.
 - Use **Predefined templates** — CloudCart-curated catalog, scoped by language with fallback to `app.fallback_locale` when the current language has no rows. Categorised, ordered, and shown as a starting point. Read-only to the merchant.
 - Insert merge tags from the editor's dropdown: universal tags plus the two Email-channel-exclusive tags `{$verify_url}` and `{$subscriber_email}`.
-- Send a **demo / test send** from the action editor — it bypasses the channel send and Elastic Email (see Business rules).
+- Send a **demo / test send** from the action editor — it skips the campaign send path (see Business rules).
 - View **Logs** — per-recipient log rows with status, sent_at, delivered_at, seen_at + full content preview (iframe).
 
 ## Settings & fields
@@ -89,7 +89,7 @@ Other channels (SMS, Viber, Web Push) do NOT surface these in their merge-tag dr
 | Type | Storage | Scope | Editable? |
 |---|---|---|---|
 | **Saved templates** | Merchant's saved-templates table | Per-merchant | Yes (merchant-curated) |
-| **Predefined templates** | CloudCart catalog (`CampaignEmailDefaultTemplate`) | Scoped by language; fallback to `app.fallback_locale` | No (read-only to the merchant) |
+| **Predefined templates** | CloudCart catalog | Scoped by language; fallback to `app.fallback_locale` | No (read-only to the merchant) |
 
 Each predefined template thumbnail is rendered at 300×300. Saved-template thumbnails are auto-generated from the rendered HTML.
 
@@ -97,7 +97,7 @@ Each predefined template thumbnail is rendered at 300×300. Saved-template thumb
 
 ### Per-message dispatch and queuing
 
-A campaign step targeting Email queues one send job per recipient on the campaign queue. The job calls Elastic Email's EmailSend API with the rendered HTML, subject, sender email (`send_email` from [[email-channel-setup-wizard]]), sender name, and per-message metadata (campaign_id, subscriber_id, action_id, channel_identifier, segment info, message_hash). Elastic Email assigns a `messageid` which gets stored on the log row — used later by [[email-channel-webhook-feedback]] to match inbound events back to the log row. The row is written `NOT_SENT` when the job runs and turns `SENT` only once Elastic Email accepts the message; a rejected store key leaves it there with no reason — see [[email-channel-reconnect]].
+A campaign step targeting Email queues one send job per recipient on the campaign queue. The job hands Elastic Email the rendered HTML, subject, sender email (`send_email` from [[email-channel-setup-wizard]]), sender name and per-message identifiers. Elastic Email assigns a `messageid` which gets stored on the log row — used later by [[email-channel-webhook-feedback]] to match inbound events back to the log row. The row is written `NOT_SENT` when the job runs and turns `SENT` only once Elastic Email accepts the message; a rejected store key leaves it there with no reason — see [[email-channel-reconnect]].
 
 The 80% usage notice is evaluated before each dispatch — see [[channels-usage-alerts]]. Plan cap key: `campaign.channel.email`.
 
@@ -113,20 +113,20 @@ The platform's variable-substitution helper resolves template variables (`{$cust
 
 The `message_html` validator rejects any `data:image/{type};base64` content (error in the table above). Base64 images can be megabytes per email, so the merchant uploads images to the platform's image gallery first, keeping payloads small.
 
-### Demo / test sends bypass Elastic Email entirely
+### Demo / test sends skip the campaign send path
 
-`testCampaignAction` sends a one-off email via the platform's transactional MailManager (NOT the channel-send job and NOT Elastic Email's sub-account API). Useful because:
+A test send goes out at once as a one-off notification-style email, not through the channel's send job or the store's campaign email account. So:
 
 - Test sends do NOT count against the `campaign.channel.email` plan-cap.
 - Test sends do NOT increment channel statistics.
 - Test sends do NOT show up in the campaign log.
-- Test sends use the platform's primary mailbox instead of the merchant's sender.
+- Test sends (**Send example email**) go out From `noreply@cloudcart.com` with the store's name and Reply-To the store email (or through the store's own server with the SMTP app), not from the channel's sender address — see [[message-template-demo-send]].
 
-Returns a confirmation toast: *"Demo successfully sent to {to}"*. The trade-off: test sends do NOT exercise the merchant's verified sender domain — for that, the merchant must send a real campaign to a single test subscriber.
+Confirmation: *":channel message is successfully send to:to"* (Bulgarian: *":channel съобщението е успешно изпратено до:to"*). A test send does not use the verified sender domain; only a real campaign send does.
 
 ### Predefined templates use language fallback
 
-A merchant whose admin language has no curated catalog sees the fallback-language predefined templates instead of an empty picker.
+An admin language with no curated catalog shows the fallback-language templates.
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Orders export filter", "Orders export scope", "Export current filter"
 tags: [orders, export, filters, scope]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -25,13 +25,13 @@ The merchant configures scope from [[orders]] — the standard filter row (statu
 
 ## What the merchant can do here
 
-- Narrow the orders list by any filter the list supports (status, date range, customer, payment, courier, currency, etc.).
+- Narrow the orders list by any filter the list supports (status, date range, customer, payment, courier, etc.; there is no currency filter).
 - Toggle Archived to include / exclude archived orders.
 - Use a search query in the list — the export pipeline reads the same filter as the list, so search terms apply.
 
 The merchant CANNOT:
 
-- Select specific orders by checkbox and export only those — there is no "Export selected" bulk action on this list (unlike [[orders-invoices]] which DOES support per-selection bulk download / export).
+- Select specific orders by checkbox and export only those — there is no "Export selected" bulk action on this list.
 - Change filters after the modal opens and have them apply — the filter is **captured at click time** (see below).
 - Specify a filter from the URL that the orders list doesn't already support — the modal's `extra` payload is sanitised to only `ids` + `dates`.
 
@@ -60,7 +60,7 @@ The async path passes a serialised SQL snapshot of the filter query to the queue
 
 ### No selection-based export
 
-The orders list has no "Export selected" bulk action. For orders, the merchant ALWAYS narrows by filter, never by row checkbox, before exporting. Contrast with [[orders-invoices]], which supports per-selection bulk PDF download.
+The orders list has no "Export selected" bulk action. For orders, the merchant ALWAYS narrows by filter, never by row checkbox, before exporting. The export reads only the list's filters and search term: no admin screen sends it a list of order IDs, so a given set of orders is exported by filtering the list down to them. The [[orders-invoices]] list works the same way (filter scope, no row selection).
 
 ### Archived orders follow the current filter
 
@@ -76,7 +76,7 @@ To exclude archived orders, the merchant applies **Archived = no** in the orders
 
 ### Multi-currency caveat
 
-The price columns use each order's currency individually — see [[orders-export-csv-schema]]. For multi-currency stores, the merchant should filter by currency in the orders list first to get a clean single-currency export, otherwise the resulting CSV contains rows in mixed currencies.
+The price columns use each order's currency individually — see [[orders-export-csv-schema]]. The orders list has no currency filter and the file has no currency column, so a multi-currency store's file mixes currencies.
 
 ### Narrowing forces sync mode
 
@@ -88,8 +88,8 @@ A filter that returns ≤ 50 rows routes through the synchronous path documented
 - [[orders]] — the list whose filter is mirrored by the export.
 - [[orders-export-trigger-2fa]] — the modal that preserves the filter via the `extra` payload.
 - [[orders-export-sync-vs-async]] — the SQL snapshot is what each async chunk reads against.
-- [[orders-export-csv-schema]] — the currency / row-layout caveat that interacts with filter choices.
-- [[orders-invoices]] — contrast: selection-based bulk export IS supported there.
+- [[orders-export-csv-schema]] — the currency and row-layout rules of the file.
+- [[orders-invoices]] — the invoice Download / Export, also scoped by filter only.
 
 ## Open questions
 

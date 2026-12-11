@@ -3,7 +3,7 @@ type: entity
 aliases: ["Invoice", "Tax invoice", "Customer invoice", "Order invoice", "Фактура", "Данъчна фактура"]
 tags: [finance, settings, invoicing, entity]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 0
 ---
 # Invoice
@@ -16,7 +16,7 @@ An Invoice has no record of its own: it is the rendered PDF plus the `invoice_nu
 
 An Invoice is distinct from a **Receipt** ([[order]] → receipt action), a simpler proof-of-payment document, and from a **Credit Note** ([[credit-note]]), which reverses all or part of an existing Invoice. An Invoice can be reversed by **one whole-order credit note**, or by **several partial credit notes** issued through the order's returns — as long as the total credited stays within the order total. See [[orders-credit-numbering]].
 
-**An invoiced order is frozen.** Once an invoice number exists, the order can no longer be edited at all — no line-item changes, no price changes, no added products ([[orders-details-products]]) — and its prices can no longer be converted from BGN to EUR ([[orders-details-actions]]). Corrections go through a return / credit note, or through a new order.
+**An invoiced order is frozen.** Once an invoice number exists, its product lines, prices and discounts can no longer be changed — in the admin, through the APIs or the Admin GraphQL API — no products can be added ([[orders-details-products]]), and the billing address is locked — and its prices can no longer be converted from BGN to EUR ([[orders-details-actions]]). Corrections go through a return / credit note, or through a new order.
 
 ## Aliases
 
@@ -29,7 +29,7 @@ An Invoice is distinct from a **Receipt** ([[order]] → receipt action), a simp
 
 The full attribute table — number, date, issuer and customer blocks, line items and tax, totals, currency (and the BGN → EUR conversion rule), locale, payment-method block, header rows, VAT exemption reason, HTML template, default classes, external number source — is on [[invoice-attributes]].
 
-In short, only the **number, invoice date, and Order line data** stay frozen at issue time. Everything sourced from [[settings-invoicing]] (company block, payment-method block, header rows, number formatting) is **live** on every re-render.
+In short, only the **number and invoice date** are stored with the invoice. Lines, billing block and totals are read from the Order on every re-render; they stay as issued because the Order's lines, discounts and billing address are locked once invoiced. Everything sourced from [[settings-invoicing]] (company block, payment-method block, header rows, number formatting) is **live** on every re-render.
 
 ## Aspect pages
 

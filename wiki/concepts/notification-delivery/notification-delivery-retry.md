@@ -3,7 +3,7 @@ type: concept
 aliases: ["Notification retry semantics", "Per-channel retry", "Webhook retry timeline", "Email retry policy", "Analytics auto-resume"]
 tags: [notifications, webhooks, email, queues, retry, concepts]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 2
 ---
 
@@ -74,7 +74,7 @@ The aggregation job re-schedules itself at HH:01 UTC of the next hour. Each fan-
 ## Why the differences matter to the merchant
 
 - A **webhook** that stops firing has likely auto-disabled itself after permanent failures — check the bell and [[settings-hooks]], re-activate, and fix the receiver.
-- An **email** that "didn't arrive" is rarely a retry problem — it is usually a suppression flag (see [[notification-delivery-suppression]]), a disabled template, or a provider-side spam / bounce. The queue retry only covers stalled *jobs*, not bounced *messages*.
+- An **email** that "didn't arrive" is rarely a retry problem — it is usually a suppression flag (see [[notification-delivery-suppression]]), a disabled template, or the recipient's status at the email provider (unsubscribed, bounced — see [[notification-delivery-provider-suppression]]). The queue retry only covers stalled *jobs*, not bounced *messages*.
 - **Analytics** lag after an incident is expected to self-correct within the next hour; no merchant action is needed.
 
 ## Related

@@ -7,7 +7,7 @@ aliases: ["Custom shipping rates", "Price based shipping", "Weight based shippin
 tags: [settings, shipping, custom-rates, free-shipping, categories]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -44,19 +44,21 @@ There is **no global "Free shipping over X" master setting** on this page or in 
 
 The merchant's recipe:
 
-1. Create a Custom shipping method (**Based on price**) — e.g., "Free over 100 BGN".
+1. Create a Custom shipping method (**Based on price**) — e.g., "Free over 100 EUR".
 2. Add a single rate row: `from = 100`, `to = (blank)`, `amount = 0`.
 3. Save.
 
-At checkout, when the customer's subtotal crosses 100 BGN, this method becomes available with a 0 BGN shipping fee.
+At checkout, when the customer's subtotal crosses 100 EUR, this method becomes available with a 0 EUR shipping fee.
 
 **Alternative pattern** — a method with multiple brackets where the highest bracket has `amount = 0`:
 
-- `0-50 BGN: 5 BGN shipping`
-- `50-100 BGN: 3 BGN shipping`
-- `100+ BGN: free` (`amount = 0`)
+- `0-50 EUR: 5 EUR shipping`
+- `50-100 EUR: 3 EUR shipping`
+- `100+ EUR: free` (`amount = 0`)
 
 The bracket-matching engine resolves overlaps by picking the cheapest matching rate — see [[settings-shipping-rate-matching]].
+
+**One flat fee for a zone** — a **Based on price** method limited to that geo zone, with a single rate row `from = 0`, `to = (blank)`, `amount = <the fee>`: every order in the zone pays that fee. A second method for another zone carries that zone's fee.
 
 ### Different price for categories
 
@@ -79,9 +81,9 @@ Certain shipping methods are tagged as **Recommended** based on the store's [[se
 
 The Add modal explicitly warns: *"Choose the shipping method type. You cannot change this after a type has been chosen."* To switch types, the merchant must delete the method (subject to the orders-attached delete protection — see [[settings-shipping-lifecycle]]) and recreate it.
 
-### Local Pickup requires the Stores app
+### Local Pickup needs the Stores app
 
-The **Local Pickup** card appears only when the [[apps-stores]] (Stores) app is installed AND no marketplace provider already exists. Without the Stores app, the card is hidden. Local Pickup depends on the merchant's physical store locations being defined first. See [[settings-shipping-list-and-add]] for the card visibility logic.
+The **Local Pickup** card is shown in the Custom section of the add window. The method offers the physical stores of the [[apps-stores]] (Stores) app; without that app its settings read *"You have to install the app Stores to configure this shipping method."* with **Install Stores**. See [[apps-stores-main-shipping-payment]].
 
 ### Free shipping is a `$0` rate, not a separate setting
 
@@ -97,7 +99,7 @@ For integration-backed providers (Speedy, Econt, DHL, GLS, etc.), the shipping r
 - [[settings-shipping-list-and-add]] — where the four type cards live in the Add modal.
 - [[settings-shipping-edit-panel]] — per-method rate-config side panel (where rate rows and **Different price for categories** are configured).
 - [[settings-shipping-rate-matching]] — how the bracket matcher resolves overlapping rates (cheapest wins).
-- [[apps-stores]] — required for the `marketplace` (Local Pickup) type.
+- [[apps-stores]] — the stores the `marketplace` (Local Pickup) type offers.
 - [[settings-general]] — operation country drives **Recommended** badges and the integrations filter.
 - [[settings-cart]] — there is NO global free-shipping threshold here either.
 

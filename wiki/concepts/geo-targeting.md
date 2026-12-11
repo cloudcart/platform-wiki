@@ -7,7 +7,7 @@ aliases: ["Geo targeting", "Geographic targeting", "Geo zones", "Geo polygons", 
 tags: [shipping, tax, geo, zones, polygons, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -39,7 +39,7 @@ This concept is split into 7 aspect pages, each covering one well-scoped slice. 
 - [[geo-targeting-post-codes]] — operation 11 pattern syntax: exact / wildcard (`*`) / range (`<from>....<to>`, four dots, numeric only); country pairing.
 - [[geo-targeting-ip-detection]] — MaxMind IP-to-country for pre-login storefront defaults (currency, tax display, customer group); ISO 3166-1 alpha-2 country normalisation; VPN / proxy reliability caveats.
 - [[geo-targeting-feature-resolution]] — per-feature multi-match resolution (shipping all-shown, tax most-recent-wins, fees additive, discounts can stack); the **country-only rule for tax matching**; "rest of world" fallback.
-- [[geo-targeting-address-resolution]] — which address each feature reads (shipping vs `invoicing_address`); Google Maps Places autocomplete + auto-heal; static dataset fallback; zone names not per-language translatable; performance.
+- [[geo-targeting-address-resolution]] — which address each feature reads (shipping vs `invoicing_address`); Google Maps Places autocomplete + auto-heal; region and city codes from GeoNames; zone names not per-language translatable; performance.
 
 ## Scope
 
@@ -49,7 +49,7 @@ What this cluster covers (across the 7 sub-pages):
 - **Post-code pattern syntax** (exact / wildcard / range).
 - **IP-based geo detection** via MaxMind for pre-login storefront pre-filling and **country normalisation** to two-letter ISO 3166-1 alpha-2 codes.
 - **Per-feature resolution differences** when multiple zones match (shipping shows all, tax picks one, fees stack additively, discounts may stack) and the **country-only rule for tax matching**.
-- **Google Maps integration** (Places autocomplete, draw-on-map, center-pin) + the static dataset fallback.
+- **Google Maps integration** (Places autocomplete, draw-on-map, center-pin) + the GeoNames lookup of region and city codes.
 - Which **customer address** is read per feature (shipping vs invoicing per [[settings-cart]]).
 
 What it does NOT cover:
@@ -66,8 +66,8 @@ What it does NOT cover:
 - **Tax matching vs shipping matching** — tax sees ONLY country rules; shipping evaluates every rule type. See [[geo-targeting-feature-resolution]].
 - **Most-recent-wins (tax) vs all-shown (shipping) vs additive (fees, discounts)** — same multi-match address, different resolution per feature.
 - **IP geo vs address geo** — IP geo seeds defaults pre-login; the explicit address overrides once entered. See [[geo-targeting-ip-detection]].
-- **Static dataset vs Google Places** — dropdowns are CloudCart-bundled; Google Places is a CONVENIENCE INPUT that ultimately maps to the same static codes. See [[geo-targeting-address-resolution]].
-- **Geo Zone vs Customer-group regionalisation** — discounts can scope by zone directly OR via a region-restricted customer group; the customer-group path persists across the customer's profile.
+- **Google Places vs GeoNames** — the place is picked from Google Places; the region and area codes saved with a rule come from GeoNames. See [[geo-targeting-address-resolution]].
+- **Geo Zone vs customer group** — a discount scopes by zone directly; customer groups and Cart Rules have no zone or location field, so a group cannot be region-restricted.
 
 ## Where it applies
 
@@ -78,8 +78,6 @@ What it does NOT cover:
 - [[settings-taxes]] — tax rules scope to a zone (country-only matching).
 - [[settings-payment-providers]] — payment-method fees can scope to zones.
 - [[marketing-discounts]] — discounts can restrict to a zone.
-- [[customers-custom-groups]] — customer groups can be region-restricted.
-- [[apps-cart-rules]] — geo-conditional Cart Rules.
 - [[settings-cart]] — `invoicing_address` chooses tax address; Google Maps API key enables autocomplete.
 - [[checkout-flow]] — customer address triggers zone matching.
 - [[orders-details]] — order snapshots the matched zones and address.
@@ -99,7 +97,6 @@ What it does NOT cover:
 - [[settings-cart]] — `invoicing_address`, Google Maps API key.
 - [[customers-custom-groups]] — customer-group region restrictions.
 - [[marketing-discounts]] — discount region restrictions.
-- [[apps-cart-rules]] — geo-conditional Cart Rules.
 - [[geo-zone]] — entity page.
 - [[geo-polygon]] — entity page.
 - [[geo-distance]] — entity page.

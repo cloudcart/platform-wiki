@@ -7,7 +7,7 @@ aliases: ["Add order discount", "Order-level discount", "Manual discount", "Appl
 tags: [orders, discount, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 7
 ---
 # Order-level discount (add / delete)
@@ -74,6 +74,10 @@ The existing-discount picker is **pre-filtered** by the backend (customer group,
 The platform enforces ONE order-level discount per order. Before creating, it checks for any order-level discount already present, free shipping included — if one exists, it throws *"This order has discount."*. To swap discounts, the merchant removes the existing one first, then adds the new one. (A free-shipping discount is ignored by this check only when the order subtotal is below its `order_over` threshold, in which case it isn't applied.)
 
 This is distinct from per-line discounts ([[orders-products]]) — a single line can have multiple per-line discounts AND the order can carry its own order-level discount on top. See [[discount-stacking]].
+
+### Invoiced, fulfilled and closed orders: no discount menu
+
+The **+** menu that holds **Add order discount** and **Remove order discount** is shown only while the order is editable and not fulfilled: no invoice number, status `pending`, `paid` or `authorized`. Once the order has an invoice number, adding or removing the order-level discount (and the order-level modifications) is refused with *"The order is invoiced and can no longer be edited. Correct it with a credit note or a return."* (*"Поръчката е фактурирана и вече не може да се редактира. Корекция се прави с кредитно известие или връщане."*), whether the request comes from the order page or an API. An amount off an invoiced order is given back as a return, e.g. its **Refund an amount** tab ([[orders-returns-amount-refund]]).
 
 ### Archived orders blocked
 

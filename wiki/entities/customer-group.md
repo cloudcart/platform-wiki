@@ -5,7 +5,7 @@ aliases: ["Customer Group", "Custom Group", "Loyalty Group", "Customer Tier", "P
 tags: [entity, customers, groups, loyalty, pricing, plan-gated]
 plan_gates: ["customer_groups"]
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 9
 ---
 
@@ -44,14 +44,14 @@ This entity is split into 6 aspect pages, each covering one well-scoped slice. T
 - [[customer-group-system-groups]] — the two reserved system groups (Default + Guests); the one-way guest trap; the case-insensitive *"Default"* reserved-name rule; why "Guests" is NOT reserved by name.
 - [[customer-group-pricing-checkout]] — how the group gates differentiated pricing (via discounts), payment-method visibility, and shipping-method visibility; why group changes don't re-price historical orders.
 - [[customer-group-lifecycle-deletion]] — created / active / empty / deleted states; the deletion-blocking rules (members + discount references); the dangling-reference risk from DiscountCodePro + Product Selections; empty-group cleanup.
-- [[customer-group-segmentation]] — group as the durable segmentation pivot for marketing campaigns; bulk **Set group** on the customer list; the `customer.updated` webhook (no dedicated group-changed event).
+- [[customer-group-segmentation]] — group as the durable segmentation pivot for marketing campaigns; bulk **Change customer's group** on the customer list; the `customer.updated` webhook (no dedicated group-changed event).
 - [[customer-group-api]] — JSON-API v2 read / create / update / delete; the side-effects that mirror the admin UI; the plan-cap quirk where both system groups consume slots.
 
 ## Where it appears
 
 - [[customers-custom-groups]] — the group list + Add / Edit modal + bulk delete. The home for group taxonomy maintenance.
 - [[customer]] — every customer carries a `group_id`. The customer's detail page surfaces the assigned group and lets the merchant change it.
-- [[customers]] — the customer list filters by group (column + filter dropdown); the bulk **Set group** action is here.
+- [[customers]] — the customer list filters by group (column + filter dropdown); the bulk **Change customer's group** action is here.
 - [[apps-cart-rules]] — a Cart Rule with a customer-group condition applies its discount only to the selected groups. It does not show or hide payment or shipping methods.
 - [[marketing-discounts]] (and its variants: [[marketing-discounts-fixed]], [[marketing-discounts-percent]], etc.) — discounts include a customer-group filter to target specific groups.
 - [[marketing-segments]] — segment-builder conditions include *Customer group = X*.

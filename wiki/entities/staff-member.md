@@ -3,14 +3,14 @@ type: entity
 aliases: ["Staff Member", "Moderator", "Administrator", "Admin", "Owner", "Staff", "Персонал", "Модератор", "Администратор", "Собственик"]
 tags: [settings, access, staff, permissions, admin, entity]
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 0
 ---
 # Staff Member
 
 ## Identity
 
-A **Staff Member** is a human admin account that can log into the store's admin panel — the merchant's team in CloudCart. Every store has **exactly one Owner** (the account that registered the store, with full unconditional access to everything) plus **any number of Moderators** (additional accounts each granted a hand-picked subset of admin-panel permissions). The Owner is set at store creation and cannot be deleted, demoted, or transferred without CloudCart support intervention; Moderators are added, edited, and removed by the Owner (or by another Moderator holding the right permissions) on [[settings-staff]]. Each Staff Member has a username, an email used for login and lifecycle notifications, an optional avatar and contact details, an optional authenticator-app 2FA secret, and — for Moderators — a flat list of permission section IDs that gates which sidebar entries, screens, and API endpoints they can reach.
+A **Staff Member** is a human admin account that can log into the store's admin panel — the merchant's team in CloudCart. Every store has **exactly one Owner** (the account that registered the store, with full unconditional access to everything) plus **any number of Moderators** (additional accounts each granted a hand-picked subset of admin-panel permissions). The Owner is set at store creation and cannot be deleted, demoted, or transferred without CloudCart support intervention; Moderators are added by the Owner only (the **Add moderator** button shows to the Owner), and edited or removed on [[settings-staff]] by the Owner or by a Moderator holding the Staff permission, who cannot change the Owner. Each Staff Member has a username, an email used for login and lifecycle notifications, an optional avatar and contact details, an optional authenticator-app 2FA secret, and — for Moderators — a flat list of permission section IDs that gates which sidebar entries, screens, and API endpoints they can reach.
 
 A Staff Member is distinct from a [[customer]] (a storefront buyer with a customer profile, never an admin account), a [[subscriber]] (a marketing-list audience member, never an admin account), an [[api-key]] (a long-lived programmatic credential with its own scope catalog, no username / no 2FA / no UI surface), and a [[pat-token]] (a short-to-mid-lived developer token, also non-human). See [[merchant-roles]] for the full role-vs-credential map.
 
@@ -40,10 +40,10 @@ This page is a slim hub. The detailed mechanics live in the sub-pages listed bel
 |-----------|----------------------------|------------------|
 | **Type** | n/a (set at creation, immutable) | Either `owner` (exactly one per store) or `moderator`. See [[staff-member-roles-types]]. |
 | **Username / Email / Names** | Editable from [[settings-staff]] Edit modal | Required. Email is the login identifier + lifecycle-email recipient. See [[staff-member-profile-fields]]. |
-| **Password** | Set on create; changed via Edit modal | A non-Owner cannot change the Owner's password. See [[staff-member-profile-fields]]. |
+| **Password** | Not set on create; the new Moderator signs in with the e-mailed code or sets one through **Forgot?**; changed later via the Edit modal | A non-Owner cannot change the Owner's password. See [[settings-staff-create-moderator]] and [[staff-member-profile-fields]]. |
 | **Avatar / Contacts** | Editable from Edit modal | All optional. See [[staff-member-profile-fields]]. |
 | **Permissions** (Moderators only) | Edited via checkbox tree | Flat array of permission section IDs. The Owner implicitly holds every permission. See [[staff-member-permissions]]. |
-| **2FA email channel** | Always on for every staff member | Cannot be turned off. See [[staff-member-2fa]]. |
+| **2FA email channel** | Used by every staff member without an authenticator app | Follows CloudCart's `2fa_email` switch, which is on for all stores; the merchant cannot turn it off. See [[account-cc2fa-email]]. |
 | **2FA authenticator secret** | Opt-in per account via Edit modal | Optional TOTP via Google Authenticator / Authy / etc. See [[staff-member-2fa]] + [[account-cc2fa]]. |
 | **Google account** (Owner only) | Connect / disconnect on the Owner's Edit modal | See [[staff-member-profile-fields]]. |
 | **Active session** | n/a (computed) | Force-signed-out by the Owner or by session-key rotation. See [[staff-member-sessions-notifications]]. |

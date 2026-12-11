@@ -7,7 +7,7 @@ aliases: ["Per-row cog menu", "Replace product on order", "Замяна на п�
 tags: [orders, order-details, products, line-edit, discount]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -30,7 +30,7 @@ The middle of `/admin/orders/details/<order_id>`, below the header and above the
 | Menu item | When visible | What it does |
 |---|---|---|
 | **Edit** | Always (when the cog is visible — i.e. the order is **not invoiced**, is pending / paid / authorized, and not fulfilled) | Opens the [[orders-products]] edit modal — quantity, price override, per-line options, per-order options. |
-| **Replace** (*Замяна*) | Always (cog visible) | Opens the product picker, titled **Replace product** (*Замяна на продукт*). The picked product takes this line's place in one step, so totals and the wallet reconcile once. It works on an order's only line. Toast: *"Product replaced successfully"* (*"Продуктът е заменен успешно"*). |
+| **Replace** (*Замяна*) | Always (cog visible) | Opens the product picker, titled **Replace product** (*Замяна на продукт*). The picked product takes this line's place in one step, so totals and the wallet reconcile once. The new line is created exactly as by **Add product** — same price rule, stock take and add-side effects ([[orders-products-add]]) — and the old line is then removed as by **Remove product**, its stock returned. Because the new line is added before the old one goes, Replace also works on an order's only line, which **Remove product** refuses. Toast: *"Product replaced successfully"* (*"Продуктът е заменен успешно"*). |
 | **Add product discount** | Line has NO existing manual discount AND isn't MSRP | Opens the line-discount modal — see [[orders-products]] for the full field catalogue (type: flat / percent, amount mask). |
 | **Remove product discount** | Line has ≥1 discount | If line has multiple stacked discounts, opens a picker panel asking WHICH to remove. If single discount, fires a direct delete confirmation. |
 | **Remove product** | Always (cog visible) | Deletes the line. Restocks the line's variant if it had been decremented — see [[inventory-restock]]. |
@@ -40,9 +40,9 @@ The middle of `/admin/orders/details/<order_id>`, below the header and above the
 
 A `+` button on the order summary opens **Add order discount** — a separate modal (NOT the line-discount modal):
 
-- **Discount source** select: *(blank)* / **Existing discount** / **Manual discount**.
-- **Existing discount target** — list of merchant's defined discount campaigns (visible only when source = Existing). If the merchant has no eligible discounts, an *"No discounts available"* alert shows instead.
-- **Manual discount type** — `flat` / `percent` (visible only when source = Manual).
+- **Choose discount** (BG: *Избери отстъпка*) select: *(blank)* / **This discount already exists** (*Съществуваща отстъпка*) / **Manual discount** (*Създай нова отстъпка*).
+- **Existing discount target** — the store's discounts that fit (visible only when source = Existing): no-code "order over" discounts whose threshold the order's subtotal reaches, and coded discounts of the kinds "order over", "all products" and **free shipping**. So a shipping discount can be added to a placed order only by picking an existing free-shipping discount that has a code. With none, a *"No discounts available"* alert shows.
+- **Manual discount type** — **Flat type** (*Сума*) / **Percent type** (*Процент*) (visible only when source = Manual); there is no manual free-shipping type.
 - **Manual discount value** — currency / percent mask input.
 
 Visibility: only when no existing order-level discount AND no shipping discount. Full flow: [[orders-discount-add]].

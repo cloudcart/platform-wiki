@@ -3,7 +3,7 @@ type: entity
 aliases: ["Primary domain", "Set as primary", "Set as primary verification", "Hard redirect on primary change", "External vs CloudCart-purchased", "External domain quota", "cname plan feature", "custom_hostname plan feature", "Add domain quota", "IDN support", "Punycode storage"]
 tags: [settings, apps, domains, ssl, plan-gates, entity]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -31,7 +31,7 @@ Only one Domain can be `is_primary=true` at a time. Setting another Domain as pr
 - Deactivated.
 - Deleted.
 
-To deactivate or delete the current primary, the merchant must first promote another Domain to primary. Setting a new primary causes a **hard redirect** — the admin SPA reloads on the new domain because admin session cookies are scoped to a specific Domain. The merchant may need to re-authenticate if the new cookie domain rules require it. The always-present `<handle>.cloudcart.net` subdomain can always be set as primary as a recovery option.
+To deactivate or delete the current primary, the merchant must first promote another Domain to primary. Setting a new primary causes a **hard redirect** — the admin SPA reloads on the new domain because admin session cookies are scoped to a specific Domain. The merchant may need to re-authenticate if the new cookie domain rules require it. The always-present `<handle>.cloudcart.net` subdomain passes no set-as-primary checks, so it can be made primary whenever the admin opens; while an Active primary no longer resolves, the admin redirects to it too, and the switch back is made from CloudCart's side ([[settings-domains-primary]]).
 
 ### Set-as-primary verification gates
 
@@ -39,7 +39,7 @@ When the merchant tries to set a Domain as primary, the platform checks three co
 
 1. **DNS pointing correctly**: if the Domain's Cloudflare DNS zone isn't yet `active`, the merchant is taken to the DNS modal to finish the nameserver change. See [[domain-dns-cloudflare]].
 2. **SSL provisioned**: if no valid SSL certificate is in place, the merchant is taken to the SSL modal to install one. See [[domain-ssl]].
-3. **External-domain "Powered-by" header check**: for externally-owned Domains, the platform fetches the Domain and looks for a CloudCart-identifying response header. If absent, the merchant sees an *"Invalid domain headers"* error — the DNS resolves but does not actually reach CloudCart servers.
+3. **Custom-domain "Powered-by" header check**: for every custom Domain — added existing or CloudCart-purchased alike; only the store's own `<handle>.cloudcart.net` address skips it — the platform fetches the Domain and looks for a CloudCart-identifying response header. If absent, the merchant sees an *"Invalid domain headers"* error — the DNS resolves but does not actually reach CloudCart servers.
 
 All three gates must pass before the primary marker moves.
 
@@ -50,14 +50,9 @@ Domains carry one of two `source` values that drive entirely different billing b
 - **External** (`source = external`): the merchant brought the Domain from another registrar (GoDaddy, Namecheap, etc.). They change the nameservers to point at CloudCart's Cloudflare nameservers (or add a CNAME for Custom Hostname mode). **CloudCart does NOT manage renewal or pay for these** — the merchant continues to pay their original registrar. The renewal warning chip on [[settings-domains]] does not appear for external Domains.
 - **CloudCart-purchased** (`source = cloudcart`): bought through the in-admin Buy a Domain flow via the integrated reseller. **CloudCart pays the registrar on the merchant's behalf** at registration; the registration is renewed only when the merchant clicks **Renew** (charged to the plan's card). WHOIS Privacy is automatically enabled (the public WHOIS lookup shows the registrar's privacy proxy, not the merchant's real address). A daily admin alert warns from one month before to one month after expiry ([[settings-domains-add-flow]]). Renewal price may differ from the initial purchase price (reflects current registrar pricing). The store owner can move it to another registrar at any time after its first 60 days; once that completes it is billed by the new registrar and becomes an External Domain on the store ([[settings-domains-transfer-out]]).
 
-### Plan-gated external-domain quota
+### Plan-gated Manage with CNAME slots
 
-The `cname` / `custom_hostname` plan-feature controls how many external (CNAME-attached) Domains the merchant can add. When trying to add a Domain beyond the quota:
-
-- The Add Domain flow shows a plan-upgrade prompt, OR
-- An offer to buy an additional external-domain slot from the pack checkout.
-
-After payment, the slot is unlocked and the Domain can be attached. The current usage vs quota is shown in the "Other domains" usage chip in the [[settings-domains]] header. Without the external-domain plan feature, the merchant gets only the `<handle>.cloudcart.net` subdomain. See [[plan-gates]] for related feature caps and [[domain-dns-cloudflare]] for which Cloudflare mode each quota covers.
+The `custom_hostname` plan-feature controls how many Domains are connected with **Manage with CNAME**; the check runs when that method is chosen, not when a Domain is added. With no slot left, the merchant gets the pack checkout for a slot or a plan-upgrade prompt, and after payment the activation runs. The current usage vs quota is shown in the "Other domains" usage chip in the [[settings-domains]] header. See [[plan-gates]] for related feature caps and [[domain-dns-cloudflare]] for which Cloudflare mode each quota covers.
 
 ### Deletion side effects
 

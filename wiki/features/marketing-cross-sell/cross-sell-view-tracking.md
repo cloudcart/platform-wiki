@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Cross-Sell & UpSell → View tracking & randomisation"
+nav_path: "Marketing → Cross Sell & UpSell → View tracking & randomisation"
 route_name: admin.cross_sell.list
 route_path: /admin/marketing/cross-sell
 aliases: ["Cross-Sell view cap", "Cross-Sell view cookie", "cross_sell_view cookie", "cross_sell_cancel cookie", "Cross-Sell randomisation", "Cross-Sell view counter", "Cross-Sell on delete cleanup"]
 tags: [marketing, cross-sell, cookies, view-cap, randomisation, metrics]
 plan_gates: ["cross_sells"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ This page documents the **runtime mechanics** of how offers are surfaced to a cu
 
 ## Where to find it
 
-These behaviours are not a screen — they run on the storefront when an offer fires, and surface back on the offer's list row (the metrics) at Sidebar → Marketing → **Cross-Sell & UpSell**. See [[marketing-cross-sell-list]] for the metrics columns.
+These behaviours are not a screen — they run on the storefront when an offer fires, and surface back on the offer's list row (the metrics) at Sidebar → Marketing → **Cross Sell & UpSell**. See [[marketing-cross-sell-list]] for the metrics columns.
 
 ## What the merchant can do here
 
@@ -32,7 +32,7 @@ The merchant configures the inputs (the `max_user_views` cap on [[cross-sell-fil
 | Mechanism | Storage | Lifetime |
 |---|---|---|
 | Per-offer view count | `cross_sell_view` cookie (offer UUID + count pairs) | session lifetime — currently **7 days** / 10 080 min |
-| Per-offer dismissal | `cross_sell_cancel` cookie | session lifetime |
+| Per-offer dismissal | `cross_sell_cancel` cookie | session lifetime — **7 days** (same as the view count) |
 | List-row Views metric | `views` counter on the offer record | persistent |
 
 ## Business rules
@@ -48,7 +48,7 @@ The "Max user views" cap is enforced via a **browser cookie**, NOT against the c
 
 ### Dismissals are remembered separately
 
-A second cookie (`cross_sell_cancel`) tracks dismissals — once a customer clicks "Close" on an offer, that exact offer is filtered out for them for the cookie's lifetime **regardless** of the view cap.
+A second cookie (`cross_sell_cancel`) tracks dismissals — once a customer clicks "Close" on an offer, that exact offer is filtered out for them for the cookie's lifetime (7 days, renewed with each new dismissal) **regardless** of the view cap.
 
 ### Products inside the popup are randomised on every render
 

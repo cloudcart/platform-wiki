@@ -7,8 +7,8 @@ aliases: ["Plan downgrade", "Downgrade flow", "Lower plan", "Plan switch limits"
 tags: [plans, pricing, downgrade, plan-gates]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
-source_count: 2
+updated: 2026-11-18
+source_count: 3
 ---
 
 > Part of [[plans]]. See the hub for the other aspects (catalog display, country / partner filtering, LTA override, free-plan expiry, plan-feature cache).
@@ -17,7 +17,7 @@ source_count: 2
 
 ## Purpose
 
-This page documents what happens when a merchant **switches from a higher plan to a lower plan** through the standard catalog — there is no separate "downgrade" UI, no warning modal, and no special button. The same **Upgrade now** CTA on the cheaper plan's card triggers the downgrade. This page covers the four merchant-visible consequences: no proration, no data cleanup, immediate gate enforcement on new creates, and the path back from over-quota state.
+This page documents what happens when a merchant **switches from a higher plan to a lower plan** through the standard catalog — there is no separate "downgrade" UI, no warning modal, and no special button. The same **Choose `{plan name}`** button on the cheaper plan's card starts the downgrade. This page covers the four merchant-visible consequences: credit for the unused days of the higher plan, no data cleanup, immediate gate enforcement on new creates, and the path back from over-quota state.
 
 ## Where to find it
 
@@ -32,7 +32,7 @@ This page documents what happens when a merchant **switches from a higher plan t
 
 ## What the merchant cannot do here
 
-- **Get a prorated refund** for the unused portion of their current higher plan — proration is not applied. The merchant pays the full new-plan price on the next billing cycle; the higher plan's already-paid period is **not refunded**. (verify)
+- **Get money back** for the unused days of the higher plan — they are credited against the lower plan's price, and credit left over becomes extra days on the lower plan, never a refund. See [[subscription-plan-change-credit]].
 - **Create new records over the new plan's limit** — every gate-checked entity (products, customers, administrators, etc.) blocks new creates immediately. See [[plan-gates]].
 - **Receive a confirmation modal warning about over-quota records** before confirming the downgrade — the flow goes straight from card click → side-panel → checkout, with no "you currently have 750 products but the Starter plan only allows 500, are you sure?" interrupt. (verify)
 - **Bulk-delete over-quota records automatically** — there is no platform-side cleanup. The merchant must manually delete records to drop below the new limit, or accept the editing-only state.
@@ -51,11 +51,11 @@ This is a flow, not a screen with fields. The relevant data points the merchant 
 
 ## Business rules
 
-### Same flow as upgrade — no proration
+### Same flow as upgrade — unused days are credited
 
 The catalog screen does NOT visually distinguish downgrades from upgrades. Both go through the same **Choose `{plan name}`** button → [[plan-details]] side-panel → [[plans-purchase]] checkout flow. There is no separate confirmation step that says "you're downgrading — are you sure?".
 
-There is no proration. The merchant pays the new plan's price on the next billing cycle. The remaining time on the higher plan is not refunded. (verify)
+A downgrade is paid at checkout like any plan change: a full new cycle of the lower plan starts on the day of the change, and the unused days of the higher plan are credited against its price. When the credit is larger than the price, nothing is charged and the rest becomes extra days on the lower plan; no money is returned. The conditions, the calculation and a worked example are on [[subscription-plan-change-credit]].
 
 ### Over-quota records are preserved on disk
 
@@ -96,6 +96,7 @@ If the merchant had purchased a [[plan-features|feature pack]] (e.g. extra produ
 
 - [[plans]] — hub.
 - [[plans-purchase]] — the checkout flow downgrades use.
+- [[subscription-plan-change-credit]] — what a mid-period plan change costs.
 - [[plan-details]] — side-panel opened on Choose click.
 - [[plan-gates]] — the gate-enforcement system that blocks new over-quota creates.
 - [[plans-cache-and-demo]] — feature-cache flush that makes the new gates effective instantly.

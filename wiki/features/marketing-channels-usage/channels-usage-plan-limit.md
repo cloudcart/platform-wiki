@@ -7,7 +7,7 @@ aliases: ["Channel plan limit", "plan_value resolution", "One-time + subscriptio
 tags: [marketing, channels, usage, plan, limit, feature-key, plan-gate]
 plan_gates: ["campaign.channel.email", "campaign.channel.sms_msghub_message", "campaign.channel.sms_nth_message", "campaign.channel.web_push", "viber_messages"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -19,7 +19,7 @@ source_count: 3
 
 The **Limit** card in the Usage modal shows a single number — but that number is the **sum of two plan-feature allowances** for the channel. This page documents how the limit is resolved, what the per-channel feature keys are, why the `_subscription` suffix matters, and what happens at send time when `Remaining` hits zero.
 
-Understanding limit resolution is the difference between a merchant who buys a one-time feature pack and is confused about where the rest of their cap comes from, and one who knows the recurring portion comes from their plan tier. The send counter it is measured against is cumulative and never resets — see [[channels-usage-counter-model]].
+The send counter it is measured against is cumulative and never resets — see [[channels-usage-counter-model]].
 
 ## Where to find it
 
@@ -39,7 +39,7 @@ Understanding limit resolution is the difference between a merchant who buys a o
 - **Cannot edit the limit directly** — the value is plan-driven, not a merchant setting.
 - **Cannot see the breakdown** between one-time vs subscription portion in the Usage modal — only the sum is rendered. The breakdown lives on [[plans]] / [[plan-feature]].
 - **Cannot change which feature key a channel uses** — the mapping is fixed in the channel-manager code.
-- **Cannot share a cap across channels** — every channel has its own `plan_feature_key` and its own bucket; sending an SMS NTH does not deplete the Email cap.
+- **Cannot share a cap across channels** — every channel has its own `plan_feature_key`, bucket and counter.
 
 ## Settings & fields
 
@@ -80,14 +80,14 @@ Each key has a `_subscription` variant (e.g., `campaign.channel.email_subscripti
 
 The `Limit` shown is the platform code. The two flavours map to two plan-allowance buckets:
 
-- The **`{plan_feature_key}`** value is the one-time / promotional allowance — accumulates from feature-pack purchases and survives plan renewals.
-- The **`{plan_feature_key}_subscription`** value is the recurring monthly allowance baked into the plan tier. Depending on tier billing rules, this portion may reset monthly.
+- The **`{plan_feature_key}`** value — the one-time allowance.
+- The **`{plan_feature_key}_subscription`** value — the allowance tied to a recurring purchase.
 
-Both numeric → summed. One non-numeric → only the numeric is shown. Both non-numeric → `Unlimited`.
+Each of the two is the plan's own value for that key **plus the value of every purchase of that key that is still active** (an expired purchase stops counting; a cancelled one counts until its next billing date). How the two combine is in the resolution table above.
 
 ### `Unlimited` is the only non-numeric outcome
 
-When the plan resolves the feature key as boolean `true` or null sentinel rather than a numeric, the modal displays the localized `Unlimited` string in the Limit card. This is the only non-numeric the merchant ever sees here — there is no "Pending", no "Trial", no "Disabled" rendering. If the channel is not available on the plan at all, the Usage button is hidden from the channel card.
+When neither key resolves to a number, the Limit card shows the localized `Unlimited` string; no other non-numeric value is shown. If the channel is not available on the plan at all, the Usage button is hidden from the channel card.
 
 ### The send-time block at Remaining ≤ 0
 
@@ -98,20 +98,21 @@ Before a send is dispatched, the channel allows it only when the plan is unlimit
 
 Nothing is written to the campaign log. *"You do not have enough credits for:name"* is a different, save-time error — see [[channels-usage-alerts]].
 
-### Subscription allowance vs one-time — what resets
+### Nothing resets monthly
 
-- **One-time bucket** (`{key}`) — accumulates from feature-pack purchases. Survives plan renewals. Top-ups via **Buy credit** drop here.
-- **Subscription bucket** (`{key}_subscription`) — defined by the plan tier. May reset on the plan billing cycle (depends on plan rules; see [[plans]]).
+Neither the Limit nor the send counter has a monthly reset. The Limit is recomputed from the plan and the active purchases each time it is read; the counter it is compared with is cumulative ([[channels-usage-counter-model]]). The Limit therefore changes only when the plan changes, a purchase is added, or a purchase stops being active (expired, or cancelled and past its next billing date). Renewing a recurring purchase keeps its value in the Limit; it does not add the value again.
 
-If a merchant sees their Limit drop on the first of the month, the `_subscription` portion just reset — the one-time portion is still intact.
+### Order and store notification emails are not gated
+
+The send-time block applies to messages sent through the Marketing channel: campaign steps and the channel's own system messages ([[marketing-channels-system-messages]]). Order and other store notification emails are sent by the notification system, not by the Email channel ([[marketing-channels-email]]), so they are neither counted nor stopped when the Email channel's Remaining is at zero.
 
 ### Self-credentials does NOT raise the Limit
 
-Even for Viber-with-self-credentials (where the cap is effectively bypassed by the counter-exclusion in [[channels-usage-counter-model]]), the Limit and Remaining cards still display the **plan-cap numbers** unchanged. The visual cap stays the same; only the send-time block no longer fires when `Remaining ≤ 0`.
+With Viber self-credentials, whose sends are not counted ([[channels-usage-counter-model]]), the Limit and Remaining cards still show the plan numbers unchanged.
 
 ### Different channels do not pool
 
-Each channel has its own `plan_feature_key` and its own counter — exhausting the SMS NTH cap does **not** affect Email send-capacity. A campaign that uses two channels can fail on one and succeed on the other; the campaign-runner gates each per-channel send independently.
+Each channel is gated on its own: a campaign using two channels can be stopped on one and continue on the other.
 
 ## Related
 

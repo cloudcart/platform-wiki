@@ -5,7 +5,7 @@ aliases: ["Feature pack lifecycle", "Pack subscription billing", "Pack renewal r
 tags: [plans, plan-features, feature-pack, billing, gating, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -45,9 +45,9 @@ Not covered here:
 A pack subscription follows the standard states of [[subscription-lifecycle]]:
 
 - **Active** until renewal fails or the merchant cancels.
-- **Past due** on a failed renewal; up to 5 total charge attempts (1 initial + 4 retries spaced 2 / 3 / 4 / 5 days) before the auto-retry loop stops. A Past due pack still contributes to effective quota until the final retry fails.
+- **Past due** on a failed renewal; up to 3 total charge attempts (days 0, 3 and 7 after the renewal date) before the auto-retry loop stops. A Past due pack still contributes to effective quota until the final retry fails.
 - **Canceled** → stays usable until `next_billing_date`, then quota drops back to the plan base (triggering the [[plan-vs-feature-pack-downgrade|over-quota block]] if usage now exceeds it).
-- **Expired** → terminal state set by the daily `expire:subscriptions` sweep ~1 month past `next_billing_date`; a manual Renew is required to re-activate (firing an immediate fresh charge).
+- **Expired** → terminal state set by the daily `expire:subscriptions` sweep 10 days past `next_billing_date`; a manual Renew is required to re-activate (firing an immediate fresh charge).
 
 A pre-billing notification fires 7 days before the next billing for Active pack subscriptions, same as for plans.
 

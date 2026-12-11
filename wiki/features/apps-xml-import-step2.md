@@ -7,7 +7,7 @@ aliases: ["XML Import Step 2", "XML Import mapping", "Xml Import field mapping"]
 tags: [apps, imports, xml, mapping, wizard, plan-gated]
 plan_gates: ["xml_import_limit"]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 # XML Import → Step 2 (Field Mapping)
@@ -43,7 +43,7 @@ Fields are organised into collapsible groups (e.g., "Product data", "Variants", 
 
 ### Per-field mapping
 
-Within a group, each row pairs a **CloudCart field** label (e.g., "Product name", "Price", "SKU", "Stock quantity") with an **XML tag picker** — a dropdown of detected XML tags; the merchant picks the tag whose value should populate that field. Rows come in a few shapes: single value (price, stock), multi-value (extra Category rows, which join into one category path rather than adding categories; tag list), and non-mapped header rows (group titles).
+Within a group, each row pairs a **CloudCart field** label (e.g. "Title", "SKU", "Variant > Value quantity") with an **XML Tag** picker — a dropdown of detected XML tags; the merchant picks the tag whose value should populate that field. Rows come in a few shapes: single value (price, stock), multi-value (extra Category rows, which join into one category path rather than adding categories; tag list), and non-mapped header rows (group titles).
 
 ### What the merchant CANNOT do here
 - Skip mandatory mappings — XML import refuses to save Step 2 with unmapped REQUIRED fields (e.g., product name, SKU).
@@ -105,7 +105,7 @@ The picker renders each detected path with display conventions the merchant need
 
 Two Step 2 choices change later behaviour:
 - **Variant pattern tabs are mutually exclusive** — the "Variants" group offers Multiple variants (`multilevel`) / Single variant (`singlelevel`) / Our template (`template`); choosing one drops the other two from the saved mapping, and switching tabs after a save loses the unchosen pattern's fields. What each pattern means is in [[apps-xml-import-mapping-fields]].
-- **Per-field Update checkbox** — set here, it governs whether each field is refreshed on later parse ticks; the full update strategy (and the `updatable = 0` "load and forget" case) is in [[apps-xml-import-mapping-fields]]. The multi-value separator is **not** set here — it's a Split transform configured in [[apps-xml-import-step3]].
+- **Update for existing** checkbox (column header, tooltip *"Checkit this if you want to update this row for existings products"*) — every mapped row is written when a product is created; a ticked row is also rewritten on existing products at each run. So **Variant > Value quantity** (`option_quantity`) unticked still gives a new variant its feed quantity, and leaves existing variants' stock alone. Full strategy: [[apps-xml-import-mapping-fields]]. The multi-value separator is **not** set here — it's a Split transform configured in [[apps-xml-import-step3]].
 
 ## Open questions
 

@@ -3,7 +3,7 @@ type: entity
 aliases: ["API Key", "REST API key", "Store API key", "Integration key", "API token", "API ключ", "Достъп до API"]
 tags: [settings, developer, integration, security, entity]
 created: 2026-05-21
-updated: 2026-05-24
+updated: 2026-12-11
 source_count: 0
 ---
 # API Key
@@ -12,7 +12,7 @@ source_count: 0
 
 An **API Key** is a long random credential the merchant generates so that an external integration (Zapier, a custom ERP / CRM, an in-house script, a third-party app, an outgoing webhook receiver authenticating callbacks) can call CloudCart's public REST API as the store. Each Key is **bound to the store as a whole** — not to a specific admin user — and carries the same access scope as the store's plan (the platform's API permits everything the plan does). The merchant gives each Key a Name and Description (e.g., *"Zapier"*, *"ERP sync"*) so they can be told apart later, and can independently activate / deactivate or delete any Key. Keys are managed from [[settings-api-keys]] (Sidebar → Settings → Api keys).
 
-To authenticate against the API, the calling integration sends both the **API Key value** and the store's **Site ID** (also shown on [[settings-api-keys]] as a chip in the page header) against the API base URL `<store-host>/api/v2`. The store's rate limit is enforced **per store** (not per Key), so creating more Keys does not increase throughput — see Business rules.
+To authenticate against the API, the calling integration sends the **API Key value** in the `X-CloudCart-ApiKey` header to the API base URL `<store-host>/api/v2`; the address decides the store, and the **Site ID** shown on [[settings-api-keys]] is not sent ([[json-api-auth]]). The store's rate limit is enforced **per store** (not per Key), so creating more Keys does not increase throughput — see Business rules.
 
 An API Key is intentionally **distinct from a [[pat-token|Personal Access Token (PAT)]]**: a PAT belongs to an individual admin user (only the store **owner** can create one), supports **fine-grained scopes** (e.g., `orders:read`, `products`, `inventory`), supports optional **expiration** and **IP allowlists**, is **one-shot revealed** at creation (the platform stores only a SHA-256 hash, so the value is gone after the create modal closes), and authenticates the CloudCart CLI and the GraphQL endpoint. An API Key is the older / coarser model: store-wide, no scopes, no expiration, no IP allowlist, and re-readable from the admin UI at any time after creation.
 
@@ -34,7 +34,7 @@ An API Key is intentionally **distinct from a [[pat-token|Personal Access Token 
 | **Active** (toggle) | Toggle switch in the table | When OFF, the Key is rejected at the API gateway. Reversible — flipping back ON reactivates the same value. Toggling does NOT change the Key value; it only flips the active flag. |
 | **Created at** | n/a (auto) | Visible in the **Created** table column. |
 | **Last updated** | n/a (auto, bumped on edit or status toggle) | Visible in the **Last updated** column. |
-| **Site ID** (page-level) | n/a — store-level setting | Shown as a chip in the [[settings-api-keys]] page header. NOT stored on the Key row, but every API call must send the Site ID alongside the Key for authentication. |
+| **Site ID** (page-level) | n/a — store-level setting | Shown as a chip in the [[settings-api-keys]] page header. NOT stored on the Key row, and not sent with API calls. |
 | **In-use references** | n/a — derived | Each Key may be referenced by one or more **Webhooks** ([[settings-hooks]]) as their authentication credential. The platform blocks delete (single or bulk) when at least one Webhook still references the Key — see Business rules. |
 
 
@@ -58,7 +58,7 @@ There is no separate sidebar entry for "create API key" — the Add button lives
 - [[settings-hooks]] — Webhooks configuration where the Key is picked.
 - [[settings-staff]] — `settings.api_keys` permission must be granted on the Moderator's permission tree for them to access [[settings-api-keys]].
 - [[merchant-roles]] — concept page on permission scoping (which staff member can manage API Keys).
-- [[plan]] — the `api_requests` plan feature governs the API rate-limit info shown on [[settings-api-keys]] (note that the actually-enforced platform-wide limit is hardcoded at 60 requests/minute per store domain regardless of the displayed plan value — see the verified details in [[settings-api-keys]]).
+- [[plan]] — the `api_requests` plan feature governs the API rate-limit info shown on [[settings-api-keys]] (the enforced per-minute cap follows the plan plus any `api_requests` packs, shared by all keys of the store — see [[platform-rate-limits]]).
 - [[plan-gates]] — concept page on plan-based feature gating; the API throughput sits behind one.
 
 ## Open Questions

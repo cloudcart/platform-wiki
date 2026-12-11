@@ -7,7 +7,7 @@ aliases: ["Payment statuses tab", "Payment status taxonomy", "Status of payment"
 tags: [settings, statuses, payment]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -86,8 +86,9 @@ Payment states change only in response to gateway callbacks (or admin actions li
 ### Default Bulgarian label sample
 
 - `payment.status_pending` → "Изчакваща"
-- `payment.status_completed` → "Завършена" *(verify)*
-- `payment.status_refunded` → "Възстановена" *(verify)*
+- `payment.status_completed` → "Изпълнена"
+- `payment.status_refunded` → "Възстановена"
+- `payment.status_requested` → "Заявена"; `payment.status_failed` → "Неуспешна"; `payment.status_cancelled` → "Отказана"
 
 Many English-locale defaults are empty strings — merchants on English-language stores typically rename here to get a readable label.
 

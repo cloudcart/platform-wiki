@@ -7,7 +7,7 @@ aliases: ["Flat discount stacking", "code_apply flat", "apply_regular_price flat
 tags: [marketing, discounts, flat, stacking, code_apply, apply_regular_price]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -48,7 +48,7 @@ The two stacking toggles live in the **Generate a discount code** block on the c
 With the default `code_apply = 0`, a code-based Flat discount does not stack on a line that already holds a product discount ([[marketing-discounts-fixed|Fixed]], no-code Flat or Percent on products, Quantity tier). No-code `order_over` discounts do not count as "already discounted". The exact behaviour depends on the target:
 
 - **Target `order_over`** — refused at entry when ANY line holds a product discount, with *"This discount code can not be applied because you already have a discounted products at your cart"*. A code already in the cart is removed without a message if such a product is added later.
-- **Target `all` / `product` / `product_category` / `product_vendor` / `selection` / `category_vendor`** — accepted; lines with a product discount are skipped. If all are discounted, nothing comes off and no message shows. On a specific target the full amount still comes off: the first line that took the code absorbs the skipped lines' share, so it can go below zero. With matching lines of 60 EUR (discounted) and 40 EUR and 20 EUR off, the 40 EUR line takes all 20 EUR.
+- **Target `all` / `product` / `product_category` / `product_vendor` / `selection` / `category_vendor`** — accepted; lines with a product discount are skipped. If all are discounted, nothing comes off and no message shows. On a specific target the first line that took the code absorbs the skipped lines' share, up to what that line costs. With matching lines of 60 EUR (discounted) and 40 EUR and 20 EUR off, the 40 EUR line takes all 20 EUR.
 
 **No-code Flat discounts** have no such switch. A no-code `order_over` applies on the subtotal after product discounts. A no-code Flat on `all` or a specific target is itself a product discount (see the end of *Several no-code `order_over` discounts* below).
 

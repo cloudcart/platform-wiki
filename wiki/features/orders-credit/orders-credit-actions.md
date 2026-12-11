@@ -1,87 +1,61 @@
 ---
 type: feature
-nav_path: "Orders → Order details → Credit note → Actions"
-route_name: admin.order.credit.action
-route_path: /admin/orders/credit/action/:order_id
-aliases: ["Credit note actions", "Create credit note", "Download credit note", "Send credit note", "View credit note dropdown"]
+nav_path: "Orders → Order details → Returns & exchanges → Credit note"
+route_name: admin.orders.details
+route_path: /admin/orders/details/:order_id
+aliases: ["Credit note actions", "Create credit note", "Issue credit note", "Download credit note", "Send credit note", "Генерирай кредитно", "Преглед на кредитно известие"]
 tags: [orders, credit-note, refund, pdf, invoicing, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
-# Credit note — actions (Create / Download / Send)
+# Credit note — actions (Issue / View / Send)
 
 > Part of [[orders-credit]]. See the hub for the other aspects (eligibility, numbering, document, send quirks).
 
 ## Purpose
 
-The three merchant actions on the **View credit note** dropdown — **Create**, **Download**, and **Send to customer** — plus the inline-AJAX UI that drives them. This aspect covers the button, the dropdown, which links are visible in each state, and the no-modal flow. Eligibility (when the button appears at all) is on [[orders-credit-eligibility]]; the PDF itself is on [[orders-credit-document]].
+Where the merchant issues, opens and re-sends a credit note on an order today. The order page no longer has an order-level **View credit note** dropdown in its header; credit notes are issued **per return**, from the **Returns & exchanges** box (*Връщания и замени*). Eligibility is on [[orders-credit-eligibility]]; the PDF itself is on [[orders-credit-document]].
 
 ## Where to find it
 
-From [[orders-details]] → action toolbar → **View credit note** button (icon `fa-file-alt`). Clicking the button toggles open a small hover-style dropdown (`.credit-note-dropdown`) anchored below it: white background, 1 px grey border, 5 px radius, min-width 185 px. The dropdown contains up to three vertically-stacked links.
+[[orders-details]] → right-hand sidebar → **Returns & exchanges** box, one row per return that is not cancelled ([[orders-details-returns]]). A whole-order credit note belongs to the order's **Full return** row: cancelling or refunding an invoiced order records a Full return there, and **Issue return → Full return** creates one too. All credit notes of the store are also listed under **Orders → Credit notes** (`/admin/orders/credit-notes`).
 
 ## What the merchant can do here
 
-- **Create credit note** — issues the credit note (consumes the next credit-note number — see [[orders-credit-numbering]]).
-- **Download credit note** — opens the PDF in a new tab.
-- **Send credit note** — emails the PDF to the customer.
+- **Issue credit note** (*Генерирай кредитно*) — on a row whose return is **Returned**, when the order has an invoice number and the refund method is not **Exchange**. Confirmation: *"Issue a credit note for this return?"* (*"Да се издаде ли кредитно известие за това връщане?"*). Consumes the next credit-note number ([[orders-credit-numbering]]).
+- **View credit note** (*Преглед на кредитно известие*) — the PDF icon next to the note's number; opens the PDF in a new tab. For a Full return it is the whole-order credit note.
+- **Send credit note to the customer** (*Изпрати кредитно на клиента*) — the paper-plane icon; emails the PDF again.
 
 ## Settings & fields
 
-Three routes back the actions:
+**Result messages:**
 
-- `POST /admin/orders/credit/create` (`admin.order.credit.create`) — **Create**. Posts `order_id` in the body (from the page's JS context).
-- `GET /admin/orders/credit/action/{order_id}/{output?}` — **Download** PDF. The `output` param is accepted but not branched on; `target="_blank"` opens a new tab.
-- `POST /admin/orders/credit/action/{order_id}` — **Send** to customer (queues the notification email; same route as Download, different verb).
-
-**Dropdown link visibility** — which links show (vs hidden via the `.hidden` CSS class) depends on whether a credit-note number is already assigned:
-
-| State | Create | Download | Send |
-|-------|--------|----------|------|
-| No credit number yet | Visible | Hidden | Hidden |
-| Credit number assigned | Hidden | Visible | Visible |
-
-After Create succeeds, inline JS removes `.hidden` from all three links, then re-applies it to Create — so the merchant sees Download + Send immediately without a page reload.
-
-**Result toasts** (translated):
-
-- Create success: *"Credit note created"* (`order.action.notify.credit_note_created`).
-- Create error: *"Could not create credit note"* (`order.action.notify.credit_note_create_error`).
-- Send: *"Credit note sent"* (`order.action.notify.credit_note_sent`).
+- Issue success: *"The credit note was created."* — the customer is emailed the credit note at the same time.
+- Send success: *"The credit note was sent to the client."*
+- Refused: *"A credit note cannot be issued for this refund method."*, *"A credit note requires an invoiced order."* or the over-total message ([[orders-credit-eligibility]]). The return's own page also answers *"The credit note could not be issued yet — refund the order first."* when a Full return's order is not yet cancelled or refunded.
 
 ## Business rules
 
-### No modal — all three actions are inline AJAX
+### No data-collection step
 
-Unlike the invoice's manual-number flow (see [[orders-invoice]]) — which opens a modal when `invoice_number_type = 2` to collect a typed number — the credit-note flow has NO data-collection step. There is no eligibility wizard, no amount-entry input, no reason-text field, no date picker. The merchant clicks Create and the platform fills everything from the order's current state (number, date, line items, totals, reason text — see [[orders-credit-numbering]] + [[orders-credit-document]]).
+Issuing asks only for the confirmation. Number, date, lines, totals and the reason come from the return and the order ([[orders-credit-numbering]], [[orders-credit-document]]). A partial amount is credited through a **Partial return** or the **Refund an amount** tab of **Issue return**, not by editing the note.
 
-### Issue-and-send chain — Send creates on the fly
+### Notes issued before the change
 
-The Send flow internally issues-and-fetches the credit note. So if no credit note has been created yet, **Send credit note will create one on the fly** before sending. The merchant can skip the Create step entirely and click Send directly if they're confident the order is eligible.
-
-### Download requires an existing credit note
-
-The Download route returns 404 if no credit note exists OR the active provider returns null. The merchant must Create the credit note first before downloading.
-
-### Smarty / jQuery / AJAX flow
-
-- Create and Send use AJAX POST with toastr notifications.
-- Download is a direct link with `target="_blank"`.
-- Dropdown button visibility toggles via `.hidden` class manipulation after Create succeeds.
-- Several toast behaviours are misleading (always-green on Send, fire-and-forget) — see [[orders-credit-send-quirks]].
+Whole-order credit notes created under the old order-level flow stay on their orders: they show on the order's Full return row and remain downloadable from **Orders → Credit notes**, the returns list and [[orders-invoices]].
 
 ### Permission
 
-Standard orders permission scope. Some external invoicing apps may add per-app permissions.
+Standard orders permission scope; the returns surface also needs the `orders.returns` permission ([[settings-staff]]).
 
 ## Related
 
 - [[orders-credit]] — hub.
-- [[orders-details]] — parent page (the dropdown lives here).
+- [[orders-details-returns]] — the Returns & exchanges box where these controls live.
 - [[orders-invoice]] — sister flow; its modal-based manual-number entry contrasts with the no-modal credit flow.
 
 ## Open questions
 
-- Whether a merchant-facing "cancel credit note" link is ever added to this dropdown (currently none).
+None.

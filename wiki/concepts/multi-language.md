@@ -7,7 +7,7 @@ aliases: ["Multi-language", "Multilingual storefront", "Multilingual store", "Mu
 tags: [i18n, multi-language, storefront, admin, concepts]
 plan_gates: [multilang_product_translate, multilang_product_copy]
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-11-18
 source_count: 4
 ---
 
@@ -57,14 +57,14 @@ This concept covers (across the 7 sub-pages): the three-layer model (admin vs st
 What it does NOT cover:
 
 - The Cloudio AI translator skill (different system — Cloudio uses OpenAI; Multilang uses Google Cloud Translation API). See [[apps-cloudio-overview]].
-- Multi-storefront / multi-business model with potentially different catalogs across stores. See [[apps-stores]].
+- Several businesses with different catalogs: separate stores, see [[site-entity-tenancy-resolution]].
 - Per-language tax rules in detail — see [[tax-computation]].
 - Right-to-left language support for theme directional CSS — a theme / custom-CSS concern; not extensively documented.
 - Internal cost accounting — CloudCart's per-symbol margin over Google's wholesale rate (CloudCart-internal; not merchant-facing).
 
 ## Contrasts
 
-- **Multilang vs [[apps-stores]]** — Multilang is "one source catalog, many languages" (each sister holds a copy); Stores is "many catalogs / many businesses". See [[multi-language-multilang-app]].
+- **Multilang vs separate stores** — Multilang is "one source catalog, many languages" (each sister holds a copy); a different business is a separate store. See [[multi-language-multilang-app]].
 - **Multilang vs [[apps-cloudio-overview]] (Cloudio AI)** — Multilang uses Google Cloud Translation API v3; Cloudio uses OpenAI. Separate plan-features, separate token balances. See [[multi-language-translation-engine]].
 - **Admin language vs storefront language** — independent layers. See [[multi-language-layers]].
 - **Order locale vs email language** — see [[multi-language-customer-order-locale]].
@@ -91,7 +91,7 @@ The multi-language system spans admin settings, app screens, customer / order da
 - [[checkout-flow]] — order creation.
 - [[notification-delivery]] — transactional email sending.
 - [[plan-gates]] — translation quotas.
-- [[apps-stores]] — distinct multi-storefront feature for multiple businesses.
+- [[site-entity-tenancy-resolution]] — several stores under one account.
 - [[apps-cloudio-overview]] — Cloudio AI (separate from Multilang).
 - [[apps-lets-encrypt]] — auto-bundled prerequisite on every sister.
 - [[backups-and-restore]] — backups capture sister sites alongside master.

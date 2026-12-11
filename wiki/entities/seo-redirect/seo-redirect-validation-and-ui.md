@@ -4,7 +4,7 @@ nav_path: "Entity → SEO 301 Redirect → Validation and UI"
 aliases: ["301 redirect validation", "Redirect error messages", "Duplicate old_url rejection", "Redirect filters and search", "No 302 option", "No redirect on-off toggle"]
 tags: [entity, seo, marketing, redirects, validation, ui, permissions]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -47,7 +47,7 @@ This page is the reference the AI Assistant cites when a merchant asks *"Why is 
 | **Legacy bulk-update endpoint** | Silently **skips** duplicates. Response message: *"SEO settings changed successfully. You have unrecorded URLs due to duplication."* with a list of offending URLs. |
 | **CSV import** | **Last-write-wins** — deletes the existing row and inserts the new one. Re-importing the same CSV is idempotent. See [[seo-redirect-csv-import]]. |
 
-The three inconsistent behaviours are a known migration artifact — the Vue manager is the modern path; merchants who hit the bulk-update behaviour are using older surfaces.
+The three behaviours differ by path — the Vue manager is the modern path; the bulk-update behaviour belongs to older surfaces.
 
 ### List-view controls
 
@@ -86,21 +86,13 @@ Every rule returns HTTP 301 (permanent). The admin UI does NOT expose 302 becaus
 
 To pause a rule, the merchant **deletes and re-creates** it. No temporary-disable toggle. Rules are present-or-absent, never disabled — a deliberate product simplification.
 
-### Fixed sort by ID descending; search matches linked entities
-
-The redirects table is fixed-sort by ID descending (newest first); no column is sortable. The search box matches `old_url` / `new_url` AND linked-entity names — typing "blue t-shirt" finds redirects targeting a product whose name contains that string. The easiest way to find all rules pointing to a specific entity.
-
-### Duplicate-rejection inconsistency
-
-The three different duplicate-handling behaviours (reject / silent-skip / last-write-wins) across the Vue manager, legacy bulk-update, and CSV import are a known inconsistency. Merchants on the modern Vue manager don't hit this; merchants with older workflows might.
-
 ### Created / updated timestamps are hidden
 
 Timestamps are stored but not shown in the UI. For audit ("when did this rule get created?"), the merchant needs [[api-redirects]] (JSON-API v2) to query the timestamps directly.
 
-### Permission gate, no plan gate
+### Permission and plan gates
 
-API endpoints sit behind the `marketing.seo` API permission group; CSV import additionally requires 2FA when the `required_2fa` flag is set (see [[seo-redirect-csv-import]]). No plan tier gate — every plan can create, edit, delete rules. The implicit performance limit (path-prefix optimisation) is documented in [[seo-redirect-lookup-and-cache]].
+API endpoints sit behind the `marketing.seo` API permission group; CSV import additionally requires 2FA when the `required_2fa` flag is set (see [[seo-redirect-csv-import]]). Adding a redirect needs the plan feature `301_redirect` — the same check in the admin, the Admin GraphQL API and [[api-redirects]] (HTTP 402 / the paywall otherwise). A CSV import adds new redirects only within the plan's `301_automatic` limit. Editing and deleting are not plan-checked. See [[marketing-seo-301-redirects]]. The implicit performance limit (path-prefix optimisation) is documented in [[seo-redirect-lookup-and-cache]].
 
 ### Errors are per-row, not transactional
 

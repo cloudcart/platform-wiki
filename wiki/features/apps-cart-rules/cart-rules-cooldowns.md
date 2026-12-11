@@ -7,7 +7,7 @@ aliases: ["Cart rule lifecycle", "Cart rule date window", "Cart rule status", "C
 tags: [apps, cart-rules, marketing, promotions, lifecycle, cooldowns, permissions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-11
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -19,7 +19,7 @@ source_count: 3
 
 This aspect documents **when a rule is eligible to fire** and **who can manage it**. Three independent gates control eligibility: **status** (Active / Inactive / Draft), the **date window** (`active_from`, `active_to`), and **priority** (`sort_order`).
 
-Critically, Cart Rules have **no per-customer cooldown, no per-cart cooldown, and no usage cap** — once active and in-window, a rule fires on every matching cart, repeatedly, as long as conditions match. The platform also keeps **no audit log** of edits.
+Cart Rules have **no per-customer cooldown, no per-cart cooldown, and no usage cap** — an active, in-window rule fires on every matching cart. The platform also keeps **no audit log** of edits.
 
 ## Where to find it
 
@@ -73,7 +73,7 @@ The cart engine treats a rule as active only when ALL hold: `status = Active (1)
 
 ### No per-customer cooldown
 
-There is **no per-customer cooldown**. A returning customer triggers the rule every time their cart matches, benefiting from the same promo repeatedly. For "one-time-per-customer" semantics, use a [[marketing-discounts-codes|discount code]] (single-use codes exist there, via the `single_use_per_customer` flag), or move the audience into a [[marketing-segments|Segment]] that removes the customer after one redemption — though this needs offline reconciliation, since Cart Rules don't update segment membership.
+There is **no per-customer cooldown**. A returning customer triggers the rule every time their cart matches. For once per customer, use a promo-code or Code PRO discount with **Discount limit for customer** (`maxused_user`) set to 1 ([[discounts-eligibility]]; Container codes have no such limit), or a [[marketing-segments|Segment]] that drops the customer after one redemption (kept by hand: Cart Rules don't update segments).
 
 ### No per-cart cooldown
 
@@ -81,7 +81,7 @@ There is **no per-cart cooldown**. The matcher runs **twice per cart-event** (no
 
 ### No usage cap
 
-Discounts have `max_uses` / `max_per_customer` (see [[marketing-discounts]]); Cart Rules do **not**. A rule fires forever until disabled, expired, or deleted. The per-rule "Used" stat is informational only.
+Discounts have `max_uses` and a per-customer cap, `maxused_user` (see [[discount-code-entity-usage-limits]]); Cart Rules do **not**. A rule fires forever until disabled, expired, or deleted. The per-rule "Used" stat is informational only.
 
 ### No A/B testing
 

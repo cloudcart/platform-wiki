@@ -3,7 +3,7 @@ type: entity
 aliases: ["Webhook delivery", "Webhook payload", "Webhook request shape", "Webhook retries", "X-CloudCart-ApiKey", "Webhook retry sequence", "Доставка на уебхук", "Изпращане на уебхук"]
 tags: [settings, developer, webhooks, integrations, delivery, entity]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -41,7 +41,9 @@ Body:
 - **Null fields are stripped** from the payload.
 - **`X-CloudCart-ApiKey` is added automatically** — the value is the [[api-key|API Key]] the merchant linked. The receiver SHOULD validate this header before processing: it proves the request came from this specific CloudCart store, not from a forger spoofing the URL. The merchant does not add this header manually. For extra security (HMAC, Bearer tokens), the merchant adds those via the Custom headers field, sent alongside the auto-added key.
 
-**Last-used count** — the table on [[settings-hooks]] shows a counter that increments by 1 **only on a successful delivery**. Failed attempts — even retried ones that eventually succeed — count only the final success, not each attempt. This is the merchant's at-a-glance answer to *"is this Webhook actually firing?"*.
+**Order lines in the payload** — every `order.*` payload lists the order's products, in both shapes. Each line carries the options the customer chose (name, value, price; for a file upload the file's name, extension, size and link) and, for a digital line, its digital type and, for a downloadable file product, the attached files (id and name). The v2 shape also gives each line its parameter values (e.g. Size: M), SKU, barcode, weight, dimensions, VAT and discounts.
+
+**Last-used count** — the counter in the table on [[settings-hooks]] goes up by 1 on **every attempt**, failed ones and retries included, so it shows that deliveries are being tried, not that they succeed. Failed attempts show in the activity log ([[settings-hooks-activity-log]]).
 
 **Delivery attempt sequence (verified 2026-06-11 against the platform code — delay formula is `(retries + 1) × 60` seconds, retries starts at 1):**
 
@@ -60,7 +62,7 @@ Body:
 ## Where it appears
 
 - [[settings-queue-view]] — webhook delivery jobs appear on the `order-events8` queue, visible during in-flight retries.
-- [[settings-hooks]] — the last-used count column reflects successful deliveries.
+- [[settings-hooks]] — the last-used count column counts every attempt.
 - [[settings-admin-notifications]] — the final give-up raises an admin-panel alert.
 
 ## Related

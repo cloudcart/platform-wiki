@@ -7,7 +7,7 @@ aliases: ["GDPR script gating", "Google Consent Mode v2", "consent_mode_for_traf
 tags: [apps, gdpr, compliance, privacy, cookies, tracking, analytics]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 # GDPR — Script gating (consent → tracking scripts)
@@ -42,9 +42,7 @@ The GDPR app interfaces with Google Consent Mode v2 via a dedicated cookie group
 | `targeting` | yes |
 | `consent_mode_for_traffic` | **no** (defaults to no consent — explicit opt-in required) |
 
-The `consent_mode_for_traffic` group is described in seed data as "Traffic Consent Mode is an intelligent mechanism that allows our website to adjust its tags based on your consent. Specifically, it works with tags such as Google Ads, Google Analytics, and Floodlight, directing their execution depending on whether you agree or not."
-
-The Google Consent Mode integration activates ONLY when the GDPR app is active AND the `consent_mode_for_traffic` cookie group is active. When both conditions hold, the storefront JavaScript exposes the consent state to tracking scripts so they can read whether the visitor has consented before firing.
+The Google Consent Mode integration activates ONLY when the GDPR app is active AND the `consent_mode_for_traffic` cookie group is active. When both conditions hold, every page first sets all Google consent types to denied, and the group's **Advanced mode** switch decides whether Google's tags wait for consent (Basic) or run cookieless before it (Advanced) — see [[apps-gdpr-cookies-consent-mode]].
 
 ## Business rules
 
@@ -52,15 +50,23 @@ The Google Consent Mode integration activates ONLY when the GDPR app is active A
 
 When GDPR is active and a customer rejects a cookie category:
 - Google tags, verified in the storefront code. Until the visitor answers, each group counts as its saved Default state (below):
-  - [[apps-google-analytics]] waits for `performance`, [[apps-google-dynamic]] for `targeting`. When `consent_mode_for_traffic` is active, both wait for that group instead, so with its Default state off (as shipped) an unanswered banner sends nothing to Google (the GA4 purchase included) until the visitor accepts it. See [[apps-google-analytics-purchase-event]].
+  - [[apps-google-analytics]] waits for `performance`, [[apps-google-dynamic]] for `targeting`. When `consent_mode_for_traffic` is active, both follow that group instead. In **Basic** mode they wait for it, so with its Default state off (as shipped) an unanswered banner sends nothing to Google (the GA4 purchase included) until the visitor accepts it. In **Advanced** mode they load at once with consent denied and send cookieless pings until the visitor accepts ([[apps-gdpr-cookies-consent-mode]]). See [[apps-google-analytics-purchase-event]].
+  - With Consent Mode active, the consent update follows every answer the visitor saves: accepting the group grants consent, refusing or withdrawing it sends denied.
   - [[apps-google-tags]] loads its container once `performance` counts as accepted, whatever the Consent Mode group.
   - A group accepted later on the same page releases the waiting tags at that moment.
 - Pixels, verified in the storefront code: [[apps-facebook-pixel]], [[apps-tiktok-pixel]] and the Glami, Retargeting, Profitshare and Skroutz scripts ([[apps-xml-feed-glami]], [[apps-xml-feed-retargeting]], [[apps-xml-feed-profitshare]], [[apps-xml-feed-skroutz]]) wait for `targeting`.
   - They ignore the Google Consent Mode group and send no consent signals of their own: Consent Mode is Google's only.
   - Before an answer `targeting` counts as its Default state: on (as shipped), they load and fire on the first page; off, they wait for the visitor to accept it.
   - After a refusal the vendor's script is not loaded. With the Conversions API (Meta) or Events API (TikTok) on, the browser still sends each event to the store's own address (`/pixel/v2/…`, `/tiktok/pixel/…`), but the store checks the same answer and forwards nothing to Meta or TikTok.
-- [[apps-facebook-comments]] / [[apps-disqus-comments]] — should NOT load (verify).
+- No platform script waits for `functional`: refusing it only deletes the cookies listed under its entries ([[apps-gdpr-cookies-definitions]]).
+- [[apps-facebook-comments]] / [[apps-disqus-comments]] widgets load without checking any group.
 - Every check reads the visitor's `cc-cookie-consent` answer ([[apps-gdpr-cookies-consent-state]]), in the browser and on the store's server alike.
+
+### Answers given later on the same page
+
+- **Accepting later.** A Meta, TikTok or Glami event held back because `targeting` did not count as accepted waits on the open page; when the visitor accepts, it is sent at that moment, so a `Purchase` on the thank-you page goes out once the visitor accepts there. Leaving the page first drops it.
+- **Refusing or withdrawing later.** From that moment the Meta, TikTok and Glami scripts send no further events, since each of their events checks the current answer; the vendor's script already on the page is not unloaded. Google's tags get a denied consent update (above).
+- **For custom code.** Every saved answer fires the browser event `cc:gdpr:consent` on `window`, with the choice per group as its detail.
 
 ### Before an answer: each group's Default state
 
@@ -75,7 +81,7 @@ Until the visitor answers, each active group counts as the **Default state** the
 
 ### Disabling the GDPR app disables gating
 
-Because the gating is driven entirely by the GDPR app's active state + cookie-group state, deactivating the GDPR app removes the consent layer altogether — scripts would then fire unconditionally. This is one reason the consent bar cannot be selectively hidden for non-EU visitors (no geo-gating — see [[apps-gdpr-overview-consent-ux]]).
+Deactivating the GDPR app removes the consent layer: scripts then fire unconditionally. The bar cannot be hidden for non-EU visitors only ([[apps-gdpr-overview-consent-ux]]).
 
 ## Related
 
@@ -87,4 +93,4 @@ Because the gating is driven entirely by the GDPR app's active state + cookie-gr
 
 ## Open questions
 
-- Whether the Facebook Comments and Disqus widgets check the answer (verify).
+None.

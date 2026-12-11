@@ -7,7 +7,7 @@ aliases: ["Cloudio Settings", "Cloudio config", "AI settings"]
 tags: [apps, ai, cloudio, settings]
 plan_gates: ["cloudio_ai"]
 created: 2026-05-22
-updated: 2026-06-11
+updated: 2026-12-11
 source_count: 3
 ---
 # Cloudio → Settings
@@ -36,7 +36,7 @@ The route is `/admin/apps/cloudio` with a wildcard sub-path; the settings tab is
 - **Per-skill settings** — some skills (`shopper_pen_advanced`, `translator`) have a `settings: true` flag, meaning they expose ADDITIONAL config (e.g., target language, output length, tone).
 
 ### What the merchant CANNOT do here
-- Use a skill that's plan-locked (some skills require higher plan tiers).
+- Run a skill once the token balance is too low (see [[apps-cloudio-tokens-billing]]).
 - Save settings for skills that don't have `settings: true` — those run with platform defaults only.
 - Manually set the upstream AI provider (model selection is platform-managed).
 

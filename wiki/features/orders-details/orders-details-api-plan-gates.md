@@ -7,7 +7,7 @@ aliases: ["Order details API", "Order details plan gate", "orders_amount gate", 
 tags: [orders, details, api, plan-gates]
 plan_gates: ["orders_amount", "orders_revenue", "users_traffic"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 23
 ---
 
@@ -45,7 +45,7 @@ The full order resource is exposed via **JSON-API v2** — see [[api-orders]] fo
 
 Three numeric plan-features are registered against the path `orders/details/%`: `orders_amount`, `orders_revenue`, `users_traffic`. When one fires, the merchant lands on the [[plan-features]] upsell screen instead of the order detail. Gates extend via feature packs ([[plan-vs-feature-pack]]).
 
-In practice only two of them can fire. `orders_amount` is **not** an order count — it is the **all-time sum of every order's total, in the store's currency** (see [[orders]] for the full explanation), and `orders_revenue` has no active calculator at all, so it always reads 0 and never blocks. `users_traffic` counts storefront sessions per month.
+In practice only two of them can fire. `orders_amount` is **not** an order count — it is the **all-time sum of every order's total, in the store's currency** (see [[orders-list-api-plan-gates]] for which orders and amounts count), and `orders_revenue` has no active calculator at all, so it always reads 0 and never blocks. `users_traffic` reads the storefront sessions stored for the previous calendar month. The storefront checkout is not blocked by any of them.
 
 Beyond the page-level path restriction: the **payment capture** flow is gated by `authorize_payment` (see [[orders-payment-capture]]) and the **invoice flows** require the `invoices` access gate (see [[orders-invoice]]).
 
@@ -57,7 +57,7 @@ Beyond the page-level path restriction: the **payment capture** flow is gated by
 - [[order-entity-api-access]] — the order entity's API surface: read + limited mutation, forbidden operations.
 - [[plan-features]] — the upsell screen a fired gate shows.
 - [[plan-vs-feature-pack]] — how gates extend.
-- [[orders]] — the full explanation of `orders_amount`.
+- [[orders-list-api-plan-gates]] — the full explanation of `orders_amount` and `users_traffic`.
 - [[orders-payment-capture]] — `authorize_payment` gate.
 - [[orders-invoice]] — `invoices` access gate.
 

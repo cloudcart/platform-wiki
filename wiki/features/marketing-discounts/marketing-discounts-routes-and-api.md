@@ -7,7 +7,7 @@ aliases: ["Discount routes", "Discount sub-screens", "Discounts API", "Create di
 tags: [marketing, discounts, routes, api, json-api-v2, graphql]
 plan_gates: ["total_discounts", "discount_global", "discount_fixed", "discount_coupon", "discount_quantity", "discount_banner", "discount-code-pro", "discount-code-pro-generator"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 8
 ---
 
@@ -50,7 +50,7 @@ The backend API is namespaced under `admin.api.discounts.*` — CRUD + sub-route
 
 ### Programmatic access
 
-Discount creation, code generation, and product / category linkage can be driven via [[json-api-v2]] — see [[api-discounts]], [[api-discount-codes]], [[api-discount-codes-pro]], [[api-product-to-discount]]. Saving a discount sends the same `discount.created` / `discount.updated` webhooks as the form. API allowlist is **5 types** (`percent`, `flat`, `fixed`, `shipping`, `code-pro`); Quantity and Countdown are created in the admin panel or through the Admin GraphQL API. See [[discounts-known-issues]].
+Discount creation, code generation, and product / category linkage can be driven via [[json-api-v2]] — see [[api-discounts]], [[api-discount-codes]], [[api-discount-codes-pro]], [[api-product-to-discount]]. Saving a discount sends the same `discount.created` / `discount.updated` webhooks as the form. API allowlist is **5 types** (`percent`, `flat`, `fixed`, `shipping`, `code-pro`); Quantity and Countdown are created in the admin panel or through the Admin GraphQL API ([[discounts-admin-graphql]]: amounts in whole units, checked like the form). See [[discounts-known-issues]].
 
 ## Related
 

@@ -6,7 +6,7 @@ themes_using: [all]
 aliases: ["Gift card page", "Gift cards storefront", "Buy gift card page", "Gift card link", "Подаръчни ваучери", "Страница за подаръчни ваучери", "Купи подаръчен ваучер"]
 tags: [storefront, gift-card, apps]
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -67,12 +67,25 @@ The form posts in the background. A refused amount or recipient email shows unde
 
 ## Theme variations
 
-All themes use the same template, wrapped in the theme's layout.
+All themes use the same template, wrapped in the theme's layout. The page takes the theme's font but brings its own look, the same in every theme: no Theme Editor colour or Design → Modules setting styles it, and the app's settings have no colour controls. Its single accent colour (dark navy by default) reads the CSS variable `--cc-gift-card-accent`, which custom CSS ([[design-custom-assets]]) can set.
+
+Everything sits inside `#cc-gift-card`; the main hooks:
+
+| Element | Class |
+|---|---|
+| Card picture / heading / description | `cc-gc-visual`, `cc-gc-heading`, `cc-gc-description` |
+| Validity line | `cc-gc-validity` |
+| Buy form | `cc-gc-form` (inside `cc-gc-panel`) |
+| Amount tiles / custom amount | `cc-gc-amounts`, `cc-gc-amount`, `cc-gc-amount-custom` |
+| Send to choice | `cc-gc-sendto`, `cc-gc-sendto-opt`; recipient fields `cc-gc-recipient` |
+| Fields and labels | `cc-gc-input`, `cc-gc-label`, `cc-gc-field` |
+| Buy button | `cc-button cc-gc-submit` |
+| Redeem form | `cc-gc-redeem`, `cc-gc-redeem-form`, `cc-gc-redeem-input` |
 
 ## Known issues / by-design vs bug
 
 - **By design:** 404 when the app is inactive, or before its settings were first saved and the product exists.
-- **By design:** the headless storefront has no gift card operations. See [[virtual-wallet-checkout]].
+- **Headless storefronts** read a card by its link, redeem codes and list the customer's cards through the Storefront API. See [[headless-wallet-gift-cards]].
 
 ## Related
 

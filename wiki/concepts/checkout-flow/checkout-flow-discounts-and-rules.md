@@ -5,7 +5,7 @@ aliases: ["Discount attach", "Discount snapshot", "Cart Rule order", "Post-disco
 tags: [orders, checkout, discounts, cart-rules, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -45,7 +45,7 @@ Not covered here:
 
 While the cart is open, the matching-discounts evaluator runs on every cart change. Any [[discount]] whose target + conditions match the current cart state attaches automatically. See [[discount-stacking]] for the interaction rules between codeless discounts, code-based discounts, Cart Rules, and the `code_apply` / `force_save` flags.
 
-At the moment of order submission (step 2 of [[checkout-flow-submit-order-creation]]), the discounts that were attached are re-evaluated against the final cart state then **snapshotted** into per-order-discount rows. From then on, the discount's `uses` counter is recounted on each status change and includes the order only in one of the **counted statuses** (default: `paid`, `completed`, `fulfilled` — set in the discount statuses panel, setting `discounts_used_statuses`). A cancelled or refunded order leaves the count.
+At **Place order** (step 2 of [[checkout-flow-submit-order-creation]]) the cart is priced once more with the same rules as on every cart view, so a discount that no longer applies (switched off, expired, cart below its minimum) drops out and one that now matches is taken; the result is **snapshotted** into per-order-discount rows. One more check runs before the order is saved: a discount whose total-uses limit is already reached refuses the order with *"Discount cannot be used anymore"*, and the order is not placed. From then on, the discount's `uses` counter is recounted on each status change and includes the order only in one of the **counted statuses** (default: `paid`, `completed`, `fulfilled` — set in the discount statuses panel, setting `discounts_used_statuses`). A cancelled or refunded order leaves the count.
 
 ### Cart Rule pricing — sees post-discount line prices
 
@@ -85,4 +85,4 @@ The discount-uses counter is updated both **inline** during the `OrderStatusChan
 
 ## Open Questions
 
-- Confirm whether the snapshot at submit re-runs targeting (re-attaches new matches) or only re-evaluates already-attached discounts (verify).
+None.

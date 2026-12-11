@@ -7,7 +7,7 @@ aliases: ["Container code parent terms", "Container codes plan-gating", "Contain
 tags: [marketing, discounts, coupons, container, plan-gating, uses-counter]
 plan_gates: ["discount_multi_coupon", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -70,7 +70,7 @@ The count is redone at each order status change and once more about 10 seconds l
 
 - [[marketing-discounts-codes]] — hub.
 - [[discount]] — entity page for the Container discount.
-- [[settings-statuses]] — the counted statuses the `uses` recompute reads.
+- [[discounts-lifecycle]] — the counted statuses the `uses` recompute reads.
 - [[plan-gates]] — how plan features are checked.
 
 ## Open questions

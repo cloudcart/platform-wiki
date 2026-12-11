@@ -7,7 +7,7 @@ aliases: ["Page Builder", "Dynamic page", "Builder page", "Builder editor", "Pag
 tags: [marketing, content, pages, builder, history, modules, restrictions]
 plan_gates: ["storefront_builder"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,7 +17,7 @@ source_count: 3
 
 ## Purpose
 
-A page of type `builder` (one of the four types from [[landing-pages-types]]) is edited via the **drag-and-drop page builder** rather than the standard add/edit form. The builder owns the module palette, row settings, auto-save, publish action, and the page-history snapshot store. This page covers the **builder-specific business rules** that differ from regular / faq / landing pages: auto-active on publish, page-history retention, module-restriction validation, and the relationship to system slots.
+A page of type `builder` (one of the four types from [[landing-pages-types]]) is edited in the **drag-and-drop page builder** instead of the standard form. This page covers the builder-specific rules: auto-active on publish, page-history retention, module restrictions, and system slots.
 
 Builder pages are gated by the `storefront_builder` plan feature (see [[landing-pages-plan-gates]]): the **Dynamic page** card always shows in the type picker, but on a plan without the feature opening the builder leads to the plan-feature page. Rows, row settings and moving blocks: [[landing-pages-builder-rows]].
 
@@ -31,17 +31,17 @@ Direct routes:
 |--------|------------|------|
 | New builder page | `admin.pages.builder` | `/admin/marketing/pages/builder` |
 | Edit builder page | `admin.pages.builder` | `/admin/marketing/pages/builder/{page_id}` |
-| Builder system page | `admin.pages.builder` (system-bound) | `/admin/marketing/pages/builder/system_page/{key}` (when the theme declares `system_pages`) |
+| Builder system page | `admin.pages.builder` (system-bound) | `/admin/marketing/pages/builder/system_page/{key}` (`home`, `thank_you`, `error.404`) |
 
 ## What the merchant can do here
 
 The builder is its own surface (the standard Add/Edit form for `regular` / `faq` / `landing` does NOT apply). High level:
 
-- Add rows and blocks, edit, copy, move and remove them — see [[landing-pages-builder-rows]].
+- Add rows and blocks, edit, copy, move and remove them — see [[landing-pages-builder-rows]]. A block's settings open in a modal with **Откажи** (*Cancel*) and **Запази** (*Submit*); **Запази** puts the change on the canvas, which is auto-saved as a draft.
 - Changes on the canvas are auto-saved as drafts; the storefront keeps showing the last published version. The builder reopens on the newest version, so an unpublished draft is what the canvas shows next time.
 - **Публикувай** (*Publish changes*), at the bottom of the right-hand sidebar next to **Прегледай** (*Preview*, the version on the canvas, opened in a new tab), publishes the page.
 - Roll back in the sidebar section **История на промените** (*Page history changes*): the latest 50 versions by date and time, each marked **Публикувано** (*Published*) or **Запазено** (*Autosaved*). Clicking one only loads it on the canvas; the live page changes when it is published.
-- For builder system pages (theme-declared) — see [[landing-pages-system-slots]] — bind the page directly to a system slot at creation time via `/admin/marketing/pages/builder/system_page/{key}`.
+- For the Homepage, Thank you and Error 404 slots — see [[landing-pages-system-slots]] — bind the page directly to a system slot at creation time via `/admin/marketing/pages/builder/system_page/{key}`.
 
 The Page name, URL handler, Featured image, SEO title / SEO description, and Canonical fields still apply to builder pages — they're managed via the builder UI's settings panel rather than the standard editor form.
 
@@ -55,7 +55,7 @@ See [[landing-pages-plan-gates]] for the full plan-feature mapping.
 
 ### Module restrictions per system slot
 
-A different validator — the platform code — runs when a builder page assigned to a system slot is published (auto-saves are not checked). If a required module for the slot is missing, publishing is rejected with:
+A separate check runs when a builder page assigned to a system slot is published (auto-saves are not checked). If a required module for the slot is missing, publishing is rejected with:
 
 > *"You must add widget ":widget" for publish this page"*
 
@@ -74,21 +74,21 @@ When publishing a `builder` page from the builder UI (**Publish changes**), `act
 
 ### Builder pages keep edit history (last 500 versions)
 
-When the merchant publishes a `builder` page, a new `PageHistory` row is created with the page's full content snapshot + `published = 1`; every auto-save also adds a row, marked *Autosaved* instead of *Published*. The model retains the **last 500 versions per page** (published and auto-saved together) — rows beyond that are deleted on every publish or auto-save. The builder's history list shows the latest 50. Restoring is opening an older version and publishing it: that adds a new published version and deletes none of the newer ones. **Запазено** marks an unpublished auto-save, not a live page.
+When the merchant publishes a `builder` page, a new `PageHistory` row is created with the page's full content snapshot + `published = 1`; every auto-save also adds a row, marked *Autosaved* instead of *Published*. The model retains the **last 500 versions per page** (published and auto-saved together) — rows beyond that are deleted on every publish or auto-save. The builder's history list shows the latest 50; older kept versions (51 to 500) are listed nowhere in the admin. Restoring is opening an older version and publishing it: that adds a new published version and deletes none of the newer ones. **Запазено** marks an unpublished auto-save, not a live page.
 
-Regular / faq / landing pages do **NOT** keep edit history this way — every save overwrites in place.
+Regular / faq / landing pages keep **no** edit history: every save overwrites in place.
 
 ### Bulk Copy on builder pages keeps the latest snapshot only
 
 The bulk Copy action ([[landing-pages-list-view]]) copies builder pages with the page's current content + a single new `PageHistory` row (the latest snapshot). The original page's full 500-version history is NOT copied to the duplicate.
 
-### URL is built by the link helper
+### URL
 
-The storefront URL for a builder page is rendered exactly like any other page: `/page/<url_handle>` (or `/private-page/<url_handle>` if the Private toggle is on). The builder editor's preview-popover uses the same helper as the standard editor.
+A builder page's storefront address is `/page/<url_handle>` (or `/private-page/<url_handle>` with Private on), like any other page.
 
 ### Content storage rewrites image URLs (same as regular pages)
 
-Embedded image addresses are stored in a portable form, so they survive a change of the image delivery domain ([[landing-pages-editor]]). Required modules per system slot: see *Module restrictions per system slot* above.
+Embedded image addresses are stored in a portable form, so they survive a change of the image delivery domain ([[landing-pages-editor]]).
 
 ## Related
 
@@ -102,4 +102,4 @@ Embedded image addresses are stored in a portable form, so they survive a change
 
 ## Open questions
 
-- None. The theme's `page_builder` flag decides only whether the admin links to the Homepage, Thank-you and 404 builder pages (Design menu, Theme Editor); the builder itself does not check it, and Dynamic pages render with the platform's page template on any theme. 45 of the 57 built-in themes declare it, another custom theme among them.
+- None. The theme's `page_builder` flag decides only whether the admin links to the Homepage, Thank-you and 404 builder pages (Design menu, Theme Editor); the builder itself does not check it, and Dynamic pages render with the platform's page template on any theme.

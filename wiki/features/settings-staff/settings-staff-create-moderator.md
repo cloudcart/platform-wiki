@@ -7,7 +7,7 @@ aliases: ["Add moderator", "Create moderator", "Add staff", "Moderator creation 
 tags: [settings, staff, create, 2fa, plan-gate]
 plan_gates: ["administrators"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -27,7 +27,7 @@ Sidebar → Settings → **Staff** → header → **Add moderator** (button with
 
 - Trigger the three-step Create flow from the page header.
 - On a seat-capped plan, see the upsell modal and either purchase additional seats or cancel.
-- Pass 2FA verification (authenticator-app or email-code channel) to obtain a one-time hash.
+- Pass 2FA verification where it is asked, to obtain a one-time hash.
 - Fill the Profile + Contacts + Permissions sections in the Create modal and submit to create the moderator.
 
 ## Settings & fields
@@ -36,17 +36,17 @@ Sidebar → Settings → **Staff** → header → **Add moderator** (button with
 
 | Control | Visible to | What it does |
 |---------|------------|--------------|
-| **Add moderator** (with `+` icon) | The store owner only | Loads form options (moderator types, permissions tree, current plan usage). If the plan limit is reached, opens the upgrade modal instead. Otherwise opens the 2FA prompt for the `create_moderator` action, then the Create modal with the obtained hash. |
+| **Add moderator** (with `+` icon) | The store owner only | Loads form options (moderator types, permissions tree, current plan usage). If the plan limit is reached, opens the upgrade modal instead. Otherwise runs the `create_moderator` 2FA step (a code window only where CloudCart's e-mail sign-in is on), then opens the Create modal with the obtained hash. |
 
 ### Step 1 — 2FA Action modal
 
-Opened by **Add moderator** when the plan allows another seat. Action key: `create_moderator`.
+Opened by **Add moderator** when the plan allows another seat, in stores where CloudCart's e-mail sign-in is on. Where it is off, no window opens: the one-time hash is issued at once and the Create modal opens directly ([[account-cc2fa]]). Action key: `create_moderator`.
 
 | Element | Content |
 |---------|---------|
 | **Title** | *"Two-factor authentication"* (can vary by the user's configured method). |
 | **Body** | Either (a) "Enter the 6-digit code from your authenticator app" (authenticator channel), OR (b) "We sent a verification code to your email — paste it below" (email channel). |
-| **Code input** | 6-digit numeric input (8 chars for email-channel codes). |
+| **Code input** | 6-digit numeric input — the authenticator code, or the 6-digit code e-mailed to a person without the app. |
 | **Resend** link | (Email channel only) re-queues the code email. |
 | **Verify** button | Submits the code. On success, a one-time hash is issued. |
 | **Cancel** | Closes the modal without verifying — the Add flow is aborted. |
@@ -92,7 +92,7 @@ On successful purchase the seat count increases by the purchased amount. The mer
 A moderator cannot be created without passing all three:
 
 1. **Plan limit.** Allowed `administrators` seats vs the current admin count. If reached → upsell modal, not 2FA.
-2. **2FA.** Complete a 2FA challenge with action key `create_moderator`. A one-time hash is issued on success.
+2. **2FA.** Where CloudCart's e-mail sign-in is on, complete a 2FA challenge with action key `create_moderator`; where it is off, no code is asked. Either way a one-time hash is issued.
 3. **Server hash validation.** The create endpoint verifies the hash. Missing / expired / wrong-action hashes are rejected. On success, the hash is marked `used` so it cannot create a second moderator.
 
 ### One-time hash shelf life
@@ -102,15 +102,15 @@ The hash issued by the `create_moderator` 2FA action expires quickly:
 - **Authenticator-app 2FA** — hash valid for **2 minutes** after the user completes the challenge.
 - **Email-code 2FA** — hash valid for **60 minutes** after the email code is sent.
 
-If the merchant completes verification then waits past the expiry before submitting the Create form, the server rejects with the hash-mismatch error and the merchant must redo 2FA. The hash is also single-use — once a moderator is created with it, the same hash can never create a second one.
+Submitting the Create form after the expiry is rejected with the hash-mismatch error, and the merchant must redo 2FA.
 
 ### Username and email are globally unique within the platform
 
-Username and email are checked for uniqueness across **all stores on the platform**, not just this store. A second admin with the same username or email anywhere returns 422 *"An admin with this name already exists"* or *"Email already exists"*. So a generic username like "admin" may already be taken on another store — the merchant must pick a unique handle.
+Username and email are checked for uniqueness across **all stores on the platform**, not just this store. A second admin with the same username or email anywhere returns 422 *"An admin with this name already exists"* or *"Email already exists"*.
 
 ### Plan downgrade does NOT auto-remove existing moderators
 
-A downgrade below the current count removes or suspends no one. **Add moderator** keeps opening the upsell modal until moderators are deleted or seats bought.
+**Add moderator** keeps opening the upsell modal until moderators are deleted or seats bought.
 
 ### The new moderator's email and first sign-in
 

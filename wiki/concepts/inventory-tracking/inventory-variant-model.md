@@ -5,7 +5,7 @@ aliases: ["Inventory variant model", "Per-variant stock", "Stock unit of trackin
 tags: [catalog, inventory, stock, variants, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -66,7 +66,7 @@ The Variant-as-stock-unit rule shows up across the catalogue and import surfaces
 
 **Per-product `threshold` opt-out rules** — leaving the per-product threshold field blank falls back to the store-wide `product_threshold` from [[settings-cart]]. Entering `0` is **rejected** with *"threshold has invalid value"* (the `intval` cast treats `0` as missing). The threshold field is also rejected when `tracking = no` is set — *"product cannot have threshold if not tracked"*. To effectively disable low-stock alerts for a product, either turn off the per-product threshold (falls back to store-wide), turn off `mail_product_quantity_low` globally on [[settings-admin-notifications]], or set store-wide `product_threshold` to a very low value.
 
-**`quantity = NULL` means unlimited stock.** A Variant whose `quantity` field is NULL (rather than 0) is treated as **unlimited inventory** by every storefront and admin check. The [[products-missing-product]] page renders NULL as `∞`. NULL appears on Variants that were originally tracked but had `tracking` removed, OR on products imported via feeds without quantity data. Setting `quantity = 0` explicitly is a different state — sellable only if `continue_selling = yes`.
+**`quantity = NULL` means unlimited stock.** A Variant whose `quantity` field is NULL (rather than 0) is treated as **unlimited inventory** by every storefront and admin check. The [[products-missing-product]] page renders NULL as `∞`. NULL appears on Variants that were originally tracked but had `tracking` removed, OR on products created by an XML Import task with **Track quantity of imported products** off; with it on, a quantity missing from the feed is written as 0 ([[apps-xml-import-wizard]]). Setting `quantity = 0` explicitly is a different state — sellable only if `continue_selling = yes`.
 
 ## Related
 

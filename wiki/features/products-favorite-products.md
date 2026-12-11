@@ -7,7 +7,7 @@ aliases: ["Favorite products", "Wishlist insights", "Customer favorites", "Лю�
 tags: [products, favorites, wishlist, insights]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 6
 ---
 # Favorite products
@@ -42,7 +42,7 @@ The page's breadcrumb reads "Products → Favorite products". The route is `/adm
 
 The per-row Actions button is shared with [[products-missing-product]] and has exactly two states. No modal, popover, or inline editor opens — clicking either button just navigates away, with the favorites count shown in parentheses:
 
-- **Product fully out of stock (quantity = 0)** — a ghost button *"Subscribers (N)"* opens [[marketing-subscribers]] in a new tab, pre-filtered to subscribers waiting on that variant: `/admin/subscribers?filters[subscribe_for_missing_product]={variant_id}`.
+- **Product fully out of stock (quantity = 0)** — a ghost button *"Subscribers (N)"* opens [[marketing-subscribers]] in the same tab, pre-filtered to subscribers waiting on that variant: `/admin/marketing/subscribers?filters[subscribe_for_missing_product][]={variant_id}`.
 - **Product in stock (quantity > 0)** — a primary button *"Create a campaign (N)"* navigates same-tab to `/admin/campaigns` to start a new email campaign.
 
 ## Settings & fields

@@ -7,7 +7,7 @@ aliases: ["Google Sheets upload", "Sheets push products", "CloudCart to Sheets",
 tags: [apps, google, sheets, upload, export, sync]
 plan_gates: ["google_sheets"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 8
 ---
 # Google Sheets → Upload
@@ -43,6 +43,8 @@ Upload reads the settings saved on the Settings tab — `filter_group` + `filter
 ### Upload replaces sheet contents (no append-only mode)
 
 Each Upload clears the worksheet and rewrites the header row + all matching products from CloudCart. There is no merge / append knob — Upload is a full overwrite of the worksheet. A subsequent Download reads back whatever the merchant has since edited.
+
+CloudCart keeps no copy of earlier sheet contents and has no undo for an Upload or a Download. What a Download changed is listed in each product's change log, with the app as the initiator ([[products-change-log]]); the change log shows the old values but does not restore them.
 
 ### Two-phase upload pipeline
 

@@ -7,7 +7,7 @@ aliases: ["Multilang Settings", "Multilang Features", "Multi-language features"]
 tags: [apps, administration, multilang, settings]
 plan_gates: [multilang_product_copy, multilang_product_translate]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 # Multilang → Settings
@@ -59,6 +59,10 @@ The component renders only the two quota cards above. The translate field toggle
 ### "Buy an additional package" opens the PlanFeature modal
 
 The link opens the platform's `PlanFeature` modal with the matching `mapping` — `multilang_product_copy` or `multilang_product_translate`. The merchant picks a pack tier and pays through the standard plan-feature checkout. On success, the `handleAfterPay` callback updates the card's `total` + `remaining` locally, so the new balance shows immediately without a page reload.
+
+### Which pack each link buys
+
+The Copy card's link buys a `multilang_product_copy` pack and the Translate card's link buys a `multilang_product_translate` pack; each pack adds its `value` to that card's total. A third key, `machine_translation`, is not sold from this tab: it is the per-symbol price used when the new-sister wizard prices the first translation of the copied content (alongside a per-item copy price), and it sets the price recorded for each translated chunk (see [[apps-multilang-main-translation-engine]]). The billing period of a pack (one-time, monthly or yearly) is part of each pack in the plan catalogue, not fixed by the app; a recurring pack follows [[plan-vs-feature-pack-lifecycle]].
 
 ### Pack pricing model: 1 unit = N symbols
 

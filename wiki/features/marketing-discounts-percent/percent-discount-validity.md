@@ -7,7 +7,7 @@ aliases: ["Percent discount validity", "Percent discount date rules", "Percent d
 tags: [marketing, discounts, percent, validity, dates]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,13 +21,13 @@ A Percent discount is evaluated at checkout only when ALL of its activity / date
 
 ## Where to find it
 
-The active flag, date range, and limits live on the Percent create / edit form ([[percent-discount-editor]]). The row's **Active** switch on the [[marketing-discounts]] list view takes effect immediately. The UTC auto-disable sweep runs in the background — see [[background-queue-inventory]]. The `discounts_used_statuses` setting that controls the uses counter lives at [[settings-statuses]].
+The active flag, date range, and limits live on the Percent create / edit form ([[percent-discount-editor]]). The row's **Active** switch on the [[marketing-discounts]] list view takes effect immediately. The UTC auto-disable sweep runs in the background — see [[background-queue-inventory]]. The `discounts_used_statuses` setting that controls the uses counter is set with the **Statuses** button on the Discounts list ([[discounts-lifecycle]]).
 
 ## What the merchant can do here
 
 - Set `date_start` / `date_end`, or toggle `no_expire`, to control the validity window.
 - Toggle the row's **Active** switch on / off, any number of times.
-- Set `max_uses` and `maxused_user` caps; pick which statuses count by configuring `discounts_used_statuses` at [[settings-statuses]].
+- Set `max_uses` and `maxused_user` caps; pick which statuses count by configuring `discounts_used_statuses` with the **Statuses** button on the Discounts list ([[discounts-lifecycle]]).
 - Plan around the strictly-greater `order_over` rule by setting 99.99 when "100 or more" is the intent.
 
 ## Settings & fields
@@ -43,7 +43,7 @@ The active flag, date range, and limits live on the Percent create / edit form (
 | **Global discount limit** | `max_uses` | Total uses across customers. NULL = unlimited. Integer up to 100,000. |
 | **Discount limit for customer** | `maxused_user` | Per-customer cap for logged-in customers, on codes at entry and on no-code `order_over`. NULL = unlimited. |
 
-The `discounts_used_statuses` setting that controls which statuses count toward `uses` lives at [[settings-statuses]]. Full validation strings live on [[percent-discount-fields]].
+The `discounts_used_statuses` setting that controls which statuses count toward `uses` is set with the **Statuses** button on the Discounts list ([[discounts-lifecycle]]). Full validation strings live on [[percent-discount-fields]].
 
 ## Active = within date window + uses remaining
 
@@ -73,7 +73,7 @@ This recurring process is part of [[background-queue-inventory]] (see *"Expired-
 
 ## Uses counter — counted statuses
 
-A Percent discount's `uses` figure is recounted from orders using it in one of the **counted statuses** — configurable per store via the `discounts_used_statuses` setting; defaults to **`paid`, `completed`, `fulfilled`**. The recount leaves out orders in a negative status such as `cancelled` or `refunded`, even when fulfilled, so it can go back down; the per-customer count does not leave out a fulfilled one. See [[settings-statuses]].
+A Percent discount's `uses` figure is recounted from orders using it in one of the **counted statuses** — configurable per store via the `discounts_used_statuses` setting; defaults to **`paid`, `completed`, `fulfilled`**. The recount leaves out orders in a negative status such as `cancelled` or `refunded`, even when fulfilled, so it can go back down; the per-customer count does not leave out a fulfilled one. See [[discounts-lifecycle]].
 
 ## Per-customer cap auto-clears the code
 
@@ -96,7 +96,7 @@ A Percent discount with `date_end = today` is valid through 23:59 today in store
 - [[percent-discount-fields]] — `date_start`, `date_end`, `no_expire`, `max_uses`, `maxused_user` validation rules.
 - [[percent-discount-stacking]] — `code_apply` rejection that runs at the same per-line evaluation moment.
 - [[discount-stacking]] — cross-discount rules for all discount types.
-- [[settings-statuses]] — `discounts_used_statuses` configuration.
+- [[discounts-lifecycle]] — `discounts_used_statuses` configuration.
 - [[background-queue-inventory]] — the expired-discounts UTC sweep.
 - [[marketing-discounts-shipping]] — free-shipping thresholds.
 

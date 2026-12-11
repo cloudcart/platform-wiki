@@ -3,18 +3,18 @@ type: feature
 nav_path: "Orders → Order details → Invoice"
 route_name: admin.orders.invoice
 route_path: /admin/orders/invoice/:order_id
-aliases: ["Invoice", "View invoice", "Generate invoice", "Order invoice", "Фактура", "Издаване на фактура"]
+aliases: ["Invoice", "View invoice", "Generate invoice", "Create Invoice", "Създай фактура", "Виж фактура", "Order invoice", "Фактура", "Издаване на фактура"]
 tags: [orders, invoice, pdf, invoicing, smarty]
 plan_gates: ["invoices"]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
 # Invoice (per order)
 
 ## Purpose
 
-The **invoice generation and download flow** for a single order. When the merchant clicks **View invoice** on the [[orders-details]] page (or hits the route directly), the platform routes the request to the active **Invoicing provider** (configured via [[settings-invoicing]] / the installed invoicing app), which returns the rendered PDF. The merchant downloads it inline or opens it in a new tab.
+The **invoice generation and download flow** for a single order. When the merchant clicks **View invoice** (*Виж фактура*) on the [[orders-details]] page (or hits the route directly), the platform routes the request to the active **Invoicing provider** (configured via [[settings-invoicing]] / the installed invoicing app), which returns the rendered PDF. The merchant downloads it inline or opens it in a new tab.
 
 The merchant also has access to a **Manual invoice number** dialog (when the platform's `invoice_number_type` is set to manual mode) — used when the merchant needs to assign a specific invoice number rather than the next auto-generated one.
 
@@ -55,6 +55,8 @@ Sibling route for manual invoice number assignment: `/admin/orders/generate-invo
 
 The invoice's appearance (logo, layout, line items, totals, footer, VAT-exemption text) is rendered as a Smarty PDF fed by the Invoicing layer and customised on [[settings-invoicing]]. The two commonly-confused controls — `invoice_generate` (WHEN the number is assigned) and `invoice_number_type` (WHAT source provides it) — are documented in full on [[orders-invoice-single-numbering]].
 
+A line's selected product options appear on the invoice. An option priced per unit is listed under the product name as *Option: value*, with its price already inside the product line's price; an option charged once per line (such as a gift-wrap fee) is printed as its own row, *Option: value*, with its own price.
+
 Sub-template includes: manual-number dialog, payment-lines section, line-items section, expected-delivery-date section, totals block (subtotal / discount / tax / total), and VAT-exemption reason text for B2B / EU reverse-charge invoices.
 
 ## Business rules
@@ -62,7 +64,7 @@ Sub-template includes: manual-number dialog, payment-lines section, line-items s
 - **Invoice generation is gated by an active Invoicing provider** — without one, the **View invoice** button doesn't render and the route returns 404. See [[orders-invoice-single-eligibility]].
 - **Invoice numbers are per-order and permanent** — once generated, the number stays attached even if the order is voided / cancelled / refunded, and is never reused. See [[orders-invoice-single-eligibility]].
 - **Receipt vs invoice are different documents** — the platform also exposes a **receipt** route at `/admin/orders/receipt/{order_id}`, a simpler proof-of-payment document; an invoice is a full tax document. Both render through the Invoicing facade with different templates.
-- **The customer is emailed the PDF on manual generation** — gated by the store-wide `customer_email_notifications` setting only, NOT the per-order `notify_customer` flag. See [[orders-invoice-single-customer-email]].
+- **The customer is emailed the PDF on manual generation** — gated by the `send_invoice` template's own Active flag only, not by the per-order `notify_customer` flag or the store-wide `customer_email_notifications` switch. See [[orders-invoice-single-customer-email]].
 
 ## Plan gates
 
@@ -70,7 +72,7 @@ This feature is gated by the following plan-features (see [[plan-gates]] / [[pla
 
 | Mapping | Shape | What it controls |
 |---|---|---|
-| `invoices` | Access gate (URL family `invoices`) | The merchant-facing invoicing surface ([[orders-invoices]] cross-order list AND the per-order **View invoice** / **Generate invoice** actions surfaced from [[orders-details]]) is gated on the `invoices` plan feature. When the merchant's plan lacks the feature, the plan middleware blocks access — the cross-order list page redirects to [[plan-features]], and the per-order **View invoice** action button is hidden on the order detail page even when an invoice number exists. |
+| `invoices` | Access gate (URL family `invoices`) | The merchant-facing invoicing surface ([[orders-invoices]] cross-order list AND the per-order **View invoice** / **Create Invoice** actions surfaced from [[orders-details]]) is gated on the `invoices` plan feature. When the merchant's plan lacks the feature, the plan middleware blocks access — the cross-order list page redirects to [[plan-features]], and the per-order **View invoice** action button is hidden on the order detail page even when an invoice number exists. |
 
 When the gate is hit, the merchant is redirected to [[plan-features]] for the per-feature upsell. `invoices` is a boolean access gate — it requires a plan that includes the feature; it does NOT extend via feature packs ([[plan-vs-feature-pack]]). NOTE: this is DISTINCT from the store-wide `invoicing` setting in [[settings-invoicing]] AND from the per-order `invoice_number` field. The plan-feature gate sits above both. See [[orders-invoice-single-eligibility]] for how the gate interacts with the other eligibility conditions.
 

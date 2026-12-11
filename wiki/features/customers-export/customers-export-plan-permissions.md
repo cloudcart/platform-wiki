@@ -7,7 +7,7 @@ aliases: ["Customer export plan gate", "Customer export permissions", "customer_
 tags: [customers, export, plan-gated, permissions, api]
 plan_gates: ["customer_export"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 4
 ---
 
@@ -87,7 +87,7 @@ For programmatic READ access to the customer list (the common export-style use c
 
 **API returns ALL addresses per customer; the CSV export only returns the DEFAULT shipping address fields.** If your integration needs every customer address, you MUST go through the API. The CSV export collapses each customer to one row.
 
-**Same data scope** — the API never exposes password hashes, reset tokens, or saved-payment tokens. The `customer_export` plan feature gates the CSV action specifically; API read access is gated by the standard `customers` plan grants instead (verify per [[json-api-v2]]).
+**Same data scope** — the API never exposes password hashes, reset tokens, or saved-payment tokens. The `customer_export` plan feature gates the CSV action specifically; API read access is not: any valid, active API key reads every resource, customers included, with no per-key scope ([[json-api-auth]]).
 
 See [[json-api-v2]] for authentication, rate limit, and the side-effects principle.
 

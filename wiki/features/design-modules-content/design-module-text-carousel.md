@@ -7,7 +7,7 @@ aliases: ["Text carousel module", "extra.text-carousel", "Testimonials module", 
 tags: [design, modules, content, carousel, testimonials, text]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -78,8 +78,8 @@ What the merchant CANNOT do here:
 
 | Button | Action | Confirmation | Success message |
 |--------|--------|--------------|------------------|
-| **Save module** | Persists settings; regenerates storefront cache | None | *"Module successfully edited"* |
-| **Reset module** | Reverts to theme-shipped defaults (2 placeholder slides) | *"Are you sure you want to reset this module?"* | *"Module successfully reset"* |
+| **Save widget** | Persists settings; regenerates storefront cache | None | *"Widget successfully edited"* |
+| **Reset widget** | Reverts to theme-shipped defaults (2 placeholder slides) | *"Are you sure you want to reset this widget?"* | *"Widget successfully reset"* |
 | **Cancel** | Closes the panel without saving | None | — |
 
 ## Business rules
@@ -130,5 +130,4 @@ Both **Save** and **Reset** regenerate the per-site cache key; pages rendered af
 
 ## Open questions
 
-- 📡 **Per-language slide content.** With `multylang`, each slide's `caption` and `html` accept per-language entries via the language switcher. GraphQL-resolvable: query whether the `multylang` app is installed.
 - 📡 **Accessibility — keyboard navigation.** Whether `controls` arrows are keyboard-focusable and slides are announced by screen readers (verify in the rendered Swiper config).

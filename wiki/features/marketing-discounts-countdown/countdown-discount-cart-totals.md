@@ -7,7 +7,7 @@ aliases: ["Countdown cart totals", "Countdown stacking", "Countdown discount gro
 tags: [marketing, discounts, countdown, cart-totals, stacking]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -41,11 +41,11 @@ When the Countdown discount is attached, the totals chain adds a negative totals
 
 | Inner type + target | Amount |
 |------------|---------|
-| `percent` | `subtotal × (percent / 100)`, once. |
+| `percent` | `subtotal × (percent / 100)`, once. The subtotal is every cart line at the price it already carries, so lines reduced by a product discount are included at their reduced price; no setting leaves them out. |
 | `flat` + "Orders over" | The amount, once. |
 | `flat` + "For every product in the cart" | Amount × total quantity of pieces when VAT applies to the cart; the amount once when no VAT applies. |
 
-A fixed amount larger than the subtotal is skipped entirely, see [[countdown-discount-eligibility]]. That check compares the single amount, so the per-piece total can still exceed the subtotal. See [[discount-stacking-amount-by-target]] for the other discount types.
+A fixed amount larger than the subtotal is skipped entirely, see [[countdown-discount-eligibility]]. That check compares the single amount; the per-piece total is then cut to what the discounts before it left of the subtotal, so the Countdown never takes the order total below zero. See [[discount-stacking-amount-by-target]] for the other discount types.
 
 The totals line is keyed `discount.before.countdown.<discount_id>`. Its `value` is set to the timer's expiry timestamp (first popup view + `countdown_minutes`) so the storefront timer module knows when to stop ticking — see [[countdown-discount-storefront-popup]].
 
@@ -55,7 +55,7 @@ When the customer places an order with an active Countdown discount:
 
 - An order discount row is created with `is_countdown = 1`, `discount_group = countdown`.
 - The order's discount-meta carries `parameter = countdown, value = countdown` so reports can identify which orders were Countdown-driven.
-- The discount's `uses` counter increments when the order reaches one of the counted statuses (see [[settings-statuses]]).
+- The discount's `uses` counter increments when the order reaches one of the counted statuses (see [[discounts-lifecycle]]).
 
 ### Discount groups Countdown coexists with
 

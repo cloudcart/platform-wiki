@@ -7,7 +7,7 @@ aliases: ["Remove product from order", "Delete order line", "Remove line item", 
 tags: [orders, products, line-items, delete, restock]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -35,7 +35,7 @@ The delete flow has no fields — only the confirmation. The route fires GET `ad
 
 The cog → Remove option is visible only when:
 - `order.status_fulfillment == 'not_fulfilled'`.
-- `order.status == 'pending'` OR `order.status == 'paid'`.
+- `order.status` is `pending`, `paid` or `authorized`, and the order has no invoice number.
 - The line itself is NOT already fulfilled (`order_fulfillment_id` empty).
 - The line is digital OR the order is still in editable state.
 
@@ -43,7 +43,7 @@ The cog → Remove option is visible only when:
 
 ### Cannot remove the LAST product on an order
 
-The platform BLOCKS deletion of the last product line with the error *"Order must have at least one product"*. To empty an order, the merchant must cancel it via [[orders-status-change]] or delete the whole order from the order list bulk action on [[orders]].
+The platform BLOCKS deletion of the last product line with the error *"Order must have at least one product"*. To empty an order, the merchant cancels it via [[orders-status-change]]; orders cannot be deleted, only archived ([[orders-archive]]).
 
 ### Delete cascade — what gets removed in the same transaction
 

@@ -7,7 +7,7 @@ aliases: ["llms.txt", "Llms.txt file", "LLM instructions", "AI assistant instruc
 tags: [marketing, seo, llms, ai, discoverability]
 plan_gates: []
 created: 2026-08-24
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 # Llms.txt file (instructions for AI assistants)
@@ -86,7 +86,7 @@ There is also no guarantee any given assistant reads it. The convention is volun
 - [[marketing-seo]] — hub: the SEO screen and its cards.
 - [[marketing-seo-robots]] — the crawler-directive sibling; the two files answer different questions.
 - [[marketing-seo-sitemap]] — the machine-readable URL list, for crawlers rather than assistants.
-- [[marketing-seo-overview-card-save]] — the per-card Save / Revert model this box follows.
+- [[marketing-seo-overview-card-save]] — the per-card Cancel / Save model this box follows.
 - [[marketing-seo-overview-trial-block]] — why trial and expired stores are held back.
 - [[landing-pages-system-slots]] — the page in the home slot, whose SEO description is the summary line.
 - [[settings-general]] — store name and e-mail; [[settings-invoicing-issuer-block]] — the phone.

@@ -7,7 +7,7 @@ aliases: ["Translations table", "Inline edit", "Per-row Save", "Translation over
 tags: [settings, translations, i18n, table]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -79,6 +79,18 @@ Each save runs background Artisan commands inline (see [[settings-translations-s
 ### Label column is not editable — only the override is
 
 The Label column shows the platform's translation key + the default value. Neither is editable from this screen. To "return to default", the merchant resets the row (see [[settings-translations-reset]]).
+
+### Which keys are listed
+
+The rows are the keys of the platform's storefront language file, shown as `*::<key>`, plus the active theme's own labels (`<theme>::lang.<key>`), for the store's current language and theme. Among them, for example:
+
+- `checkout.ph.order_note` — the *Order note* heading above the order-note box in the payment part of the theme checkout, the only text over that box (section **checkout**). The similar `checkout.header.order_note` belongs to an older payment-methods widget, not to that checkout step.
+- `checkout.label.choose_office` — *"Choose a office to receive the shipment"*.
+- `widget.checkout.nfy.no_shipping_method_available` and `widget.cart.nfy.no_shipping_method_available` — *"There are no shipping methods available"* in the checkout and the cart.
+- `widget.user.register.*` — the registration widget's buttons; the form's field placeholders are `global.ph.*` (e.g. `global.ph.email`, `global.ph.password`).
+- `seo.home.title` and `seo.home.description` — the home page's SEO title and description (section **seo**); editing them here edits the same values.
+
+A label the storefront takes from elsewhere, such as an app's own texts, has no row here.
 
 ### Section is derived from Label — not a separate column
 

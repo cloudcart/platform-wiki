@@ -7,7 +7,7 @@ aliases: ["Domain Redirect", "Domain forwarding", "301 domain redirect", "no ena
 tags: [apps, administration, redirect, seo, infrastructure]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 1
 ---
 # Domain Redirect (geo-routing between the merchant's own CloudCart stores)
@@ -71,15 +71,19 @@ There is NO 301-vs-302 toggle in this app — every redirect is a 302 (temporary
 
 ### Crawlers and non-content routes are skipped
 
-Search-engine crawlers are never redirected, so Google indexes each domain's own content. Only content routes are eligible: home, search, selection, showcase, vendors, vendor view, tag, category list / view, blog list / view / article, page, private page, bundles list & category, product view, compare. Checkout, customer account, admin panel and similar routes are never redirected — the customer can finish a checkout on whichever domain they landed on.
+Crawlers are never redirected, so Google indexes each domain's own content. A crawler is recognised by its browser identification (user agent) against a list of known bots, which covers search engines and other crawlers as well as uptime monitors and page-speed testers. Only content routes are eligible: home, search, selection, showcase, vendors, vendor view, tag, category list / view, blog list / view / article, page, private page, bundles list & category, product view, compare. Checkout, customer account, admin panel and similar routes are never redirected — the customer can finish a checkout on whichever domain they landed on. API, webhook and payment-callback addresses are outside the list and never redirected either.
 
 ### HTTPS — both sides are CloudCart and already TLS-secured
 
 This app does not configure SSL. Each of the merchant's CloudCart stores already has its own TLS certificate (managed via [[apps-lets-encrypt]]). There is no "redirect HTTP → HTTPS on a source domain" toggle here — the source IS a CloudCart store that already serves HTTPS.
 
-### Redirect rules are scoped to the merchant, cached one day
+### Where the visitor lands
 
-Rules are stored against the site owner, not a single site — the app's purpose is "forward this country's visitors to the right store on any of my stores", so the rule must fire across all of the merchant's sites. The `(country → site)` lookup is cached per merchant for 24 hours; saving the settings flushes the cache so changes take effect on the next visitor. Cross-merchant interference is impossible.
+On the target store's **primary domain**, at its home page ([[settings-domains-primary]]), whichever other domains that store has.
+
+### Redirect rules belong to the CloudCart account, cached one day
+
+Rules are saved against the **CloudCart account that owns the store** where the app is configured, and the stores offered as targets are that account's stores. A visit to any store owned by the same account is checked against them, so the app needs to be installed and set up on **one** store only; the other stores of the account redirect without having it installed. A store owned by another account is never affected. The `(country → site)` lookup is cached per merchant for 24 hours; saving the settings flushes the cache so changes take effect on the next visitor. Cross-merchant interference is impossible.
 
 ### Permission
 

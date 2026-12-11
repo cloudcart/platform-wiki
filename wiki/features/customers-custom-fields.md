@@ -7,7 +7,7 @@ aliases: ["Customer custom fields", "Custom fields", "Custom customer fields", "
 tags: [customers, custom-fields, checkout, fields]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 13
 ---
 
@@ -15,7 +15,7 @@ source_count: 13
 
 ## Purpose
 
-The page where the merchant defines **additional fields** that appear on the storefront checkout to collect extra information from customers — beyond the platform's built-in name / email / phone / address fields. Examples: a *"Tax ID"* field for B2B customers, *"Preferred contact channel"* dropdown, *"Date of birth"* date input, *"Industry"* select with custom options, *"How did you hear about us?"* textarea, *"Newsletter consent"* checkbox.
+The page where the merchant defines **additional fields** that appear on the storefront checkout to collect extra information from customers — beyond the platform's built-in name / email / phone / address fields. Examples: a *"Tax ID"* field for B2B customers, *"Preferred contact channel"* dropdown, *"Date of birth"* as a text field (there is no date type), *"Industry"* select with custom options, *"How did you hear about us?"* textarea, *"Newsletter consent"* checkbox.
 
 Each field has a **technical name** (used internally for filtering / segmentation / API) and a **storefront name** (what the customer sees). The merchant can mark fields as required, allow the customer to modify them post-purchase, and link a text / phone / URL field to a platform **system field** so the value lands on the canonical customer record.
 

@@ -4,7 +4,7 @@ nav_path: "Entity → Cart Rule"
 aliases: ["Cart Rule", "Cart-Rule", "Conditional discount rule", "Trigger-action rule", "Cart automation rule", "Promo rule", "Касово правило", "Маркетингово правило", "Условна отстъпка", "Правило за количка"]
 tags: [entity, marketing, automation, discounts, rules-engine, apps]
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -22,7 +22,7 @@ A **Cart Rule** is a **trigger-and-action rule** that runs against every cart at
 
 The merchant manages Cart Rules on [[apps-cart-rules]]. One Cart Rule can hold **multiple distinct deals** (called *"rows"*), each with its own triggers, action, and message. Every cart at checkout passes through every Active rule in **priority order** (the rule's `sort_order`, descending — higher = evaluated first), and matching rules **stack** their discounts on top of standard [[discount|Discounts]] — but with a critical cart-level-vs-product-level split. See [[cart-rule-stacking]].
 
-Cart Rules are evaluated AFTER all standard Discounts have been applied — they operate on the **post-discount** cart, allowing the merchant to compose layered promotions. See [[discount-stacking]] for the evaluation order.
+Cart Rules are evaluated after product discounts and line-level discount codes, and before the order-level discounts (Orders over, Countdown, payment-method discount); free shipping is resolved last. Their conditions see the cart total after product discounts and line-level codes. Full order: [[discount-stacking-evaluation-order]].
 
 ## Aliases
 
@@ -50,7 +50,7 @@ This entity is split into 6 aspect pages. The Assistant should drill into the as
 - [[cart-rule-fields]] — verbatim attribute catalogue with validation strings (`name`, `title`, `status`, `active_from`, `active_to`, `sort_order`, `deleted_at`, `status_key`, active-date-scope semantics).
 - [[cart-rule-rows-and-triggers]] — rows-as-OR-fallback (only the FIRST matching row fires), AND semantics within a row, full trigger taxonomy across the three condition families, action-only filter types.
 - [[cart-rule-actions]] — action fixed to discount, the three action value types (`percent` / `amount` / `free_shipping`), action-scoping filters, customer-facing message slot.
-- [[cart-rule-stacking]] — Discounts-then-Cart-Rules ordering, cart-level winner-takes-all vs product-level accumulate, `sort_order` priority + the `creating` auto-assignment hook.
+- [[cart-rule-stacking]] — Discounts-then-Cart-Rules ordering, cart-level winner-takes-all vs product lines claimed by the first rule, `sort_order` priority + the `creating` auto-assignment hook.
 - [[cart-rule-lifecycle]] — Draft / Active / Inactive / Expired / Soft-deleted states, save-time transitions, no audit trail, soft-delete one-way without support.
 - [[cart-rule-evaluation]] — when the matcher runs, customer snapshot inputs, matches + notifications outputs, `withStats` analytics, AI-assisted construction.
 

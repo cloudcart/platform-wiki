@@ -7,7 +7,7 @@ aliases: ["Stripe card flow", "Stripe SetupIntent", "Stripe CustomerSession", "S
 tags: [billing, payment-method, stripe, setup-intent, customer-session]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -61,7 +61,11 @@ The session-secret is what unlocks the Element's saved-method controls. Without 
 
 ### Issuer company drives the Stripe account
 
-Different issuer companies use different Stripe accounts. The Stripe public / secret keys are loaded by the merchant's `issuer_company_id` — a BG-invoiced merchant connects to one Stripe account, a DE-invoiced merchant to a different one. If a merchant changes invoicing country (via [[billing-invoicing]]) such that their `issuer_company_id` flips, **their saved Stripe customer becomes invalid for the new entity** and they must re-register the card.
+Different issuer companies use different Stripe accounts. The Stripe public / secret keys are loaded by the merchant's `issuer_company_id` — a BG-invoiced merchant connects to one Stripe account, a DE-invoiced merchant to a different one. The issuer company is set by CloudCart on the owner's account; invoice details ([[billing-invoicing]]) do not change it. When CloudCart moves an account to another issuer company, **the saved Stripe customer stays with the old entity's Stripe account** and the card must be saved again.
+
+### When the bank refuses the card
+
+A refused card shows Stripe's own error text in a notice (in the language Stripe uses for the form). Nothing is saved, the previous card stays, and no row is added to the Billing tab ([[details-billing]]): a card save is not a payment.
 
 ### Customer record is auto-created on first card add
 
@@ -95,7 +99,7 @@ The Stripe panel has:
 - [[billing-cards-replacement-and-deletion]] — how Stripe handles attach-then-detach.
 - [[billing-cards-renewal-charging]] — off-session renewal failure mode.
 - [[plans-purchase]] — Checkout panel that embeds the inline card form.
-- [[billing-invoicing]] — issuer-company is derived from invoicing country.
+- [[billing-invoicing]] — invoice details; they do not set the issuer company.
 
 ## Open questions
 

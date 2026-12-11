@@ -5,7 +5,7 @@ aliases: ["Nitrogen deployment methods", "CLI deployment", "GitHub deployment", 
 tags: [nitrogen, headless, deployment, cli, github, ci-cd, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -21,6 +21,8 @@ Every Nitrogen storefront is locked at creation to one of two deployment methods
 - **GitHub** — every push to the repository's default branch builds on GitHub Actions and deploys to production.
 
 The method cannot be changed later: the storefront's update takes only its name. To switch, delete the storefront and create a new one; its tokens, variables and deployment history go with it.
+
+The method decides what the admin sets up and shows, not what the platform accepts: a deploy is accepted from any active deployment token of the storefront. `cloudcart nitrogen deploy` with one of its tokens therefore also deploys a GitHub storefront, and the next push to GitHub replaces that deploy.
 
 ## Scope
 
@@ -41,7 +43,7 @@ Not covered:
 
 - **Command line vs GitHub** — the command line suits a merchant's own pipeline; GitHub deploys on push with nothing else to run.
 - **Deployment tokens vs Storefront API tokens** — a deployment token authenticates the deploy. A Storefront API token authenticates the deployed app's calls to CloudCart. Different tabs on [[nitrogen-storefront-overview]]: **Deployments** and **Storefront API**.
-- **Build vs deploy** — a pull request is built only. A push to the default branch is built and deployed.
+- **Build vs deploy** — a pull request is built only (by the workflow written since 14.10.2026). A push to the default branch is built and deployed.
 
 ## Where it applies
 
@@ -79,7 +81,7 @@ It runs on a push to the default branch, and on pull requests (opened, synchroni
 
 A pull request runs the install and the build, to check it. The pull request's text says: *"Pull requests are built to check them; nothing is deployed until they are merged."* The commit message and branch on a deployment come from the push.
 
-**A repository already connected keeps its copy of the workflow.** Until the merchant replaces that file, an older repository runs the older steps, including deploying a pull request to production.
+**A repository already connected keeps its copy of the workflow.** The platform has written the build-only steps for pull requests since 14.10.2026. A workflow file written before that date deploys a pull request to production until the merchant replaces the file with the current one.
 
 ### New repository vs existing repository
 

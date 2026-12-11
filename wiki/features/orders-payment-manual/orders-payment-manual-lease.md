@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Order details → Payment → Lease (re-confirm credit)"
 route_name: admin.orders.payment.lease
 route_path: /admin/orders/action/payment/lease/:order_id
-aliases: ["Payment lease", "Lease payment", "Re-confirm credit", "Credit re-confirmation", "Mokka lease", "Iute lease", "Повторно потвърждение на кредит"]
+aliases: ["Payment lease", "Lease payment", "Re-confirm credit", "Credit re-confirmation", "Mokka lease", "Повторно потвърждение на кредит"]
 tags: [orders, payment, lease, bnpl, credit, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -21,7 +21,7 @@ The **Payment Lease** action re-sends a credit re-confirmation request to the cu
 
 ## Where to find it
 
-From [[orders-details]], in the order-actions summary, the platform shows a **Payment Lease** button **instead of** the standard Mark-as-paid button when the order's payment provider is a credit-type BNPL (Mokka, Iute, generic credit) AND the order is in `requested` status.
+From [[orders-details]], in the order-actions summary, the platform shows a **Payment Lease** button **instead of** the standard Mark-as-paid button when the order's payment provider is a credit-type BNPL (Mokka, generic credit) AND the order is in `requested` status.
 
 Route: `/admin/orders/action/payment/lease/{order_id}` `(verify exact route)`. The button sends the customer a re-confirmation request via the credit provider.
 
@@ -31,7 +31,7 @@ Click **Payment Lease** to trigger a re-confirmation request to the customer via
 
 ### What the merchant CANNOT do here
 
-- Use Lease for providers outside the credit-type set — FusionPay, Klear, DSK BNPL, and Fibank BNPL are explicitly excluded (those providers handle their own re-confirmation outside CloudCart).
+- Use Lease for providers outside the credit-type set — FusionPay (Bulgaria and Romania), Klear, DSK BNPL, Fibank BNPL and Iute are explicitly excluded (those providers handle their own re-confirmation outside CloudCart).
 - Use Lease once the credit is already approved (order in `paid` / `completed`) — at that stage the merchant uses manual confirm (Mokka via [[orders-payment-manual-mokka]], Klear via [[orders-payment-manual-klear]]) to capture, not Lease.
 - Approve the credit themselves — only the customer + the credit provider can complete the application; Lease merely re-issues the request.
 
@@ -41,9 +41,9 @@ This is a no-input action — there are no merchant-editable fields. Eligibility
 
 | Condition | Value |
 |-----------|-------|
-| Provider | Credit-type BNPL: Mokka, Iute, generic credit |
+| Provider | Credit-type BNPL: Mokka, generic credit |
 | Order status | `requested` |
-| Excluded providers | FusionPay, Klear, DSK BNPL, Fibank BNPL |
+| Excluded providers | FusionPay (Bulgaria and Romania), Klear, DSK BNPL, Fibank BNPL, Iute |
 
 ## Business rules
 
@@ -57,7 +57,7 @@ Lease (re-confirmation in `requested`) and manual confirm (capture at `completed
 
 ### Excluded providers handle their own re-confirmation
 
-FusionPay, Klear, DSK BNPL, and Fibank BNPL are explicitly excluded from the Lease flow — their re-confirmation happens entirely on the provider's side, outside CloudCart.
+FusionPay (Bulgaria and Romania), Klear, DSK BNPL, Fibank BNPL and Iute are explicitly excluded from the Lease flow — their re-confirmation happens entirely on the provider's side, outside CloudCart.
 
 ### Permission
 
@@ -75,4 +75,4 @@ Standard orders write access; no specific lease grant.
 ## Open questions
 
 - Confirm the exact route name / path for the Lease action `(verify)`.
-- Confirm the full list of credit-type providers eligible for Lease beyond Mokka / Iute / generic credit `(verify)`.
+- Confirm the full list of credit-type providers eligible for Lease beyond Mokka / generic credit `(verify)`.

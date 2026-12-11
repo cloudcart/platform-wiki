@@ -7,7 +7,7 @@ aliases: ["Delete order", "Archive orders", "Only completed orders can be archiv
 tags: [orders, list, archive, permissions, smarty]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 13
 ---
 
@@ -48,7 +48,7 @@ This matters most in **bulk**: the whole selection runs as a single transaction,
 
 ### Older list UI
 
-This page is an older revision of the admin UI than the modern screens in [[settings]] / [[customers]] / [[products-products]]. Merchants should expect full-page reloads on most interactions and classic browser confirmation dialogs. When the replacement ships, the route will likely move to `/admin/orders-new/...` while merchant-facing behaviour is preserved.
+This page is an older revision of the admin UI than the modern screens in [[settings]] / [[customers]] / [[products-products]]. Merchants should expect full-page reloads on most interactions and classic browser confirmation dialogs.
 
 ### Permission
 

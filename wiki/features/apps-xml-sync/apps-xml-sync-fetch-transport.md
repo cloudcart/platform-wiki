@@ -7,7 +7,7 @@ aliases: ["XML Sync fetch transport", "XML Sync feed URL", "XML Sync HTTP only",
 tags: [apps, imports, xml, sync, recurring, transport, encoding]
 plan_gates: ["xml_sync_limit"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -71,6 +71,14 @@ Validate reads the feed inside the admin request itself. It reads the opening li
 - As a pop-up: *"Server error"* when the edge cuts the request at about 30 seconds, or *"Unexpected error. Please, try again later"* on a server error (HTTP 500/502). Nothing is recorded on the store for an edge timeout.
 
 A task cannot be saved without passing Validate, and changing the URL or product tag locks the rest of the form until it is validated again.
+
+### A feed that comes down broken is downloaded again
+
+As in XML Import ([[apps-xml-import-fetch-transport]]), the downloaded file is checked before it is parsed and, when it is not well-formed XML, downloaded a second time. A well-formed second copy is synced. The same broken file again is broken at the source: the task gets *"Invalid XML on line N: …"* and the merchant a notification. A copy broken differently, or a failed second request, means the download was cut short: nothing on the task, no notification, and the next run tries again.
+
+### A feed that does not fit the task
+
+A feed without the task's product tag (*"Unable to find search tag: …"*) or broken at its source puts the message on the task and in the merchant's notifications, and counts as a failed run toward the three that switch the task off ([[apps-xml-sync-job-pipeline]]).
 
 ### `xml_hash` short-circuit follows the fetch
 

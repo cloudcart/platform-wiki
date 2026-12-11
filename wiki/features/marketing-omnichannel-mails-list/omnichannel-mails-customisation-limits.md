@@ -7,7 +7,7 @@ aliases: ["What merchants can customise in customer mails", "Customer mail custo
 tags: [marketing, omnichannel, email, notifications, customisation, locale, refire]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -46,9 +46,9 @@ For every mail label, the merchant can edit FOUR things in the editor modal:
 
 The merchant CANNOT change:
 
-- **The trigger event** — each label is hard-wired to a platform event (e.g., `order_add` always fires on order placement). To suppress the trigger entirely, use the per-mail Active flag or the global *Send notifications to customers* master switch (see [[omnichannel-mails-toggles-gating]]). For order status changes there is one shared `order_status_change` mail and no per-status toggle; the per-order `notify_customer` flag is the only per-order lever.
+- **The trigger event** — each label is hard-wired to a platform event (e.g., `order_add` always fires on order placement). To stop a mail, switch off its own Active flag; the store-wide *Send notifications to customers* switch does not stop the event mails (see [[omnichannel-mails-toggles-gating]]). For order status changes there is one shared `order_status_change` mail and no per-status toggle; the per-order `notify_customer` flag is the only per-order lever.
 - **The recipient** — always the order's customer (or the cart's customer / subscriber for `abandoned_restore_link`). **No CC / BCC / fallback addressing.**
-- **The sender** — From is noreply@cloudcart.com with the store's name; the store's email (`site_email` from [[settings-general]]) is the Reply-To. These mails go through the platform's notification mailer (the store's [[apps-smtp|SMTP app]] when active and fully set up, otherwise CloudCart's shared sending account), never through the [[marketing-channels-email|Email channel]], so a broken Email channel does not stop them.
+- **The sender** — From is noreply@cloudcart.com with the store's name, or the store's email when the [[apps-smtp|SMTP app]] sends them; the store's email (`site_email` from [[settings-general]]) is the Reply-To. These mails go through the platform's notification mailer (the store's [[apps-smtp|SMTP app]] when active and fully set up, otherwise CloudCart's shared sending account), never through the [[marketing-channels-email|Email channel]], so a broken Email channel does not stop them.
 - **The mail label / key** — adding new platform mail types is a code change. See [[omnichannel-mails-labels]].
 - **The language sent** — always the store's language, falling back to English (see [[omnichannel-mails-customisation-limits-per-locale]]).
 
@@ -70,28 +70,19 @@ Each template keeps one version per language; the list, the editor and every sen
 
 ## Business rules
 
-### Templates are stored in the apps DB connection
-
-`Mail` and its translations (`MailLanguage`) hold the editable HTML. Editing IS a SQL UPDATE on `MailLanguage` (subject, name, message_html, template_json) plus a `last_edited` timestamp bump on the parent `Mail` row.
-
 ### Re-firing transactional emails on an existing order
 
 There is **NO generic "re-send order confirmation" button** in the Vue UI. The `order_add` mail fires only once at order creation. To re-send specific labels on a specific order, the merchant uses workflows on [[orders-details]]:
 
 | Action | Workflow | Label re-fired |
 |---|---|---|
-| Re-apply a status change | [[orders-status-change]] (destination status's notification toggle ON in [[settings-statuses]]) | `order_status_change` |
-| Send invoice | [[orders-invoice]] | `send_invoice` |
-| Send receipt | [[orders-receipt]] | `send_invoice` (verify) |
-| Send credit note | [[orders-credit]] | `send_credit_notify` |
-| Send payment request | [[orders-payment-manual]] (draft / pending order) | `order_payment_add` |
+| Re-apply a status change | [[orders-status-change]] (with the order's Notify customer flag on) | `order_status_change` |
+| Send credit note | **Send credit note to the customer** on the return row ([[orders-credit-actions]]) | `send_credit_notify` |
 | Send checkout-resume link | Draft-alert *Send as email* button on a draft order | `manual_order` (see [[orders-notify-customer]]) |
 
+The invoice and the receipt have no re-send action: `send_invoice` goes out once, when the invoice is created on the order ([[orders-notify-customer-resend]]), and the receipt is only attached to the automatic emails ([[orders-receipt-surfaces]]).
+
 To re-send the original confirmation, the merchant must copy the order content into a manual email OR cancel + re-create the order (NOT recommended).
-
-### Bulk-import of templates exists in `sitecp_bulk.php`
-
-The `Mail` model is registered as a bulk-import target (`customer-mails` key in `sitecp_bulk.php`). This is wired for the **legacy bulk-import tooling** — not exposed on the modern Vue page — but means templates can be exported / imported in bulk by CloudCart staff or via an integration (verify current status).
 
 ### Anti-spam policy NOT required
 
@@ -108,8 +99,8 @@ These are platform-event mails; campaigns are merchant-authored marketing blasts
 ### Recommended merchant use
 
 - **Localise + brand the templates** via the Unlayer designer — replace default logo + colours with brand assets.
-- **Don't disable order confirmations** — toggling OFF the global switch makes customers think their order failed; use only for testing.
-- **Use `{$tracking_link}` / `{$tracking_code}` only if your shipping provider populates them** — empty otherwise.
+- **Keep the order confirmation active** — its own **Active** switch is what stops it; without it customers get no confirmation of their order.
+- **`{$tracking_link}` / `{$tracking_code}`** are filled by a courier app's waybill (DPD Bulgaria (Speedy) included) or by the tracking fields typed on a manual fulfilment, and are empty otherwise — see [[omnichannel-mails-variables]].
 - **Flip `customer_email_notification_type` to `html`** if templates use HTML tables and you see literal tag text in the inbox.
 
 ## Related

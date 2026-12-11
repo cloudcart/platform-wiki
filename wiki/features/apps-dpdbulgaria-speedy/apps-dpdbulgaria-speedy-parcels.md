@@ -7,7 +7,7 @@ aliases: ["DPD several boxes", "DPD multi-parcel", "Speedy several packages", "S
 tags: [apps, shipping, courier, bulgaria, parcels, boxes, international]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -47,7 +47,9 @@ A product's own size is set in the product editor under **Dimensions** (switch *
 2. **An item fits no box** → the whole packing is dropped (not only that item) and the next step applies.
 3. **No boxes, Submit product sizes on** → every product is a separate parcel with its own size; a product sold in whole units becomes one parcel per unit.
 4. **No boxes, Submit product sizes off** → no parcels are listed: DPD gets the total weight as one shipment.
-5. **Destination outside Bulgaria** → sizes are always sent; when steps 1–4 give no parcel, one parcel is built ([[apps-dpdbulgaria-speedy-waybill-price]]).
+5. **Destination outside Bulgaria** → DPD requires a parcel size for an international quote, so **Submit product sizes** is forced on. When steps 1–4 give no parcel, one is built from the product sizes ([[shipping-provider-mech-locker-fit]]), then the default sizes, then 10 cm. Bulgarian quotes keep the merchant's setting.
+
+The boxes packed for the order are saved with it. The DPD waybill form shows them read-only, one row per box: the box name and the number of units packed in it. DHL Express does the same.
 
 ### One price and one waybill for all parcels
 
@@ -55,7 +57,7 @@ The quote sends all parcels in one request, and DPD returns one price per servic
 
 ### Which countries and addresses DPD is asked about
 
-The app keeps no fixed country list of its own. The address is matched against DPD's own country list; the town is found from the postcode and town name in DPD's postcode list, which DPD provides only for some countries. On a store whose language is neither Bulgarian nor English, and with a Google Maps key, the address is first rewritten in English through Google (for Greece the town is then looked up at DPD). A destination is offered when DPD returns a price for one of the selected **Services**; the merchant's **Ships to** zone limits it further ([[shipping-provider-checkout-filters]]). Size and weight limits for a destination are DPD's.
+The app keeps no fixed country list of its own. The address is matched against DPD's own country list; the town is found from the postcode and town name in DPD's postcode list, which DPD provides only for some countries. On a store whose language is neither Bulgarian nor English, and with a Google Maps key, the address is first rewritten in English through Google (for Greece the town is then looked up at DPD). When the place is not in that list, the town name is sent and DPD matches it itself. A destination is offered when DPD returns a price for one of the selected **Services** (what the customer sees otherwise: [[apps-dpdbulgaria-speedy-delivery-address]]); the merchant's **Ships to** zone limits it further ([[shipping-provider-checkout-filters]]). Size and weight limits for a destination are DPD's.
 
 ### "The shipping method has no matching rate"
 

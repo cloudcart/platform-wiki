@@ -7,7 +7,7 @@ aliases: ["Cloudio tokens", "Cloudio billing", "cc_tokens", "original_tokens", "
 tags: [apps, ai, cloudio, billing, plan-gated]
 plan_gates: ["cloudio_ai"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -63,11 +63,7 @@ Tokens are paid upfront via plan tier OR ad-hoc purchase. When the merchant runs
 
 ### Plan-gating under `cloudio_ai`
 
-Cloudio is gated by the `cloudio_ai` plan feature. Different plans get:
-
-- Baseline tokens per month (regenerate monthly).
-- Per-skill access (some skills locked to higher tiers).
-- Concurrent job limits.
+Cloudio is gated by the `cloudio_ai` plan feature: plans differ in the baseline tokens per month (regenerated monthly). Every skill, `vision_sense` included, is open on any plan with Cloudio; a skill runs while the token balance covers it.
 
 ### Single shared quota — not per-skill
 

@@ -7,7 +7,7 @@ aliases: ["Bulk status change", "Bulk mark as completed", "Bulk archive", "Bulk 
 tags: [orders, status, bulk, transactions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -39,14 +39,7 @@ The bulk dropdown also exposes other actions (Print, Export, etc. — see [[orde
 
 ### Three bulk status actions — no Cancel / Paid / Refunded
 
-The bulk dropdown is deliberately minimal — only Archive / Unarchive / Mark as completed are bulk-exposed. There is NO bulk action for:
-
-- Cancel (would require per-order `quantity_enough` check + payment-authorization release).
-- Paid (would require per-order payment-provider gating).
-- Refunded (would require per-order credit-note + refund-handling).
-- Any custom status.
-
-A merchant wanting to mass-cancel an old set of pending orders has to click into each one. This is by design — bulk Cancel is operationally risky (it fires customer emails + stock restores + authorization releases per order) and the platform leaves it as a per-order decision.
+The bulk dropdown offers only Archive / Unarchive / Mark as completed. There is no bulk Cancel, Paid, Refunded or custom status: those are set order by order with the status pill, or in bulk through the [[admin-graphql-api]] (see Programmatic access below).
 
 ### Fail-fast on first error — WHOLE batch rolls back
 
@@ -76,13 +69,12 @@ The error message identifies only the first failing order — the merchant has t
 
 ### Customer-notification multiplier
 
-The customer-notification switches (see [[orders-status-change-notification]]) apply per order in the bulk — so bulk-completing 100 orders where all three allow it fires 100 outbound emails. This is the most common surprise of bulk operations: "I bulk-completed and got 100 customer complaints about a notification email".
+The customer-notification switches (see [[orders-status-change-notification]]) apply per order in the bulk — so bulk-completing 100 orders where both allow it fires 100 outbound emails. This is the most common surprise of bulk operations: "I bulk-completed and got 100 customer complaints about a notification email".
 
-Mitigations before a bulk:
+Ways to send no emails for a bulk:
 
-1. Untick "Notify customer" on the target status in [[settings-statuses]] globally before the bulk, then re-enable afterward.
-2. Toggle each order's `notify_customer = 0` first (but this defeats the speed of bulk).
-3. Deactivate the status-change email template, or use the store-wide kill switch `customer_email_notifications` (test / dev stores only). There is no per-status notification toggle.
+1. Turn the status-change email template off on [[marketing-omnichannel-mails-list]] before the bulk and back on afterwards. There is no per-status notification toggle, and the statuses on [[settings-statuses]] carry no notification setting.
+2. Set each order's **Notify customer** flag off first ([[orders-notify-customer]]); orders with the flag off are not emailed.
 
 ## Settings & fields
 
@@ -90,7 +82,7 @@ The bulk-status flow consumes the same settings as the per-order flow:
 
 - [[settings-statuses]] — status taxonomy (rename / add custom).
 - [[settings-cart]] — `order_status_for_quantity_decrease` (decrement timing, snapshotted per order at placement).
-- [[marketing-omnichannel-mails-list]] — status-change email template + the store-wide `customer_email_notifications` kill switch.
+- [[marketing-omnichannel-mails-list]] — the status-change email template and its active flag.
 - [[settings-hooks]] — `order.updated` webhook fires PER order in the bulk.
 
 ## Business rules
@@ -98,7 +90,6 @@ The bulk-status flow consumes the same settings as the per-order flow:
 - Side effects fire per order — for a 100-order bulk that succeeds entirely: 100 pairs of history rows, 100 webhooks, up to 100 emails, 100 invoice / receipt numbers, 100 stock movements.
 - The bulk processor unlocks DB tables before the transaction (a workaround for legacy table-lock issues; wrapped in error handling). `(verify if still needed after the latest order-table migration)`.
 - The bulk action does NOT support a "dry-run" / "preview which would fail" mode. The merchant has to attempt the bulk and read the error.
-- Bulk Mark as completed honours `notify_customer` per order — orders with `notify_customer = 0` won't email. So a merchant can pre-flip `notify_customer = 0` on selected orders before the bulk to silence emails for that batch.
 
 ## Programmatic access
 
@@ -109,7 +100,7 @@ The bulk processor is admin-panel-only — there is NO bulk-status endpoint in J
 - [[orders-status-change]] — hub.
 - [[orders]] — list page hosting the bulk-actions dropdown.
 - [[orders-status-change-transition-rules]] — gates that determine which orders fail in a mixed bulk.
-- [[orders-status-change-notification]] — multiplier risk; pre-bulk mitigations.
+- [[orders-status-change-notification]] — the two switches that gate the status-change email.
 - [[orders-status-change-side-effects]] — side effects fire per order.
 - [[orders-archive]] — bulk archive / unarchive flow.
 - [[orders-status-change-api]] — JSON-API v2 has no bulk endpoint; iterate instead.

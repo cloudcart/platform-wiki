@@ -7,7 +7,7 @@ aliases: ["Pagination word", "Meta page word", "meta_page setting", "Pagination 
 tags: [marketing, seo, meta-title, pagination, indexing]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 3
 ---
 # Pagination word in meta title and description
@@ -47,7 +47,7 @@ The card has one control.
 |---------|--------------|---------|--------------------|
 | **Title** (text input) | Stored under the `meta_page` setting key. The literal word prepended on page 2+ of paginated lists, e.g. "Page 2 - Original Title". | `Page` | `required` — blank shows `"Field is required"` on the client, `"Meta page is required"` from the server. No max length. Saved as a plain string with no sanitization. |
 
-The card has its own Save / Revert action bar via the shared SEO wrapper. On success the toast reads **"Saved Successfully"**.
+The card has its own Cancel / Save action bar via the shared SEO wrapper. On success the toast reads **"Saved Successfully"**.
 
 ## Business rules
 

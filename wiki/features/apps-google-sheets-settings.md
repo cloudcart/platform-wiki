@@ -7,7 +7,7 @@ aliases: ["Google Sheets Settings", "Sheets config", "Sheets credentials"]
 tags: [apps, google, sheets, settings, oauth, integration]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # Google Sheets → Settings
@@ -19,7 +19,7 @@ The **Settings** tab is the one configuration screen for the Google Sheets integ
 This page documents the **tab UI itself** — how the boxes render and behave on screen. The deep mechanics behind those controls live on dedicated aspect pages:
 
 - Connect / disconnect / spreadsheet auto-creation / `cc_socialite` broker / revocation / "Worksheet not found" → [[apps-google-sheets-oauth]].
-- The column catalogue, the 5 filter modes, the Discount-column rule, and save-time validation → [[apps-google-sheets-columns-filters]].
+- The column catalogue, the filter modes, the Discount-column rule, and save-time validation → [[apps-google-sheets-columns-filters]].
 
 For the full Google Sheets feature set, see the hub [[apps-google-sheets]].
 
@@ -29,8 +29,8 @@ Sidebar → Apps → Google Sheets → **Settings tab**. Route: `/admin/apps/goo
 
 ## What the merchant can do here
 
-- **Connect / disconnect Google** via the OAuth box at the top (shared infrastructure: [[apps-google-connect]]). The connect mechanics, auto-created spreadsheet, and disconnect side-effects are on [[apps-google-sheets-oauth]].
-- **Pick the product filter** (`filter_group` + `filter_group_value`) — which products to sync.
+- **Connect / disconnect Google** via the OAuth box at the top. The connect mechanics, auto-created spreadsheet, and disconnect side-effects are on [[apps-google-sheets-oauth]].
+- **Pick the product filter** (`filter_group` + `filter_group_value`) — which products the Upload writes; only `all`, `category`, `vendor` and `product` narrow it.
 - **Pick the allowed columns** (`allowed_columns`) — which product attributes become spreadsheet columns.
 - Optionally add a **Discount** column sourced from a fixed-type discount campaign.
 - **Open the spreadsheet** in Google Sheets via the inline button at the bottom.
@@ -49,7 +49,7 @@ This tab saves exactly **four** merchant-editable keys; everything else (OAuth t
 
 | Field | Editable? | Notes |
 |---|---|---|
-| `filter_group` | yes | `all` / `category` / `vendor` / `product` / `tag` / `selection` — which products to sync. See [[apps-google-sheets-columns-filters]]. |
+| `filter_group` | yes | `all` / `category` / `vendor` / `product` / `tag` / `selection`. The Upload narrows only by `category`, `vendor` and `product`; `tag` and `selection` upload all products. See [[apps-google-sheets-columns-filters]]. |
 | `filter_group_value` | yes | The IDs picked for the chosen filter (category IDs, vendor IDs, etc.). |
 | `allowed_columns` | yes | Which product attributes to include as columns. **Required** — cannot save empty. |
 | `discount_id` | yes | Optional; required only if the Discount column is selected. |
@@ -80,7 +80,6 @@ See [[apps-google-sheets-columns-filters]] for the Discount-column rule (only `f
 - [[apps-google-sheets-oauth]] — connect / disconnect / spreadsheet provisioning mechanics.
 - [[apps-google-sheets-columns-filters]] — column catalogue + filter modes + Discount rule.
 - [[apps-google-sheets-tasks]] — sync task history (where Upload / Download run).
-- [[apps-google-connect]] — OAuth foundation.
 - [[apps-google-shopping-settings]] — sister Google integration with the same OAuth pattern.
 
 ## How it works (verified against backend)

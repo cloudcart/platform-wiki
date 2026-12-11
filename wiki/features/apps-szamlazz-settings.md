@@ -7,7 +7,7 @@ aliases: ["Szamlazz Settings", "Szamlazz credentials", "Szamlazz config", "Szám
 tags: [apps, administration, szamlazz, invoicing, settings, hungary]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 2
 ---
 # Szamlazz → Settings
@@ -74,7 +74,7 @@ Flipping a document type's `active` to `1` activates the app and sets the store-
 
 ### Activation blocks concurrent invoicing providers
 
-Activation is allowed only when the current `invoicing_provider` is already `szamlazz`, or when no invoicing app is active and the store is on built-in invoicing. Otherwise it is BLOCKED with "Invoicing is not available for the selected provider." A merchant on another invoicing app (e.g. [[apps-fgo]], [[apps-smart-bill]], [[apps-flix-facts]]) must deactivate that app FIRST.
+Activation is allowed when no `invoicing_provider` is recorded yet, when it is already `szamlazz`, or when the store's own invoicing (**Activate invoicing**, `invoicing`, [[settings-invoicing-activation-modes]]) is switched off. Otherwise it is BLOCKED with "Invoicing is not available for the selected provider." Other invoicing apps ([[apps-fgo]], [[apps-smart-bill]], [[apps-flix-facts]]) never change `invoicing_provider`, so they play no part in this check.
 
 ### Migration from another invoicing provider
 

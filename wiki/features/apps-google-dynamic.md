@@ -7,7 +7,7 @@ aliases: ["Google Dynamic", "Google Dynamic Remarketing", "Dynamic Remarketing",
 tags: [apps, google, ads, remarketing, marketing]
 plan_gates: ["google_dynamic"]
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 # Google Dynamic Remarketing
@@ -57,7 +57,7 @@ The tag is `gtag('config', 'AW-…')` with page views and enhanced conversions a
 
 ### Cookie consent integration
 
-With [[apps-gdpr-overview]] active, the events wait for the Targeting cookie group, or for the Google Consent Mode group when that group is active. Until the visitor answers each counts as its saved Default state (Targeting "yes", Consent Mode "no" as shipped — [[apps-gdpr-cookies-groups]]). The Google tag library itself waits for the Performance group, or the Consent Mode group.
+With [[apps-gdpr-overview]] active, the events wait for the Targeting cookie group, or follow the Google Consent Mode group when it is active: they wait for it in Basic mode and run cookieless before consent in Advanced mode. Until the visitor answers each group counts as its saved Default state (Targeting "yes", Consent Mode "no" as shipped — [[apps-gdpr-cookies-groups]]). Without the Consent Mode group, the Google tag library itself waits for the Performance group.
 
 ### Permission
 
@@ -101,17 +101,13 @@ Both `google_dynamic` and `google_variable` are required when the app is `active
 
 The `google_dynamic` value is also validated by a custom rule: it must match `~(AW-)?([\d]{1,})~` (optional AW- prefix + digits). Bad format → *"The code is not valid"*.
 
-### Auto AW- prefix
-
-The static `getCode` method on the Manager returns the conversion ID — automatically prepending `AW-` if the merchant pasted just the digits. So merchants can paste `123456789` or `AW-123456789` and the platform formats it correctly for the tag.
-
 ### Custom audience triggers are not configurable from this page
 
 The Settings page accepts only the four fields above (`google_dynamic`, `google_variable`, `type`, `remarketing_event_snippet`). The merchant cannot, for example, set "only fire the remarketing tag when cart value > 100" from inside CloudCart — that kind of conditional triggering is done either via [[apps-google-tags]] (Google Tag Manager rules on the data layer) or inside Google Ads' audience definitions.
 
 ### Consent Mode v2 applies through the same GDPR mechanism
 
-When [[apps-gdpr-overview]] is active with the "Google Consent Mode" cookie group, the storefront emits the all-denied `gtag('consent', 'default', ...)` on load and the `update` granting `ad_storage` / `ad_user_data` / `ad_personalization` once the visitor accepts; the tag shares the same `gtag.js` runtime.
+When [[apps-gdpr-overview]] is active with the "Google Consent Mode" cookie group, the storefront emits the all-denied `gtag('consent', 'default', ...)` on load, then an `update` for each saved answer (granted on accept, denied on refusal or withdrawal); the tag shares the same `gtag.js` runtime and, in Advanced mode, runs cookieless before consent ([[apps-gdpr-cookies-consent-mode]]).
 
 ### No installation warning when Google Shopping is missing
 

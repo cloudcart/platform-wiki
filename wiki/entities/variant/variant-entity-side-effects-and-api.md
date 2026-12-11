@@ -4,7 +4,7 @@ nav_path: "Entity → Variant → Side effects & API"
 aliases: ["Variant side effects", "Variant JSON-API v2 access", "Variant API", "Variant save side effects", "Variant API differences from admin", "Variant clamping"]
 tags: [entity, catalog, variants, api, side-effects]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -14,7 +14,7 @@ source_count: 2
 
 ## Identity
 
-What happens *around* a [[variant|Variant]] save or delete — the parent Product's `date_modified` tick, the storefront search re-index, the `updateProductsDefaultVariant` re-evaluation, the storefront `product.updated` webhook, the back-in-stock email batch on restock — and how the **JSON-API v2** path differs from the admin path (the one path that does NOT clamp `quantity` to ≥ 0, the silent-vs-loud duplicate-SKU behaviour, the no-standalone-create rule).
+What happens *around* a [[variant|Variant]] save or delete — the parent Product's `date_modified` tick, the storefront search re-index, the `updateProductsDefaultVariant` re-evaluation, the storefront `product.updated` webhook, the back-in-stock email batch on restock — and how the **JSON-API v2** path differs from the admin path (the one path that does NOT clamp `quantity` to ≥ 0, the no-standalone-create rule).
 
 This is the page the AI Assistant cites when a merchant integrates a third-party ERP / WMS / replatform tool and the inventory numbers come out unexpected — typically because the integration writes through JSON-API v2 and the admin clamps were never applied.
 
@@ -41,11 +41,11 @@ A POST / PATCH / save on a Variant — from any path (admin UI, CSV import, JSON
 
 ### JSON-API v2 access — [[api-variants]]
 
-The Variant entity can be read, created, updated, or deleted via **JSON-API v2** — the resource exposes SKU, barcode, price, `compare_at_price`, `cost_price`, quantity, weight, dimensions, image, the `p1` / `p2` / `p3` Parameter Option references, and unit-of-measure metadata. See [[json-api-v2]] for authentication, rate limit, and the side-effects principle.
+The Variant entity can be read, created, updated, or deleted via **JSON-API v2** — the resource exposes SKU, barcode, price, quantity, weight, image, the `p1` / `p2` / `p3` Parameter Option references, and unit-of-measure metadata. See [[json-api-v2]] for authentication, rate limit, and the side-effects principle.
 
 **No standalone create** — Variants always live under a parent product. The API expects a `product_id` (or a nested create under the product). A POST without a parent fails validation.
 
-**Same side effects apply** — a POST / PATCH on a Variant through JSON-API v2 fires the parent product's `date_modified`, runs the search re-index, re-runs `updateProductsDefaultVariant`, fires the `product.updated` webhook, and fires the back-in-stock email if the quantity transitions from `<= 0` to `> 0` (see above). SKU uniqueness is validated store-wide on both paths — duplicates return 422 on the admin + JSON-API paths (the bulk CSV import path is the only one that silently skips duplicates).
+**Same side effects apply** — a POST / PATCH on a Variant through JSON-API v2 fires the parent product's `date_modified`, runs the search re-index, re-runs `updateProductsDefaultVariant`, fires the `product.updated` webhook, and fires the back-in-stock email if the quantity transitions from `<= 0` to `> 0` (see above).
 
 ### The one key difference: JSON-API does NOT clamp `quantity ≥ 0`
 
@@ -60,7 +60,7 @@ This is intentional — integrations that sync from an external WMS / ERP need t
 
 ### Deletion semantics on either path
 
-Deleting a Parameter Option through either path soft-removes (hard-deletes) the referencing Variants. Order line items' `variant_id` is set NULL via `ON DELETE SET NULL`, and the order's snapshotted SKU + denormalised labels remain readable. See [[variant-entity-business-rules]] + [[variant-entity-lifecycle]].
+Deleting a Parameter Option is refused on either path while any Variant uses it (JSON-API v2: *"Cannot delete a variant option which is in use by a variants resource."*), so it never removes Variants ([[variants-option]]). When a Variant is removed, order line items' `variant_id` is set NULL via `ON DELETE SET NULL`, and the order's snapshotted SKU + denormalised labels remain readable. See [[variant-entity-business-rules]] + [[variant-entity-lifecycle]].
 
 Deleting a Variant directly via JSON-API v2 has the same cascade — `ImageVariant` rows and external-meta-data rows are removed by the model's `deleting` hook before the Variant row goes.
 

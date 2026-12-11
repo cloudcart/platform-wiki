@@ -5,7 +5,7 @@ aliases: ["Background process catalogue", "Process identifiers", "Queue identifi
 tags: [background, async, internal-reference, ai-agent, support, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-10-06
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,21 +21,10 @@ This aspect maps every merchant-facing background process to the platform's **in
 
 ## Scope
 
-Covered:
-
-- One-to-one mapping: merchant-facing process name → internal identifier.
-- Per-process recurrence cadence (3 min, hourly, every 4 / 6 / 12 h, daily, on-demand).
-- The single-platform-wide-lock flag — whether the process holds a global lock (one at a time) or runs concurrently across sites.
-
-Not covered:
-
-- The merchant-facing behaviour of each process — see the corresponding aspect ([[background-queue-recurring-platform]], [[background-queue-imports-exports]], [[background-queue-order-side-effects]]).
-- Per-process Queue View visibility — see the visibility column in each aspect's table.
-- The underlying scheduler / Cron configuration — platform-internal.
+Covered: process name → internal identifier, recurrence cadence, and the platform-wide lock flag. The behaviour and Queue View visibility of each process are on the aspect pages ([[background-queue-recurring-platform]], [[background-queue-imports-exports]], [[background-queue-order-side-effects]]).
 
 ## Contrasts
 
-- **Internal identifier vs merchant-facing name.** The identifier is a stable string used in queue tooling; the name is human-readable and may be translated. Assistant uses the identifier internally, the name externally.
 - **Single-platform-wide lock vs concurrent.** Locked processes (subscription renewals, settlement batches, SSL renewal) run one at a time across the entire platform — only one execution exists globally. Concurrent processes (CSV imports, image fetches, webhook delivery) run in parallel per site / per merchant.
 - **Recurring cadence vs on-demand.** Recurring processes have a fixed cadence; on-demand processes fire only when triggered. A few are both (e.g., `marketing_dashboard` recurs every 6 h, but a separate execute branch is on-demand).
 
@@ -89,6 +78,10 @@ Look up the internal identifier before querying the queue-inspection tool. Ident
 | CSV URL-redirect import | `redirects_import` | on-demand | No |
 | ERP import (XML / JSON) | `erp_imports` / `erp_imports_execute` | on-demand | No |
 | Missing-product disable (ERP) | `disable_missing_products` | on-demand | No |
+| IT4Profit catalogue import | `it4profit_parse` | 1 d | No |
+| IT4Profit category tree | `it4profit_categories` | 3 h | No |
+| SelMatic categories | `selmatic_categories` | 8 h | No |
+| SelMatic stock and prices | `selmatic_load_quantities_and_prices` | 4 h | No |
 | Product image fetched from remote URL | `image_from_url` | on-demand | No |
 | Text-overlay placeholder image | `text_image_from_url` | on-demand | No |
 | Auto-generated variant images | `product_variants_images` | on-demand | No |
@@ -108,11 +101,9 @@ The search-index sync chain uses dedicated queue names rather than per-process i
 - `searchable-import8` — nightly price re-sync + manual full re-index.
 - `cc-system7` — nightly orphan cleanup.
 
-### How the Assistant uses this
+### ERP apps with their own schedule
 
-For a stuck or failed process: map the human-facing name (left column) → internal identifier (middle column) → query the queue-inspection tool, read the last-run timestamp + status, and reply using **only the human name**. The identifier never appears in the merchant answer.
-
-Example: *"my abandoned cart emails aren't sending"* → "Abandoned cart recovery emails" → `abandoned_all_cart_email` → tool shows last run + status → reply: *"The Abandoned cart recovery emails process last ran at 14:32 and completed successfully. The 3-minute schedule should send your next batch within minutes."*
+The generic ERP feed runs when started. ERP apps with a schedule of their own run on it, as in the rows above ([[apps-it4profit]], [[apps-selmatic]]). On Queue View the IT4Profit runs and the SelMatic categories and product imports are listed; the SelMatic stock and price run is not.
 
 ## Related
 
@@ -122,9 +113,7 @@ Example: *"my abandoned cart emails aren't sending"* → "Abandoned cart recover
 - [[background-queue-imports-exports]] — on-demand import / export / image processes.
 - [[background-queue-order-side-effects]] — order-driven async + campaign delivery.
 - [[background-queue-search-sync]] — search-index queue identifiers.
-- [[background-queue-view-and-stuck]] — Queue View visibility rules per process.
 
 ## Open Questions
 
 - Currency-exchange-rate sync visibility is currently flagged Yes on Queue View despite the 12-hour cadence putting it in the platform-housekeeping group — confirm whether merchant-visible by design or legacy (verify).
-- `kill_long_process` per-process budget is not documented in the catalogue — the watchdog clearly has one but the threshold per process is not exposed (verify).

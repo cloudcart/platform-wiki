@@ -7,7 +7,7 @@ aliases: ["Categories list", "Categories organize", "Category tree view", "Drag-
 tags: [products, categories, taxonomy, navigation, tree]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -45,8 +45,9 @@ Tab switcher in the page header — **List** (default) and **Organize**. Route s
 - Saves the new arrangement on drop. Validation errors revert the visual move and surface an inline error — see Business rules below and the full rule set in [[products-categories-hierarchy-rules]].
 
 ### What the merchant CANNOT do here
+- Add a subcategory from a row: neither tab has an inline add-subcategory control. A subcategory is made with **Add category** and its **Parent category** field ([[products-categories-edit-modal]]), or by dragging an existing category onto a parent on the Organize tab.
 - Bulk-edit categories' fields (rename multiple, set the same parent on multiple) — no bulk action beyond delete.
-- Merge categories (reassign all products from one to another) — products must be moved individually.
+- Merge categories. Products are moved with the Products list's **Change main category** bulk action ([[products-bulk-actions]]) or one by one.
 - See WHICH products are in each category from this page — the Products-count cell is informational only (not a navigation link). To see / edit the products, use [[products-products]] with a category filter.
 
 ## Settings & fields

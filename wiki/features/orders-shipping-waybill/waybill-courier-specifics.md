@@ -7,7 +7,7 @@ aliases: ["Per-courier waybill", "Courier waybill form", "Econt waybill", "Speed
 tags: [orders, shipping, waybill, courier, econt, speedy, dpd, boxnow, sameday, omniship]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -21,7 +21,7 @@ Each courier integration (Econt, Speedy, DPD-BG, DPD-RO, BoxNow, Sameday, GLS, C
 
 ## Where to find it
 
-When the order's shipping provider exposes its own `apps.<courier>.waybill` route, the Generate waybill button on [[orders-details]] opens the COURIER'S form, not the generic modal. Routing rule documented on [[waybill-generic-modal]].
+When the order's shipping provider exposes its own `apps.<courier>.waybill` route, the **Fulfill products** button (*Подготви за изпращане*) on [[orders-details]] opens the COURIER'S form, not the generic modal. Routing rule documented on [[waybill-generic-modal]].
 
 ## What the merchant can do here
 
@@ -30,7 +30,7 @@ Common field categories across couriers (NOT exhaustive — see each courier app
 | Category | Typical fields (per-courier) |
 |----------|------------------------------|
 | **Recipient** | Name, address, phone (from order's shipping address; Econt auto-merges billing-company data — see below). |
-| **Pickup** | Specific pickup point (Econt offices, BoxNow lockers, Speedy depots). Autocomplete from the courier's office API. |
+| **Pickup** | Specific pickup point (Econt offices, BoxNow lockers). Autocomplete from the courier's office API. The DPD Bulgaria (Speedy) form shows the order's delivery point with buttons that change it ([[apps-dpdbulgaria-speedy-delivery-address]]). |
 | **Package** | Weight, dimensions, number of packages. Derived from products + chosen [[settings-boxes]]. |
 | **Service** | Service tier (standard / express / next-day / overnight / drop-off / pickup). Courier-specific. |
 | **Insurance** | Declared value in store currency. Pre-filled with the order's shippable-products total. |
@@ -43,7 +43,7 @@ Common field categories across couriers (NOT exhaustive — see each courier app
 
 ### Billing company on the waybill
 
-Econt is the only courier that merges billing-address company data (company name, VAT, MOL, BULSTAT) into the receiver; the company is sent whenever the billing Company name is filled in ([[econt-waybill-recipient-mapping]]). DPD Bulgaria, Pigeon Express, MPL and Next Level send a filled-in billing Company name as a separate client name. The other couriers send no company: the order's shipping address has no company fields, in the admin or at checkout.
+Econt is the only courier that merges billing-address company data (company name, VAT, MOL, BULSTAT) into the receiver; the company is sent whenever the billing Company name is filled in ([[econt-waybill-recipient-mapping]]). DPD Bulgaria, Pigeon Express, [[apps-mpl|MPL]] and Next Level send a filled-in billing Company name as a separate client name. The other couriers send no company: the order's shipping address has no company fields, in the admin or at checkout.
 
 ### Sameday — sets sender company from site setting
 
@@ -51,7 +51,7 @@ Sameday's controller uses `setting('company_name')` to populate the waybill's `c
 
 ### Econt — terminology
 
-Econt uses **"Bill of lading" (товарителница)** terminology. When the merchant clicks Generate waybill, the platform calls Econt's bill-of-lading API. Econt assigns a tracking number; the platform stores it. See [[apps-econt]].
+Econt uses **"Bill of lading" (товарителница)** terminology. When the merchant clicks **Fulfill products**, the platform calls Econt's bill-of-lading API. Econt assigns a tracking number; the platform stores it. See [[apps-econt]].
 
 ### BoxNow — locker-only
 
@@ -59,11 +59,15 @@ BoxNow ships exclusively to lockers. The waybill form requires picking a locker 
 
 ### Speedy — international restrictions
 
-Shipping INTERNATIONAL (any destination country other than Bulgaria) removes Receiver-pays entirely — only the sender can pay shipping. A Bulgarian merchant shipping to e.g., Greece via Speedy must pay shipping themselves; cannot pass to recipient. See [[waybill-payer-side]] for the full filter rules.
+This is the discontinued Speedy v1 app. Shipping INTERNATIONAL (any destination country other than Bulgaria) removes Receiver-pays entirely — only the sender can pay shipping. A Bulgarian merchant shipping to e.g., Greece via Speedy must pay shipping themselves; cannot pass to recipient. See [[waybill-payer-side]] for the full filter rules.
 
 ### DPD-BG — supports all three payer sides
 
 DPD Bulgaria is one of the few couriers that supports Sender, Receiver, AND Other (Third Party) on the waybill. Most other couriers support only Sender + Receiver. See [[waybill-payer-side]].
+
+### Pigeon Express — own waybill window
+
+A Pigeon Express order opens Pigeon's own waybill window, which sends the waybill to Pigeon Express's API: weight, number of packages, payer (sender or receiver), Standard or Express service, COD and insured amounts, the delivery address, office or locker, and the additional services. Fields and refusal messages: [[apps-pigeonexpress-waybill]].
 
 ### Per-courier `getWaybillSides` summary
 
@@ -91,15 +95,7 @@ So the merchant sees a roughly consistent UI across couriers, but the underlying
 
 ### Pickup-type-aware change-provider flow
 
-When the merchant changes shipping provider on an order (pre-waybill), the platform inspects the current shipping address's office/locker state and the new provider's supported types — then redirects to one of:
-
-- **office** flow — order has office_id and new provider supports `SUPPORT_OFFICE`.
-- **locker** flow — order has office_id with office_type=1 and new provider supports `SUPPORT_LOCKERS`.
-- **address** flow — new provider is external + supports `SUPPORT_ADDRESS` and current address doesn't match.
-- **marketplace** flow — new provider has `SUPPORT_MARKETPLACE`.
-- Otherwise — instant change without sidebar form.
-
-So picking a new provider may bounce the merchant into a different sidebar (office selector for Econt, locker picker for BoxNow) before the order is updated.
+When the merchant changes the shipping provider on an order before the waybill, a side panel may open first to pick the new courier's pickup point. A local-pickup method always asks for its pickup point; an office order is offered an office of the new courier, else an address (couriers with their own app only), else a locker; a locker order is offered a locker, else an address, else an office; an address order is asked for an office or locker only when the new provider does not deliver to addresses. The full rule is on [[orders-details-shipping-provider-change]].
 
 ### Tax recalc when changing shipping provider
 

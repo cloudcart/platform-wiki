@@ -7,7 +7,7 @@ aliases: ["DSK Bank", "DSK Bank card gateway", "Виртуален ПОС DSK", 
 tags: [paymentproviders, payment-providers, dsk-bank, card-gateway, bulgaria]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 2
 ---
 
@@ -31,7 +31,7 @@ Route: `/admin/payment-providers/dsk_bank`. Route name: `apps.dsk_bank.overview`
 
 This feature is split into 4 aspect pages:
 
-- [[dsk-bank-settings-fields]] — the Settings page layout; Test vs Live credential cards (Username, Password, API Version `2020`/`2022`, Currency); the two-card UI pattern that swaps with Mode; standard shared fields (Logo, Title, Amount range, Discount, Authorization mode).
+- [[dsk-bank-settings-fields]] — the Settings page layout; Test vs Live credential cards (Username, Password, API Version `2020`/`2022`, Currency); the two-card UI pattern that swaps with Mode; standard shared fields (Logo, Title, Amount range, Discount, Authorize payment).
 - [[dsk-bank-payment-lifecycle]] — purchase → redirect → mandatory 3DS → return → periodic sync; the `orderNumber = <internal_order_id>-<site_id>` ID format; DSK `orderStatus` → platform [[payment-status]] mapping; the return / webhook URL; provider-side error handling.
 - [[dsk-bank-authorize-capture]] — the two-phase Authorize + Capture (manual capture) flow; the 7-day DSK authorization window; Capture vs Cancel from the order details page; the `authorize_payment` plan gate.
 - [[dsk-bank-refund-currency]] — full and partial refund; multi-currency (BGN / EUR / USD / RON) terminal provisioning and on-the-fly conversion; the no-saved-cards / no-wallets limitations and the alternative providers.
@@ -50,8 +50,8 @@ The hub itself is navigation only — every concrete action lives on an aspect p
 
 This hub does not expose any fields directly. Field-level documentation lives per aspect:
 
-- **Mode, Test/Live Username, Password, API Version, Currency, Logo / Title / Description, Amount range, Discount, Authorization mode** → [[dsk-bank-settings-fields]].
-- **Authorization mode dropdown semantics (Auto vs Manual capture)** → [[dsk-bank-authorize-capture]].
+- **Mode, Test/Live Username, Password, API Version, Currency, Logo / Title / Description, Amount range, Discount, Authorize payment** → [[dsk-bank-settings-fields]].
+- **Authorize payment dropdown semantics (Disabled / Automatic / Manual capture)** → [[dsk-bank-authorize-capture]].
 
 ## Business rules
 

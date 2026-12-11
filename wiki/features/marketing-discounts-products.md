@@ -7,7 +7,7 @@ aliases: ["Discount products", "Fixed discount product list", "Product picker fo
 tags: [marketing, discounts, fixed, products, product-picker]
 plan_gates: ["discount_fixed"]
 created: 2026-05-23
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -46,7 +46,7 @@ What the merchant cannot do here:
 
 - Add a product already on this Fixed discount (validator rejects with *"Variant already exists in discount."*).
 - Set a fixed price above the variant's catalog price — rejected with *"Price must be at least 1 and less than <variant.price>"*, and the whole save fails. A price equal to the catalog price is accepted. See [[discounts-products-fields]].
-- Bulk-import prices — the modal is one product at a time; for mass-price changes, use the Products listing's price-import workflow.
+- Bulk-import prices — the modal is one product at a time; Fixed prices for many products go through the [[apps-google-sheets]] Discount column (one Fixed discount per sheet).
 
 ## Settings & fields
 

@@ -7,7 +7,7 @@ aliases: ["Cloudio translator", "Cloudio auto-translate", "Cloudio translation s
 tags: [apps, ai, cloudio, translation, multilang, plan-gated]
 plan_gates: ["cloudio_ai"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,7 +17,7 @@ source_count: 3
 
 ## Purpose
 
-The **Translator** skill (`translator`) auto-translates store content between languages. This page covers which languages it supports, how its per-character cost works, and the opt-in 8-hour auto-translate background job. The Translator is closely related to the [[apps-multilang]] app, which may consume this skill.
+The **Translator** skill (`translator`) translates product texts into another language. This page covers which languages it supports, how its per-character cost works, and the opt-in 8-hour auto-translate background job. The [[apps-multilang]] app does not use it: Multilang translates through Google's translation service, against its own translation quota ([[apps-multilang-main-translation-engine]]).
 
 ## Where to find it
 
@@ -41,9 +41,9 @@ The Translator uses the platform's **master locale list** to resolve the target 
 
 ## Business rules
 
-### Cost: 1 token per CHARACTER
+### Cost: counted in characters
 
-The Translator's token cost = **the number of characters in the source text** — not per word, and not per upstream GPT token. Example: a 1000-character product description translated into 5 languages = 5000 `cc_tokens`. The "characters" metric is easier for the merchant to reason about, but it means very long descriptions translated into many languages can rapidly consume the plan's monthly `cc_tokens` budget. See [[apps-cloudio-tokens-billing]].
+The Translator's token cost is counted from **the characters of the source text**, not words and not upstream GPT tokens. The name, SEO title, description, short description and SEO description count **3 tokens per character**; any other field counts 1. Example: a 1000-character description costs 3000 `cc_tokens` per translation. A translation is refused when its count is above the remaining balance. See [[apps-cloudio-tokens-billing]].
 
 ### Auto-translate is opt-in per skill setting
 
@@ -59,7 +59,8 @@ When the merchant's plan quota for the `cloudio_ai` feature is exhausted, auto-t
 
 ### Side effects
 
-- Translated content written back to the relevant entity's per-language fields.
+- The translated text is written over the product's own fields (name, descriptions, SEO fields). A product holds one text per field, so the translation replaces the original and is what shoppers see in that store.
+- When the name is translated, the product's URL handle is rebuilt from the new name.
 - `cc_tokens` deducted per successful translation (character-count based).
 - The repeatable auto-translate job created/destroyed as `auto_translate` is set/cleared.
 
@@ -73,7 +74,7 @@ Standard apps permission scope.
 - [[apps-cloudio-tokens-billing]] — per-character cost against the shared token pool.
 - [[apps-cloudio-execution-model]] — translate jobs run through the same lifecycle + quota gate.
 - [[apps-cloudio-skills-catalogue]] — the Translator's place in the skill catalogue.
-- [[apps-multilang]] — multi-language app that may drive Translator runs.
+- [[apps-multilang]] — multi-language app; it translates with its own engine and quota, not this skill.
 - [[settings-translations]] — UI-label translations (distinct from content translation).
 
 ## Open questions

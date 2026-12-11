@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Cart and checkout"
 route_name: cart.settings
 route_path: /admin/settings/cart
-aliases: ["Cart and checkout", "Checkout settings", "Cart settings", "Кошница", "Чекаут", "Поръчка"]
+aliases: ["Cart and checkout", "Checkout settings", "Cart settings", "Настройки на количка", "Кошница", "Чекаут", "Поръчка"]
 tags: [settings, cart, checkout, orders]
 plan_gates: ["abandoned_orders", "checkout"]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -19,14 +19,16 @@ The single admin screen where the merchant configures everything that happens be
 
 ## Where to find it
 
-Sidebar → Settings → **Cart and checkout**. Route: `/admin/settings/cart`. Breadcrumb: "Settings → Cart and checkout".
+Sidebar → Settings → **Cart and checkout** (Bulgarian "Настройки на количка"). Route: `/admin/settings/cart`. Breadcrumb: "Settings → Cart and checkout".
 
-The page is a single scrollable surface of **ten inline-editable boxes** (eleven when the GDPR app is not installed — the "Marketing and Terms of service" box appears only in that case). One global **Save** button in the page header POSTs the entire payload across every box in one request. There is no per-box partial save. Each box has an info-help panel on the right side with explanatory text.
+The page is a single scrollable surface of **ten inline-editable boxes** (eleven when the GDPR app is not installed — the "Marketing and Terms of service" box appears only in that case). One global **Save** button in the page header POSTs the entire payload across every box in one request. There is no per-box partial save. Each box has an info-help panel on the right side with explanatory text. For CloudCart staff only (for now), a first box, **Checkout**, switches the store to the new checkout; it saves on its own, without the page's Save button.
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 9 aspect pages, each scoped to one box (or one set of related boxes). The Assistant should drill into the aspect that matches the merchant's question.
+One aspect page per box (or set of related boxes):
 
+- [[settings-cart-checkout-switch]] — (CloudCart staff only for now) the **Checkout** box: old checkout, preview of the new checkout, or the new checkout for every buyer; preview address, domains still on the old checkout.
+- [[settings-cart-checkout-appearance]] — (CloudCart staff only for now) the new checkout's appearance editor at `/admin/settings/cart/appearance`: layouts, ready designs, palettes, colours, corners, logo, draft / publish, preview.
 - [[settings-cart-accounts-registration]] — Customer accounts verification, registered/guest mix, guest-to-member auto-conversion, registration-time address requirements, hide-prices-for-anonymous toggle.
 - [[settings-cart-abandoned-reminder]] — Abandoned-cart email pipeline; master switch, channel (only `email` active), 30/45/60/90/180-minute interval, the 3-minute sweep cadence, plan-gate skip rules.
 - [[settings-cart-payment-shipping-defaults]] — Default payment provider, default shipping type/provider, single-option auto-select, payment-method description toggle, the **separate** `manual_order_payments` list for admin-created orders.
@@ -55,6 +57,7 @@ See each aspect page. The full inventory of setting keys is grouped by box:
 | `miscellaneous` | [[settings-cart-ui-behavior]] |
 | `google_api_key` | [[settings-cart-google-maps]] |
 | `marketing` (GDPR off only) | [[settings-cart-marketing-consent]] |
+| `checkout` (CloudCart staff only for now) | [[settings-cart-checkout-switch]] |
 
 ## Business rules (cross-cutting only)
 
@@ -64,20 +67,20 @@ These rules apply across boxes; rules specific to one box live in that box's asp
 
 Saving the page flushes the platform settings cache. The next read everywhere in the system (admin and storefront) sees the new values immediately.
 
-### Cart settings save uses an attribute-by-attribute setter pattern
+### Unknown keys are dropped
 
-When the page POSTs the settings payload, the backend iterates each `<key, value>` pair and calls a corresponding `set<Key>` method on a settings formatter. Any key the merchant or client sends that doesn't have a matching setter is **silently dropped** — no validation error, no save. Typos in setting keys are swallowed.
+A setting key the save does not know is **silently dropped**: no error, nothing saved.
 
 ### Backend validation is permissive
 
-The backend the request validator only validates four fields:
+The save checks only four fields:
 
 - `product_threshold` (nullable, integer ≥ 0)
 - `checkout_customer_access` (required, one of `both`, `member`, `guest`)
 - `unconfirmed_accounts_restrict` (required, one of `none`, `checkout`)
 - `google_map_api_key` (nullable, max 50 chars; live-validated against Google's endpoint when non-empty)
 
-**Every other field on this page passes without server-side validation rules.** Min / max prices, cart quantities, etc., are not validated for type or range at save-time. The frontend converts empty values to `0`, but bad clients could send any string.
+**Every other field on this page passes without server-side validation rules.** Min / max prices, cart quantities, etc., are not validated for type or range at save-time. The page sends empty values as `0`.
 
 ### Numeric defaults on save
 
@@ -85,7 +88,7 @@ The save handler explicitly defaults the following numeric fields to `0` if empt
 
 ### "Hide" switches sometimes invert semantics
 
-Several switches use inverted semantics for code reasons — the UI label is positive (*"Show…"* / *"Require…"*) but storage is the opposite. See each aspect page for which switches behave this way. Complete cross-cutting list:
+Several switches use inverted semantics for code reasons — the UI label is positive (*"Show…"* / *"Require…"*) but storage is the opposite.
 
 | UI label | Setting key | UI ON stores | Aspect |
 |----------|-------------|--------------|--------|
@@ -94,8 +97,6 @@ Several switches use inverted semantics for code reasons — the UI label is pos
 | Show Google map in Office Delivery | `checkout_hide_office_map` | `false` (show) | [[settings-cart-google-maps]] |
 | Show Google Map in Locker Delivery | `checkout_hide_locker_map` | `false` (show) | [[settings-cart-google-maps]] |
 | Show "I accept marketing" checkbox | `hide_marketing` | `false` (show) | [[settings-cart-marketing-consent]] |
-
-A support agent looking at a raw API dump should mentally invert these five keys before reasoning about merchant intent.
 
 ### Conditional field visibility — `dependField` map
 
@@ -118,6 +119,7 @@ The Cart page has these UI-level `dependField` rules controlling sub-field visib
 - [[settings-invoicing]] — `invoicing_address` (BillingAddress vs ShippingAddress) decision also affects how invoices compute totals.
 - [[settings-statuses]] — `order_status_for_quantity_decrease` references the order/payment statuses defined there.
 - [[checkout-flow]] — the cross-feature concept page on the end-to-end checkout sequence.
+- [[checkout-v2]] — the new one-page checkout the **Checkout** box switches to.
 - [[cart]] — the merchant-visible cart entity.
 - [[order]] — the order entity created from a successful checkout.
 - [[discount-stacking]] — discount application logic that interacts with cart total caps.

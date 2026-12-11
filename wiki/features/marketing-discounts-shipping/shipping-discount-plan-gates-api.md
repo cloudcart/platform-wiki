@@ -7,7 +7,7 @@ aliases: ["Free shipping plan gates", "Shipping discount API", "Shipping discoun
 tags: [marketing, discounts, shipping, plan-gates, api, webhooks]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -64,9 +64,9 @@ Saving a discount record fires the same platform-wide [[settings-hooks]] events 
 |-------|------|---------|
 | `discount.created` | A shipping discount is created through the form, JSON-API v2 or GraphQL. | The Discount record. |
 | `discount.updated` | A shipping discount is edited and saved through the form, JSON-API v2 or GraphQL. | The updated Discount. |
-| `discount.deleted` | A shipping discount is deleted through JSON-API v2. | The deleted Discount's last state. |
+| `discount.deleted` | A shipping discount is deleted from the admin list, through JSON-API v2 or with `discountsBulkDelete`. | The deleted Discount's last state. |
 
-The `active` switch in the list, bulk status, list delete, `changeDiscountsStatus`, `discountsBulkDelete`, the expiry sweep and the uses recount send none.
+The `active` switch in the list, bulk status, `changeDiscountsStatus`, the expiry sweep and the uses recount send none.
 
 ### JSON-API v2 — REST endpoint
 
@@ -83,7 +83,7 @@ Resource: `Discount` (mutations: `createDiscount`, `updateDiscount`, `discountsB
 The admin form, JSON-API v2 and GraphQL have separate validation:
 
 - **Admin form:** a value on a free-shipping discount is refused with *"Type value must be empty"*, and the `force_save` field has to be sent, on or off.
-- **JSON-API v2 and GraphQL:** neither runs the admin form's checks. JSON-API v2 does not store the **Save the discount on your order** setting.
+- **JSON-API v2 and GraphQL:** neither runs the admin form's checks on the value. GraphQL takes the Orders-over threshold in whole units and refuses one of 0 or less ([[discounts-admin-graphql]]). JSON-API v2 does not store the **Save the discount on your order** setting.
 
 ### No audit-log row for discount writes
 

@@ -7,7 +7,7 @@ aliases: ["Credit note", "Credit memo", "Refund document", "Order credit note", 
 tags: [orders, credit-note, refund, pdf, invoicing, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 8
 ---
 # Credit note (per order)
@@ -16,25 +16,25 @@ source_count: 8
 
 The **credit note generation, download, and customer-send flow** for a single order. A credit note is the tax-document counterpart to an invoice — issued when an order is refunded or cancelled, it formally documents the merchant's reversal of charges for accounting and tax compliance. Required by tax law in most jurisdictions whenever a sale is reversed.
 
-The merchant issues a whole-order credit note from the **View credit note** dropdown on [[orders-details]]. Every credit note of the store, whole-order and return-issued, is also listed under **Orders → Credit notes** (`/admin/orders/credit-notes`). That item shows only while invoicing is on, and the list opens filtered to the last month (the filter can be cleared). The dropdown exposes up to three actions: **Create**, **Download**, and **Send to customer**. This hub gives the overview; each aspect below covers one slice in depth.
+Credit notes are issued per return, from the **Returns & exchanges** box (*Връщания и замени*) on [[orders-details]]; a whole-order credit note belongs to the order's **Full return** row (the order-level **View credit note** dropdown in the header was removed). Every credit note of the store, whole-order and return-issued, is also listed under **Orders → Credit notes** (`/admin/orders/credit-notes`). That item shows only while invoicing is on, and the list opens filtered to the last month (the filter can be cleared). Each return row offers **Issue credit note**, then **View credit note** and **Send credit note to the customer** ([[orders-credit-actions]]). This hub gives the overview; each aspect below covers one slice in depth.
 
 ## Where to find it
 
-From [[orders-details]] → action toolbar → **View credit note** button (icon `fa-file-alt`). Clicking it toggles a small hover-style dropdown (`.credit-note-dropdown`) anchored below the button: white background, 1 px grey border, 5 px radius, min-width 185 px. The button + dropdown appear only when the order is eligible (provider-gated) or a credit note already exists — see [[orders-credit-eligibility]].
+From [[orders-details]] → right-hand sidebar → **Returns & exchanges** box → the return's row ([[orders-details-returns]]). Cancelling or refunding an invoiced order records a **Full return** there; **Issue return** creates full or partial ones. Eligibility: [[orders-credit-eligibility]].
 
 A moderator needs the **Orders** box and the **Credit notes** list row to open the list; see [[settings-staff-permissions-tree]].
 
 ## What the merchant can do here
 
-- **Create credit note** — issues the credit note via the active Invoicing provider, consuming the next credit-note number. See [[orders-credit-actions]].
-- **Download credit note** — opens the rendered PDF in a new tab. See [[orders-credit-document]].
-- **Send credit note** — emails the PDF to the customer through the notification pipeline. See [[orders-credit-actions]] + [[orders-credit-send-quirks]].
+- **Issue credit note** (*Генерирай кредитно*) — issues the note for a received return of an invoiced order, consuming the next credit-note number, and emails it to the customer. See [[orders-credit-actions]].
+- **View credit note** — opens the rendered PDF in a new tab. See [[orders-credit-document]].
+- **Send credit note to the customer** — emails the PDF again through the notification pipeline. See [[orders-credit-actions]] + [[orders-credit-send-quirks]].
 
 What the merchant CANNOT do here:
 
-- Issue a credit note before the order is `cancelled` / `refunded` with an invoice already on it — see [[orders-credit-eligibility]].
+- Issue a credit note for an order with no invoice number, or for a return not yet received — see [[orders-credit-eligibility]].
 - Edit the credit note's content (line items, totals, reason) — all of it comes from the order's current state.
-- Issue a **partial-amount** credit note from this dropdown, or a second whole-order one — the order holds exactly one whole-order credit note. A partial credit note is issued on a **return** instead — see [[orders-credit-numbering]] and [[orders-returns-lifecycle]].
+- Issue a second whole-order credit note — the order holds exactly one. A partial credit note comes from a **Partial return** or **Refund an amount** — see [[orders-credit-numbering]] and [[orders-returns-lifecycle]].
 
 ## Settings & fields
 
@@ -49,7 +49,8 @@ For a **partial refund** this flow is not the answer: it can only credit the who
 
 ## Business rules
 
-- **Eligibility is provider-gated and strict** — the built-in provider requires `cancelled`/`refunded` status + an invoice number + invoicing enabled. See [[orders-credit-eligibility]].
+- **No plan feature** — issuing credit notes and the **Orders → Credit notes** list are not plan-gated; the `invoices` plan feature is not checked for either. The list follows the staff permission above.
+- **Eligibility** — every credit note needs an invoice number on the order; only the whole-order note (Full return) also needs the order `cancelled` or `refunded`. See [[orders-credit-eligibility]].
 - **One WHOLE-ORDER credit note per order** — the order carries a single `credit_number` / `credit_date`. Partial credit notes exist, but they live on the order's returns, not here. See [[orders-credit-numbering]].
 - **Issuing a credit note locks the order's status** — a cancelled / refunded order that carries a credit note or a return can no longer be moved back to a normal status. See [[orders-credit-numbering]].
 - **Send always emails, ignoring the order's `notify_customer` flag** — and has several UI quirks (always-green toast, silent no-op on ineligible orders). See [[orders-credit-send-quirks]].
@@ -60,8 +61,8 @@ For a **partial refund** this flow is not the answer: it can only credit the who
 
 This feature is split into 5 aspect pages. Drill into the one that matches the question rather than reading all five.
 
-- [[orders-credit-actions]] — the three dropdown actions (Create / Download / Send), button + dropdown UI, visibility-state matrix, no-modal inline AJAX flow, issue-and-send chain.
-- [[orders-credit-eligibility]] — provider-gated eligibility; the strict `cancelled`/`refunded` + invoice-number + `allow_invoicing` gate; external-app integration.
+- [[orders-credit-actions]] — Issue / View / Send in the Returns & exchanges box, their messages, notes issued under the old order-level flow.
+- [[orders-credit-eligibility]] — when Issue credit note shows and succeeds: invoice number, refund method, `cancelled`/`refunded` for the whole-order note only; external-app integration.
 - [[orders-credit-numbering]] — the separate credit-number series shared with partial returns; one whole-order `credit_number`/`credit_date`; permanence; the over-credit ceiling; the post-reversal status lock; the real partial-refund path.
 - [[orders-credit-document]] — the credit-note PDF (A4, watermark, print-only protection); the `credit_body` custom template; download filename; styling parity with the invoice.
 - [[orders-credit-send-quirks]] — Send bypasses `notify_customer`; always-success toast; silent no-op on ineligible orders; no rate-limit; async external-provider failures.
@@ -69,7 +70,7 @@ This feature is split into 5 aspect pages. Drill into the one that matches the q
 ## Related
 
 - [[invoicing-and-accounting]] — invoicing & accounting concept hub.
-- [[orders-details]] — parent page (the dropdown lives here).
+- [[orders-details-returns]] — the Returns & exchanges box where credit notes are issued.
 - [[orders-returns-lifecycle]] — the partial-credit-note path and the lock it puts on a later full reversal.
 - [[orders-returns]] — the unit price a return line carries onto its credit note.
 - [[orders-details-products]] — why an invoiced order can't simply be edited before crediting.
@@ -86,4 +87,4 @@ This feature is split into 5 aspect pages. Drill into the one that matches the q
 
 ## Open questions
 
-- Whether a merchant-facing "cancel credit note" button exists, or whether cancellation requires CloudCart support. See [[orders-credit-numbering]].
+_None._

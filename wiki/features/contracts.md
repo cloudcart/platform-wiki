@@ -7,7 +7,7 @@ aliases: ["Contracts", "LTA", "Long-term agreement", "LTA contract", "Догов
 tags: [base, details, contracts, plans, lta]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 # Contracts
@@ -57,7 +57,7 @@ No penalty invoice is raised for a contract that completes.
 
 Cancelling or expiring a contract also gives each item its own cycle and price back, so a later renewal does not bill the instalment.
 
-The daily expiry sweep selects by `next_billing_date`, not by `ends_at`: a contract that is Canceled and due, or anything else overdue by a month.
+The daily expiry sweep selects by `next_billing_date`, not by `ends_at`: a contract that is Canceled and due, or anything else overdue by a month. (A subscription outside a contract expires sooner: 10 days after its renewal date — see [[subscription-expiration]].)
 
 ### Penalty invoice
 

@@ -7,7 +7,7 @@ aliases: ["CSV Import", "Csv Import", "Bulk product import", "Spreadsheet import
 tags: [apps, imports, csv, products, plan-gated]
 plan_gates: ["csv_import"]
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 6
 ---
 
@@ -37,7 +37,7 @@ Used for:
 
 The integration uses modern Vue (CcDomain) and supports background processing for large files. Imports run asynchronously row-by-row; the merchant can leave the page and return to see results.
 
-The integration is **plan-gated** through the `csv_import` plan-feature mapping and ALSO inherits the merchant's per-plan **products numeric cap** — see [[apps-csv-import-plan-gates]].
+The import has no plan check of its own (the `csv_import` key only counts the products it created); it stops at the merchant's per-plan **products numeric cap** — see [[apps-csv-import-plan-gates]].
 
 > **No on/off control — this app has no "active / inactive" state.** Once it is installed it simply works; there is no Enable / Disable button and no "Activate application" switch on its screen. So *"the app is disabled"* is never the explanation for it not working — check its own settings, credentials, or plan access instead, and use **Uninstall** if the merchant genuinely wants it off.
 >

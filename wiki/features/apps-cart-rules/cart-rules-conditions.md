@@ -7,7 +7,7 @@ aliases: ["Cart rule conditions", "Cart rule triggers", "Cart rule filters", "Co
 tags: [apps, cart-rules, marketing, promotions, conditions, triggers]
 plan_gates: ["cart_rules_conditions"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -25,7 +25,7 @@ Triggers within a row are joined with **AND**. To express OR, use multiple rows 
 
 ## Where to find it
 
-Each row in the **rule editor** at `/admin/apps/cart-rules/rules/create` (or `/edit/{id}`) has a *Triggers* section. Click *Add condition* to add a row-trigger; the picker exposes the four parts above. Action-triggers (a different, narrower list) live inside the row's *Action* block — see [[cart-rules-actions]].
+Each row in the **rule editor** (new rule: `/admin/apps/cart-rules/rules/create/:type/:rule`; existing rule: `/admin/apps/cart-rules/rules/:id`) has a *Triggers* section. Click *Add additional condition* to add a row-trigger; the picker exposes the four parts above. Action-triggers (a different, narrower list) live inside the row's *Action* block — see [[cart-rules-actions]].
 
 ## Aspect pages
 
@@ -55,7 +55,7 @@ The sharpest trap is **quantity**:
 |---|---|---|
 | *"Buy **2 or more of a specific product**"* | **Product → `product_quantity`** (UI: *Продукт → Количество на продукта*), operator `gte`/`gt`, value `2` | the units of **that product**, its variant lines added together |
 | *"Cart has **5+ items total**" (any products)* | **Cart → `cart_quantity`** (UI: cart quantity) | the **sum of every line's quantity** — cart-wide |
-| *"Cart has **3+ different products**"* | **Cart → `cart_products_count`** (UI: *Количка → Брой продукти в количката*) | the number of **distinct product lines** — cart-wide |
+| *"Cart has **3+ different products**"* | **Cart → `cart_products_count`** (UI: *Количка → Брой продукти в количката*) | the number of **different products** — cart-wide; variants of one product count once |
 
 So *"buy 2 of product X"* is **Product → `product_quantity` ≥ 2**, usually paired with a condition selecting product X or its category; `cart_quantity` / `cart_products_count` alone fire for any cart with 2 units / 2 products. The same split applies to value: `product_amount` / `product_line_amount` = one line; `cart_amount` = the cart (see *Business rules* for condition order).
 
@@ -74,6 +74,7 @@ When a row has several **product-level** triggers, they are evaluated against th
 - **AND across triggers within a row.** All triggers in the row must match for its action to fire.
 - **OR across rows of the same rule** is not what it looks like — multi-row rules are an OR-fallback ladder where only ONE row fires per rule. See [[cart-rules-stacking]] for the reverse-evaluation rule.
 - **Cart-side values match the POST-DISCOUNT amount.** Each line's amount is taken after [[marketing-discounts]] apply, so *"cart_amount > 100"* tests the discounted total, not the catalog total.
+- **Every cart line is counted except gift cards and wallet top-ups.** A product added by a [[apps-up-cross-sell|Cross-Sell]] offer, a free gift included, is matched by its vendor, category or tag and counts in quantities and product counts like any other line; its amount is taken after its discount.
 - **Deleted records silently disappear from record-set triggers** — see [[cart-rules-known-issues]] for the orphan-reference behaviour (especially dangerous for `not_in`).
 
 ## Related

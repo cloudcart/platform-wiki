@@ -3,7 +3,7 @@ type: entity
 aliases: ["Campaign email template", "Saved template", "Email design", "Email layout", "Unlayer editor", "Predefined template", "Шаблон за кампания"]
 tags: [marketing, email, templates, campaigns, unlayer, entity]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -42,6 +42,8 @@ A campaign template is distinct from a CloudCart **predefined Campaign** ([[mark
 | **Predefined-template flag** | Set internally when CloudCart staff curate the catalog | When edited via the `{predefined}` URL param, the template saves to `predefined.data.templates` instead of the merchant's `campaign_action_templates` table. Merchants never see this flow — it's an internal authoring path for the curated catalog. |
 
 Campaign templates are stored in `campaign_action_templates` (or, for saved layouts, in the merchant's saved-templates table). Predefined templates ship as seeded data inside `predefined` rows.
+
+**Codes typed as text.** Text typed into the body is sent as written; only `{$...}` placeholders are replaced ([[email-template-variables]]). A discount code typed as plain text therefore reaches every recipient as the same text, and works when the customer enters it at checkout, under that code's own rules (validity, usage limits, conditions — [[marketing-discounts-codes]]). To give each recipient a link that applies the code, or a code of their own, use the `{$discount_code:CODE}` / `{$dynamic_discount_code}` placeholders.
 
 ### Validation enforced on save
 

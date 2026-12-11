@@ -7,7 +7,7 @@ aliases: ["Abandoned checkouts rate", "Abandoned checkout", "Checkout abandonmen
 tags: [analytics, ccanalytics, cart, abandoned-checkout]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 9
 ---
 # Abandoned checkouts rate
@@ -115,7 +115,7 @@ The platform aggregates anonymised abandoned-checkout rates per industry and sho
 
 ### Rate can exceed 100%
 
-This box shares its data source with [[analytics-abandoned-carts]] and [[analytics-cart-conversion-funnel]] but exposes a different ratio (abandoned carts use `(unique − uniqueCheckout) / unique`). Because checkout-start and add-to-cart are independent events, a restored cart can produce a checkout start without a same-period add-to-cart, so over very short ranges `uniqueCheckout` can exceed `unique` and the percentage can land outside 0–100%; the formatter does not clamp.
+This box shares its data source with [[analytics-abandoned-carts]] and [[analytics-cart-conversion-funnel]] but exposes a different ratio (abandoned carts: `100 − round(checkout / cart × 100, 2)`, see [[analytics-abandoned-carts]]). Because checkout-start and add-to-cart are independent events, a restored cart can produce a checkout start without a same-period add-to-cart, so over very short ranges `uniqueCheckout` can exceed `unique` and the percentage can land outside 0–100%; the formatter does not clamp.
 
 ## Related
 

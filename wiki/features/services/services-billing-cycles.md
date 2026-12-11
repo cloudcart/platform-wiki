@@ -7,7 +7,7 @@ aliases: ["Services billing cycles", "Service billing period", "Services VAT", "
 tags: [services, billing, subscriptions, vat, currency]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -38,7 +38,7 @@ Nothing directly — billing cycle and currency are properties of the catalog ro
 
 | `billing_cycle` | Displayed label | Behaviour |
 |-----------------|-----------------|-----------|
-| `null` | `once` | Paid for once, no recurring charge. Typical for migration jobs, one-off design work, hosting setup. Does NOT become a recurring [[subscriptions]] row. |
+| `null` | `once` | Paid for once, no recurring charge. Typical for migration jobs, one-off design work, hosting setup. Listed in [[subscriptions]] as a one-time row that never renews. |
 | `1` | `month` | Charged once at purchase, then renewed monthly on the same calendar day until cancelled. Joins [[subscriptions]]. |
 | `12` | `year` | Charged once at purchase, then annually. Joins [[subscriptions]]. |
 | `24` | `2years` | Charged once at purchase, then every 2 years. Joins [[subscriptions]]. |
@@ -63,7 +63,7 @@ If a merchant's currency does not match the service's currency, the figure on th
 
 A service with `billing_cycle = 1` / `12` / `24` becomes a recurring `SiteSubscription` after Pay Now — it appears in [[subscriptions]] with its next-billing date and a Cancel control. The merchant can cancel future renewals there.
 
-A service with `billing_cycle = null` (one-off) creates a single `SiteSubscription` record at Pay Now time (mode = `create`), but does NOT recur. The invoice is issued, the card is charged once, and the service is considered "delivered" once paid. There is NO in-app Cancel UI for a one-off after Pay Now — refunds / cancellations require CloudCart support (see [[services-known-gaps]]).
+A service with `billing_cycle = null` (one-off) creates a single subscription record at Pay Now time, shown in [[subscriptions]] as a one-time row with no Cancel or Renew button, and does NOT recur. The invoice is issued, the card is charged once, and the service is considered "delivered" once paid. There is NO in-app Cancel UI for a one-off after Pay Now — refunds / cancellations require CloudCart support (see [[services-known-gaps]]).
 
 ### VAT is computed and added at INVOICE time, NOT shown on catalog
 

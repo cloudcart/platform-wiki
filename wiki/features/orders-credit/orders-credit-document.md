@@ -3,12 +3,12 @@ type: feature
 nav_path: "Orders → Order details → Credit note → Document"
 route_name: admin.order.credit.action
 route_path: /admin/orders/credit/action/:order_id
-aliases: ["Credit note PDF", "Credit note document", "Credit note template", "credit_body", "Credit note styling", "Credit note filename"]
+aliases: ["Credit note PDF", "Credit note document", "Credit note template", "credit_body", "Credit note styling", "Credit note filename", "Credit note tax base", "Данъчна основа"]
 tags: [orders, credit-note, refund, pdf, invoicing, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
-source_count: 7
+updated: 2026-12-11
+source_count: 8
 ---
 # Credit note — the PDF document
 
@@ -20,7 +20,7 @@ The rendered credit-note **PDF** — its template, layout, watermark, protection
 
 ## Where to find it
 
-The PDF is produced when the merchant clicks **Download** or **Send** in the View credit note dropdown on [[orders-details]] (see [[orders-credit-actions]]). The template that renders it is configured under [[settings-invoicing]] (see [[settings-invoicing-credit-note]]). There is no separate preview screen.
+The PDF is produced when the merchant opens it with **View credit note** or it is emailed, from the **Returns & exchanges** box on [[orders-details]] (see [[orders-credit-actions]]). The template that renders it is configured under [[settings-invoicing]] (see [[settings-invoicing-credit-note]]). There is no separate preview screen.
 
 ## What the merchant can do here
 
@@ -38,6 +38,10 @@ Rendered as a Smarty PDF. The sub-template includes:
 - Line items being credited.
 - Credit totals block.
 - VAT-exemption reason text (same as the invoice template).
+
+### Totals: subtotal and tax base
+
+The totals name the tax base exactly as the invoice does: when a discount sits between the subtotal and the VAT, the subtotal reads *Междинна сума* and a **bold** *Данъчна основа* row comes before the VAT; with several VAT rates, one *Данъчна основа <rate>%* row per rate follows. Without a discount on a VAT document, the subtotal row itself reads *Данъчна основа*. The credit note of a return always prints the separate *Данъчна основа* row before the VAT, because the return's lines carry VAT: its tax base is the return's total less its VAT. Full description: [[orders-invoice-single-rendering]].
 
 ### Custom template via `credit_body`
 

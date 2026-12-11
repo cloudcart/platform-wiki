@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Details → Shipping"
 route_name: admin.orders.details
 route_path: /admin/orders/details/:order_id
-aliases: ["Order shipping row", "Shipping action row", "Order fulfillment row", "Waybill", "Generate waybill", "Fulfill products", "Подготви за изпращане", "Mark as unfulfilled", "Маркирай като неизпратена", "Change provider after waybill", "Print label", "Insurance request", "Change side", "Shipping Hours expected delivery"]
+aliases: ["Order shipping row", "Shipping action row", "Order fulfillment row", "Waybill", "Generate waybill", "Fulfill products", "Подготви за изпращане", "Mark as unfulfilled", "Маркирай като неизпратена", "Change provider after waybill", "Print label", "Shipping Hours expected delivery", "Доставка"]
 tags: [orders, order-details, shipping, fulfillment, waybill, courier]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -17,19 +17,20 @@ source_count: 5
 
 ## Purpose
 
-The **Shipping action row** in the main column of the order details page — surfaces the shipping provider, the **Fulfill products** button that generates the waybill (or, for a shipping method without a courier integration, records the dispatch manually), the **Print** action for the printed label, **Mark as unfulfilled**, change-side and insurance actions for couriers that support them, the per-line fulfilment badges, and the expected-delivery picker (for the Shipping Hours app). Courier-specific app rows (Glovo shop, Store Locations geo-zone) layer additional read-only metadata here.
+The **Shipping action row** in the main column of the order details page — surfaces the shipping provider, the **Fulfill products** button that generates the waybill (or, for a shipping method without a courier integration, records the dispatch manually), the **Print** action for the printed label, **Mark as unfulfilled**, the tracking number, the per-line fulfilment badges, and the expected-delivery picker (for the Shipping Hours app). Courier-specific app rows (Glovo shop, Store Locations geo-zone) layer additional read-only metadata here.
 
-This page documents the SECTION as it appears on order details. The full waybill flow + per-courier field catalogue is on [[orders-shipping-waybill]].
+The full waybill flow + per-courier field catalogue is on [[orders-shipping-waybill]].
 
 ## Where to find it
 
-Main column of `/admin/orders/details/<order_id>`, below the **Payment** row. It is hidden entirely for digital-only orders, and replaced by a warning when the shipping address is incomplete. **A draft order has no shipping (or payment) buttons** — they appear only once the draft is committed.
+Main column of `/admin/orders/details/<order_id>`, below the **Payment** row. It is hidden entirely for digital-only orders, and replaced by a warning when the shipping address is incomplete (wording and what counts as incomplete: [[orders-details-shipping-fulfill]]). On a draft order the shipping-method dropdown is there (it is how the courier is chosen for the draft) but the buttons are not; they appear once the draft is committed.
 
 ## Aspect pages
 
 - [[orders-details-shipping-fulfill]] — the **Fulfill products** button: when it shows, the courier vs manual flow, the BGN→EUR waybill error, what hides it.
 - [[orders-details-shipping-fulfilment-state]] — per-line fulfilment badges, the popover, how cancellation and fulfilment affect the status badge and **Mark as completed**.
-- [[orders-details-shipping-provider-change]] — what **Change provider** does to quote, totals, address and payer side; the multi-currency shipping amount.
+- [[orders-details-shipping-provider-change]] — what **Change provider** does to quote, totals, address and payer side.
+- [[orders-details-shipping-price]] — where the shipping price is shown, what recalculates it, the padlock that keeps it; no field to type a shipping amount and no "Recalculate shipping" button.
 
 ## What the merchant can do here
 
@@ -42,7 +43,7 @@ There is no separate "Fulfillment row". Everything to do with dispatch lives in 
 - **Print** — the label PDF, shown once a waybill exists and the order is fulfilled.
 - **Mark as unfulfilled** (**Маркирай като неизпратена**) — the un-fulfil path (see below), shown only once the order IS fulfilled.
 - For Econt, a yellow box **"Съобщение от Еконт: …"** with the warning Econt returned with the waybill ([[econt-waybill-save]]).
-- Per-courier secondary buttons: **Change side** (receiver-pays vs sender-pays), **Request insurance**.
+- The row itself has no payer or insurance button and does not show the order's shipping price. The payer (**Платец**) is changed inside the courier's waybill form ([[waybill-payer-side]]), insurance is a field of a courier's waybill form (the manual dispatch form has none), and the shipping price is in the totals ([[orders-details-shipping-price]]).
 - Tracking number (plus the return waybill number, when one exists).
 - Situational messages instead of the button: out-of-stock, outstanding card authorisation, or an open return (see below).
 
@@ -71,7 +72,7 @@ When specific apps are installed and active, additional read-only or read-and-ac
 
 ## Settings & fields
 
-The Shipping row reads from the order's shipping snapshot (provider + waybill tracking number + per-courier metadata). Provider capability flags decide which secondary buttons render (change-side, insurance, print).
+The Shipping row reads from the order's shipping snapshot (provider + waybill tracking number + per-courier metadata). **Print** shows once the order has a label to print.
 
 The **Change provider** dropdown is gated by [[settings-shipping]] (installed + enabled couriers for the store).
 
@@ -79,7 +80,8 @@ The **Change provider** dropdown is gated by [[settings-shipping]] (installed + 
 
 - What hides **Fulfill products** (an open return, insufficient stock, an outstanding authorisation) — [[orders-details-shipping-fulfill]].
 - Per-line fulfilment badges, the read-only popover, cancellation reversing fulfilment, the **Fulfilled** badge and **Mark as completed** — [[orders-details-shipping-fulfilment-state]].
-- What changing the shipping method does, and the converted / original shipping amount — [[orders-details-shipping-provider-change]].
+- What changing the shipping method does — [[orders-details-shipping-provider-change]].
+- What recalculates the shipping price and what the padlock keeps — [[orders-details-shipping-price]].
 
 ### Waybill side effects
 
@@ -96,11 +98,9 @@ A successful waybill stores the courier's number and marks the order fulfilled; 
 - [[apps-shipping-hours]] — expected-delivery date / time picker.
 - [[apps-store-locations]] — geo-zone label on the row.
 - [[apps-glovo]] — Glovo shop label on the row.
-- [[inventory-oversell]] — why `quantity_enough` gates the Fulfill-products button.
 - [[orders-details-returns]] — the open-return block on Fulfill products.
 - [[orders-details-header]] — the "Fulfilled" status badge.
 - [[fulfillment-and-warehouse]] — the fulfilment model + apps that do per-line dispatch.
-- [[orders-details-actions]] — Convert-to-EUR sidebar button (used before BGN waybill).
 
 ## Open questions
 

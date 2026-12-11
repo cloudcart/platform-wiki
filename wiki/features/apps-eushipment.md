@@ -3,12 +3,12 @@ type: feature
 nav_path: "Apps → EuShipment"
 route_name: apps.eushipment.overview
 route_path: /admin/shipping/eushipment
-aliases: ["EuShipment", "EU Shipment", "EuShipment EU", "no enable disable button", "app has no active toggle"]
+aliases: ["EuShipment", "EU Shipment", "EuShipment EU", "no enable disable button", "app has no active toggle", "The courier chosen for this order is no longer installed in EuShipment", "EuShipment waybill weight", "EuShipment COD"]
 tags: [apps, shipping, b2b, europe, omniship, aggregator]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-08-06
-source_count: 7
+updated: 2026-12-11
+source_count: 8
 ---
 # EuShipment
 
@@ -75,22 +75,24 @@ In [[orders-address-edit]] the integration string `eushipment_<id>` is parsed to
 
 Quote → waybill → tracking via [[orders-shipping-waybill]], with the EuShipment `external_id` carried through.
 
+## Waybills
+
+- **Weight.** The waybill form and bulk printing ([[apps-bulk-print-waybills]]) start from the order's own total weight, which counts the courier's default weight for products without one. Only an order with no weight is weighed from its products.
+- **Cash on delivery.** For a courier whose contract offers COD, the form's cash-on-delivery checkbox decides: unticked means no COD. For a courier without a COD option on the form, the order's payment decides: a cash-on-delivery order collects the goods when the receiver pays the shipping (the shipping is then added on top), else the whole order total. A paid or completed order collects nothing. Bulk printing sends the values the form would pre-fill.
+- **A courier no longer installed.** When the courier chosen for the order has been removed from EuShipment, the waybill is refused with *"The courier chosen for this order is no longer installed in EuShipment. Choose the order's delivery again."* / *"Куриерът, избран за доставка на поръчката, вече не е инсталиран в EuShipment. Изберете отново доставката на поръчката."* Changing the delivery: [[orders-address-edit]].
+
+## Offices and lockers
+
+Each installed courier's offices and lockers are synced from EuShipment once a day ([[shipping-provider-mech-pickup-points-stale]]). A headless checkout on the Storefront API ([[headless-storefront-api]]) lists them for the courier chosen in the cart, as the classic checkout does.
+
 ## Per-channel delivery pricing
 
-EuShipment delivers to **address**, to **office** and to **locker** — each of its **3** delivery channels (to **address**, to **office** and to **locker**) is a separate rate card with its own enable toggle (`to_address` / `to_office` / `to_locker`) and a **Delivery price calculation** type. When the merchant picks a type, the rate card reveals these fields:
-
-- `calculator` — the real-time EuShipment quote; **no extra field** of its own.
-- `calculator_fixed` — the EuShipment quote **plus a fixed fee** you enter in the **Parcel processing Fee** field (`fixed_price_<channel>`).
-- `free` — the EuShipment quote, but **free above a threshold** you set in **Minimum Order Value for Free Delivery** (`free_shipping_total_<channel>`); below it the customer pays the quote.
-- `fixed_price` — a **Fixed value by price** rate table: rows keyed by **cart subtotal** (`from` / `to` / `amount`); the courier quote is ignored.
-- `fixed_weight` — a **Fixed value by weight** rate table: rows keyed by **total weight**.
-- `price_and_weight` — a combined table keyed by **both cart subtotal and weight**.
-
-The calculator-based types also expose an optional **Fallback price** rate table, used only when the live quote can't return a price; the `fixed_*` types need no fallback (their table **is** the price). **Every** type also adds a **per-category** sub-table ("Set different pricing conditions for products in category/ies") for charging chosen categories differently. Full field mechanics + rate-row semantics: [[shipping-calc-rate-card-fields]] and [[shipping-calc-rate-models]].
+Each installed courier has three channel rate cards (to **address**, **office**, **locker**), each with one of six **Delivery price calculation** types: three on EuShipment's live quote, three on the merchant's own rate table. The types, the calculator modal and the fallback price: [[apps-eushipment-pricing-modes]]; field mechanics: [[shipping-calc-rate-card-fields]].
 
 ## Related
 
-- [[shipping-calc-rate-models]] — rate-table semantics: when a method uses a from/to rate table (по тегло / по цена), an **empty upper bound (`до` / `to`) means no upper limit — the bracket runs to infinity** (both bounds inclusive). A blank top row is intended, not invalid, and never hides the method at checkout.
+- [[shipping-calc-rate-models]] — rate-table semantics; an empty upper bound (`до` / `to`) means no upper limit.
+- [[apps-bulk-print-waybills]] — bulk waybills, which fill EuShipment's form values.
 - [[apps]] — App Store.
 - [[apps-sendcloud]] — sister European multi-carrier alternative for parcels.
 - [[shipping]] — shipping landing.

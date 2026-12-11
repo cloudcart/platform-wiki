@@ -7,8 +7,8 @@ aliases: ["Merchant billing lifecycle", "How merchant subscription works", "Subs
 tags: [billing, subscription, plan, lifecycle, concepts]
 plan_gates: []
 created: 2026-06-06
-updated: 2026-11-09
-source_count: 4
+updated: 2026-12-11
+source_count: 5
 ---
 
 # Merchant subscription lifecycle (hub)
@@ -21,22 +21,24 @@ A "subscription" on the merchant's CloudCart account is any paid recurring item 
 
 ## Sub-pages (in this cluster)
 
-This concept is split into 8 aspect pages. The Assistant should drill into the aspect that matches the question, not read every page.
+This concept is split into 10 aspect pages; open the one that matches the question.
 
 - [[subscription-states]] — the four merchant-visible states (Active / Past due / Canceled / Expired) + the `Once` one-time variant, and the daily jobs that drive transitions between them.
-- [[subscription-renewal-retry]] — the 5-attempt retry schedule with 2 / 3 / 4 / 5 day waits, the `subscription.upcoming.payment` webhook fired 7 days ahead, and the manual **Renew** button on [[subscriptions]].
-- [[subscription-expiration]] — the 1-month grace after a failed renewal, the daily `expire:subscriptions` sweep, the [[expired-subscription]] takeover for plan subscriptions, and the 3-month / 6-month long-term destroy ladders.
-- [[subscription-cancellation]] — the "soft" Cancel button on [[subscriptions]], the per-type side effects at `next_billing_date`, free reactivation via `canActivate`, and LTA-contract / unpaid-turnover rejections.
+- [[subscription-renewal-retry]] — the 3-attempt retry schedule (days 0, 3 and 7 after the renewal date), the `subscription.upcoming.payment` webhook fired 7 days ahead, and the manual **Renew** button on [[subscriptions]].
+- [[subscription-expiration]] — the 10-day grace after a failed renewal (1 month for long-term contracts), the daily `expire:subscriptions` sweep, the [[expired-subscription]] takeover for plan subscriptions, and the 3-month / 6-month long-term destroy ladders.
+- [[subscription-cancellation]] — the "soft" Cancel button on [[subscriptions]], the per-type side effects at `next_billing_date`, free reactivation via `canActivate`, and the LTA-contract / unfinished-plan-change rejections.
+- [[subscription-plan-change-credit]] — changing plan or billing cycle mid-period: the credit for unused days, the amount charged, the new renewal date, extra days, a worked example.
+- [[subscription-plan-turnover]] — the 6-month revenue limit of a plan: warning e-mails with upgrade codes at 80% / 90%, the automatic move to the higher plan at 110% without a charge, and the refusal to buy an outgrown plan.
 - [[subscription-feature-packs]] — in-product feature-pack purchases that STACK on top of the plan, when to recommend a pack vs a plan upgrade, and pack survival across plan switches.
-- [[subscription-payment-methods]] — the saved card on file (exactly ONE card per account), the Stripe vs Braintree gateway split, 3D Secure rules, iCard for SEPA / iDEAL, and manual bank transfer for invoiced merchants.
+- [[subscription-payment-methods]] — the saved card on file (exactly ONE card per account), the Stripe vs Braintree gateway split, 3D Secure rules, card-only payment in the admin, and bank transfer for long-term contracts.
 - [[subscription-invoices]] — auto-generated invoice PDFs after every successful renewal, the merchant's *Invoices* dropdown entry vs the *Billing* transaction history, and recipient-language behaviour.
 - [[subscription-support-flow]] — where the merchant self-serves: profile-dropdown entries (owner-only), `/admin/details/subscriptions`, `/admin/details/billing`, `/admin/plans`, `/admin/plan-features`, and the 12-question support-agent cheat sheet.
 
 ## Scope
 
-What this covers (across the 8 sub-pages):
+What this covers:
 
-- The merchant-facing answers to the 12 most-asked subscription questions (Where do I see my subscription? How do I upgrade my plan? How do I add a feature pack? Where are my invoices? What happens if my card fails? How do I cancel?, etc.).
+- The merchant-facing answers to the 12 most-asked subscription questions (listed on [[subscription-support-flow]]).
 - Cross-references to the screen-level pages ([[subscriptions]], [[plans]], [[plans-purchase]], [[billing-cards]], [[billing-invoicing]], [[details-billing]], [[expired-subscription]], etc.).
 - Merchant-facing terminology (button labels, exact URLs, exact error message strings).
 
@@ -46,18 +48,17 @@ What it does NOT cover:
 - The Plan-vs-Feature-pack decision logic — see [[plan-vs-feature-pack]].
 - The Plan-gates / paywall engine — see [[plan-gates]].
 - The Plan entity (catalog definition) — see [[plan]].
-- The customer-side subscriptions on the storefront (Membership app) — that's [[orders-subscriptions]], a separate concept (the merchant's customers' subscriptions for accessing membership content; nothing to do with the merchant's bill to CloudCart).
 
 ## Contrasts
 
 - **CloudCart subscriptions vs storefront subscriptions** — CloudCart subscriptions are what the merchant pays CloudCart for (the surfaces this hub covers). [[orders-subscriptions]] is what the merchant's CUSTOMERS pay the merchant for (e.g., a monthly subscription box). Two entirely separate billing relationships.
 - **Plan upgrade vs feature pack purchase** — a plan upgrade moves the merchant to a higher tier and unlocks MANY features; a feature pack adds quota to ONE feature on the current tier. See [[subscription-feature-packs]] for the stacking rules and [[plan-vs-feature-pack]] for the recommendation logic.
-- **"Cancel" is soft, not immediate** — clicking Cancel on a subscription stops auto-renewal but the merchant keeps access until `next_billing_date`. No proration / refund of the unused portion. See [[subscription-cancellation]].
-- **Past due vs Expired** — Past due means a renewal charge failed but the merchant still has the option to Renew. Expired means the 1-month grace ran out and (for plan subscriptions) the [[expired-subscription]] takeover is active. See [[subscription-states]] + [[subscription-expiration]].
+- **"Cancel" is soft, not immediate** — clicking Cancel on a subscription stops auto-renewal but the merchant keeps access until `next_billing_date`. No refund of the unused portion. See [[subscription-cancellation]].
+- **Past due vs Expired** — Past due means a renewal charge failed but the merchant still has the option to Renew. Expired means the 10-day grace after the renewal date ran out. For plan subscriptions the [[expired-subscription]] takeover is active from Past due on. See [[subscription-states]] + [[subscription-expiration]].
 
 ## Where it applies
 
-Every paid recurring item on the merchant's CloudCart account uses this lifecycle. The merchant self-serves via the **top-right profile avatar dropdown** (owner-only) → *My subscriptions / Choose plan / Billing / Cards / Invoices / Offers* — see [[subscription-support-flow]] for the complete navigation cheat sheet and per-screen ownership.
+Every paid recurring item on the merchant's CloudCart account uses this lifecycle. The merchant self-serves via the **profile menu** at the bottom of the left menu (owner-only) → *My subscriptions / Choose plan / Billing / Cards / Invoices / Offers* — see [[subscription-support-flow]] for the complete navigation cheat sheet and per-screen ownership.
 
 ## Related
 
@@ -76,7 +77,7 @@ Every paid recurring item on the merchant's CloudCart account uses this lifecycl
 ### Plan catalog / purchase
 - [[plans]] — the plan picker / catalog.
 - [[plan-details]] — per-plan side panel with billing-cycle + recommended add-ons.
-- [[plans-purchase]] — the per-plan purchase flow (legacy Smarty + modern Vue Checkout).
+- [[plans-purchase]] — the per-plan purchase flow and the admin checkout at `/admin/checkout`.
 - [[plan]] — Plan area hub page.
 
 ### Add-ons (the four non-plan subscription types)
@@ -106,5 +107,4 @@ Every paid recurring item on the merchant's CloudCart account uses this lifecycl
 
 ## Open Questions
 
-- ⏸️ **Per-attempt failure email content.** The daily renewal pipeline fires the `SubscriptionRenew` event on failure but does NOT send a built-in CloudCart per-attempt-failure email to the merchant; the failure surfaces via the webhook system (`subscription.renew` with `failed_attempts > 0`) and through the site event log. Merchants who haven't configured failure alerts may only learn of the failure when they hit the [[expired-subscription]] takeover. (verify whether a built-in failure email exists in the modern notification stack)
 - ⏸️ **Reseller payout flow** is largely deactivated in the current code path. Resellers who onboard sub-merchants today receive credits via different mechanisms; the per-renewal commission pipeline is not actively used. (verify current reseller payout path)

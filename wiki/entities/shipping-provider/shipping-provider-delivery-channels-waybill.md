@@ -1,10 +1,10 @@
 ---
 type: entity
 nav_path: "Entity → Shipping Provider → Delivery channels & waybill"
-aliases: ["Shipping provider delivery channels", "To address", "To office", "To locker", "Pickup point selection", "Office locker picker", "Waybill generation", "Bill of Lading", "AWB", "Shipping label", "Multi-package shipment", "Split shipment", "Shipping status tracking", "Webhook vs poll tracking"]
-tags: [entity, shipping, couriers, providers, delivery-channels, waybill, awb, tracking, webhooks]
+aliases: ["Shipping provider delivery channels", "To address", "To office", "To locker", "Pickup point selection", "Office locker picker", "Waybill generation", "Bill of Lading", "AWB", "Shipping label", "Multi-package shipment", "Split shipment", "Shipping status tracking"]
+tags: [entity, shipping, couriers, providers, delivery-channels, waybill, awb, tracking]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -22,7 +22,6 @@ A Shipping Provider exposes the customer to one or more **delivery channels** at
 - **Pickup point** / **Office / locker picker** — the per-channel sub-selector.
 - **Waybill** / **Bill of Lading** / **AWB** / **Shipping label** — the post-payment fulfilment document.
 - **Multi-package shipment** / **Split shipment** — when one order needs multiple parcels.
-- **Webhook vs poll tracking** — how status updates reach CloudCart.
 
 ## Key Attributes
 
@@ -40,7 +39,7 @@ Each channel may have a different price. The customer picks one at checkout. **B
 
 ### Pickup-point selection at checkout
 
-When the customer picks a delivery channel that requires a specific pickup point (to office or to locker), the storefront's office / locker picker calls the carrier's offices API and shows nearby pickup locations with addresses + working hours. The customer picks one; the chosen pickup point is stored on the cart.
+When the customer picks a delivery channel that requires a specific pickup point (to office or to locker), the storefront's office / locker picker searches the platform's daily-synced copy of the carrier's offices and lockers and shows nearby pickup locations with addresses + working hours. The customer picks one; the chosen pickup point is stored on the cart.
 
 Each carrier offers different network coverage:
 
@@ -61,22 +60,13 @@ After the order is paid, the merchant generates a waybill (also called Bill of L
 - COD amount + insurance (see [[shipping-provider-cod]]).
 - Additional services (signature-required, fragile, etc.).
 
-The carrier returns a tracking number; the platform stores it on the order and surfaces it in [[orders-details]] + the customer's order-confirmation page. The order's [[shipping-status]] flips to `fulfilled` (or the carrier's equivalent). The merchant prints the label (PDF / ZPL) and attaches it to the parcel.
+The carrier returns a tracking number; the platform stores it on the order and surfaces it in [[orders-details]] + the customer's order-confirmation page. The same save sets the order's [[shipping-status]] to `fulfilled` — every courier integration does this ([[shipping-status-lifecycle]]). The merchant prints the label (PDF / ZPL) and attaches it to the parcel.
 
 Some carriers offer **"return waybills"** for customer-initiated returns — managed under each carrier's app sub-page.
 
-### Status tracking — carrier webhooks update shipping status
+### After the waybill — courier tracking
 
-After waybill generation, the carrier's API can push status updates back to CloudCart at key delivery events: picked up, in transit, out for delivery, delivered, failed / returned. Each update flips the order's [[shipping-status]] enum. [[settings-statuses]] Shipping tab lets the merchant rename labels and toggle customer-notification emails per status.
-
-For carriers without webhooks, the platform polls the carrier's tracking API on a periodic schedule.
-
-### Webhook vs poll tracking is mixed across providers
-
-- **Webhook-driven** (carrier pushes status events to CloudCart's callback URL): **Econt, Speedy, DHL, DPD**.
-- **Poll-based** (CloudCart queries the carrier's tracking API on a schedule): **BoxNow, Cargus, Sameday, Fan Courier**.
-
-The merchant doesn't see the distinction in the admin panel — tracking events show up the same way regardless. For poll-based carriers there can be a longer delay between the carrier-side event and the CloudCart-side status flip.
+The parcel's later progress (picked up, in transit, delivered, returned) is the courier's own tracking status. Where an integration keeps it, it is shown in that integration's shipments list (for example [[econt-shipments]]); it does not change the order's [[shipping-status]], which has only `not_fulfilled` and `fulfilled`. Glovo (ODR), Wolt Drive and GLS report the delivery back and can update the order through their delivered-order switches ([[shipping-provider-mech-delivered-order]]). The [[settings-statuses]] Shipping tab renames the two status labels only; there is no per-status notification switch ([[shipping-status-side-effects]]).
 
 ### Multi-package / split-shipment is not native
 
@@ -90,9 +80,9 @@ A single table of "which couriers support which delivery channels in which count
 
 - [[orders-shipping-waybill]] — the per-order action that calls the carrier's waybill API.
 - [[orders-details]] — shows chosen channel + pickup point + tracking number + current shipping status.
-- [[shipping-status]] — canonical enum every carrier's tracking events map into.
+- [[shipping-status]] — the two-value status a waybill sets to `fulfilled`.
 - [[checkout-flow]] — where the customer picks a channel + pickup point.
-- [[settings-statuses]] — Shipping tab: rename labels + toggle per-status customer-notification emails.
+- [[settings-statuses]] — Shipping tab: rename the two status labels.
 - [[settings-boxes]] — package-dimension defaults feeding waybill calls.
 - Per-carrier app pages — Econt's 1,000 kg office cap, BoxNow's locker-only network, Cargus's RO coverage, etc.
 
@@ -106,11 +96,10 @@ A single table of "which couriers support which delivery channels in which count
 - [[orders-details]] — order-level view of channel + waybill.
 - [[shipping-status]] — the canonical status enum.
 - [[checkout-flow]] — channel + pickup-point selection.
-- [[settings-statuses]] — shipping status labels + notification toggles.
+- [[settings-statuses]] — shipping status labels.
 - [[settings-hooks]] — shipping-status changes are part of the `order.updated` webhook payload.
 - [[settings-boxes]] — package-dimension defaults.
 
 ## Open Questions
 
-- The exact polling frequency for poll-based carriers (BoxNow / Cargus / Sameday / Fan Courier) `(verify)`.
 - Whether Econt's 1,000 kg office cap is configurable per-merchant or carrier-side fixed `(verify)`.

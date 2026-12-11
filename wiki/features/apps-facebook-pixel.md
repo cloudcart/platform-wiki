@@ -7,7 +7,7 @@ aliases: ["Facebook Pixel", "Meta Pixel", "Facebook Conversions API", "Facebook 
 tags: [apps, facebook, meta, pixel, capi, conversions-api, tracking, analytics]
 plan_gates: ["facebook.capi"]
 created: 2026-06-08
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 # Facebook Pixel + Conversions API (CAPI)
@@ -37,7 +37,8 @@ This feature is split into 4 aspect pages, each covering one well-scoped slice. 
 - [[apps-facebook-pixel-events]] — the standard event vocabulary (`PageView`, `ViewContent`, `AddToCart`, `Search`, `AddToWishlist`, `InitiateCheckout`, `Purchase`); dedup via `event_id`; the `custom_data` payload fields per event; the admin-session testing caveat; and **why Events Manager shows events CloudCart never sent** (Meta's own automatic tracking, e.g. `SubscribedButtonClick` on the Buy button).
 - [[apps-facebook-pixel-payload-reference]] — the exact attributes in each event + the **fingerprint** that distinguishes a CloudCart event from a foreign one (a second pixel the merchant added via GTM / Custom JS). The page to reach for *"your events are wrong / missing fields"* tickets.
 - [[apps-facebook-pixel-capi]] — the server-side Conversions API leg: the three gating conditions, Targeting-cookie consent, the PII `user_data` fallback chain, single-pixel-per-store, storefront-only firing, CSRF requirement, silent error logging.
-- [[apps-facebook-pixel-event-source-url]] — the CRITICAL `event_source_url` known bug (Meta warned 2026-06-08 that events without it get blocked); which events are affected; support-agent escalation guidance; merchant impact.
+- [[apps-facebook-pixel-meta-side-checks]] — checking from Meta's side: domain verification (TXT or meta tag), Test events, Meta's browser extension.
+- [[apps-facebook-pixel-event-source-url]] — the page address every server event carries; the June 2026 issue, closed on 5 and 8 June 2026.
 
 The settings tab (Pixel ID, Access Token, Test Event Code, Enable CAPI) lives on [[apps-facebook-pixel-settings]].
 
@@ -68,11 +69,12 @@ See [[apps-facebook-pixel-settings]] for the saved fields (`pixel`, `token`, `te
 ## Business rules
 
 - **Two transport legs, one `event_id`.** Browser pixel + server CAPI both carry the same `event_id` so Meta dedupes the duplicate conversion. Full vocabulary + dedup rules: [[apps-facebook-pixel-events]].
-- **CAPI is triple-gated.** Plan feature `facebook.capi` + Access Token filled + Enable CAPI on + visitor accepted the Targeting cookie group. If any gate fails only the browser pixel fires. Full mechanics: [[apps-facebook-pixel-capi]].
+- **CAPI is gated.** Plan feature `facebook.capi` + Access Token filled + Enable CAPI on + a Pixel ID + visitor accepted the Targeting cookie group. If any gate fails only the browser pixel fires. Full mechanics: [[apps-facebook-pixel-capi]].
 - **Targeting cookie group gates BOTH legs.** Before any answer it counts as the group's saved Default state (accepted as shipped); after a refusal neither leg sends data to Meta. See [[apps-gdpr-overview-script-gating]].
+- **Purchase needs the thank-you page.** Both legs send `Purchase` from the storefront thank-you page only. A buyer who pays and never reaches it (closes the tab at the payment page, a failed return) sends no `Purchase` to Meta, with or without the Conversions API; CloudCart has no other route for it ([[apps-facebook-pixel-events]]). How Meta attributes purchases to ads is Meta's.
 - **One Pixel ID per store install.** Multi-pixel routing requires [[apps-google-tags]] (GTM) with CAPI disabled here.
 - **Storefront-only.** The pixel + CAPI relay runs only from the storefront; the admin panel is excluded so admin previews never fire conversion events.
-- **`event_source_url` CRITICAL BUG.** Meta warned (2026-06-08) that CAPI events without `event_source_url` will be blocked. `AddToCart`, `AddToWishlist`, `Search` send no URL; `InitiateCheckout` / `Purchase` send a relative path. See [[apps-facebook-pixel-event-source-url]].
+- **Page address on server events.** Every Conversions API event carries a full page address since 8 June 2026 ([[apps-facebook-pixel-event-source-url]]).
 - **Permission.** Standard apps permission scope (any admin with Apps access can edit). CAPI access requires plan feature `facebook.capi`.
 
 ## Related
@@ -81,7 +83,7 @@ See [[apps-facebook-pixel-settings]] for the saved fields (`pixel`, `token`, `te
 - [[apps-facebook-pixel-events]] — event vocabulary + dedup (aspect).
 - [[apps-facebook-pixel-payload-reference]] — per-event attribute reference + how to tell CloudCart events apart from a foreign pixel (aspect).
 - [[apps-facebook-pixel-capi]] — server-side CAPI gating + PII matching (aspect).
-- [[apps-facebook-pixel-event-source-url]] — the `event_source_url` known bug (aspect).
+- [[apps-facebook-pixel-event-source-url]] — the page address on server events (aspect).
 - [[apps-facebook-pixel-settings]] — settings sub-page (Pixel ID, Access Token, Test Event Code, CAPI toggle).
 - [[apps-xml-feed]] — the Facebook product catalog feed (sister half of this integration; same app key `app.xml_feed.facebook`).
 - [[apps-facebook-comments]] — Facebook Comments module (different integration, just shares the brand).
@@ -98,7 +100,5 @@ See [[apps-facebook-pixel-settings]] for the saved fields (`pixel`, `token`, `te
 
 ## Open questions
 
-- **`event_source_url` engineering fix ETA** (CRITICAL, 2026-06-08) — tracked in [[apps-facebook-pixel-event-source-url]].
-- **(verify)** The Meta Graph API version used by the bundled FB SDK — older SDK versions hit deprecated `v<X>` endpoints. Confirm which version is in the active composer-locked `facebook/php-business-sdk`.
 - **Events in Meta Events Manager that CloudCart did not send.** Meta's pixel auto-tracks on its own — most visibly `SubscribedButtonClick` on the Buy button, which looks like a duplicate `AddToCart`. The platform sends exactly one `AddToCart` per add. Turned off in Meta Events Manager, not in CloudCart — see [[apps-facebook-pixel-events]].
-- **PCM plugin event_id mismatch** — when Meta's PCM (Privacy-enhanced Conversions Measurement) plugin is active, the browser-side `event_id` gets overridden to `pcm_plugin-set_<hash>` format, which never matches CloudCart's hex `event_id` sent server-side → Meta cannot dedupe → events double-count. Distinct from the `event_source_url` bug; tracked in [[apps-facebook-pixel-events]].
+- **Meta's "PCM" plugin and deduplication.** CloudCart sends each event to the browser pixel and to the Conversions API with the same event ID, as Meta's deduplication rule requires (https://developers.facebook.com/documentation/ads-commerce/conversions-api/deduplicate-pixel-and-server-events). A report says a Meta-side plugin ("PCM") replaces the browser event ID with `pcm_plugin-set_…`; nothing on Meta's public pages read on 18.11.2026 describes such a plugin, so whether and when it does this is open. CloudCart's code sets the same ID on both sides.

@@ -5,7 +5,7 @@ route_path: /product/{slug}/{cart_key?}
 themes_using: [all]
 tags: [storefront, product, layout, gallery, sidebar, tabs, modules]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -15,15 +15,15 @@ source_count: 7
 
 ## Purpose
 
-The region-by-region breakdown of what the customer sees on the product page — the image gallery, the sidebar (title / price / SKU / stock badge / variant picker / CTA), the description-tabs region, the below-the-fold module carousels — and how each theme rearranges them. The server-side load sequence that produces this DOM is on [[product-detail-loading]]; the buying interactions on top of it are on [[product-detail-buying]].
+The product page region by region — gallery, sidebar, tabs, lower modules — and how themes rearrange them. Loading: [[product-detail-loading]]; buying: [[product-detail-buying]].
 
 ## URL & route
 
-This aspect covers the layout rendered at `product.view` — `/product/{slug}/{cart_key?}` — under any theme. Routing detail is on [[product-detail-loading]].
+`product.view` — `/product/{slug}/{cart_key?}`; routing on [[product-detail-loading]].
 
 ## How it loads
 
-The controller renders `products.details` (default `flair`: the theme templates, with `details-main.tpl` for the gallery column and `details-sidebar.tpl` for the sidebar). The full conditional load sequence is on [[product-detail-loading]].
+The page renders the active theme's product template; the load sequence is on [[product-detail-loading]].
 
 ## What the customer sees
 
@@ -31,20 +31,21 @@ The default `flair` layout splits the page into a main column and a sidebar:
 
 - **Breadcrumb** — Home → Category → Product.
 - **Image gallery** (`_product-details-pictures-container`):
-  - **Bundle products**: bundle image (if `meta.show-image` is set) + a bundle-builder block (`product/bundle/choose.tpl`) instead of variant pickers.
-  - **Regular products**: thumbnail strip carousel + primary image with hover-zoom (`jqueryZoom`). 1280x1280 source. Vertical thumbnail strip with `swiper`-style breakpoints (`369 480 768 7680`).
+  - **Bundle products**: bundle image (if `meta.show-image` is set) + the bundle builder, each product with its own pickers, instead of the product's pickers ([[product-detail-variant-picker]]).
+  - **Regular products**: thumbnail strip carousel + primary image with hover-zoom (`jqueryZoom`). 1280x1280 source.
+  - **Full-screen viewer.** Where the gallery is the picture slider (every Motivation theme; on other themes, a product with a video or 360° view), and **Show all product images in the gallery** is on (default, [[design-module-product-details-info]]), clicking a picture opens it full screen, with arrows through the gallery and no download button. The quick-view pop-up does not offer it.
   - **Video / 360 gallery items** mixed into the gallery when present, in the gallery order; the video is the product's YouTube video ([[products-editor-video]]).
-  - **Ribbons on the primary image** — New, Sale, Featured, the discount and custom labels, and, in every theme, a red **0% лихва** ribbon when the store's Smart UCF module has its 0% label on and a promotional 0% offer applies at the product's price ([[smart-ucf-storefront]]). The same ribbon shows on product tiles in listings.
+  - **Ribbons on the primary image** — New, Sale, Featured, the discount and custom labels, and the Smart UCF **0% лихва** ribbon when it applies ([[smart-ucf-storefront]]).
 - **Sidebar** (`_product-sidebar js-product-details-sidebar`):
   - Title (`<h1 class="js-product-title">`) and short description.
-  - Price block (`_product-details-price product-details-price-js`): new price, old strikethrough price, "You save" line — only rendered when the platform code is on AND `showPriceForUser` allows it (B2B price-hiding plays in here — see [[product-detail-buying]]).
-  - SKU line (hidden by default — `_product-details-sku variant-sku-js hide`; revealed by JS when a variant is chosen, if the platform code is on).
-  - Stock-status badge (`_product-details-stock-status-bar js-status-bar`) with `data-status` ∈ {`in-stock`, `out-of-stock`, `pre-order`, `request`, `subscribe`, ...}. Hidden initially if the product has variants.
+  - Price block (`_product-details-price product-details-price-js`): new price, old strikethrough price, "You save" line — only rendered when `show_price` is on and the visitor may see prices ([[product-detail-buying]]). The old price's colour is the Theme Editor colour **Old price** (*Стара цена*) of the **Product details** (*Детайли на продукта*) group, default grey, in flair and its family, echappe and its family, mdl and patriciarado; construction, bond, motion and wonderland have it in their **Product** (*Продукт*) group. Motivation, Knowledge and Summer have an Old price colour for listing cards only ([[design-theme-editor-motivation]]).
+  - SKU line (`variant-sku-js`), shown once a variant is chosen, if `show_SKU` is on.
+  - Stock-status badge (`js-status-bar`, `data-status` = `in-stock`, `out-of-stock`, `pre-order`, `request`, `subscribe`…), hidden until a variant is chosen on a product with variants.
   - Meta block: rating-line, category link, vendor link, public files for download, info-page link, size-chart link.
-  - Countdown timer (if `countDownDetails` is set on the product).
-  - "Choose a variant first" notice (`choose-variant-msg-js hide`) — revealed by JS when the customer clicks "Add to cart" before selecting a variant.
-  - **Variant picker** — one picker per Parameter attached to the product. The DOM shape of each picker is decided by the Parameter's **type** chosen in admin (`select` → dropdown, `radio` → radio buttons, `image` → image tiles, `color` → colour swatches, `2d` and `numeric_alpha` → 2D table) — see [[products-variants-types]] for the per-type mapping and the verified template (`variants_type_generate.tpl`). Uses `select2` for dropdowns and `spinnerMask` for the quantity stepper.
-  - **Leasing / credit-calculator buttons** (if a credit payment provider is configured for the product, and the theme has a place for them). Each provider's button opens the credit calculator in a side panel on the term the button shows, even when the cart already holds a credit plan from another product. Smart UCF shows a white button with its logo, the number of installments and the monthly amount and, with a promotional offer, a separate red 0% button; the merchant can hide them on the Financing tab ([[smart-ucf-storefront]]). Fusion Pay and Klear have their own product-page button switches.
+  - Countdown timer: for a discounted product, when its discount has **Show timer in product details page** on, counting to the discount's end date ([[discounts-badge-and-countdown]]); for a bundle, when the bundle's own switch of that name is on, counting to its **Active to** date ([[bundles-list-creation]]). Products have no countdown field of their own.
+  - "Choose a variant first" notice (`choose-variant-msg-js`) — stands in the Add-to-cart button's place until a variant is identified ([[product-detail-variant-picker]]).
+  - **Variant picker** — one picker per variant parameter, its shape set by the parameter's type ([[products-variants-types]]); labels, sold-out values and the bundle builder: [[product-detail-variant-picker]].
+  - **Credit block** (when an active credit-type payment provider's minimum amount is reached by the product's price and the theme has a place for it; [[design-modules-utility-system]]): the link **Кредитен калкулатор** / *Leasing Calculator* (key `sf.leasing.btn.calculator`, id `credit-calculator-js`), which opens the providers' price tables in a side panel, then each provider's own button (Smart UCF's: [[smart-ucf-storefront]]). A provider's product-page button switch governs only its own button; no setting hides the generic link alone. It is reworded in [[settings-translations]], or hidden with the style `#credit-calculator-js { display: none; }` in [[design-custom-assets]]; a rule on its holder (`_product-details-leasing-button`) would also hide the providers' buttons, which some themes place in a holder of that class.
   - Wishlist heart + Compare button (when modules enabled).
   - Tags pill row.
 - **Description / tabs** (below the fold, full-width):
@@ -52,7 +53,7 @@ The default `flair` layout splits the page into a main column and a sidebar:
   - Tab content is `js-tab` divs, only the first is visible — JS toggles them.
 - **Below the tabs** (configurable modules):
   - `productInBundles` — "Available in these bundles" listing.
-  - Product reviews block (`_product-review-container js-ratings-trigger`).
+  - Product reviews block (`_product-review-container js-ratings-trigger`), while the Product Reviews app is on. Its texts are storefront language keys, rows of Settings → Translations: the heading **Ревюта** (`review.reviews.title`), the count suffix **ревюта** after the number in the rating line (`review.reviews`), the tab **Продуктови отзиви** (`review.tab.title`).
   - Facebook / Disqus comments (if enabled).
   - `product.linked` module — "Linked products" (manually-curated cross-sells), renderable at `variant`, `recommended`, or `section_recommended` positions.
   - `productsRelated` module — auto-related products carousel.
@@ -62,44 +63,40 @@ The default `flair` layout splits the page into a main column and a sidebar:
 
 ## Storefront behaviour
 
-- **Tabs are pure JS** — `js-tabs-link` anchor clicks toggle which `js-tab` div is visible; no AJAX. The hook detail is on [[product-detail-javascript]].
-- **Bundle layout** — bundle products replace the variant pickers with the bundle-builder block; the buying consequences are on [[product-detail-buying]].
+- **Tabs are pure JS** — `js-tabs-link` anchor clicks toggle which `js-tab` div is visible; no AJAX.
 - **Below-the-fold modules** are independently toggleable carousels; each lazy-renders its own product tiles carrying the storefront's standard tile hooks (see [[products-list]]).
 
 ## JavaScript behaviour
 
-The layout DOM is wired by hook classes (`.js-tabs`, `.js-carousel`, the gallery zoom binding) catalogued in full on [[product-detail-javascript]]. The price-block and SKU elements (`price-new-js`, `variant-sku-js`, etc.) are rewritten by the variant picker — see [[product-detail-buying]] for what triggers the rewrite.
+Hook classes (`.js-tabs`, `.js-carousel`, the gallery zoom) are catalogued on [[product-detail-javascript]]; the price and SKU elements are rewritten when a variant is chosen ([[product-detail-buying]]).
 
 ## Customisations available to the merchant
 
-The layout exposes the most module toggles of any aspect — show/hide for price, SKU, status badge, description tab, compare, wishlist, brand, category, info-page link, short description, category-properties block. Plus per-product authoring of dynamic tabs, labels / banners, the countdown, the size chart, and the linked / related / combine blocks. The full list is on [[product-detail-javascript]].
+The layout exposes the most module toggles of any aspect — show/hide for price, SKU, status badge, description tab, compare, wishlist, brand, category, info-page link, short description, category-properties block. Plus per-product authoring of dynamic tabs, the size chart and linked products. Labels and banners come from their own screen by conditions ([[products-banners-labels-targeting]]); the countdown, the related / combine blocks come from other screens too. The full list is on [[product-detail-javascript]].
 
 ## Theme variations
 
 - Every storefront theme has its own `products/details.tpl`, `details-main.tpl`, `details-sidebar.tpl`. The structure above is the `flair` (default) variant. Themes can:
   - Move the sidebar above the gallery (mobile-first themes).
   - Replace the tab layout with an accordion.
-  - Replace the gallery's hover-zoom with a full-screen lightbox.
-  - Add a sticky add-to-cart bar at the bottom of the viewport.
-  - Render reviews above-the-fold or as a dedicated tab.
+  - Add a sticky add-to-cart bar: the Knowledge, Motivation and Summer theme families, technoarena and zooland carry a fixed bar with the product's picture, name, price and **Купи** (or **Няма наличност**), shown while the buy button is on.
+  - Render reviews above-the-fold or as a dedicated tab. Five themes show no product reviews on the product page: hades, handie, mdl, motion and one.
 - The `_global/templates/product/embed/details.tpl` is used **only** for the Buy Button iframe (`/embed/product/{id}`) and is theme-agnostic.
 
-Themes that significantly deviate (verify):
+Themes that significantly deviate:
 - `flair-camerasandoptics`, `flair-clothesforyou`, `flair-diel`, `flair-electronicstore` — `flair` variants with category-specific layouts.
-- `motion` — sticky sidebar with a permanent "Add to cart" footer bar.
-- `one` — single-column mobile-style layout.
+- `motion` — sticky sidebar with a permanent "Add to cart" footer bar; `one` — single-column mobile-style layout.
 - `properties` — real-estate-oriented; same add-to-cart form and variant picker as other themes (no separate enquiry form in its code).
 
 ## Known issues / by-design vs bug
 
-- **Bundle products skip the variant picker** — bundles render a dedicated bundle-builder UI; the standard variant-picker logic doesn't apply. The buying flow for bundles is on [[product-detail-buying]].
-- **Price block can be entirely hidden** — when the platform code is off OR `showPriceForUser` returns false (e.g. price-on-login, B2B group rules). Customers see the product, but no price or Add-to-cart, which can confuse staff who don't know about the B2B switch. See [[product-detail-buying]].
 - **Product JSON-LD is always output** — from the shared page head, on every theme, whatever the theme's own microdata include does. Its fields are on [[seo-structured-data]].
 
 ## Related
 
 - [[product-detail]] — hub.
 - [[storefront-architecture]] — theme inheritance and template-override conventions.
+- [[product-detail-variant-picker]] — the pickers and the bundle builder.
 - [[products-variants-types]] — per-Parameter-type picker DOM rendered in the sidebar.
 - [[variants-model]] — how the variant picker is populated.
 - [[products-list]] — the product-tile hooks reused by the below-the-fold carousels.

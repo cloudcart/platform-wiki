@@ -7,7 +7,7 @@ aliases: ["GDPR", "Gdpr Overview", "Cookie consent", "Privacy compliance", "GDPR
 tags: [apps, gdpr, compliance, privacy, cookies, eu-regulation]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 13
 ---
 # GDPR — Overview (compliance hub)
@@ -64,9 +64,9 @@ This app is split into the GDPR tab pages (Address, Cookies, Policy, Acceptance,
 
 ### Per-tab actions (each on its own page)
 - **Store Address** — company name, BULSTAT, MOL, phone, country, city, address. See [[apps-gdpr-address]].
-- **Cookies** — cookie information bar / wall toggles, bar/wall text + styling, cookie groups, per-cookie definitions. See [[apps-gdpr-cookies]] and the consent UX aspect [[apps-gdpr-overview-consent-ux]].
+- **Cookies** — cookie information bar / wall toggles, bar/wall text (the theme styles them), cookie groups, per-cookie definitions. See [[apps-gdpr-cookies]] and the consent UX aspect [[apps-gdpr-overview-consent-ux]].
 - **Policies** — privacy policy CRUD, multi-version support, per-policy acceptance tracking. See [[apps-gdpr-policy]].
-- **Acceptance log** — per-customer acceptance records, Export (2FA-gated), filter/search. See [[apps-gdpr-acceptance]].
+- **Acceptance log** — per-customer acceptance records, Export (asks for a code), filter/search. See [[apps-gdpr-acceptance]].
 - **Customer Requests** — review and process customer data-subject requests. See [[apps-gdpr-requests]] and [[apps-gdpr-overview-data-requests]].
 
 ### What the merchant CANNOT do here
@@ -91,9 +91,9 @@ GDPR-specific routes are guarded by a check on the app's active state: if active
 
 GDPR audit requires retention of WHO accepted WHICH policy version WHEN. The log is append-only — entries cannot be edited or deleted (only exported). See [[apps-gdpr-overview-consent-logging]].
 
-### Export gated by 2FA
+### Export asks for a code
 
-The Acceptance Export action triggers `CC2FaAction` with action key `export_gdpr` — meaning the merchant must enter a 2FA code (TOTP / email-based) before the platform allows the export. This protects against unauthorised data export. See [[account-cc2fa]].
+The Acceptance Export asks for a code first: the authenticator app's code, or one e-mailed to an admin without the app ([[apps-gdpr-acceptance]], [[account-cc2fa]]).
 
 ### Side effects on activation
 - The first install seeds starter policies, cookie groups and cookie entries; a reinstall seeds nothing. Switching off, a lapse and an uninstall: [[apps-gdpr-settings]].
@@ -102,7 +102,7 @@ The Acceptance Export action triggers `CC2FaAction` with action key `export_gdpr
 - Acceptance log starts accumulating — see [[apps-gdpr-overview-consent-logging]].
 
 ### Permission
-Standard apps permission scope. Some actions (Export) gated by 2FA additionally.
+Standard apps permission scope. The Export also asks for a code.
 
 ## Related
 
@@ -119,7 +119,7 @@ Standard apps permission scope. Some actions (Export) gated by 2FA additionally.
 - [[apps-gdpr-overview-consent-logging]] — consent capture forms + acceptance log + install seeder (aspect).
 - [[apps-n18-audit]] — sister Bulgarian fiscal-compliance app (parallel concern).
 - [[apps-google-analytics]] / [[apps-google-tags]] / [[apps-google-dynamic]] / [[apps-tiktok-pixel]] / [[apps-facebook-comments]] / [[apps-disqus-comments]] — tracking integrations gated by cookie consent.
-- [[account-cc2fa]] — 2FA used by Acceptance Export.
+- [[account-cc2fa]] — the code step of the Acceptance Export.
 
 ## Open questions
 

@@ -4,7 +4,7 @@ nav_path: "Entity → Bundle → Attributes"
 aliases: ["Bundle attributes", "Bundle fields", "Bundle key attributes", "Bundle pivot columns", "Bundle product shape"]
 tags: [entity, catalog, products, bundles, attributes]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -44,7 +44,7 @@ This aspect documents what the merchant sets on the editor and what each pivot c
 
 Because the Bundle parent is a standard [[product|Product]] record with `type = 'bundle'`, it carries every regular product field on top of the Bundle-specific component list:
 
-- **Categories** — Bundles can be assigned to one or more [[category|Categories]] like any product. They appear in category navigation pages.
+- **Category** — a Bundle holds at most one [[category|Category]] (the editor's single, clearable Category select; the API's `category_id`). It is optional: an active Bundle can be saved and published with no category, unlike a regular product. A categorised Bundle appears on that category's listing.
 - **Vendors** — optional vendor / brand attribution.
 - **Tags** — free-form merchandising tags.
 - **Custom fields** — any product custom field the merchant has defined.
@@ -79,7 +79,7 @@ The `bundles_products` pivot table linking the Bundle to its constituents carrie
 - [[product]] — the parent Product entity whose schema the Bundle inherits.
 - [[variant]] — constituents with Variants; pivot stores only `product_id`, so Variant is chosen at checkout.
 - [[file-asset]] — image + gallery files referenced by the Bundle.
-- [[category]] — Bundles can be categorised like any product.
+- [[category]] — a Bundle has one optional category.
 
 ## Open Questions
 

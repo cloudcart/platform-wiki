@@ -7,7 +7,7 @@ aliases: ["Multichannel selling", "Marketplace selling", "Sell on marketplaces",
 tags: [multichannel, marketplace, channels, feeds, migration, apps, integrations, concepts, hub]
 plan_gates: []
 created: 2026-06-11
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 # Multichannel & marketplace selling
@@ -18,23 +18,23 @@ source_count: 2
 
 ## Scope
 
-- **Marketplaces (orders flow back into CloudCart):** [[apps-olx]] (OLX), [[apps-tiktok-shop]] (TikTok Shop) — list products on the marketplace and pull the resulting orders back.
+- **Marketplaces (listings go out, orders stay there):** [[apps-olx]] (OLX adverts) and [[apps-tiktok-shop]] (TikTok Shop) publish the store's products on the marketplace. A sale made there stays on the marketplace: no order is created in CloudCart.
 - **eMAG** ([[apps-emag-sync]]) is a one-way product feed: no eMAG orders come back and eMAG sales do not lower CloudCart stock. **Etsy** ([[apps-etsy]]) is not available.
 - **Shopping feeds & ads (advertise only, no order sync):** [[apps-google-shopping]], [[apps-google-dynamic]] (dynamic remarketing), [[apps-tiktok-ads]] — send a product feed so the channel can advertise; the customer still buys on the CloudCart storefront.
 - **Generic product feeds:** [[apps-xml-feed-generator]] (build an XML feed to point anywhere), [[apps-xml-sync]] (recurring supplier feed sync).
-- **Platform migration (one-time import INTO CloudCart):** [[apps-woocommerce]], [[apps-magento]], [[apps-shopify]], plus [[apps-json-import]].
+- **Platform migration (one-time import INTO CloudCart):** [[apps-woocommerce]], [[apps-magento]], [[apps-shopify]].
 - **Sync engine:** [[apps-listing-engine]] keeps the storefront search / listing index in step as the catalogue changes.
 
 ## Contrasts
 
-- **Marketplace vs feed/ads.** A marketplace ([[apps-olx]], [[apps-tiktok-shop]]) *sells* the product on the external site and pulls orders BACK; eMAG, though a marketplace, gets only a feed. A feed/ads app ([[apps-google-shopping]], [[apps-tiktok-ads]]) only *advertises* — no order flows back from the ad platform.
+- **Marketplace vs feed/ads.** A marketplace app ([[apps-olx]], [[apps-tiktok-shop]]) publishes the product so it is *sold* on the external site, and the order is handled there; eMAG gets a product feed. A feed/ads app ([[apps-google-shopping]], [[apps-tiktok-ads]]) only *advertises*, and the customer buys on the CloudCart storefront.
 - **Channel vs migration.** OLX / eMAG / TikTok Shop are *ongoing* channels; the WooCommerce / Magento / Shopify importers are *one-time* migrations into CloudCart (you leave the old platform behind).
-- **Generic feed vs marketplace API.** [[apps-xml-feed-generator]] produces a generic feed file; a marketplace app speaks that marketplace's own API and round-trips orders.
+- **Generic feed vs marketplace API.** [[apps-xml-feed-generator]] produces a generic feed file; a marketplace app publishes products through that marketplace's own API.
 
 ## Where it applies
 
 - Inventory / price kept consistent across channels — see [[inventory-tracking]].
-- Orders pulled from a marketplace enter the normal [[order-processing-pipeline]].
+- Orders in CloudCart go through the normal [[order-processing-pipeline]]; ERP and POS apps that exchange orders state their own behaviour on their app pages ([[erp-integrations]]).
 - Product-data shape for feeds — see [[products]].
 
 ## Related
@@ -46,4 +46,3 @@ source_count: 2
 ## Open Questions
 
 - Which marketplaces sync inventory bidirectionally vs one-way (verify per app).
-- Whether marketplace orders carry a channel tag distinguishing them from storefront orders (verify).

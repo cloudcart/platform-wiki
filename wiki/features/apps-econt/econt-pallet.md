@@ -7,7 +7,7 @@ aliases: ["Econt pallet", "Econt palletized shipping", "Палетно изпр�
 tags: [apps, shipping, courier, bulgaria, econt, pallet, settings]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -46,8 +46,7 @@ Sidebar → Apps → Econt → **Settings** tab → **Pallet** box (section 9 of
 | **Height (cm)** | Required, **min 60**. Only when master switch ON. |
 | **Width (cm)** | Required, **min 60**. Only when master switch ON. |
 | **Categories** (`Apply pallet shipping on`) | Multi-tag select against the merchant's categories list. Alert above: *"You can select categories, if you do not select categories, the 'pallet shipment' type will be applied to each shipment."* |
-| **Minimum weight** | Number, **integer kg** (no decimals). |
-| **Apply on min total** | Currency threshold (additional rule for pallet eligibility). |
+| **Minimum weight** | Number, **integer kg** (no decimals). Shown under **Apply pallet shipping on**, after Categories with an **and** between them. The editor has no order-total field. |
 
 ## Business rules
 
@@ -78,13 +77,12 @@ When pallet shipment is enabled but the merchant hasn't set custom dimensions, t
 ### Pallet rules cascade
 
 When pallet shipment is enabled:
-- Specific categories OR weight OR total threshold triggers the pallet flow.
-- Pallet shipments may have different rates from regular parcels.
-- Some Econt services don't support pallets — the platform's quote API may return fewer options for these orders.
+- The categories and the minimum weight are the only triggers; the order total plays no part. With both set, a shipment needs both (a product in one of the categories **and** a weight above the minimum).
+- A pallet shipment is quoted by Econt as a pallet, so its price can differ from a parcel's.
 
 ### "Apply on categories" alert behavior
 
-If the merchant leaves Categories empty, the pallet flow applies to **every** shipment (subject to the minimum-weight / minimum-total triggers being met) — that's exactly what the in-form alert warns about. To restrict pallet to certain product groups, the merchant MUST add categories.
+The alert above the Categories select reads *"You can select categories, if you do not select categories, the 'pallet shipment' type will be applied to each shipment."* What the platform does with no categories is set by the decision tree above: a shipment goes as a pallet only when it is heavier than the **Minimum weight**; with no categories and no minimum weight, no shipment goes as a pallet. To limit pallets to certain product groups, add categories.
 
 ## Related
 

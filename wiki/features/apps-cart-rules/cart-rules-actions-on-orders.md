@@ -7,7 +7,7 @@ aliases: ["Cart rule modifications on orders", "Remove order modifications", "Ca
 tags: [apps, cart-rules, marketing, promotions, actions, discounts, orders, invoices]
 plan_gates: ["cart_rules_actions"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -42,7 +42,7 @@ The per-rule "Discounted amount" stat is the **real money** lost to the rule, co
 
 ### How applied modifications surface on the order detail screen
 
-On [[orders-details]], a product-level modification shows under the line as *"−{amount} ({rule title})"*, and a cart-level one as a negative totals line named after the rule. Nothing distinguishes them visually from regular [[marketing-discounts|Discounts]] except the name; the webhook payload does (`group: discount` vs `group: modification`).
+On [[orders-details]], a product-level modification shows under the line as *"−{amount} ({rule title})"*, and a cart-level one as a negative totals line named after the rule. A **free shipping** action is the exception: its row is labelled *"Free Shipping"* with the rule's name beside it, and takes the shipping amount off. Nothing distinguishes them visually from regular [[marketing-discounts|Discounts]] except the name; the webhook payload does (`group: discount` vs `group: modification`).
 
 ### Removing applied modifications from a placed order
 

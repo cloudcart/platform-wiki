@@ -7,7 +7,7 @@ aliases: ["XML Import tasks", "XML Import list", "Xml Import settings"]
 tags: [apps, imports, xml, tasks, list, plan-gated]
 plan_gates: ["xml_import_limit", "xml_import_total_products"]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 # XML Import → Tasks list (Settings)
@@ -52,7 +52,7 @@ Completing the wizard (saving the final mapping / operations step — [[apps-xml
 
 ### Add new task
 
-**+ Add task** button → opens the 3-step wizard (Step 1/2/3). See [[apps-xml-import-wizard]] for the full field inventory and validation, and [[apps-xml-import-step2]] / [[apps-xml-import-step3]] for the per-screen detail.
+**+ Create a job** button → opens the 3-step wizard (Step 1/2/3). See [[apps-xml-import-wizard]] for the full field inventory and validation, and [[apps-xml-import-step2]] / [[apps-xml-import-step3]] for the per-screen detail.
 
 ### Edit existing task
 
@@ -89,7 +89,7 @@ Per-row delete with confirmation. Removes the task record and cancels its pendin
 
 ### Plan-gated task count
 
-`xml_import_limit` caps the number of **active** tasks. Both *+ Add task* and turning a parked task's Active switch ON run the same plan-cap check; over cap returns HTTP 402 with *"You can have maximum {max} active tasks"*. Inactive tasks don't count against the cap, so a merchant can keep many parked tasks as templates and activate one at a time — see [[apps-xml-import-plan-gates]].
+`xml_import_limit` caps the number of **active** tasks. Both *+ Create a job* and turning a parked task's Active switch ON run the same plan-cap check; over cap returns HTTP 402 with *"You can have maximum {max} active tasks"*. Inactive tasks don't count against the cap, so a merchant can keep many parked tasks as templates and activate one at a time — see [[apps-xml-import-plan-gates]].
 
 ### Inactive tasks preserve state
 
@@ -105,7 +105,7 @@ The Tasks list (Settings) screen enforces two of the app's plan-features (see [[
 
 | Mapping | Shape | What it controls on this screen |
 |---|---|---|
-| `xml_import_limit` | Numeric (max concurrent active tasks) | Caps how many tasks can be created / active. *+ Add task* and the per-row Active switch (ON) both run the plan-cap check — over cap returns HTTP 402 with *"You can have maximum {max} active tasks"*. |
+| `xml_import_limit` | Numeric (max concurrent active tasks) | Caps how many tasks can be created / active. *+ Create a job* and the per-row Active switch (ON) both run the plan-cap check — over cap returns HTTP 402 with *"You can have maximum {max} active tasks"*. |
 | `xml_import_total_products` | Numeric (cumulative product cap) | Total products imported across all tasks (deletes don't decrement). Not enforced on the grid itself, but the per-row counts feed this global cap, surfaced on [[apps-xml-import-status]]. |
 
 The app-install gate (`xml_import`) doesn't apply here — by the time the merchant reaches this list the app is installed. Full gating behaviour (402 modal, downgrade, feature-pack extension) lives in [[apps-xml-import-plan-gates]].

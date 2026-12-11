@@ -7,7 +7,7 @@ aliases: ["Waybill", "Generate waybill", "Tracking number", "Shipping label", "�
 tags: [orders, shipping, waybill, courier, omniship, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 11
 ---
 
@@ -27,8 +27,8 @@ From [[orders-details]] → **Shipping action row** in the order summary. The vi
 
 | State | Visible buttons |
 |-------|-----------------|
-| **No waybill yet** (`status_fulfillment = not_fulfilled`, shipping provider set) | **Generate waybill** (opens form modal — see [[waybill-generate-flow]] / [[waybill-generic-modal]]). |
-| **Waybill generated** | **Print** / *"Печат"* — the courier's label, or a generic PDF for the store's own methods (see [[waybill-print-pdf]]), **Remove waybill** (see [[waybill-remove-void]]). Also: **Change side** dropdown (see [[waybill-payer-side]]), **Update insurance** in-place edit. |
+| **No waybill yet** (`status_fulfillment = not_fulfilled`, shipping provider set) | **Fulfill products** (*Подготви за изпращане*; opens the form — see [[waybill-generate-flow]] / [[waybill-generic-modal]]). |
+| **Waybill generated** | **Print** / *"Печат"* — the courier's label, or a generic PDF for the store's own methods (see [[waybill-print-pdf]]), **Mark as unfulfilled** (*Маркирай като неизпратена*, see [[waybill-remove-void]]). Also: **Change side** dropdown (see [[waybill-payer-side]]), **Update insurance** in-place edit. |
 
 The action area is hidden when the order has no shipping provider OR all products are digital.
 
@@ -39,7 +39,7 @@ The action area is hidden when the order has no shipping provider OR all product
 | `admin.internal.waybill` | GET | Open the waybill generation form. |
 | (same route) | POST | Save the generated waybill. |
 | `admin.internal.waybill-remove` | GET | Void the waybill on the courier + delete the fulfillment locally. |
-| `admin.eur.waybill` | GET | EUR-currency variant — currently throws hard-block error after 2026-01-01 (see [[waybill-generic-modal]]). |
+| `admin.eur.waybill` | GET | Where **Fulfill products** leads for a BGN order: only the BGN refusal (see [[waybill-generic-modal]]). |
 | `admin.internal.insurance` | POST | Update insurance amount on existing waybill. |
 | `admin.internal.change-side` | POST | Change payer side (see [[waybill-payer-side]]). |
 | `admin.internal.print_waybill` | GET | Render generic platform PDF for the store's own methods (NOT a courier label — see [[waybill-print-pdf]]). |
@@ -47,24 +47,22 @@ The action area is hidden when the order has no shipping provider OR all product
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 7 aspect pages. The Assistant should drill into the aspect that matches the question, not read every page.
-
 - [[waybill-generate-flow]] — the courier-specific form, the Save commitment, the validation gauntlet, the cascading side effects (stock decrement, invoice, receipt, auto-capture, webhook, ERP exports).
 - [[waybill-courier-specifics]] — per-courier table (Econt, Speedy, DPD-BG, BoxNow, Sameday, GLS, Cargus, DHL, etc.), Econt's exclusive billing-merge, Sameday's `company_name` from [[settings-general]], pickup-type-aware change-provider flow.
 - [[waybill-payer-side]] — sender / recipient / other; the per-courier allowed-sides table; the filter rules that strip `PAYER_RECEIVER`; the 3-step default fallback (order meta → courier setting → first remaining in filtered list); the side-change cascade.
-- [[waybill-remove-void]] — Remove flow; courier `cancelBillOfLading` swallowed errors; status recalculation rule (paid vs pending); fulfillment-returns cascade; automatic stock restore.
-- [[waybill-print-pdf]] — generic platform PDF (the platform code) vs courier-formatted thermal label (per-courier app); when to use which.
-- [[waybill-generic-modal]] — the minimal 4-field fallback form (`product/waybill.tpl`); the EUR-route hard-block message in Bulgarian after 2026-01-01; marketplace pickup banner; the code-disabled insurance toggle.
+- [[waybill-remove-void]] — Mark as unfulfilled: courier void, status recalculation (paid vs pending), automatic stock restore.
+- [[waybill-print-pdf]] — generic platform PDF vs the courier's own label; when to use which.
+- [[waybill-generic-modal]] — the minimal 4-field fallback form; the BGN refusal; marketplace pickup banner; the disabled insurance toggle.
 - [[waybill-api-fulfillment]] — JSON-API v2 path via [[api-order-fulfillment]]; same validation + same cascade as the UI; `api2`-namespaced history rows; integration patterns (WMS, [[apps-pick-and-pack]]).
 
 ## What the merchant can do here
 
-- **Generate waybill** — open the courier's form, review pre-fill, click Save to commit the dispatch.
+- **Fulfill products** — open the courier's form, review pre-fill, click Save to commit the dispatch.
 - **Print PDF** — download the platform's generic dispatch summary; for the courier-formatted thermal label, use the courier's app.
-- **Remove waybill** — void on courier side + restore local order state to `not_fulfilled`.
+- **Mark as unfulfilled** (*Маркирай като неизпратена*) — void the waybill on the courier side and restore the order to `not_fulfilled` ([[waybill-remove-void]]).
 - **Update insurance** — change declared value on an active waybill (re-syncs courier).
 - **Change side** — switch payer side from a dropdown (re-syncs courier; recalculates totals).
-- **NOTE:** No bulk waybill generation on the order page (for many orders at once, the **Bulk print** app — see [[apps-bulk-print-waybills]]), no in-place waybill amendment (must Remove then Generate again), no draft waybill state.
+- **NOTE:** No bulk waybill generation on the order page (for many orders at once, the **Bulk print** app — see [[apps-bulk-print-waybills]]), no in-place waybill amendment (Mark as unfulfilled, then Fulfill products again), no draft waybill state.
 
 ### What the merchant CANNOT do here
 
@@ -72,7 +70,7 @@ This feature is split into 7 aspect pages. The Assistant should drill into the a
 - Generate a waybill on a digital-only order — no physical shipment.
 - Generate a waybill on an order with no shippable products.
 - Save a waybill if the order's stock isn't reserved properly (variant-tracked, `tracked='no'`-overridden, `continue_selling='yes'`-overridden — see [[waybill-generate-flow]]).
-- Generate an EUR-currency waybill for BGN orders **after 01.01.2026** — hard-block error: *"Поръчки в BGN не могат да се изпращат след 01.01.2026. Моля, конвертирайте поръчката в EUR."* See [[waybill-generic-modal]].
+- Create a courier waybill for an order whose currency is BGN — it is refused: *"Поръчки в BGN не могат да се изпращат след 01.01.2026. Моля, конвертирайте поръчката в EUR."* (see [[waybill-generic-modal]]). The conversion to EUR is refused once the order has an invoice number (*"Cannot convert order with existing invoice number"*), so an invoiced BGN order cannot get a courier waybill in CloudCart; the generic fulfil form of a method without a courier integration is not blocked.
 
 ## Business rules (cluster-wide)
 

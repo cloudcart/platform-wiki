@@ -7,7 +7,7 @@ aliases: ["Draft activation pre-flight", "Start campaign validators", "Inactive 
 tags: [marketing, campaigns, draft, validation, activation]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -58,7 +58,7 @@ A failing check keeps the campaign in its starting state (Draft stays Draft; Ina
 
 ### Toggle-endpoint trust gap
 
-The status-toggle endpoint (`campaigns.update_active`) runs a **subset** of the full pre-flight: channel installed, channel active, sufficient credits, not-Draft (previously started). It does **NOT** re-validate that every action template still has a message body — the toggle trusts existing data.
+The status-toggle endpoint (`campaigns.update_active`) runs a **subset** of the full pre-flight: channel known, channel configured, channel active, not-Draft (previously started). It does **NOT** re-check credits or re-validate that every action template still has a message body — the toggle trusts existing data; the credit check belongs to the campaign save.
 
 This is fine for normal merchants because the Vue UI routes Draft activations through the editor's full save flow (which runs the messages check). But **raw API calls bypass** the editor: a merchant who edits a Draft via API, removes messages, saves, then activates via toggle would land Active with empty messages. The Vue UI's own protection: row-level Status toggle is hidden on the Draft tab (see [[campaigns-draft-tab]]).
 

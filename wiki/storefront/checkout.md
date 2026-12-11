@@ -5,7 +5,7 @@ route_path: /checkout
 themes_using: [all]
 tags: [storefront, checkout, conversion, payment, shipping, discount]
 created: 2026-06-08
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 9
 ---
 
@@ -16,6 +16,8 @@ source_count: 9
 The single page that converts the customer's [[storefront-cart]] into an order. CloudCart uses an **express (single-page, step-by-step accordion) checkout** by default: all of "Sign in / guest", "Shipping address", "Billing address", "Shipping method", and "Payment" are present on one page, in stacked accordion sections, and switch open / collapsed as the customer progresses. There is **no multi-page wizard variant** — every theme renders the same `checkout/express.tpl` layout.
 
 This is the most error-prone page on the platform (payment failures, shipping miscalculations, address validation, country/state dependencies, GDPR consent, plan-gate edge cases) and therefore the most-consulted by support. Because it covers many distinct concerns, the detail is split into five aspect pages — drill into the one that matches the question rather than reading all five.
+
+> **New checkout.** A one-page checkout runs beside this one, switched on store by store (no store is on it yet; the switch is CloudCart staff only for now). See [[checkout-v2]].
 
 ## Sub-pages (in this cluster)
 

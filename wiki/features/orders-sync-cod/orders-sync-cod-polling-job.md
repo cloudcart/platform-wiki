@@ -7,7 +7,7 @@ aliases: ["COD sync polling job", "COD sync background job", "COD sync schedule"
 tags: [orders, cod, sync, background-job, courier-integration]
 plan_gates: ["shipping_payment_sync"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 # COD sync — polling job
@@ -20,19 +20,18 @@ Describes the **automatic background process** that drives COD sync: how often i
 
 ## Where to find it
 
-No merchant control surface. The job is queued on the platform's background-job system; the merchant can inspect overall queue status via [[settings-queue-view]] but cannot edit, re-prioritise, or pick orders for a specific COD-sync run.
+No merchant control surface. The job runs on the platform's background-job system and is not listed on [[settings-queue-view]]; the merchant cannot start, edit, re-prioritise or pick orders for a COD-sync run.
 
 ## What the merchant can do here
 
 - Observe that the job ran by checking new rows on [[orders-sync-cod-log-view]].
-- Inspect background-queue health via [[settings-queue-view]].
 - Nothing else — the merchant cannot configure the job's schedule or throughput.
 
 ## Settings & fields
 
 ### Schedule and queue
 
-The COD-sync job is queued on the platform's `system3` background queue and is re-fired automatically by the platform's scheduler — not visible to or controllable by the merchant. It runs **every 20 minutes** for all couriers with the sync on, taking up to 100 eligible orders per run; each order is checked at most once a day ([[orders-sync-cod-eligibility]]).
+The COD-sync job is re-fired automatically by the platform's scheduler — not visible to or controllable by the merchant. It runs **every 20 minutes** for all couriers with the sync on, taking up to 100 eligible orders per run; each order is checked at most once a day ([[orders-sync-cod-eligibility]]).
 
 ### Throughput cap — 100 orders per job invocation
 
@@ -55,7 +54,8 @@ So a merchant whose site is suspended / in maintenance / plan-expired won't see 
 
 ## Business rules
 
-- **The merchant cannot force a run from this page** — there is no per-order Sync button. The only levers are the global queue trigger or waiting for the schedule; see [[orders-sync-cod-manual]].
+- **The merchant cannot force a run** — there is no per-order Sync button, and the job is hidden from **Settings → Queue**, so it has no row there, stopped or running. The levers are waiting for the next run or marking the order paid by hand; see [[orders-sync-cod-manual]].
+- **After a quota stop** — buying a pack or moving to a plan with more synchronizations lets the next run proceed; the orders that came due meanwhile are picked up then ([[orders-sync-cod-quota]]).
 - **Backlogs clear over multiple runs** — after a courier outage, the 100-orders cap means a large backlog of newly-eligible orders is processed across several scheduled runs, not all at once.
 - **Rapido stores are slower to reconcile** — the 1.1s throttle roughly halves per-run throughput, so a Rapido-heavy backlog takes about twice as long to clear.
 - **Plan / site state silently blocks sync** — the job-level pre-checks mean an expired or suspended store gets no sync at all; this is often mistaken for a courier problem.
@@ -64,7 +64,7 @@ So a merchant whose site is suspended / in maintenance / plan-expired won't see 
 ## Related
 
 - [[orders-sync-cod]] — hub.
-- [[settings-queue-view]] — background-queue status surface; the only place the merchant sees the queue.
+- [[settings-queue-view]] — the merchant's view of background processes; the COD-sync job is not listed there.
 - [[orders-sync-cod-eligibility]] — per-order filter applied after the site pre-checks pass.
 - [[orders-sync-cod-quota]] — the plan capacity that pre-check 4 validates.
 

@@ -7,7 +7,7 @@ aliases: ["GDPR cookie bar", "GDPR cookie wall", "Cookie consent UX", "cc-cookie
 tags: [apps, gdpr, compliance, privacy, cookies, storefront]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 # GDPR — Cookie consent UX (storefront)
@@ -20,13 +20,13 @@ This aspect documents the **storefront cookie consent experience** the GDPR app 
 
 ## Where to find it
 
-The merchant configures this from the GDPR app's **Cookies** tab (`/admin/apps/gdpr/cookies`, route `apps.gdpr.cookies`). The result renders on every storefront page when the GDPR app is active. The bar vs wall choice is the `show_cookies_bar` / `show_cookies_wall` setting pair.
+The merchant configures this from the GDPR app's **Cookies** tab (`/admin/apps/gdpr/cookies`, route `apps.gdpr.cookies`). The result renders on the storefront pages when the GDPR app is active, except the checkout page itself ([[apps-gdpr-cookies-bar-wall]]). The bar vs wall choice is the `show_cookies_bar` / `show_cookies_wall` setting pair.
 
 ## What the merchant can do here
 
 - Choose **Cookie bar** OR **Cookie wall** as the consent presentation mode.
-- Edit bar / wall text and styling.
-- Define the standard cookie groups and the individual cookie definitions inside each (vendor name, purpose, duration) — see [[apps-gdpr-cookies]].
+- Edit bar / wall text; the theme styles them.
+- Define the standard cookie groups and the individual cookie definitions inside each (name, description, technical cookie names) — see [[apps-gdpr-cookies-definitions]].
 - Add a `#cookie-settings` menu link so customers can re-open the settings at any time.
 
 ### Cookie bar vs cookie wall — mutually exclusive in the modern UI
@@ -54,7 +54,7 @@ The seed data ships translations for these groups in EN, BG, RO, EL, HU. The mer
 
 ### Consent state cookie name and structure
 
-The consent cookie is named `cc-cookie-consent`. Its value is a space/plus-separated list of `group:yes|no` pairs (e.g., `system:yes+performance:yes+targeting:no+consent_mode_for_traffic:no`). When no cookie is set, all groups fall back to their seed defaults — `system`, `performance`, `functional`, `targeting` default to **yes**; `consent_mode_for_traffic` defaults to **no** (explicit opt-in required — see [[apps-gdpr-overview-script-gating]]).
+The consent cookie is named `cc-cookie-consent`. Its value is a list of `group:yes|no` pairs joined with `+` (e.g., `system:yes+performance:yes+targeting:no+consent_mode_for_traffic:no`). Before the visitor answers, each active group counts as the **Default state** the merchant saved for it; as shipped that is **yes** for `system`, `performance`, `functional`, `targeting` and **no** for `consent_mode_for_traffic` ([[apps-gdpr-cookies-consent-state]]).
 
 ### An answer lasts 180 days, and any answer dismisses the prompt
 
@@ -72,7 +72,7 @@ When GDPR is active, the cookie bar/wall renders for every visitor regardless of
 
 ### No automatic cookie discovery — definitions are merchant-managed
 
-Cookie definitions are entered manually by the merchant via the per-group "add cookie" modal. The platform does NOT scan the storefront for third-party-set cookies and auto-classify them. When the merchant adds a tracking integration (Google Analytics, Facebook Pixel, etc.), they must also add the cookie definitions to the appropriate group themselves.
+Cookie definitions are entered manually by the merchant via the per-group "add cookie" modal. The platform does NOT scan the storefront for third-party-set cookies and auto-classify them. The install seeds entries for the platform's own cookies and for Google Analytics, Facebook, Retargeting, Glami and AddThis ([[apps-gdpr-cookies-definitions]]); for any other integration the merchant adds the definitions to the appropriate group.
 
 ## Related
 

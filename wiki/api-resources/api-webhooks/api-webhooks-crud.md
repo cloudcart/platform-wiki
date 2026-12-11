@@ -8,7 +8,7 @@ aliases: ["Webhooks API CRUD", "Webhooks API attributes", "Webhook create/update
 tags: [api, json-api-v2, infra, webhooks, crud]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -46,7 +46,7 @@ Authentication, host resolution, common headers, status codes, and rate limits: 
 | `event` | string | yes | yes | **yes** on POST; `sometimes` on PATCH | Must be one of the **20 supported events** — see [[api-webhooks-event-catalog]]. One webhook = one event. To subscribe to multiple events, POST multiple webhook rows. |
 | `active` | enum / integer (`yes` / `no` / `1` / `0`) | yes | yes | no | Subscription on/off. Defaults to active on create. The platform auto-flips this to `0` on permanent-failure deliveries (see [[api-webhooks-delivery-contract]]). |
 | `new_version` | integer (`0` / `1`) | yes | yes | no | Selects the v2 vs legacy payload shape — applies (in current behaviour) to `order.created` and `order.updated`. The column is set on every webhook (even non-order events). To pin a webhook to the legacy v1 shape, explicitly send `new_version: 0` on create. |
-| `request_headers` | object | yes | yes | no | Key-value map. Empty keys / values are filtered out. Custom HTTP headers added to every delivery alongside the auto-added `X-CloudCart-ApiKey`. Use for HMAC signatures, Bearer tokens, content-routing hints. **On every save (POST AND PATCH), headers are FULLY REPLACED** — all existing header rows for the webhook are deleted and fresh ones created from the request payload. To preserve existing headers, the caller must re-send them; omitted headers are dropped. |
+| `request_headers` | object | yes | yes | no | Key-value map. Empty keys / values are filtered out. Custom HTTP headers added to every delivery alongside the auto-added `X-CloudCart-ApiKey`. Each value is fixed and sent unchanged on every delivery (Bearer tokens, routing hints); CloudCart does not sign the body. **On every save (POST AND PATCH), headers are FULLY REPLACED** — all existing header rows for the webhook are deleted and fresh ones created from the request payload. To preserve existing headers, the caller must re-send them; omitted headers are dropped. |
 | `api_key_id` | integer | yes (on POST only) | **no — read-only on PATCH** | no | Listed in `readOnlyAttributes`. Defaults to the first API key on the site when omitted on create. **To change the linked API key after create, DELETE + POST** — PATCH cannot rebind. **Hidden** in the schema serialiser (the relationship is implicit, not surfaced as a JSON:API relationship). |
 | `created_at` / `updated_at` | datetime | no | no | n/a | Read-only timestamps. |
 | `id` | integer | n/a | n/a | n/a | **Hidden** in the schema's `$hidden` array; JSON:API resource `id` still carries it. |

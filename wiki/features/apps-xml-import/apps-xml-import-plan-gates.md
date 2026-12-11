@@ -7,7 +7,7 @@ aliases: ["XML Import plan gates", "xml_import gate", "xml_import_limit", "xml_i
 tags: [apps, imports, xml, plan-gated, paywall]
 plan_gates: ["xml_import", "xml_import_limit", "xml_import_total_products", "xml_import-interval"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -26,7 +26,7 @@ This page is the canonical reference for the three gates, what each controls, wh
 The gates fire on three merchant actions:
 
 - **Install** — Sidebar → Apps → XML Import → Install.
-- **Create task** — Apps → XML Import → + New task.
+- **Create task** — Apps → XML Import → **+ Create a job**.
 - **Activate task** — Apps → XML Import → Status → toggle Active.
 
 In each case, a gate trip surfaces the per-feature upsell modal in place — see [[plan-features]].

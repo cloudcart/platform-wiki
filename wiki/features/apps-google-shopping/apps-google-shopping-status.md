@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → Google Shopping → Status"
 route_name: apps.google_shopping.status
 route_path: /admin/apps/google_shopping/status
-aliases: ["Google Shopping Status", "GMC feed status", "Google Shopping progress"]
+aliases: ["Google Shopping Status", "GMC feed status", "Google Shopping progress", "Upload history", "Google Shopping upload log", "who started the Google upload"]
 tags: [apps, google, shopping, status, progress, sync]
 plan_gates: ["google_shopping"]
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 2
 ---
 # Google Shopping → Status
@@ -16,7 +16,7 @@ source_count: 2
 
 ## Purpose
 
-The **Status** tab is the **overall feed-health view** for the Google Shopping integration. Distinct from [[apps-google-shopping-products]] (per-product status) — this is the AGGREGATE view: site verification status, overall sync progress, aggregate approval / rejection counts, time since last successful sync.
+The **Status** tab follows the **bulk uploads** to Google Merchant Center: the progress of the current run with its **Stop** control, and the **Upload history** of earlier runs. Per-product statuses are on [[apps-google-shopping-products]]; what Google reports for the whole account is the **Your products in Google** card on the Overview and Products tabs ([[apps-google-shopping-account-issues]]).
 
 ## Where to find it
 
@@ -40,29 +40,23 @@ The progress module (shown once a sync has ever run) displays:
 
 This is the merchant's window into the ongoing batch upload to GMC.
 
-### Site verification status
+### Upload history
 
-The Status page also shows **site verification status** — verified / not verified at GMC. Verification is triggered per [[apps-google-shopping]]. Without it, Google rejects feed uploads.
+Below the progress module, the **Upload history** card lists the most recent runs (the newest 50; the store keeps its last 200), newest first, or *No uploads yet*:
 
-### Aggregate approval counts
+| Column | Shows |
+|---|---|
+| **Started** | Start date and time. |
+| **Started by** | The admin (name and e-mail); *GraphQL* (with the admin's name and e-mail when known) for a run started through the API; *CLI* for a run started from the command line. |
+| **Products** | The filter (*All products*, *Filter by category*, *Filter by manufacturer*, *Filter by products*, *Filter by collection*, or *Selected products* for **Re-send to Google**), the product count, and *Re-send* when already uploaded products were sent again. |
+| **Sent** / **Failed** | Variants Google accepted and refused. |
+| **Result** | *Completed* with the time, *Stopped* with the time and who stopped it, or *In progress*. |
 
-Summary metrics surfaced on the page:
-- **Total products in feed** — count.
-- **Approved** count + percentage.
-- **Pending review** count.
-- **Disapproved** count (with link to [[apps-google-shopping-products]] filtered to disapproved).
-- **Errors** count.
-
-These counts are **not** returned by the Status data; they are computed from the per-row records on the Products tab. See [[apps-google-shopping-products]] for the per-product detail behind them.
-
-### Common error category breakdown
-
-When disapprovals exist, the page may aggregate them by reason (e.g. missing required attribute, restricted category, image quality, price mismatch — N products each), helping the merchant focus on the most-impactful issues first. There is no AI-driven "here's how to fix this" hint per category; merchants follow Google's published guidance, while CloudCart's contribution is the inline error text on the Products tab plus a link back to the product in [[products-products]].
+The card re-reads when a run finishes or is stopped. The history stays when the app is uninstalled and reinstalled.
 
 ### What the merchant CANNOT do here
 - Edit per-product data — drill into [[apps-google-shopping-products]] for per-product actions.
 - Start a fresh batch upload — use the Products tab.
-- Bulk-fix products from this aggregate view (use Products tab for that).
 
 ## Settings & fields
 
@@ -86,7 +80,7 @@ The Status data is exactly five fields:
 
 ### Live progress — auto-polls every 10 seconds while active
 
-While a batch upload is active (`is_active` true), the Status tab refreshes progress automatically every **10 seconds** — no manual reload needed. When the batch completes (`is_active` flips to false), polling stops automatically. There is no admin email or per-disapproval notification; product-approval state from Google itself only refreshes when the merchant explicitly triggers the product-status check from [[apps-google-shopping-products]].
+While a batch upload is active (`is_active` true), the Status tab refreshes progress automatically every **10 seconds** — no manual reload needed. When the batch completes (`is_active` flips to false), polling stops automatically. There is no admin email or per-disapproval notification. Product statuses from Google refresh once a day and on **Refresh status** ([[apps-google-shopping-products-statuses]]).
 
 ### Stopping cancels the upload cooperatively
 
@@ -96,20 +90,12 @@ Clicking Stop cancels the in-flight batch and clears its tracking. Cancellation 
 
 The upload is split into batches of up to 10 products each. For a 5,000-product feed that is 500 queued chunks, so the **progress percentage reflects completed chunks out of total chunks, not products** — large feeds can sit at the same percentage for a while between steps.
 
-### Site verification is prerequisite
-
-GMC won't accept feed uploads until the merchant's domain is site-verified. The Status page surfaces this state; when unverified, the merchant triggers verification per [[apps-google-shopping]].
-
-### Aggregate counts may lag
-
-The aggregate counts are CloudCart's snapshot of GMC's reported state. There can be a lag between Google's approval action and CloudCart's reflection (typically minutes to hours).
-
 ### Robots.txt auto-updated on install
 
-When Google Shopping is installed, Googlebot allow rules are appended to `robots.txt` automatically so Google can crawl the storefront for product landing-page validation. The merchant does not edit `robots.txt` manually.
+When Google Shopping is installed, Googlebot allow rules are appended to the saved `robots.txt` body, where they show in the editor card like any other text ([[seo-robots-served-file]]).
 
 ### Side effects of viewing
-- Viewing the page makes no calls to Google; it reads CloudCart's local state only.
+- The progress and history come from CloudCart's own records; the initial-review warning above the tabs reads Google's account status at most once an hour ([[apps-google-shopping-account-issues]]).
 
 ### Permission
 Standard apps permission scope.
@@ -117,6 +103,7 @@ Standard apps permission scope.
 ## Related
 
 - [[apps-google-shopping]] — Google Shopping hub.
+- [[apps-google-shopping-account-issues]] — account-wide counts and what to fix.
 - [[apps-google-shopping-settings]] — OAuth + config.
 - [[apps-google-shopping-attributes]] — attribute mapping (drives approval rate).
 - [[apps-google-shopping-products]] — per-product detail (filter to disapproved).

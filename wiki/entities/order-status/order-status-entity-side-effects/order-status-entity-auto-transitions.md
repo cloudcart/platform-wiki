@@ -1,10 +1,10 @@
 ---
 type: entity
 nav_path: "Entity → Order Status → Side-effects → Auto-transitions"
-aliases: ["Auto-promotion", "Auto-completion", "Order automatically marked Completed", "Who changed my order to Completed", "Mark order as completed setting", "Banned-IP auto-cancel", "Автоматично завършване на поръчка", "Маркирай поръчката като завършена"]
+aliases: ["Auto-promotion", "Auto-completion", "Order automatically marked Completed", "Who changed my order to Completed", "Automatic completion of the order setting", "Banned-IP auto-cancel", "Автоматично завършване на поръчка", "Маркирай поръчката като завършена"]
 tags: [entity, orders, statuses, auto-transitions]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -19,15 +19,15 @@ The status changes the platform makes on its own: auto-promotion to `completed` 
 ## Aliases
 
 - **Auto-promotion** / **auto-completion** — the `paid + fulfilled + order_complete = 1` rule.
-- **Mark order as completed** — the [[settings-cart]] toggle behind it.
+- **Automatic completion of the order** — the [[settings-cart]] toggle behind it.
 
 ## Key Attributes
 
 ### Auto-promotion to `completed` — the most common merchant question
 
-Setup: [[settings-cart]] → "Mark order as completed" toggle is ON (the `order_complete` setting). The merchant marks an order `paid` AND marks its fulfillment `fulfilled`. **Result**: the platform auto-promotes the order to `completed` in the same save.
+Setup: [[settings-cart]] → "Automatic completion of the order" switch is ON (the `order_complete` setting). The merchant marks an order `paid` AND marks its fulfillment `fulfilled`. **Result**: the platform auto-promotes the order to `completed` in the same save.
 
-To disable: turn OFF the "Mark order as completed" setting. Orders stop at `paid` even after fulfillment.
+To disable: turn OFF the "Automatic completion of the order" setting. Orders stop at `paid` even after fulfillment.
 
 ### Auto-completion writes ONE history row, not two
 

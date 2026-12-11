@@ -7,7 +7,7 @@ aliases: ["Theme live preview", "Preview iframe", "Mobile tablet desktop preview
 tags: [design, theme, preview, iframe, deep-links, layout-modules]
 plan_gates: ["change_theme"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -47,20 +47,20 @@ These query params are how the Design sidebar (and any external link into the ed
 
 Below the three sub-tab links, the sidebar shows direct links into the layout modules the active theme exposes:
 
-- **Header settings** — opens the Header module's edit panel.
-- **Foot settings** — opens the Footer module's edit panel.
-- **Grid settings** — opens the Grid module's edit panel.
-- **Buttons settings** — opens the Buttons module's edit panel.
+- **Header settings** (*Настройки на хедъра*) — opens the Header module's edit panel.
+- **Foot settings** (*Настройки на футъра*) — opens the Footer module's edit panel.
+- **Grid settings** (*Ширина на сайта*) — opens the Grid module's edit panel.
+- **Buttons settings** (*Настройки на бутони*) — opens the Buttons module's edit panel.
 
 Each link is rendered ONLY if the active theme ships that module instance (a theme without a Grid module hides the Grid settings link). Clicking opens the same module edit panel the merchant would reach from [[design-modules]].
 
 ### Homepage page-builder link
 
-- **Homepage** — shown only if the active theme advertises `page_builder`. Clicking opens [[marketing-landing-pages]]. Because the merchant typically has unsaved changes, the link **prompts with *"Save changes?"*** — on confirm it submits the form and then redirects; on cancel it redirects without saving.
+- **Home Page** (*Начална страница*) — shown only if the active theme advertises `page_builder`. Clicking opens [[marketing-landing-pages]]. Because the merchant typically has unsaved changes, the link **prompts with *"Save changes?"*** — on confirm it submits the form and then redirects; on cancel it redirects without saving.
 
 ### Back to CloudCart
 
-- The top-left **Back to CloudCart** link in the standalone editor's top bar returns the merchant to [[design-themes]].
+- The top-left **Back to CloudCart** (*Обратно в CloudCart*) link in the standalone editor's top bar returns the merchant to [[design-themes]].
 
 ## Settings & fields
 

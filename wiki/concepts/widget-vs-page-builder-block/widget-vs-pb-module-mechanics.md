@@ -5,7 +5,7 @@ aliases: ["Module mechanics", "Storefront module mechanics", "Theme module slots
 tags: [design, modules, page-builder, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -24,7 +24,7 @@ The Modules screen lives at `/admin/storefront/widgets` ([[design-modules]]). Th
 Covered:
 
 - Module instance identity — instance name + module type + slot location + settings form.
-- Storage shape — settings JSON keyed by `(theme, instance_name)`; the `front_widget` table has no theme-slug column. (verify)
+- Storage shape — settings JSON keyed by the instance name; the stored row has no theme column.
 - Why the same module TYPE can be instanced many times (e.g., `homeText1`/`homeText2`/`headerText`/`footerText` all of type `extra.text`).
 - **System modules** — instances without merchant forms (`navigationMain`, `navigationFooter`, `logo`, `userControls`).
 - The `editable: 'no'` flag in `theme.json` that hides a module from the Modules screen entirely.
@@ -41,7 +41,7 @@ Not covered:
 
 - **Module instance vs. module type**: one TYPE (e.g., `extra.text`) can back many INSTANCES (`homeText1`, `footerText`, `cartText`). Each instance is independent — its own JSON blob, its own slot. The merchant edits instances; the theme registers types.
 - **Configurable module vs. system module**: configurable modules (`bannersHomePage`, `homeText1`) expose a settings form from the 25-template library. System modules (`navigationMain`, `navigationFooter`, `logo`, `userControls`) have NO edit card; their content comes from [[design-navigation]] / [[settings-general]] / auth state.
-- **Module storage vs. block storage**: module settings live in `front_widget`, keyed by `(theme, instance_name)`. Block content lives in the Page's content JSON. See [[widget-vs-pb-block-mechanics]] for the block side.
+- **Module storage vs. block storage**: module settings live in `front_widget`, keyed by the instance name. Block content lives in the Page's content JSON. See [[widget-vs-pb-block-mechanics]] for the block side.
 - **Theme-declared vs. globally-registered**: 25 module classes are registered globally (some app-conditional). The active theme's `theme.json` filters which instances of which classes the merchant actually sees on the Modules screen.
 - **Visible vs. `editable: 'no'`**: a theme can declare a module instance that renders in the storefront but is hidden from the Modules screen entirely.
 
@@ -62,11 +62,11 @@ Each module instance in a theme's `theme.json` declares:
 - A **slot location** — where the theme renders this instance (homepage row, footer column, header bar, cart sidebar, etc.). The theme controls placement; the merchant cannot move a module to a different slot.
 - A **settings form** — generated from one of the 25 shared template files based on the module type.
 
-Editing flow: merchant clicks an instance card → opens settings panel → edits form fields → clicks **Save module**. Settings persist as JSON keyed by `(theme, instance_name)`. The module cache renews; pages rendered afterwards use the new settings (guests within 20 minutes).
+Editing flow: merchant clicks an instance card → opens settings panel → edits form fields → clicks **Save widget** (*Запази разширението*). Settings persist as JSON keyed by the instance name. The module cache renews; pages rendered afterwards use the new settings (guests within 20 minutes).
 
 ## Storage shape
 
-Module settings are stored in a global module-settings store (`front_widget` table). Rows are keyed by `(mapping, settings JSON, global flag)` with **no theme-slug column on the row itself**. (verify) The "theme controls visibility" effect comes from the storefront refusing to render a module whose instance name isn't declared in the active theme's `theme.json` — data persists across theme switches, what changes is whether the storefront reads it.
+Module settings are stored in a global module-settings store (`front_widget` table). Rows are keyed by `(mapping, settings JSON, global flag)` with **no theme-slug column on the row itself**. The "theme controls visibility" effect comes from the storefront refusing to render a module whose instance name isn't declared in the active theme's `theme.json` — data persists across theme switches, what changes is whether the storefront reads it.
 
 ## The 25 registered module classes
 

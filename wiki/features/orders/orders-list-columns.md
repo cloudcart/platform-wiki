@@ -7,7 +7,7 @@ aliases: ["Orders list columns", "Order list grid columns", "Orders header actio
 tags: [orders, list, columns, sortable, header-actions, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -27,22 +27,22 @@ Sidebar → **Orders**. The header buttons sit above the filter bar; the column 
 
 ### Header actions
 
-- **+ Add order** — opens the manual-order side panel; see [[orders-add]].
-- **Export** — opens the export flow, which first asks for a **two-factor confirmation code**. The full mechanics (what it contains, inline vs emailed delivery) live on [[orders-list-export]]. The whole header region — including this button — is omitted on a store with no orders at all.
+- **Create an order** (*Създай поръчка*) — opens the manual-order side panel; see [[orders-add]].
+- **Export** (*Експортирай*) — opens the export flow, which first asks for a **two-factor confirmation code**. The full mechanics (what it contains, inline vs emailed delivery) live on [[orders-list-export]]. The whole header region — including this button — is omitted on a store with no orders at all.
 - **Enable Bulk print** (Включи Масов печат) — shown only while the **Bulk print** app is installed. It opens the separate Bulk print screen at `/admin/orders/bulk-print`, for printing order slips, generating waybills and printing labels for many orders at once ([[apps-bulk-print-mode]]).
 
 ### List columns (8, plus 1 conditional)
 
 | Column | Width | Notes |
 |--------|-------|-------|
-| **Order** (`number`) | 250 | Order number + key badges (Draft / Fast order / Archived), and the *"От <customer> (N)"* line. Sortable. |
-| **Address** | 400 | **City on the first line, country on the second** — no recipient name. Not sortable. |
-| **Date** (`date_added`) | 120 | When the order was placed. Sortable. Displayed via `date_added_formatted`. |
-| **Fulfillment** | 200 | The shipping provider / courier (Econt / DPD / etc.). Sortable (by the date the order was fulfilled). |
-| **Receiving** | 200 | Expected delivery / receipt date. Sortable. |
+| **Order** (*Поръчка*, `number`) | 250 | Order number + key badges (Draft / Fast order / Archived), and the *"От <customer> (N)"* line. Sortable. |
+| **Address** (*Адрес*) | 400 | **City on the first line, country on the second** — no recipient name. Not sortable. |
+| **Date** (*Дата*, `date_added`) | 120 | When the order was placed. Sortable. Displayed via `date_added_formatted`. |
+| **Fulfillment** (*Изпращане*) | 200 | The shipping provider / courier (Econt / DPD / etc.). Sortable (by the date the order was fulfilled). |
+| **Receiving** (*Получаване*) | 200 | Expected delivery / receipt date. Sortable. |
 | **Shipping date** (conditional) | 150 | Visible only when the **Shipping Hours** app is installed. Shows the per-hour delivery window. Sortable. |
-| **Status** | 200 | Order status badge (centered, colour-coded). Not sortable. |
-| **Total** (`price_total`) | 150 | Order total amount (right-aligned). Sortable. Displayed via `price_total_formatted`. |
+| **Order status** (*Статус на поръчка*) | 200 | Order status badge (centered, colour-coded). Not sortable. |
+| **Total** (*Общо*, `price_total`) | 150 | Order total amount (right-aligned). Sortable. Displayed via `price_total_formatted`. |
 | **Comment** (icon) | — | File icon — clickable to surface the merchant's note on the order. Not sortable. |
 
 ### Sortable columns — five (six with Shipping Hours)
@@ -91,9 +91,9 @@ The **Status** column renders a colour-coded badge (per the [[settings-statuses]
 
 Clicking the comment icon opens a read-only popover. To EDIT the note, the merchant opens the order's detail page. The list does not surface inline edits for any column.
 
-### + Add order opens an inline side-panel, not a new page
+### Create an order opens an inline side-panel, not a new page
 
-Unlike most navigation in the admin, **+ Add order** does NOT navigate to `/admin/orders/add` — it opens an inline side-panel from the same list URL. The full add-flow URL ([[orders-add]]) is still navigable directly; the header button is a convenience.
+Unlike most navigation in the admin, **Create an order** does NOT navigate to `/admin/orders/add` — it opens an inline side-panel from the same list URL. The full add-flow URL ([[orders-add]]) is still navigable directly; the header button is a convenience.
 
 ## Related
 
@@ -102,7 +102,7 @@ Unlike most navigation in the admin, **+ Add order** does NOT navigate to `/admi
 - [[orders-list-export]] — Export header button mechanics.
 - [[apps-bulk-print-mode]] — the Bulk print screen opened by **Enable Bulk print**.
 - [[orders-list-default-visibility]] — default sort behaviour.
-- [[orders-add]] — manual-order add flow opened by the **+ Add order** button.
+- [[orders-add]] — manual-order add flow opened by the **Create an order** button.
 - [[orders-details]] — per-order detail page reached by clicking any row.
 - [[orders-details-addresses]] — full address surface (vs the summarised Address column).
 - [[orders-details-actions]] — where the admin note is edited.

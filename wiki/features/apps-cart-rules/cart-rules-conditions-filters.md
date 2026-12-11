@@ -7,7 +7,7 @@ aliases: ["Cart rule filter types", "Cart rule filter taxonomy", "Cart / Product
 tags: [apps, cart-rules, marketing, promotions, conditions, triggers, filters]
 plan_gates: ["cart_rules_conditions"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -21,7 +21,7 @@ The list of `filter_type` values each `condition_type` allows — **Cart**, **Pr
 
 ## Where to find it
 
-Each row in the **rule editor** at `/admin/apps/cart-rules/rules/create` (or `/edit/{id}`) has a *Triggers* section. Click *Add condition* to add a row-trigger; the picker exposes the four parts of a condition (`condition_type` → `filter_type` → `value_type` → `value`). Action-triggers (a different, narrower list) live inside the row's *Action* block — see [[cart-rules-actions]].
+Each row in the **rule editor** (new rule: `/admin/apps/cart-rules/rules/create/:type/:rule`; existing rule: `/admin/apps/cart-rules/rules/:id`) has a *Triggers* section. Click *Add additional condition* to add a row-trigger; the picker exposes the four parts of a condition (`condition_type` → `filter_type` → `value_type` → `value`). Action-triggers (a different, narrower list) live inside the row's *Action* block — see [[cart-rules-actions]].
 
 ## What the merchant can do here
 
@@ -33,9 +33,11 @@ Each row in the **rule editor** at `/admin/apps/cart-rules/rules/create` (or `/e
 
 | Filter (`filter_type`) | What it checks | Value type |
 |---|---|---|
-| `cart_amount` | The **whole cart's** total value (all products, post-discount) — not one product | numeric (cents) |
-| `cart_products_count` | Number of **different products** in the cart (distinct product lines, `products.keyBy(product_id).count`) — cart-wide, **not** the units of one product | numeric |
+| `cart_amount` | Total of the product lines after discounts, at the prices as entered in the store (with VAT when the store's prices include VAT); shipping and payment fees are not part of it. First in a row it measures the **whole cart**; placed after a product condition it measures only the lines matched so far ([[cart-rules-conditions]]) | numeric (cents) |
+| `cart_products_count` | First in a row: the number of **different products** in the whole cart — several variants of one product count once. Placed after a product condition: the number of matched **lines**, so two variants of one product count twice. Never the units of one product | numeric |
 | `cart_quantity` | **Total units** across all products (`products.sum('quantity')`) — cart-wide, **not** one product's quantity | numeric |
+
+A [[bundle|Bundle]] is one cart line: `cart_products_count` counts it as one product, `cart_quantity` counts its quantity, and the products inside it are not counted; `cart_amount` includes its price. A cart-level **percent** action is taken off the cart subtotal, Bundle lines included. Gift cards and wallet top-ups are left out of every Cart Rule count and total.
 
 ### Product-level filters (`condition_type = "product"`)
 
@@ -51,7 +53,7 @@ Each row in the **rule editor** at `/admin/apps/cart-rules/rules/create` (or `/e
 | `product_option` | A line option (engraving, gift wrap selected) | String — see [[products-options-overview]] |
 | `product_new` | Product flagged "new" | yes / no |
 | `product_featured` | Product is featured | yes / no |
-| `product_sale` | Product is on sale | yes / no |
+| `product_sale` | Product is on sale — *yes* when the cart line already carries a discount (for example a product discount from [[marketing-discounts]]); *no* when it is at full price. Pairing *no* with a percent action leaves already-discounted lines out | yes / no |
 | `product_amount` | Value of **one specific product line** (its price × qty) — not the cart total | numeric (cents) |
 | `product_line_amount` | Same as `product_amount` — one line's value | numeric (cents) |
 | `product_quantity` | **Units of one specific product** (its variant lines added together). Use this for *"N or more of a particular product"* (UI: *Продукт → Количество на продукта*) — **not** the cart-wide `cart_quantity` / `cart_products_count` | numeric |

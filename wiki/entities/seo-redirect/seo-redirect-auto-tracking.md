@@ -4,7 +4,7 @@ nav_path: "Entity → SEO 301 Redirect → Auto-tracking and cascade"
 aliases: ["URL handle history", "30-day slug history", "Auto 301 on slug rename", "Redirect cascade on entity delete", "Slug rename SEO preservation"]
 tags: [entity, seo, marketing, redirects, slug, url-handle, cascade]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -16,7 +16,7 @@ source_count: 1
 
 There are **two automatic behaviours** around [[seo-redirect|301 redirects]] that merchants don't manage manually:
 
-1. **URL-handle history on slug rename** — when the merchant renames a [[product]] / [[category]] / [[vendor]] / [[blog-article]] / page URL slug, the platform records the OLD slug for **30 days**. Requests to the old URL get an internal 301 to the entity's current URL during that window, then 404 after expiry. This is **separate** from the manual rules in [[marketing-seo-301-redirects]] and operates with no merchant configuration.
+1. **URL-handle history on slug rename** — when the merchant renames a [[product]] / [[category]] / [[vendor]] / [[blog-article]] / page / smart collection URL slug, the platform records the OLD slug for **30 days**. Requests to the old URL get an internal 301 to the entity's current URL during that window, then 404 after expiry. This is **separate** from the manual rules in [[marketing-seo-301-redirects]] and operates with no merchant configuration.
 
 2. **Cascade-on-entity-delete for entity-typed rules** — when a [[product]] / [[category]] / [[vendor]] / [[blog-article]] / page is deleted, every entity-typed redirect rule pointing to it is automatically deleted. Manual / External / Section rules are NEVER auto-deleted.
 
@@ -33,7 +33,7 @@ Both behaviours are invisible from the merchant's perspective until a support ti
 
 | Behaviour | When it fires | What gets stored / changed | TTL / persistence |
 |---|---|---|---|
-| **URL-handle history record** | The merchant edits a [[product]] / [[category]] / [[vendor]] / [[blog-article]] / page slug. | The OLD slug is recorded with a reference to the entity's ID and the timestamp of the change. | **30 days**, then auto-removed. |
+| **URL-handle history record** | The merchant edits a [[product]] / [[category]] / [[vendor]] / [[blog-article]] / page / smart collection slug. | The OLD slug is recorded with a reference to the entity's ID and the timestamp of the change. | **30 days**, then auto-removed. |
 | **Slug-rename auto-redirect resolution** | A storefront controller is about to 404 because the requested slug doesn't match any current entity. | The controller checks the URL-handle history for a recent record matching the requested slug. If found, it issues an internal 301 to the entity's current URL. | While the history record exists (30 days). |
 | **Cascade-on-entity-delete** | An entity-typed redirect's target entity is deleted (via the admin UI or [[api-redirects|JSON-API v2]]). | All redirect rules with the matching `item_type` + `item_id` are deleted. | Permanent (rules are gone). |
 

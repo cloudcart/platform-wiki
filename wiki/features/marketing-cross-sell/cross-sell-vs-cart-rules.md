@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Cross-Sell & UpSell → Engine comparison & gates"
+nav_path: "Marketing → Cross Sell & UpSell → Engine comparison & gates"
 route_name: admin.cross_sell.list
 route_path: /admin/marketing/cross-sell
 aliases: ["Cross-Sell vs Cart Rules", "Cross-Sell engine model", "Cross-Sell plan gate", "cross_sells plan gate", "Cross-Sell gateway app", "up_cross_sell middleware"]
 tags: [marketing, cross-sell, cart-rules, plan-gates, engine]
 plan_gates: ["cross_sells"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ Cross-Sell is structurally close to [[apps-cart-rules]] but serves a different p
 
 ## Where to find it
 
-The gating surfaces in two places: the [[apps-up-cross-sell]] gateway app (must be installed) and the plan-limit error on the list at Sidebar → Marketing → **Cross-Sell & UpSell** when the offer cap is hit. The install gateway at `/admin/apps/up_cross_sell` opens the Vue manager at `/admin/marketing/cross-sell`.
+The gating surfaces in two places: the [[apps-up-cross-sell]] gateway app (must be installed) and the plan-limit error on the list at Sidebar → Marketing → **Cross Sell & UpSell** when the offer cap is hit. The install gateway at `/admin/apps/up_cross_sell` opens the Vue manager at `/admin/marketing/cross-sell`.
 
 ## What the merchant can do here
 

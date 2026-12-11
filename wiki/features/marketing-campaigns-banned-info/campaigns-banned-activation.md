@@ -7,7 +7,7 @@ aliases: ["Why won't my campaign send", "Campaign won't activate", "Campaign sta
 tags: [marketing, campaigns, banned, activation, status]
 plan_gates: ["campaigns"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # Campaign banned info — activation relationship
@@ -35,7 +35,7 @@ There are no fields on this surface — the inputs are the same channel + segmen
 
 ### This panel is the SOURCE OF TRUTH for "why won't my campaign send"
 
-When a campaign is Inactive and the merchant's status toggle won't flip it back to Active, this surface is where to look first. The pre-flight checks that block activation (channel not configured, channel not active, credits exhausted, missing channel type, inactive segment, etc.) are the **same** checks that compute the banned reasons — so the surface's reasons map 1:1 to the activation failures.
+When a campaign is Inactive and the merchant's status toggle won't flip it back to Active, this surface is where to look first. The banned reasons (credits exhausted, channel suspension, missing channel type, inactive segment) also block activation. Activation additionally stops on a channel that is not configured or not active (*"Channel ':name' is not configured"* / *"Channel ':name' is not active"*); those two are not banned reasons and do not appear in this list ([[campaigns-banned-channel-reasons]]).
 
 ### Status-toggle activation runs the same channel checks
 

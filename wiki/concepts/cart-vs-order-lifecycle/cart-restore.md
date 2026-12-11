@@ -5,7 +5,7 @@ aliases: ["Cart restore", "Restore link", "Restore-link handler", "abandoned = 1
 tags: [cart, order, lifecycle, restore, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -15,7 +15,7 @@ source_count: 3
 
 ## Definition
 
-A **restore link** is the per-cart unique URL embedded in an abandoned-cart recovery email (or messenger-bot message). When the customer clicks it, the restore-link handler validates the cart's secret `key` token, restores the cart's contents into a fresh storefront session, records the recovery source (`email` / `messenger-bot`) on the cart, and returns the customer to the checkout. If the customer then completes checkout, the resulting [[order|Order]] is marked `abandoned = 1` with `restore_source` set — this is the ONLY path that produces the recovery attribution flag (direct revisits without a click produce `abandoned = 0`; see [[cart-to-order-handoff]]).
+A **restore link** is the per-cart unique URL embedded in an abandoned-cart recovery email (or messenger-bot message). When the customer clicks it, the restore-link handler validates the cart's secret `key` token, restores the cart's contents into a fresh storefront session, records the recovery source (`email` for the platform's email) on the cart, and returns the customer to the checkout. If the customer then completes checkout, the resulting [[order|Order]] is marked `abandoned = 1` with `restore_source` set — this is the ONLY path that produces the recovery attribution flag (direct revisits without a click produce `abandoned = 0`; see [[cart-to-order-handoff]]).
 
 The restore link is the customer-clicking complement to the merchant-sent recovery email described in [[cart-abandonment]]. The two together form the abandoned-cart recovery loop: detect → email → click → restore → convert.
 
@@ -26,7 +26,7 @@ Covered:
 - The cart `key` (secret session token) — what it does, why it's not regenerated, why bots get a sentinel value.
 - The restore-link click handler: `key` validation, session restoration, `restore_source` attribution.
 - The `abandoned = 1` order flag — set only by this handler, never retroactively.
-- The two recovery sources: `email` and `messenger-bot`.
+- The recovery source: `email`.
 - Why a customer who returns directly (no click) produces an order with `abandoned = 0`.
 - Effect on the [[orders|orders list]] *Recovered source* filter and the related analytics.
 
@@ -41,7 +41,7 @@ Not covered here:
 
 - **Restore vs conversion**: every Recovery is a Conversion (an order is created), but not every Conversion is a Recovery. Recovery = customer arrived via restore-link click, so `abandoned = 1` + `restore_source` set. Conversion alone = any storefront submit, including a direct revisit to the same cart.
 - **`abandoned = 1` flag vs Abandoned cart state**: confusingly close names. The cart STATE "Abandoned" (see [[cart-state-machine]]) means a cart that crossed the threshold. The ORDER flag `abandoned = 1` means the resulting order was placed via a restore-link click. A cart can be in the Abandoned state but still produce an `abandoned = 0` order if the customer revisits the storefront directly instead of clicking the email.
-- **`restore_source = email` vs `messenger-bot`**: two delivery channels are surfaced. `email` is the standard abandoned-cart-recovery email (manually triggered by the merchant from [[orders-abandoned]]). `messenger-bot` is set when the customer arrives via a Messenger-bot conversation flow (the Facebook Messenger plug-in app, when installed and configured).
+- **`restore_source` vs the order's `cart.source`**: `restore_source` is the `{source}` part of the restore link, `email` for the platform's recovery email ([[abandoned-cart-channels]]). `messenger-bot` is a different field: the order's `cart.source`, set when the order comes through a Messenger-bot conversation.
 - **Cart `key` vs Order ID**: the `key` is a secret restore token tied to the cart row, valid until the cart is hard-deleted or the customer's `key` is regenerated. The order ID is the public-facing identifier of the placed order, present only after handoff.
 
 ## Where it applies
@@ -52,7 +52,7 @@ Not covered here:
 
 1. The cart's `key` is validated against the URL parameter — invalid / unknown keys reject.
 2. The cart's contents (line items, applied discounts, selected shipping / payment, address) are restored into a fresh storefront session.
-3. The recovery source (`email` or `messenger-bot`) is recorded for attribution on the cart.
+3. The recovery source (`email`) is recorded for attribution on the cart.
 4. The customer is returned to the storefront at the cart / checkout step (depending on data completeness).
 5. If the customer completes checkout from this point, the resulting order is marked `abandoned = 1` with `restore_source` set. The cart-to-order handoff runs the standard Place-order pipeline — see [[cart-to-order-handoff]].
 6. If the customer doesn't return after restore, the cart stays Active (the click already moved `updated_at` forward); the abandoned-cart timer restarts from this point — see [[cart-abandonment]].

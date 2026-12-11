@@ -7,7 +7,7 @@ aliases: ["Delete file", "Bulk delete", "In-use protection", "File delete confir
 tags: [settings, files, delete, protection]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -53,15 +53,17 @@ Both counters are surfaced in the table's **Used by** column (`attached_records`
 
 ## Business rules
 
-### Single-row delete — `show:` callback hides the button when in use
+### Single-row delete — no button when in use
 
-The per-row Delete button uses CcTable's `show:` callback that requires `attached_records == 0`. So if a file is referenced anywhere, the merchant sees no delete affordance at all on that row — there's no error toast to dismiss, the button simply isn't there.
+A row whose file is bound to a record shows no Delete button. On a successful delete the toast shows *"File deleted successfully"*.
 
-On successful delete the toast shows *"File deleted successfully"*; on a server error the standard error toast surfaces. The action is silently a no-op for in-use files since the affordance was hidden.
+### Addresses pasted elsewhere are not tracked
+
+Only the bindings above count. A file whose address was pasted somewhere — Design → Custom CSS/JS, a theme template, the HTML of a description or page — shows nothing in **Used by** and can be deleted; that address then stops serving the file once cached copies expire, and the place that links it gets no file.
 
 ### Bulk-delete — three confirm-message variants
 
-The bulk-delete confirm message in `useFilesTable` branches dynamically based on selection state vs in-use protection:
+The bulk-delete confirm message depends on the selection:
 
 | Selection state | Confirm message | Save button |
 |-----------------|-----------------|-------------|

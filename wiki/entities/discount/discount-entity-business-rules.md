@@ -4,7 +4,7 @@ nav_path: "Entity → Discount → Business rules"
 aliases: ["Discount business rules", "Discount validation", "Discount plan-gating", "Discount limits"]
 tags: [marketing, discounts, entity, validation, plan-gates]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -14,7 +14,7 @@ source_count: 6
 
 ## Identity
 
-The validation, plan-gating, restriction, and save-time normalisation rules the platform applies to a Discount row. The admin form, JSON-API v2 and GraphQL have separate validation; neither API runs the admin form's checks. Stacking-specific rules live separately on [[discount-entity-stacking-evaluation]].
+The validation, plan-gating, restriction, and save-time normalisation rules the platform applies to a Discount row. The admin form, JSON-API v2 and GraphQL have separate validation; GraphQL checks the amounts as the form does, JSON-API v2 does not. Stacking-specific rules live separately on [[discount-entity-stacking-evaluation]].
 
 ## Aspect pages
 
@@ -53,7 +53,7 @@ In the admin form, a kind not enabled on the plan (`discount-<type>`) returns HT
 A discount evaluates against the cart's customer (or guest group if no customer):
 
 - `customer_groups[]` set → the cart's customer must be in one of those groups (else skipped).
-- `geo_zone_id` set → the cart's shipping address must fall within the [[geo-zone]] (else skipped).
+- `geo_zone_id` set → the cart's location must fall within the [[geo-zone]] (else skipped): the cart's delivery address, else its billing address, else the visitor's IP country and region ([[discounts-eligibility]]). A code typed outside the region is refused with the generic *"Invalid discount code"* (BG *„Невалиден код за отстъпка“*), the same as for a code that does not exist; the shopper is not told it is the region.
 - `only_customer = 1` → enforced for codes at entry and for no-code Orders over and Countdown in totals.
 - `maxused_user` set → the platform counts this customer's uses on orders in counted statuses. For logged-in customers on codes at entry and on no-code Orders over and Countdown.
 
@@ -79,7 +79,8 @@ A discount used in a smart collection or an XML import / sync task cannot be del
 ### Amount limits
 
 - `flat` and `order_over`: no maximum amount.
-- `percent`: limited to **100%** in the admin form only. Neither API limits it. JSON-API stores values as sent, so percent is percent × 100 (1000 means 10%).
+- `percent`: limited to **100%** in the admin form and the Admin GraphQL API, which both take the whole percent. JSON-API v2 does not limit it and stores values as sent, so percent is percent × 100 (1000 means 10%). A Code PRO percent condition above 100 is refused in the admin and counted as 100 % at checkout.
+- A code never takes a line or the order total below zero: see [[discount-stacking-amount-by-target]].
 
 Code-specific rules (Container pool, cart code slots, Code PRO, barcodes, case-insensitive lookup) are on [[discount-entity-business-rules-codes]].
 
@@ -104,4 +105,4 @@ Code-specific rules (Container pool, cart code slots, Code PRO, barcodes, case-i
 
 ## Open Questions
 
-- ⏸️ **Bulk-export of Container codes format** — column order, encoding for codes containing `#` / `.` characters, header row presence — need verification on a live export.
+- None. (The Container codes list has no export: [[discounts-codes-list-view]].)

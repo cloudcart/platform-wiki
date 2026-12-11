@@ -7,7 +7,7 @@ aliases: ["Invoice customer email", "sendInvoice", "Invoice email notification",
 tags: [orders, invoice, invoicing, email, notifications]
 plan_gates: ["invoices"]
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 7
 ---
 > Part of [[orders-invoice]]. See the hub for the other aspects (action surfaces, numbering, eligibility, rendering).
@@ -20,33 +20,30 @@ Documents the **side effects of generating an invoice number**: the email with t
 
 ## Where to find it
 
-The email fires automatically after a successful invoice-number assignment (Surfaces A and B on [[orders-invoice-single-surfaces]]). There is no separate screen — the behaviour is observed on the order timeline of [[orders-details]] and in the customer's inbox.
+The email fires after an invoice is generated from the order page (Surfaces A and B on [[orders-invoice-single-surfaces]]). There is no separate screen — the behaviour is observed on the order timeline of [[orders-details]] and in the customer's inbox.
 
 ## What the merchant can do here
 
-- Stop the customer email BEFORE issuing the invoice, in either of two places: switch the **`send_invoice`** email template off on [[marketing-omnichannel-mails-list]], or disable the store-wide `customer_email_notifications` setting (see Business rules — the per-order flag does not help here).
+- Stop the customer email BEFORE issuing the invoice: switch the **`send_invoice`** email template off on [[marketing-omnichannel-mails-list]] (the store-wide `customer_email_notifications` switch and the per-order flag do not stop it).
 - Retry a failed external-mode generation, or temporarily switch the numbering mode on [[settings-invoicing]] as a fallback.
 
 ## Settings & fields
 
-The behaviour reads the store-wide `customer_email_notifications` toggle, the **Active** toggle on the `send_invoice` email template ([[omnichannel-mails-toggles-gating]]), and the `invoice_number_type` mode from [[settings-invoicing]] (see [[orders-invoice-single-numbering]]).
+The behaviour reads the **Active** toggle on the `send_invoice` email template ([[omnichannel-mails-toggles-gating]]), and the `invoice_number_type` mode from [[settings-invoicing]] (see [[orders-invoice-single-numbering]]).
 
 ## Business rules
 
-### The email fires in EVERY generation mode
+### The invoice email follows a generation from the order page
 
-Whenever an invoice number is assigned — automatically by the pipeline, or manually from the order page, in any of the three number modes — the platform queues a send-invoice job that emails the PDF (file name `invoice_<number>.pdf`) using the `send_invoice` template. There is no "issue quietly" option at generation time.
+When the merchant generates the invoice from the order page — in any of the three number modes — the platform queues an email with the PDF (file name `invoice_<number>.pdf`) using the `send_invoice` template. There is no "issue quietly" option at generation time.
 
-### Two switches can stop it — the per-order flag is not one of them
+A number assigned automatically (Settings → Invoicing set to generate automatically) sends no `send_invoice` email. The customer gets the invoice instead as the attachment `order-invoice.pdf` on the order emails sent while an invoicing provider is active — the order confirmation, the status-change email and the product-fulfilment email — once the order qualifies for an invoice. Those emails follow their own switches: the per-order notify flag, the store-wide customer email switch and each template's on/off ([[orders-notify-customer-suppression-scope]]).
 
-The job IGNORES the per-order `notify_customer` flag. Two other switches DO stop it, and either one is enough:
+### Only the template's own switch stops it
 
-1. **The `send_invoice` template's own Active toggle** on [[marketing-omnichannel-mails-list]] — turn that template off and no invoice email is sent, even with global notifications on.
-2. **The store-wide `customer_email_notifications` setting** — off means no customer emails at all.
+The `send_invoice` email checks one switch: the template's own **Active** toggle on [[marketing-omnichannel-mails-list]]. Turn that template off and no invoice email is sent. The per-order `notify_customer` flag and the store-wide `customer_email_notifications` setting are not checked for this send ([[email-template-transactional]]).
 
-Merchants who issue invoices for archival purposes (not wanting to disturb the customer) usually want option 1, since it targets just this one email. This is the single most common surprise: the per-order "notify customer" toggle has NO effect on the invoice email.
-
-The same two switches govern the credit-note email, through the `send_credit_notify` template — see [[orders-credit-send-quirks]].
+The credit-note email has its own template, `send_credit_notify` — see [[orders-credit-send-quirks]].
 
 ### Invoice language follows the order
 

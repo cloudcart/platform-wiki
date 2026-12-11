@@ -7,7 +7,7 @@ aliases: ["How Cross-Sell works", "Cross-Sell offer behaviour", "Up Sell section
 tags: [apps, marketing, upsell, cross-sell, conversion, storefront]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 # Up/Cross-Sell — how it works
@@ -47,7 +47,7 @@ For the full management UI documentation, see [[marketing-cross-sell]].
 
 ### Redesigned navigation — separate Cross Sell and Up Sell sections (2026)
 
-The management surface was reworked into **two distinct sections under Marketing**, each its own navigation group (both appear only once `up_cross_sell` is installed):
+The management surface was reworked into **two distinct sections under Marketing**, each its own navigation group (both appear only once `up_cross_sell` is installed): Cross Sell at `/admin/marketing/cross-sell`, Up Sell at `/admin/marketing/up-sell`, both under the page header **Cross Sell & UpSell** with a **Global settings** button.
 
 - **Cross Sell** — *List offers* (`marketing.cross_sell.offers`) + *Create new offer* (`marketing.cross_sell.create_offer`).
 - **Up Sell** — *List offers* (`marketing.up_sell.offers`) + *Create new offer* (`marketing.up_sell.create_offer`).
@@ -58,8 +58,8 @@ The **Marketing dashboard** also shows promo bars — *"Try the new Cross Sell s
 ### How offers are triggered
 An offer's own **Event** decides when it fires (six events, [[cross-sell-trigger-events]]). The `add_to_cart` event hooks two internal storefront events, `cart.add.post` (Add to Cart) and `cart.product.quantity.post` (a quantity change); the other five are checked when the cart page, checkout or thank-you page renders, or when a shipping / payment method is picked. None of this is a merchant webhook: installing the app switches it on, and nothing is set in [[settings-hooks]].
 
-### `hasStatusChange = false` — order events not used
-Cross-Sell does NOT listen to order-status changes. Its only post-order surface is the thank-you page (`return_page` event).
+### Installed is the only app state
+The app has no active / inactive switch of its own: while it is installed its offers run, each according to its own **Active** status. Cross-Sell does not listen to order-status changes; its only post-order surface is the thank-you page (`return_page` event).
 
 ### Two display modes: popup OR add_to_cart
 Each cross-sell rule has a `display_type` set to either:
@@ -77,11 +77,20 @@ The platform supports a "populate cart from order" flow — when the customer cl
 
 ### Active cross-sells must pass three checks
 Each cross-sell record is filtered through:
-- `active` — the rule is enabled.
-- `whereNotNo` — non-skip status.
-- `whereAllowView` — the rule's view rules (e.g., customer-group visibility) allow the current visitor.
+- **Active** — switched on, and today (store time zone) within its *Active from* / *Active to* dates.
+- **Not on a "No" branch** — an offer placed on the "No" branch of an offer chain is not offered on its own.
+- **Allowed for this browser** — the visitor has not yet seen it **Max views from customer** times and has not closed it with the cancel button (both counted in cookies of that browser).
 
-So even if a rule matches the cart contents, customer-group restrictions can still hide it (e.g., "VIP-only cross-sell" never appears to logged-out visitors).
+There is no customer-group or login condition on a cross-sell offer: who sees it is decided by its event, its target conditions and these checks.
+
+### No on/off switch; what uninstall keeps
+
+Installed means on (above). Offers are switched off one by one with their own status.
+
+**Uninstall** removes the app's global settings (single popup, default colours) and its add-to-cart hook, so add-to-cart cross-sells and all up-sells stop. The offer records are kept and come back on a reinstall. On the classic storefront the cart-page, checkout and thank-you cross-sells are not tied to the installed state: an active offer of those events keeps showing after an uninstall, while the Cross Sell and Up Sell screens are hidden. So offers are switched off **before** the app is uninstalled. A Nitrogen storefront stops every offer with the uninstall: without the app the Storefront API returns no offers ([[headless-offers]]).
+
+### When the triggering product leaves the cart
+Removing the product that triggered an offer leaves the lines the offer added in the cart. A cross-sell line keeps its offer price unless the offer has a cart-total condition that the rest of the cart no longer meets; then the line falls back to its own price. The cart re-checks this on every change.
 
 ### Errors silently logged
 If a cross-sell rule query throws an exception, the platform logs it to its internal exception store and returns the original response unchanged — the cart action proceeds without showing the cross-sell. The customer never sees an error message; the merchant has to inspect the logs to find broken rules.

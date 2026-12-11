@@ -7,7 +7,7 @@ aliases: ["Let's Encrypt install", "SSL automatic install", "Free SSL install", 
 tags: [settings, ssl, certificate, lets-encrypt, acme]
 plan_gates: ["ssl_certificate"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -19,13 +19,13 @@ source_count: 4
 
 The **Automatic install** tab of the SSL Modal issues a **free Let's Encrypt** certificate for the selected domain. After install, the certificate is auto-renewed by the platform's daily sweep with no merchant intervention — see [[settings-ssl-auto-renewal]]. This is the recommended path for most merchants.
 
-The flow is one-click from the merchant's side, but requires the **Let's Encrypt Manager** paid app installed first — see [[apps-lets-encrypt]].
+The flow is one-click from the merchant's side, but requires the **Let's Encrypt Manager** app installed first. Where the app is free for the store, installing it is enough; where it is a paid app, a paid or trial subscription is needed too — see [[apps-lets-encrypt]].
 
 ## Where to find it
 
 Sidebar → Settings → **Domains** → SSL action on a domain row → **Automatic install** tab.
 
-The tab is only enabled when no certificate is already installed on the domain. If a manual external cert exists, the merchant is told to remove it first.
+The install tabs show only when no certificate is on the domain. With a certificate on it (Let's Encrypt or external), the modal opens in the Manage state, whose only action is **Remove**; the install request itself is refused with *"An existing certificate was found, please remove it and try again!"*. A Let's Encrypt certificate whose renewal failed is retried by the daily sweep ([[settings-ssl-auto-renewal]]), not by a new Automatic install.
 
 ## What the merchant can do here
 
@@ -35,15 +35,15 @@ The tab is only enabled when no certificate is already installed on the domain. 
 2. In the modal, ensure the **Automatic install** tab is active (it is the default for empty-cert domains).
 3. Confirm the **Common Name (CN)** field shows the correct domain hostname (read-only).
 4. Click **Automatic install** (primary button).
-5. The platform calls Let's Encrypt's ACME service, generates a CSR, performs HTTP-01 verification, and installs the issued certificate.
-6. On success, the modal flips to **Manage existing certificate** state showing the new cert with the green **Automatic** renewal badge.
+5. The platform calls Let's Encrypt's ACME service, generates a CSR, performs HTTP-01 verification, and installs the issued certificate. This all runs while the modal waits, with a spinner on the button; nothing is queued.
+6. On success, the modal reloads into the **Manage existing certificate** state showing the new cert with the green **Automatic** renewal badge. On failure, the error appears under the Common Name field. The edge push that follows is described in [[settings-ssl-edge-propagation]].
 
 ### Install the Let's Encrypt Manager app first
 
 If the `lets_encrypt` app is not installed and/or not paid, the tab shows a **Required-app card** instead of the install button:
 
 - *"To use this method, please install the following apps:"* + the Let's Encrypt Manager logo + name.
-- **Install app** button (when the app is paid but not installed) OR **Buy for {price}** button (when the app needs purchase).
+- **Install app** button (when the app is free for the store, or already paid for, but not installed) OR **Buy for {price}** button (when it is a paid app with no subscription).
 - Clicking **Buy for {price}** sets `checkout = true` on the modal — the modal morphs to size `xll` and embeds the standard app-purchase checkout panel inline. After successful purchase, the modal returns to the Automatic install tab with the **Automatic install** button now enabled.
 
 ### Remove an existing manual cert first (if any)
@@ -68,7 +68,7 @@ The merchant must click **Remove** (and confirm the *"Are you sure you want to r
 ### When the **Automatic install** button is disabled
 
 - The Let's Encrypt Manager app is not installed (`!app.is_installed`).
-- The Let's Encrypt Manager app is not paid (`!app.paid`).
+- The app is a paid app and the store has no paid or trial subscription to it (`!app.paid`; a free app always counts as paid here).
 - A submit is already in flight (`autoInstallLoader`).
 - A `free=0` cert exists and hasn't been removed yet.
 
@@ -76,7 +76,7 @@ The merchant must click **Remove** (and confirm the *"Are you sure you want to r
 
 ### Issuance covers apex AND `www.` together
 
-The issuance helper hits both `<host>` and `www.<host>` and the resulting cert's SAN covers BOTH variants. Merchants who manage their own A / CNAME records should ensure **both** the apex and the `www` form point at CloudCart, otherwise the verification step prunes the unreachable name and the cert is issued only for the reachable one. This rarely matters for storefront serving (the platform's edge routing handles both anyway) but it does matter for SSL coverage on the second name.
+Before ordering, the platform makes a plain HTTP request to `<host>` and `www.<host>` (redirects not followed) and keeps each name whose response comes from CloudCart; the resulting cert's SAN covers the names kept. When neither passes, the install fails with *"Header x-powered-by not found for domain X"*. Merchants who manage their own A / CNAME records should ensure **both** the apex and the `www` form point at CloudCart, otherwise the verification step prunes the unreachable name and the cert is issued only for the reachable one. This rarely matters for storefront serving (the platform's edge routing handles both anyway) but it does matter for SSL coverage on the second name.
 
 ### The `lets_encrypt` app gate is re-checked server-side on every install attempt
 

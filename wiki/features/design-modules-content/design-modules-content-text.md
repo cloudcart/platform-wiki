@@ -7,7 +7,7 @@ aliases: ["Text module", "Text block module", "TinyMCE module", "Static text mod
 tags: [design, modules, content, text, tinymce, testimonials]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -34,7 +34,7 @@ Click the card to open the edit panel.
 
 ## What the merchant can do here
 
-- Edit the rich-text body of each text instance (TinyMCE, up to 300 000 chars).
+- Edit the rich-text body of each text instance (TinyMCE, up to 30 000 characters).
 - Set the optional title heading shown above the text.
 - For `textCarousel`, configure 1-20 rotating slides with HTML body, captions, schedule.
 - Save / Reset / Cancel — full pipeline in [[design-modules-content-storage]].
@@ -49,7 +49,7 @@ The merchant CANNOT add a NEW text instance — only instances declared by the a
 |-------|------|--------------------------|---------|
 | `enabled` | toggle | Master on/off | on |
 | `title` | text (0-250 chars) | Optional heading shown above the text content | "Example title" |
-| `text` | rich text (TinyMCE, 1-300000 chars) | The block's main content — supports headings, lists, images, links, basic HTML | "Example text" |
+| `text` | rich text (TinyMCE, 1-30 000 characters) | The block's main content — supports headings, lists, images, links, basic HTML | "Example text" |
 
 For the `buttonToTop` INSTANCE (also internally an `extra.text` module), the title and text fields are HIDDEN — only the enable toggle is shown. See the back-to-top module in [[design-modules-navigation]].
 
@@ -62,9 +62,9 @@ The instance name is the slot identifier. The active theme decides which ones ex
 - `headerText` — text in the header (e.g., *"Free shipping over X"*).
 - `headerLeft` / `headerRight` — text before / after the logo.
 - `footerText` / `footerContent` / `footerContacts` — text in the footer.
-- `cartText` / `checkoutText` / `checkoutPrice` / `checkoutSideText` — text on the cart / checkout pages.
-- `checkoutSignInGuestText` / `checkoutSignInLoginText` / `checkoutSignInRegisterText` — text shown during checkout based on the customer's sign-in state.
-- `productText` — one store-wide text shown on **every** product page, in the side column under the buy button, after the labels' and banners' texts and before the category properties and the wishlist / compare actions (verify per theme). It cannot differ per product: per-product text goes in the product's description tabs ([[products-editor]]). The theme names its card: *Product details page text* / *Текст в детайлната страница* (Knowledge, Motivation, Summer, Jobs, Technoarena) or *Product details text* / *Текст в детайлите на продукта* (Flair, Echappe, MDL).
+- `checkoutText` / `checkoutSideText` — text in the checkout page's order summary column, below the totals ([[checkout-step-sidebar]]); most themes also print `checkoutText` under the cart page's summary.
+- `cartText` / `checkoutPrice` — text on the cart page (`/cart`) of the few themes that draw them; `checkoutSignInGuestText` / `checkoutSignInLoginText` / `checkoutSignInRegisterText` — cards declared by some older themes that no storefront page draws ([[design-module-text]]).
+- `productText` — one store-wide text shown on **every** product page, in the side column under the buy button, after the labels' and banners' texts and before the category properties and the wishlist / compare actions (verify per theme). It cannot differ per product: per-product text goes in the product's description tabs ([[products-editor]]). The theme names its card: *Product details page text* / *Текст в детайлната страница* (Knowledge, Motivation, Summer, Jobs, Technoarena) or *Product details text* / *Текст в детайлите на продукта* (Flair, Echappe, MDL). Until the merchant saves the card, the theme's default text shows: on `motivation-sports1` it is the four lines **FREE DELIVERY**, **BEST TRAINING**, **LATEST EQUIPMENT** and **100% GUARANTEE**; **Reset widget** brings that default back.
 - `textbox1`–`textbox4` (**Текстова кутийка 1–4**) and `textbox1_tooltip`–`textbox4_tooltip` (**Текстова кутийка N - подсказка**) — `knowledge`, `motivation`, `jobs`, `summer` and `technoarena` themes: a row of up to four boxes on the homepage (on `knowledge`, after the second homepage text section; position varies per theme, verify). A box shows when its main card is on; its **- подсказка** card holds a pop-up shown above the box when a mouse hovers it (none on touch screens). On these themes `text1`–`text3` (**Текст на началната страница 1–3**) are full-width homepage text sections whose background image is the matching **Текст на началната страница N - фон** card ([[design-module-background-image]]). None of these cards has a group: they show under **Покажи всички**.
 - `homeTopBanner` / `homeTopTextAfterCategoryShowcase` — text at specific homepage anchors.
 - `homeVideoText` — text overlaid on the homepage video section.
@@ -101,41 +101,24 @@ The instance name is the slot identifier. The active theme decides which ones ex
 
 `homeText1`, `homeText2`, `homeText3` are separate stored instances; saving one does not change the others.
 
-### Slot semantics from the name
-
-The instance name signals where the text renders: `cartText` in the cart, `footerText` in the footer.
-
-### Inline images are supported
-
-TinyMCE allows inline images uploaded to the file manager and referenced inline. Useful for "as seen on" badges, small inline icons, or trust logos beside copy.
-
 ### When to use a Static page instead
 
-Long-form content (about-us, terms) belongs on a Static page in [[marketing-landing-pages]], linked from a text module.
-
-### Text carousel — pairs with testimonials
-
-The most common `textCarousel` use is a "what our customers say" row on the homepage. Set `slides_per_view=3` and `space_between=30` for a clean three-up testimonials layout. Per-slide `from` / `to` lets the merchant rotate post-event customer feedback in / out automatically.
+Long-form content (about-us, terms) belongs on a Static page ([[marketing-landing-pages]]).
 
 ### Plan-gating
 
 Neither text modules nor `textCarousel` are plan-gated — universally available.
 
-### Per-language content via multylang
+### Languages
 
-When the `multylang` app is installed, the body field stores per-language sub-keys (one body per language). Without the app, only one body is stored regardless of the storefront's language switcher. See [[design-modules-content-storage]] for the translation-merge mechanics.
-
-## Tips
-
-- Use the per-slide schedule on `textCarousel` to time-limit post-event feedback (e.g., trade-show quotes from last month).
-- The `title` field is optional — leave it blank if the slot doesn't have a heading.
+One body per instance. With the Multilang app each language is a sister store with its own module texts ([[multi-language-sister-site-model]]).
 
 ## Related
 
 - [[design-modules-content]] — hub.
 - [[design-modules-content-carousel]] — image hero slider (shares scheduling shape with `textCarousel`).
 - [[design-modules-content-banners]] — banner grids (shares the link-picker model).
-- [[design-modules-content-storage]] — TinyMCE save pipeline + multylang translation merge.
+- [[design-modules-content-storage]] — TinyMCE save pipeline.
 - [[design-modules-navigation]] — `buttonToTop` (an `extra.text` module with hidden fields) and `htmlLine` (promo strip).
 - [[marketing-landing-pages]] — Static / Dynamic pages for long-form copy.
 - [[design-themes]] — theme decides which text instances exist.

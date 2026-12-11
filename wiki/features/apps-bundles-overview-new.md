@@ -7,7 +7,7 @@ aliases: ["Bundles Overview (modern)", "Bundles new", "no enable disable button"
 tags: [apps, administration, bundles, overview, modern-vue]
 plan_gates: ["bundles", "hidden_products"]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 # Bundles → Overview (modern Vue)
@@ -37,7 +37,7 @@ Modern Vue components (per `CcDomain/Applications/Pages/Bundles/`):
 - Read description of what bundles do.
 - Trigger Install / Uninstall.
 - Click through to [[bundles-list]] for the list view.
-- Click "+ Create bundle" to enter the editor.
+- Click "+ Add bundle" to enter the editor.
 
 ### What the merchant CANNOT do here
 - Edit specific bundles from this page — that's the editor.
@@ -58,7 +58,7 @@ This overview hub inherits the same plan gates as the rest of the Bundles app (s
 
 | Mapping | Shape | What it controls |
 |---|---|---|
-| `bundles` | App-install URL gate + Numeric (max bundles) | App install at `/admin/apps/bundles/install` is access-gated. After install, the same mapping ALSO caps how many bundles the merchant can create. The modern Vue overview reads the `bundles` plan-feature meta — its `current` (allowed cap) vs `used` (count of `type = bundle` products) drives the `isAllowedCreateNewBundle` check. When `current > used`, the **+ Create bundle** CTA is enabled; when the cap is hit, the CTA is disabled and the merchant is funnelled to [[plan-features]] for a pack. Editing existing bundles always bypasses the cap. Per-plan add-on packs are available. |
+| `bundles` | App-install URL gate + Numeric (max bundles) | App install at `/admin/apps/bundles/install` is access-gated. After install, the same mapping ALSO caps how many bundles the merchant can create. The modern Vue overview reads the `bundles` plan-feature meta — its `current` (allowed cap) vs `used` (count of `type = bundle` products) drives the `isAllowedCreateNewBundle` check. When `current > used`, the **+ Add bundle** CTA is enabled; when the cap is hit, the CTA is disabled and the merchant is funnelled to [[plan-features]] for a pack. Editing existing bundles always bypasses the cap. Per-plan add-on packs are available. |
 | `hidden_products` | Numeric (or off) | how many products (bundles included) may be hidden at once; a plan may also leave hiding out entirely. Only a product that **becomes** hidden takes a slot, so re-saving or showing an already hidden product never trips it (a store over the limit after a downgrade can still edit and un-hide). The same check runs on every path: the product form, bulk status changes, bundles, the Admin GraphQL API and JSON-API v2. Hiding a bundle over the limit (`PATCH /api/bundles/hidden/<id>`) returns HTTP 402 with the per-feature upsell payload. |
 
 Behaviour: numeric `bundles` cap → per-feature upsell modal at [[plan-features]] when exhausted; `hidden_products` limit (shared with products) → plan-upgrade panel when hiding a bundle would exceed it. See [[plan-vs-feature-pack]] for the pack-vs-upgrade decision.
@@ -73,7 +73,7 @@ Behaviour: numeric `bundles` cap → per-feature upsell modal at [[plan-features
 
 ### No tutorials or sample bundles shipped
 
-The Bundles app installs an empty bundle list. There are no preloaded sample bundles, no built-in tutorial flow, and no walkthrough overlay. The merchant starts from the **+ Create bundle** CTA and builds their first bundle manually. CloudCart's separate help-centre documentation covers the workflow; nothing is embedded in this view.
+The Bundles app installs an empty bundle list. There are no preloaded sample bundles, no built-in tutorial flow, and no walkthrough overlay. The merchant starts from the **+ Add bundle** CTA and builds their first bundle manually. CloudCart's separate help-centre documentation covers the workflow; nothing is embedded in this view.
 
 ### No per-bundle sales dashboard on this hub
 
@@ -86,7 +86,7 @@ The Overview meta data includes a `bundles` plan feature with `current` (allowed
 - If `current > used` (cap not reached) → allowed.
 - Editing an existing bundle (`id` present) → always allowed regardless of cap.
 
-So **there is a hard plan-cap on the number of bundles the merchant can create**. When they hit the cap, the "+ Create bundle" CTA is disabled in the modern Vue UI. Editing existing bundles bypasses the cap; only NEW bundle creation is gated.
+So **there is a hard plan-cap on the number of bundles the merchant can create**. When they hit the cap, the "+ Add bundle" CTA is disabled in the modern Vue UI. Editing existing bundles bypasses the cap; only NEW bundle creation is gated.
 
 ### Hidden bundles depend on `hidden_products` plan feature
 

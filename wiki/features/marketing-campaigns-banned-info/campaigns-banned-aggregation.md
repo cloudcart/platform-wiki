@@ -7,7 +7,7 @@ aliases: ["Banned reason aggregation", "How banned reasons are assembled", "Bann
 tags: [marketing, campaigns, banned, aggregation, dedup]
 plan_gates: ["campaigns"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # Campaign banned info — aggregation
@@ -48,7 +48,7 @@ Finally, the list is deduplicated.
 
 ### Deduplication
 
-The alert list deduplicates (`array_unique`) so the merchant doesn't see the same channel-suspension reason multiple times if several steps use the same channel. If the campaign has 3 Email steps, the channel-not-configured reason is added 3 times during the walk but deduplicated to once. So the alert list is as short as possible.
+The alert list deduplicates (`array_unique`) so the merchant doesn't see the same channel-suspension reason multiple times if several steps use the same channel. Each channel is visited once, so 3 steps on a suspended Email channel give one reason. So the alert list is as short as possible.
 
 ### Reasons are recomputed on every open
 

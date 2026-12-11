@@ -7,7 +7,7 @@ aliases: ["ERP integrations", "ERP", "Accounting integrations", "ERP sync", "Е�
 tags: [erp, integrations, apps, sync, accounting, concepts, hub]
 plan_gates: []
 created: 2026-06-11
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 # ERP & accounting integrations
@@ -36,7 +36,7 @@ Direction, frequency, and which of these are covered differ per system — see e
 ## Supported systems (directory)
 
 - [[apps-microinvest]] — Microinvest (BG accounting / warehouse software).
-- [[apps-microbg]] — Microinvest-family integration (BG).
+- [[apps-microbg]] — MicroBG (micro.bg, BG cloud accounting / warehouse; a separate product from Microinvest).
 - [[apps-colibri]] — Colibri ERP.
 - [[apps-selmatic]] — SelMatic ERP.
 - [[apps-gensoft]] — Gensoft.
@@ -54,7 +54,7 @@ Direction, frequency, and which of these are covered differ per system — see e
 
 ### Not integrated
 
-CloudCart has no app for **MegaSet** (Мегасет) or **Soft1 / SoftOne**, and no separate "B2B app" (B2B selling uses the native tools on [[b2b-wholesale]]). Such a system can still feed stock and prices through [[apps-xml-sync]] (a feed it publishes), [[apps-csv-import]] or the public API ([[json-api-v2]]).
+CloudCart has no app for **MegaSet** (Мегасет), **Soft1 / SoftOne** or **PRIM.IO**, and no separate "B2B app" (B2B selling uses the native tools on [[b2b-wholesale]]). Such a system can still feed stock and prices through [[apps-xml-sync]] (a feed it publishes), [[apps-csv-import]] or the public API ([[json-api-v2]]).
 
 ### Timing and price flow (selected systems)
 

@@ -7,7 +7,7 @@ aliases: ["Marketing dashboard freshness", "Marketing dashboard cache TTL", "6-h
 tags: [marketing, dashboard, caching, scheduled-job, freshness, permissions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -58,7 +58,7 @@ All endpoints sit under `/admin/api/core/marketing/`:
 
 | Plan feature | Affects |
 |--------------|---------|
-| `cc_analytics.rfm` | RFM heatmap (blurred + upsold when missing) |
+| `subscribers-rfm` | RFM heatmap (blurred + upsold when missing) |
 | `cc_analytics.allow_period_compare` | Compare-period and compare-year deltas on Marketing-results tiles |
 
 ### Moderator API permission gates
@@ -125,7 +125,7 @@ The MarketingDashboard scheduled job is dispatched by the platform's recurring-j
 - [[settings-queue-view-recurring-jobs]] — where the `marketing_dashboard` schedule entry is visible to merchants on the right plan.
 - [[settings-staff]] — where moderator marketing permissions are granted.
 - [[analytics-total-sales]] — the uncapped revenue surface (no 1-year "All time" defensive cap).
-- [[plan-gates]] — `cc_analytics.rfm`, `cc_analytics.allow_period_compare`.
+- [[plan-gates]] — `subscribers-rfm`, `cc_analytics.allow_period_compare`.
 
 ## Open questions
 

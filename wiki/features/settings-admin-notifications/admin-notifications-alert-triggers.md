@@ -7,7 +7,7 @@ aliases: ["alert_notification triggers", "System alert channel", "Platform alert
 tags: [settings, notifications, email, alerts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -49,7 +49,8 @@ The list is open-ended; any platform component can raise an alert via the platfo
 | **Plan-feature limit reached** | (various paid features) | The merchant exceeded a paid plan feature limit (e.g., notification quota, storage). The alert explains next steps — typically upgrade the plan or reduce usage. See [[merchant-roles]] / the active plan on the dashboard. |
 | **App uninstall on unpaid plans** | App subscriptions | An app subscription lapsed and the app was auto-uninstalled. The alert explains what was removed; the merchant can re-subscribe + reinstall. |
 | **IP blocked / banned-IP enforcement events** | Security flows | Surfaced in some flows when an IP triggers automated blocking. |
-| **CloudCart-platform-staff messages** | CloudCart support / billing | Billing notices, security advisories, planned maintenance announcements, end-of-life notices, important policy changes. |
+
+Each alert is also shown in the admin's bell; the e-mail is its copy sent to the store email (`site_email`). Mail about the CloudCart account itself (subscription payment receipts, invoices) does not use this channel: the CloudCart account sends it to the account's own e-mail ([[merchant]]).
 
 The list above is verified against the platform code but is not guaranteed exhaustive — new originators can be added by any future platform release. `(verify)`
 
@@ -77,7 +78,7 @@ Like all admin notifications, `alert_notification` uses CloudCart's platform sen
 
 ### "Catch-all" framing — this is the channel for things merchants cannot opt out of
 
-`alert_notification` exists specifically because CloudCart needs a channel to reach the merchant for events that the merchant CANNOT choose to ignore: billing failures, security issues, legal / compliance notices, and platform-side actions that affect their store. If a merchant silences too many of the toggleable notifications and then later complains "I had no idea X was happening", `alert_notification` is the channel CloudCart points back to — *that* channel is always on, and critical platform messages went through it.
+`alert_notification` carries the store-level alerts the merchant cannot switch off: certificate problems, auto-disabled webhooks, plan limits reached, apps removed after a lapse, and the other alerts the store raises in its bell. It stays on whatever the toggleable notifications are set to.
 
 ### Originators are open-ended
 

@@ -7,7 +7,7 @@ aliases: ["Mark as unfulfilled", "Маркирай като неизпратен
 tags: [orders, shipping, waybill, void, remove, cancel, restock]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -38,7 +38,7 @@ No form fields and no confirmation dialog.
 
 ### Cancellation may fail at the courier
 
-Voiding requires that the courier's dispatch is still cancellable. Once the courier has picked up the package, voiding may fail (e.g., Econt: *"Package already in transit"*). The merchant must then handle the return process separately via the courier's dashboard.
+Voiding requires that the courier's dispatch is still cancellable. Once the courier has picked up the package, voiding may fail (e.g., Econt: *"Package already in transit"*). The merchant must then handle the return process separately via the courier's dashboard. Pigeon Express is among the couriers asked to cancel: the platform sends Pigeon a cancellation of the shipment, and Pigeon decides whether a shipment already collected can still be cancelled; a refusal is handled as below.
 
 ### Courier failure is SWALLOWED — verified hidden quirk
 
@@ -54,7 +54,7 @@ The platform deletes any fulfillment-return records (e.g., from [[apps-econt]]) 
 
 ### Stock RESTORATION
 
-Stock is incremented back on remove. The merchant doesn't see a separate "stock returned" message — it's part of the remove side-effect cascade. See [[inventory-restock]] for the symmetric re-credit flow and the per-line decrement-tracking flag that prevents double-counting.
+Stock is incremented back on remove only when the order was placed under the `paid` decrement setting and is not `paid`, `authorized` or `completed`; otherwise the stock stays taken ([[inventory-restock]]). The merchant doesn't see a separate "stock returned" message — it's part of the remove side-effect cascade. See [[inventory-restock]] for the symmetric re-credit flow and the per-line decrement-tracking flag that prevents double-counting.
 
 ### Order status RECALCULATED based on payment history
 

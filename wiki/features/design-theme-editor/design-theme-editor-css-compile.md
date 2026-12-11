@@ -7,7 +7,7 @@ aliases: ["Theme CSS compile", "Stylesheet recompile", "theme.css recompile", "S
 tags: [design, theme, css, s3, cdn, cache-invalidation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -32,7 +32,7 @@ The pipeline is server-side — there is no admin UI to inspect it directly. The
 This aspect is operational background, not a merchant-controllable surface. The merchant sees:
 
 - The recompile happens automatically on every Save / Reset.
-- Browser / Cloudflare caches invalidate the moment Save / Reset succeed (the cache-buster takes care of it).
+- Rely on the new stylesheet address after Save / Reset: every page built afterwards links the new file (guests on a cached page: when it expires, up to 20 minutes).
 - The recompile completes synchronously — the success toast and iframe-reload (see [[design-theme-editor-preview-deeplinks]]) only fire after the recompile finishes.
 - There is no manual "recompile" button — recompile only fires from Save and Reset.
 - There is no FTP / SFTP fallback for stylesheet writes — S3 is the only write target for new saves.
@@ -74,7 +74,7 @@ The compile reads the theme's pre-built `theme.css` (with `_<variable-name>_` to
 
 ### `stylesheet_version` is a UNIX timestamp cache-buster
 
-Save and Reset stamp the current UNIX timestamp on the merchant's `stylesheet_version` setting. The storefront appends this to every `<link rel="stylesheet">` URL as `?<timestamp>` — guaranteeing that browser caches and Cloudflare's edge cache both invalidate the moment the merchant saves. There is no manual "purge cache" step.
+Save and Reset stamp the current UNIX timestamp on the merchant's `stylesheet_version` setting. The storefront appends this to every `<link rel="stylesheet">` URL as `?<timestamp>`, so a page built after the save fetches the new file past browser and edge caches; a signed-in admin sees it at once. The stylesheet address sits inside the page HTML, and the full-page copies already stored are not cleared: a guest served one keeps the old stylesheet until it expires (up to 20 minutes), a crawler within 1–2 days ([[storefront-arch-caching-invalidation]]).
 
 ### `stylesheet_storage_backend` drives the URL format
 
@@ -83,11 +83,9 @@ The storefront's stylesheet URL is built by a helper that checks the per-tenant 
 - `stylesheet_storage_backend = s3` (every tenant who has saved at least once after the S3 migration) → `/cdn/css/theme.css?<stylesheet_version>` served by the merchant's own host (the image delivery service reads from the S3 bucket).
 - Legacy backend (pre-migration tenants who haven't saved since) → `cdncloudcart.com/<site_id>/stylesheets/theme.css?<stylesheet_version>`.
 
-Saves stamp both the version (a UNIX timestamp) and the backend (`s3`) on every write, so the marker and the bytes converge regardless of which side runs first.
-
 ### Recompile fires the variable cache-invalidation event
 
-Save / Reset trigger a remote cache-invalidation event on the variable read model (the back-end's cached variable read is flushed). Combined with the `stylesheet_version` timestamp bump, this means the merchant's admin view, the storefront's CSS, and any backed caching layer all converge to the new state on the next read.
+Save / Reset flush the platform's cached copy of the variables, so the admin view and the next built page read the new values.
 
 ### Reset wraps in a DB transaction with rollback on error
 
@@ -103,7 +101,7 @@ The Save / Reset HTTP response is returned only AFTER the recompile + S3 upload 
 
 ### Storefront serves the recompiled CSS via the merchant's own host
 
-For S3-backed tenants, the storefront does NOT serve the CSS directly from the S3 public URL. Instead, the merchant's own host (e.g., `mystore.com/cdn/css/theme.css`) is the visible URL, served by the image delivery service reading from the S3 bucket. This keeps the CSS under the merchant's domain (better caching, no cross-origin nuance) and centralises the cache-busting via `stylesheet_version`.
+For S3-backed tenants, the storefront does NOT serve the CSS directly from the S3 public URL. Instead, the merchant's own host (e.g., `mystore.com/cdn/css/theme.css`) is the visible URL, served by the image delivery service reading from the S3 bucket.
 
 ## Related
 

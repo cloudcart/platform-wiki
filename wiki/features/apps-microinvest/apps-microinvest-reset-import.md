@@ -7,7 +7,7 @@ aliases: ["Microinvest reset import", "Microinvest unlink", "Microinvest start o
 tags: [apps, erp, microinvest, reset, cleanup]
 plan_gates: []
 created: 2026-06-25
-updated: 2026-06-25
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -48,6 +48,10 @@ It does **NOT** delete or deactivate products, prices, stock, or any merchant ed
 - The merchant **changed `compare_by`** (e.g. SKU → Barcode): old links were keyed off the previous field; reset + re-import re-links cleanly by the new one.
 - **Re-pointing** to a different Microinvest installation / company.
 - **Decoupling** before uninstalling, so deletion-detection / *Disable missings* no longer acts on those products.
+
+### Uninstalling without a reset
+
+Uninstalling deletes the app's settings, credentials included, but not the product links or the `microinvest-…` origin tags: those are removed only by Reset import. Calls from Microinvest are then refused. A later reinstall starts with empty settings, and the kept links match the same products again once Microinvest sends data.
 
 ### What to do after pressing it
 

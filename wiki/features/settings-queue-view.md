@@ -7,7 +7,7 @@ aliases: ["Queue", "Queue list", "Queue view", "Background jobs", "Опашка"
 tags: [settings, queue, jobs, background, diagnostics]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 12
 ---
 
@@ -33,7 +33,7 @@ This feature is split into 7 aspect pages, each covering one well-scoped slice. 
 - [[settings-queue-view-actions]] — the **deliberately-absent** affordances (no retry, no cancel, no run-now, no bulk) and the recommended off-page actions when a job looks stuck.
 - [[settings-queue-view-visibility-rules]] — the three filter layers (`settings.queue` permission → `site_id` hard-scope → `is_visible=true`) and the catalogue of jobs the platform ships visible vs hidden.
 - [[settings-queue-view-running-detection]] — how the *Running / Pending* badge is computed (NOT a stored boolean), the 10-minute reservation retry window, and the 2-minute `kill_long_process` watchdog that reclaims stuck rows.
-- [[settings-queue-view-recurring-jobs]] — the populate-poller engine that runs every 60 seconds (CloudCart does NOT use the application framework's Scheduler) plus the full table of recurring + one-shot mappings with their intervals and queues.
+- [[settings-queue-view-recurring-jobs]] — the populate-poller engine that runs every 60 seconds (CloudCart does NOT use the application framework's Scheduler) plus the table of recurring jobs with their intervals and queues.
 - [[settings-queue-view-queue-families]] — the 22 worker daemon groups, the queue families each one listens on, the numeric-suffix routing rule that makes higher plan tiers process work faster, and the UptimeRobot heartbeats.
 - [[settings-queue-view-event-subscribers]] — how domain events fan out to queued jobs via the application framework Subscribers (order events → the platform code → `HooksSendRaw` per active webhook on `order-events8`).
 

@@ -5,7 +5,7 @@ aliases: ["Storefront API limits", "Storefront API rate limits", "THROTTLED", "T
 tags: [nitrogen, headless, storefront-api, limits, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -94,7 +94,7 @@ A connection takes `first` or `last`, at most 100; with neither, 25. Every conne
 | `Product.reviews` | 10 | 50 |
 | `Customer.orders` | 25 | 100 |
 | `recentlyViewedProducts(first:)` | 8 | 30 |
-| `productRecommendations` | | 10, no cursor |
+| `productRecommendations(first:)` | 10 | 50, no cursor ([[headless-product-recommendations]]) |
 
 Other size rules:
 
@@ -105,7 +105,7 @@ Other size rules:
 
 ### Codes the buyer types
 
-- **Sign-in code:** see [[headless-customer-accounts]].
+- **Sign-in code:** see [[headless-customer-accounts]]; `customerSignInCodeState`, sign-in by link and with Google count together with it ([[headless-sign-in-methods]]).
 - **Return flow** (`returnRequestStart`, `returnRequestVerify`, `returnRequestFlow(token)`): the code expires after ten minutes, and five failed attempts discard the flow. Keep only the token between requests and read the flow with `returnRequestFlow`: it answers `AWAITING_CODE` or `VERIFIED`, or null for an unknown or expired token. Reading counts no attempt and sends no code. `returnRequestResendCode` asks the customer to wait between resends. See [[storefront-withdrawal]].
 
 ### `X-Request-Id`

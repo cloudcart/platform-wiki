@@ -5,7 +5,7 @@ aliases: ["Order status change chain", "What fires on a status change step by st
 tags: [orders, lifecycle, status, side-effects, webhooks, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -37,13 +37,13 @@ Not covered here: the status groups and custom statuses — see [[order-pipeline
 | 1 | **Stock movement** — decrement when the order is `fulfilled`, or when its snapshotted setting is `paid` and its status is `paid`/`authorized`/`completed`, or when its setting is `pending` and its status is any of those plus `pending`. Restock is **blocked** while the status is `paid`/`authorized`/`completed`, so stock comes back when the order leaves that set. Each movement writes an entry to the affected product's [[products-change-log\|Change log]] with the order as Initiator (action = order, a clickable *"Edit from order #N"* link) | Sync | Per-line `tracked` flag |
 | 2 | **Low / out-of-stock admin emails** — queued when stock falls below the merchant's threshold OR reaches zero | Queued | Each notification's own on/off row on [[settings-admin-notifications]] plus the master `administrator_email_notifications` switch |
 | 3 | **Storefront search-index re-sync + `product.updated` webhook** — for every product the stock movement touched | Sync | Skipped when the [[apps-store-locations]] multi-warehouse app is installed (it handles its own per-location sync) |
-| 4 | **Invoice number generated** — on *every* status change, not only on `paid` | Sync | An invoicing provider must be active on [[settings-invoicing]]; otherwise no invoice number is assigned (order goes to fulfillment without one) |
+| 4 | **Invoice number generated** — tried on *every* status change, not only on `paid` | Sync | Assigned only when all hold: invoicing is on ([[settings-invoicing]]); the order has a billing address where `billing_invoicing` requires one; **Generate Invoice** is Automatic ([[settings-invoicing-activation-modes]]); and the order is paid, completed, fulfilled or digital-only ([[orders-invoice-single-eligibility]]). An order that already has a number keeps it |
 | 5 | **Receipt number generated** | Sync | Same gating as invoice number |
 | 6 | **Customer lifetime-spend recalculation queued** | Queued | Always (unless store statistics are disabled) |
 | 7 | **Payment-gateway authorisation cancelled** — when the new status is "negative" AND the payment row has an `authorize_amount` (pre-auth held, not captured), the platform releases the hold (e.g. Stripe clears the pending charge on the customer's card) | Sync | Status in `voided`/`timeouted`/`cancelled`/`failed`/`refunded`/`chargebacked`/`disputed` AND a pre-auth exists |
 | 8 | **Discount-usage figure recounted** — every [[discount]] attached to the order is re-counted across all orders in a counted status; a fallback job 10s later covers race conditions (retries up to 15× on duplicate-key) | Sync + queued | Sits OUTSIDE the post-event block, so it still runs on gateway routes |
 | 9 | **Webhook `order.updated` fan-out** | Per-subscriber (sync or queued, set on the subscription) | [[settings-hooks]] subscribers |
-| 10 | **Customer "status changed" email queued** — one shared template for all statuses; the job carries only the order id, so it renders the status the order has when it runs | Queued (~10s) | `notify_customer = yes` on the order, the template's own active flag, and the store-wide `customer_email_notifications` — see [[orders-notify-customer]]. The store's own copy rides inside this step |
+| 10 | **Customer "status changed" email queued** — one shared template for all statuses; the job carries only the order id, so it renders the status the order has when it runs | Queued (~10s) | `notify_customer = yes` on the order and the template's own active flag (not the store-wide switch) — see [[orders-notify-customer]]. The store's own copy rides inside this step |
 | 11 | **Digital-product download-link email** — separate email with download URLs when the new status is `paid` or `completed` | Queued | Order has at least one digital product |
 | 12 | **Order history row written** — previous + new status; shown on [[orders-details]] History tab | Sync | Both built-in and custom statuses write it |
 | 13 | **Status-history detail row written** — separate timestamped audit trail; basis for the *"how long in status X"* analytics on [[orders-details]] | Sync | Always |
@@ -61,6 +61,8 @@ Not covered here: the status groups and custom statuses — see [[order-pipeline
 - The **payment-gateway return and webhook routes** — with two exceptions that DO get the post-events: a **cancellation**, and a **recovery** (a negative status returning to `paid` / `authorized` / `completed`, so fulfilment partners see the correction).
 
 So a routine online payment moving the order `pending → paid` writes **no history row, sends no customer email, and delivers no `order.updated`**. Steps 1–8 and 14–15 still run. See [[order-pipeline-known-edge-cases]].
+
+The buyer's own notices for an online payment come from the checkout's return page instead, once per order: the order confirmation and, when the payment is already authorized or completed at that moment, the paid notice and the digital-product download-link email. An order paid through the Storefront API's server-side payment gets the same notices.
 
 ## Related
 

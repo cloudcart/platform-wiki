@@ -4,7 +4,7 @@ nav_path: "Concept → JSON-API v2 → Headers and envelope"
 aliases: ["JSON-API v2 headers", "JSON-API v2 envelope", "application/vnd.api+json", "X-Show-Links", "JSON-API request shape", "JSON-API response shape", "X-RateLimit headers"]
 tags: [api, json-api, headers, envelope, integration, concepts]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -61,7 +61,7 @@ CloudCart does NOT enforce `User-Agent` restrictions, version-pinning headers, o
 | `x-powered-by` | `cloudcart.com` (platform diagnostic) |
 | `X-RateLimit-Limit` | The integrator's current per-minute cap (computed from plan + active feature packs). See [[platform-rate-limits]] for the cap values. |
 | `X-RateLimit-Remaining` | Requests left in the current rate-limit window |
-| `X-RateLimit-Reset` | Unix timestamp when the window resets |
+| `X-RateLimit-Reset` | A Unix timestamp; not the exact moment the limit frees up — see [[platform-rate-limits]], which owns the limit's headers |
 | `X-RateLimit-Info` | Human-readable English message with the upgrade pointer (e.g., where to buy a pack) |
 | `Retry-After` | `60` (seconds) — emitted ONLY on 429 responses |
 | `Access-Control-Allow-Origin` | Echoes the request `Origin` header, or `*` if not provided |

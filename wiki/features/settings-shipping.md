@@ -7,7 +7,7 @@ aliases: ["Shipping", "Shipping methods", "Shipping providers", "Shipping settin
 tags: [settings, shipping, providers, geo-zones, integrations]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 # Shipping
@@ -18,13 +18,13 @@ The merchant's **shipping methods hub** — a single screen listing every shippi
 
 The header **+ Add shipping method** opens a *"Create new shipping method"* slide-in with two sections: **Browse shipping integrations** (third-party carrier apps filtered by the store's operation country) and **Custom** (Based on price, Based on weight, Based on price and weight, Local Pickup).
 
-This page is the **central setup point** for storefront shipping. Defaults — which method auto-selects at checkout, which appears when only one is available — live on a **separate** page; see [[settings-cart]].
+Checkout defaults (which method is pre-selected) live on [[settings-cart]].
 
 ## Where to find it
 
 Sidebar → Settings → **Shipping**.
 
-Breadcrumb reads "Settings → Shipping". Header icon is the shipping truck. Page title is "Shipping methods".
+Page title: "Shipping methods".
 
 ## Sub-pages (in this cluster)
 
@@ -32,7 +32,7 @@ Drill into the aspect that matches the question, not every page.
 
 - [[settings-shipping-list-and-add]] — table columns, the **+ View more Shipping methods** link to `apps.all?category=4`, and the *"Create new shipping method"* slide-in.
 - [[settings-shipping-custom-rates]] — the four Custom **type** cards, the type-is-permanent rule, the free-shipping `amount = 0` pattern, the "Different price for categories" split, and the **Recommended** badge logic.
-- [[settings-shipping-edit-panel]] — the Custom rate-config slide-in: every field with verbatim setting keys, the rate-bracket auto-fill quirk, and N18 Audit / marketplace conditional sections.
+- [[settings-shipping-edit-panel]] — the Custom rate-config slide-in: its fields, the rate-bracket auto-fill and the marketplace / N18 Audit sections.
 - [[settings-shipping-rate-matching]] — the deterministic rate-matcher, **cheapest matching rate wins on overlap**, and the four-gate storefront-visibility cascade.
 - [[settings-shipping-lifecycle]] — activation + delete side-effects: the *"Shipping method is not configured…"* activation guard, delete protection when orders are attached, and the delete cascade.
 - [[settings-shipping-api-and-permissions]] — read-only API access via [[api-shipping-providers]], the `settings.shipping` and `store.shipping` permission grants, and the Geo Zone deletion fallback.
@@ -48,9 +48,10 @@ Drill into the aspect that matches the question, not every page.
 
 What the merchant **cannot** do here:
 
-- Set a store-wide free-shipping threshold as a single setting (use an `amount = 0` rate row on a Custom Based-on-price method — see [[settings-shipping-custom-rates]]).
+- Set a store-wide free-shipping threshold as a single setting. A Custom method uses an `amount = 0` rate row ([[settings-shipping-custom-rates]]); a courier integration has its own free-delivery minimum per delivery channel on its settings page ([[shipping-calc-rate-card-fields]]).
 - Pick the **default carrier** (lives on [[settings-cart]]).
 - Configure fallback rules between carriers (no fallback UI exists).
+- Add the same courier integration twice: an integration gives one method, scoped by its own settings; only Custom methods can be repeated, one per zone ([[shipping-calc-geo-gating]]).
 - Bulk-import / bulk-export shipping methods, or reorder methods at checkout (order is database insertion order — see [[settings-shipping-rate-matching]]).
 - Change a method's **type** after creation (delete + recreate is the workaround).
 
@@ -68,18 +69,14 @@ Based on price → `price`, Based on weight → `weight`, Based on price and wei
 
 ## Business rules
 
-Cluster-wide rules. Aspect-specific rules (rate matching, lifecycle cascades, permission grants) live on their respective sub-pages.
-
 ### Each method has one geographic scope
 
-A method has exactly one scope: **The whole world** (`provider[target] = restofworld`) OR **A specific Geo Zone** (`target = regions` with `geo_zone_id` set). For different rates in different regions, create two separate methods — there is no per-zone rate split inside a single method.
+A method has exactly one scope: **The whole world** (`provider[target] = restofworld`) OR **A specific Geo Zone** (`target = regions` with `geo_zone_id` set). There is no per-zone rate split inside a method; Custom methods are repeated, one per zone.
 
 ### Integrations vs Custom — different config surfaces
 
 - **Integration-backed methods** (Speedy, Econt, DHL, GLS, DPD, Fan Courier, Cargus, etc.): configured through each app's own settings page; rates come from the integration's pricing rules / live API. The merchant cannot edit individual rate rows from this list.
 - **Custom methods**: rate rows, zones, and payment allow-lists edited directly through the Custom config panel (see [[settings-shipping-edit-panel]]).
-
-The "Deliver to" column reflects this — integrations show *"Regions are determined by the provider"*; Custom methods show their zone name.
 
 ### Country-default recommendations
 
@@ -110,7 +107,7 @@ For integrations that support cash-on-delivery (Econt, Speedy, etc.), the *"Auto
 - [[settings-staff]] — moderator permission grants for Shipping.
 - [[apps]] — the apps catalog (the **+ View more Shipping methods** link sends the merchant here).
 - [[apps-shipping-hours-settings]] — adds the "Delivery time" column to this list.
-- [[apps-stores]] — required for the Local Pickup card to appear.
+- [[apps-stores]] — the stores the Local Pickup method offers.
 - [[apps-n18-audit]] — adds the postal money order switch to the edit panel.
 - [[api-shipping-providers]] — JSON-API v2 read-only endpoint.
 - [[json-api-v2]] — auth, rate limit, side-effects principle.

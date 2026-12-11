@@ -7,7 +7,7 @@ aliases: ["Categories by sales", "Top categories by sales", "Best-selling catego
 tags: [analytics, ccanalytics, orders, category, top-categories-by-sales]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 8
 ---
 # Categories by sales
@@ -22,7 +22,7 @@ It is the sales-amount counterpart to its sibling **"Top categories by traffic"*
 
 Sidebar → **Analytics** dashboard. The box is titled **"Categories by sales"** and sits between Brands (Vendors) and Landing pages in the default layout (`navigationSort: 14`), with its child box **"Top categories by traffic"** directly beneath it.
 
-From the box the merchant can click a category name (opens its storefront page), **View more →** on a row (per-category revenue-over-time chart), or **See details** (the full **Details** screen with paginated list and CSV/Excel export).
+From the box the merchant can click a category name (opens its storefront page), **View more →** on a row (per-category revenue-over-time chart), or **See details** (the full **Details** screen with paginated list and CSV export, [[analytics-details-csv-export]]).
 
 ## What the merchant can do here
 
@@ -81,21 +81,21 @@ A **force-limit banner** (*"This report shows up to {total} results. To see all 
 
 ### Export flow
 
-**Export** opens a modal (with a *"Include comparison data (separate csv file)"* checkbox when a comparison is active), then requires a 6-digit two-factor code ([[account-cc2fa]]) — auto-submitted if 2FA is off. The export is queued (*"The export is being processed. You will receive an email with the download link."*) and the finished CSV(s) are emailed and listed in [[settings-import-history]]. Export row limit: **150 000 rows**.
+**Export** opens a modal (with a *"Include comparison data (separate csv file)"* checkbox when a comparison is active), then requires a 6-digit two-factor code ([[account-cc2fa]]). The export is queued (*"The export is being processed. You will receive an email with the download link."*) and the finished CSV(s) are emailed and listed in Settings → Files ([[settings-files-tabs]]). Export row limit: **150 000 rows**.
 
 The dashboard card caches its result for **60 seconds** on the client.
 
 ## Settings & fields
 
-The box has no merchant-configurable settings of its own. It is driven by the Analytics page-header controls above (date range, compare, group, currency). Amounts inherit the store currency.
+The box has no merchant-configurable settings of its own. It follows the page-header controls (date range, compare, group); there is no currency control. Amounts are the orders' own amounts shown with the store's currency sign ([[analytics-total-sales-order-filter]]).
 
-Whether the box is shown is governed by the per-user **Analytics dashboard layout** preference (Settings → Analytics → Dashboard layout), stored under `cc_analytics.defaultBoxesSorting`.
+Whether the box is shown is governed by the per-user **Analytics dashboard layout** preference (the box sort list of the Analytics settings panel), stored under `cc_analytics.defaultBoxesSorting`.
 
 ## Business rules
 
 ### Status filter is fixed for this box
 
-The data is pre-filtered to orders matching `Paid`, `Completed`, `Authorized`, `Pending` (with `not_fulfilled` fulfillment), or `Fulfilled` fulfillment. Unlike most analytics boxes, the **Settings → Analytics "used statuses" choice does NOT affect this box** — the filter is baked into the source data, so the in-box alert ("cannot be changed") is literally accurate here. Contrast [[analytics-top-order-discounts]], which DOES honour the Settings value.
+The data is pre-filtered to orders matching `Paid`, `Completed`, `Authorized`, `Pending` (with `not_fulfilled` fulfillment), or `Fulfilled` fulfillment. Unlike most analytics boxes, the **statuses choice in the Analytics settings panel does NOT affect this box**; the in-box alert ("cannot be changed") says so. Contrast [[analytics-top-order-discounts]], which DOES honour the Settings value.
 
 ### Amount is per category-line, not per order
 
@@ -129,7 +129,7 @@ Stores with no orders in the matching statuses — or selling only uncategorised
 - [[products-categories]] — parent merchant-facing page for managing categories.
 - [[settings-statuses]] — order statuses included in the "used statuses" filter.
 - [[account-cc2fa]] — two-factor step in the export flow.
-- [[settings-import-history]] — where finished exports land.
+- [[settings-files-tabs]] — where finished exports are kept.
 
 ## Open questions
 

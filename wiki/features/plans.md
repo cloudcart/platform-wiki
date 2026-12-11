@@ -7,8 +7,8 @@ aliases: ["Plans", "Choose plan", "Pricing", "Tariff plans", "Plan list", "Plans
 tags: [plans, pricing, billing, subscription]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
-source_count: 6
+updated: 2026-12-11
+source_count: 7
 ---
 # Plans
 
@@ -22,16 +22,17 @@ The plans list is **country / issuer-company aware** and **partner-network aware
 
 This feature is split into 6 aspect pages. The Assistant should drill into the aspect that matches the question, not read every page.
 
-- [[plans-catalog-display]] — visual layout: price card, per-month rate, billing-cycle tab switcher, **POPULAR** ribbon, **Unicorn / Custom** card, button states, feature-comparison matrix accordions, display formatters (bool / storage / fee / int / Unlimited).
+- [[plans-catalog-display]] — the price cards, billing-cycle tabs, badges, what **Choose** and **Current plan** do.
+- [[plans-comparison-matrix]] — which plan includes which feature, and with what limit.
 - [[plans-country-partner-filter]] — how the catalog is filtered by invoicing country (issuer-company), the UniCredit partner-only catalog, the DE **14-Tage-Test (Starter)** rebrand of the global Start Up free plan.
 - [[plans-contract-lta-override]] — what happens when the merchant has an active long-term-agreement contract; redirect to contract details + LTA preview component.
 - [[plans-free-expiry]] — Free Start Up plan expiry rules (30-day BG / 14-day DE thresholds), two-tier warning notifications, the path to [[expired-subscription]].
-- [[plans-downgrade-behavior]] — downgrade flow goes through the same Upgrade button; no proration, over-quota records preserved, lower gates take effect immediately.
+- [[plans-downgrade-behavior]] — downgrade flow goes through the same Upgrade button; unused days credited, over-quota records preserved, lower gates take effect immediately.
 - [[plans-cache-and-demo]] — plan-feature value caching (1-week TTL, tagged `plan`, flushed on plan / subscription change) and the `cc-demo` slug → enterprise-tier mapping.
 
 ## Where to find it
 
-- **Profile dropdown** (top-right) → **Choose plan** — visible only to the **Store owner** (staff roles do not see this link).
+- **Profile menu** (name at the bottom of the left menu) → **Choose plan** — visible only to the **Store owner** (staff roles do not see this link).
 - **Profile dropdown** → the **Plan** badge + **Upgrade** button (owner only) — links to the same URL.
 - Many in-app upsell prompts also link here: order-amount limit counters, [[expired-subscription]], the sandbox banner, plan-feature gate errors per [[plan-gates]].
 
@@ -75,7 +76,7 @@ The core business rules — country / partner filtering, LTA redirect, free-plan
 - **Country / issuer-company catalog filtering** + DE Starter rebrand + UniCredit partner catalog — see [[plans-country-partner-filter]].
 - **LTA contract takes over the screen** — see [[plans-contract-lta-override]].
 - **Free Start Up plan expiry** (30-day BG / 14-day DE) + warning notification tiers — see [[plans-free-expiry]].
-- **Downgrade does not prorate or clean up data**; over-quota records are preserved but new creates are blocked immediately — see [[plans-downgrade-behavior]].
+- **Downgrade does not clean up data**; over-quota records are preserved but new creates are blocked immediately — see [[plans-downgrade-behavior]]. Unused days are credited: [[subscription-plan-change-credit]].
 - **Plan-feature lookups are cached for one week** + flushed on any plan / subscription change; `cc-demo` slug uses enterprise restrictions — see [[plans-cache-and-demo]].
 
 ### Visibility of the "Choose plan" link in the profile dropdown

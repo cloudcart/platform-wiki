@@ -8,7 +8,7 @@ aliases: ["Order fulfillment API side effects", "order-fulfillment POST cascade"
 tags: [api, json-api-v2, orders, fulfillment, waybill]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 6
 ---
 # Order Fulfillment API — side effects & failure modes
@@ -17,7 +17,7 @@ source_count: 6
 
 ## Purpose
 
-This aspect documents what happens **after** a write to the `order-fulfillment` resource. A single POST cascades through more than a dozen platform events — inventory decrement, invoice / receipt number generation, customer email, webhooks, and (on supporting gateways) a real money-movement payment capture. A DELETE runs the inverse teardown and flips the parent order's status. **Integrators must read this before wiring a back-office ERP to this endpoint** — the cascade matches the admin-panel **Save waybill** click, not a quiet metadata write.
+This aspect documents what happens **after** a write to the `order-fulfillment` resource. A single POST cascades through more than a dozen platform events — inventory decrement, invoice / receipt number generation, customer email, webhooks, and (on supporting gateways) a real money-movement payment capture. A DELETE runs the inverse teardown and flips the parent order's status. The cascade matches the admin-panel **Save waybill** click, not a quiet metadata write.
 
 ## Endpoint
 
@@ -29,7 +29,7 @@ The cascade is driven by the writable attributes on [[api-order-fulfillment-attr
 
 ## Relationships
 
-The POST cascade touches relationships indirectly: it links the order's `products` line items to the new fulfillment, triggers inventory events against those lines, and schedules a discount-usage recompute against the order's `discounts` — all downstream effects of the single `order` relationship (see [[api-order-fulfillment-attributes]]).
+Driven by the single `order` relationship: the POST links the order's line items to the fulfillment and runs the effects below on them ([[api-order-fulfillment-attributes]]).
 
 ## Filtering & sorting
 
@@ -57,7 +57,7 @@ A successful **POST** runs the **same fulfillment pipeline as the admin-panel Sa
 
 12. **Runs the order's webhook hooks** — `order.updated` fires to every subscribed endpoint in [[settings-hooks]]; status-specific hooks may also fire per subscription.
 13. **Schedules a discount-usage recompute** with a 10-second delay on the order-events queue — recomputes the discount-usage counter on [[discount]] for any discounts on the order.
-14. **Sends the customer fulfillment notification email** IF the per-order `notify_customer` flag is true AND the store-wide notification toggle is on (see [[orders-notify-customer]]).
+14. **Sends the customer fulfillment notification email** IF the per-order `notify_customer` flag is true AND the shipment email's own Active flag is on (see [[orders-notify-customer]]); the store-wide *Send notifications to customers* switch is not checked for this email ([[omnichannel-mails-toggles-gating]]).
 
 **Note on the courier dispatch.** Unlike the admin-panel waybill flow, this endpoint does **NOT** call the courier's API to create a dispatch. The admin flow pushes the shipment to the courier abstraction (Econt, Speedy, BoxNow, etc.), gets a tracking number back, then saves. API POST assumes the dispatch is **already booked elsewhere** (e.g. by the merchant's external ERP) — it records "this order is shipped, here's the tracking info" only.
 
@@ -97,15 +97,11 @@ Other [[order]] business rules — order archived, no shipping provider, no ship
 - [[background-queue-inventory]] — async inventory + search-sync chain.
 - [[orders-invoice]] — invoice number generation (one of the side effects).
 - [[orders-payment-capture]] — payment-authorization capture (the real money movement).
-- [[orders-notify-customer]] — customer email notification toggle.
 - [[settings-hooks]] — webhook subscriptions fired post-commit.
-- [[orders-history]] — the `api2` audit entries.
 - [[discount]] — the 10-second discount-usage recompute.
 - [[json-api-v2]] — API hub.
 
 ## Open questions
 
-- Document the precise conditions the 5-attempt retry on the fulfillment insert is designed to absorb (likely race conditions on concurrent shipment events for the same order). `(verify)`
 - Document whether the order-status revert on DELETE (paid → pending if no completed payment) writes a status-history entry attributed to `api2` correctly — useful for support investigations. `(verify)`
 - Verify whether the courier-void failure on DELETE is logged anywhere visible to the merchant (currently appears silently swallowed per [[orders-shipping-waybill]] — confirm with support if there's any user-visible signal). `(verify)`
-- Document the relationship between API POST and `omniship_provider` / `bol_id` order meta — the courier dispatch is NOT created by API POST, so a subsequent DELETE has nothing to void at the courier unless the merchant's external integration set `bol_id` independently. `(verify)`

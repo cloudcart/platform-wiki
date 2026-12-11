@@ -5,7 +5,7 @@ aliases: ["Storefront JS bundles", "Per-theme JS", "scripts.min.js", "js hook cl
 tags: [storefront, javascript, jquery, themes, events, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -21,28 +21,15 @@ Every storefront page loads a **shared platform layer** plus the active theme's 
 - **`cc.*` custom events on `document`** as a cross-component messaging bus (e.g., `cc.variant.changed`, `cc.filters.filters.after`, `cc.ajax.reload`).
 - **jQuery 3.2.1**, loaded once by the platform for every theme — themes do not bundle their own copy.
 
-The contract between template and JS is the hook class set: templates expose interactive surfaces by adding `.js-*` classes; the bundle binds behaviour to them on page load. A theme is free to use different class names — but the platform's shared `_global` templates assume the most common patterns, so a theme that doesn't override the cart template inherits the hooks `_global` emits, and the theme's JS must bind to those for the cart to work.
-
 ## Scope
 
-Covered:
-
-- The shared platform scripts, the per-theme bundle, and where and how each loads.
-- The `.js-*` hook-class convention + observed examples.
-- The `cc.*` custom-event bus + the verified storefront event vocabulary (cart / product / checkout / account / content / generic) and the server-side dispatch mechanism.
-
-Not covered here:
-
-- The CSS bundle and Theme Editor variable substitution — see [[storefront-arch-css-assets]].
-- The Smarty plugin catalogue available in `.tpl` files — see [[storefront-arch-smarty-plugins]].
-- Theme inheritance for templates — see [[storefront-arch-theme-inheritance]].
-- The merchant's Custom CSS/JS injection layer — see [[design-custom-assets]] and [[theme-customization-layers]].
+The shared and per-theme scripts, the `.js-*` hooks and the `cc.*` event bus. Elsewhere: CSS ([[storefront-arch-css-assets]]), Smarty plugins ([[storefront-arch-smarty-plugins]]), theme inheritance ([[storefront-arch-theme-inheritance]]), Custom CSS/JS ([[design-custom-assets]]).
 
 ## Contrasts
 
 - **Per-theme JS bundle vs shared platform scripts** — every theme ships its own `js/scripts.min.js`, but jQuery and the shared plugins come from the platform's own files, the same on every theme.
-- **Conventions vs contracts** — `.js-*` class names and `cc.*` events are conventions, not hard contracts. A theme is free to deviate, but the shared `_global` templates assume the most common patterns. Anything that needs to behave identically across themes (GA tracking pixels, `cc-analytics` setup) is injected from the platform's global head partial, not from theme JS.
-- **Theme JS vs Custom JS** — the theme JS is shipped by the theme author and compiled into the bundle. The merchant's [[design-custom-assets]] Custom JS is rendered verbatim into the page head and runs in the same jQuery world but cannot modify the bundle.
+- **Conventions vs contracts** — `.js-*` class names and `cc.*` events are conventions, not hard contracts. A theme is free to deviate, but the shared `_global` templates assume the most common patterns: a theme that does not override the cart template inherits the `_global` hooks, and its JS must bind to them. Anything that needs to behave identically across themes (GA tracking pixels, `cc-analytics` setup) is injected from the platform's global head partial, not from theme JS.
+- **Theme JS vs Custom JS** — the theme JS is shipped by the theme author and compiled into the bundle. The merchant's [[design-custom-assets]] Custom JS is rendered verbatim into the page head and runs in the same jQuery world but cannot modify the bundle. jQuery and `window.cc_settings` exist when it runs; the shared storefront objects (`CC` with `CC.ajaxModal` / `CC.modal`, `Ajax`, `Trigger`, `CCCart`) are defined by the script at the end of the page, so head code reaches them only after the page has loaded (e.g. inside `$(function { … })`). They are not a documented interface and may change; the stable route is listening to the `cc.*` events and sending the documented requests ([[storefront-cart-script-interface]]).
 
 ## Where it applies
 
@@ -57,6 +44,8 @@ On every theme page, from the shared page layout:
 - **Head, blocking (no `async` / `defer`)** — the platform's page config, its events and consent scripts, and `site/js/jquery.build.min.js`: jQuery 3.2.1 with js-cookie, Uniform, jQuery UI and helpers. The merchant's head code from [[design-custom-assets]] comes after the theme's stylesheets and loads exactly as written.
 - **End of the page** — `site/js/build.js`, the platform's shared storefront script (carousels, galleries, search autocomplete, product and listing widgets, lazy loading), without `defer`; then the platform's loader and data-layer scripts with `async`.
 - **The theme's `scripts.min.js`** — in the theme's footer with `defer`, on all 57 themes. It holds the theme's own interaction code (navigation, sidebars, tabs, sticky header) and its vendor plugins (for example Bootstrap, Select2, toastr), not jQuery.
+
+**Lazy-loaded images.** Home banners use the browser's own lazy loading, so they appear without any script. Images a theme marks for script lazy loading (category, brand and blog images, and on some themes the main product image) are sent with a placeholder and the real image address; the shared script swaps the real image in. If that script does not run, those images stay on the placeholder. Which images use the script varies per theme.
 
 ## The `.js-*` hook-class convention
 
@@ -75,8 +64,6 @@ The bundle's public contract with templates is the set of `.js-*` hook class nam
 - **Sidebars**: `.js-sidebar`, `.js-sidebar-ajax`, `.js-sidebar-box`, `.js-fixed-sidebar`, `.js-fixed-sidebar-container`, `.js-sidebar-toggler`.
 - **Misc**: `.js-to-top`, `.js-collapse-load-more`, `.js-back`, `.js-button-share`, `.js-promo-bar-remove`, `.js-request-status`, `.js-order-details-button`, `.js-nolink`, `.js-form-submit-ajax`, `.js-modal-open`.
 
-These are **conventions, not contracts** — a theme is free to use different class names, but a theme that doesn't override the cart template inherits the hooks `_global` emits, and the theme's JS must bind to those for the cart to work.
-
 ## `cc.*` custom events — the cross-component messaging bus
 
 Storefront components coordinate through `cc.*` custom events on `document`. **Most are dispatched server-side**: a storefront AJAX response carries an `events` array (built in the `Site\*` controllers — cart, account, checkout, etc.) that the storefront JS replays as `$(document).trigger(<event>, [payload])`. A few are fired directly in theme JS (the variant picker, filters, the cart spinner). So the authoritative source is the backend `'events' => [...]` arrays plus the `_global` theme triggers — **not** purely an emergent per-theme convention. (This is why reading a `.tpl` template alone misses most events — they arrive in the AJAX response.)
@@ -84,7 +71,7 @@ Storefront components coordinate through `cc.*` custom events on `document`. **M
 The verified storefront vocabulary, by area:
 
 - **Cart** — `cc.cart.product.addToCart` (+ the `.disable-panel` namespaced variant cross-sell / up-sell use to add **without** opening the drawer), `cc.cart.product.updated`, `cc.cart.product.removed`, `cc.cart.product.deleted`, `cc.cart.updated`, `cc.cart.open.checkout`, `cc.cart.compact.spinner` (drawer loading spinner), `cc.item_added_to_cart`, `cc.addToCart.product.added`.
-- **Product** — `cc.product.details.init`, `cc.variant.changed` (variant pick → price / gallery / stock badge), `cc.countdown.ended` (countdown discount), `cc.discount_accepted`.
+- **Product** — `cc.product.details.init`, `cc.variant.changed` (variant pick → price / gallery / stock badge), `cc.countdown.ended` (a discount timer badge reaching zero), `cc.discount_accepted`.
 - **Checkout** — `cc.checkout.step`, `cc.checkout.user.{shipping,billing}.address.{added,edited}`, `cc.shipping_provider_changed`, `cc.place.change` / `cc.place.city-selected` (delivery-place / office picker), plus order-state signals `cc.status_{completed,pending,processed,refunded,requested,chargebacked}`, `cc.order_payment_sync_success`, `cc.order_payment_refund_success`.
 - **Account / customer** — `cc.user.sign.in` / `cc.guest.sign.in`, `cc.customer.update`, `cc.user.details.updated`, `cc.details_changed`, `cc.password_changed` / `cc.password_is_reset`, `cc.address_added` / `.edited` / `.removed`, `cc.default_address_changed`, `cc.user.address.{removed,setDefault}`, `cc.user.confirmationSent`, `cc.email_confirmation_link_sent_to_mail_address`.
 - **Content** — `cc.contact.form.sent` / `cc.contact_request_sent`, `cc.submit.review`, `cc.blog.article.comment.posted`, `cc.comment_posted` / `cc.comment_posted_pending_moderation`.
@@ -105,5 +92,3 @@ A theme reacts by listening on `document`; a module / integration pushes UI chan
 ## Open Questions
 
 - **The exact set of `.js-*` hook class names that every theme MUST implement** is not centrally documented. A theme author building a new theme has to read the `_global` templates plus several reference themes to infer the contract. Worth confirming whether platform engineering has a checklist (verify).
-- ✅ Resolved: the core `cc.*` storefront vocabulary is catalogued above, sourced from the `Site\*` controllers' AJAX-response `events` arrays + the `_global` theme triggers (events are mostly **server-dispatched**, not theme-emergent). Individual themes MAY still add their own theme-specific events on top of this core set.
-- ✅ Resolved: no theme bundles jQuery; the platform loads 3.2.1 for all of them.

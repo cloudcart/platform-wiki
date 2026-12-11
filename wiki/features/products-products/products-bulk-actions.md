@@ -7,7 +7,7 @@ aliases: ["Product bulk actions", "Products mass tools", "Bulk publish products"
 tags: [catalog, products, bulk, mass-actions, list]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -19,16 +19,11 @@ source_count: 3
 
 The bulk-action menu on [[products-list-view]] lets the merchant operate on **many products at once** with a single API call — flipping flags, reassigning category / vendor, tagging, setting quantity, sorting, changing status, or deleting. Without bulk actions, large catalog rearrangements (e.g. *"hide every Draft from the storefront before Black Friday"*) would require row-by-row editing.
 
-This aspect documents:
-
-- The full bulk-action catalogue.
-- The bulk-action sub-popup mechanics — what input each action collects, and what guards block it.
-- The two no-category guards specific to **Publish**.
-- The bulk duplicate verified specifics.
-
 ## Where to find it
 
 [[products-list-view]] → multi-select rows via the leftmost checkbox column → the **Tools** button above the table, which stays disabled until a row is selected, opens the bulk actions. On a phone the same actions unfold as a list under the button.
+
+The header checkbox selects the rows of the page on screen, so one run covers at most one page: up to 100 products with the largest page size (10, 15, 20, 25, 50 or 100 rows). A bigger change is run page by page.
 
 ## What the merchant can do here
 
@@ -42,20 +37,20 @@ This aspect documents:
 | **Mark as new** | Toggles the NEW badge ON. |
 | **Remove marked as new** | Toggles the NEW badge OFF. |
 | **Show in store** | Sets the Hidden flag OFF. |
-| **Hide from store** | Sets the Hidden flag ON (kept in admin but invisible to customers). |
-| **Activate track quantity** | Turns on stock tracking. Opens a popup to set the starting quantity. |
+| **Hide from store** | Sets the Hidden flag ON: the product leaves listings, search and category pages but still opens by its direct link ([[product-visibility]]). Hiding counts against the plan's hidden-products limit; when the selected visible products do not fit, the plan-upgrade window opens and nothing is hidden. |
+| **Activate track quantity** | Turns on stock tracking. Opens a popup to set the starting quantity, which is written to **every variant** of each selected product — products that already track stock included, so their stock is replaced by the entered number. |
 | **Deactivate track quantity** | Turns off stock tracking. |
 | **Set product tags** | Opens a popup to assign tags to all selected. |
 | **Change main category** | Opens a popup to set one main category on all selected. Only the main category changes: each product's additional (**Show also in**) categories are kept. |
 | **Change vendor** | Opens a popup to reassign all selected to a different vendor. |
-| **Sort number** | Opens a popup to set a specific sort order across selected. |
-| **Change product status "Available"** | Opens a popup to set product status to a specific Available value (custom statuses — see [[products-statuses]]). |
-| **Change product status "Out of stock"** | Same but for Out-of-stock statuses. |
+| **Sort number** | Opens a popup for one number, written unchanged to every selected product (they are not numbered in sequence). |
+| **Change product status "Available"** | Opens a popup to set the in-stock status ([[products-statuses]]) on every selected product. |
+| **Change product status "Out of stock"** | Same for the out-of-stock status, written only on products with stock tracking on. |
 | **Delete** | Confirmation modal *"Are you are sure you want to delete? Caution: This action cannot be undone."* Permanent. See [[products-known-issues]] for the cascade. |
 
 ### Bulk-action sub-popup
 
-Many bulk actions open a small popup that captures one value, then apply it to all selected products at once:
+Many bulk actions open a small popup that captures one value (buttons **Cancel** / **Save**), then apply it to all selected products at once:
 
 | Bulk action type | Popup field |
 |------------------|-------------|
@@ -63,10 +58,18 @@ Many bulk actions open a small popup that captures one value, then apply it to a
 | **Change main category** | Popup **Category**: single-select category from autocomplete. |
 | **Change vendor** | Popup **Vendor**: single-select vendor from autocomplete. |
 | **Sort number** | Numeric input (min 0). |
-| **Change product status "Available"** | Popup **Product status in stock**: single-select from [[products-statuses]]. |
-| **Change product status "Out of stock"** | Popup **Product status out of stock**: single-select from [[products-statuses]]; it affects products with tracking on. |
-| **Activate track quantity** | Popup **Activate tracking for selected products**: numeric quantity input — the bulk-action enables tracking AND sets the initial quantity to this value across selected. |
+| **Change product status "Available"** | Popup **Product status in stock**: single-select from all the store's statuses ([[products-statuses]]). |
+| **Change product status "Out of stock"** | Popup **Product status out of stock**: the same list; it affects products with tracking on. |
+| **Activate track quantity** | Popup **Activate tracking for selected products**: numeric quantity input. |
 | **Publish** | No input — but shows a warning info-box (see below) and silently drops uncategorised products from the batch. |
+
+A popup value is required: the status popups set a status but cannot clear one. A product's status is cleared on its own editor (the two status pickers of the Inventory card can be emptied).
+
+On success a message names the change (for example *"Category has been updated successfully"*, *"Sort order has been updated successfully"*) and the popup closes. Sort number and track quantity update the rows on screen; after a category, vendor, tag or status change the rows are not redrawn until the list reloads.
+
+### Prices
+
+The Tools menu has no price action. One price for many variants is set with **Change price** on Products → Inventory ([[products-inventory-price-editing]]); mass price edits go through the [[apps-google-sheets]] round-trip.
 
 ## Settings & fields
 
@@ -75,13 +78,7 @@ Many bulk actions open a small popup that captures one value, then apply it to a
 The **Publish** bulk action has special handling for products without a category, in the **Publish products** popup:
 
 - If SOME selected products have no category → the popup shows a warning info-box *"Some of the products are with NO SELECTED CATEGORY, so they cannot be published via the mass tools!"* and silently drops the uncategorised products from the batch. The categorised ones publish normally.
-- If ALL selected products lack a category → the popup blocks the action entirely with *"All of the products don't have selected category. You can not publish them via the mass tools"*, offering only **Close**. The merchant must assign categories first (via the editor or via the **Change main category** bulk action).
-
-This prevents publishing uncategorised products that would never be findable on the storefront.
-
-### Confirmation modal for Delete
-
-The **Delete** bulk action shows a confirmation modal *"Are you are sure you want to delete? Caution: This action cannot be undone."* Hard delete, irreversible — see [[products-known-issues]] for what cascades.
+- If ALL selected products lack a category → the popup blocks the action entirely with *"All of the products don't have selected category. You can not publish them via the mass tools"*, offering only **Close**. Assign a category first (editor or **Change main category**).
 
 ## Business rules
 
@@ -89,34 +86,19 @@ The **Delete** bulk action shows a confirmation modal *"Are you are sure you wan
 
 When duplicating a product (single via the editor's **Duplicate** button, or bulk via this menu):
 
-- Copy's name = original name + `"-Copy"` (truncated at 191 chars to fit).
-- Copy's URL handle = original handle + `"-Copy"` (truncated at 191 chars).
-- Copy is set to **Draft** (`active = no`) — never auto-publishes. This is the safe default: a bulk-duplicate doesn't accidentally republish.
+- Copy's name and URL handle = the original's + `"-Copy"` (cut at 191 chars).
+- Copy is set to **Draft** (`active = no`) — never auto-publishes.
 - Copy carries `app_import = duplicate_product-<original-id>` — searchable via the [[products-list-view|Imported with]] filter to find or undo duplications.
-- Variants are deduplicated by their `(v1, v2, v3)` combination — older databases with duplicate variant rows get cleaned up in the copy.
 - **Categories, tags, tabs (custom info sections), files, brand-model links, smart-collection memberships, and category-property values are all copied.**
-- Product files are copied directly server-side in a single operation, so duplicating 50 files takes a fraction of a second.
-
-The new product needs the merchant to edit it before going live.
 
 ### Per-action side-effects fire on every product touched
 
-Each bulk action runs the **same save-time side-effects** as a single-product save for every product in the batch:
-
-- The search index re-indexes each affected product.
-- Smart-collection re-evaluation runs for each.
-- Storefront cache invalidates for each.
-- `product.updated` webhook fires for each — receivers must be ready for the chatty volume on large bulk operations.
-
-See the "Side effects on save" section on [[products-products]] for the full coverage rule (admin-panel-only webhooks vs always-on search-sync).
+Each bulk action re-indexes every affected product for storefront search and fires the `product.updated` webhook for each. The storefront full-page cache is not cleared by a save; see the side-effects rule on [[products-products]].
 
 ### Moderator restrictions apply
 
-A moderator with restricted access (per [[settings-staff]]) can only run bulk actions on products in their permitted categories. The list view filters their visible products automatically, so a bulk select-all only covers the permitted slice.
+A moderator with restricted access (per [[settings-staff]]) can only run bulk actions on products in their permitted categories.
 
-### Bulk delete cascade is identical to single delete
-
-Bulk **Delete** cascades the same way as single deletion — see [[products-known-issues]] for the full cascade table (files, variants, digital records, stored file folders, bundle deactivation, discount rules, quantity discounts, change log).
 
 ## Related
 

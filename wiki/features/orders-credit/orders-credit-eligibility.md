@@ -7,7 +7,7 @@ aliases: ["Credit note eligibility", "When credit note can be issued", "isReadyF
 tags: [orders, credit-note, refund, invoicing, eligibility]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
 # Credit note — eligibility (when it can be issued)
@@ -16,61 +16,58 @@ source_count: 7
 
 ## Purpose
 
-The rules that decide **whether the View credit note dropdown appears at all** and whether Create / Send succeed. Eligibility is owned by the active Invoicing provider — the merchant cannot issue a credit note at will. This aspect documents the built-in provider's strict three-condition gate and how external accounting apps differ.
+The rules that decide **when Issue credit note shows** on a return row of the **Returns & exchanges** box and when issuing succeeds. The order-level **View credit note** dropdown that used to carry this was removed; credit notes are issued per return ([[orders-credit-actions]]).
 
 ## Where to find it
 
-The gate is invisible UI: on [[orders-details]], the **View credit note** button is rendered only when the active Invoicing provider reports the order eligible OR a credit note already exists. There is no separate eligibility screen — when the conditions aren't met, the button simply isn't there.
+[[orders-details]] → right-hand sidebar → **Returns & exchanges** → the return's row ([[orders-details-returns]]). When the conditions are not met, the row shows the text *"no credit note"* (*"без кредитно"*) instead of the button.
 
 ## What the merchant can do here
 
-- See the **View credit note** button appear once the order reaches an eligible state.
-- Move the order to `cancelled` or `refunded` (via [[orders-status-change]]) to unlock the credit-note action when the built-in provider is active.
-- Rely on the active external accounting app's own eligibility rules when one is connected.
+- Issue the note once the return qualifies (see below).
+- Get a whole-order note by cancelling or refunding an invoiced order (this records a **Full return**) or by issuing a **Full return**.
+- Rely on the active external accounting app's own rules when one is connected.
 
 ## Settings & fields
 
-The dropdown's appearance is driven by two provider checks:
-
-- the platform code returns true (order qualifies), OR
-- the platform code returns non-null (a credit note already exists).
-
-There are no merchant-editable fields on this aspect — eligibility is computed, not configured. The relevant store-level setting is `allow_invoicing` (from [[settings-invoicing]]), which resolves from the global invoicing toggle plus an optional billing-address rule.
+No merchant-editable fields — eligibility is computed. The store-level inputs are the invoicing switch and the active provider on [[settings-invoicing]].
 
 ## Business rules
 
-### Built-in provider — `cancelled` or `refunded` ONLY (strictest gate)
+### When Issue credit note shows
 
-The platform's built-in invoicing provider requires THREE conditions, all true, to issue a credit note:
+All of these must hold:
 
-1. The order status is in the set `cancelled` OR `refunded`.
-2. An invoice number exists on the order (the order was previously invoiced).
-3. Invoicing is enabled on the store (`allow_invoicing` resolves to true based on the global setting + optional billing-address rule).
+1. The return is **Returned** (goods received with **Mark received**, or a return with nothing to receive).
+2. The order has an invoice number.
+3. The refund method is not **Exchange**. On a partial return it is not **Voucher** either (the future discount reverses the amount later). **No refund** qualifies: VAT was declared when the invoice was issued, so it is reversed even without money going back.
+4. No credit note exists yet for that return.
 
-A partially refunded order still in `paid` status will NOT qualify — the merchant must first move it to `cancelled` or `refunded` (per [[orders-status-change]]) before the credit-note action appears. This is the strictest gate among the order's three tax documents (invoice, receipt, credit note).
+A **Full return** always qualifies on these terms; it issues the order's one whole-order credit note.
 
-### Create runs three checks in sequence
+### Order status: only the whole-order note needs it
 
-On Create, the platform checks, in order:
+A partial return's credit note is issued whatever the order's status. A **Full return**'s note is issued only once the order is **cancelled** or **refunded**: before that the button shows, but no note is issued.
 
-1. An invoicing provider must be active.
-2. The provider must report the order as eligible.
-3. The actual issuance must succeed.
+### Without an invoice
 
-If any step fails, the merchant sees *"Could not create credit note"*. Otherwise: *"Credit note created"*.
+An order with only a receipt, or with neither document, has no credit note: the button does not show. A credit note reverses an invoice.
+
+### Refusals when issuing
+
+- *"The credit note could not be issued yet — refund the order first."* — on the return's own page, a Full return on an order that is not yet cancelled or refunded.
+- *"A credit note cannot be issued for this refund method."* / *"A credit note requires an invoiced order."*
+- *"Issuing this credit note would exceed the order total."* (*"Издаването на това кредитно би надвишило сумата на поръчката."*) — the credit notes already issued on the order plus this one may not pass the order total.
 
 ### External invoicing apps own their own rules
 
 When the active provider is an external accounting app (Szamlazz, FGO, SmartBill, FlixFacts, etc.), eligibility and issuance defer to that system. The issue action makes an API call; the external system assigns the number and stores the credit note there, and the platform stores a reference. Some providers add their own rules (e.g. the original invoice must be at least X days old) or may allow partial credit notes for partial refunds. Failures (API down, invalid order state) bubble back as errors. See [[apps-szamlazz-orders-credit-note]] for the Szamlazz flow.
 
-### Eligibility also gates Send silently
-
-Because Send issues-on-the-fly (see [[orders-credit-actions]]), an ineligible order produces a silent no-op when Send is clicked — the helper returns null and no email goes out, yet the merchant still sees a success toast. Full detail on [[orders-credit-send-quirks]].
-
 ## Related
 
 - [[orders-credit]] — hub.
-- [[orders-status-change]] — moving the order to `cancelled` / `refunded` unlocks the action.
+- [[orders-details-returns]] — the Returns & exchanges box and its controls.
+- [[orders-status-change]] — cancelling / refunding an invoiced order records a Full return.
 - [[orders-payment-refund]] — the refund that typically precedes eligibility.
 - [[settings-invoicing]] — `allow_invoicing` + the active provider.
 - [[apps-szamlazz-orders-credit-note]] — external-app eligibility differs.

@@ -5,7 +5,7 @@ aliases: ["Place order pipeline", "Cart to order snapshot", "Order creation step
 tags: [orders, checkout, submit, order-creation, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -19,13 +19,7 @@ This aspect documents what runs when the customer clicks **Place order** on the 
 
 ## Scope
 
-Covered:
-
-- The 8-step submit pipeline, in order.
-- The `PreOrderCreated` listener that runs guest-to-customer conversion when `setting('guest_to_customer')` is ON.
-- The three immutable-from-store fields snapshotted at create time: `currency`, `locale`, `unit_system`.
-- Source / attribution capture (`cart_id`, `campaign_id`, `campaign_action_id`, `subscriber_id`, `customer_ip`, `customer_geoip`).
-- The customer's order-confirmation URL (`/orders/<id>?hash=<increment_hash>`).
+Covered: the 8-step submit pipeline, the guest-to-customer conversion before the order is saved, the store values stamped on the order, attribution capture, and the confirmation page with its email.
 
 Not covered here:
 
@@ -37,8 +31,7 @@ Not covered here:
 ## Contrasts
 
 - **Submit pipeline vs draft-order creation** — when the merchant creates an order from [[orders-add]], no Cart exists, the order is `is_draft = 1` until **Create order** is clicked, and stock is NOT decremented during draft. The `OrderCreated` event fires only at draft-to-live conversion — see [[checkout-flow-events-and-webhooks]] for the gating.
-- **Storefront submit vs payment-provider return** — submit creates the order in `pending` and sends the customer to the provider; the **return** URL (`/orders/<id>?hash=<increment_hash>`) is a separate request that renders the confirmation page. Refreshing the return page does NOT re-charge — the `payment_hash` is single-use + already-completed at that point.
-- **Currency / locale / unit_system locked at create vs store-level edit** — these three fields are stamped onto the order at create time ONLY if not already set, and nothing in the normal order flow changes them afterwards. The one exception is the BGN→EUR migration: the **Convert prices to EUR** button on [[orders-details]] permanently rewrites the order's amounts at the fixed rate and sets its currency to EUR. It is a one-way action, and it is refused once the order has an invoice number — see [[orders-details-actions]].
+- **Storefront submit vs return page** — submit creates the order in `pending` and sends the shopper to the provider, or straight on for an offline method; the **return** page `/checkout/return/{status}/{payment_hash}` is a separate request that shows the confirmation ([[checkout-return]]). Reloading it charges nothing and sends no second email.
 
 ## Where it applies
 
@@ -50,14 +43,14 @@ When the customer hits **Place order** on the checkout page:
 2. **Discount re-evaluation** — all matching discounts ([[discount]]) re-attach to the cart against the final state. See [[checkout-flow-discounts-and-rules]].
 3. **Cart Rules re-evaluation** — Cart Rules ([[cart-rule]]) fire AFTER discounts on the post-discount cart total. See [[checkout-flow-discounts-and-rules]].
 4. **Order row is created** — the Cart's lines are snapshotted into Order + Order Products + Order Discounts + Order Addresses + Order Payment rows. The order's initial `status` is `pending` and `status_fulfillment` is `not_fulfilled`. The `currency` and `locale` are locked at this moment and never change afterward (so historical invoices stay correct even if the store later switches currency or language).
-5. **Customer linkage** — `customer_id` is the logged-in customer, or for a guest the **Guests**-group Customer record found or created by email. With **Convert guests into members** ON, that guest record becomes a registered account and a generated password is emailed. See [[checkout-flow-guest-vs-registered]].
-6. **Payment record** — a payment row is attached to the order, initially in `initiated` status. The customer is redirected to the payment provider (or, for offline methods, sees the *Thank you / awaiting payment* page).
+5. **Customer linkage** — `customer_id` is the logged-in customer, or for a guest the **Guests**-group Customer record found or created by email. The email lookup ignores letter case, so the request handler.bg` and `ivan@x.bg` are one profile, and one email belongs to one customer record. With **Convert guests into members** ON, that guest record becomes a registered account and a generated password is emailed. See [[checkout-flow-guest-vs-registered]].
+6. **Payment record** — a payment row is attached to the order, initially in `initiated` status. The customer is redirected to the payment provider, or, for an offline method (cash on delivery, bank transfer), straight to the return page.
 7. **Stock decrement** — whether stock decrements at order creation or only on payment confirmation depends on the **Reduce items on Paid order** setting (`order_status_for_quantity_decrease`) on [[settings-cart]]: when set to `paid`, only `paid` / `authorized` / `completed` orders decrement; when set to `pending`, `pending` orders also decrement immediately. See [[inventory-decrement-timing]] for the full matrix.
-8. **`OrderCreated` event fires** — the event bus fans out to: the order-confirmation email job, the per-order analytics job (`analytics2` queue, 60s delay), the merchant's `order.created` webhooks ([[settings-hooks]]), and any app-specific listeners. See [[checkout-flow-events-and-webhooks]] + [[notification-delivery]].
+8. **`OrderCreated` event fires** — the event bus fans out to: the merchant's new-order notification, the per-order analytics job (`analytics2` queue, 60s delay), the merchant's `order.created` webhooks ([[settings-hooks]]), and any app-specific listeners. See [[checkout-flow-events-and-webhooks]] + [[notification-delivery]].
 
 ### Pre-order event runs guest-to-customer conversion
 
-When `setting('guest_to_customer')` is ON and the cart belongs to a guest customer (not a registered one) at submit time, the `PreOrderCreated` event listener runs the guest-to-customer conversion — flipping the guest row into a real Customer row, marketing-consent flag preserved, generated password emailed for first login. This happens **before** the order row is persisted, so the resulting order is born linked to the freshly-promoted Customer record (no separate "convert later" workflow needed). (verify event name + setting key)
+When the `guest_to_customer` setting is ON, the store does not take guest-only orders, and the cart belongs to a customer, the pre-order step converts that guest record into a registered account (generated password emailed) **before** the order row is saved, so the order is born linked to the account.
 
 ### Order creation snapshots `unit_system` from store, not cart
 
@@ -69,7 +62,7 @@ Three fields are snapshotted onto the new order at create time from the **store 
 | `locale` | `site('language')` | Immutable. |
 | `unit_system` | `site('unit_system')` | `metric` or `imperial`. Immutable — guarantees weight-based shipping stays correct after a store-level unit-system change. |
 
-These are stamped onto the order at create time only if the order doesn't already have them set. After create, all three are immutable for the order's lifetime. (verify field origins)
+They are stamped at create time only when the order does not already carry them.
 
 ### Source / attribution capture
 
@@ -82,11 +75,11 @@ The new order captures:
 
 These fields feed the source-of-sales analytics dashboards ([[analytics-orders-by-social-source]] / [[analytics-sales-by-traffic-source]]).
 
-### Customer's view of the placed order
+### Confirmation page and order email
 
-The customer-facing order-confirmation page is reachable at `/orders/<id>?hash=<increment_hash>`. This is the same link used in the order-confirmation email and in payment-provider redirect URLs.
+Every storefront order ends on `/checkout/return/{status}/{payment_hash}`: an offline order goes there straight after **Place order**, a card or bank-redirect order when the provider sends the shopper back. That page sends the customer's "order received" email, plus the "paid" email (and the download link for digital products) when the payment is already authorized or completed, or the "payment failed" email for an online payment that did not go through. It sends them once per order: the order's `email_sent` flag is set, so a reload sends nothing. The placement itself sends no customer email, only the merchant's new-order notification. An order paid server-side through the Storefront API, without the return page, sends the same emails when the payment finishes. See [[checkout-return-emails-tracking]].
 
-The customer can also view their order from their account area if they're a registered customer (or were converted from guest in step 5).
+A registered customer also sees the order in their account area (as does a guest converted in step 5).
 
 ## Related
 
@@ -105,5 +98,4 @@ The customer can also view their order from their account area if they're a regi
 
 ## Open Questions
 
-- Confirm `PreOrderCreated` is the exact event name + `guest_to_customer` is the exact setting key (verify).
-- Confirm `currency` / `locale` / `unit_system` get their store-level defaults at order-create time (verify field origins).
+None.

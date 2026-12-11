@@ -7,7 +7,7 @@ aliases: ["ACS pickup list", "ACS voucher", "Generate pickup list", "ACS manifes
 tags: [apps, shipping, courier, greece, waybill]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -53,6 +53,8 @@ Cancelling a fulfilment deletes the voucher at ACS, unless it is already on a pi
 
 ### Automatic waybills
 
+An automatic voucher is one made without the waybill form: by the [[apps-pick-and-pack]] app when an order is dispatched from its terminal. The ACS app itself creates no voucher without the merchant's action.
+
 - Insured only when **Insurance** (`insurance`) is on in the settings.
 - If ACS refuses Saturday delivery, the waybill is sent again once without it.
 - The order's shipping amount is not overwritten by the voucher.
@@ -67,7 +69,7 @@ Whether each add-on is honoured depends on the merchant's ACS contract tier.
 
 ### Tracking on the storefront
 
-The tracking page shows no events for a voucher ACS does not know yet. Events arrive in Greek.
+The tracking link written on the order's fulfilment points to the store's own tracking page, `/tracking/<voucher number>`; the ACS app has no setting to send it to the ACS site instead. The tracking page shows no events for a voucher ACS does not know yet. Events arrive in Greek.
 
 ### Admin GraphQL
 

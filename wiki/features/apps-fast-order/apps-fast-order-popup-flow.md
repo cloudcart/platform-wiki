@@ -7,7 +7,7 @@ aliases: ["Fast Order popup", "Fast Order form", "Fast Order panel", "Quick orde
 tags: [apps, others, conversion, checkout, conversion-rate]
 plan_gates: ["checkout"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -57,11 +57,17 @@ The merchant can set `fast_order_description` (rich text editor) — shown to th
 
 ### Single-form bypass
 
-The customer fills minimal fields (email + optionally phone / first name / last name) and submits. The platform creates an order with Pending status, COD payment, and a configured-default or geolocation-derived shipping side. No account creation is required (guest checkout).
+The customer fills minimal fields (email + optionally phone / first name / last name) and submits. The platform creates an order with Pending status and COD payment. No account creation is required (guest checkout).
+
+The popup has no delivery step, so the order is created **without a shipping method or courier**: no courier price is requested on submit, and the store's default courier (Settings → Cart and checkout) is not applied. On the order's page in the admin a notice reads *"The order was made through the "Quick Order" application. Therefore, you as the administrator need to enter a delivery address to send the order."* (*"Поръчката е направена посредством приложението "Бърза поръчка". Поради това е нужно вие като администратор да въведете адрес за доставка, за да изпратите поръчката."*). The merchant completes the address and picks the shipping method there; the courier is asked for its price at that moment, and when it returns none (and no message of its own) the admin shows *"The shipping method has no matching rate"* (*"Методът на доставка няма съвпадаща стойност"*).
+
+### Signed-in customers: fields filled in
+
+For a signed-in customer, the popup fills in the e-mail, phone, first name and last name from the account and locks each field that the account already holds. A guest sees the fields empty.
 
 ### GDPR consent integration
 
-The Fast Order panel includes the same GDPR consent block (form key `submit_payment`) and terms-of-service acceptance as the regular checkout — see [[apps-gdpr-overview]]. Fast Order does NOT skip consent capture.
+The Fast Order panel shows the same GDPR consent boxes (the **Completing an order** box, form key `submit_payment`) and terms-of-service acceptance as the regular checkout, and a required box must be ticked before the order is placed — see [[apps-gdpr-overview]].
 
 ### What the submission checks
 
@@ -74,7 +80,7 @@ The Add-to-cart request that opens the panel carries a `quantity` value from the
 ### Cart created on panel OPEN, force-deleted on order success
 
 The flow:
-1. Customer clicks the Fast Order button → the panel-open step creates an **ephemeral cart** in the database (random MD5 key) with the selected product / variant + quantity + options.
+1. Customer clicks the Fast Order button → the panel-open step creates an **ephemeral cart** in the database with the selected product / variant + quantity + options, and the panel loads from `/fast_order/panel/{cart}` (the cart's number in the address).
 2. The panel step loads the cart and shows the form.
 3. On submit, the save-order step runs in a 4-retry-attempt transaction that:
    - Validates min / max cart price (see [[apps-fast-order-payment-cod]]).

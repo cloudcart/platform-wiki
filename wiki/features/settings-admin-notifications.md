@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Notifications to administrators"
 route_name: admin-notifications.settings
 route_path: /admin/settings/admin-notifications
-aliases: ["Admin notifications", "Email notifications to admins", "Известия към администраторите", "Имейл известия"]
+aliases: ["Admin notifications", "Email notifications to admins", "Известия до администраторите", "Известия до администратори"]
 tags: [settings, notifications, email]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 # Notifications to administrators
@@ -20,9 +20,9 @@ This hub page is slim — each operational aspect (master switch, per-type toggl
 
 ## Where to find it
 
-Direct URL: `/admin/settings/admin-notifications`. The page's breadcrumb reads "Settings → Notifications to administrators". The header icon is a bell.
+Sidebar → Settings → **Notifications to administrators** (route `/admin/settings/admin-notifications`). The entry sits in the Settings sub-menu under the first group, after Emails, and is shown to staff holding the `settings` or `settings.general` permission. The page's breadcrumb reads "Settings → Notifications to administrators". The header icon is a bell.
 
-> **Note (verified against the sidebar navigation tree):** the "Notifications to administrators" entry is **currently NOT shown in the Settings sidebar sub-menu** — its navigation link is commented out in the Settings menu builder. The page itself is live and fully functional at its direct URL and route; it's just not linked from the sidebar today. Merchants who need it must navigate to the URL directly (or be deep-linked there).
+The master switch's Bulgarian label is "Известия до администраторите".
 
 ## What the merchant can do here
 
@@ -45,7 +45,7 @@ This feature is split into 7 aspect pages. Each is small enough that the Assista
 - [[admin-notifications-master-switch]] — the master toggle; it defaults to ON, both on screen and when sending.
 - [[admin-notifications-per-type-toggles]] — the 14 toggleable rows, the `mail_<label>` setting keys, per-type defaults, and the hidden 18th notification (`product_review_added`).
 - [[admin-notifications-mandatory-three]] — `email_confirmation`, `two_factor_action`, `alert_notification` and the three enforcement layers (UI / API / helper bypass) that keep them always-on.
-- [[admin-notifications-recipient-routing]] — `site_email` as default recipient for 15 of 17 types; the two exceptions; sender = CloudCart-branded From; single-recipient model with no per-administrator copies.
+- [[admin-notifications-recipient-routing]] — `site_email` as the recipient of store notifications; the five personal exceptions (codes and staff-account e-mails); sender = CloudCart-branded From; single-recipient model with no per-administrator copies.
 - [[admin-notifications-delivery-queue]] — `admin_notify` SiteQueue task → `system7` worker queue; 2FA synchronous bypass; failure visibility; settings cache invalidation.
 - [[admin-notifications-alert-triggers]] — what raises the always-on `alert_notification` channel (SSL expiry, webhook auto-disable, plan-feature limits, app uninstall, banned-IP, CloudCart staff messages).
 - [[admin-notifications-permissions-locale]] — the `settings.general` permission gate (bundled with General settings) and the locale-filtered notifications table.
@@ -87,7 +87,7 @@ The detailed business rules are distributed across the sub-pages; this list maps
 
 ## Related
 
-- [[settings-general]] — where `site_email` is configured (the recipient for 15 of 17 notification types) and where the email-confirmation flow originates.
+- [[settings-general]] — where `site_email` is configured (the recipient of the store notifications) and where the email-confirmation flow originates.
 - [[settings]] — parent hub.
 - [[settings-staff]] — Administrator and Moderator accounts; `new_admin_account`, `admin_account_changes`, `admin_account_password_change`, `admin_account_password_reset` are triggered from there.
 - [[customer]] — `new_customer_register` and the customer newsletter subscribe/unsubscribe notifications.

@@ -7,7 +7,7 @@ aliases: ["All-campaigns statistics", "Full statistics", "Revenue attribution", 
 tags: [marketing, campaigns, statistics, revenue, attribution]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-05-23
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 # Full statistics & revenue attribution
@@ -29,7 +29,7 @@ This page is the **hub** for the cluster. It carries the common framing; each as
 - [[campaigns-stats-full-revenue-panel]] — the full + per-campaign revenue side-panels: table columns, the Campaign-column drop on the per-campaign variant, N/A fallbacks, step-number display, empty state vs zero data.
 - [[campaigns-stats-full-attribution-metadata]] — the `orders_meta` rows stamped on each attributed order; what each parameter is used for; the subscriber-name snapshot; soft-deleted-campaign survival.
 - [[campaigns-stats-full-attribution-mechanic]] — session-based last-touch attribution: the `cc_campaign` query param, the tracking middleware, the URL-cleanup redirect, the session-lifetime attribution window, and re-click overwrite.
-- [[campaigns-stats-full-revenue-statuses]] — what counts as "revenue": the Segments app `revenue_statuses` setting, the main-status vs fulfillment-status split, the auto-computed negative-status exclusion.
+- [[campaigns-stats-full-revenue-statuses]] — what counts as "revenue": the `revenue_statuses` setting (Subscribers Settings), the main-status vs fulfillment-status split, the auto-computed negative-status exclusion.
 - [[campaigns-stats-full-order-processing]] — the per-order attribution write: queued processing for a campaign that exits on an order, the 6-source subscriber resolution, and the `MADE_ORDER` / `PURCHASE` side-effects on the per-step stats and per-send log.
 
 ## Where to find it
@@ -48,13 +48,13 @@ Nothing is configurable on these views — they are read-only reporting. The mer
 
 ## Settings & fields
 
-The one setting that changes what these views report lives outside the cluster: the **Segments** app's `revenue_statuses` setting decides which order statuses qualify as "revenue". See [[campaigns-stats-full-revenue-statuses]]. The attribution metadata stamped per order is catalogued in [[campaigns-stats-full-attribution-metadata]].
+The one setting that changes what these views report lives outside the cluster: the **Revenue statuses** setting in the Subscribers Settings modal ([[subscribers-settings]]) decides which order statuses qualify as "revenue". See [[campaigns-stats-full-revenue-statuses]]. The attribution metadata stamped per order is catalogued in [[campaigns-stats-full-attribution-metadata]].
 
 ## Business rules
 
 - **Attribution is per-order, last-touch.** The whole order `price_total` is credited to one campaign — the last one the customer clicked. No first-touch, multi-touch, or split-credit. See [[campaigns-stats-full-attribution-mechanic]].
 - **Revenue numbers are live; rate numbers are hourly-lagged.** Turnover is a real-time sum of order totals; open / click / conversion rates come from the hourly statistics store. See [[campaigns-stats-full-dashboard]].
-- **What counts as revenue is merchant-configurable** via the Segments app, not hard-coded. See [[campaigns-stats-full-revenue-statuses]].
+- **What counts as revenue is merchant-configurable** in the Subscribers Settings modal, not hard-coded. See [[campaigns-stats-full-revenue-statuses]].
 - **Cross-campaign comparison lives elsewhere.** The full dashboard shows no per-campaign comparison chart; for "Campaign A vs Campaign B" the merchant uses [[marketing-dashboard|Marketing Suite]] (Top Campaigns + Recent Campaigns tables).
 
 ## Related

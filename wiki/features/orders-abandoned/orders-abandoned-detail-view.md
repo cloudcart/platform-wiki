@@ -115,7 +115,7 @@ The detail view itself has no configurable fields — it reflects the cart as ca
 - [[orders-add]] — manual order creation.
 - [[customers-details]] — opens from the customer card.
 - [[subscriber]] / [[marketing-subscribers]] — opens from the subscriber card.
-- [[settings-general]] — Google Maps API key for the address thumbnail.
+- [[settings-cart-google-maps]] — Google Maps API key for the address thumbnail.
 
 ## Open questions
 

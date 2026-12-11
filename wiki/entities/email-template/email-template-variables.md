@@ -3,7 +3,7 @@ type: entity
 aliases: ["Email merge tags", "Email template variables", "Merge variables", "Magic URLs", "Dynamic discount code variable", "Merge tag dropdown", "Променливи в имейл шаблон"]
 tags: [marketing, email, templates, variables, merge-tags, entity]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -50,6 +50,10 @@ The store itself is available only as `{$shop_name}`, `{$shop_url}` and `{$logo}
 | `{$verify_url}` | `/subscribers/verify/{encrypted_id}` | The email-verification link is exposed as a merge tag **ONLY on the Email channel** — SMS, Viber, and Web Push do not surface this variable. |
 
 The `{$cart_url}` / `{$checkout_url}` links power [[abandoned-cart-recovery]]: the subscriber clicks and is auto-logged-in to resume their session.
+
+**Which address the links use.** Links such as `{$site_order_link}`, `{$unsubscribe_url}` and `{$download_link}` are written with the store's **primary domain** at the moment the email is built ([[domain-primary-and-plan-gates]]); for a request on a Nitrogen storefront served on its own domain, that domain. An email already delivered keeps the address it was sent with; a later change of primary domain does not rewrite it.
+
+**Discount codes are campaign-only.** No order email offers a discount-code placeholder, so no code is issued per order when it is placed. `{$dynamic_discount_code}` creates one code per recipient of a campaign send, not tied to any order; Automated campaigns start when a customer enters or leaves a segment ([[campaign-entity-types-regular-automated]]).
 
 ## Where it appears
 

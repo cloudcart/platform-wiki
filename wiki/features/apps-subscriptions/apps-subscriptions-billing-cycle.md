@@ -7,7 +7,7 @@ aliases: ["subscription renewal", "renewal order webhook", "renewal order notifi
 tags: [apps, subscriptions, billing, renewal, inventory, background-jobs]
 plan_gates: ["subscriptions"]
 created: 2026-08-28
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -25,7 +25,7 @@ Nothing to configure — this is the machinery. Its results are visible per cont
 
 ## What the merchant can do here
 
-Read the schedule and understand it. The only manual intervention is the per-contract **Charge now**, and pausing or skipping — all on [[apps-subscriptions-managing]].
+Read the schedule and understand it. The manual interventions are per contract, on [[apps-subscriptions-managing]]: **Charge now**, skipping or moving the next delivery, pausing, and changing the products ([[apps-subscriptions-change-products]]).
 
 ## Settings & fields
 
@@ -37,7 +37,7 @@ No fields of its own. What the cycle does is decided by the plan the contract wa
 
 Contracts due are picked up **hourly**, not on a nightly pass, and due dates are compared **by date** — so a contract due today is charged within the hour rather than at some point after midnight. This is deliberate: a merchant watching a customer's first renewal go through should not have to wait a day to see it.
 
-Each store bills its own contracts independently, so a busy store does not delay a quiet one.
+Each store bills its own contracts independently, so a busy store does not delay a quiet one. While CloudCart holds the store in technical maintenance (a database move, the BGN-to-EUR price conversion, a search-engine migration) or the store's plan has expired, the hourly pass does nothing: no renewal is charged or created and no reminder is sent. Contracts that fell due meanwhile are picked up by the first pass afterwards, since a contract is due from its date onward. The merchant's own maintenance mode (Settings → General) does not pause billing.
 
 ### A cycle is one turn of the schedule
 
@@ -75,7 +75,7 @@ Options saved in the plan editor take stock on sale. See [[inventory-tracking]] 
 
 ### A renewal produces an ordinary order
 
-Nothing about the resulting order is special: it appears in [[orders]], follows the same status pipeline, is invoiced by the same rules, decrements stock through the same mechanism, and can be fulfilled, returned and refunded like any other. The only difference is who created it.
+Nothing about the resulting order is special: it appears in [[orders]], follows the same status pipeline, is invoiced by the same rules, decrements stock through the same mechanism, and can be fulfilled, returned and refunded like any other. The only difference is who created it. The order stores the contract it was built for, and its lines are the contract's products and quantities carrying the subscription plan; product option values chosen on the first order (a typed name, a picked extra) are not repeated on renewal orders. The orders list has no subscription filter; the contract's page links its orders: **First order**, and the **Order** column of its cycle history ([[apps-subscriptions-managing]]).
 
 A renewal order is also **announced like an order placed at the checkout** (since 03.11.2026): the merchant's new-order notification goes out, an **order created** webhook fires ([[settings-hooks]]), and connected accounting / ERP apps, analytics and segments see it as a new order, before the charge; the payment or cancellation follows as an order update. Before, a card renewal reached them only as an order update and a cash-on-delivery renewal announced nothing until its status changed. A failure in one of these does not stop the renewal.
 

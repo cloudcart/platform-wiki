@@ -7,7 +7,7 @@ aliases: ["Cloudio", "Cloudio AI", "CloudCart AI", "AI assistant", "AI helper", 
 tags: [apps, ai, cloudio, content-generation, plan-gated]
 plan_gates: ["cloudio_ai"]
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 7
 ---
 # Cloudio (CloudCart AI assistant)
@@ -19,7 +19,6 @@ source_count: 7
 Cloudio is the underlying engine behind:
 - AI rule generation in [[apps-cart-rules]] (natural language → rule structure).
 - Content variation in [[apps-seo-spinner]].
-- Auto-translation in [[apps-multilang]] (verify).
 - Per-product AI features (descriptions, meta tags, images, related products).
 
 The merchant pays in **tokens** — Cloudio consumes `cc_tokens` (CloudCart's billing currency) AND `original_tokens` (upstream AI provider tokens, e.g., GPT). Different skills cost different amounts. The full billing mechanics, free-vs-paid skills, and the way prices are derived from plan feature packs are covered in [[apps-cloudio-tokens-billing]].
@@ -82,7 +81,7 @@ The merchant-facing settings on this hub are minimal — it is mainly a dashboar
 The Cloudio cluster's core business rules, each detailed on its aspect page:
 
 - **Token-metered execution** — every paid AI call costs tokens; running out rejects new requests but lets in-flight (reserved) jobs complete. See [[apps-cloudio-tokens-billing]].
-- **Plan-gating under `cloudio_ai`** — plans define baseline monthly tokens, per-skill access, and concurrent-job limits. See [[apps-cloudio-tokens-billing]] + [[plan]].
+- **Plan-gating under `cloudio_ai`** — plans define the baseline monthly tokens; every skill is open on any plan with Cloudio. See [[apps-cloudio-tokens-billing]] + [[plan]].
 - **Free vs paid skills** — `shopper_sense` and `update_master` are free; all others consume tokens. See [[apps-cloudio-skills-catalogue]].
 - **Skill-specific multipliers** — e.g., `rank_master` has three sub-output multipliers (keywords 50 / addition 100 / description 400). See [[apps-cloudio-skills-catalogue]].
 - **Job ratings improve quality** — low ratings feed back into prompt tuning. See [[apps-cloudio-execution-model]].

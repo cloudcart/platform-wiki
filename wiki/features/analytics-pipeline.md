@@ -7,7 +7,7 @@ aliases: ["Analytics pipeline", "Data ingest", "Tracking pipeline", "CcAnalytics
 tags: [analytics, ccanalytics, pipeline, data-ingest, the analytics store]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 15
 ---
 
@@ -36,7 +36,8 @@ This pipeline is split into 6 aspect pages. The Assistant should drill into the 
 - [[analytics-event-capture]] — the storefront tracker (`window.CCE`) and the route-to-event-type map (Layer 1).
 - [[analytics-event-processing]] — raw event storage and the per-order fast lane on the `analytics2` queue with 5–60 second delays (Layers 2 + 3).
 - [[analytics-aggregation]] — the hourly slow-lane tick (runs HH:01 UTC), the 13 parallel fan-out jobs on the `analytics` queue, and the weekly industry-statistic job (Layer 4).
-- [[analytics-dashboard-reads]] — the `/admin/api/analytics/dashboard/{box}` read API, the per-box formatters, the dashboard Settings panel (statuses / industry / show-devices / box sort), and the canonical refresh-latency table (Layer 5).
+- [[analytics-dashboard-reads]] — the per-box reads, the dashboard Settings panel and the refresh-latency table (Layer 5).
+- [[analytics-visit-counting]] — what counts as a visit, who is never counted, consent.
 - [[analytics-known-gaps]] — by-design limits: no multi-currency aggregation, indefinite retention, the ad-blocker blind spot, DST hour-bucket drift, 504 hot spots, kill switches, export caps.
 
 ## What the merchant can do here
@@ -45,7 +46,7 @@ Nothing directly — this is the **data plumbing** behind the dashboards. The me
 
 - Place an order → flows in as a `purchase` event and a per-order job; appears in Total Sales within ~1–2 minutes (see [[analytics-event-processing]]).
 - Visit a storefront page as an anonymous shopper → tracked event; appears in Total Visits within up to 1 hour (see [[analytics-event-capture]] + [[analytics-aggregation]]).
-- Configure which order statuses count as "revenue" via the analytics-statuses setting on [[settings-cart]] → applied at query time by each box (see [[analytics-dashboard-reads]]).
+- Configure which order statuses count as "revenue" via the statuses in the Analytics settings panel ([[analytics-overview-settings]]) → applied at query time by each box (see [[analytics-dashboard-reads]]).
 - Configure visible boxes and their sort order on the [[analytics]] settings panel → stored in the `cc_analytics` config cache.
 - Set date range, comparison mode, and time-bucket group on any box → driven through `/admin/api/analytics/dashboard/{box}`.
 - Export a report (CSV) → queues the export job; merchant gets an admin alert with the file URL on completion (150 000-row cap — see [[analytics-known-gaps]]).
@@ -78,7 +79,7 @@ Not applicable — this is the pipeline concept, not a settings screen. The conf
 
 - **[[analytics]]** — the dashboard hub that reads from the aggregations; each per-box page (listed under *Where to find it*) and the drill-ins [[analytics-details]] / [[analytics-more-details]] / [[analytics-full]] consume the pre-aggregated collections.
 - **[[reports-customers]]** — the Customers report queries the store database directly, NOT this pipeline. Same for the other `/admin/reports/*` siblings (Sales, Products, Payments).
-- **[[settings-cart]]** — analytics-statuses setting controls which order statuses count in revenue-style boxes.
+- **[[analytics-overview-settings]]** — the statuses setting controls which order statuses count in most revenue-style boxes.
 - **[[apps-google-analytics]]** — pushes to GA4 in parallel; the two systems do not share data.
 - **[[settings-hooks]]** — webhooks fire on the same platform events that drive Layer 3 here.
 
@@ -89,7 +90,6 @@ Not applicable — this is the pipeline concept, not a settings screen. The conf
 - [[reports-customers]] — separate legacy reports area.
 - [[notification-delivery]] — same platform event bus.
 - [[settings-hooks]] — outbound webhooks on the same event stream.
-- [[settings-cart]] — analytics-statuses setting.
 - [[apps-google-analytics]] — parallel GA4 push.
 - [[order-status-workflow]] — status transitions feed the per-order job chain.
 - [[subscriber-vs-customer]] — UUID-to-subscriber binding.

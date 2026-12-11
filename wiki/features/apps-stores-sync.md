@@ -7,7 +7,7 @@ aliases: ["Stores Sync", "Multi-store sync", "Multi-store catalog sync", "Quanti
 tags: [apps, administration, multi-store, sync]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 3
 ---
 # Stores Sync (multi-store quantity synchronisation)
@@ -16,7 +16,7 @@ source_count: 3
 
 **Stores Sync** keeps stock levels in step across several CloudCart stores the same merchant owns. When a SKU's quantity changes on one store — an order, a manual edit, a return — the same SKU's quantity updates on every other participating store, in real time. Despite its name it syncs **`quantity` only**: not names, prices, images, categories, or customers.
 
-It is used by merchants who run multiple separate CloudCart stores under one ownership (per-brand or per-country, via [[apps-stores]]) and need a shared, always-current stock count across them. It is different from [[apps-multilang]], which is for LANGUAGE variants within ONE store.
+It is used by merchants who run multiple separate CloudCart stores under one account (per-brand or per-country, see [[site-entity-tenancy-resolution]]) and need a shared, always-current stock count across them. It is different from [[apps-multilang]], which is for LANGUAGE variants within ONE store.
 
 This topic is split into four aspect pages because each covers a distinct concept — the sync model, the automatic real-time path, the on-demand bulk path, and the API / conflict behaviour. The Assistant should drill into the aspect that matches the question, not read all four.
 
@@ -24,7 +24,7 @@ This topic is split into four aspect pages because each covers a distinct concep
 
 ## Where to find it
 
-Sidebar → Apps → install → **Stores Sync** → settings. Configuration (participating stores + match key + the Full sync button) lives on [[apps-stores-sync-settings]]. Stores Sync depends on the multi-store setup — see [[apps-stores]].
+Sidebar → Apps → install → **Stores Sync** → settings. Configuration (participating stores + match key + the Full sync button) lives on [[apps-stores-sync-settings]]. The participating stores are the other CloudCart stores owned by the same account. Stores Sync does not use the Local Pickup app ([[apps-stores]]).
 
 ## What the merchant can do here
 
@@ -37,7 +37,7 @@ Sidebar → Apps → install → **Stores Sync** → settings. Configuration (pa
 
 - Sync any field other than `quantity` (no names, prices, images, categories, customers, tags).
 - Sync orders / payments — each store keeps its own.
-- Use it without the multi-store concept — see [[apps-stores]].
+- Use it with stores owned by a different account; only the account's own stores are listed.
 - Designate a "master" store — the model is a peer mesh, see [[apps-stores-sync-model]].
 
 ## Sub-pages (in this cluster)
@@ -73,7 +73,8 @@ Standard apps permission scope.
 
 - [[apps]] — App Store.
 - [[apps-stores-sync-settings]] — the settings screen (participating stores, match key, Full sync button).
-- [[apps-stores]] — multi-store concept (Stores Sync depends on it).
+- [[site-entity-tenancy-resolution]] — several stores under one account.
+- [[apps-stores]] — the Local Pickup app (physical pickup locations); unrelated to Stores Sync.
 - [[apps-multilang]] — different concept (multi-language sister sites within ONE store).
 - [[api-store-quantity]] — per-store stock API (the primary ERP integration path).
 - [[json-api-v2]] — API authentication, rate limits, side-effects principle.

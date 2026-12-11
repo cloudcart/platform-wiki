@@ -7,7 +7,7 @@ aliases: ["Variant values", "Variant options", "Per-parameter values", "Стой
 tags: [products, variants, values, options, merge, sorting]
 plan_gates: ["multi_variants"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -27,7 +27,8 @@ The breadcrumb appends the parameter name (e.g., "Products → Variants → Colo
 
 ## What the merchant can do here
 
-- See / manage the option values for the parameter.
+- See the parameter's values in a table: **Name**, **Products** (how many use it), **Active** switch, **Sort priority**, per-row actions.
+- Switch a value's **Active** on or off per row (*"Status changed successfully"*), or for several selected rows with the bulk **Active** / **Inactive** actions. The variants that use an inactive value keep it and stay on the product page picker and in the listing filters ([[variants-option]]).
 - **Reorder values by drag-and-drop — but ONLY after clicking the "Enable Drag and drop sorting" button first** (top of the table); until then rows are static by default, not a bug (see Business rules). Order controls display on the storefront variant picker and on the product editor.
 - Click **Merge values** to consolidate values into a survivor — a permanent (irreversible) operation that also rewrites past orders and can move variants across parameters; full behaviour on [[products-variants-merge]].
 - Click **+ Add variant value** to open the create-value modal. Fields depend on the parent parameter's type — see [[products-variants-types]].
@@ -59,17 +60,13 @@ The same modal is used for Edit. A value named **"0"** (e.g. size 0) is a real v
 
 ## Business rules
 
-### Parameter rename does NOT cascade to past orders
+### Renames reach live products, not past orders
 
-By contrast with value-merging: when the merchant renames a variant parameter (e.g., "Color" → "Colour") via the Edit modal in [[products-variants-wizard]], the rename cascades to all live products' parameter columns, but past order-lines are NOT auto-updated. Old orders still show the original parameter name. **Use Merge (not rename)** if the goal is to retroactively rebrand a value across order history.
-
-### Value-text rename cascade on live variants
-
-When the merchant renames a value (e.g., "Red" → "Crimson"), the text stored on each affected variant updates via a parameter-option rename cascade `(verify)`. Both the denormalised text value and the option ID stay aligned. Past order-lines are NOT updated by this path — use Merge for retroactive changes.
+Renaming a parameter (e.g. "Color" → "Colour", in [[products-variants-wizard]]) or a value (e.g. "Red" → "Crimson") updates every live product using it; past order lines keep the name recorded at purchase. **Merge** is the operation that also rewrites order history.
 
 ### Reordering requires "Enable Drag and drop sorting" first — static rows are NOT a bug
 
-Drag-to-reorder does **nothing until the merchant clicks the "Enable Drag and drop sorting" button** at the top of the Values table (it toggles to **"Disable sorting"** once on). Until then the rows are **static** — dragging a row does not pick it up and no error appears — while delete, edit, and the other actions still work normally. This reads as "frozen / broken sorting" but is the intended default state, **not a defect**.
+Drag-to-reorder does **nothing until the merchant clicks the "Enable Drag and drop sorting" button** at the top of the Values table (it toggles to **"Disable sorting"** once on). Until then the rows are **static** — dragging a row does not pick it up and no error appears — while delete, edit, and the other actions still work normally.
 
 When the merchant enables it:
 

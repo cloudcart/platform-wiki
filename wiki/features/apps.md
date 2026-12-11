@@ -7,7 +7,7 @@ aliases: []
 tags: [apps, hub]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -43,13 +43,13 @@ Not applicable — this is a navigation hub, not a screen with its own settings.
 
 ## Business rules
 
-- The Apps sidebar entry is visible to a staff member only if their role grants the `apps` permission. The entry surfaces a "New" badge until the merchant first opens the page.
-- **Permission gate** — the Apps API endpoints are gated by `hasApiPermission:apps`. A moderator needs the **Apps** (`apps`) permission grant from [[settings-staff]] to list, install, configure, or uninstall apps. Owners always pass. Each individual app's own settings page may additionally enforce a narrower permission (e.g., a shipping app's settings need `store.shipping`, an analytics app's settings need `reports.analytics_settings`). So a moderator with `apps` but missing the underlying area permission can browse the catalog but may be blocked from saving config inside a specific app.
-- Search input value is preserved in the URL query (`?search=...`) so refreshing the page keeps the merchant's filter context.
-- Selected categories are persisted in the URL as `?category=cat1,cat2`.
+- The Apps sidebar entry shows only to staff with the `apps` permission, with a "New" badge until first opened.
+- **Permission gate** — the Apps API endpoints are gated by `hasApiPermission:apps`. A moderator needs the **Apps** (`apps`) permission grant from [[settings-staff]] to list, install, configure, or uninstall apps. Owners always pass. The purchase checkout behind **Buy** / **Start N days trial** has no permission of its own, so a moderator who can open Apps can also pay there. An app's own settings page may need a narrower permission (e.g. `store.shipping` for a shipping app, `reports.analytics_settings` for an analytics app), so a moderator with `apps` alone can browse but may not save a specific app's settings.
+- Search text and selected categories stay in the URL (`?search=...`, `?category=cat1,cat2`), so a refresh keeps the filter.
 - The Recommended toggle filters to apps where `other.recommend = true`.
 - Category filter and search compose with AND — both must match for an app to show.
 - The grid is sorted: apps whose name matches the keyword come first, then alphabetical.
+- **Apps on the storefront.** Apps that run in the shopper's browser share one script loaded on every storefront page; each adds its part while active: the Google, Meta, TikTok, Glami, Skroutz, Profitshare, Retargeting and TheMarketer tracking apps, live chat, click to call, Aftercare, Fast Order, Google Tags, the GDPR cookie banner, BGN to EUR, Aura Chat and Subscriptions.
 
 ## Related
 
@@ -74,6 +74,7 @@ Not applicable — this is a navigation hub, not a screen with its own settings.
 - [[apps-wolt]] — **Wolt Drive**: same-day courier delivery.
 - [[apps-garan-label]] — **GARAN Label**: the official EU durability-guarantee label.
 - [[apps-gift-card]] — **Gift Card** (`Подаръчен ваучер`): sell gift cards whose codes redeem into the customer's [[virtual-wallet|Virtual Wallet]].
+- [[apps-loyalty]] — **Loyalty Program** (`Лоялна програма`): points on orders that turn into Virtual Wallet money after the return period; Levels and Campaigns add-ons.
 - [[apps-social-feed]] — **Social Feed**: the store's latest Instagram, Facebook and TikTok posts in a storefront section or a page-builder block.
 - [[apps-aftercare]]
 - [[apps-algolia]]
@@ -162,6 +163,7 @@ Not applicable — this is a navigation hub, not a screen with its own settings.
 - [[apps-mailchimp]]
 - [[apps-mailchimp-settings]]
 - [[apps-mikmik]]
+- [[apps-mpl]]
 - [[apps-multilang]]
 - [[apps-multilang-create-step]]
 - [[apps-multilang-products]]
@@ -217,6 +219,7 @@ Not applicable — this is a navigation hub, not a screen with its own settings.
 - [[apps-szamlazz-orders-receipt]]
 - [[apps-szamlazz-settings]]
 - [[apps-tcscourier]]
+- [[apps-the-marketer]]
 - [[apps-tiktok-ads]]
 - [[apps-tiktok-ads-settings]]
 - [[apps-tiktok-pixel]]

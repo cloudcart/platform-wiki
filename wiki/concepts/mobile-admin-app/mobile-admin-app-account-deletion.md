@@ -5,7 +5,7 @@ aliases: ["Delete account in the app", "Delete my account", "Account deletion", 
 tags: [mobile-app, account, deletion, billing, staff, concepts]
 plan_gates: []
 created: 2026-10-05
-updated: 2026-10-06
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -45,9 +45,9 @@ For each store the account owns, the outcome depends on that store's plan subscr
 
 | The store's plan subscription | What happens | What the app shows |
 |---|---|---|
-| **Active or past due, with paid time left** | The plan subscription is **cancelled**. The store keeps working until the end of the period already paid for, then expires. | The date it stays active until, and the date its data is erased after: **6 months** after that date, or **2 months** for a trial store. |
+| **Active or past due, with paid time left** | The plan subscription is **cancelled**. The store keeps working until the end of the period already paid for, then expires. | The date it stays active until, and the date its data is erased after: **6 months** after that date, or **2 months** for a store on the free trial plan (`trial`). |
 | **Already cancelled** | Nothing new; it is already on its way out. | The same two dates. |
-| **On a contract**, or with **unpaid turnover fees** | It cannot be cancelled automatically. | That the store is blocked and why. The request goes to the CloudCart team. |
+| **On a contract**, or with an **unfinished automatic plan change** ([[subscription-plan-turnover]]) | It cannot be cancelled automatically. | That the store is blocked and why. The request goes to the CloudCart team. |
 | **No plan subscription**, or the paid period is **already over** | Nothing to cancel. | The same screen and button. The request goes to the CloudCart team, which completes it by hand. |
 
 After an owner confirms, the result says how many stores were scheduled for closing and how many were passed to the team. A store handled by the team is closed by hand and **confirmed by e-mail** ("Our team will close this store and confirm by e-mail.").

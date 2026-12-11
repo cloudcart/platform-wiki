@@ -7,7 +7,7 @@ aliases: ["myPOS Configuration Pack", "myPOS setup", "myPOS credentials", "myPOS
 tags: [paymentproviders, payment-providers, mypos, setup, credentials, config-pack]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -45,7 +45,7 @@ Route: `/admin/payment-providers/mypos`. Route name: `apps.mypos.overview`. The 
 | **Discount** | Optional fixed / percent discount when buyer picks myPOS. | None | Standard. |
 | **Test Save customer card** switch | Enables CardToken-based tokenisation in test environment. | `no` | `yes` / `no`. Independent of the live switch. See [[mypos-save-card]]. |
 | **Test Configuration Pack** | Base64-encoded blob with test store credentials. Pre-populated from [myPOS developer docs](https://developers.mypos.eu/en/doc/online_payments/v1_4/226-test-data). | (pre-populated test data) | Required. Validated by `base64_decode` + `json_decode`; must contain non-empty `sid` (store ID) and a valid PKCS-readable `pk` (private key). Errors: *"Invalid Configuration Pack"* / *"Invalid Configuration Pack: Invalid Private key"*. |
-| **Live Save customer card** switch | Enables tokenisation in live environment. | `no` | Independent of the test switch. The configuration field stored is plain `save_card` (vs `test_save_card` for test). See [[mypos-save-card]]. |
+| **Live Save customer card** switch | Enables tokenisation in live environment. | `no` | Independent of the test switch. The configuration field stored is plain `save_card` (vs `test_save_card` for test). A saved card is not kept per environment: one per customer, see [[mypos-save-card]]. |
 | **Live Configuration Pack** | Base64-encoded blob from myPOS portal (`www.mypos.eu` → eCommerce → Online stores → generate package). | Empty | Required when Live. Same validation. Help block: *"Get your configuration pack at www.mypos.eu > menu eCommerce > Online stores."* |
 | **JSON view of decoded credentials** (read-only display) | Shows the decoded fields (Store ID, Wallet number, Key Index, Public Certificate fingerprint) after upload — for the merchant to confirm the right pack was uploaded. | Auto-populated | Hidden until pack is uploaded. |
 

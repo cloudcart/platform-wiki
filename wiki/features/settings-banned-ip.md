@@ -7,7 +7,7 @@ aliases: ["Banned IP", "Block Client IP addresses", "Banned IPs", "IP blacklist"
 tags: [settings, security, ban, fraud, ip]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 6
 ---
 # Block Client IP addresses
@@ -68,12 +68,12 @@ This feature is split into 4 aspect pages. Drill into the one that matches the q
 - [[settings-banned-ip-list-management]] — the admin UI: list table columns, create/edit modal shape, per-row remove (no confirm) vs bulk-delete (with confirm), row-click-to-edit, optimistic update.
 - [[settings-banned-ip-enforcement]] — the server-side post-create auto-cancel mechanism, online-payment exemption (the `is_online_payment` discriminator), customer-facing UX, invoice / cache side effects.
 - [[settings-banned-ip-ip-formats]] — IPv4 + IPv6 support, no CIDR / wildcard, literal-string uniqueness, how the source IP is resolved (trusted proxies / Cloudflare), no VPN / proxy detection.
-- [[settings-banned-ip-scope-limits]] — order-rejection-not-site-firewall scope, no auto-ban (strictly manual), no bulk import, no per-IP order history, the `settings.banned` permission grant, Cloudflare comparison.
+- [[settings-banned-ip-scope-limits]] — order-rejection-not-site-firewall scope, no auto-ban (strictly manual), no bulk import, no per-IP order history, the `settings.banned` permission grant, the edge in front of the store.
 
 ## Related
 
 - [[settings]] — parent hub.
-- [[apps]] — Cloudflare integration provides separate site-level IP blocking at the firewall.
+- [[settings-domains-edge-security]] — the edge in front of the store, run by CloudCart with no merchant settings.
 - [[order]] — entity affected by this blacklist (order creation is what's rejected).
 - [[customer]] — IPs are tied to incoming requests, not customer accounts; a banned IP affects whichever customer is using it at the moment.
 - [[checkout-flow]] — the IP check happens during checkout submission.

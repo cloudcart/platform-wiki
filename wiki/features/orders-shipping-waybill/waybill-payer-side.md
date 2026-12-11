@@ -7,7 +7,7 @@ aliases: ["Payer side", "Receiver pays", "Sender pays", "Change side", "PAYER_RE
 tags: [orders, shipping, waybill, payer, side, cod]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -23,7 +23,7 @@ Payer side determines **who's billed for shipping** on the courier waybill:
 - **Recipient** — customer pays courier on delivery (typical with COD).
 - **Other** — third party (rarely used; only some couriers support this).
 
-Changing side recalculates the order's totals AND notifies the courier when the waybill is already generated.
+Changing side recalculates the order's shipping and totals; it does not change a waybill already issued at the courier.
 
 ## Where to find it
 
@@ -36,7 +36,7 @@ On the waybill form (per-courier or generic) → **Side** dropdown. Also exposed
 ## What the merchant can do here
 
 - Pick a side from the courier's allowed list when generating a waybill.
-- Change the side on an existing waybill (recalculates rates AND re-syncs the courier).
+- Change the side on the order (recalculates the shipping and totals).
 - Cannot pick a side outside the courier's allowed set — error: *"Invalid side"*.
 
 ## Settings & fields
@@ -46,13 +46,14 @@ On the waybill form (per-courier or generic) → **Side** dropdown. Also exposed
 | Courier | Sender | Receiver | Other (Third Party) | Notes |
 |---------|--------|----------|---------------------|-------|
 | **Econt** | Yes | Yes | No | Sender or Receiver only |
-| **Speedy** | Yes | Yes (only if destination = BG) | No | International destinations DROP receiver |
-| **DPD Bulgaria** | Yes | Yes | Yes (Third party) | All three sides supported |
+| **Speedy** (discontinued v1 app) | Yes | Yes (only if destination = BG) | No | International destinations DROP receiver |
+| **DPD Bulgaria** (Speedy v2) | Yes | Yes | Yes (Third party) | All three listed; for a destination outside Bulgaria a **Receiver** default or saved side is quoted and pre-selected as **Sender**; the waybill goes with the side picked on the form ([[apps-dpdbulgaria-speedy-settings]]) |
 | **DPD Romania** | depends per manager override | — | — | Per-courier definition |
 | **BoxNow** | Yes | No | Yes | Locker-only flow |
+| **Pigeon Express** | Yes | Yes | No | Sender or Receiver only |
 | **GLS / Cargus / DHL / Berry / AlbanianCourier / Ntclogistics / Tcscourier / Fancourier / EuShipment / ElsLogistic / Sendcloud** | each has its own override | — | Typically Sender + Receiver |
 
-For Speedy specifically: shipping to any destination country other than Bulgaria removes the receiver-pays option entirely — only the sender can pay.
+For the old Speedy v1 app: shipping to any destination country other than Bulgaria removes the receiver-pays option entirely — only the sender can pay.
 
 ### Allowed-sides filter rules
 
@@ -64,7 +65,7 @@ The platform asks the courier app for its allowed sides (Sender / Receiver / Oth
 - The order has free shipping from a discount. See [[marketing-discounts-shipping#free-shipping-discount-marks-the-order-as-has-free-shipping-hides-receiver-pays-option-on-the-waybill|the trigger table on marketing-discounts-shipping]] for all the ways this happens.
 - Part of the order was paid from the customer's wallet ([[virtual-wallet-shipping-cod]]).
 - The payment method is one where the seller pays the shipping.
-- The shipping method's free-shipping threshold is set and the order's total without shipping reaches it.
+- The shipping method's free-shipping threshold is set to an amount above 0 and the order's total without shipping reaches it. An empty or zero threshold does not trigger this rule.
 
 Courier-specific: Speedy drops Receiver for any destination outside Bulgaria (its own allowed list, before this filter).
 
@@ -78,17 +79,15 @@ When Receiver is removed, the form falls back to the first side left (see below)
 
 A fresh waybill pre-selects the order's saved side, else the courier's configured default (internal default **Receiver**); if that side was filtered out, the first remaining allowed side is used — so a "Default payer side = Receiver" Speedy / Econt store sees **Sender** pre-selected when a filter rule applies. The platform never picks a side the courier doesn't allow. Detail and the per-courier fallback table: [[waybill-payer-side-default]].
 
-### Side change cascades to waybill
+### Side change on the order
 
-When the merchant changes payer side on an existing waybill, the platform calls `changeShipping(provider, false, sideChanged=true)`. This:
+When the merchant changes the payer side on the order, the platform:
 
-1. Recalculates shipping quote with new payer side.
-2. Updates `OrderShipping` row.
-3. Recalculates order totals.
-4. Writes `OrderShippingChange` event → history records the shipping-before / shipping-after states. See [[orders-history]].
-5. **Notifies the courier** of the side change.
+1. Recalculates the shipping quote with the new payer side and updates the order's shipping line.
+2. Recalculates the order totals.
+3. Records the shipping before / after in the order history ([[orders-history]]).
 
-For couriers that don't support live side-change, the courier-side dispatch may be out of sync after this call. There is NO automatic void+regenerate. The merchant must monitor the courier's dashboard to confirm the change took effect. Toast: *"Shipping provider changed"* (translation reuse — the message isn't side-specific).
+No courier is called: a waybill already issued keeps the payer side it was created with, for every courier, DPD Bulgaria included. To change who pays on an issued waybill, remove it ([[waybill-remove-void]]) and generate a new one. Toast: *"Shipping provider changed"* (the message isn't side-specific).
 
 ### If the merchant wants Receiver to ALWAYS be available
 

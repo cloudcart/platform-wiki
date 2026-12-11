@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay documents upload", "KYC documents CloudCart Pay", "Whic
 tags: [paymentproviders, payment-providers, cloudcart-pay, onboarding, documents, uploads]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -65,7 +65,7 @@ Below: *"Missing someone? Beneficial owners and managers are added in the Repres
 
 ### Files
 
-PDF, PNG, JPG or JPEG, up to **10 MB**. A picked file shows **Ready to upload**; after upload, **Uploaded**.
+PDF, PNG, JPG or JPEG, up to **10 MB**. A picked file shows **Ready to upload** (*„Готов за качване“*); after upload, **Uploaded** (*„Качено“*).
 
 ## Business rules
 
@@ -73,7 +73,7 @@ PDF, PNG, JPG or JPEG, up to **10 MB**. A picked file shows **Ready to upload**;
 
 The footer button reads **Submit account for review** until the account has been submitted, then **Continue**. The first submission is refused until every checklist document is provided: *"Upload every required document before submitting the account for review."* (Качете всички задължителни документи, преди да изпратите акаунта за преглед.), followed by a **Missing documents** (Липсващи документи) list naming each document and person, kept current as files are picked. Accounts submitted before this rule are not held back by the checklist.
 
-With everything provided, clicking uploads the files picked this time, attaches each one to the company or to its person, and submits the account for review. The acceptance is recorded with the date, the IP address and the browser on CloudCart's side. Then the wizard moves to step 5, where the agreements appear.
+With everything provided, clicking uploads the files picked this time, attaches each one to the company or to its person, and submits the account for review. The acceptance is recorded with the date, the IP address and the browser on CloudCart's side. Then the wizard moves to step 5, where the agreements appear. The identity documents uploaded here and the step 5 identity verification are separate: the verification is a live check the legal representative completes through a link, and an uploaded ID does not stand in for it.
 
 If information is still missing: *"The account still has missing required information. Review the highlighted requirements and complete the previous steps, then submit again."* Clicking without picking new files uploads nothing again.
 

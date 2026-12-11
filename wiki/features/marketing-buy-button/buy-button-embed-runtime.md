@@ -7,7 +7,7 @@ aliases: ["Buy Button embed runtime", "Embed snippet", "CloudCartEmbed", "Embed 
 tags: [marketing, sales-channels, embed, storefront, runtime, headless]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 4
 ---
 # Buy Button — Embed runtime
@@ -68,7 +68,10 @@ The runtime calls these storefront routes from the iframe:
 - `/embed/cart-add` — adds the chosen variant + quantity to the embedded cart.
 - `/embed/remove` — removes a line from the embedded cart.
 - `/embed/checkout` — hands off to the CloudCart-hosted checkout.
-- `/embed/{variant_id}` — the checkout-link entry point (see [[buy-button-checkout-link]]).
+- `/embed/product/{id}` — the product card shown in the iframe.
+- `/embed/update-bulk` — changes several quantities in the embedded cart.
+
+The checkout link is a separate address, `/checkout-link/{variant_id}` ([[buy-button-checkout-link]]).
 
 ## Business rules
 

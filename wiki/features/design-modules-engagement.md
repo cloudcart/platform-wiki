@@ -7,7 +7,7 @@ aliases: ["Engagement modules", "Contact modules", "Newsletter module", "Mailchi
 tags: [design, modules, engagement, contact, newsletter, reviews]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 # Storefront Engagement Modules
@@ -24,11 +24,11 @@ This hub catalogues each engagement module; per-module detail pages live as sibl
 
 Sidebar → **Design** → **Modules**:
 
-- **Contacts** tab — `contactInformation`, `googleMap` (and the implicit `contactForm` slot, which has no editable card).
+- **Contacts** tab — cards **Contact information** (*Контактна информация*) and **Google Map** (*Гугъл карта*), plus the implicit `contactForm` slot, which has no editable card.
 - **User** tab — `newsletter` (Mailchimp pop-up).
 - **Page-builder** (via [[marketing-landing-pages]] when editing a Dynamic page) — `cc_form`, `product_review`, `request_review` blocks.
 
-Each card opens an edit panel with three buttons at the top: **Save module**, **Reset module** (confirmation: *"Are you sure you want to reset this module?"*), and **Cancel**. Saves regenerate the storefront cache automatically. Success messages: *"Module successfully edited"* / *"Module successfully reset"*.
+Each card opens an edit panel with **Save widget**, **Reset widget** and **Cancel** ([[design-modules-cross-save-reset]]).
 
 ## What the merchant can do here
 
@@ -64,7 +64,7 @@ Each engagement module has its own detailed Settings & fields table on its per-m
 
 ### Reset module
 
-Clicking **Reset module** wipes the merchant's saved settings for THAT instance and restores the theme's shipped defaults. Confirmation prompt: *"Are you sure you want to reset this module?"*. Success message: *"Module successfully reset"*. There is no undo — for the `googleMap` module in particular, reset wipes ALL configured pins.
+Clicking **Reset widget** wipes the merchant's saved settings for THAT instance and restores the theme's shipped defaults. Confirmation prompt: *"Are you sure you want to reset this widget?"*. Success message: *"Widget successfully reset"*. There is no undo — for the `googleMap` module in particular, reset wipes ALL configured pins.
 
 ### Cache invalidation
 
@@ -82,7 +82,7 @@ Both **Save** and **Reset** renew the module cache for the site, so pages render
 
 ### Localization
 
-Module text fields are stored as a single string per instance — NOT per-language by default. For multi-language storefronts, the merchant needs the multi-language app to enter per-language copy — see [[multi-language]].
+Module text fields are stored as a single string per instance. With the Multilang app each language is a sister store with its own module texts, edited in that sister's admin ([[multi-language-sister-site-model]]).
 
 ### Behavior worth knowing
 
@@ -111,5 +111,4 @@ Module text fields are stored as a single string per instance — NOT per-langua
 ## Open questions
 
 - 📡 **Contact email recipient.** Controlled under [[settings-general]] (`site_email` setting). GraphQL-resolvable: query the merchant's general settings to read the `site_email` value.
-- 📡 **Per-language module text.** With `multylang`, text fields accept per-language entries via the language switcher. GraphQL-resolvable: query whether the `multylang` app is installed.
 - 📡 **Per-instance Mailchimp list.** Mailchimp app stores one list per store — multiple newsletter modules all target the same list. GraphQL-resolvable: query whether Mailchimp is installed and which list it targets.

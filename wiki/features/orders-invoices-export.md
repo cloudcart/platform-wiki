@@ -7,7 +7,7 @@ aliases: ["Invoices export", "Export invoices", "Invoice CSV export", "Invoice m
 tags: [orders, invoices, export, csv, 2fa, async, accounting]
 plan_gates: ["invoices"]
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 # Invoices export (CSV)
@@ -18,7 +18,7 @@ The **Export** button on [[orders-invoices]] — the top-right header action tha
 
 Export is the **structured-data complement** to the **Download** button (invoice PDFs bundled into a ZIP — see [[orders-invoices-list-bulk]] / [[orders-invoices-download]]). Many merchants use the CSV for their accountant's spreadsheet and the PDF bundle for the actual documents.
 
-The Export button is **2FA-gated**. There is **no** row selection, **no** "Download all" counter, and **no** date-range picker. It forwards the list's filter query, but the `export_invoices` action reads only the legacy `extra.ids` parameter — which the current UI no longer sends — so it currently exports **every invoiced order regardless of the applied filter**; the filter scopes only the on-screen list (see [[invoices-export-trigger]]).
+The Export button is **2FA-gated**. There is **no** row selection, **no** "Download all" counter, and **no** date-range picker. It exports the invoices the filtered list shows (see [[invoices-export-trigger]]).
 
 This page is the **hub** for the invoices-export cluster. It covers the entry point, the plan gate, and points to the four aspect pages below for the detail.
 
@@ -35,13 +35,12 @@ The export is split into four aspect pages, each covering one well-scoped slice.
 
 Sidebar → **Invoices** → **Export** (top-right header button, next to **Download**).
 
-The Export action is the header button — there is no per-row bulk menu and no date-range picker. **In the current build the export covers all invoiced orders regardless of the filter** — the filter narrows only the on-screen list, not the exported file. See [[invoices-export-trigger]] for the full 2FA + scope flow.
+The Export action is the header button — there is no per-row bulk menu and no date-range picker. The export covers the invoices the applied filter shows. See [[invoices-export-trigger]] for the full 2FA + scope flow.
 
 ## What the merchant can do here
 
 - Export structured invoice metadata for the filtered invoice list as CSV — see [[invoices-export-trigger]].
 - Feed the CSV into an accountant's spreadsheet or an ERP / tax-filing import.
-- Note the scope caveat: the export currently covers **all** invoiced orders — the filter panel narrows only the on-screen list, not the exported file.
 
 What the merchant CANNOT do:
 
@@ -63,7 +62,7 @@ The `export_invoices` action sits behind the store's orders / invoicing permissi
 
 ## Business rules
 
-- **Currently exports ALL invoiced orders (the filter is not applied).** The Export button forwards the list's filter query, but the `export_invoices` action reads only the legacy `extra.ids` parameter the current UI no longer sends — so it exports every invoiced order regardless of the applied filter. The filter narrows only the on-screen list (whose **Date** filter is the order's *placement* date `date_added`, not the invoice-issue date — see [[orders-invoices-list-filters]]).
+- **Exports the filtered list.** The filters applied when Export is clicked are applied to the file (since 27 July 2026; before, every invoiced order was exported). The list's **Date** filter is the order's *placement* date `date_added`, not the invoice-issue date — see [[orders-invoices-list-filters]]).
 - **Async threshold is 10 invoices** — lower than the orders-export threshold of 50, because invoice-export queries are more expensive (they join orders + customers + addresses + invoice fields). Over 10 → queued and emailed (see [[invoices-export-async-processing]]).
 - **Fixed 12-column schema, English-only headers, one row per LINE ITEM.** See [[invoices-export-columns]].
 - **Credit-note rows are appended with NEGATIVE amounts.** See [[invoices-export-credit-notes]].

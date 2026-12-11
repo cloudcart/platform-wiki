@@ -5,8 +5,8 @@ aliases: ["Nitrogen overview", "Nitrogen storefront limits", "Handle hash", "Sto
 tags: [nitrogen, headless, storefront-api, limits, permissions, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
-source_count: 4
+updated: 2026-12-11
+source_count: 5
 ---
 
 > Part of [[headless-storefront]]. See the hub for the other aspects (deployment methods, Nova platform, Storefront API, customer accounts, environment variables, legacy-vs-Nitrogen surfaces).
@@ -62,6 +62,10 @@ A store can run its theme and up to 10 Nitrogen storefronts at the same time. Th
 
 **Back to the store theme** on that tab returns a domain to the theme. The storefront's own address does not change either way. Neither routing nor deleting a storefront touches the store's theme or its settings: the theme comes back exactly as it was left. Only a domain whose DNS CloudCart hosts can be routed; see [[headless-nova-platform]] for the refusals.
 
+### What the storefront's code controls
+
+Every request that reaches the storefront's worker is answered by the merchant's own code, so its redirects, response headers and access rules are written there and go live with a deploy. The paths the platform keeps on a routed domain ([[headless-legacy-vs-nitrogen]]) and the network in front of the worker are not the storefront's to configure.
+
 ### Active and Paused
 
 Every storefront is created **Active**, and no screen or action in the admin sets **Paused**. A Paused storefront cannot be given a domain (*"Storefront must be active before it can serve a domain"*); its own address keeps answering.
@@ -76,23 +80,23 @@ Access to the whole Nitrogen area needs the **Nitrogen Storefronts** permission 
 
 ### Plan gates
 
-Nitrogen has no plan gate: creating, deploying and routing a storefront check only the **Nitrogen Storefronts** permission and the 10-storefront cap, the same on every plan, and the admin charges nothing for them. A trial store uses it as usual. When the plan subscription is Past due or Expired, the Nitrogen screens redirect to the expired-subscription screen like the rest of the admin ([[expired-subscription-redirect]]), and while the store is Past due or Expired the Storefront API answers *"Store is currently unavailable."*, so the storefronts show no data ([[expired-subscription-data-lifecycle]]). On a domain routed to a storefront the platform answers `/robots.txt`, so the `Disallow: /` block applies there as on any store — see [[headless-legacy-vs-nitrogen]].
+Nitrogen has no plan gate: creating, deploying and routing a storefront check only the **Nitrogen Storefronts** permission and the 10-storefront cap, the same on every plan, and the admin charges nothing for them. Hosting the storefront's files on Nova is free too (operator, 2026-11-17). A trial store uses it as usual. When the plan subscription is Past due or Expired, the Nitrogen screens redirect to the expired-subscription screen like the rest of the admin ([[expired-subscription-redirect]]), and while the store is Expired the Storefront API answers *"Store is currently unavailable."*, so the storefronts show no data ([[expired-subscription-data-lifecycle]]). A store that is only Past due keeps its storefronts and the API working, as its classic storefront does. The Storefront API does not check the plan's order, revenue or traffic quotas either: a store over them keeps its storefronts' reads, carts and orders. On a domain routed to a storefront the platform answers `/robots.txt`, so the `Disallow: /` block applies there as on any store — see [[headless-legacy-vs-nitrogen]].
 
 ### Deletion — full teardown
 
-Deleting a storefront, from [[nitrogen-storefronts]] or its General tab:
+Deleting a storefront, on its **General** tab ([[nitrogen-storefront-overview]]; the list [[nitrogen-storefronts]] has no delete):
 
 - Removes it from Nova with its address, and sends a domain routed to it back to the store's theme — see [[headless-nova-platform]].
 - Revokes its Storefront API tokens.
 - Deletes its deployment history, variables and deployment tokens.
 - Leaves the repository on GitHub untouched.
 
-The list's confirmation reads: *"Delete this storefront? It is removed from Nova with its address, deployments and tokens, and a domain routed to it shows the store's theme again."* On the General tab the merchant types the storefront's name to confirm. Deletion is immediate and irreversible.
+On the General tab the merchant types the storefront's name to confirm (*"Type the storefront's name to delete it:"*). Deletion is immediate and irreversible.
 
 ### Admin surfaces
 
 - [[nitrogen]] — hub page for the Nitrogen feature.
-- [[nitrogen-storefronts]] — list of all Nitrogen storefronts with Create / Delete actions and the per-site limit counter.
+- [[nitrogen-storefronts]] — list of all Nitrogen storefronts with the Create action and the per-site limit counter.
 - [[nitrogen-create-storefront]] — creation wizard (name + deployment method).
 - [[nitrogen-storefront-overview]] — per-storefront page with tabs Overview, General, Environments and variables, Deployments, Storefront API, Domains.
 - [[nitrogen-deployments]] — full deployment history per storefront.
@@ -111,4 +115,4 @@ The list's confirmation reads: *"Delete this storefront? It is removed from Nova
 
 ## Open Questions
 
-- Whether Nova hosting is billed separately in the billing catalogue (nothing in the admin charges for it).
+- None known.

@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Subscribers → Subscribe Forms → Submission flow"
+nav_path: "Marketing → Campaigns → Popup forms → Submission flow"
 route_name: subscribers.subscriptions.form.store
 route_path: /subscribers/forms/{id}
 aliases: ["Subscribe form submit", "Form submission flow", "Subscriber creation cascade", "Visitor-to-subscriber match", "Verify-action precedence", "Подаване на форма", "Запис на абонат"]
 tags: [marketing, subscribers, forms, submission, validation, segments, webhooks, storefront]
 plan_gates: ["subscriber_forms"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -47,18 +47,18 @@ When a visitor submits:
 1. The request validates the form's dynamically-built rules (email, phone, custom fields, terms).
 2. Email and/or phone are extracted (only the store's configured campaign channels).
 3. If the email matches an existing customer, the subscriber is linked to that customer; otherwise unattached.
-4. **Marketing-consent**: if the visitor ticked the marketing terms page, the subscriber is created with marketing force-enabled. See [[subscribe-forms-gdpr-consent]] for the full marketing-policy gate.
+4. **Marketing-consent**: if the visitor ticked the marketing terms page, marketing is force-enabled on the channel (and a channel that was unsubscribed is re-subscribed). Without the tick a new channel gets marketing off, and a channel the subscriber already had keeps its marketing flag and unsubscribed state. See [[subscribe-forms-gdpr-consent]] for the full marketing-policy gate.
 5. **Verify-action gate** (the two verification toggles are mutually exclusive in the UI; the backend checks `markAsVerified` first):
    - `markAsVerified = true` → `verified = 1` immediately on save.
    - Else if `emailConfirm = true` → `verified = 0` AND an "Email confirmation for subscription in store:site_name" email is sent with a verify link.
    - Else → `verified = 0`, no email sent.
 
    If `markAsVerified` is true, `emailConfirm` is ignored even if also true. Non-email channels are verified by default (no email-confirmation flow).
-6. The subscriber + per-channel rows are created (or merged into an existing subscriber). Source is `subscribed_from = 'subscribe_form'` with the form ID stored alongside.
+6. The subscriber + per-channel rows are created (or merged into an existing subscriber). Source is `subscribed_from = 'subscribe_form'` with the form ID stored alongside — set only on a new subscriber, or on an existing one that had no source yet. A subscriber first captured elsewhere (an order, another form) keeps that source and form ID, so the `subscriber.from_form` condition does not match them for this form.
 7. The form's `submitted` counter atomically increments.
 8. Form-level `tags` are auto-applied to the new subscriber. These are subscriber-specific tags, NOT shared with customer tags.
 9. **Custom-field values** are validated against the form's allowed custom-field list and type-coerced — see [[subscribe-forms-fields]] for the coercion rules.
-10. If any active segment has a `form`-type condition, a background job is queued to evaluate segment-membership for the new subscriber. This optimisation skips the segment pipeline for stores that don't segment by form.
+10. If any segment, active or not, has a `form`-type condition, a background job is queued to evaluate the new subscriber against the active Automated segments. This optimisation skips the segment pipeline for stores that don't segment by form.
 11. The response is a success JSON payload — the storefront then shows the success page or redirects per the configured action.
 
 ### Visitor-to-subscriber match — pre-save cascade

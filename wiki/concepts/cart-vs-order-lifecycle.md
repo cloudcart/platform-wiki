@@ -7,7 +7,7 @@ aliases: ["Cart vs order lifecycle", "Cart lifecycle", "Order lifecycle", "Cart 
 tags: [orders, cart, lifecycle, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 10
 ---
 
@@ -28,7 +28,7 @@ The transition happens at **exactly one point** — the customer's click on **Pl
 This concept is split into 5 aspect pages. The Assistant should drill into the aspect that matches the question, not read every page.
 
 - [[cart-state-machine]] — Cart entity data shape; the six cart states (Active / Abandoned / Recovered / Converted / Lost / Soft-deleted); identity states (anonymous / UUID-tracked / subscriber / logged-in); 10-min auto-touch; 7-day TTL; login cart-merge; `cart.*` webhooks.
-- [[order-state-machine]] — the 11 canonical order statuses + fulfillment status + `is_draft` meta-flag; status-gated mutability table; custom-status slugification; 7-min lock-on-edit; `notify_customer` suppression; hard-delete + `order.*` webhooks.
+- [[order-state-machine]] — the 11 canonical order statuses + fulfillment status + `is_draft` meta-flag; status-gated mutability table; custom-status slugification; 7-min lock-on-edit; `notify_customer` suppression; archive (no delete) + `order.*` webhooks.
 - [[cart-to-order-handoff]] — the Place-order snapshot pipeline (validation → discount re-eval → child rows → currency / locale freeze → stock decrement → `OrderCreated` → redirect); the cart-vs-order data-shape diff; address snapshot; draft commit; banned-IP auto-cancel.
 - [[cart-abandonment]] — the 7 eligibility rules; `abandoned_remainder_interval` (default 60 min); 3-min sweep cadence; per-plan-year `abandoned_notification` quota; the Lost end-state.
 - [[cart-restore]] — restore-link click handler; cart `key` validation; `restore_source` attribution; the `abandoned = 1` order flag set ONLY by this handler (not retroactively).
@@ -72,7 +72,7 @@ The Cart vs Order distinction surfaces across the admin panel — the abandoned-
 - **Cart-side admin** — [[orders-abandoned]] (abandoned list + Send restore link / Delete bulk actions), [[analytics-abandoned-carts]], [[analytics-abandoned-checkout]], [[settings-cart]] (`abandoned_remainder_interval`, `merge_cart`, cart caps, decrement timing).
 - **Order-side admin** — [[orders]] (placed-orders list), [[orders-details]] (per-order edit hub), [[orders-status-change]], [[orders-history]], [[orders-add]] (admin manual creation), [[orders-archive]], [[orders-customer-change]], [[orders-address-edit]], [[orders-notify-customer]], [[orders-invoice]] / [[orders-credit]] / [[orders-receipt]], [[orders-payment-mark-paid]] / [[orders-payment-capture]] / [[orders-payment-refund]] / [[orders-payment-manual]].
 - **Settings + webhooks** — [[settings-statuses]] (status taxonomy + counted-statuses for discount usage), [[settings-hooks]] (`cart.*` and `order.*` subscriptions), [[settings-banned-ip]] (offline-payment auto-cancel).
-- **Storefront events** — the storefront emits ecommerce events to whichever tag / pixel / analytics systems the merchant has installed (see [[apps-google-analytics]], [[apps-tiktok-pixel]], [[apps-google-tags]], [[apps-datalayer]]). The `purchase` / `CompletePayment` event fires ONCE per order — a `js_events` meta flag suppresses re-firing on thank-you-page reloads.
+- **Storefront events** — the storefront emits ecommerce events to whichever tag / pixel / analytics systems the merchant has installed (see [[apps-google-analytics]], [[apps-tiktok-pixel]], [[apps-google-tags]], [[apps-datalayer]]). On a thank-you-page reload the `js_events` flag stops the Google, TikTok and The Marketer purchase events from firing again; the Meta Pixel does not read it and re-sends `Purchase` with the same event ID, which Meta deduplicates ([[apps-datalayer]]).
 
 ## Related
 

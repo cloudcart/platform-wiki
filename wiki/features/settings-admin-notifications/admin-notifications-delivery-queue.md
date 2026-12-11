@@ -7,7 +7,7 @@ aliases: ["admin_notify queue", "system7 queue", "Admin notification delivery", 
 tags: [settings, notifications, email, queue]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -75,6 +75,8 @@ None on this page.
 ### Two-factor codes bypass the queue entirely
 
 The 2FA dispatch path is synchronous (in-process). The user's 2FA prompt page submits → the server sends the email inline → the response returns. No queue worker involvement, no async delay. This is critical UX for "log in / approve action" flows where the user is actively waiting for the code.
+
+The code is handed to CloudCart's mail service at that moment, and the code screen opens whether or not the message is later delivered. A rejection by the receiving mail server (a full mailbox, a blocked address) shows nothing in the admin. The code is valid for 60 minutes; once it has expired, loading the code screen again sends a new one ([[account-cc2fa-email]]).
 
 ### Email-change confirmation codes DO go through the queue
 

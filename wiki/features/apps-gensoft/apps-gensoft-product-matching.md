@@ -7,7 +7,7 @@ aliases: ["Gensoft product matching", "Gensoft compare_by", "Gensoft article ID"
 tags: [apps, erp, gensoft, matching, mapping]
 plan_gates: []
 created: 2026-06-25
-updated: 2026-06-25
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -57,7 +57,7 @@ Pushing an order to Gensoft reads each line's Gensoft id **from the mapping** (`
 
 ### Deletion / disappearance signal
 
-There is no auto-delete of CloudCart products when Gensoft stops returning an article; instead the [[apps-gensoft-diagnostics|Diagnostics]] **Known products** check re-samples previously-mapped Gensoft article ids and warns when Gensoft no longer returns them — the classic signal behind "products silently disappeared".
+There is no auto-delete of CloudCart products when Gensoft stops returning an article. The import asks only for changed articles, so an article Gensoft no longer returns is simply not in any run: the store product keeps its status, price and quantity as last imported, and nothing hides it or sets it to 0. Instead the [[apps-gensoft-diagnostics|Diagnostics]] **Known products** check re-samples previously-mapped Gensoft article ids and warns when Gensoft no longer returns them — the classic signal behind "products silently disappeared".
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Mokka", "Mokka BNPL", "Mokka split-payment"]
 tags: [paymentproviders, payment-providers, mokka, bnpl, installments, bulgaria, romania]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-22
+updated: 2026-12-11
 source_count: 0
 ---
 # Mokka
@@ -34,7 +34,7 @@ The page's breadcrumb reads "Payment providers → Mokka". The route is `/admin/
 What the merchant **cannot** do here:
 - Change the installment plans / interest rates — those are configured on Mokka's side (per the merchant's contract).
 - Approve or reject applications — Mokka's underwriting is fully automated and the merchant has no visibility into customer credit decisions.
-- Issue refunds from CloudCart — refunds happen in Mokka's merchant portal; CloudCart's order is then manually marked refunded.
+- Refund part of a Mokka payment from CloudCart — the platform's Mokka refund covers the whole order.
 
 ## Settings & fields
 
@@ -84,9 +84,9 @@ The endpoint is provided by Mokka during onboarding and the merchant pastes it a
 
 Mokka pays the FULL order amount to the merchant within Mokka's payout cycle (typically T+1 to T+3 business days). Mokka then collects from the customer in installments. The merchant carries NO credit risk — Mokka takes the risk in exchange for a per-transaction commission (negotiated in the merchant's contract).
 
-### Refunds are Mokka-side
+### Refunds from the order
 
-CloudCart doesn't expose a refund button for Mokka. The merchant issues a refund through Mokka's merchant portal; Mokka reverses the customer's installment plan; the merchant marks the CloudCart order as refunded manually via [[orders-payment-refund]].
+A completed Mokka payment shows the **Refund** button on the order's Payment row. The platform asks Mokka to return the whole order total when Mokka reports the order finished, and to cancel it otherwise; when Mokka accepts, the payment becomes **Refunded**. The admin shows an error message after the request in either case, so the payment row is the place to read the result ([[orders-payment-refund-gateway-quirks]]).
 
 ### Permission
 
@@ -97,7 +97,7 @@ Standard payment-providers permission scope.
 - [[settings-payment-providers]] — payment methods landing page.
 - [[payment-providers]] — payment providers hub.
 - [[orders-payment-mark-paid]] — order is marked paid on Mokka's success callback.
-- [[orders-payment-refund]] — refunds are mirrored from Mokka portal.
+- [[orders-payment-refund]] — the Refund button that sends the Mokka refund.
 - Other BNPL providers: [[payment-providers-dsk-bnpl]], [[payment-providers-fibank-bnpl]], [[payment-providers-iute]], [[payment-providers-klear]], [[payment-providers-tbi-bank]], [[payment-providers-fusion-pay]], [[payment-providers-plati-posle]].
 
 ## How it works

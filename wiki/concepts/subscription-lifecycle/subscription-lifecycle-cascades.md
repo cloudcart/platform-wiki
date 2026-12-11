@@ -5,7 +5,7 @@ aliases: ["Subscription cancel cascade", "Subscription expire cascade", "Plan ca
 tags: [subscriptions, billing, lifecycle, cascades, apps, themes, plans, feature-packs, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -32,13 +32,13 @@ Not covered here:
 
 - The status enum and transition timing — see [[subscription-lifecycle-states]].
 - The Renew action that REVERSES app and feature-pack cascades — see [[subscription-lifecycle-renew]].
-- The Cancel rejection cases (LTA / turnover) that block the cascade from ever starting — see [[subscription-lifecycle-cancel]].
+- The Cancel rejection cases (LTA / unfinished plan change) that block the cascade from ever starting — see [[subscription-lifecycle-cancel]].
 
 ## Contrasts
 
 - **Cancel-click moment vs. cascade-fire moment** — Cancel writes the Canceled status immediately, but the cascade fires only at `next_billing_date`. The merchant keeps full access during the in-between period. This is why "I cancelled yesterday but my app is still installed" is correct behaviour, not a bug.
 - **Plan cascade vs. feature-pack cascade** — plan cancellation expires the entire store and triggers the [[expired-subscription]] takeover. Feature-pack cancellation only shrinks the quota for that one feature; the merchant continues to operate normally otherwise.
-- **App cascade (uninstall + auto-reinstall) vs. theme cascade (fall back to default styling)** — both cascade at `next_billing_date`, but apps are removed cleanly and can be reinstalled automatically on late Renew (see [[subscription-lifecycle-renew]]). Themes simply revert to default styling; on Renew the merchant has to manually re-select the paid theme on [[design-themes]] (verify).
+- **App cascade (uninstall + auto-reinstall) vs. theme cascade (fall back to default styling)** — apps are hidden as soon as they are no longer paid and uninstalled by the next clean-up, and are reinstalled automatically on a successful late Renew (see [[subscription-lifecycle-renew]]). A successful theme renewal installs the theme again and makes it the current theme, with no re-selection on [[design-themes]] (see the theme section below).
 
 ## Where it applies
 
@@ -46,7 +46,7 @@ Not covered here:
 
 - The site record's status is updated.
 - After the paid cycle ends, the merchant sees [[expired-subscription]] on login until they buy a new plan.
-- The storefront may be suspended (depending on the plan's grace policy).
+- The storefront shows a *"is currently unavailable"* page while the store is Expired ([[expired-subscription-data-lifecycle]]).
 
 This is the cascade with the highest blast radius — the merchant cannot do anything in the admin panel except buy a new plan. The plan catalog at [[plans]] is the recovery path.
 
@@ -60,10 +60,11 @@ This cascade is **non-destructive**: existing data over the base quota is not de
 
 ### App subscription cancelled / expired
 
-- At `next_billing_date`, the app is uninstalled from the store.
-- On successful late Renew, the app is automatically re-installed (no manual reinstall needed) — see [[subscription-lifecycle-renew]].
+- The app stops counting as paid when the subscription is **Expired**, or **Cancelled** once its paid period (`next_billing_date`) has passed. A **Past due** app still counts as paid.
+- From that moment the storefront treats the app as not installed; the unpaid-apps clean-up, which runs about every 12 hours, then uninstalls it and posts an Important admin alert. Rules and messages: [[plan-gates-paid-apps]].
+- On successful late Renew, the app is automatically re-installed — see [[subscription-lifecycle-renew]].
 
-The merchant's app configuration is preserved across the uninstall / reinstall cycle (verify) — when they Renew, the app comes back configured as before.
+The clean-up only marks the app not installed; its settings and data stay, so a Renew brings it back configured as before. An app with its own on/off switch comes back switched off.
 
 ### Service subscription cancelled
 
@@ -74,6 +75,7 @@ The merchant's app configuration is preserved across the uninstall / reinstall c
 
 - The merchant keeps using the theme until `next_billing_date`; after that the theme falls back to default styling.
 - The paid theme is NOT deleted from the catalog — the merchant can re-buy it on [[design-themes]] at the current price.
+- A successful renewal of the theme subscription, including a late **Renew**, installs the theme again and makes it the storefront's current theme; its generated storefront files are rebuilt. No manual re-selection is needed.
 
 ### Per-channel reputation (paid email channel for marketing campaigns)
 
@@ -84,7 +86,7 @@ Some marketing channels — specifically the paid email channel (when applicable
 The general rule: cascades fire at `next_billing_date`, not at the Cancel click. The exceptions:
 
 - **Per-channel reputation suspension** — fires immediately on the Past-due transition (not at `next_billing_date`), as documented above.
-- **Plan expiry to [[expired-subscription]] takeover** — fires after the paid cycle AND after the daily expire sweep flips the subscription to Expired, depending on the plan's grace policy.
+- **Plan renewal failure to [[expired-subscription]] takeover** — fires from the first failed plan renewal (Past due) and stays through the Expired flip ([[expired-subscription-redirect]]).
 
 Cancel-during-Past-due does NOT alter the cascade timing — the platform still uses `next_billing_date` as the boundary because that's the line the merchant has already paid for.
 
@@ -104,5 +106,4 @@ Cancel-during-Past-due does NOT alter the cascade timing — the platform still 
 
 ## Open Questions
 
-- ⏸️ App configuration preservation across uninstall / reinstall on late Renew — assumed preserved (typical platform behaviour) but not explicitly verified. `(verify)`
-- ⏸️ Whether `design-themes` re-selection on Renew is manual or automatic. The cancel-cascade documentation says "falls back to default styling"; the Renew documentation does not say the paid theme is auto-reapplied. `(verify)`
+None.

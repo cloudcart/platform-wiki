@@ -7,7 +7,7 @@ aliases: ["Contact form module", "contactForm module", "Contacts page form", "М
 tags: [design, modules, engagement, contact, contact-form]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -97,6 +97,8 @@ The form posts to the storefront's `contacts` route via AJAX (`js-form-submit-aj
 ### Product-request mode
 
 When `requested_product_id` is set, the same **contact** notification email goes to `site_email` in the shopper's name; no separate template fires and nothing is stored in the admin. The product reaches the merchant only through the prefilled subject and message, so it is lost if the shopper deletes them. The sender is also added as a subscriber (marketing consent only if ticked). The form has no file field. See [[settings-emails]].
+
+The prefilled texts are storefront translation strings, editable per language on [[settings-translations]]: `contacts.product_request.subject` (English *Request for ":product"*, Bulgarian *Запитване относно продукт ":product"*) and `contacts.product_request.message` (English *Hi, i'm interested in this product ":product / :url":*, Bulgarian *Здравейте, интересувам се от продукт ":product / :url":*). `:product` is replaced with the product name (with the variant's values when a variant is requested) and `:url` with the product address. The shopper can still edit both fields before sending.
 
 ## Related
 

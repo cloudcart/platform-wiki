@@ -7,7 +7,7 @@ aliases: ["Merge SPF record", "Two SPF records", "Existing SPF record", "Existin
 tags: [marketing, channels, email, dns, spf, dkim, dmarc, troubleshooting]
 plan_gates: ["campaign.channel.email"]
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -43,6 +43,10 @@ Step 3 (**Verify**) of the setup wizard shows the four records ([[email-channel-
 
 Every click of **Verify** asks Elastic Email to look all four records up again; CloudCart keeps no earlier result. On CloudCart's DNS a saved record is live within seconds. At another DNS host it is visible once that host publishes it and any older cached answer expires (the record's TTL). Lookup caching on Elastic Email's side is outside CloudCart.
 
+### Other TXT records do not fail the SPF check
+
+The SPF check judges the SPF record itself. Other TXT records on the domain root, such as site-verification codes, do not fail it (since 07.12.2026; before, they made a correct SPF show as not verified). When the check fails, Verify shows the errors for the `v=spf1` record, or *"Valid SPF record not found."*
+
 ### All four are required
 
 None of the four is optional for the channel: Verify passes only when SPF, the tracking CNAME, DKIM **and** DMARC all pass ([[email-channel-dns-records]]).
@@ -50,6 +54,7 @@ None of the four is optional for the channel: Verify passes only when SPF, the t
 ### After verification: records removed or DNS moved
 
 - The checks are never re-run after verification, so the channel stays verified and keeps sending when records are deleted, or when the nameservers move to a host where the records were not recreated. Nothing in the admin flags it.
+- Moving the domain's mail (its MX records) to another provider leaves the channel as it is. In the channel's SPF value, `include:_spf.elasticemail.com` is the part that authorises campaign mail; `a` and `mx` authorise the domain's own web host and whatever mail servers its MX records name when a receiver checks, so they follow an MX change without an edit.
 - A tracking CNAME that CloudCart created lives in the domain's zone on CloudCart's DNS; it does not follow the domain to a new DNS host and has to be added there by hand.
 - What changes is how receiving mail servers treat the mail: without passing SPF, DKIM and DMARC, more of it may be rejected or filed as spam, as each receiver decides. Rising bounce or spam rates can then suspend the channel ([[email-channel-suspend-thresholds]]). How Elastic Email's open and click tracking behaves without the tracking CNAME is Elastic Email's (verify).
 

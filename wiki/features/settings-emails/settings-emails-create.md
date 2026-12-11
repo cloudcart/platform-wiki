@@ -8,7 +8,7 @@ tags: [settings, emails, mailbox, create, modoboa, discontinued]
 plan_gates: []
 status: DISCONTINUED
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -18,7 +18,7 @@ source_count: 3
 
 ## Purpose
 
-The Create new email side modal is the entry point for **provisioning a new hosted mailbox** on one of the merchant's attached domains. It collects the mailbox local-part, the parent domain, a password (twice), display name (first + last), and a quota tier — then POSTs to create the mailbox in Modoboa, register a paid-subscription service order, and redirect the merchant to `/admin/services/purchase` to pay before the mailbox becomes active.
+The Create new email side modal is the entry point for **provisioning a new hosted mailbox** on one of the merchant's attached domains. It collects the mailbox local-part, the parent domain, a password (twice), display name (first + last), and a quota tier — then POSTs to create the mailbox in Modoboa, register a paid-subscription service order, and redirect the merchant to `/admin/checkout` to pay before the mailbox becomes active.
 
 ## Where to find it
 
@@ -41,7 +41,7 @@ The modal uses the `modal-right` class — slides in from the right side on desk
 POSTs to `/admin/api/core/settings/emails`. On success:
 
 1. Emits `success(item)` so the parent unshifts the new row into the table.
-2. Triggers a hidden anchor click that navigates to `/admin/services/purchase` for payment.
+2. Triggers a hidden anchor click that navigates to `/admin/checkout` for payment.
 3. **The mailbox stays `active=no` until the subscription is paid** — see [[settings-emails-billing]].
 
 ## Settings & fields
@@ -95,7 +95,7 @@ The Create endpoint:
 2. Calls Modoboa's create-account API with the username, `SimpleUsers` role, password, quota, and first name — creates the mailbox account.
 3. Inserts a local `ModoboaEmail` record linking the merchant's site to the Modoboa account.
 4. Calls the service-order setup to create the recurring subscription.
-5. Returns the new mailbox plus a redirect URL to `/admin/services/purchase`.
+5. Returns the new mailbox plus a redirect URL to `/admin/checkout`.
 
 If the create-domain call fails with a non-conflict ClientException, the backend lists all existing Modoboa domains and tries to find one with a matching name. If neither succeeds, the merchant sees the original Modoboa error inline. A domain-already-exists race condition is handled gracefully; a network error on domain creation cascades visibly.
 

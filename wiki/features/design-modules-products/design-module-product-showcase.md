@@ -3,11 +3,11 @@ type: feature
 nav_path: "Design → Modules → Products → Product showcase"
 route_name: admin.storefront.widget
 route_path: /admin/storefront/widgets/showcaseProducts
-aliases: ["Product showcase module", "showcaseProducts module", "product.productShowcase", "Homepage product row", "Витрина с продукти", "Promotions row", "Best sellers row"]
+aliases: ["Product showcase module", "showcaseProducts module", "product.productShowcase", "Homepage product row", "Витрина с продукти", "Promotions row", "Best sellers row", "Заглавие на витрината", "Продукти на ред", "Покажи като слайдер", "Позиция на стрелките"]
 tags: [design, modules, products, showcase, homepage]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -40,66 +40,56 @@ Position on the storefront is theme-controlled — typically the first numbered 
 
 ## What the merchant cannot do here
 
-- Cannot fetch more than 96 products in a single showcase, or more than 6 per row.
-- Cannot sort by price, sale-discount, or featured weight — only `id`, `name`, `rand` on this module. (Sort by price is on `product.filters` for listing pages, not showcases.)
-- Cannot mix multiple sources — `filter` is single-valued. Need two rows? Use two instances.
-- Cannot leave `filter_value` empty when `filter` is `category` / `vendor` / `product` / `tag` / `selection` — the save is rejected.
+- Fetch more than 96 products in one showcase, or show more than 6 per row.
+- Mix several sources in one row: `filter` takes one source. Two rows need two instances.
 
 ## Settings & fields
 
-| Setting key | Type | Default | Allowed values | Validation rule | Notes |
-|---|---|---|---|---|---|
-| `enabled` | toggle | `true` | on / off | freeform | Master on/off |
-| `enable_slider` | toggle | off | on / off | freeform | Render as a carousel instead of a static grid |
-| `title` | string | `""` | 0-100 chars | `char:0,100` | Section title above the row |
-| `products` | int | `4` | 1-96 | `int:1,96` | Number of products to fetch |
-| `per_page` | int | `9` | hidden | freeform | Used for listing-mode dispatch on the dedicated `/showcase/{name}` page |
-| `order_by` | enum | `id` | `id`, `name`, `rand` | `in:id,name,rand` | Sort field |
-| `order_direction` | enum | `desc` | `asc`, `desc` | `in:asc,desc` | Sort direction; hidden when `order_by=rand` |
-| `new` | enum | `both` | `yes`, `no`, `both` | `in:yes,no,both` | Filter on the New flag |
-| `sale` | enum | `both` | `yes`, `no`, `both` | `in:yes,no,both` | Filter on the Sale flag |
-| `featured` | enum (not always shown) | — | `yes`, `no`, `both` | `in:yes,no,both` | Filter on the Featured flag |
-| `filter` | enum | `all` | `all`, `category`, `vendor`, `product`, `tag`, `selection` | `in:all,category,vendor,product,tag,selection` | Product source |
-| `filter_value` | autocomplete | `[]` | category / vendor / product / selection IDs, or tag strings | freeform | Required when `filter` ≠ `all`; existence-validated |
-| `type` | enum | `all` | `all`, `physically`, `digital`, `bundle` | `in:all,physically,digital,bundle` | Product type filter |
-| `per_row` | int | `3` | 1-6 | `int:1,6` | Products per row |
-| `space_between` | int | `0` | 0-40 | `int:0,40` | Desktop gap in px (theme-dependent) |
-| `space_between_mobile` | int | `0` | 0-40 | `int:0,40` | Mobile gap in px (theme-dependent) |
-| `arrows_position` | enum | `top` | `top`, `center` | `in:top,center` | Slider arrow position (when `enable_slider=on`) |
-| `color` | colour string | `""` | hex / colour preset | freeform | Section-header decoration colour (theme-dependent) |
-| `icon` | image select | `""` | uploaded image / icon | freeform | Section-header decoration icon (theme-dependent) |
+Labels: Bulgarian admin / English admin. The page-builder block uses the same form.
+
+| Label | Key | Default | Rules |
+|---|---|---|---|
+| on/off switch | `enabled` | on | Master on/off |
+| **Заглавие на витрината** / *Title* | `title` | empty | 0-100 characters; heading above the row |
+| **Брой на продукти** / *Products count* | `products` | 4 | 1-96 |
+| **Продукти на ред** / *Products per row* | `per_row` | 3 | 1-6; phones: see [[design-module-product-showcase-display]] |
+| **Покажи като слайдер** / *Enable carousel* | `enable_slider` | off | Carousel instead of a grid |
+| **Позиция на стрелките** / *Arrows Position* — **Горе** / **Център** | `arrows_position` | **Горе** | Slider only |
+| **Подреди по** / *Order by* — **Подреди по дата**, **Подреди по име**, **Подреди по случаен принцип** | `order_by` | date | |
+| **Посока на подредба** / *Order direction* | `order_direction` | descending | Hidden for random order |
+| **Нови продукти** / *New* | `new` | both | yes / no / both |
+| **На разпродажба** / *Sale* | `sale` | both | yes: only products with an active discount for the visitor's customer group; no: only without one ([[product-entity-business-rules]]) |
+| **Препоръчан** / *Featured* | `featured` | — | yes / no / both; not on every theme |
+| **Филтри** / *Filters* — **Всички**, **Филтрирай по категория**, **Филтрирай по производител**, **Филтрирай по продукт**, **Филтрирай по таг**, Smart Collection | `filter` | **Всички** | Product source |
+| **Избери продуктови категории** / **Избери марки** / **Избери продукти** / **Избери тагове** | `filter_value` | empty | Required when the source is not **Всички**; every pick must still exist |
+| **Вид** / *Type* — **Физически**, **Дигитален**, **Пакет** | `type` | all | Product type |
+| **Разстояние между продуктите в слайдера в px** (and **… за мобилна версия в px**) | `space_between`, `space_between_mobile` | 0 | 0-40; some themes |
+| **Изберете цвят за иконата**, **Избери икона за витрината** | `color`, `icon` | empty | Themes with decorated section headers |
 
 ### Validation strings
 
 | Scenario | Message |
 |----------|---------|
-| Save success | *"Module successfully edited"* |
-| Reset success | *"Module successfully reset"* |
+| Save success | *"Widget successfully edited"* |
+| Reset success | *"Widget successfully reset"* |
 | Save with `filter=category` and empty `filter_value` | *"Value is required."* |
 | Save with `filter=product` and an unknown product ID | *"One or more products no longer exist."* |
 | Save with `filter=vendor` and an unknown vendor ID | *"One or more vendors no longer exist."* |
 | Save with `filter=tag` and an unknown tag | *"One or more tags no longer exist."* |
 | Save with `filter=selection` and a deleted Smart Collection | *"Some product no longer exists."* |
 
-## All themes vs theme-specific settings
-
-Core fields are on every theme that ships a showcase row: `enabled`, `enable_slider`, `title`, `products`, `per_row`, `order_by`, `order_direction`, `new`, `sale`, `filter`, `filter_value`, `type`, `arrows_position`. Theme-dependent fields: `space_between` / `space_between_mobile` (a theme that ships it and a few modern themes), `color` / `icon` (themes with decorated section headers), and the `featured` filter (some legacy themes omit it).
-
-Instance count also varies: a theme that ships it has four numbered rows (`showcaseProductsFirst`–`showcaseProductsFourth`) plus a `Promotions` instance; `delicious` and `happydreams` usually have two (`showcaseProducts1`, `showcaseProducts2`); many older themes have one (`showcaseProducts`).
-
 ## Business rules
+
+How the row looks on the storefront — the card contents, phones, slider mode and which themes have which fields — is on [[design-module-product-showcase-display]].
+
 
 ### The row is fetched live on every visit
 
-The list is rebuilt on each storefront visit from the configured `filter` source, so new matching products appear automatically. Leaving `filter_value` empty is accepted with `filter=all` but rejected with any other `filter`.
+The list is rebuilt from the configured source each time the page is rendered (guests may get a cached page, see below), so new matching products appear without editing the row.
 
 ### Hand-picked order is preserved
 
 When `filter=product`, the row renders in exactly the order of the chosen IDs — drag-reorder the autocomplete to control the sequence.
-
-### `filter_value` is existence-validated on save
-
-For every non-`all` filter, every chosen ID must still exist. A deleted product / vendor / category / tag / Smart Collection makes the save fail with the matching error message; remove the dangling ID before saving.
 
 ### Reset is per-instance
 
@@ -115,11 +105,12 @@ Setting `type=bundle` shows only bundle-type products in the row. This is DIFFER
 
 ### Smart Collection is the most powerful source
 
-`filter=selection` reads from [[products-smart-collections]] — define a rule-based product set there once, then surface it as a homepage row without manually picking IDs. Smart Collections re-evaluate each request, so new matching products auto-appear.
+`filter=selection` reads from [[products-smart-collections]] — define a rule-based product set there once, then surface it as a homepage row without picking products. The row reads the collection's stored product list for the visitor's customer group; the rules are not evaluated on page load. New matching products appear once the collection's list is refreshed ([[smart-collection-entity-evaluation]]).
 
 ## Related
 
 - [[design-modules-products]] — hub.
+- [[design-module-product-showcase-display]] — cards, phones, slider, per-theme fields.
 - [[products-smart-collections]] — source for `filter=selection`.
 - [[products-products]] — products that the row surfaces.
 - [[products-categories]] — source for `filter=category`.
@@ -130,5 +121,4 @@ Setting `type=bundle` shows only bundle-type products in the row. This is DIFFER
 ## Open questions
 
 - 📡 **`featured` field availability per theme.** The field is allowed but only rendered on some themes — a per-theme audit would confirm.
-- 📡 **`space_between` units.** Likely raw pixels — verify against the rendered storefront.
 - 📡 **`icon` source.** The image picker pulls from store assets — confirm whether it allows external URLs.

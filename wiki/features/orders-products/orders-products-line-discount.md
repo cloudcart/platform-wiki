@@ -7,7 +7,7 @@ aliases: ["Per-line discount", "Line item discount", "Manual product discount", 
 tags: [orders, products, line-items, discount, manual-discount]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -75,7 +75,7 @@ Line discounts are MANUAL merchant adjustments at the line level — they:
 - Do NOT show in [[marketing-discounts]] reports; they appear in the Product discounts box in analytics ([[analytics-top-order-product-discounts]]).
 - Are visible in the order's totals breakdown.
 - Sit alongside threshold and manual order-level discounts ([[orders-discount-add]]). A code with `code_apply` off skips the line. With `code_apply` and `apply_regular_price` both on, the code replaces the line discount if the code's price is lower; otherwise the line keeps the line discount and no code.
-- Survive line-quantity edits — the discount stays on the line.
+- Survive line-quantity edits — the discount stays on the line. A Flat amount is taken off each unit, so the line's total discount is that amount × the new quantity; a Percent is taken off each unit's price.
 
 ### Modifications are separate from discounts
 

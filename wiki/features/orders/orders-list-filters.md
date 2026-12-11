@@ -7,7 +7,7 @@ aliases: ["Orders list filters", "Order filter bar", "Order list filter operator
 tags: [orders, list, filters, operators, search, saved-filters, url-encoding, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -17,7 +17,7 @@ source_count: 6
 
 ## Purpose
 
-The filter bar on `/admin/orders` combines a **free-text search box**, 22+ structured filter types, and **saved filter presets**. The merchant picks a filter from the dropdown, refines with operators (Is / Is not / Exactly / etc.), and stacks multiple filters together. The state is shareable as a URL **and** remembered in the session.
+The filter bar on `/admin/orders`: a **free-text search box**, 22+ structured filter types with operators, and **saved filter presets**. Filters stack; the state is shareable as a URL and remembered in the session.
 
 ## Where to find it
 
@@ -37,25 +37,25 @@ The free-text **search box** (what each kind of input matches) and the per-admin
 ### The 22+ filter types, by category
 
 **Money & status:**
-- **Order total** — Exactly / Not equal to / Less than / More than. Currency input.
-- **Status** — Is / Is not + one of the platform's order statuses (see [[settings-statuses]] + [[orders-list-status-taxonomy]]).
-- **Payment status** — Is / Is not + one of the payment statuses.
-- **Status fulfillment** — Pick a fulfillment status directly.
+- **Total** (*Общо*) — Exactly / No equal to / Less than / More than. Currency input.
+- **Order status** (*Статус на поръчка*) — Is / Is not (*Е* / *Не е*) + one status. The options carry the store's own names: a renamed status shows under its new name, custom statuses included ([[settings-statuses]], [[orders-list-status-taxonomy]]).
+- **Payment status** (*Статус на плащане*) — Is / Is not + one of the payment statuses.
+- **Fulfillment** (*Статус на доставка*) — pick a fulfillment status directly.
 
 **Providers:**
-- **Payment provider** — Is / Is not + autocomplete from configured payment providers.
-- **Shipping provider** — Is / Is not + autocomplete from configured shipping integrations.
+- **Payment method** (*Начин на плащане*) — Is / Is not + configured payment providers.
+- **Shipping method** (*Доставчик*) — Is / Is not + configured shipping integrations.
 
 **Customer:**
-- **Customer** — one customer, picked by autocomplete; no operator: `filters[customer]=<customer id>`. The *(N)* link in the Order column opens it ([[orders-list-columns]]).
-- **Customer group** — Autocomplete from customer groups.
+- **Customer** (*Клиент*) — one customer, picked by autocomplete; no operator: `filters[customer]=<customer id>`. The *(N)* link in the Order column opens it ([[orders-list-columns]]).
+- **Customer group** (*Клиентска група*) — autocomplete.
 
 **Discounts:**
 - **Discount** — Any / No / specific discount type (Flat / Percent / Fixed / Shipping / etc.).
-- **Discount code** — Visible only when discount codes exist; pick a specific code from the dropdown.
+- **Discount code** (*Код за отстъпка*) — every code already used on at least one order, listed as *code (discount name)*; a Code PRO code appears under its own code once an order has used it. A code never used on an order is not offered.
 
 **Date:**
-- **Date added** — Exactly / Before / After / From-To range. Date pickers.
+- **Date added** (*Дата на добавяне*) — Exactly / Before / After / Between (*Точно* / *Преди* / *След* / *Между*). Days follow the store's timezone: Exactly covers the whole day; Before ends at the start of the date and After starts after its end (the date itself excluded from both); Between runs from the start of the first date to the end of the second, both days included, and with no end date runs on from the first.
 - **Expected delivery** (conditional) — From / To range with date+time. Visible only when **Shipping Hours** app is installed.
 
 **Geography:**
@@ -68,10 +68,10 @@ The free-text **search box** (what each kind of input matches) and the per-admin
 - **UTM source** / **UTM medium** / **UTM campaign** — Autocomplete from historical UTM values.
 
 **Flags:**
-- **Fast order** — Yes / No.
-- **Archived** — Yes / No.
-- **Draft** — show only orders flagged as drafts.
-- **Created by admin** — show only manually-entered orders (filter `isAdmin = yes`).
+- **Fast order** (*Бърза поръчка*) — Yes / No.
+- **Archived** (*Архивирана*) — Yes / No.
+- **Draft orders** (*Чернови поръчки*) — show only drafts.
+- **Created by admin** (*Създадена от админ*) — manually entered orders (`isAdmin = yes`).
 
 **Apps-conditional:**
 - **Supplier** — Visible only when the **Suppliers** app is installed.
@@ -91,7 +91,7 @@ The filter operators in the URL query string are numeric codes, NOT free text:
 | Not equal to | 2 | order total |
 | Before | 2 | date added |
 | After | 3 | date added |
-| From-To range | 4 | date added (with separate `value[from]` + `value[to]`) |
+| Between | 4 | date added (with separate `value[from]` + `value[to]`) |
 
 Yes / No flags: Fast order uses 1/0, Archived yes/no, Draft and Created-by-admin yes only.
 
@@ -101,13 +101,7 @@ Filters with an operator serialize as `filters[<key>][operator]=<code>&filters[<
 
 ## Settings & fields
 
-The filter UI reads its option lists from elsewhere:
-
-- Status taxonomy: [[settings-statuses]] (including merchant-defined custom statuses).
-- Payment providers: [[settings-payment-providers]].
-- Shipping providers: [[shipping]].
-- Customer groups: customers area.
-- Discount codes: [[marketing-discounts]].
+Option lists come from [[settings-statuses]], [[settings-payment-providers]], [[shipping]], the customer groups and the codes used on orders.
 
 Saved presets are stored per admin account; page size and page number are remembered separately from the filters themselves.
 
@@ -115,7 +109,7 @@ Saved presets are stored per admin account; page size and page number are rememb
 
 ### Filter quirks and pitfalls
 
-Filters are **remembered** across the session (the top "wrong numbers" cause; `?filter_reset` clears them), **Status = Pending** silently adds not-fulfilled, **Payment status** and **Order total** cancel each other out, **Recovered source** offers only email and **Made through** only Mobile app, and applying **any** filter reveals cancelled / voided / archived orders. Detail on [[orders-list-filter-quirks]].
+Filters are **remembered** across the session (the top "wrong numbers" cause; `?filter_reset` clears them), **Status = Pending** silently adds not-fulfilled, **Payment status** and **Order total** cancel each other out, **Recovered source** offers only email, and applying **any** filter reveals cancelled / voided / archived orders. Detail on [[orders-list-filter-quirks]].
 
 ### Conditional filters — Shipping Hours app
 
@@ -127,11 +121,11 @@ The **Supplier** filter appears only when the **Suppliers** app is installed.
 
 ### Conditional filter — Discount code
 
-The **Discount code** filter appears only when at least one discount code exists in the store (see [[marketing-discounts]]). On stores with no codes, the filter type is hidden from the dropdown.
+The **Discount code** filter appears only once at least one order carries a code ([[marketing-discounts]]).
 
-### Filter stack is OR within type, AND across types
+### One value per filter, AND across filters
 
-Selecting multiple values inside one filter is an OR (e.g., Status = Paid OR Completed). Stacking filters of different types is AND (Status = Paid AND Date added = Today). The filter chip UI doesn't make the OR explicit — the merchant sees multiple values in one chip.
+Each filter takes one value (one status, one payment status). Filters of different types combine with AND (Order status Is Paid AND Date added Exactly today). **Order status Is not Cancelled** lists every order whose status is not `cancelled`; because any filter lifts the default exclusion, archived and voided orders show in that result too — adding **Archived = No** keeps archived ones out ([[orders-list-default-visibility]]).
 
 ## Related
 

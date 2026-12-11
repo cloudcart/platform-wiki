@@ -4,7 +4,7 @@ nav_path: "Entity → Marketing Campaign → Attributes & Schema"
 aliases: ["Campaign attributes", "Campaign schema", "Campaign columns", "Campaign status field", "Campaign active column", "Campaign progress column", "Campaign counters", "Атрибути на кампания"]
 tags: [entity, marketing, campaigns, schema, attributes]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -48,7 +48,7 @@ The attributes split into three groups:
 | **`active` column** (raw value) | `0` / `1` / `2` | Backed by integer column: `0 = Inactive`, `1 = Active`, `2 = Draft`. |
 | **`archived_at`** | timestamp or NULL | Soft-archive timestamp. Distinct from `deleted_at` (true soft-delete). A campaign can be both Active AND Archived (rare — happens automatically when a Regular campaign auto-completes; the status stays Active even though `archived_at` is now set). |
 | **`type`** column | `'regular'` / `'automated'` | Literal string stored directly in the DB. No enum check at the DB level, but the create flow only emits these two values. |
-| **`trigger_condition`** | Free-form string | Auto-set to `'gets_in_segment'` on creating a Regular campaign (boot hook). For Automated, set by the merchant via the editor — `'gets_in_segment'`, `'place_order'`, `'cart_abandoned'`, `'inactivity'`. |
+| **`trigger_condition`** | Free-form string | Auto-set to `'gets_in_segment'` on creating a Regular campaign (boot hook). For Automated, set by the merchant in the editor — `'gets_in_segment'`, `'gets_out_of_segment'` or `'none'`. |
 | **`progress`** column | `'waiting'` / `'waiting_delayed'` / `'delayed'` / `'executing'` / `'completed'` | The campaign's overall dispatch state. Distinct from per-subscriber progress on the `subscriber_to_campaigns` pivot. Used as a list filter. |
 | **Banned reason** (`banned_reason`) | NULL or string | Populated when anti-spam moderation flags the campaign. The merchant cannot send while populated. See [[campaign-entity-consent-gating]]. |
 | **Date created** / **Updated at** | timestamps | Sortable list columns. |
@@ -86,7 +86,7 @@ The `active` column is an integer with three values (`0` = Inactive, `1` = Activ
 There are TWO `progress` columns in the campaign ecosystem and they mean different things:
 
 - **`campaigns.progress`** — the campaign-level dispatch state for the whole campaign (`waiting` / `executing` / `completed` etc.). Used as a list filter on [[marketing-campaigns]].
-- **`subscriber_to_campaigns.progress`** — the per-subscriber funnel state on the pivot row (waiting / executing / completed / removed). One row per (subscriber, campaign, re-enrolment cycle). See [[campaign-entity-relationships]] for the pivot semantics.
+- **`subscriber_to_campaigns.progress`** — the per-subscriber funnel state on the pivot row (waiting / executing / completed / removed). One row per subscriber and campaign; a repeat run restarts that row. See [[campaign-entity-relationships]] for the pivot semantics.
 
 The merchant-facing list-filter dropdown only shows the campaign-level values.
 

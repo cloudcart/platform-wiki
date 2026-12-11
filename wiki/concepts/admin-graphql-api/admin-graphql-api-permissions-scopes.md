@@ -5,7 +5,7 @@ aliases: ["Admin GraphQL permissions", "Admin GraphQL token scopes", "GraphQL st
 tags: [api, graphql, admin, permissions, pat-token, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -42,7 +42,10 @@ The common sections:
 | Staff accounts | **Settings**, or Settings → **Staff** |
 | API keys | **Settings**, or Settings → **API keys** |
 | Store logos | **Settings**, or Settings → **General** |
-| Clearing cached storefront pages | **My store**, or My store → **Themes** |
+| Clearing cached storefront pages (`purgeStorefrontCache`) | **My store**, or My store → **Themes** |
+| Theme Editor variables (`themeSettings`, `updateThemeVariables`, `resetThemeVariables`) | **My store** |
+| Switching the active theme (`changeStorefrontTemplate`) | **My store**, or My store → **Themes** |
+| Nitrogen storefronts: listing, private token, variables | **Nitrogen** |
 
 A moderator allowed only Products can work on products through the API, and is refused discounts and orders. To have a script or agent work within a part of the store, use a token with **Custom Permissions**, or a browser sign-in of a staff member whose permissions cover only those sections.
 
@@ -67,6 +70,8 @@ A personal access token acts as the owner, so it passes the permission check, an
 | Store webhooks | `webhooks` |
 | Settings, store, apps, reports, Nitrogen and the rest of marketing | `settings` |
 | Dashboard | None |
+
+Clearing cached storefront pages takes `settings`; it is a change, so a Read Only token is refused. Theme Editor variables and switching the theme take `settings` as well. Every Nitrogen call takes `settings` too: a Read Only token can list storefronts, while reading or replacing the private token and setting variables need Full Access or a Custom Permissions token with `settings` ([[headless-storefront-api]]). Custom Permissions has no separate Nitrogen area.
 
 An operation whose sections span two areas, such as shipping (orders and settings), takes either scope. An operation with no section, such as the admin's own account, is held only to the rule on changes. Operations that check themselves apply their own scopes: [[metafields-permissions]].
 

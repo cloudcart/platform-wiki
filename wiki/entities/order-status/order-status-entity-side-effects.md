@@ -4,7 +4,7 @@ nav_path: "Entity → Order Status → Side-effects"
 aliases: ["Order Status side-effects", "Status change side-effects", "Status change order of operations", "Bulk status change", "Auto-promotion"]
 tags: [entity, orders, statuses, side-effects, auto-transitions]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 3
 ---
 
@@ -32,7 +32,7 @@ When the merchant changes a status (single or bulk), the platform fires in this 
 1. **Stock decrement / restore.** Decided by the order's fulfillment state plus the decrement setting **snapshotted onto the order at placement** (`order_status_for_quantity_decrease`; new stores are seeded with `pending`). Decrement applies when the order is `fulfilled`, or when its setting is `paid` and its status is `paid` / `authorized` / `completed`, or when its setting is `pending` and its status is any of those plus `pending`. Restore never happens while the order sits in `paid` / `authorized` / `completed`. See [[inventory-decrement-timing]] + [[inventory-restock]].
 2. **Invoice number + receipt number issued** — on every status change, provided an invoicing provider is active on [[settings-invoicing]].
 3. **Customer lifetime-spend recomputation queued.**
-4. **The "post" block — webhook, then customer email, then history rows.** `order.updated` goes to every endpoint subscribed in [[settings-hooks]] carrying the stable status CODE (see [[order-status-entity-api-access]]); then the single status-change customer email is queued when the order's `notify_customer` flag, the template's own active flag and the store-wide `customer_email_notifications` all allow it (the store's own copy of that notification rides inside this same step); then two [[orders-history]] rows — a typed action row (`order_paid`, `order_cancelled`, `order_custom_status`, …) and a previous → new row. **This whole block is skipped on the payment-gateway return / webhook paths**, except for cancellations and for a negative → positive recovery.
+4. **The "post" block — webhook, then customer email, then history rows.** `order.updated` goes to every endpoint subscribed in [[settings-hooks]] carrying the stable status CODE (see [[order-status-entity-api-access]]); then the single status-change customer email is queued when the order's `notify_customer` flag and the template's own active flag both allow it (the store-wide `customer_email_notifications` switch is not checked) (the store's own copy of that notification rides inside this same step); then two [[orders-history]] rows — a typed action row (`order_paid`, `order_cancelled`, `order_custom_status`, …) and a previous → new row. **This whole block is skipped on the payment-gateway return / webhook paths**, except for cancellations and for a negative → positive recovery.
 5. **Discount uses recounted** — inline plus a resync queued ~10 s later.
 6. **Payment authorisation released at the gateway** — negative statuses only.
 7. **System return auto-recorded** — `cancelled` / `refunded` only, and only on a committed sale; the reversal lock follows it. See [[order-status-entity-edge-cases]].
@@ -63,7 +63,7 @@ Changing status from the [[orders]] list status pill, or through JSON-API v2, ma
 - [[orders-history]] — captures the two rows written in the post block.
 - [[settings-cart]] — `order_complete` (auto-promotion) + `order_status_for_quantity_decrease` (stock).
 - [[settings-statuses]] — status taxonomy (names only; no notification settings).
-- [[marketing-omnichannel-mails-list]] — the status-change email template + the store-wide kill switch.
+- [[marketing-omnichannel-mails-list]] — the status-change email template and its active flag.
 - [[settings-invoicing]] — invoicing provider gating the invoice / receipt numbers.
 - [[settings-hooks]] — webhook subscriptions.
 - [[settings-banned-ip]] — auto-cancel rule.

@@ -7,7 +7,7 @@ aliases: ["Quantity discount one per product", "Volume discount conflict", "A vo
 tags: [marketing, discounts, quantity, validation, constraints]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -25,7 +25,7 @@ The conflict surfaces on the **Customer buys** product picker on the Quantity cr
 
 ## What the merchant can do here
 
-When the uniqueness validation blocks a save, the merchant's path is to **edit the existing Quantity discount on that product** and adjust its tiers (preserves the row + customer-group settings). Neither deactivating nor deleting the conflicting discount from the list releases the product — see Business rules below.
+When the uniqueness validation blocks a save, the merchant's path is to **edit the existing Quantity discount on that product** and adjust its tiers (preserves the row + customer-group settings), or to delete that discount, which frees the product. Deactivating it does not — see Business rules below.
 
 ## Settings & fields
 
@@ -35,7 +35,7 @@ The constraint is enforced on `product_id` — the field exposed on the Quantity
 |-------|-------------|--------------------|
 | **Customer buys** (product picker) | `product_id` | On create: *"Product is already in use"*. On edit, when switching to a product another Quantity discount uses: *"A volume discount with this product already exists"* (BG: *"Вече съществува количествена отсъпка с този продукт"*). |
 
-The constraint counts rows in the `quantity_discounts` table by `product_id` alone — `active` is NOT a filter. See [[quantity-discount-form]] for the picker UX and [[products-products]] for the target product's relation.
+The constraint counts the tiers of existing Quantity discounts by `product_id` — `active` is NOT a filter. See [[quantity-discount-form]] for the picker UX and [[products-products]] for the target product's relation.
 
 ## Business rules
 
@@ -53,13 +53,15 @@ Net effect: if the merchant edits an existing Quantity discount and submits the 
 
 ### Why deactivation does not release the slot
 
-The guard query counts rows by `product_id` only, with no `active` filter. Setting `active = no` on a Quantity discount keeps the row in the table, so the slot stays held. This is intentional — the merchant's stored configuration shouldn't silently become "available to be overwritten" just because they paused the discount.
+The check counts the tiers of existing discounts by `product_id`, with no `active` filter. Setting `active = no` on a Quantity discount keeps the row in the table, so the slot stays held. This is intentional — the merchant's stored configuration shouldn't silently become "available to be overwritten" just because they paused the discount.
 
-A merchant who wants to temporarily replace a Quantity discount on a product edits its tiers; neither deactivating nor deleting it frees the product.
+A merchant who wants to temporarily replace a Quantity discount on a product edits its tiers; deactivating it does not free the product, deleting it does.
+
+The same holds for an expired discount: past its end date it stops applying and the hourly sweep sets it inactive, but it still exists, so it keeps holding the product until it is deleted or its end date is moved.
 
 ### Deleting the discount from the list
 
-Deleting a Quantity discount from the [[marketing-discounts]] list (or with `discountsBulkDelete`) removes the discount, but its tier rows stay and still count for the product: creating a new Quantity discount on that product keeps failing with *"Product is already in use"*. The left-over rows give no discount in the cart or on the product page.
+Deleting a Quantity discount from the [[marketing-discounts]] list (one row or bulk), or with the Admin GraphQL `discountsBulkDelete`, removes the discount together with its tiers, so a new Quantity discount can be created on the product at once. Tiers left behind by a discount deleted before 24.11.2026 no longer count either: the check looks only at tiers of a discount that still exists.
 
 Order-discount history on past orders is **preserved** — analytics keep the trail, and the saved per-line tier price on an existing order doesn't change retroactively. See [[quantity-discount-tier-evaluation]] for the namespace gate that prevents admin order-edit from re-evaluating tiers (a deleted Quantity discount thus has no effect on already-placed orders, but the tier price on their lines stays).
 

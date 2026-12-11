@@ -3,18 +3,18 @@ type: feature
 nav_path: "Apps → OLX → Parameters"
 route_name: apps.olx.parameters
 route_path: /admin/apps/olx/parameters/:id
-aliases: ["OLX Parameters", "OLX parameter mapping", "OLX category parameters"]
+aliases: ["OLX Parameters", "OLX parameter mapping", "OLX category parameters", "Connect parameters", "Свържете параметри", "OLX параметър", "CloudCart параметър", "Product variety", "Category characteristics"]
 tags: [apps, olx, marketplace, parameters, mapping]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 2
 ---
 # OLX → Parameters
 
 ## Purpose
 
-The **Parameters** sub-page is the **second mapping step after [[apps-olx-configuration]]**. Once a CloudCart category is mapped to an OLX category, the merchant arrives here to map CloudCart product PROPERTIES (per [[products-property]]) to OLX's required PARAMETERS for that specific OLX category.
+The **Parameters** sub-page is the **second mapping step after [[apps-olx-configuration]]**. Once a CloudCart category is mapped to an OLX category, the merchant arrives here to map CloudCart product properties ([[products-property]]) or variant parameters to OLX's required PARAMETERS for that specific OLX category.
 
 Example: OLX's "Electronics > Phones" category requires parameters Brand, Condition, Memory. CloudCart's matching category has its own properties — Brand (vendor), Condition (custom property), Storage (variant attribute). The merchant maps:
 - OLX `brand` parameter ← CloudCart Vendor.
@@ -47,8 +47,8 @@ For the selected category mapping, the table lists OLX's required parameters + t
 ### Edit a parameter mapping
 
 `TableEditMapping` modal opens with:
-- Dropdown for the CloudCart source (Vendor / Property / Variant attribute / Tag).
-- Dropdown for the OLX parameter (auto-populated from OLX's API for this category).
+- **Select a parameter type**: **Product variety** (`site_parameter`, a variant parameter such as Size or Color) or **Category characteristics** (`site_attribute`, a product property such as Brand), then the specific CloudCart parameter or property.
+- Dropdown for the OLX parameter (from the category's attribute list CloudCart keeps from OLX).
 - Save.
 
 After saving, the value-mapping step ([[apps-olx-parameters-values]]) may be required if the parameter has a fixed-value set (e.g., OLX's `condition` parameter only accepts "New" / "Used" / "Refurbished" — the merchant maps which CloudCart property values correspond to each).
@@ -71,10 +71,6 @@ After saving, the value-mapping step ([[apps-olx-parameters-values]]) may be req
 | **cloudcart_source_id** | The specific record (property ID, variant attribute ID, etc.). |
 | **required** | Whether OLX considers this parameter mandatory. |
 | **value_type** | OLX's expected value format (text / number / enum / boolean). |
-
-### Required vs optional parameters
-
-OLX flags some parameters as REQUIRED for the category (without them, publish fails). Others are optional. The Parameters table shows required ones first, typically with a visual indicator.
 
 ## Business rules
 
@@ -105,9 +101,9 @@ Standard apps permission scope.
 
 The listing shows only OLX attributes flagged `required = true`, AND excludes the two parameters `state` (condition: new/used) and `delivery_paid_by` (shipping payer). Those two are not merchant-mapped per product — `state` is hard-coded ("new" for Bulgaria) and `delivery_paid_by` comes from the global Settings tab.
 
-### Parameter source types — Property OR Variant Attribute
+### Parameter source types — variant parameter OR property
 
-Via the `parameter_type` field (`site_parameter` vs `site_attribute`), each OLX parameter is mapped to either a CloudCart **Property** (a category-level fixed attribute like "Color: Red") or a **Variant Attribute** (a variant-level option like Size or Memory). The merchant picks the type AND the specific source in the same modal.
+Via the `parameter_type` field, each OLX parameter is mapped to either a CloudCart **variant parameter** — `site_parameter`, shown as **Product variety** (a variant-level option such as Size, Color or Memory; its values are the parameter's options) — or a CloudCart **property** — `site_attribute`, shown as **Category characteristics** (such as Brand; its values are the property's options). The merchant picks the type AND the specific source in the same modal. The same direction holds for the value mappings ([[apps-olx-parameters-values]]).
 
 ### Removing a parameter mapping cascades to value mappings
 
@@ -116,6 +112,8 @@ Deleting a parameter mapping also deletes all associated value mappings ([[apps-
 ### Parameter list is per-category (not global)
 
 The parameter list shown is scoped to the OLX category from the parent Configuration row. Different OLX categories show different required parameters.
+
+The list comes from the attribute lists CloudCart refreshes from OLX for each country every 30 days, together with the category tree. A field OLX newly makes required therefore appears here after the next refresh. CloudCart does not notify the merchant and does not touch adverts already published; OLX's refusal of a publish or Sync that lacks the field is written to [[apps-olx-history]] with OLX's reason.
 
 ### No "apply to many categories" — each mapping is per-category
 

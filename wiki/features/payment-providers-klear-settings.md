@@ -1,24 +1,24 @@
 ---
 type: feature
-nav_path: "Payment Providers → Klear → Settings"
+nav_path: "Settings → Payment methods → Klear → Settings"
 route_name: apps.klear.settings
 route_path: /admin/payment-providers/klear/settings
 aliases: ["Klear Settings", "Klear Lending settings", "Настройки Klear", "Клиър настройки"]
 tags: [paymentproviders, payment-providers, klear, bnpl, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 # Settings
 
 ## Purpose
 
-The Settings tab is the only configuration surface for Klear. It gathers the **public + private API keys** (separate sets for test and live), an optional **financing-program ID** (a special Klear partnership offer), a **checkout-rule** controlling how strictly that program applies, a **manual capture** toggle, and an optional **product-page promo button**. The 75 BGN minimum order amount is hard-enforced here. Klear is single-tab — no Promotions or Schemes tab; pricing schemes are fetched live from Klear's API at checkout.
+The Settings tab is the only configuration surface for Klear. It gathers the **public + private API keys** (separate sets for test and live), an optional **financing-program ID** (a special Klear partnership offer), a **checkout-rule** controlling how strictly that program applies, a **manual capture** toggle, and an optional **product-page promo button**. The minimum order amount of 75 (in the store's currency, EUR for a Bulgarian store) is hard-enforced here. Plans come live from Klear's API.
 
 ## Where to find it
 
-Sidebar → **Payment Providers** → **Klear** → **Settings** tab.
+Sidebar → **Settings** → **Payment methods** → **Klear** → **Settings** tab.
 
 The route is `/admin/payment-providers/klear/settings`. The page renders the shared payment-provider settings shell with the `klear` provider key and these settings boxes: **Klear live settings** (or **Klear test settings**), **Klear financing program settings**, and **Klear promo button settings**.
 
@@ -43,7 +43,7 @@ The route is `/admin/payment-providers/klear/settings`. The page renders the sha
 
 | Field / Control | What it does | Default | Validation / notes |
 |-----------------|--------------|---------|--------------------|
-| **Amount from** | Minimum order total at which Klear shows on checkout. **Cannot be less than 75 BGN** (Klear's commercial minimum). | 7500 (cents = 75.00 BGN) | Required. Server message: `"Amount from must be greater than 75"`. |
+| **Amount from** | Minimum order total at which Klear shows on checkout. **Cannot be less than 75** (Klear's commercial minimum). | 7500 (cents = 75.00) | Required. Server message: `"Amount from must be greater than 75"`. |
 | **Amount to** | Maximum order total. | None | Standard payment-provider field, no Klear-specific validation. |
 
 ### Manual capture
@@ -66,8 +66,8 @@ The **Product filter values** picker is the platform-wide "Products filter" UI (
 
 | Field / Control | What it does | Default | Validation / notes |
 |-----------------|--------------|---------|--------------------|
-| **Show button in product page** (`promo_button`) | When ON, renders a Klear-branded "pay with Klear" button on each product detail page that opens a price-breakdown popover. | OFF | Switch (`trueValue: 1`, `falseValue: 0`). |
-| **Button-style preview** (read-only) | A side-by-side preview of two Klear button designs, for reassurance only. | n/a | **No merchant-picked variant** — the storefront renders Klear's default button when `promo_button=1`. |
+| **Show button in product page** (`promo_button`) | When ON, each product page shows a Klear button: *Купи с Klear* (en *Buy with Klear*) with the number of months and the monthly amount (*вноски по* …); it opens a price breakdown. | OFF | Switch (`trueValue: 1`, `falseValue: 0`). |
+| **Button-style preview** (read-only) | A preview of two Klear button designs. | n/a | **No merchant-picked variant** — the storefront renders Klear's default button when `promo_button=1`. |
 
 ## Business rules
 
@@ -80,14 +80,14 @@ mode = test
 discount_type = flat
 promo_button = 0
 financing_program_checkout_rule = exclusive
-amount_from = 7500 (= 75 BGN × 100 cents)
+amount_from = 7500 (= 75 × 100 cents)
 ```
 
 The merchant starts in test mode with no API keys, no financing program, and the strict `exclusive` checkout rule.
 
 ### Auth + endpoints
 
-HTTP Basic auth on every request: username = the active public key (`public_apikey` / `public_apikey_test`), password = the active private key (`private_apikey` / `private_apikey_test`), chosen by the `mode` flag. Client timeout **3 seconds**, no retries.
+The keys of the active `mode` are used on every request. Client timeout **3 seconds**, no retries.
 
 | Environment | Base URL |
 |---|---|
@@ -130,7 +130,7 @@ Klear refunds are NOT API-driven. The integration emails refund requests to a fi
 
 ### Plan-gating, country + currency
 
-Not plan-gated by CloudCart subscription tier. BGN only, Bulgaria only; both Klear API endpoints are Bulgaria-specific.
+Not plan-gated by CloudCart subscription tier. Bulgaria only; both Klear API endpoints are Bulgaria-specific. The order is sent to Klear in its own currency.
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Cross-Sell plan budget", "Cross-Sell slot limit", "Cross-Sell master 
 tags: [marketing, cross-sell, list, plans, model]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -56,9 +56,9 @@ There is no "duplicate offer" action. To make a similar offer the merchant creat
 
 `cross_sells` is a per-plan feature counter — each plan tier (free / starter / pro / unicorn) caps the **TOTAL** number of Cross-Sell records. Each offer counts as one slot (legacy multi-step chains also counted every descendant record, so an old 3-step chain consumed 3 slots). The "(N remaining)" label shows the current allowance (verify). When it is used up, or the plan's `cross_sells` is 0, saving a **new** offer is refused, but the admin shows only a generic **"Unexpected error. Please try again later"** (HTTP 400, not 402): the save endpoint catches the plan refusal and replaces it. The real reason, *"Maximum number for your current plan is reached! Upgrade to add more."* („Максималният брой за настоящия абонаментен план е достигнат. Повишете плана, за да добавите още.“), is written only to the store's server-side error log, and no upgrade link appears. Editing an existing offer is not affected. UpSell saves behave the same against `upsells`. The per-plan values are in the billing catalogue, not the wiki. See [[plans]].
 
-### Products limit max 10 — capped in validation
+### Number of offers — at most 10
 
-The `products_limit` (how many products surface in one popup) is hard-capped at 1-10 by the validator and is platform-wide, not a plan-tier setting — see [[cross-sell-list-validation]] for the rule.
+The **Number of offers** (`products_limit`, how many products one firing takes) is chosen from a list that stops at 10 and is platform-wide, not a plan-tier setting — see [[cross-sell-filters-limits]].
 
 ### Side effects on save
 

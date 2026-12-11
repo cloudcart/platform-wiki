@@ -5,9 +5,9 @@ route_name: marketing-mails-list
 route_path: /admin/marketing/omnichannel/mails/list
 aliases: ["Customer mail template editor", "CampaignEmailTemplateScratchModal", "Unlayer designer for customer mails", "Send example email", "Test email", "Тестов имейл", "Редактор на имейл шаблон"]
 tags: [marketing, omnichannel, email, notifications, editor, unlayer]
-plan_gates: ["change_email_notifications", "test_mail"]
+plan_gates: ["change_email_notifications"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -38,7 +38,7 @@ The modal title is **"Email template"** (BG **"Имейл шаблон"**), or *
 ### Modal layout (size `xll`)
 
 - **Title** — *"Email template"* (or *"Edit template"* for saved templates).
-- **Send to** field — recipient address for test sends. Help text: *"Email address to send the test message to"*. Defaults to `site_email` from [[settings-general]].
+- **Send to** field — recipient address for test sends. Help text: *"Email address to send the test message to"*. Defaults to the signed-in admin user's email.
 - **Name** field — template display name shown in the list (not visible to the customer). Help text: *"This is the name of the notification"*.
 - **Subject** field — email subject line. Variables restricted to `allowed_subject_vars` for the label — see [[omnichannel-mails-variables]]. Help text: *"This is the subject that the recipient will see"*.
 - **Unlayer designer** — visual builder embedded as a `cc-unlayer-designer` div, min height 700px. Persists both `template_json` (re-editable shape) and `message_html` (rendered HTML). A `CcLoader` shows while it boots.
@@ -49,9 +49,10 @@ The modal title is **"Email template"** (BG **"Имейл шаблон"**), or *
 
 Independent of save. Dispatches a one-off send to the typed **Send to** address using the **current (unsaved)** designer state — useful for previewing edits before committing them. Behaviour:
 
-- Substitutes placeholder example values for variables (e.g., `{$order_id}` → a real recent order; `{$customer_first_name}` → the admin's first name) (verify).
-- Subject prefixed `[TEST]` to make filtering test mails in the merchant's inbox easy.
-- Gated by the **`test_mail`** plan feature — when not granted the button is hidden (the controller exposes `allow_test_mail = false`).
+- The example is sent the way a campaign test is, with a sample recipient, not with an order or a cart. Filled in: `{$shop_name}`, `{$shop_url}`, `{$logo}`; `{$customer_first_name}` / `{$customer_last_name}` from the store's first subscriber, or *FirstName* / *LasName* when the store has none; `{$customer_email}` = the **Send to** address.
+- Order and cart variables (`{$order_id}`, `{$product_list}`, `{$total}`, `{$tracking_link}`, the abandoned-cart `{$link}`, `{$related_products}`, `{$best_sellers}` and the like) are not filled: the example shows them as the literal `{$name}` text. A real send fills them from the order or cart.
+- The subject is the template's subject, with the same filling; no prefix is added.
+- The button shows for every mail; no plan feature hides it.
 
 ## Settings & fields
 
@@ -108,8 +109,8 @@ The variable list is fetched at modal-open via `GET /admin/api/core/marketing/cu
 - [[message-template-email-designer]] — Unlayer designer details from the campaigns side.
 - [[message-template-save-flow]] — save flow on the campaigns side (sister surface).
 - [[email-template]] — the entity persisted by the editor.
-- [[plan-features]] — the `change_email_notifications` and `test_mail` upsell screens.
+- [[plan-features]] — the `change_email_notifications` upsell screen.
 
 ## Open questions
 
-- 📡 **Placeholder example values for Send example.** The exact substitution rules per variable (latest real order? made-up?) need verification per label.
+_None._

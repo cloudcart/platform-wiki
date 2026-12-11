@@ -5,7 +5,7 @@ aliases: ["Payment status sync", "Payment gateway webhook", "Stage 3 payment", "
 tags: [orders, lifecycle, payment, side-effects, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -63,11 +63,11 @@ The Stage 2 cascade in step 2 is the engine behind almost every "the order chang
 
 ### Idempotency: stock decrement across stages
 
-The platform's stock-counter logic is **idempotent**. When Stage 3 step 1 decrements stock and then Stage 3 step 2 cascades into Stage 2 step 1 (which would also decrement stock), the per-line decrement-tracking flag prevents the double-count. See [[inventory-restock]] for the decrement-tracking flag mechanics and [[inventory-decrement-timing]] for the three moments stock can move.
+The platform's stock-counter logic is **idempotent**. When Stage 3 step 1 decrements stock and then Stage 3 step 2 cascades into Stage 2 step 1 (which would also decrement stock), the per-line decrement-tracking flag prevents the double-count. See [[inventory-restock]] for the decrement-tracking flag mechanics and [[inventory-decrement-timing]] for the three moments stock can move. A duplicate gateway delivery reporting the status the order already has changes nothing at the order level ([[order-pipeline-edge-cases-gateway-webhooks]]).
 
 ### Sync-payments app integration
 
-When the merchant has the [[apps-store-locations]] / courier-COD `sync_payments` capability enabled (per-provider toggle on [[settings-shipping]]; plan-gated by `shipping_payment_sync`), the courier API itself acts as the "gateway" — the courier reports back when COD is collected and the platform receives that as a payment-row status flip into Stage 3. The same chain runs.
+When the merchant has the courier-COD sync enabled (the *"Automatically set order status to paid when we get information from shipping provider with Cash on delivery"* switch on each courier integration's own settings page, not on the [[settings-shipping]] list; plan-gated by `shipping_payment_sync`), the courier API itself acts as the "gateway" — the courier reports back when COD is collected and the platform receives that as a payment-row status flip into Stage 3. The same chain runs.
 
 ## Related
 
@@ -89,4 +89,3 @@ When the merchant has the [[apps-store-locations]] / courier-COD `sync_payments`
 ## Open Questions
 
 - **Partial payments + auto-recompute** — confirm exactly how the status auto-recompute handles a split-payment order where one payment row is `completed` and another is still `pending` (verify).
-- **Duplicate-webhook idempotency** — gateways sometimes deliver the same webhook twice. Confirm what protects Stage 3 from running the chain twice on a duplicate (verify).

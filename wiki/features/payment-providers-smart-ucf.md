@@ -7,7 +7,7 @@ aliases: ["SmartUcf", "Smart UCF", "UCFin", "UniCredit Consumer Financing", "UCF
 tags: [paymentproviders, payment-providers, smart-ucf, ucfin, bulgaria, credit, leasing, installments, unicredit, redirect, invoicing]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 # Smart UCF
@@ -18,7 +18,7 @@ source_count: 2
 
 Like [[payment-providers-bnp|BNP Paribas Personal Finance]], Smart UCF is a **credit-payment** provider, not a card gateway. The integration provides a **redirect** application flow, **status sync**, **invoice sending**, product-page **buttons** and a **credit calculator**, and **standard and promotional (0%) schemes** that assign UCF's online product codes (КОП) to categories and products.
 
-Smart UCF is **Bulgarian-market-only** and works in euro: CloudCart's platform limits for the module are by default **75 to 25,000 EUR** and **3 to 36 months** (the code's defaults; the amount limits are UCF's own limits for goods credit, in the code since 26 October 2026. CloudCart can change them for every store at once).
+Smart UCF is **Bulgarian-market-only** and works in euro: CloudCart's platform limits for the module are by default **75 to 25,000 EUR** and **3 to 36 months** (the code's defaults, UCF's own limits for goods credit; CloudCart can change them for every store at once). Nothing is converted: order amounts are compared with these limits and sent to UCF as the store prices them, so the module assumes a store priced in EUR.
 
 ### Aspect pages
 

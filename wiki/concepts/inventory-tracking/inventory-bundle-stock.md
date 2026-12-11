@@ -5,7 +5,7 @@ aliases: ["Bundle stock", "Bundle product stock", "Bundle in-stock derivation", 
 tags: [catalog, inventory, stock, bundles, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -15,7 +15,7 @@ source_count: 2
 
 ## Definition
 
-A **bundle product** (`type = bundle`) does NOT have its own `quantity`. Its sellable units are composed of OTHER products (the bundle's children). The bundle's effective stock is **the minimum available stock across all constituent child Variants**, scaled by how many of each child the bundle includes.
+A **bundle product** (`type = bundle`) does NOT have its own `quantity`. Its sellable units are composed of OTHER products (the bundle's children). The bundle's quantity is **the lowest stock among its constituents that track stock**, taken as it is: when the bundle includes a product more than once (a per-bundle quantity above 1), that stock is not divided by the per-bundle quantity. Constituents with tracking off are left out, and a bundle with no tracked constituent does not track stock.
 
 The storefront does not display a single "bundle stock count" anywhere — the check is **binary**: "in stock" or "out of stock" based on whether every child can be sold. The merchant who wants to know "how many bundles can I sell right now" has to compute it themselves from the children's stock counts.
 
@@ -23,7 +23,7 @@ The storefront does not display a single "bundle stock count" anywhere — the c
 
 Covered:
 
-- The min-across-children rule and what "scaled by inclusion count" means.
+- The lowest-tracked-constituent rule and how per-bundle quantities enter it.
 - The child-flag-wins rule (child's `continue_selling = no` overrides the bundle's flag).
 - Auto-deactivation when a child is deactivated.
 - Why bundle stock is not a numeric display.
@@ -60,7 +60,7 @@ Variant stock:
 - Jeans Blue 32: 3
 - Cap Black: 50
 
-Effective bundle stock = `min(10, 3, 50) = 3 bundles available`.
+Bundle quantity = `min(10, 3, 50) = 3`. Had the bundle included 2× Jeans Blue 32, its quantity would still be 3, although each sale takes 2 jeans.
 
 When the third bundle sells (T-shirt Red Large now 9, Jeans Blue 32 now 2, Cap Black now 49), the bundle stays in-stock (2 more available). When Jeans Blue 32 sells out separately from another customer buying just the jeans, the bundle goes out-of-stock — even though T-shirt and Cap still have plenty.
 

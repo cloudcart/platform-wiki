@@ -5,7 +5,7 @@ aliases: ["Storefront the search index read-side", "ES read-side", "ProductsSear
 tags: [storefront, the search index, queues, sync, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -63,7 +63,7 @@ A typical category page (attribute filters + price slider + sort by best-selling
 
 ### Engine module
 
-The active engine is resolved through a listing-engine driver layer that defaults to the search index (the search index) for all merchants today; the architecture allows additional drivers. The storefront goes through this driver abstraction rather than the search index directly, so a future swap is contained.
+The active engine is resolved through a listing-engine driver layer and is set **per store** on the store's platform record: `the search index` (the search index, on the search cluster assigned to the store) or `mysql` (the database driver). A store with no engine set uses the platform default, `PRODUCT_LISTING_DRIVER` ([[apps-listing-engine-embeddings]]), which is `mysql` in the code and in the shipped configuration. When a store's search cluster cannot be reached, the request falls back to the database driver. The engine is not shown or changed in the merchant admin. The storefront goes through this driver layer rather than the search index directly.
 
 ### Sync pipeline, queues and queue lag
 

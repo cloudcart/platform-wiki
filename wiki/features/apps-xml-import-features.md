@@ -7,7 +7,7 @@ aliases: ["XML Import Features", "Xml Import features", "Xml Import capabilities
 tags: [apps, imports, xml, features, capabilities, plan-gated]
 plan_gates: ["xml_import", "xml_import_limit", "xml_import_total_products"]
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 2
 ---
 # XML Import → Features
@@ -81,7 +81,7 @@ The Features page renders the app's plan meters (see [[plan-gates]], [[plan-vs-f
 | `xml_import_limit` | Numeric (max concurrent active tasks) | The per-plan cap on how many tasks can be active — the "tasks" meter. |
 | `xml_import_total_products` | Numeric (cumulative product cap) — **feature pack** | The "products" meter — caps how many products are processed across all XML Import tasks. When a run exceeds it, the over-limit products are not processed and the merchant gets a notification + email — see [[apps-xml-import-status]]. |
 | `xml_import-priority` | Numeric (queue priority) — **feature pack** | Processing priority — higher plans get their runs picked up sooner relative to other stores. |
-| `xml_import-interval` | Numeric hours (cadence) — **feature pack** | Processing frequency — how often the task auto-runs; a lower interval = more frequent runs (default falls back to 12h). |
+| `xml_import-interval` | Seconds between runs (cadence) — **feature pack** | Processing frequency — how often the task auto-runs; a lower value = more frequent runs (default 43200 s, 12 h). The meter labels it `hours` ([[apps-xml-import-plan-gates]]). |
 
 When the merchant approaches a numeric cap, the upgrade CTA opens the `PlanFeature` modal — the per-feature upsell route described on [[plan-features]]. Meters whose feature is inactive in the platform registry are silently hidden. Feature packs extend the numeric caps; the install gate requires a plan upgrade.
 
@@ -104,7 +104,7 @@ The page renders the app's plan-feature meters from the platform's plan-feature 
 - **`xml_import_limit`** — grouped under "tasks". Max simultaneous active tasks the merchant can have (per-plan cap).
 - **`xml_import_total_products`** — grouped under "products". Cumulative product count across all tasks (the product **feature pack**).
 - **`xml_import-priority`** — grouped under "priority". Queue priority for the app's runs (priority **feature pack**).
-- **`xml_import-interval`** — grouped under "interval", in hours. Auto-run cadence; default 12h (frequency **feature pack**).
+- **`xml_import-interval`** — grouped under "interval"; the value is seconds between runs, shown with an `hours` suffix. Default 12h (frequency **feature pack**).
 
 Each meter shows the plan's ceiling and current consumption with a UI suffix (`count` for tasks/products, `percent` for priority, `hours` for interval). Meters whose plan feature is inactive in the platform registry are silently hidden.
 

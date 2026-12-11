@@ -4,7 +4,7 @@ nav_path: "Entity → Credit Note → Template & rendering"
 aliases: ["Credit Note template", "Credit Note PDF rendering", "credit_body", "Credit note HTML template", "Credit Note placeholders", "PDF re-render", "Credit Note HTML editor"]
 tags: [entity, finance, invoicing, refund, credit-note, templates, rendering]
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -63,7 +63,7 @@ Two custom-template hooks the merchant can target:
 When the merchant has not provided a custom template, the platform falls back to its built-in credit-note template. The default renders:
 
 - Issuer block (merchant's company name, VAT, BULSTAT, MOL, address) — read **live** from [[settings-invoicing-issuer-block]] on every render, not snapshotted at issue time.
-- Customer block (billing name, address, VAT).
+- Customer block — the Order's billing address as it is at render time, laid out as on the invoice (company, МОЛ / Получател, address, VAT number, Булстат/ЕИК, phone). Because the billing address locks once the Order is invoiced ([[invoice-attributes]]), it prints the same buyer as the invoice.
 - Credit Note metadata (number, date, parent Invoice reference).
 - Line items table (product name, SKU/EAN, quantity, unit price, line total, per-line VAT reversal).
 - Totals block (refund amount including VAT reversal).

@@ -3,7 +3,7 @@ type: concept
 aliases: ["Transactional email inventory", "Customer-facing email types", "SendCustomerNotification labels", "Email template catalogue", "Notification mail labels"]
 tags: [notifications, email, templates, concepts]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -13,7 +13,7 @@ source_count: 3
 
 ## Definition
 
-The catalogue of **customer-facing transactional emails** CloudCart can send. The platform sends roughly **30 distinct email types** through a shared customer-notification helper — each one fired by its own in-store event, each with its own merchant-customisable template and its own allowed-variable list. These are **transactional** emails (triggered by something the customer or merchant did to a specific order / account), not marketing broadcasts. The merchant edits the templates on [[marketing-omnichannel-mails-list]] and can preview-send each via the **Send example email** button (gated by the `test_mail` plan feature).
+The catalogue of **customer-facing transactional emails** CloudCart can send. The platform sends roughly **30 distinct email types** through a shared customer-notification helper — each one fired by its own in-store event, each with its own merchant-customisable template and its own allowed-variable list. These are **transactional** emails (triggered by something the customer or merchant did to a specific order / account), not marketing broadcasts. The merchant edits the templates on [[marketing-omnichannel-mails-list]] and can preview-send each via the **Send example email** button (on every plan; it fills only shop and sample-recipient variables, see [[omnichannel-mails-editor-modal]]).
 
 This page is the **taxonomy** — the list of what exists and how it is gated. The trigger / queue mechanics are on [[notification-delivery-event-spine]]; the per-template allowed-variable tables live on [[marketing-omnichannel-mails-list]].
 
@@ -46,11 +46,11 @@ What it does NOT cover:
 
 ## The full taxonomy (~30 labels)
 
-**Account / authentication** — `welcome` (new account created), `email_confirmation` (verify your email), `email_confirmed` (confirmation success), `send_password_reset_link`, `password_change`, `remove_account_request` (GDPR deletion request), `account_banned` / `account_ban_lifted`, `cc2fa_email` (two-factor code).
+**Account / authentication** — `welcome` (new account created), `email_confirmation` (verify your email), `email_confirmed` (confirmation success), `send_password_reset_link`, `password_change`, `remove_account_request` (GDPR deletion request), `account_banned` / `account_ban_lifted` (templates exist, but no ban or unban sends them, [[customers-ban]]), `cc2fa_email` (two-factor code).
 
 **Order lifecycle** — `order_add` (new order placed), `order_status_change` (status transition), `order_product_add` / `order_product_remove` (line-item edits), `order_product_fulfil` (shipping dispatched), `manual_order` (admin-created order intro), `send_invoice` (invoice attached), `send_credit_notify` (credit note attached).
 
-**Payment-flow** — `order_payment_add` (pay-link request), `order_payment_error` (payment failed), `order_payment_status_change`, `order_payment_via_bwt` (bank-wire instructions), `order_payment_via_cod` (cash-on-delivery), `order_payment_via_voucher`, `order_leasing` (financed-order info).
+**Payment-flow** — `order_payment_add` (pay-link request), `order_payment_error` (payment failed), `order_payment_status_change`, `order_payment_via_bwt` (bank-wire instructions), `proforma_invoice` (proforma PDF for a bank transfer order, [[proforma-invoice]]), `order_payment_via_cod` (cash-on-delivery), `order_payment_via_voucher`, `order_leasing` (financed-order info).
 
 **Digital fulfilment** — `send_order_files_download_link` (download access for digital products), `send_order_page_access` (private-page access on purchase).
 
@@ -58,7 +58,7 @@ What it does NOT cover:
 
 **Stock / catalogue** — `product_out_of_stock` (favourited product went OOS), `product_quantity_low`.
 
-**Other** — `contact` (contact-form submission echoed back). (`product_review_added` is an admin alert of the Product Reviews app, not a customer email.)
+**Not customer emails** — `contact` is the merchant's Contact request alert: each contact-form submission goes to the store email only, nothing is echoed to the visitor ([[contacts]]). `product_review_added` is an admin alert of the Product Reviews app.
 
 ## Gating: the Active switch, locked mails and the master switch
 
@@ -68,14 +68,18 @@ A **locked** mail (its switch disabled, forced on) always sends, ignoring its Ac
 
 The global `customer_email_notifications` switch applies only to a send that asks for it; the two-factor code email does not — see [[omnichannel-mails-toggles-gating]] (verify for other labels).
 
+On a plan without the `test_mail` feature, customer notifications are sent only when the recipient is the store's own email address; to any other address nothing goes out ([[orders-abandoned-plan-gates]]).
+
 See [[marketing-omnichannel-mails-list]] for the full table of allowed variables per label, and [[notification-delivery-suppression]] for the separate per-order `notify_customer` flag that suppresses status-change emails for one specific order.
 
 ## Unsubscribe links in notifications
 
-No notification template carries an unsubscribe link. `{$unsubscribe_url}` is a campaign variable: the notification templates neither offer nor fill it in, so typed into one it stays as literal text. A link such as "Unsubscribe" or "Manage notifications" at the foot of a notification comes from Elastic Email, the service behind CloudCart's shared sending account, which adds its own unsubscribe link to mail sent as promotional; its exact wording is Elastic Email's (verify).
+No notification template carries an unsubscribe link of the platform's own. `{$unsubscribe_url}` is a campaign variable: the notification templates neither offer nor fill it in, so typed into one it stays as literal text. A link such as "Unsubscribe" or "Manage Notifications" at the foot of a notification is added by Elastic Email, the service behind CloudCart's shared sending account.
 
-- **Since 06.10.2026** only the abandoned-cart reminder (`abandoned_restore_link`) and bulk e-mails to customers go out as promotional; every other notification is sent as transactional, without that link, and still reaches people who unsubscribed through it.
-- **Before that date** no mail was marked transactional, so any notification, and a campaign's **Send example email**, could carry the link.
+- **Since 06.10.2026** only the abandoned-cart reminder (`abandoned_restore_link`) and bulk e-mails to customers go out as promotional; every other notification is marked transactional. Elastic Email shows its link on a transactional email as "Manage Notifications".
+- **Before that date** no mail was marked transactional, so any notification, and a campaign's **Send example email**, could carry the provider's "Unsubscribe" link.
+- A campaign's **Send example email** goes through the same shared account and is marked transactional since 06.10.2026 too, so it carries "Manage Notifications". With the [[apps-smtp|SMTP app]] active it goes through the store's own mail server instead and carries no provider link.
+- A recipient who unsubscribes through the provider's link is recorded at the provider, not in the store, and then gets **no** notification from any store, order confirmations included; marking a mail transactional does not bring it to such an address — [[notification-delivery-provider-suppression]].
 - A store sending through its own [[apps-smtp|SMTP app]] gets no such link.
 
 The page a campaign's own unsubscribe link opens is described on [[storefront-notifications]].
@@ -86,6 +90,8 @@ The page a campaign's own unsubscribe link opens is described on [[storefront-no
 - [[marketing-omnichannel-mails-list]] — template editor + allowed-variable tables + Send example email.
 - [[notification-delivery-event-spine]] — the event → job mechanism that fires each email.
 - [[notification-delivery-suppression]] — per-order suppression of status-change emails.
+- [[notification-delivery-email-accounts]] — which account and sender carry these emails; the delivery record.
+- [[notification-delivery-provider-suppression]] — the provider's unsubscribed / bounced statuses.
 - [[notification-delivery-admin-alerts]] — the `alert_notification` label (merchant-facing).
 - [[settings-statuses]] — status transitions firing `order_status_change`.
 - [[subscriber-vs-customer]] — newsletter subscribe / unsubscribe labels.

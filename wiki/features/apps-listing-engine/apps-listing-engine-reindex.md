@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → Listing Engine → Re-index"
 route_name: apps.listing_engine.overview
 route_path: /admin/apps/listing_engine
-aliases: ["Listing Engine re-index", "Re-index", "Rebuild search index", "Reactive indexing", "Nightly price patch", "the search index cleanup"]
+aliases: ["Listing Engine re-index", "Re-index", "Synchronize categories", "Synchronize vendors", "Rebuild search index", "Reactive indexing", "Nightly price patch", "the search index cleanup"]
 tags: [apps, search, infrastructure, the search index, indexing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-09-23
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,7 +17,7 @@ source_count: 3
 
 ## Purpose
 
-This aspect covers how the index gets built and kept current: the on-demand "Re-index" button, what the storefront does during a full re-index, how a re-index batch is managed, the reactive event-driven indexing that keeps the index fresh without merchant action, and the two built-in nightly housekeeping jobs. It is the operational side the merchant must understand before triggering a re-index on a live store.
+This aspect covers how the index gets built and kept current: how a full re-index is started, what the storefront does during a full re-index, how a re-index batch is managed, the reactive event-driven indexing that keeps the index fresh without merchant action, and the two built-in nightly housekeeping jobs. It is the operational side the merchant must understand before triggering a re-index on a live store.
 
 ## Where to find it
 
@@ -25,19 +25,20 @@ Sidebar → Apps → **Listing Engine** → Overview (`/admin/apps/listing_engin
 
 ## What the merchant can do here
 
-- **Trigger a full re-index** — the "Re-index" button kicks off a batch that re-sends every record of the three entity types (variants, categories, vendors) to the index and removes entries for records that no longer exist.
+- **Start a full re-index** — the Listing Engine screen has no Re-index button. A full re-index (every variant, category and vendor re-sent, entries of deleted records removed) starts from the **Update CloudCart search engine index** button of the search app ([[apps-advanced-search-indexing]]), or by itself when the store's main language changes.
+- **Re-sync categories or vendors** — on the Statistic tab, a **Synchronize {type}** icon appears on the Categories or Vendors card only while that card reads **Out of sync**; it re-sends that type at once. Variants have no such icon ([[apps-listing-engine-statistics]]).
 - **Rely on automatic indexing** — product / category / vendor changes re-index reactively; the merchant does not normally trigger anything.
 
 ### What the merchant CANNOT do here
 
 - Schedule additional periodic re-indexes from the admin — beyond the built-in nightly jobs, full re-indexing is on-demand only.
-- Queue two full re-indexes — clicking Re-index again cancels the in-flight batch and starts a new one.
+- Queue two full re-indexes — starting another cancels the in-flight batch and starts a new one.
 
 ## Settings & fields
 
 | Field | Notes |
 |---|---|
-| **Re-index** button | Triggers a full batch re-index (returns the application framework Batch); progress visible via Batch tracking. |
+| **Synchronize {type}** icon | Categories and Vendors cards only, shown while the card is Out of sync. |
 | `batch_id` (app setting) | Persists the active batch ID. Used to cancel a previous run on retry. |
 
 The full upload routes through the `listing_engine_upload_content` queue mapping for the upload job.
@@ -46,13 +47,13 @@ The full upload routes through the `listing_engine_upload_content` queue mapping
 
 ### A full re-index keeps the storefront open
 
-When the merchant clicks **Re-index** (or the full upload is started any other way — a change of the store's main language, for one), the platform queues one upload job per searchable type (variants, categories, vendors). Each re-sends its records to the index and removes entries whose records no longer exist. **The storefront stays open and search keeps answering throughout**; nothing is taken offline and the index is not emptied first. On completion a success notification is shown.
+When a full upload starts (from the search app's button, or after a change of the store's main language), the platform queues one upload job per searchable type (variants, categories, vendors). Each re-sends its records to the index and removes entries whose records no longer exist. **The storefront stays open and search keeps answering throughout**; nothing is taken offline and the index is not emptied first. On completion a success notification is shown.
 
 Earlier versions of the platform put the store into maintenance mode for the length of a re-index. That was removed; only staff-run migrations between search clusters or engines still close the store while they run. See [[apps-advanced-search-indexing]] for the same rebuild from the search app's side.
 
 ### Re-index cancels the previous batch on retry
 
-The active batch ID is persisted in the app's `batch_id` setting. If the merchant clicks Re-index while a previous batch is still in flight, the platform reads the previous `batch_id`; if that batch isn't finished and isn't already cancelled, it cancels it, clears `batch_id`, and starts a new batch. So clicking Re-index twice in a row **replaces** the in-progress run rather than queueing both.
+The active batch ID is persisted in the app's `batch_id` setting. If a full upload is started while a previous batch is still in flight, the platform reads the previous `batch_id`; if that batch isn't finished and isn't already cancelled, it cancels it, clears `batch_id`, and starts a new batch. So clicking Re-index twice in a row **replaces** the in-progress run rather than queueing both.
 
 ### Reactive event-driven indexing keeps the index fresh
 

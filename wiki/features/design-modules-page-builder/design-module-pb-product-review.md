@@ -7,7 +7,7 @@ aliases: ["Product reviews module", "Product review listing", "Reviews carousel 
 tags: [design, modules, page-builder, product-review, marketing, reviews]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ The **Product reviews** block renders a list (or carousel) of customer reviews o
 
 ## Where to find it
 
-Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** → pick **Product reviews** from the block picker.
+Open a Dynamic page in [[marketing-landing-pages]] → in a column click **+ Add new widget** (*+ Добави нов модул*) → pick **Product reviews** from the block picker.
 
 The block only appears in the picker when the Product Review app is installed AND enabled. On stores without it, the picker hides the block; if already added, the storefront falls back to an "Application not installed" notice.
 
@@ -56,20 +56,20 @@ The block only appears in the picker when the Product Review app is installed AN
 | `show_product_image` | toggle | `false` | Show reviewed product image. |
 | `show_product_title` | toggle | `true` | Show reviewed product title. |
 | `title` | text input | `''` | Section title above the reviews row. |
-| `per_row` | number | `3` | Reviews per row. |
+| `per_row` | number | `3` | Reviews per row, 1-3. |
 | `show` | select | `all` | `all` / `only_rating` / `only_comment`. |
 | `sort_by` | select | `created_at` | Sort field. |
 | `sort_value` | select | `desc` | Sort direction. |
 | `per_product` | number | `3` | Max reviews per product (when grouping by product). |
 | `filter_rating` | select | `all` | Star-rating filter. |
-| `filter_group` | select | `all` | Source filter (all / category / product / vendor / specific group). |
-| `filter_group_value` | autocomplete | `false` | Required when `filter_group != all` — the picked category / product / vendor ID. |
-| `limit` | number | `12` | Total reviews to show. |
+| `filter_group` | select | `all` | Source filter: `all` / `category` / `vendor` / `product` / `selection` (Smart Collection). |
+| `filter_group_value` | autocomplete | `false` | Required when `filter_group != all` — the picked categories / vendors / products / Smart Collections. |
+| `limit` | number | `12` | Total reviews to show, 1-100. |
 | `limit_characters` | number | `300` | Per-review character truncation. |
 
-### Save / Reset / Cancel
+### Saving the block
 
-Page-builder side panel — see [[marketing-landing-pages]]. The `saveSettings` method coerces `enabled` and `enable_slider` to `int(0|1)` and validates the filter pairing (filter_group + filter_group_value must both be set).
+The block's settings open in a modal with **Откажи** (*Cancel*) and **Запази** (*Submit*). **Запази** puts the change on the canvas, which is auto-saved as a draft until **Публикувай** — see [[landing-pages-builder-rules]]. On save, `enabled` and `enable_slider` are stored as `0` / `1`, and the block validates the filter pairing (filter_group + filter_group_value must both be set).
 
 ## Business rules
 

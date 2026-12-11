@@ -7,7 +7,7 @@ aliases: ["Title module", "Heading block", "Section title block", "H1 block", "�
 tags: [design, modules, page-builder, title, seo, marketing]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ The **Title** block renders a section heading on a Dynamic page — an HTML head
 
 ## Where to find it
 
-Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** → pick **Title** from the block picker.
+Open a Dynamic page in [[marketing-landing-pages]] → in a column click **+ Add new widget** (*+ Добави нов модул*) → pick **Title** from the block picker.
 
 ## What the merchant can do here
 
@@ -43,9 +43,9 @@ Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** →
 | `title` | text input | `''` | Heading text. |
 | `tag` | select | `h1` | HTML tag: `h1` / `h2` / `h3` / `h4` / `h5` / `h6`. |
 
-### Save / Reset / Cancel
+### Saving the block
 
-Page-builder side panel — see [[marketing-landing-pages]].
+The block's settings open in a modal with **Откажи** (*Cancel*) and **Запази** (*Submit*). **Запази** puts the change on the canvas, which is auto-saved as a draft until **Публикувай** — see [[landing-pages-builder-rules]].
 
 ## Business rules
 
@@ -69,13 +69,13 @@ For SEO, a page should have exactly one `<h1>`. If the merchant uses the Title b
 
 The merchant pastes plain text into the input. HTML characters are rendered as text (e.g., `<span>` shows up literally rather than being parsed). For rich-text headings, use an `extra.text` block.
 
-### Per-language title
+### Languages
 
-With the `multylang` app, the title accepts per-language entries via the language switcher in the editor.
+The title is one text per block. With the Multilang app each language is a sister store with its own pages, edited in that sister's admin ([[multi-language-sister-site-model]]).
 
-### Empty title hides the block
+### An empty title still prints an empty heading
 
-When the merchant leaves the title blank, the storefront template still wraps the empty heading — it renders `<h1></h1>` which is invalid SEO. The merchant should fill the text or remove the block entirely. (verify the storefront output for empty title)
+With the text left blank, the block still prints its heading tag with nothing in it (for example `<h1></h1>`). Only the block's on/off switch removes it from the page.
 
 ## Related
 
@@ -87,5 +87,4 @@ When the merchant leaves the title blank, the storefront template still wraps th
 
 ## Open questions
 
-- 📡 **Empty-title behaviour.** Confirm whether the storefront skips the block when `title` is blank, or renders an empty heading. (verify)
 - 📡 **Theme CSS hooks.** Each theme provides its own `_section-title` styling — confirm the standard class hierarchy for merchant CSS overrides. (verify per theme)

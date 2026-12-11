@@ -6,7 +6,7 @@ themes_using: [all]
 aliases: ["Products listing JavaScript", "Listing AJAX endpoints", "Filter sidebar hooks", "js-products-pagination", "filters-ts"]
 tags: [storefront, products, catalogue, listing, javascript, ajax]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 3
 ---
 
@@ -53,7 +53,7 @@ Hooks on this page:
 | `.js-order-by-select`, `.js-order-by-link` | Sort dropdown. |
 | `.js-per-page-by-select`, `.js-per-page-by-link` | Per-page dropdown. |
 | `.js-products-pagination` | Pagination AJAX trigger. |
-| `.js-add-to-cart`, `.js-quick-view`, `.js-add-to-wishlist` | Product-tile actions (see [[storefront-cart]], [[product-detail]]). |
+| `.js-add-to-cart`, `.js-add-to-wishlist` | Product-tile actions (see [[storefront-cart]], [[product-detail]]). Quick view has no `js-` hook: it is the `a._product-quick-view` link with `data-ajax-modal` ([[products-list-card-buttons]]). |
 
 Custom jQuery events:
 

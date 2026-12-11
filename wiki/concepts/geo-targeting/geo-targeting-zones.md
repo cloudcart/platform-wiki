@@ -5,7 +5,7 @@ aliases: ["Geo Zones", "Geo zone operations", "Zone rules", "Zone operation type
 tags: [shipping, tax, geo, zones, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-18
 source_count: 2
 ---
 
@@ -15,7 +15,7 @@ source_count: 2
 
 ## Definition
 
-A **Geo Zone** is the merchant-facing unit that other features (shipping, tax, discounts, fees, customer groups, Cart Rules) reference to scope themselves geographically. A zone is a **named bag of rules**, where each rule is one `(operation, location)` pair and **rules within a zone are OR-combined**.
+A **Geo Zone** is the merchant-facing unit that other features (shipping, tax, discounts, fees; not customer groups or Cart Rules, which take no zone) reference to scope themselves geographically. A zone is a **named bag of rules**, where each rule is one `(operation, location)` pair and **rules within a zone are OR-combined**.
 
 A zone has:
 
@@ -67,7 +67,7 @@ Not covered:
 
 | Need | Use |
 |------|-----|
-| Specific city / region / country | Operation 1 / 2 / 5 with the dropdown picker. |
+| Specific city / region / country | Operation 1 / 2 / 5 with the Places picker; a city or region rule needs the store's Google Maps key, without it only whole countries and post codes ([[settings-geo-zones-google-maps]]). |
 | Custom-drawn area (e.g., "this neighborhood, but cropped at the river") | Polygon (operation 9). |
 | "Within X km of my warehouse" | Distance (operation 10). |
 | Post-code list / pattern (e.g., "Sofia post codes 1000-1999") | Post code (operation 11). |
@@ -81,8 +81,6 @@ Not covered:
 - [[settings-taxes]] — each tax rule picks one zone. Note that tax matching ignores all non-country operations — see [[geo-targeting-feature-resolution]].
 - [[settings-payment-providers]] — payment-method fees can scope to a zone.
 - [[marketing-discounts]] — discounts can restrict to a zone (or use customer-group regionalisation).
-- [[customers-custom-groups]] — customer groups can be region-restricted via a zone reference.
-- [[apps-cart-rules]] — Cart Rules can branch on geo via a zone reference.
 
 ## Zone can't enforce AND-of-rules — use other features
 

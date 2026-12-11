@@ -7,7 +7,7 @@ aliases: ["Import history", "Import log", "Import results", "История на
 tags: [settings, import, history, csv, xml, products]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 10
 ---
 
@@ -17,7 +17,7 @@ source_count: 10
 
 A read-only audit page that lists every product / catalog import job the merchant has ever run on the store, with per-job aggregate counts (records created, updated, no-action, errored, total). Drilling into any job opens a detail tab showing the individual records touched by that import, the action applied to each (create / update / skip / error), and a *View detailed change log* modal that shows the before/after values for each record. Useful when the merchant asks *"why didn't this import work?"*, *"which products did the latest XML sync update?"*, or *"my prices are wrong — did the import overwrite them?"*.
 
-Import jobs themselves are triggered from other screens — CSV import ([[apps-csv-import]]), XML import ([[apps-xml-import-settings]]), JSON import ([[apps-json-import]]), and ERP integrations ([[apps-szamlazz]], [[apps-frisbo]], etc.). This page is purely the audit trail.
+Import jobs themselves are triggered from other screens — CSV import ([[apps-csv-import]]), XML import ([[apps-xml-import-settings]]), JSON import ([[apps-json-import]]), and ERP integrations ([[apps-szamlazz]], [[apps-frisbo]], etc.). This page is purely the audit trail of imports. Exports are not listed here: a finished export file (analytics reports, large orders or customers exports) is kept on Settings → Files ([[settings-files-tabs]]) and its link is emailed.
 
 This feature is split into five aspect pages. The Assistant should drill into the aspect that matches the question, not read every page.
 

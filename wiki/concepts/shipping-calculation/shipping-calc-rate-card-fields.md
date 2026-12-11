@@ -5,7 +5,7 @@ aliases: ["Delivery price calculation fields", "Rate card fields", "Courier pric
 tags: [shipping, carriers, omniship, rate-card, pricing, concepts]
 plan_gates: []
 created: 2026-06-26
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -29,7 +29,7 @@ The setting key on the channel is `price_calculator_<channel>` (a.k.a. `pricing_
 |---|---|---|
 | `calculator` | **No extra inline field** — the courier's live quote is the price. | Live courier quote |
 | `calculator_fixed` | A **Parcel processing Fee** currency field (`fixed_price_<channel>`) added on top of the quote. | Live quote **+** the fee |
-| `free` | A **Minimum Order Value for Free Delivery** currency field (`free_shipping_total_<channel>`). Below the threshold the customer pays the live quote; at/above it, delivery is free. *(Some couriers also show the free-service selects below.)* | Live quote, **free** above the threshold |
+| `free` | A **Minimum Order Value for Free Delivery** currency field (`free_shipping_total_<channel>`). Below the threshold the customer pays the live quote; at/above it, delivery is free. The threshold is compared with the cart total before shipping (the product lines plus the discounts and taxes counted before shipping). An empty field makes delivery always free. *(Some couriers also show the free-service selects below.)* | Live quote, **free** above the threshold |
 | `fixed_price` | A **Fixed value by price** rate table — rows keyed by **cart subtotal** (`from` / `to` / `amount`). The courier quote is ignored. | The table |
 | `fixed_weight` | A **Fixed value by weight** rate table — rows keyed by **total weight**. | The table |
 | `price_and_weight` | A combined matrix keyed by **both cart subtotal and weight**. | The matrix |
@@ -48,7 +48,7 @@ For `calculator`, `calculator_fixed`, and `free`, the card also shows a **"Fallb
 
 ## Category-condition sub-table — every type
 
-Every type exposes a **"Set different pricing conditions for products in category/ies for `<channel>` delivery"** sub-switch. When ON it reveals a **parallel rate table that applies only to carts containing products in the chosen categories** — letting the merchant charge a different rate for specific categories. For the calculator types this sits inside the Fallback block; for the `fixed_*` types it sits directly under the main table.
+Every type exposes a **"Set different pricing conditions for products in category/ies for `<channel>` delivery"** sub-switch. When ON it reveals a **parallel rate table that applies only to carts containing products in the chosen categories** — letting the merchant charge a different rate for specific categories. For the calculator types this sits inside the Fallback block and is read only when the fallback is used; for the `fixed_*` types it sits directly under the main table. It works the same on every courier, DPD Bulgaria included: when a category row matches the cart and a category of any product in it, the cheapest such row prices the whole parcel; otherwise the main table does. Nothing is summed per line ([[shipping-calc-rate-models]]).
 
 ## Office / locker country select
 
@@ -60,13 +60,13 @@ The available options are **server-driven per courier** (each courier declares i
 
 - **All six** (`calculator`, `calculator_fixed`, `free`, `fixed_price`, `fixed_weight`, `price_and_weight`) — Acs Courier, Albanian Courier, [[apps-cargus|Cargus]], [[apps-dhl|DHL]], [[apps-dhlexpress|DHL Express]], [[apps-dpdbulgaria-speedy|DPD Bulgaria]], [[apps-dpdromania|DPD Romania]], [[apps-eushipment|EuShipment]], [[apps-evropat|Evropat]], [[apps-fancourier|Fan Courier]], Next Level, Pigeon Express, [[apps-sameday|Sameday]], [[apps-sendcloud|SendCloud]], Ultracep.
 - **No `calculator_fixed`** (so: `calculator`, `free`, `fixed_price`, `fixed_weight`, `price_and_weight`) — **[[apps-econt|Econt]]**.
-- **Fixed tables only** (`fixed_price`, `fixed_weight`, `price_and_weight`; no live calculator at all, so no `calculator` / `calculator_fixed` / `free`) — **[[apps-boxnow|BoxNow]]**, [[apps-dexpress|D Express]], [[apps-gls|GLS]], MikMik, NTC Logistics, TCS Courier.
+- **Fixed tables only** (`fixed_price`, `fixed_weight`, `price_and_weight`; no live calculator at all, so no `calculator` / `calculator_fixed` / `free`) — **[[apps-boxnow|BoxNow]]**, [[apps-dexpress|D Express]], [[apps-gls|GLS]], MikMik, [[apps-mpl|MPL]], NTC Logistics, TCS Courier.
 
 Two outliers: **Speedex** offers `calculator` + the three `fixed_*` types (no `calculator_fixed` / `free`); **[[apps-glovo|Glovo]]** offers only the calculator types (`calculator`, `calculator_fixed`, `free`) and no fixed tables.
 
 ## Contrasts
 
-- **Calculator types vs `fixed_*` types** — `calculator` / `calculator_fixed` / `free` take the price from the **live courier quote** (any rate table is only a *fallback*); `fixed_price` / `fixed_weight` / `price_and_weight` **ignore the quote** and read the price straight from the merchant's table.
+- **Calculator types vs `fixed_*` types** — `calculator` / `calculator_fixed` / `free` take the price from the **live courier quote** (any rate table is only a *fallback*); `fixed_price` / `fixed_weight` / `price_and_weight` **ignore the quote** and read the price straight from the merchant's table. When the table has no row for the cart's subtotal or weight, the courier's quote for that channel is hidden and the channel is not offered at checkout.
 - **Fallback table vs fixed table** — the same from/to rate editor, opposite role: a fallback fires **only when the quote fails**; a fixed table **is** the price every time.
 - **Processing fee vs minimum-order-value** — `calculator_fixed` *adds* a fee on top of the quote; `free` *removes* the charge above a threshold.
 

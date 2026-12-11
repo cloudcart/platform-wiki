@@ -7,7 +7,7 @@ aliases: ["Geo zone matching", "Geo zone runtime", "Geo zone resolution", "MaxMi
 tags: [settings, geo, zones, matching, runtime, shipping, tax, discount]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -19,11 +19,11 @@ source_count: 4
 
 Once the merchant defines zones, the platform must decide at cart-display / checkout time **which zones match the current customer**. The matcher considers the customer's resolved country / region / city / lat / lng / post code against every zone's rules. The result is then handed to consuming features — shipping methods, tax rules, discount targets — each of which has its **own conflict-resolution rule** when multiple zones match the same customer.
 
-This aspect documents the matching mechanics: pre-population from MaxMind GeoIP, which rules need a region, the per-feature conflict resolution, the US city special-case, and the "approximate shipping cost" shown in cart for guests.
+
 
 ## Where to find it
 
-This is not a screen — it is the runtime behaviour that fires whenever the cart / checkout page renders, whenever shipping cost is computed, and whenever tax / fee lines are produced on an order.
+Not a screen: the behaviour runs whenever the cart or checkout renders and shipping, tax or fee lines are computed.
 
 ## What the merchant can do here
 
@@ -46,7 +46,7 @@ The runtime matcher reads the customer's resolved location, populated from these
 
 Country rules (**Includes**, **Includes all locations except country**) and post-code rules match as soon as the address has a country; they do not wait for a region. Region, city and neighbourhood rules compare the region too, so they match only once it is known. With no country at all, only shipping methods, taxes and discounts without a zone apply. **The customer experience: as they fill more of the address form, more region- or city-scoped options can appear.**
 
-This is also why the city / neighborhood operations (5, 6, 7, 8) have their region auto-backfilled via Geonames at save time — see [[settings-geo-zones-google-maps]] and [[settings-geo-zones-save-semantics]].
+This is also why the city / neighborhood operations (5, 6, 7, 8) have their region auto-backfilled via Geonames at save time — see [[settings-geo-zones-save-semantics]]. Same-named settlements in different regions are told apart by that region: a city rule keeps the region of the place picked in the form. A city rule saved without a region gets the region of the first place of that name in the country's Geonames data, which for a name several settlements share can be another settlement's region.
 
 ### Customer geo info defaults from MaxMind GeoIP
 

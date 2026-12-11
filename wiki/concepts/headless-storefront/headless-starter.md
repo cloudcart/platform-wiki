@@ -5,7 +5,7 @@ aliases: ["Nitrogen starter", "Starter theme", "Nitrogen starter theme", "Nitrog
 tags: [nitrogen, headless, starter, ai, concepts]
 plan_gates: []
 created: 2026-11-04
-updated: 2026-11-05
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -38,13 +38,16 @@ The skill works in five stages: the store and its design, the build, SEO and sec
 | **Buying** | Cart with cross-sell and up-sell offers. Checkout and payment stay the platform's |
 | **Content** | CMS pages and policies, blog with categories and tags, physical stores, contact form |
 | **Customer account** | Sign-in by e-mail code, registration, profile, orders, returns, addresses, wishlist, downloads, payments |
+| **E-mail links** | An order by its link, unsubscribing and confirming a subscriber, carts brought back from a link, parcel tracking, review invitations, product files, a campaign's buy link ([[headless-email-link-pages]]) |
 | **Other** | Returning items and tracking a return, data requests, `/robots.txt`, `/llms.txt` |
 
 The addresses are the store's own, so links, bookmarks and search results keep working when a store moves to the storefront.
 
+**The home page**, top to bottom: a hero with the store's name, *Recommended for you* (from the visitor's own browsing), the categories, *Shop by brand*, then the product grids *Featured* (only while *Recommended for you* shows nothing), *New arrivals* and *Best sellers*. **The product page**: the gallery and buying panel with the linked products as a slider (one card per slide, a counter such as *1/3*, two arrows that move one card), then the reviews (when the store shows them), other products of its category, and the products the visitor viewed recently. The order of these blocks is set in the page's code, so changing it is a code change and a deploy, like any other layout change ([[nitrogen-vs-themes]]).
+
 ### What it is built on
 
-React Router 7, Vite, TypeScript and Tailwind CSS 4, with `@cloudcart/nitrogen` and `@cloudcart/nitrogen-react`, on Node.js 22 or 24. The look is set in the design tokens and the components under the theme templates.
+React Router 7, Vite, TypeScript and Tailwind CSS 4, with `@cloudcart/nitrogen` and `@cloudcart/nitrogen-react`, on Node.js 22 or 24. The current starter asks for React 19.3, React Router 7.18 and Nitrogen 2.4.14 or later in the 2.x line; a project keeps the versions in its own `package.json`. The look is set in the design tokens and the components under the theme templates.
 
 ### Starting from it
 
@@ -60,6 +63,12 @@ cloudcart nitrogen deploy
 ```
 
 `deploy` needs the storefront's deployment token ([[headless-deployment-methods]]).
+
+The project cannot run, locally either, before the storefront exists in the admin: the SDK refuses to start without the storefront's public Storefront API token, which `env pull` writes into `.env`.
+
+### Bringing an existing project
+
+The GitHub workflow builds the project with `npm ci` and `npx react-router build`, and a deploy uploads the result as the storefront's worker. A project therefore deploys when it is a React Router app built on Nitrogen for Cloudflare Workers, as the starter is. Code from another React project is moved into such a project, page by page; an existing repository that already is one can be connected through GitHub ([[nitrogen-create-storefront-repository]]).
 
 ### The merchant's own data
 

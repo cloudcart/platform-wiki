@@ -7,7 +7,7 @@ aliases: ["Webhook delivery", "Webhook timeout", "Sync vs async webhook", "Webho
 tags: [settings, webhooks, delivery, queue, integrations]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -84,7 +84,7 @@ On [[settings-queue-view]]:
 ## Related
 
 - [[settings-hooks]] — hub.
-- [[settings-hooks-retry]] — the 7-attempt retry timeline + retryable failure classification.
+- [[settings-hooks-retry]] — the 6-attempt, 20-minute retry timeline + retryable failure classification.
 - [[settings-hooks-auto-disable]] — the permanent-failure shortcut around the retry pipeline.
 - [[settings-hooks-activity-log]] — the `last_used_at` counter + backend log gating.
 - [[settings-queue-view]] — visibility surface for queued + retried delivery jobs (`order-events8`).

@@ -7,7 +7,7 @@ aliases: ["GDPR data-subject requests", "Right to access", "Right to erasure", "
 tags: [apps, gdpr, compliance, privacy, requests, storefront]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 # GDPR — Data-subject requests + self-service downloads
@@ -26,7 +26,7 @@ The merchant processes requests from the GDPR app's **Requests** tab (`/admin/ap
 
 - Review incoming customer data-subject requests (open / processed / closed).
 - Act on each request type — typically anonymise the customer record for an erasure request, or confirm the data export for an access/portability request.
-- Mark requests Processed; the system tracks `processed_at`.
+- Read the requests list; it has no action to mark a request done ([[apps-gdpr-requests-processing]]).
 
 ## Settings & fields
 
@@ -77,15 +77,15 @@ This is the right-to-portability implementation — a logged-in customer can imm
 ### Right-to-erasure flow (Requests tab)
 
 When a customer submits a Right-to-Erasure request:
-1. Request lands in the Requests tab as Open.
+1. The request appears in the Requests tab.
 2. The merchant reviews + acts (typically: anonymise the customer record, delete personal data, retain financial / audit data per legal retention).
-3. The merchant marks the request Processed.
+3. The merchant replies to the customer by e-mail; the tab keeps no done state, so the merchant tracks it outside the app.
 
 GDPR requires response within 30 days of request submission.
 
 ### Anonymisation on right-to-erasure is merchant-driven
 
-There is no automated customer-erase action in the GDPR module — the Requests tab marks a `delete` request and tracks `processed_at`, but the actual customer-data anonymisation is performed by the merchant via the [[customers-details]] page (or, for older platforms, manually by support). The acceptance log itself is append-only — entries are created or touched, never deleted — so the FACT of consent is retained even after the customer's personal record is anonymised (see [[apps-gdpr-overview-consent-logging]]).
+There is no automated customer-erase action in the GDPR module — the Requests tab only lists a `delete` request, and the actual customer-data anonymisation is performed by the merchant via the [[customers-details]] page (or, for older platforms, manually by support). The acceptance log itself is append-only — entries are created or touched, never deleted — so the FACT of consent is retained even after the customer's personal record is anonymised (see [[apps-gdpr-overview-consent-logging]]).
 
 ## Related
 

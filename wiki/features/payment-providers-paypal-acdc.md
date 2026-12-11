@@ -7,7 +7,7 @@ aliases: ["PayPal ACDC", "PayPal Advanced Cards", "PayPal Credit & Debit Cards",
 tags: [payment, providers, paypal, cards, apple-pay, google-pay]
 plan_gates: []
 created: 2026-06-18
-updated: 2026-06-18
+updated: 2026-12-11
 source_count: 1
 ---
 # PayPal Credit & Debit Cards (Advanced Checkout)
@@ -71,7 +71,7 @@ PayPal Advanced Cards supports a fixed currency set (AUD, BRL, CAD, CHF, CZK, DK
 
 - **Separate from legacy PayPal.** [[payment-providers-paypal]] is the older wallet / redirect flow on the merchant's PayPal email + platform credentials; PayPal ACDC is on-site card fields on the merchant's own REST app. Both can be active at once.
 - **No plan gate.** Registered as visible, non-beta, non-dev — available on all plans.
-- **Apple Pay domain registration.** To show the Apple Pay button the merchant enables `apple_pay` **and** registers their store domain with PayPal; the sandbox domain-association file ships bundled, while the **live** file is downloaded from the PayPal dashboard per merchant. See Open questions for the exact live-hosting step.
+- **Apple Pay domain registration.** To show the Apple Pay button the merchant enables `apple_pay` **and** registers their store domain with PayPal. CloudCart serves PayPal's domain-association file on the store domain itself (one file for sandbox, one for live, chosen by the mode), so the merchant downloads and uploads nothing; it is served when PayPal's Apple Pay is on and Revolut's Apple Pay is not ([[cloudcart-pay-apple-pay-domain]]).
 
 ## Related
 
@@ -82,5 +82,4 @@ PayPal Advanced Cards supports a fixed currency set (AUD, BRL, CAD, CHF, CZK, DK
 
 ## Open questions
 
-- The exact hosting step for the **live** Apple Pay domain-association file (the sandbox file ships bundled; the live file is downloaded per merchant from the PayPal dashboard). (verify)
 - Whether a dedicated Vue settings screen has fully shipped or the provider is configured via the generic payment-provider settings surface. (verify)

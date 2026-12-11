@@ -7,7 +7,7 @@ aliases: ["B2B", "Wholesale", "B2B selling", "Wholesale store", "Trade pricing",
 tags: [b2b, wholesale, customer-groups, pricing, concepts, hub]
 plan_gates: []
 created: 2026-06-11
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 # B2B & wholesale selling
@@ -23,7 +23,7 @@ source_count: 2
 - **No checkout restriction by group** — payment ([[settings-payment-providers]]) and shipping ([[settings-shipping]]) methods carry no customer-group setting, so they cannot be shown per group; they can be restricted per product category only ([[products-categories-cart-restrictions]]).
 - **Company / VAT invoicing** — B2B billing fields (company name, VAT ID) on the billing address feed the invoice — see [[invoicing-and-accounting]].
 - **Restricted / trade-only storefront** — [[apps-private-store]] hides the store (or parts) behind login.
-- **Fast bulk ordering** — [[apps-fast-order]] lets buyers add many SKUs quickly.
+- **Fast ordering** — [[apps-fast-order]] places an order for one product or variant, with a chosen quantity, from a short form on the product page.
 
 ## Contrasts
 
@@ -43,11 +43,11 @@ source_count: 2
 - [[customer-group]] — the entity at the centre of B2B.
 - [[customers-custom-groups]] — where groups are created.
 - [[marketing-discounts]] — group-targeted pricing.
-- [[apps-private-store]] / [[apps-fast-order]] — trade-only access + bulk ordering.
+- [[apps-private-store]] / [[apps-fast-order]] — trade-only access + one-product fast ordering.
 - [[invoicing-and-accounting]] — company / VAT invoices.
 
 ## Open Questions
 
 - **Not native:** a per-customer price list (a discount's customer list is read only for no-code Orders-over and free-shipping discounts, see [[discounts-eligibility]]), a customer credit limit, an account balance owed, or order approval against a limit. The [[virtual-wallet]] is prepaid store credit, not a credit line. There is no separate "B2B app", and ERP links are listed on [[erp-integrations]].
-- Per-group **fixed price lists** do NOT exist — verified against code. The group record carries no price; differentiated pricing is achieved only via group-targeted [[discount|Discounts]] (incl. free-shipping discounts + [[marketing-discounts-code-pro|Code PRO]]). See [[customer-group-targeting]].
-- Whether a customer can be auto-assigned to a group on registration by rule (verify).
+- The customer group record carries no price. A group's own prices come from group-targeted [[discount|Discounts]]: a Fixed discount restricted to a group sets an exact per-variant price for that group ([[marketing-discounts-fixed]]), and Percent, Flat, free-shipping and [[marketing-discounts-code-pro|Code PRO]] discounts can be restricted the same way. See [[customer-group-targeting]].
+- New registered customers land in the Default group, and no group setting assigns by rule. An automated campaign can move the customers of a segment into a group with its **Set customer group** step ([[campaigns-edit-step-3-actions]]).

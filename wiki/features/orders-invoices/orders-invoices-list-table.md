@@ -7,7 +7,7 @@ aliases: ["Invoice list table", "Invoice columns", "Invoice list rows", "Per-row
 tags: [orders, invoices, list, table, accounting]
 plan_gates: ["invoices"]
 created: 2026-06-10
-updated: 2026-07-29
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -75,7 +75,7 @@ If the merchant applies a filter while on, say, page 3, and the filtered result 
 
 ### Read-only beyond download
 
-The merchant CANNOT generate, edit, re-issue, or void an invoice from this table — those are per-order actions on [[orders-details]] / [[orders-invoice]]. Invoice numbering is never triggered from this list; orders without an invoice number simply do not appear here. A merchant who expects an order and doesn't see it should first confirm an invoice was issued on that order.
+The merchant CANNOT generate, edit or re-issue an invoice from this table — generation is a per-order action on [[orders-details]] / [[orders-invoice]]. A platform-issued invoice cannot be voided or cancelled anywhere in the admin: its number stays on the order even if the order is later cancelled or refunded ([[orders-invoice-single-eligibility]]), and it is reversed with a credit note through a return ([[orders-details-returns]]). Invoice numbering is never triggered from this list; orders without an invoice number simply do not appear here. A merchant who expects an order and doesn't see it should first confirm an invoice was issued on that order.
 
 ### Vue list, filter-driven
 

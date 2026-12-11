@@ -7,7 +7,7 @@ aliases: ["Bulk invoice download", "Invoice download button", "Invoice export bu
 tags: [orders, invoices, list, bulk, download, export, accounting]
 plan_gates: ["invoices"]
 created: 2026-06-10
-updated: 2026-07-29
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -21,14 +21,14 @@ The two header actions on the [[orders-invoices]] list that turn the filtered in
 
 ## Where to find it
 
-Sidebar → **Invoices**. **Download** and **Export** are the two buttons in the **top-right header**. There is **no** date-range picker beside them and **no** per-row bulk menu. Both buttons forward the [[orders-invoices-list-filters|filter panel]] query, but the backend actions currently ignore it — see the scope note below.
+Sidebar → **Invoices**. **Download** and **Export** are the two buttons in the **top-right header**. There is **no** date-range picker beside them and **no** per-row bulk menu. Both buttons take the [[orders-invoices-list-filters|filter panel]] and search box as they stand when clicked — see the scope note below.
 
 ## What the merchant can do here
 
 - **Download** — package the matching invoices' PDFs into a single ZIP.
 - **Export** — export the matching invoices as a CSV register for an accounting system.
 
-Both currently cover **every invoiced order** — the whole list — **regardless of the applied filter** (see the scope note below). The filter narrows only the list you see on screen, not the file you get.
+Both cover the invoices the filtered list shows; with no filter, every invoiced order.
 
 ## Settings & fields
 
@@ -37,7 +37,7 @@ Both currently cover **every invoiced order** — the whole list — **regardles
 - **Download** — matching invoice PDFs bundled into a ZIP.
 - **Export** — matching invoices as a CSV register (columns below).
 
-Both **forward the list's current filter query** to the action, but the `download_invoices` / `export_invoices` actions read only the legacy `extra.ids` / `extra.dates` parameters — which the current UI no longer sends — so the filter is **not** applied to the file. There is **no** "Download all (X)" counter and **no** row-selection / per-row bulk dropdown in the current UI.
+Both apply the list's current filters to the file. There is **no** "Download all (X)" counter and **no** row selection or per-row bulk dropdown.
 
 ### Export — fixed CSV columns
 
@@ -45,9 +45,9 @@ The export uses a fixed column set covering order + invoice metadata (date, orde
 
 ## Business rules
 
-### Scope — currently ALL invoiced orders (the filter is not applied to the file)
+### Scope — the filtered list, never ticked rows
 
-The buttons **forward** the list's current filter query (date / credit-note / customer / search box), but the `download_invoices` / `export_invoices` actions read only the legacy `extra.ids` / `extra.dates` parameters — which the current UI no longer sends. So the applied filter narrows the **on-screen list** but **not** the downloaded / exported file: **both currently cover every invoiced order regardless of the filter.** (This is the reason a merchant who filters by date still gets all invoices in the download — the list-vs-file mismatch introduced by the redesign.) The buttons also do not depend on ticked rows (there is no row selection) and there is no header date-range picker.
+The filters applied when the button is clicked (date / credit-note / customer / search box) are kept with the verification step and applied to the file, so a merchant who filters a month gets that month's invoices. Since 27 July 2026; before, both buttons covered every invoiced order whatever the filter. The list has no row selection, so the scope is always the filter, never a set of ticked rows, and there is no header date-range picker.
 
 ### Both actions are 2FA-gated
 

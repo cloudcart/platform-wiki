@@ -5,7 +5,7 @@ aliases: ["customers plan cap", "subscribers plan cap", "subscribers.max_id", "S
 tags: [customers, subscribers, marketing, plan-gates, concepts]
 plan_gates: [customers, subscribers]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -20,9 +20,9 @@ The platform enforces **two independent plan caps** that govern the two records 
 | Plan feature | Caps | Paywall path |
 |--------------|------|--------------|
 | `customers` | Customer count (registered + guest). | [[customers]] over the cap → 402 paywall to add a customer pack. |
-| `subscribers` | Subscriber count. | [[marketing-subscribers]] over the cap → 402 paywall to add a subscriber pack. |
+| `subscribers` | Subscribers reachable by campaigns. | No refusal: new subscribers are still accepted; those beyond the cap are left out of segments and campaigns until the cap is raised (a subscriber pack or a higher plan). |
 
-A merchant can hit one cap while still under the other — they are two independent meters with separate paywall paths. The two caps reflect the two different costs the platform incurs: storing customer records (orders, addresses, login) vs reaching a marketing audience (channel rows, segment evaluation, deliverability tracking, campaign-dispatch cost).
+A merchant can hit one cap while still under the other — they are two independent meters. The two caps reflect the two different costs the platform incurs: storing customer records (orders, addresses, login) vs reaching a marketing audience (channel rows, segment evaluation, deliverability tracking, campaign-dispatch cost).
 
 The `subscribers` cap has a non-obvious mechanism: **it is chronological, not behavioural.** When the cap is finite, a recurring background job computes a `subscribers.max_id` watermark and segments / campaigns silently exclude any Subscriber with `id > max_id`. The first N chronologically-earliest opt-ins are the eligible ones; newer signups beyond the cap are invisible to sends until the cap is raised or the merchant prunes older subscribers.
 
@@ -34,7 +34,7 @@ Covered:
 - The chronological cap mechanism (`subscribers.max_id`).
 - The 10-minute recomputation interval.
 - What "over the cap" looks like in the admin panel.
-- The paywall paths and customer-pack vs subscriber-pack upsells.
+- What happens when a subscriber is added at the cap, and how packs change it.
 
 Not covered:
 
@@ -44,7 +44,7 @@ Not covered:
 
 ## Contrasts
 
-- **`customers` plan cap vs `subscribers` plan cap** — separate meters with separate paywalls. Hitting one doesn't block the other.
+- **`customers` plan cap vs `subscribers` plan cap** — separate meters. Hitting one doesn't block the other.
 - **Chronological cap vs random sampling** — the platform favours the earliest opt-ins, not the most engaged ones. A high-engagement recent signup beyond the cap is silently excluded; a long-dormant earliest signup inside the cap is included.
 - **"Over the cap" Subscriber visible in the list vs excluded from sends** — over-cap Subscribers ARE shown on [[marketing-subscribers]] (the merchant can see, edit, delete them) but are silently dropped from segments and campaigns.
 
@@ -59,7 +59,7 @@ The merchant can hit either cap in isolation:
 
 A store with 10,000 Customers and 1,200 Subscribers and a 1,000-subscriber cap is over the Subscriber cap while well under the Customer cap. Every new newsletter signup goes into "over the cap" territory.
 
-The paywall paths are separate:
+The packs are separate:
 
 - Customer-pack purchase raises the `customers` cap.
 - Subscriber-pack purchase raises the `subscribers` cap.
@@ -68,7 +68,7 @@ The packs don't substitute for each other — buying more customer slots doesn't
 
 ### How the subscriber cap is computed
 
-When the plan's `subscribers` feature is finite, a recurring background job (every **10 minutes** (verify)) does the following:
+When the plan's `subscribers` feature is finite, a recurring background job (every **10 minutes**) does the following:
 
 1. Counts Subscribers, **restricted to channels with `bounced = 0`, `unsubscribed = 0`, `marketing = 1`** — i.e., it counts only the deliverable Subscribers, not the dead-channel ones.
 2. Sorts the eligible Subscribers ascending by id.
@@ -89,15 +89,19 @@ The mechanism has several merchant-facing consequences:
 
 - The merchant runs a popup signup form; new signups land successfully as Subscriber rows.
 - The merchant builds a segment for "all newsletter subscribers"; the segment count is the count INSIDE the cap, not the total Subscriber rows.
-- The merchant runs a campaign; the dispatch reach is the segment count further filtered by the two-layer consent gate (see [[subscriber-vs-customer-consent]]).
+- The merchant runs a campaign; the dispatch reach is the segment count further filtered by each channel's consent and deliverability flags (see [[subscriber-vs-customer-consent]]).
 - The merchant goes to [[marketing-subscribers]] and sees the total row count including over-cap rows — there's no in-list flag distinguishing "in cap" from "over cap"; the merchant has to count or look at the campaign reach.
 
-### Upgrade path
+### Adding subscribers at the cap
 
-- [[marketing-subscribers]] over the cap → 402 paywall to add a subscriber pack.
+No path refuses a subscriber because of the cap: the admin's *Add subscriber*, the Subscribers API, the CSV import ([[subscribers-import]]), subscribe forms and the checkout all create the record, with no error or HTTP 402. The usage meter of the Subscribers screen shows the cap and the count.
+
+### Raising or lowering the cap
+
 - [[customers]] over the cap → 402 paywall to add a customer pack.
+- The subscriber cap is the plan's `subscribers` value plus any subscriber pack. The watermark always uses the store's current cap, so a pack bought, or a pack that ends ([[subscription-feature-packs]]), takes effect at the next recompute, within 10 minutes.
 
-Both paywalls route through the merchant subscription / billing layer ([[merchant-subscription-lifecycle]]); the pack purchase raises the cap immediately (without waiting for the next 10-minute recomputation cycle, though `subscribers.max_id` itself updates on the cycle).
+Pack purchases go through the merchant subscription and billing layer ([[merchant-subscription-lifecycle]]).
 
 ## Related
 
@@ -113,4 +117,4 @@ Both paywalls route through the merchant subscription / billing layer ([[merchan
 
 ## Open Questions
 
-- The recomputation interval is documented as 10 minutes; needs a fresh backend verification of the schedule cadence. (verify)
+None.

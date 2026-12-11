@@ -5,7 +5,7 @@ route_path: /product/{slug}/{cart_key?}
 themes_using: [all]
 tags: [storefront, product, routing, middleware, embed, seo]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-18
 source_count: 7
 ---
 
@@ -27,7 +27,7 @@ The URL map, middleware stack, and server-side load sequence for the product det
 ## How it loads
 
 1. Smarty bootstrap resolves the tenant (host header → site) and the theme — see [[storefront-architecture]].
-2. The product controller looks up the product by URL handle from the catalogue engine.
+2. The product controller looks up the product by URL handle from the catalogue engine. The lookup finds only a product that is **active, not a draft and inside its publish window** (start and end date); a product hidden from listings is found, so it opens by its direct address. On a store whose catalogue engine is the search index, a visitor placed in a geo-location zone also finds only products available in that zone. A product the lookup does not find is "not found" (step 3).
 3. If no product is found → 404 with message `sf.store.err.product_no_longer_exists`.
 4. If found but `active = no` → 404 with message `store.err.product_inactive`.
 5. If the slug in the URL doesn't match the product's canonical `url_handle` (e.g. the merchant changed the handle and a stale URL came in), it issues a **301 redirect to the canonical URL**.

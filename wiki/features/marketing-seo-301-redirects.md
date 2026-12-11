@@ -7,7 +7,7 @@ aliases: ["301 Redirects", "URL redirects", "Per-URL redirects", "SEO redirects"
 tags: [marketing, seo, redirects, migration, url-management]
 plan_gates: ["301_redirect", "301_automatic"]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 11
 ---
 
@@ -21,9 +21,9 @@ This screen is where the merchant creates and manages **permanent (HTTP 301) red
 2. **Restructuring** — a renamed category or product (slug changed) keeps its old URL working.
 3. **Removed pages** — a deleted product redirects to a related category or replacement instead of returning a 404 to Google.
 
-This is **per-URL**, not domain-wide. To redirect an entire OLD DOMAIN to the current store (e.g., `oldbrand.com` → `newbrand.com`) use the separate [[apps-domain-redirect]] app — that operates at the host layer, this operates at the URL/path layer.
+This is **per-URL**, not domain-wide. The [[apps-domain-redirect]] app is no domain forwarder either: it routes visitors by country between the merchant's stores.
 
-The platform also auto-creates 301 redirects in some cases (renaming a product slug, importing from CSV) — those rows appear here automatically alongside merchant-created ones. See [[seo-301-redirects-auto-tracking]].
+Renaming a product, category, vendor, page or blog URL also redirects the old URL for 30 days, from a hidden history that adds no row here; a CSV import adds its rules as rows. See [[seo-301-redirects-auto-tracking]].
 
 ## Where to find it
 
@@ -44,7 +44,7 @@ Sidebar → Marketing → SEO → **301 redirects**. Route name `seo-301-redirec
 
 - Use 302 (temporary) redirects — every redirect is always 301 (permanent), by design.
 - Use regex; only literal `*` is supported as a wildcard. See [[seo-301-redirects-wildcards]].
-- Forward a whole domain: attached domains auto-301 to the primary ([[settings-domains-primary]]); forwarding to an external domain is not native ([[seo-301-redirects-types]]).
+- Forward a whole domain: attach it to the store; every non-primary domain 301-forwards each path to the primary ([[settings-domains-primary]]); forwarding to an external domain is not native ([[seo-301-redirects-types]]).
 - Sort the table by any column other than the default `id desc`, or export the rules: the screen has no export button.
 - See renamed-item addresses here: a slug change keeps the old address in a hidden 30-day history, not as a row ([[seo-301-redirects-auto-tracking]]).
 - Edit the URL of the linked entity from this screen — the merchant changes URL slugs on the entity's own page; the redirect follows automatically (it references the entity, not a frozen URL).

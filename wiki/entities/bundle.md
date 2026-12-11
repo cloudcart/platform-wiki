@@ -4,7 +4,7 @@ nav_path: "Entity → Bundle"
 aliases: ["Bundle", "Product bundle", "Bundle product", "Combo", "Kit", "Subscription box", "Бундъл", "Комплект", "Пакет"]
 tags: [entity, catalog, products, bundles, cross-sell]
 created: 2026-05-24
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -61,8 +61,8 @@ The Bundle is a multi-faceted entity split across **six well-scoped aspects**. T
 ### Related entities
 
 - [[product]] — each Bundle is itself a Product record; constituents are also Products.
-- [[variant]] — constituents with variants reference specific variants in the Bundle pivot.
-- [[category]] — Bundles can be categorised like any product.
+- [[variant]] — a constituent with variants is stored as the product; the shopper picks the Variant on the Bundle page.
+- [[category]] — a Bundle has one optional category.
 - [[file-asset]] — Bundle image + gallery.
 - [[cart]] — Bundles appear as a Bundle cart-item type; deletion cleans up cart entries.
 - [[order]] — Bundle purchases decrement each constituent's stock and snapshot the Bundle as the parent SKU.

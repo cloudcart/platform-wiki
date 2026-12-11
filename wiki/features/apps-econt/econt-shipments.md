@@ -7,7 +7,7 @@ aliases: ["Econt shipments", "Econt waybills list", "Econt shipments return", "�
 tags: [apps, shipping, courier, bulgaria, econt, shipments, labels, waybill]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-10-05
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,7 +17,7 @@ source_count: 2
 
 ## Purpose
 
-The Shipments and Shipments return tabs list every Econt waybill the store has generated — Shipments for outbound parcels, Shipments return for return waybills. The merchant tracks status, opens a tracking link, and prints labels here (single-row print or bulk-select print). Both tabs use the SHARED `Shipments.vue` component (Shipping module). The ONLY difference between them: the return tab adds `filters[is_return_voucher] = 1` to the query.
+The Shipments and Shipments return tabs list every Econt waybill the store has generated — Shipments for outbound parcels, Shipments return for return waybills. The merchant opens a tracking link and prints labels here (single-row print or bulk-select print). Both tabs use the SHARED `Shipments.vue` component (Shipping module). The ONLY difference between them: the return tab adds `filters[is_return_voucher] = 1` to the query.
 
 ## Where to find it
 
@@ -43,7 +43,7 @@ Routes:
 
 Filtered to: shipping provider = econt, `status_fulfillment = fulfilled` (+ `filters[is_return_voucher] = 1` for the return tab).
 
-Columns include: **Order ID**, **Date added**, **Shipping date**, **Tracking number**, **Status** (from Econt — Pending pickup / In transit / Delivered / Failed / Returned), **Total price**, **Payment provider** — plus a per-row print action.
+Columns: **Order ID**, **Date added**, **Shipping date**, **Shipping date Delivery**, **Tracking number** (a link to the tracking page, new tab), **Payment provider**, **Total price** — plus a per-row print action. There is no courier-status column.
 
 ### Date filter dropdown
 
@@ -69,9 +69,9 @@ Return shipments are managed under their own sub-page (Shipments → Return). Th
 
 The `speedy_print_size` setting controls whether the bulk-print flow needs a format-picker modal. Despite the name, it applies to every OmniShip courier including Econt (it's a shared store-wide print-paper-size preference).
 
-### Status comes from Econt
+### Where the parcel's status is
 
-The Status column is Econt's lifecycle, not CloudCart's order status — *Pending pickup / In transit / Delivered / Failed / Returned*. CloudCart syncs it; do not confuse it with the order's `status_fulfillment` (which is `fulfilled` for every row on this table by construction).
+The list shows no courier status. Econt's events for a parcel are on its tracking page, opened from the **Tracking number** link. Every row's order has `status_fulfillment = fulfilled` by construction.
 
 ### Labels print as PDFs in a new tab
 

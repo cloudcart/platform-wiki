@@ -3,11 +3,11 @@ type: feature
 nav_path: "Profile → My subscriptions → Actions"
 route_name: subscriptions-list
 route_path: /admin/details/subscriptions
-aliases: ["Subscriptions actions", "Cancel subscription button", "Renew subscription button", "Subscription action column", "Per-row Cancel Renew", "Бутон Отказ Подновяване"]
+aliases: ["Subscriptions actions", "Cancel subscription button", "Renew subscription button", "Subscription action column", "Per-row Cancel Renew", "Бутон Отказ Подновяване", "Поднови", "Откажи"]
 tags: [subscriptions, actions, cancel, renew, billing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -17,7 +17,7 @@ source_count: 0
 
 ## Purpose
 
-This aspect documents the **Actions column** on the [[subscriptions]] list — the per-row Cancel and Renew buttons. It covers which buttons appear in which status, the AJAX endpoints they fire, the toast messages the merchant sees on success, the backend rejections the merchant may hit (LTA-contract, unpaid turnover), and the plan-purchase modal that surfaces when the merchant tries to renew a subscription whose underlying plan has been retired.
+This aspect documents the **Actions column** on the [[subscriptions]] list — the per-row Cancel and Renew buttons. It covers which buttons appear in which status, the endpoints they fire, the messages the merchant sees, the backend rejections the merchant may hit (LTA-contract, unfinished plan change), and the plan-purchase modal that surfaces when the merchant tries to renew a subscription whose underlying plan has been retired.
 
 ## Where to find it
 
@@ -26,10 +26,10 @@ The **Actions** column is the rightmost column of the [[subscriptions]] list at 
 ## What the merchant can do here
 
 - **Cancel** an Active or Past-due subscription — sets status to Canceled. The merchant continues to have access until `next_billing_date`; no proration / refund. See [[subscriptions-feature-status-state-machine]] for what Cancel actually does to access.
-- **Renew** a Canceled / Past-due / Expired subscription — fires an immediate charge against the saved card on file (see [[billing-cards]]). On success, the cycle resets.
+- **Renew** a Canceled / Past-due / Expired subscription — fires an immediate charge against the saved card on file (see [[billing-cards]]); on success, the cycle resets. A Canceled row whose paid period is still running (renewal date after today, UTC, and no failed renewal) is instead switched back to Active with no charge ([[subscription-cancellation]]).
 - **Both buttons** appear on Past-due rows — the merchant can either cancel the subscription outright or attempt to renew immediately (which retries the charge ahead of the auto-retry schedule).
 
-What the merchant **cannot** do here: bulk-cancel / bulk-renew (every row is one-at-a-time), cancel an LTA-contract subscription, cancel a subscription with unpaid turnover, or pause a subscription (Cancel is the only off-switch).
+What the merchant **cannot** do here: bulk-cancel / bulk-renew (every row is one-at-a-time), cancel an LTA-contract subscription, cancel a plan subscription with an unfinished automatic plan change, or pause a subscription (Cancel is the only off-switch).
 
 ## Settings & fields
 
@@ -43,17 +43,15 @@ The action column adapts to the subscription's status. Buttons only appear when 
 | **Canceled** | **Renew** |
 | **Past due** | **Renew** + **Cancel** |
 | **Expired** | **Renew** |
-| One-time (`billing_period == 'once'`) | (no buttons) |
+| One-time (Billing period *One time*, nothing recurs — [[subscriptions-feature-types]]) | (no buttons) |
 | LTA-contract subscription | (no buttons — managed by account manager) |
 
 ### Button behaviour
 
 Both buttons fire AJAX calls (no full-page reload):
 
-- **Cancel** → routes to the cancel endpoint and shows toast *"Subscription is canceled successfully"*.
-- **Renew** → routes to the renew endpoint and shows toast *"Subscription is renewed successfully"*.
-
-The Actions column hides both buttons when `data.billing_period === 'once'`. The merchant cannot Cancel (nothing recurs) and cannot Renew (no slot). See [[subscriptions-feature-types]] for one-time semantics.
+- **Cancel** → opens a confirmation modal (*"Are you sure you want to cancel?"*). For a non-plan subscription it is one step: at least one reason ticked (a comment is optional), then **Cancel subscription**. For a plan it has two steps: **Confirm plan cancellation**, then *"Let us know why do you want to cancel"* — at least one reason and a short comment (*"Please add a short comment about your reason."*) before **Submit and cancel plan**. A successful cancel shows *"Cancellation confirmed"*.
+- **Renew** → routes to the renew endpoint, waits for the charge to be answered, then shows toast *"Subscription is renewed successfully"* and updates the row's status. The status is the result: **Active** after a successful charge or free reactivation, **Past due** (one more failed attempt) after a declined charge. With no saved card the request is refused with *"No payment method found. Please add a payment method to renew the subscription."* shown as an error, with no success toast.
 
 ## Business rules
 
@@ -62,30 +60,23 @@ The Actions column hides both buttons when `data.billing_period === 'once'`. The
 Even though the UI shows the Cancel button, the cancel endpoint may still reject the request with one of two server-side messages:
 
 - *"This subscription has a related contract. Contact your account manager!"* — fires when `lta_contract_id` is set. LTA-contract subscriptions are managed by an account manager; the merchant must contact them.
-- *"This subscription has unpaid turnover amount. Contact your account manager!"* — fires when the merchant has unpaid plan turnover (overage on metered usage). The merchant must clear the turnover first.
+- *"This subscription has an unfinished plan change. Contact your account manager!"* — fires when an automatic move to a higher plan by turnover was started on this plan subscription and not completed ([[subscription-plan-turnover]]).
 
 ### Backend rejections — Renew may redirect to Plans
 
 When the merchant tries to **Renew** a Plan subscription whose underlying plan is no longer active, the backend returns `renew_error: 'plan_inactive'` with message *"This plan is not active. You can buy a new plan to renew the subscription."* — the UI surfaces this in a **plan-purchase modal** prompting the merchant to buy a new plan from [[plans]].
 
-Two additional Plan-renewal checks:
+The backend also forces such a subscription to Past due.
 
-1. If the underlying plan record is no longer active (plan was deprecated / retired), the platform forces this subscription to Past due and redirects the merchant to [[plans]] to buy a new plan instead.
-2. If the merchant has unpaid plan turnover (overage on metered usage), the renew button instead pays the turnover invoice first — only after the turnover clears does the regular renewal proceed.
+If an automatic move to a higher plan by turnover was left unfinished, Renew completes that move instead, with no charge ([[subscription-plan-turnover]]). The move itself is never invoiced, so there is no turnover amount or invoice to pay before Cancel or Renew. If it cannot, the message is *"The subscription could not be renewed. Please try again."*
 
 ### Renew triggers an immediate charge
 
-Renew immediately fires a charge against the saved card on file (see [[billing-cards]]). On success, the cycle resets — new invoice issued, new `next_billing_date` set to `now + billing_cycle months`, `failed_attempts` zeroed, and an invoice email is sent to the recipient. On failure, `failed_attempts` increments and the subscription flips (or stays) Past due. Renew can be clicked manually at any point regardless of `failed_attempts` — it bypasses the auto-retry backoff and fires a fresh charge immediately. See [[subscriptions-feature-renewal-retry]] for the auto-retry schedule.
+Renew immediately fires a charge against the saved card on file (see [[billing-cards]]). On success, the cycle resets — new invoice issued, new `next_billing_date` set to `now + billing_cycle months`, `failed_attempts` zeroed, and an invoice email is sent to the recipient. On failure, `failed_attempts` increments and the subscription flips (or stays) Past due. Renew can be clicked manually at any point regardless of `failed_attempts` — it bypasses the auto-retry backoff and fires a fresh charge immediately. The one exception is a free reactivation: while no renewal attempt has failed and the renewal date is after today (UTC), Renew flips the row back to Active without a charge (see [[subscriptions-detail-cancel-renew]]). See [[subscriptions-feature-renewal-retry]] for the auto-retry schedule.
 
 ### Cancel does NOT immediately terminate access
 
 The Cancel button writes `status = Canceled` but does NOT cut off the service mid-cycle. The merchant keeps using the feature / app / plan until `next_billing_date`. After that date passes, the platform stops including this subscription in active-feature checks. There is no proration / refund. See [[subscriptions-feature-status-state-machine]] for the full transition semantics.
-
-### Cancel-flow for Plan subscriptions opens a consultation modal first (Smarty only)
-
-For **Plan** subscriptions (`model_type == 'plan_details'`), clicking **Cancel** in the **legacy Smarty UI** first opens the **consultation popup** (*"Are you sure you want to unsubscribe? We value each of our customers and strive to improve our service constantly. Let's discuss why you want to cancel your subscription."*) — the merchant either books a Calendly consultation with a CloudCart account manager OR clicks *"I want to unsubscribe."* to confirm.
-
-The modern Vue UI cancels immediately on click without the consultation interstitial. See [[subscriptions-feature-notifications-pricing]] for the full UX-divergence note (the modal is still reachable from the legacy URL).
 
 ### LTA-contract subscriptions are managed by an account manager
 

@@ -7,7 +7,7 @@ aliases: ["GDPR consent capture", "GDPR acceptance log", "policies_popup", "GDPR
 tags: [apps, gdpr, compliance, privacy, consent, audit]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 # GDPR — Consent capture & acceptance logging
@@ -24,9 +24,9 @@ The merchant views the resulting records on the GDPR app's **Acceptance** tab (`
 
 ## What the merchant can do here
 
-- View the per-customer acceptance log (WHO accepted WHICH policy version WHEN, with IP / device / timestamp).
-- Designate one policy as the marketing policy so accepting it flips the customer's marketing flag.
-- Rely on the `policies_popup` mechanism to re-prompt existing customers when a new policy is added.
+- View the per-customer acceptance log (WHO accepted WHICH policy version WHEN, from which device; the IP is stored but not shown).
+- Designate one policy as the marketing policy so accepting it sets the customer's marketing flag to yes.
+- Switch on the re-acceptance popup, which asks signed-in customers with no acceptance on record to accept the attached policies.
 
 ## Settings & fields
 
@@ -40,7 +40,7 @@ The merchant views the resulting records on the GDPR app's **Acceptance** tab (`
 | `segment_subscription_popup` | Subscribers — subscription forms (newsletter signup). |
 | `policies_popup` | Request for consent for registered users after login (e.g., when a new policy is added, ask existing customers to accept). |
 
-These are the 5 storefront touchpoints that capture consent into the acceptance log. (Commented-out form types `marketing` and `mailchimp_newsletter` are likely deprecated.)
+These are the 5 forms with a box on the Consent sections tab. A sixth key, `mailchimp_newsletter`, has no box there, but the newsletter sign-up route (`site.newsletter.subscribe`) still writes rows under it when its form sends policy ticks.
 
 ### Middleware attaches to many storefront routes
 
@@ -54,7 +54,7 @@ The `gdpr_policy_acceptances` middleware writes acceptance log rows in its `term
 
 ### `policies_popup` mechanism — existing customers re-prompted on new policies
 
-When an existing customer logs in AND there's a new policy they haven't accepted yet, a popup asks them to accept (the `policies_popup` form type). On customer login, if the customer has NOT yet accepted any policy (no entry in the policy acceptance log for their customer ID), a `policies_popup` cookie is set for 30 days. The storefront reads this cookie and shows the consent popup until the customer accepts. **So yes — existing customers ARE re-prompted on new policy versions** via this mechanism.
+With the re-acceptance popup switched on, each sign-in checks whether the customer has **any** row in the acceptance log. With none, a `policies_popup` cookie is set for 30 days and the popup (the `policies_popup` form, listing the policies attached to its box) shows until the customer accepts; with at least one row, the cookie is removed and no popup shows. The trigger is "no acceptance on record", not "a policy not yet accepted": a customer who accepted any policy before is not re-prompted when a new policy or a new policy text is added.
 
 ### `policies_popup` skipped on the registration route
 
@@ -62,24 +62,24 @@ The `policiesPopupEnabled` check explicitly excludes the `site.auth.register` ro
 
 ### Customer marketing flag links to the designated marketing policy
 
-When the merchant designates one policy as the `marketing_policy` setting, accepting/rejecting THAT policy on any form flips `customer.marketing` to `yes`/`no` and fires a `CustomerMarketingChange` event. Subscriber lists, email-newsletter integrations, and other marketing apps react to this event. The save retries up to 5 times with a 500ms backoff to handle concurrent writes.
+When the merchant designates one policy as the marketing policy (the **Marketing** switch, [[apps-gdpr-policy-editor]]), ticking THAT policy on a form sets the signed-in or matched customer's `marketing` to `yes`. A background task then updates the marketing flags of the subscriber linked to that customer, within a few minutes ([[subscriber-entity-consent-rules]]); marketing integrations follow the same change. An unticked box is not sent with the form, so it writes no row and changes no flag ([[apps-gdpr-policy-forms]]).
 
 ### Acceptance log is append-only
 
-GDPR audit requires retention of WHO accepted WHICH policy version WHEN. Entries are created or touched, never deleted — so the FACT of consent survives even after a customer's personal record is anonymised on a right-to-erasure request (see [[apps-gdpr-overview-data-requests]]). The log can only be exported, not edited; Export is 2FA-gated (see [[apps-gdpr-acceptance]] and [[account-cc2fa]]).
+GDPR audit requires retention of WHO accepted WHICH policy version WHEN. Entries are created or touched, never deleted — so the FACT of consent survives even after a customer's personal record is anonymised on a right-to-erasure request (see [[apps-gdpr-overview-data-requests]]). The log can only be exported, not edited; the Export asks for a code (see [[apps-gdpr-acceptance]]).
 
 ### Install flow runs a seeder (single install view, not a multi-step wizard)
 
-When the merchant opens any GDPR sub-page on a store where the app is not yet installed, the platform short-circuits the response and shows a single install view (the platform code) with the country list — there is no multi-step wizard with progress steps. The merchant submits the install action, after which all sub-pages become accessible. The first install runs the seeder, which creates the 4 default policies + 5 default cookie groups + default cookie providers (CloudCart Platform, CloudCart Analytics, Google Analytics, AddThis, Facebook Ads, etc.); a later reinstall seeds nothing ([[apps-gdpr-settings]]). The cookie groups are documented on [[apps-gdpr-overview-consent-ux]].
+When the merchant opens any GDPR sub-page on a store where the app is not yet installed, the platform short-circuits the response and shows a single install view (the platform code) with the country list — there is no multi-step wizard with progress steps. The merchant submits the install action, after which all sub-pages become accessible. The first install runs the seeder, which creates the 4 default policies + 5 default cookie groups + default cookie entries (listed on [[apps-gdpr-cookies-definitions]], AddThis among them under Functional); a later reinstall seeds nothing ([[apps-gdpr-settings]]). The cookie groups are documented on [[apps-gdpr-overview-consent-ux]].
 
 ## Related
 
 - [[apps-gdpr-overview]] — hub.
-- [[apps-gdpr-acceptance]] — admin Acceptance tab (view + 2FA-gated Export).
+- [[apps-gdpr-acceptance]] — admin Acceptance tab (view + Export behind a code).
 - [[apps-gdpr-policy]] — policy authoring; the marketing policy is designated here.
 - [[apps-gdpr-overview-data-requests]] — append-only log retained after erasure anonymisation.
 - [[apps-gdpr-overview-consent-ux]] — cookie groups the install seeder creates.
-- [[account-cc2fa]] — 2FA gating the acceptance Export.
+- [[account-cc2fa]] — the code step of the acceptance Export.
 
 ## Open questions
 

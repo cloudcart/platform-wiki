@@ -7,7 +7,7 @@ aliases: ["Payment methods", "Payment providers", "Payment gateways", "Плат�
 tags: [settings, payments, providers, integrations]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -76,7 +76,7 @@ This hub does not own any business rules directly — each aspect documents the 
 - **The installed-providers list also feeds [[settings-cart]]'s default-payment-provider dropdown and the manual-orders Payment methods multi-select** → [[settings-payment-providers-record-fields]].
 - **All endpoints are permission-gated** by `store.payment_providers` (granted from [[settings-staff]]) → [[settings-payment-providers-record-fields]].
 - **Programmatic read access via JSON-API v2** is read-only — install / uninstall / activation toggle / configuration edits all require the admin panel → [[settings-payment-providers-record-fields]] + [[api-payment-providers]].
-- **Toggling activity, installing, or uninstalling does NOT flush the platform Settings cache** (these are not Setting rows — they're per-provider configuration rows tied to the App). No queued jobs are dispatched. No admin notifications fire → [[settings-payment-providers-activation]] + [[settings-payment-providers-uninstall]].
+- **Discount, order-amount range and capture mode** are set on each method's settings page → [[settings-payment-providers-credentials-shell]]. A payment-method surcharge is a fee row on Taxes → [[settings-taxes-fees]]. Who pays the courier is not a payment-method setting: online payments and bank transfer count as seller-paid shipping.
 
 ## Related
 

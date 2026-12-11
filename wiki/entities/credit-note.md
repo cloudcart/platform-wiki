@@ -4,7 +4,7 @@ nav_path: "Entity → Credit Note"
 aliases: ["Credit Note", "Credit memo", "Refund document", "Order credit note", "Кредитно известие", "Кредит нота"]
 tags: [entity, finance, settings, invoicing, refund, credit-note]
 created: 2026-05-24
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -16,7 +16,7 @@ A **Credit Note** is the formal accounting document the merchant issues against 
 
 There are **two kinds**, drawn from one shared number series:
 
-- a **whole-order** Credit Note, issued from the order's **View credit note** dropdown once the order is cancelled / refunded. Its number and date live on the [[order|Order]] as `credit_number` / `credit_date`. At most one per Order.
+- a **whole-order** Credit Note, issued with **Issue credit note** on the order's **Full return** row in the **Returns & exchanges** box (cancelling or refunding an invoiced order records that Full return). Its number and date live on the [[order|Order]] as `credit_number` / `credit_date`. At most one per Order.
 - a **partial** Credit Note, issued against a **return** for part of the order. Its number and date live on the return record as `credit_note_number` / `credit_note_date`. An Order can accumulate several of these. See [[orders-returns-lifecycle]].
 
 An Invoice is therefore **not** limited to one Credit Note — but the sum of all non-cancelled Credit Notes on an Order can never exceed the Order total.
@@ -37,7 +37,7 @@ A Credit Note is distinct from an **Invoice** ([[invoice]]): an Invoice records 
 This hub is split into 6 aspect pages, each covering one well-scoped slice; drill into the one that matches the question, not every page.
 
 - [[credit-note-attributes]] — the data model: `credit_number`, `credit_date`, `credit_payment`, header rows, template fields; where a partial note's number lives instead; the relationship to [[orders-payment-refund]] as separate-but-paired.
-- [[credit-note-lifecycle]] — eligibility (provider-gated, typically `cancelled`/`refunded` Order with paid Invoice) → issued (3-check sequence) → downloaded → sent → permanent in audit trail; the over-credit ceiling; the status lock issuing puts on the Order; cancel-Credit-Note may not have merchant UI.
+- [[credit-note-lifecycle]] — eligibility (an invoiced Order; `cancelled`/`refunded` for the whole-order note) → issued (3-check sequence) → downloaded → sent → permanent in audit trail; the over-credit ceiling; the status lock issuing puts on the Order; cancel-Credit-Note may not have merchant UI.
 - [[credit-note-numbering]] — the counter independent of invoices but shared between whole-order and partial notes; prefix / padding / suffix formatting; permanence rule; validation routing to the HTML templates tab.
 - [[credit-note-send-flow]] — Send bypasses the `notify_customer` flag; issue-and-send chain (creates on the fly if missing); no debounce / no rate-limit on re-send; no dedicated `credit_note.*` webhook event.
 - [[credit-note-template-rendering]] — PDF re-renders fresh on every download from current Order data (only number + date are frozen); HTML editor on [[settings-invoicing]]; no syntax validation; `credit_orders_placeholders` set; default template fallback.
@@ -49,9 +49,9 @@ The six aspect pages above own the substantive detail. Storage shape: a **whole-
 
 ## Where it appears
 
-- [[orders-credit]] — the whole-order Credit Note generation + download + send flow (the **View credit note** dropdown on [[orders-details]]).
+- [[orders-credit]] — the Credit Note issue + view + send flow (the **Returns & exchanges** box on [[orders-details]]).
 - [[orders-returns-lifecycle]] — where a **partial** Credit Note is issued, and the lock it puts on a later full reversal.
-- [[orders-details]] — the order detail hub; the **View credit note** dropdown lives in the header toolbar, next to the **View invoice** dropdown.
+- [[orders-details-returns]] — the **Returns & exchanges** box where credit notes are issued, viewed and re-sent (the order-level header dropdown was removed).
 - [[orders-invoice]] — sister flow for the original Invoice.
 - [[settings-invoicing]] — three-tab configuration screen: Credit Note template, numbering pattern, header rows, `credit_payment` provider selector, HTML editor.
 - [[orders-history]] — per-order audit log records Credit Note issuance.
@@ -65,7 +65,7 @@ The six aspect pages above own the substantive detail. Storage shape: a **whole-
 - [[invoice]] — the Credit Note reverses all or part of the parent Invoice; the total credited can never exceed the Order total.
 - [[tax]] — the Credit Note reverses the tax line from the Order's tax snapshot.
 - [[settings-payment-providers]] — the `credit_payment` dropdown lists the store's payment providers; the choice only changes the method printed on the document.
-- [[settings-statuses]] — Credit Note eligibility typically requires the Order to be `cancelled` or `refunded`.
+- [[settings-statuses]] — order statuses; the whole-order Credit Note requires `cancelled` or `refunded`.
 - [[apps-szamlazz]] — external accounting App that takes over Credit Note issuance when active.
 - [[apps-fgo-settings]] — same for the FGO App.
 - [[notification-delivery]] — when the merchant sends the Credit Note, the platform queues an email to the customer with the PDF attached.

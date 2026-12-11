@@ -8,7 +8,7 @@ aliases: ["Checkout sidebar", "Order summary panel", "Right-column checkout", "C
 tags: [storefront, checkout, sidebar, summary, totals, app-injection]
 plan_gates: []
 created: 2026-06-12
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -26,12 +26,12 @@ See `route_name` and `route_path` in frontmatter. This is a sub-section of [[che
 
 ## How it loads
 
-Loaded as a sub-region of the `/checkout` page (see [[checkout-page-routing]] for the parent route + middleware stack). On step transitions, the container is GET-reloaded via its `data-ajax-box` URL — see [[checkout-flow-storefront-backend-bridge]] for the full reload-fragment map.
+A sub-region of `/checkout` ([[checkout-page-routing]]), GET-reloaded on step transitions.
 
 ## Where to find it
 
 - **Desktop**: fixed right column — `<div class="cc-checkout-sidebar js-checkout-sidebar-toggle">`.
-- **Mobile**: slide-over toggled by the *"Cart details"* button at the top — same DOM, CSS handles the layout switch.
+- **Mobile**: slide-over toggled by the *"Cart details"* button at the top — same DOM, CSS handles the layout switch. The `checkoutText` and `checkoutSideText` blocks sit inside this panel, so on a phone they show only once the customer opens **Cart details**.
 - Route: `/checkout/summary` (`route('checkout.summary')`) — reloadable as `data-ajax-box`.
 
 ## What the customer sees — 4 fixed sub-sections + 0-N modules
@@ -49,8 +49,10 @@ Plus 2 optional **custom text blocks** rendered AFTER the summary include, in th
 
 | Block | When shown |
 |---|---|
-| `checkoutText` widget | When enabled on the Widgets screen ([[design-modules]]), **Text fields** group: `Checkout text` / `Завършване на поръчка - текст` in most themes (a few name it differently). Not in Theme Editor or on the cart settings. |
+| `checkoutText` widget | When enabled on the Widgets screen ([[design-modules]]), **Text fields** group: `Checkout text` / `Завършване на поръчка - текст` in most themes (a few name it differently). It is the text directly under the totals on `/checkout`; most themes also show it under the totals on the cart page. It does not appear on the thank-you page. Not in Theme Editor or on the cart settings. |
 | `checkoutSideText` widget | A second slot of the same kind, only in some themes. |
+
+The `checkoutPrice` text block (*Text for price and delivery when sending an order* / *Текст за цена и доставка при изпращането на поръчка*) is not shown on `/checkout` ([[design-module-text]]).
 
 [[apps-bumpcart|Bump Cart]] products render in the totals block: on `/cart` at every width, on checkout only on large screens (smaller screens get them inside the steps).
 
@@ -97,7 +99,7 @@ Verified locations where third-party / first-party apps can inject content in th
 | **Cart Rules** ([[apps-cart-rules]]) | The discount appears in the totals; a rule's row message appears in the Messages block as a dashed box, several joined by `Or` / `Или` ([[cart-rules-stacking]]). Only Cart Rules write these boxes. |
 | **Marketing discounts** | Same path — surfaces inside the messages block and the discount-code applied list. |
 | **Subscriptions** ([[apps-subscriptions-plans]]) | A notice in the messages block when a line-level code is withheld from a subscription line: *"Subscriptions do not combine with other discounts — the discount code does not apply to the subscription."* / *"Абонаментът не се комбинира с други отстъпки — кодът за отстъпка не се прилага за абонамента."* |
-| **Cross-sell / Up-sell modules** ([[marketing-cross-sell-list]] / [[marketing-up-sell-list]]) | Render inside step accordions on the left, NOT in the sidebar — they need product-list context the sidebar doesn't expose. |
+| **Cross-sell / Up-sell modules** ([[marketing-cross-sell-list]] / [[marketing-up-sell-list]]) | Not a block on the page: the shipping and payment steps carry only the offer's set-up script, and the offer opens as a pop-up window or adds its products (on checkout load, or a pop-up when the shopper picks a shipping or payment method), [[cross-sell-trigger-events]]. |
 
 There is **no generic plugin/extension API** for arbitrary apps to inject DOM into the sidebar. New surfaces require a CloudCart-staff template change.
 

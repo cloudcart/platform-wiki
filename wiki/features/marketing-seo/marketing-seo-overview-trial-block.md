@@ -7,7 +7,7 @@ aliases: ["Trial store not on Google", "New store not indexed", "Disallow all on
 tags: [marketing, seo, robots, trial, indexing, plan-gate]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -60,6 +60,10 @@ Once the store moves off trial / expired / development / demo, the storefront st
 
 For a "my new store isn't on Google" ticket, the first thing to check is the store's plan state, not the robots.txt text. If the store is on trial / expired / development / demo, the block is by-design and the fix is to upgrade. Only after that should the merchant's robots.txt content (see [[marketing-seo-robots]]) be reviewed.
 
+### The Search Console verification tag is still printed
+
+The [[apps-google-search-console|Google Search Console]] app's verification tag does not depend on the plan state: on a trial, expired, development or demo store it is printed in the head of every classic storefront page while the app is installed and enabled, the same as on a paid plan.
+
 ### `/llms.txt` is withheld on the same stores
 
 A trial or expired store also publishes no [[marketing-seo-llms|llms.txt]] — the URL answers **404** rather than an empty file, so an AI assistant reads *"no such file"* instead of a shop describing itself as nothing. It starts answering as soon as the store is on a paid plan.
@@ -70,7 +74,8 @@ A trial or expired store also publishes no [[marketing-seo-llms|llms.txt]] — t
 - [[marketing-seo-robots]] — the robots.txt body that is overridden for these plan states.
 - [[marketing-seo-canonical]] — canonical tags still emit on demo stores but are ignored due to noindex meta.
 - [[marketing-seo-sitemap]] — reachable but not crawled while the block is active.
+- [[apps-google-search-console]] — the verification tag, printed on every plan state.
 
 ## Open questions
 
-- 📡 **Plan-state visibility.** The trial/expired/demo crawl block is not surfaced anywhere in the admin UI; merchants discover it only via a support ticket. A future merchant-facing warning banner on the Main SEO screen would cut these tickets. The current plan state is resolvable from the merchant account record.
+None.

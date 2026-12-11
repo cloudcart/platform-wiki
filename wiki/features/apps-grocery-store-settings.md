@@ -7,7 +7,7 @@ aliases: ["Grocery Store Settings", "Grocery layout settings", "Grocery store co
 tags: [apps, administration, grocery, storefront-mode, settings]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 1
 ---
 # Grocery Store → Settings
@@ -31,7 +31,7 @@ Sidebar → Apps → Grocery Store → **Settings tab**. Route: `/admin/apps/gro
 
 ### Layout settings
 
-Configurable per the platform's grocery defaults (from `Bgn2EurManager`-style configuration — verify):
+Configurable per the platform's grocery defaults (verify):
 
 | Setting | Notes |
 |---|---|
@@ -110,7 +110,7 @@ These defaults are seeded once during install (only if no units exist yet); the 
 
 ### Per-category, per-mobile, multi-store: not configurable here
 
-The unit list is **store-wide**. There is no per-category override (every category can use any unit). There is no separate mobile vs desktop unit setting. There is no per-storefront separation when running multiple stores via [[apps-stores]] — each CloudCart store has its own units, but the same units table applies to every category and every theme on that store.
+The unit list is **store-wide**. There is no per-category override (every category can use any unit). There is no separate mobile vs desktop unit setting. Each CloudCart store has its own units, but the same units table applies to every category and every theme on that store.
 
 ### Per-unit fields
 

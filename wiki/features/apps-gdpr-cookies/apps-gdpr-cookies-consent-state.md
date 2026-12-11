@@ -7,7 +7,7 @@ aliases: ["cc-cookie-consent", "Consent cookie", "Consent state", "Cookie consen
 tags: [apps, gdpr, compliance, cookies, consent, storefront, cache]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 # GDPR — Cookies: consent state & lifecycle
@@ -46,13 +46,13 @@ Until the visitor answers, the storefront and the store's server count each **ac
 
 A group the store switched off is never offered and keeps the platform's built-in state: accepted for `performance`, `functional` and `targeting`; a switched-off Consent Mode group turns Consent Mode off altogether. With the shipped settings (every Default state on except Consent Mode's) the result equals the built-in states.
 
-Until 09.11.2026 the Default state only moved the switch: before an answer every group counted as accepted except Consent Mode's, whatever the merchant saved.
+Until 09.11.2026 the Default state only moved the switch: before an answer every group counted as accepted except Consent Mode's, whatever the merchant saved. The Storefront API, which headless storefronts read, counts the saved Default state the same way since 10.11.2026 ([[headless-analytics-consent]]).
 
 ### 180-day lifetime
 
 Every answer — Accept, Save settings or Reject — is written for **180 days** at the site root, `SameSite=Lax`, on the host it was given on (until 06.11.2026: 365 days). After that, or when the visitor clears cookies, the bar or wall shows again. Any answer dismisses it ([[gdpr-consent-persistence]]).
 
-This is the platform's own storefront. A Nitrogen (headless) storefront that uses Nitrogen's own consent helpers writes the same cookie for **365 days** (package 2.4.4, current on 2026-11-17), and the platform reads it the same way whichever storefront wrote it ([[headless-analytics-consent]]).
+This is the platform's own storefront. A Nitrogen (headless) storefront that uses Nitrogen's own consent helpers writes the same cookie for **365 days** (package 2.4.4, current on 2026-11-17), and the platform reads it the same way whichever storefront wrote it ([[headless-analytics-consent]]). The [[checkout-v2|new checkout]] shows the store's banner, reads and writes this same cookie, and writes it for **365 days** ([[checkout-v2-tracking]]).
 
 ## Business rules
 
@@ -83,6 +83,7 @@ The cookie-groups list is cached as `gdpr.cookie_groups_v2` with a 20-minute TTL
 - [[apps-gdpr-cookies-bar-wall]] — the buttons that store an answer.
 - [[apps-gdpr-cookies-platform-cookies]] — the storefront's own cookies.
 - [[apps-gdpr-acceptance]] — the log of policy acceptances (cookie answers are not logged).
+- [[checkout-v2-tracking]] — the banner and pixels in the new checkout.
 
 ## Open questions
 

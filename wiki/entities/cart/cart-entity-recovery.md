@@ -4,7 +4,7 @@ nav_path: "Entity → Cart → Recovery markers"
 aliases: ["Cart recovery markers", "Recovery channel", "Restore-link token", "Cart source", "Recovered order attribution", "Guest cart recovery", "Send restore link quota", "Възстановяване на количка"]
 tags: [entity, orders, cart, recovery, marketing, consent]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -30,19 +30,19 @@ This page covers the Cart entity **from the recovery angle** — the per-cart fi
 
 | Field | What it stores | Notes |
 |-------|----------------|-------|
-| **`date_sent`** | Timestamp the recovery email was sent | NULL until the automated recovery flow sends the restore-link email; set once and used to prevent duplicate automated reminders. The bulk **Send restore link** on [[orders-abandoned]] does NOT respect this — it can re-send. |
+| **`date_sent`** | Timestamp the recovery email was sent | NULL until the automated recovery flow sends the restore-link email; set once and used to prevent duplicate automated reminders. The bulk **Send restore link** on [[orders-abandoned]] skips carts that already have it, so it never re-sends; only the per-cart send re-sends ([[abandoned-cart-bulk-send]]). |
 | **`abandoned_message_sent`** | Boolean | Marker that the recovery flow already attempted to reach this cart. |
 | **Recovery channel** (`source`) | `email` or `messenger` | Set when the recovery email is sent — drives `restore_source` on the resulting recovered Order. |
 | **Restore-link token** | Unique URL token | Embedded in the recovery message URL so any recipient with the link can restore the cart into a fresh checkout session. |
 
-### Guest carts have no customer profile but can still be recovered
+### A guest who entered an email has a customer record
 
-A guest cart whose customer typed an email at the checkout email step (without registering) IS recoverable — provided the email belongs to a [[subscriber|Subscriber]] with Email-channel marketing consent. The platform identifies the cart by email and sends the restore-link email. See [[abandoned-cart-recovery]] for the seven eligibility checks.
+When a guest types an email at checkout, the cart is tied at once to a Guests-group customer record of that email, so the cart is recoverable like a signed-in customer's. See [[abandoned-cart-eligibility]] for the seven checks.
 
-### Consent is checked for guest carts only
+### Consent is checked for subscriber-only carts
 
-- **Registered customer's cart** — no consent check: the reminder goes to the account's email whatever the customer's marketing flag.
-- **Guest cart** — the matched [[subscriber|Subscriber]] needs an Email-channel address with `marketing` consent, not unsubscribed or bounced, and verified unless the Email channel sends to unverified subscribers.
+- **Cart with a customer record** (signed in, or a guest who entered an email at checkout) — no consent check: the reminder goes to that email whatever the marketing flag.
+- **Subscriber-only cart** (no customer record, known through a newsletter form or popup) — the [[subscriber|Subscriber]] needs an Email-channel address with `marketing` consent, not unsubscribed or bounced, and verified unless the Email channel sends to unverified subscribers.
 
 See [[abandoned-cart-eligibility]] and [[subscriber-vs-customer]].
 

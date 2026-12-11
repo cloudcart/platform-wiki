@@ -7,7 +7,7 @@ aliases: ["Invoices", "Invoice list", "All invoices", "Cross-order invoices", "�
 tags: [orders, invoices, list, accounting]
 plan_gates: ["invoices"]
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 7
 ---
 # Invoices (cross-order list)
@@ -30,7 +30,7 @@ Route: `/admin/invoices`. Method: GET (initial render) / POST (AJAX grid load).
 
 - **Scan invoice-generating orders** in a sortable table, open any order, and download a single invoice (or credit-note) PDF per row — see [[orders-invoices-list-table]].
 - **Filter** — in the **filter panel** (the filter row), not a top-of-page picker — by **date** (order placement date), **customer**, or **credit-note** presence, plus an **order / invoice number** search box — see [[orders-invoices-list-filters]].
-- **Download** the invoices as a PDF bundle, or **Export** them as a CSV register — both run asynchronously and are 2FA-gated. **Current limitation:** these buttons cover **all** invoiced orders — the applied filter scopes the on-screen list but is **not** applied to the download / export — see [[orders-invoices-list-bulk]].
+- **Download** the invoices as a PDF bundle, or **Export** them as a CSV register — both run asynchronously and are 2FA-gated. Both cover the invoices the applied filter shows — see [[orders-invoices-list-bulk]].
 - **Verify with a one-time code** before any bulk action runs (when 2FA is active) — see [[orders-invoices-list-verification]].
 
 The merchant CANNOT generate, edit, re-issue, or void an invoice here, and cannot filter by status — those are per-order actions on [[orders-details]] / [[orders-invoice]], or live on the [[orders]] list.
@@ -40,14 +40,14 @@ The merchant CANNOT generate, edit, re-issue, or void an invoice here, and canno
 - [[orders-invoices-list-table]] — the six list columns, default sort, and the per-row invoice + credit-note download buttons.
 - [[orders-invoices-list-filters]] — the filter panel (date / credit-note / customer) + the order/invoice-number search box, and the fact the **date filter is by order placement date** (no invoice-issue-date filter).
 - [[orders-invoices-list-verification]] — the shared 2FA modal that guards the three bulk actions; when it appears and its three outcomes.
-- [[orders-invoices-list-bulk]] — the **Download** / **Export** header buttons, the async threshold + chunking, and the scope behaviour (they currently cover all invoiced orders regardless of the applied filter).
+- [[orders-invoices-list-bulk]] — the **Download** / **Export** header buttons, the async threshold + chunking, and the scope behaviour (they follow the applied filter; no row selection).
 
 ## Settings & fields
 
 The detailed field tables (columns, sortable keys, filter operators, async chunk limits) live on the aspect pages. Hub-level controls:
 
 - **Page gate** — the whole page is gated on the store's `invoicing` setting (see Business rules) AND the `invoices` plan feature (see Plan gates).
-- **Header** — two buttons, **Download** (PDF bundle) and **Export** (CSV). There is **NO** date-range picker in the header — the date and other filters live in the **filter panel** ([[orders-invoices-list-filters]]). **These buttons currently download / export ALL invoiced orders regardless of the applied filter** (the filter scopes only the on-screen list) — detail on [[orders-invoices-list-bulk]].
+- **Header** — two buttons, **Download** (PDF bundle) and **Export** (CSV). There is **NO** date-range picker in the header — the date and other filters live in the **filter panel** ([[orders-invoices-list-filters]]). Both buttons download / export the invoices the applied filter shows — detail on [[orders-invoices-list-bulk]].
 
 ### Empty state
 

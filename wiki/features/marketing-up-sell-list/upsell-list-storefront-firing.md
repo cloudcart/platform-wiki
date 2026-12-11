@@ -7,7 +7,7 @@ aliases: ["UpSell popup firing", "UpSell in-stock gate", "UpSell already-in-cart
 tags: [marketing, upsell, storefront, counters, popup]
 plan_gates: ["upsells"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-11-18
 source_count: 4
 ---
 
@@ -40,6 +40,12 @@ The storefront's UpSell proposal query chains an `inStockOfferCheck` — the pop
 ### The popup is also blocked when the offer variant is already in the cart
 
 The storefront filters out UpSell offers whose `offer_variant_id` is already present in the customer's current cart (`whereNotIn('offer_variant_id', $cartInstance->items->pluck('variant_id'))`). There is no point offering "upgrade to X" if X is already in the cart.
+
+### One up-sell per add, checked before the add
+
+The up-sell check runs when the shopper adds the trigger variant, before anything is added; it runs only while the Up/Cross-Sell app is installed. When several active up-sells match the same variant, the classic storefront shows one of them, the first the database returns (there is no ordering rule); the Storefront API shows none in that case ([[headless-offers]]). Trigger and offered products must be active, published, and not wallet top-ups or gift cards.
+
+With **Show the offer only if the selected product from customer is out of stock** on, the offer fires only when the trigger variant is out of stock: quantity tracked, quantity 0, and not sold beyond stock. It then offers the alternative in place of the unavailable product. The offer's **Sandbox** switch is not checked by the storefront ([[marketing-up-sell-diagram]]).
 
 ### The view counter increments on EVERY render, including same-customer repeats
 

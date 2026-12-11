@@ -7,7 +7,7 @@ aliases: ["Nitrogen deployments", "Deployment history", "Deployment status", "No
 tags: [nitrogen, deployments, staff-permission]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-05
+updated: 2026-12-11
 source_count: 3
 ---
 # Deployments
@@ -44,7 +44,7 @@ Columns **Deployment** (with the **Current** badge on the live one), **Status**,
 ### Details
 
 - Header: the commit message, the start date, *Deployment #{id}*, and **Current** when it is the live one.
-- **Deployment** card: **Status**, **Environment**, **Deployment URL** with a copy button.
+- **Deployment** card: **Status**, **Environment** (a badge: **Production**, **Preview**, or **All** when the deploy names no environment), **Deployment URL** with a copy button.
 - **Build details** card: **Source** (the short commit with a link, and the branch; or *"Deployed from the command line"*), **Workflow** (**View on GitHub**), **Duration**.
 
 ### Statuses
@@ -53,7 +53,7 @@ Columns **Deployment** (with the **Current** badge on the live one), **Status**,
 |---|---|
 | **Pending** | Waiting to start. |
 | **Building** | GitHub Actions is building it. |
-| **Deploying** | Uploaded; a first deploy waits for its address to answer. |
+| **Deploying** | Being uploaded to Nova. |
 | **Live** | Serving visitors. |
 | **Failed** | The build or the upload failed. |
 | **Cancelled** | Cancelled before it finished. |
@@ -64,8 +64,8 @@ Columns **Deployment** (with the **Current** badge on the live one), **Status**,
 
 A deploy has one row in the history, updated as it moves on:
 
-- A deploy uploaded where the environment already served one is **Live** at once, since the upload replaces the worker.
-- A first deploy stays **Deploying** until the status check sees its address answer, and then that same row turns **Live**. The address can take a few minutes.
+- A deploy whose upload succeeds is **Live** at once, the first one too.
+- The status check reads the runs of the storefront's deploy workflow on its default branch (`nova-deploy.yml`), not other workflows of the repository.
 - A failure report from GitHub takes the row of its commit when there is one.
 
 ### Commit and branch come from the push
@@ -75,6 +75,14 @@ A deploy records the commit and the branch that the push or the CLI sent, not wh
 ### Only production
 
 Only production is served, so every deploy that shows as live is the storefront's production. See [[headless-nova-platform]].
+
+### Returning to an earlier version
+
+Every deploy is a new build of the code it is given; there is no rollback to an earlier row of the history. To put an earlier version live, deploy that code again: push a commit that reverts the change (the push deploys it), or run `cloudcart nitrogen deploy` from a checkout of the earlier commit. The new deploy gets its own row and becomes **Current**.
+
+### Runtime logs
+
+The admin shows build logs (on GitHub) and the deploy status, not the running storefront's requests or errors, and the `cloudcart nitrogen` commands have no logs command. To see a server error, run the same build locally with `cloudcart nitrogen preview --build` (or `cloudcart nitrogen dev`), where the errors print in the terminal. See [[headless-deployment-methods]].
 
 ### The Nitrogen Storefronts permission is required
 

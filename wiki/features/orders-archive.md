@@ -7,7 +7,7 @@ aliases: ["Archive order", "Unarchive order", "Bulk archive", "Bulk unarchive", 
 tags: [orders, archive, list-management, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-10-21
+updated: 2026-12-11
 source_count: 7
 ---
 # Order archive (toggle + bulk)
@@ -34,7 +34,7 @@ Route: `admin.orders.archive.toggle` (GET) — toggles archive / unarchive based
 ### Bulk (from list)
 From the [[orders]] list → multi-select rows → bulk action **Archive** OR **Unarchive** → confirmation → applies to all selected.
 
-Route: `admin.orders.archive-bulk` (POST). A single URL parameter flips direction: `/admin/orders/archive-bulk/yes` archives, `/admin/orders/archive-bulk/no` unarchives. Selected order IDs are passed in the POST body.
+Route: `admin.orders.archive-bulk` (POST); `/admin/orders/archive-bulk/yes` archives, `/admin/orders/archive-bulk/no` unarchives.
 
 ## What the merchant can do here
 
@@ -45,7 +45,7 @@ Route: `admin.orders.archive-bulk` (POST). A single URL parameter flips directio
 | Not archived | **Archive** | Order moves to archive; label flips to **Unarchive**. |
 | Archived | **Unarchive** | Order returns to active list; label flips to **Archive**. |
 
-Click → AJAX call → toast confirms → dropdown label updates in place (the response returns `archived: true/false` plus the new `replace` label text, so no page reload is needed) and the order wrapper picks up an "archived" CSS class as a visual indicator.
+A toast confirms and the label updates in place, without a page reload.
 
 ### Bulk archive / unarchive
 
@@ -74,7 +74,7 @@ The order has a `date_archived` timestamp column — the **only** field the arch
 - `null` → not archived (active).
 - timestamp → archived at that time.
 
-Archive sets it to the current time; unarchive clears it back to `null`. The 3-dot dropdown and the list's **Archived** filter both read this field to determine state. No products, payments, fulfilment, or stock are touched.
+Archive sets it to the current time; unarchive clears it. The 3-dot dropdown and the list's **Archived** filter both read it.
 
 ## Business rules
 
@@ -82,17 +82,17 @@ Archive sets it to the current time; unarchive clears it back to `null`. The 3-d
 Archiving does NOT delete, anonymise, or change order data. Line items, customer association, payments, shipping records, invoice numbers, credit notes, and the history timeline are all kept. It is purely a visibility / list-membership flag, fully reversible by unarchiving.
 
 ### Restricted to completed / cancelled (verified)
-The action throws *"Only completed orders can be archived."* for any status other than `completed` or `cancelled`. (The message is misleading — `cancelled` is allowed too.) Active orders stay visible because the merchant still has work to do on them. **Draft orders are exempt** — an order with the `is_draft` flag can be archived in any state (`pending`, `paid`, etc.), so a long-lived quote/draft can be hidden and unarchived later when ready to convert.
+The action throws *"Only completed orders can be archived."* for any status other than `completed` or `cancelled`. (The message is misleading — `cancelled` is allowed too.) Active orders stay visible because the merchant still has work to do on them. **Draft orders are exempt** — an order with the `is_draft` flag can be archived in any state (`pending`, `paid`, etc.), so a long-lived quote/draft can be hidden and unarchived later when ready to convert. A draft's own page has no toolbar and so no Archive option: a draft is archived by ticking its row on the [[orders]] list and choosing bulk **Archive**.
 
 **Unarchiving is unconditional** — any archived order can be restored regardless of its status.
 
 ### Archive locks status changes (verified)
-Once archived, an order is frozen against status changes. Attempting a transition returns *"Cannot change the status of archived order. Unarchive first."* This is the platform's mechanism for preventing accidental edits on "closed" orders. Archived orders also block discount edits (see [[orders-discount-add]]) and customer edits (see [[orders-customer-change]]).
+Once archived, an order is frozen against status changes. Attempting a transition returns *"Cannot change the status of archived order. Unarchive first."* Archived orders also block discount edits (see [[orders-discount-add]]) and customer edits (see [[orders-customer-change]]).
 
 ### Bulk is all-or-nothing (verified)
 The whole bulk run is wrapped in a **single** database transaction. The first order failing the `completed` / `cancelled` gate (e.g. a `pending` order in the selection) throws and the **entire batch rolls back** — NONE are archived, including the ones that would have qualified, and the merchant sees only the *"Only completed orders can be archived."* error with no indication of which row caused it.
 
-Practical workflow: filter the list to `completed` / `cancelled` (or **Archived = No** plus a status filter) BEFORE selecting, so the selection cannot contain an ineligible order. **Unarchive** is unrestricted and cannot fail this way.
+Filtering the list to `completed` / `cancelled` before selecting keeps ineligible orders out of the selection. **Unarchive** is unrestricted and cannot fail this way.
 
 The Admin GraphQL API ([[settings-pat-tokens]]) works differently: its `ordersBulkArchive` operation runs as a background task and handles each order on its own, so ineligible orders (the same completed / cancelled / draft rule) are skipped and listed in the result while the rest are archived.
 
@@ -104,7 +104,7 @@ Re-archiving an already-archived order (or re-unarchiving an active one — e.g.
 - Order disappears from / reappears in the default [[orders]] list.
 - An archive/unarchive event IS recorded in [[orders-history]], showing the acting admin and timestamp.
 - NO `order.updated` webhook fires (see [[settings-hooks]]).
-- NO customer notification — archive is a purely internal, merchant-side bookkeeping action, invisible to external systems and customers.
+- NO customer notification.
 
 ### Permission
 Standard orders permission scope.

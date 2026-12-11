@@ -5,7 +5,7 @@ aliases: ["Order status change pipeline", "Stage 2 status transitions", "11 stat
 tags: [orders, lifecycle, status, side-effects, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 5
 ---
 
@@ -78,7 +78,7 @@ A merchant who uses a custom status to "mark cancelled" instead of the platform'
 - [[settings-hooks]] — webhook subscription + delivery log.
 - [[settings-admin-notifications]] — low-stock / out-of-stock admin email gating.
 - [[orders-notify-customer]] — `notify_customer` flag gating customer emails.
-- [[marketing-omnichannel-mails-list]] — the single status-change email template + the store-wide kill switch.
+- [[marketing-omnichannel-mails-list]] — the single status-change email template and its active flag.
 - [[orders-returns-lifecycle]] — the auto-created system return and the reversal lock.
 - [[inventory-decrement-timing]] — the `paid` vs `pending` decrement setting.
 - [[products-change-log]] — per-product audit trail; each Stage 2 stock movement writes here.

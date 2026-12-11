@@ -7,7 +7,7 @@ aliases: ["Campaign message validation", "Channel message validators", "Per-chan
 tags: [marketing, campaigns, message, template, validation]
 plan_gates: ["campaigns"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -25,7 +25,7 @@ Validation errors surface inline on the editor (the Email scratch modal, and the
 
 ## What the merchant can do here
 
-The merchant fixes validation errors inline: they read the per-field error message (verbatim strings tabled below), correct the offending field, and re-click **Save** (or **Send example email** for demos). The editor doesn't auto-correct; the merchant must change the body to satisfy each rule. A `{$dynamic_discount_code}` error needs the triggered-products block plus a discount type, value and max uses, which today's editor has no fields for (verify).
+The merchant fixes validation errors inline: they read the per-field error message (verbatim strings tabled below), correct the offending field, and re-click **Save** (or **Send example email** for demos). The editor doesn't auto-correct; the merchant must change the body to satisfy each rule. A `{$dynamic_discount_code}` message also needs a discount type, value and max uses, which the campaign editor has no fields for, so such a message cannot be saved (*"Field is required"*); see [[message-template-merge-tags]].
 
 ## Settings & fields
 

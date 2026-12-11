@@ -5,7 +5,7 @@ aliases: ["Customer group targeting", "Customer groups", "Group-based differenti
 tags: [customers, groups, b2b, pricing, discounts, cart-rules, segmentation, concepts]
 plan_gates: ["customer_groups"]
 created: 2026-06-14
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -28,8 +28,9 @@ Not covered: the B2B store model end-to-end ([[b2b-wholesale]]); discount stacki
 1. **Differentiated pricing → group-targeted discounts.** The CloudCart pattern for *"Wholesale = 30% off everything"* is a [[discount]] of type `percent` with a `customer_group_ids` filter, not a price field on the group. Regular discounts, [[marketing-discounts-code-pro|Code PRO]] codes, and **free-shipping** discounts all accept a group filter. At checkout the discount query keeps only discounts whose group filter is empty (all customers) or matches the buyer's group.
 2. **Group-conditioned cart discounts → [[apps-cart-rules|Cart Rules]].** A Cart Rule with a **customer-group condition** applies its discount (amount, percent or free shipping) only to the selected groups. Its only action is a discount: it adds no fee or gift.
 3. **No payment / shipping show-hide per group.** Providers and shipping methods carry no group field and nothing filters them by group, so *"invoice payment only for B2B"* cannot be set natively. Methods can be restricted per product category only ([[products-categories-cart-restrictions]]).
-4. **Targeted marketing → segments + campaigns.** A [[marketing-segments|segment]] can use *Customer group = X* as a condition, and campaigns send to that segment — the durable way to reach "all VIPs".
-5. **Cohort analytics + admin filtering.** Reports filter by group for cohort comparison (see [[reports-customers]]); the [[customers]] AND [[orders]] lists can both be filtered by customer group; and the order webhook payload carries the customer's `group_id`.
+4. **Same catalogue for every group.** Products and categories carry no customer-group field, so no product or category can be hidden from a group or kept out of its cart. [[apps-private-store|Private Store]] closes the whole catalogue to visitors who are not signed in, whatever their group.
+5. **Targeted marketing → segments + campaigns.** A [[marketing-segments|segment]] can use *Customer group = X* as a condition, and campaigns send to that segment — the durable way to reach "all VIPs".
+6. **Cohort analytics + admin filtering.** Reports filter by group for cohort comparison (see [[reports-customers]]); the [[customers]] AND [[orders]] lists can both be filtered by customer group; and the order webhook payload carries the customer's `group_id`.
 
 ## Contrasts
 
@@ -39,7 +40,7 @@ Not covered: the B2B store model end-to-end ([[b2b-wholesale]]); discount stacki
 
 ## Where it applies
 
-- **Assignment** — new registered customers default to **Default** (id 1); guest checkouts fall into **Guests** (id 2); the merchant moves customers per-customer ([[customers-details]]) or in bulk (*Set group* on [[customers]]). See [[customer-group-system-groups]].
+- **Assignment** — new registered customers default to **Default** (id 1); guest checkouts fall into **Guests** (id 2); the merchant moves customers per-customer ([[customers-details]]) or in bulk (*Change customer's group* on [[customers]]). See [[customer-group-system-groups]].
 - **Configuration** — the group filter on [[marketing-discounts]] / Code PRO; the customer-group condition on [[apps-cart-rules]]; the group condition on [[marketing-segments]].
 - **Evaluation** — at checkout ([[checkout-flow]]) the buyer's group decides which discounts apply and which Cart Rules fire. The storefront **search index is group-aware**: it pre-computes per-group discounted prices and per-group smart-collection membership (merging each group's rows with the global / no-group defaults), and storefront pages are cached in a **separate bucket per group** for guests / crawlers (signed-in customers bypass the full-page cache and always render fresh — see [[storefront-arch-caching-invalidation]]) — so group-differentiated pricing stays both correct and fast. See also [[apps-listing-engine]].
 - **Snapshot** — the order freezes `customer_group_id` at order time. Moving a customer to a new group does **NOT** re-price or re-flag past orders — differentiation is only evaluated at the moment of each checkout. See [[customer-group-pricing-checkout]].

@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → Glovo → Settings → Additional Settings → API Version → ODR"
 route_name: apps.glovo.settings
 route_path: /admin/shipping/glovo/settings
-aliases: ["Glovo ODR", "ODR API", "Glovo On-Demand", "Glovo ClientID", "Glovo KeyID", "Glovo Scope", "Glovo ODR credentials", "Glovo ново API", "Преминаване към ODR", "Glovo не прие ODR", "Glovo connection details", "Status callback URL", "Callback secret", "Glovo outlet", "Glovo outlet ID", "Glovo price source", "Glovo live price", "Check Glovo delivery at checkout", "Pickup instructions for the courier", "Инструкции за вземане за куриера", "Glovo outlet not connected"]
+aliases: ["Glovo ODR", "ODR API", "Glovo On-Demand", "Glovo ClientID", "Glovo KeyID", "Glovo Scope", "Glovo ODR credentials", "Glovo ново API", "Преминаване към ODR", "Glovo не прие ODR", "Glovo connection details", "Status callback URL", "Callback secret", "Glovo price source", "Glovo live price", "Check Glovo delivery at checkout", "ODR (Glovo On-Demand, new)", "v2 (Legacy)"]
 tags: [apps, shipping, on-demand, glovo, credentials]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 9
 ---
 
@@ -17,7 +17,7 @@ source_count: 9
 
 ## Purpose
 
-**ODR (Glovo On-Demand, new)** is a third choice in the **API Version** setting, next to `v1 (Legacy)` and `v2 (New)`. A merchant switches to it once Glovo has migrated them and issued their ODR credentials. It uses **one set of credentials for the whole store**, instead of keys per location.
+**ODR (Glovo On-Demand, new)** is the default choice in the **API Version** setting; the only other choice is **v2 (Legacy)**, for stores Glovo has not migrated yet. A new install starts on ODR, and a store that still had the removed `v1` saved is treated as ODR. ODR uses **one set of credentials for the whole store**, instead of keys per location; a single location can have its own client ([[apps-glovo-odr-outlets]]).
 
 ## Where to find it
 
@@ -28,9 +28,10 @@ Sidebar → **Apps → Glovo → Settings**, **Additional Settings** box → **A
 - Hand Glovo everything it needs without staff: the public key, the status callback URL and the callback secret, from the **Glovo connection details** card.
 - Switch the store to ODR with the credentials Glovo issued.
 - Test on Glovo's stage environment, then go live by switching to **Production** and entering the production credentials.
-- Check each location's **Glovo outlet** on the **Stores** tab, enter an outlet ID Glovo gave, and write the pickup instructions couriers see.
+- Check each location's **Glovo outlet** on the **Stores** tab, pick or enter the outlet Glovo gave, and write the pickup instructions couriers see ([[apps-glovo-odr-outlets]]).
 - Choose whether checkout uses the store's price list or Glovo's live price, and whether checkout asks Glovo if it delivers to the address.
-- Go back to `v1` or `v2`. Waybills keep working on the API they were created on.
+- Let a Glovo delivery mark the order paid or completed ([[apps-glovo-odr-delivery-status]]).
+- Go back to **v2 (Legacy)**. Waybills keep working on the API they were created on.
 
 ## Settings & fields
 
@@ -43,6 +44,8 @@ Sidebar → **Apps → Glovo → Settings**, **Additional Settings** box → **A
 | **Glovo ODR environment** | `odr_test_mode` | Stage (test) (`1`) | Stage (test) or Production (`0`). |
 | **Glovo price source** | `odr_price_source` | **Your price list** | **Your price list** or **Glovo live price**. Help: *"Glovo live price uses the fee Glovo quotes for each address, and hides Glovo for addresses outside its delivery area. If Glovo does not answer, your price list is used, so keep it filled in."* |
 | **Check Glovo delivery at checkout** | `odr_checkout_check` | Off | Switch. Help: *"Asks Glovo whether it delivers to the customer's address. Glovo is hidden for addresses outside its delivery area, and the estimated delivery time is shown at checkout. It does not change the price."* |
+| **Mark the order as completed when Glovo delivers it** | `complete_on_delivery` | Off | Switch ([[apps-glovo-odr-delivery-status]]). |
+| **Mark cash on delivery orders as paid when Glovo delivers them** | `cod_paid_on_delivery` | Off | Switch, a paid service ([[apps-glovo-odr-delivery-status]]). |
 
 All other Additional Settings (cash on delivery, default weight, order execution, shipment type, vehicle type) work as on [[apps-glovo]].
 
@@ -56,32 +59,19 @@ With the ODR API selected, a **Glovo connection details** card below the setting
 | **Status callback URL** | The address Glovo sends delivery status changes to. One address for all stores; a copy button. |
 | **Callback secret** | The store's own secret for signing those calls, masked, with a copy button. Each store has its own, so a merchant never sees another store's. |
 
-### Per location: the Glovo outlet card
+### Per location: outlet and Glovo client
 
-In ODR mode, each location's **Location Details** modal on the **Stores** tab ([[apps-glovo]]) has a **Glovo outlet** card:
-
-| Element | Behaviour |
-|---|---|
-| Badge | **Connected** when the location has an outlet and Glovo accepted it, otherwise **Not connected**. |
-| **Glovo outlet ID** | *"Enter the outlet ID Glovo gave you for this shop."* Leave it empty when Glovo gave none: CloudCart then creates its own outlet. Up to 191 characters. |
-| *"Outlet in use: {id}"* | The outlet the location ships from, CloudCart's own or Glovo's. |
-| Red line | Glovo's reason for refusing the outlet. The same line shows on the location's row in the list. |
-| **Pickup instructions for the courier** | *"Floor, door and where to wait, for example: 2nd floor, door B, enter via the main door. Couriers see this on every order from this shop."* Up to 500 characters. |
+Each location's **Location Details** modal on the **Stores** tab has a **Glovo outlet** card (outlet list or ID, connection badge, pickup instructions) and a **Glovo client** card for a location with its own ClientID / KeyID: [[apps-glovo-odr-outlets]].
 
 ## Business rules
 
-### Outlets: Glovo needs one near every pickup point
+### Outlets
 
-Glovo ODR refuses an order whose pickup point has no Glovo outlet nearby (about 300 m). CloudCart keeps one for each **active** location:
-
-- It creates or updates the location's own outlet, with the location's name, address, map position and phone, when the ODR settings are saved, when an active location is edited, and when a location is switched on.
-- An outlet ID that Glovo gave and the merchant entered is used as it is. Glovo manages that outlet; CloudCart only checks that it exists.
-- When Glovo refuses an outlet, its reason shows on the location and the badge reads **Not connected**. Without an outlet ID, Glovo matches the pickup point to a nearby outlet of its own, if it has one.
-- Outlets belong to one Glovo client and one environment. After switching from **Stage (test)** to **Production**, or to new credentials, saving the settings creates them there.
+Glovo needs an outlet near every pickup point. CloudCart creates or checks one for each active location when the ODR settings are saved; the rules are on [[apps-glovo-odr-outlets]].
 
 ### Orders on ODR
 
-The checkout check and Glovo live price, what the courier is told, Glovo's status updates on the order (picked up, delivered, cancelled, returned) and the cancel messages are on [[apps-glovo-odr-orders]]. The status updates need the **Status callback URL** at Glovo.
+The checkout check and Glovo live price, what the courier is told and the cancel messages are on [[apps-glovo-odr-orders]]. Glovo's status updates on the order, the tracking link and the delivered-order switches are on [[apps-glovo-odr-delivery-status]]; they need the **Status callback URL** at Glovo.
 
 ### Saving checks the credentials first
 
@@ -92,11 +82,11 @@ Saving with ODR selected requests a token from Glovo against the selected enviro
 
 ### Credentials are per store
 
-One ODR client covers all locations. In ODR mode the **Stores** list shows the ClientID and a mask instead of each location's keys, and the "No credentials is entered" badge does not apply. Each location still needs its address, working hours and price list.
+One ODR client covers all locations, except a location given its own client ([[apps-glovo-odr-outlets]]). In ODR mode the **Stores** list shows the ClientID and a mask instead of each location's keys, and the "No credentials is entered" badge does not apply. Each location still needs its address, working hours and price list.
 
 ### Waybills follow the API they were created on
 
-Older waybills keep working after the switch to ODR, and ODR waybills keep working after going back. Cancelling and tracking use the API the waybill was booked on, not the store's current setting.
+Older waybills keep working after the switch to ODR, and ODR waybills keep working after going back. Cancelling and tracking use the API the waybill was booked on, not the store's current setting; a waybill booked on the old v1 is handled through v2.
 
 ### Pricing and phones
 
@@ -106,7 +96,7 @@ Older waybills keep working after the switch to ODR, and ODR waybills keep worki
 ## Related
 
 - [[apps-glovo]] — hub.
-- [[apps-glovo-odr-orders]] — checkout check, live price, courier notes, status updates and cancelling on ODR.
+- [[apps-glovo-odr-orders]] — checkout check, live price, courier notes and cancelling on ODR.
 - [[apps-stores]] — the locations Glovo dispatches from.
 - [[orders-shipping-waybill]] — the waybill flow.
 

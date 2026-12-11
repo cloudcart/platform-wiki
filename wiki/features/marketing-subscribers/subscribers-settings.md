@@ -7,7 +7,7 @@ aliases: ["Subscribers settings", "Subscriber RFM settings", "GDPR marketing set
 tags: [marketing, subscribers, settings, rfm, plan-cap]
 plan_gates: ["subscribers", "subscribers-rfm"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -41,7 +41,7 @@ The Settings modal (size `lg`) is grouped into 4 `CcCard`s:
 | Card title | Control | Settings key | Default | Validation |
 |---|---|---|---|---|
 | **GDPR marketing** | `CcSwitch` *"GDPR marketing"* with help block *"If a subscriber has accepted marketing and has not marked it when ordering (if it is not mandatory) to be marked as Does not accept marketing"* | `second_marketing` | `false` | Boolean. |
-| **Statuses** | `CcSelect` *"Revenue statuses"* (multi-select `mode=tags`) with help text *"Order statuses that will be considered for a turnover of orders made by a user"* | `revenue_statuses` | (store-dependent) | Required; valid status keys. |
+| **Statuses** | `CcSelect` *"Revenue statuses"* (multi-select `mode=tags`) with help text *"Order statuses that will be considered for a turnover of orders made by a user"* | `revenue_statuses` | Empty; while empty the platform uses `paid`, `completed`, `fulfilled`, `pending` | Required; valid status keys. |
 | **Bestsellers** | `CcInput` *"Bestseller interval"* (type=number, min=7, max=360, step=1) with help text *"Select an interval of days for best selling products in emails"* | `bestseller_period` | 7 | `required\|numeric\|int\|min:7\|max:360`. |
 | **RFM Analysis** | `CcInput` *"RFM interval (days)"* (type=number, min=30, max=3652, step=1; the field's limits now match what the save accepts, 30 to 3652 days) **only shown when the plan supports `subscribers-rfm`**; otherwise the card shows an upgrade message *"This feature is not enabled for your plan…"* + **Upgrade** button routing to `{name: 'plans'}` | `rfm_interval` | 90 | `required\|numeric\|int\|min:30\|max:3652`. |
 
@@ -58,37 +58,27 @@ A `CcCard`-titled list of plan features for the Subscribers domain. For each fea
 
 If no feature data is available, the modal shows *"No limits data available"*.
 
-### RFM bucket catalogue (17 buckets)
+### RFM Analysis card
 
-Every subscriber is automatically scored into one of 17 RFM buckets, recomputed at the `rfm_interval` (default 90 days, range 30–3652). The buckets, from highest to lowest value (per the platform code):
-
-Champ, Active Loyal, Active Loyal High-spender, New High-spender, Active Potential, New, Loyal High-spender, Loyal, Potential High-spender, Potential, Occasional High-spender, Occasional, Churned Loyal High-spender, Churned Loyal, Churned High-spender, Churned, *Without RFM Analysis*.
-
-These bucket names appear in the `subscriber.rfm` segment condition (*"is with RFM rang:rfm"* / *"is not with RFM rang:rfm"*) and in the merchant-facing RFM filter labelled "RFM Analysis." See [[marketing-segments]].
+The RFM interval is the lookback window for the 17 RFM buckets. Which orders count, how the scores are set, the 12-hour recompute and the plan gate are on [[subscribers-rfm]].
 
 ## Business rules
 
 ### "Second marketing" — the GDPR checkout rule
 
-When `second_marketing = true`: if a subscriber initially accepted marketing on signup but did NOT re-confirm at checkout (when marketing is optional), the system flips them to "Does not accept marketing." This catches the case where the customer's intent changed between signup and purchase. The default is `false` (off).
+The default is `false` (off). The switch applies to the marketing notice a checkout form raises for the order's customer: with it on, a "does not accept marketing" notice is copied to the linked subscribers' channels; with it off, only a "yes" notice is. A ticked box records the opt-in whether the switch is on or off. An unticked checkout marketing box or GDPR marketing policy is not sent with the order and raises no notice, and a change saved to the Customer flag itself is copied to the channels whatever the switch says ([[subscriber-vs-customer-consent]]).
 
 ### Revenue statuses drive subscriber turnover
 
-The `revenue_statuses` multi-select picks which order statuses count toward `subscriber.totalIncome` / `subscriber.totalOrdersCount`. Stores that count refunded orders as revenue would include `refunded` here; most stores exclude it. The setting also drives the per-subscriber stats shown on the [[subscribers-detail-modal]].
+The `revenue_statuses` multi-select picks which order statuses count toward `subscriber.totalIncome` / `subscriber.totalOrdersCount` and the per-subscriber stats on the [[subscribers-detail-modal]]. The same setting decides what counts as revenue in campaign statistics ([[campaigns-stats-full-revenue-statuses]]), on the Marketing dashboard and in the amount per bucket of the RFM heatmap. While it is empty, the platform counts `paid`, `completed`, `fulfilled` and `pending` orders.
 
 ### Bestseller period drives email templates only
 
-The **bestseller period** (default 7 days, range 7–360) controls a separate lookback used in email templates to compute "current bestsellers" — it does NOT affect the storefront's own bestsellers module. Merchants who want a different bestseller definition for newsletters than for storefront use this setting.
+The **bestseller period** (default 7 days, range 7–360) is the lookback for the products ranked by quantity sold in emails: the `{$best_sellers}` variable of store emails (four products, see [[omnichannel-mails-variables]]) and the best-sellers product block of campaign emails. It does not affect the storefront's own bestsellers module.
 
-### RFM recompute cadence — 12-hour single-flighted
+### Raising the subscriber cap
 
-The `subscribers_rfm` job runs every **43,200 seconds (12 hours)** as a single-flighted background sweep. It uses the merchant's configured `rfm_interval` (default 90 days) as the lookback. The recompute results are written to `SubscriberRfm` and surfaced under the `subscriber.rfm` segment condition.
-
-**There is no on-demand "recalculate now" button** — the merchant waits up to 12 hours after changing the interval, or relies on the per-event re-evaluation that happens when an order completes for a single subscriber.
-
-### RFM is plan-gated
-
-The RFM Analysis card only renders its input field when the plan supports the `subscribers-rfm` feature. Otherwise the card shows an upgrade message + Upgrade button routing to `{name: 'plans'}` — the merchant cannot edit the `rfm_interval` setting until the plan is upgraded.
+The numeric `subscribers` cap is the plan's value plus the units of every subscribers feature pack the store holds. Both routes raise it: a plan with a higher limit, or a feature pack bought with the **Upgrade** button in the Limits modal (or the **Buy package** button of [[segments-editor-plan-gates]]). A pack's units count while the pack is paid; a Canceled pack counts until its next billing date. The cut-off that segments and campaigns use follows on the next 10-minute recompute ([[subscribers-lifecycle]]). RFM access (`subscribers-rfm`) is a plan feature, not extended by packs.
 
 ### Statistics & background sweeps
 
@@ -100,6 +90,7 @@ In addition to RFM, several background jobs maintain subscriber-related stats:
 - `clear_subscriber_view_event` — every 12 hours, single-flighted. Cleans up stale view events.
 - `merge_subscribers` — every 24 hours, single-flighted. Background duplicate-merge sweep (separate from the user-triggered merge — see [[subscribers-channels]]).
 - `get_set_max_id_for_subscriber` — every 10 minutes, single-flighted. Computes the plan-cap `subscribers.max_id` — see [[subscribers-lifecycle]] for the chronological-cap rule.
+- `subscribers_rfm` — every 12 hours. RFM recompute, see [[subscribers-rfm]].
 
 See [[background-queue-inventory]] for the full process catalogue.
 
@@ -108,7 +99,8 @@ See [[background-queue-inventory]] for the full process catalogue.
 - [[marketing-subscribers]] — hub.
 - [[subscribers-list-view]] — page header that opens the Settings + Limits modals.
 - [[subscribers-lifecycle]] — plan-cap rule (`subscribers.max_id`) that the Limits modal surfaces.
-- [[subscribers-detail-modal]] — RFM badge in the header reflects this aspect's cadence.
+- [[subscribers-rfm]] — how the RFM buckets are computed.
+- [[subscribers-detail-modal]] — RFM badge in the header.
 - [[marketing-segments]] — `subscriber.rfm` + revenue-based segment conditions consume these settings.
 - [[settings-statuses]] — the order-status taxonomy `revenue_statuses` is picked from.
 - [[background-queue-inventory]] — all the background sweeps listed above.

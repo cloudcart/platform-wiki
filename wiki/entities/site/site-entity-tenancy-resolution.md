@@ -4,7 +4,7 @@ nav_path: "Entity → Site → Tenancy & resolution"
 aliases: ["Site tenancy", "Multi-tenancy", "Hostname resolution", "Site resolution", "One Site per request", "Site ID integration anchor", "Multilang sister sites", "Sister Site", "Multi-storefront", "Tenant resolution", "Резолюция на магазин по домейн"]
 tags: [multistore, tenancy, entity, core, resolution]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -28,7 +28,7 @@ This aspect covers **how a request becomes "this Site"** — the multi-tenancy m
 
 ### One Site per Account (typically)
 
-Standard CloudCart accounts own exactly one Site — one shop, one URL, one set of products. The platform supports **multi-storefront** mode where a single account can host multiple storefronts (each appearing as its own Site to the request resolver). For the typical merchant the simplification *Site = Account = Business* holds. The owning-Account relationship and the "a Site is not movable/shared between accounts" rules are on [[site-entity-relationships]].
+An account can own several Sites, each with its own URL, data and plan; most merchants run one, for whom *Site = Business* holds. Each Site appears to the request resolver on its own. Inside a store's admin, the only action that creates another Site is the [[apps-multilang]] wizard's **+ Add language site** (below); an independent store, a separate test store included, is created outside the store's admin, on the CloudCart account side. Every store starts in its own test environment ([[site-entity-test-environment]]). The owning-Account relationship and the "a Site is not movable/shared between accounts" rules are on [[site-entity-relationships]].
 
 ### Hostname resolution determines the Site
 
@@ -42,7 +42,7 @@ Every Webhook delivery carries the Site ID context (so the receiver knows which 
 
 The [[apps-multilang]] multilang feature creates **one Site per language** (a separate Site for the EN storefront vs the BG storefront vs the DE storefront, all under one Account). Each sister Site has its own Site ID, its own primary Domain, its own settings, and its own data tables — they are NOT views on a shared dataset. The multilang sync mechanism translates / copies content between them on the merchant's schedule.
 
-**Each sister Site is billed independently.** One Account can own multiple Sites (the multilang setup), but each Site has its own active [[plan|Plan]] subscription, its own subscription cycle, its own invoices. Backups are also per-Site — backing up Site A does NOT back up Site B (see [[site-entity-maintenance-data]]).
+**Each sister Site is billed independently.** Sister Sites are Sites of the same Account, and each has its own active [[plan|Plan]] subscription, its own subscription cycle, its own invoices. Backups are also per-Site — backing up Site A does NOT back up Site B (see [[site-entity-maintenance-data]]).
 
 Because each sister Site resolves from its own primary Domain, hostname resolution naturally routes a customer to the correct language Site — there is no per-request language switch on a shared tenant; the language *is* the Site.
 

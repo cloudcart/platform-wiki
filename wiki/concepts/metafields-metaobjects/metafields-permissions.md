@@ -5,7 +5,7 @@ aliases: ["Metafield permissions", "Metaobject permissions", "Who can edit metaf
 tags: [metafields, metaobjects, custom-data, permissions, security, storefront-api, concepts]
 plan_gates: []
 created: 2026-10-20
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -65,7 +65,7 @@ Set on each definition, and read the same way by every Nitrogen storefront ([[he
 
 ## Contrasts
 
-- **Storefront access vs storefront token scopes**: a Nitrogen storefront's token scopes ([[headless-storefront-api]]) decide which parts of the API it may call. Whether a given metafield or entry is visible is decided by its definition. Two storefronts of the same store see the same metafields.
+- **Storefront access vs storefront token scopes**: a Nitrogen storefront's token scopes ([[headless-storefront-api-scopes]]) decide which parts of the API it may call; metafields and metaobjects need `read_metaobjects`. Whether a given metafield or entry is visible is decided by its definition. Two storefronts of the same store see the same metafields.
 - **Customer account access vs customer custom fields**: custom fields ([[customers-custom-fields]]) are filled in and changed by the shopper. Customer metafields are written by the store and, at most, read by the shopper.
 - **Definitions permission vs Settings as a whole**: Settings → Metafields and metaobjects can be granted alone, without the rest of Settings.
 

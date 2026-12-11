@@ -7,7 +7,7 @@ aliases: ["Theme typography", "Theme fonts", "Google Fonts", "Font family picker
 tags: [design, theme, customization, fonts, typography, google-fonts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -23,7 +23,7 @@ The **Typography** sub-tab is where the merchant changes every named **font vari
 
 `/admin/builder?typography` — the deep-link auto-opens the Typography sub-tab.
 
-Otherwise: open `/admin/builder` (sidebar → **Design** → **Colors and typography**) and click the **Typography** sub-tab in the sidebar.
+Otherwise: open `/admin/builder` (sidebar → **Design** → **Colors and Fonts**) and click the **Typography** sub-tab in the sidebar.
 
 The sub-tab link is rendered **only** if the active theme exposes at least one variable of `type: font-family` / `font-style` / `font-weight` / `font-size`. Themes that ship only a colour palette do not render this sub-tab.
 
@@ -35,8 +35,6 @@ The sub-tab link is rendered **only** if the active theme exposes at least one v
 - **Pick a font weight** — `100` (Thin) / `200` (Extra Light) / `300` (Light) / `400` (Regular) / `500` (Medium) / `600` (Semi Bold) / `700` (Bold) / `800` (Extra Bold) / `900` (Black) — filtered to the weights the chosen family supports.
 - **Pick a font size** — a dropdown from `10px` to `72px` in 1px increments.
 - **Save the typography** via the bottom-right **Save theme** button (saves all sub-tabs at once — see [[design-theme-editor-save-reset]]).
-- **NOT upload a custom font.** Only Google Fonts from the platform's curated catalogue are selectable. Self-hosted webfonts require [[design-custom-assets]] (paste a `@font-face` rule + the font file).
-- **NOT pick from outside the curated catalogue.** A merchant who wants e.g. Adobe Fonts must again use [[design-custom-assets]].
 
 ## Settings & fields
 
@@ -61,6 +59,8 @@ A typical CloudCart theme declares font variables across these groups (group key
 | `font-titles` | `font-family-titles`, `font-size-heading-1` through `font-size-heading-6` |
 | `font-buttons` | `font-family-buttons`, `font-size-buttons` |
 | `font-product-list` | `font-family-product-list-title`, `font-size-product-list-title` |
+
+No catalogue theme declares a font variable for the menu or the promo bar: those texts take their size from the Main group (on Motivation the promo bar is 2 px larger, dropdown entries 1 px smaller; see [[design-theme-editor-motivation]]). Main also styles body text, product descriptions included; inline styles inside a description's own HTML take precedence over it. About a quarter of the catalogue themes declare no font variables at all, and show no Typography sub-tab.
 
 ### Font-weight value → label map
 
@@ -110,7 +110,7 @@ The picker filters the style + weight dropdowns to whatever the chosen family su
 
 ### Sub-tab visibility is type-driven
 
-The Typography sub-tab renders only if the active theme declares at least one `font-family` / `font-style` / `font-weight` / `font-size` variable. A theme that ships only colour and image variables hides the sub-tab entirely. See [[design-theme-editor-variables]] for the visibility rule across all three sub-tabs.
+See *Where to find it* and [[design-theme-editor-variables]] for the visibility rule across all three sub-tabs.
 
 ### Save bundles all chosen fonts into one URL
 
@@ -122,7 +122,7 @@ Because the live-preview iframe is the LIVE storefront (not a draft), font chang
 
 ### Custom font upload requires a separate screen
 
-There is no native upload hook in the Theme Editor — merchants who need a font outside the curated Google Fonts catalogue must use [[design-custom-assets]] with `@font-face`. The Theme Editor will NOT recognise the custom face in its dropdowns.
+A font outside the Google Fonts catalogue goes in [[design-custom-assets]] with `@font-face`; the Theme Editor's dropdowns do not list it.
 
 ### Font-size values are bounded by the dropdown
 

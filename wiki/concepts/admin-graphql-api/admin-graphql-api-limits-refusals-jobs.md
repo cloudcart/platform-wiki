@@ -5,7 +5,7 @@ aliases: ["Admin GraphQL rate limit", "300 requests a minute", "TOO_MANY_REQUEST
 tags: [api, graphql, admin, rate-limit, bulk, errors, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -15,15 +15,19 @@ source_count: 6
 
 ## Definition
 
-Calls to the Admin GraphQL API share one per-store request limit; a refused call answers with a code and a next step; a bulk change answers at once and runs as a background job whose status can be read and cancelled.
+Calls to the Admin GraphQL API share one per-store request limit; a query over the cost or depth cap is refused before it runs; a refused call answers with a code and a next step; a bulk change answers at once and runs as a background job whose status can be read and cancelled.
 
 ## Scope
 
 ### Request limit
 
-Admin GraphQL allows **300 requests a minute per store address**, shared by every caller on it (app, CLI, agents, scripts). Responses carry `X-RateLimit-*` headers. Over the limit, the answer is HTTP 429 with the code `TOO_MANY_REQUESTS`.
+Admin GraphQL allows **300 requests a minute per store address**, shared by every caller on it (app, CLI, agents, scripts). The limit does not depend on the plan, and no feature pack raises it. Responses carry `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`. Over the limit, the answer is HTTP 429 with the code `TOO_MANY_REQUESTS`, and `Retry-After` gives the seconds to wait.
 
 For large changes, one background job costs far fewer requests than a loop over single records.
+
+### Query cost and depth
+
+A query is measured before it runs. Each field costs 1 plus what it selects; a paged list costs 1 plus its items' cost times the `first` it asks for (an omitted `first` counts as the list's default page size). A query over **1,000** is refused, and so is one nested deeper than **10** levels. Metafield and metaobject fields have their own cost rules ([[metafields-admin-api]]).
 
 For some months until 2 November 2026 a fault counted the limit per second instead of per minute, so it almost never tripped. Since then it holds per minute again, and a script that ran faster than 300 requests a minute may now get 429.
 
@@ -40,7 +44,9 @@ Errors carry a code in `extensions.code`.
 | Token lacks the scope | `ACCESS_DENIED`, reason `permission_denied`: `` `<operation>` needs the `<scope>` scope, which this token does not have. `` Next step: *"Use a token that includes the scope, or a full-access token."* |
 | Token is not Full Access (token management) | `ACCESS_DENIED`, reason `permission_denied`: `` `<operation>` needs the `full-access` scope, which this token does not have. `` Next step: *"Use a full-access token."* |
 | The id names no record | `NOT_FOUND`, reason `not_found`: *"The record does not exist."* Next step: *"Check the id; the record may have been deleted. Retrying will not help."* Until 3 November 2026 this answered *"Unexpected error, this is likely a server-side bug"*. |
-| Too many requests | `TOO_MANY_REQUESTS`, HTTP 429 |
+| Too many requests | `TOO_MANY_REQUESTS`, HTTP 429, with `Retry-After` |
+| Query too costly | *"Max query complexity should be 1000 but got {cost}."* — nothing runs |
+| Query nested too deep | *"Max query depth should be 10 but got {depth}."* — nothing runs |
 | Store Past due or Expired | `PAYMENT_REQUIRED`, HTTP 402: *"GraphQL API: You have failed payments"*, on every call ([[expired-subscription-data-lifecycle]]) |
 | Store in maintenance | `SERVICE_UNAVAILABLE`, HTTP 503: *"Maintenance mode. Try again in a few minutes."* |
 

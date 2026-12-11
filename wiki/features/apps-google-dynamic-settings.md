@@ -7,7 +7,7 @@ aliases: ["Google Dynamic Settings", "Google Ads Remarketing config"]
 tags: [apps, google, ads, remarketing, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 # Google Dynamic → Settings
@@ -32,13 +32,13 @@ The Vue Settings panel (single `SettingsBox`, `editMethod: 'panel'` slide-over) 
 | **Google Ads tracking ID** (`google_dynamic`) | `AW-XXXXXXXXXX` format. The platform auto-prepends `AW-` if pasted as digits only. |
 | **Conversion label** (`google_variable`) | Label of the purchase conversion, the part after the slash in Google Ads' `send_to` value. Required while the app is active. |
 | **Choose the type of the parameter** (`type`) | Dropdown: `Retail` or `Custom`, sent as `google_business_vertical` with each item. |
-| **URL** | Read-only — link to the Google Shopping app (Retail mode pulls product data from Merchant Center). |
+| **URL** | Read-only row with the link **Open Google AdWords Feed app**, which opens the Google AdWords feed of XML Feed (`/admin/apps/xml_feed/google_adwords`, [[apps-xml-feed-googleadwords]]). |
 
 The tag sends GA4-style events with product IDs, not `ecomm_pagetype` / `ecomm_prodid` / `ecomm_totalvalue`; the list is on [[apps-google-dynamic]]. The app is switched on with the **Enable / Disable** button at the top of its screen, and activating requires both the ID and the label.
 
 ### Privacy / consent integration
 
-When [[apps-gdpr-overview]] is active, the events wait for the Targeting cookie group, or for the Google Consent Mode group when that group is active.
+When [[apps-gdpr-overview]] is active, the events wait for the Targeting cookie group, or follow the Google Consent Mode group when that group is active (waiting for it in Basic mode, cookieless before consent in Advanced mode).
 
 ### What the merchant CANNOT do here
 - Create remarketing campaigns — that's in Google Ads.
@@ -47,8 +47,7 @@ When [[apps-gdpr-overview]] is active, the events wait for the Targeting cookie 
 
 ## Settings & fields
 
-Per [[apps-google-dynamic]] Manager:
-- the configured check — credential validity check.
+The four fields in the table above, plus the read-only URL row. The app counts as configured once the ID and the label are filled.
 
 ## Business rules
 
@@ -58,7 +57,7 @@ The cleaner pattern: install [[apps-google-tags]] (GTM) and configure dynamic re
 
 ### Cookie consent gating
 
-A visitor who refuses the Targeting group (or does not accept the Google Consent Mode group, when active) sends no events.
+A visitor who refuses the Targeting group (or does not accept the Google Consent Mode group in Basic mode) sends no events.
 
 ### Permission
 Standard apps permission scope.
@@ -69,6 +68,7 @@ Standard apps permission scope.
 - [[apps-google-tags]] — preferred GTM-based path.
 - [[apps-google-analytics]] — measurement.
 - [[apps-google-shopping]] — feed integration (provides catalog data for remarketing ads).
+- [[apps-xml-feed-googleadwords]] — the feed the URL row opens.
 - [[apps-gdpr-cookies]] — consent gating.
 
 ## How it works (verified against backend)
@@ -91,32 +91,23 @@ CloudCart addresses each event to one ID: the GA4 purchase goes only to the `G-`
 
 ### Consent Mode v2 is governed by the GDPR app
 
-This page has no consent-mode toggle. When [[apps-gdpr-overview]] is installed and "Google Consent Mode" is active on the cookie groups, the storefront emits `gtag('consent', 'default', ...)` (all denied) on load and `gtag('consent', 'update', ...)` (all granted) after the customer accepts — the remarketing tag automatically respects these signals.
+This page has no consent-mode toggle. When [[apps-gdpr-overview]] is installed and "Google Consent Mode" is active on the cookie groups, the storefront emits `gtag('consent', 'default', ...)` (all denied) on load, a granting `gtag('consent', 'update', ...)` at once when the group already counts as accepted (an earlier acceptance or its Default state on), and an update after each saved answer (granted on accept, denied on refusal or withdrawal) — the remarketing tag respects these signals. Advanced mode: [[apps-gdpr-cookies-consent-mode]].
 
 ### Audience criteria are not configurable here
 
 The fields above are the entire allowlist — there is no rule editor that would let the merchant condition the tag (e.g., "only fire if cart_value > 100"). For conditional firing, the merchant uses GTM rules ([[apps-google-tags]]) or defines the audience in Google Ads itself based on the data the standard tag sends.
 
-### Vue UI fields, in order
-
-The Vue Settings panel shows:
-1. **Remarketing event snippet** — switch (adds the product-page `view_item` event).
-2. **Google Ads tracking ID** — text input (the `AW-XXXXXXXXX` conversion ID; the platform auto-prepends `AW-` if pasted as digits only).
-3. **Conversion label** — text input (the `google_variable` setting).
-4. **Choose the type of the parameter** — dropdown: `Retail` or `Custom`.
-5. **URL** — read-only display with a link to the [[apps-google-shopping]] page (presented because Retail-mode remarketing depends on the Merchant Center feed for dynamic creative).
-
 ### Save triggers a regenerate of the shared apps JS file
 
 Because the Google Dynamic manager implements `AppJsRegenerate`, saving the page rebuilds `cc_applications_config.js`. The file's address carries a version stamp in the page HTML, so the new conversion ID reaches signed-in visitors on the next page load and guests within up to 20 minutes ([[storefront-arch-caching-invalidation]]).
 
-### Wiki note: Page-type / product-ID / total-value toggles do NOT exist
+### One settings box
 
-The wiki's earlier table mentioning toggles for "Page-type emission", "Product ID emission", and "Total value emission" is NOT backed by the actual UI, and those `ecomm_*` values are not sent at all.
+Edit opens a right-side drawer with the fields stacked. The URL row links to the Google AdWords feed of XML Feed (see the table above).
 
-### Settings box uses `editMethod: 'panel'` (right-side slide-over)
+### No test mode
 
-The Vue renders ONE `SettingsBox` with `editMethod: 'panel'` — clicking Edit opens a right-side drawer with all 5 fields stacked. The drawer-edit pattern is the same as Google Shopping settings (vs the inline-edit used by GTM / Analytics / Search Console). The "URL" row at the bottom is a read-only HTML cell rendered by the `CopyUrl` Vue component — it shows a `router-link` styled like an external-link button: *"Open Google AdWords Feed app"* linking to the [[apps-google-shopping]] overview page (the dynamic remarketing feed comes from Merchant Center, hence the cross-link).
+The screen has no debug or test switch. The purchase and the conversion go out only from a real order's thank-you page, on its first render, under the consent rules above; a test order sends them like any other order ([[apps-google-analytics-purchase-event]]). Whether and when Google Ads shows the conversion is decided on Google's side.
 
 ### `google_dynamic` ID field has long inline help text
 

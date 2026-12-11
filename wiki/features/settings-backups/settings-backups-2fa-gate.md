@@ -7,7 +7,7 @@ aliases: ["Backups 2FA", "Restore 2FA challenge", "restore_backup action", "part
 tags: [settings, backups, 2fa, security, restore]
 plan_gates: ["backups"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -105,4 +105,3 @@ The 2FA gate makes restore effectively require an admin user who can complete 2F
 ## Open questions
 
 - Confirmed task lifetime (TTL) of an issued-but-unused 2FA hash for restore actions (verify).
-- Whether SMS or email 2FA channels are accepted equivalently to authenticator-app codes (verify).

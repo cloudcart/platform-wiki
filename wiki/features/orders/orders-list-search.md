@@ -7,7 +7,7 @@ aliases: ["Orders search box", "Order search", "Find an order by phone", "Find a
 tags: [orders, list, filters, search, saved-filters, smarty]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -25,17 +25,6 @@ Filter bar above the list table on `/admin/orders`. The search box and the **Sav
 
 ## What the merchant can do here
 
-### Free-text search
-
-Above the filter bar sits a single keyword box that most merchants never notice. It matches, depending on what is typed:
-
-- **A number** → order number, invoice number, receipt number, product SKU, product barcode, and the shipping / billing **phone** (matched from the end, so leading zeros and country prefixes can be omitted).
-- **Text** → customer email, customer first / last name, the customer's checkout note, and product name / category / vendor.
-- **Anything with `@`** → customer email.
-- **Anything else** → courier **waybill number**, payment hash / provider reference, and the order's checkout hash.
-
-It is the fastest way to answer *"the customer says they ordered but I can't find it"* — searching their phone number or the waybill usually lands it immediately. Note that using it counts as applying a filter, so it also reveals archived / cancelled / voided orders (see [[orders-list-default-visibility]]).
-
 ### Free-text search box
 
 A single keyword field, and the fastest way to find one specific order. What it matches depends on what is typed:
@@ -51,6 +40,10 @@ A single keyword field, and the fastest way to find one specific order. What it 
 Practical consequences: searching a **phone number** or a **waybill number** is usually the quickest route to a customer's order; text matches are **prefix** matches, so searching `ivanov` finds *Ivanov* but searching `vanov` finds nothing.
 
 Using the search box counts as applying a filter — so it also drops the silent default exclusion and reveals archived / cancelled / voided orders (see [[orders-list-default-visibility]]).
+
+### One term at a time
+
+The box takes one search term. A number is compared with each field above, so one number can return several orders: the order with that number, an order whose invoice or receipt number is the same, orders whose phone ends in those digits, and orders containing a product with that SKU or barcode. A number starting with `0` is not compared with order, invoice or receipt numbers. Several order numbers typed together (`1001 1002`) are read as text, so they match none of those orders; the list cannot be narrowed to a typed list of numbers, and the export follows whatever the list shows ([[orders-export-filter-scope]]).
 
 ### Saved filter presets
 

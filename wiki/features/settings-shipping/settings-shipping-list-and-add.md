@@ -7,7 +7,7 @@ aliases: ["Shipping methods list", "Add shipping method", "Browse shipping integ
 tags: [settings, shipping, providers, integrations, modal]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -50,7 +50,7 @@ Opened from the **+ Add shipping method** button in the header. Loads as a **sli
 | **Browse shipping integrations** | List of installable shipping apps for the store's operation country (DHL, Speedy, Econt, GLS, DPD, Fan Courier, Cargus, etc.). Each card: logo, name, **Recommended** / **Featured** badges, and the app's settings description. Clicking a card navigates the merchant **directly out of this panel** to the integration's settings page (`apps.<provider>.settings`) — no "next" step inside the modal. |
 | **Custom** | Four cards: Based on price, Based on weight, Based on price and weight, Local Pickup. Clicking a card **opens the per-type rate-config side panel** as a new wide slide-in (see [[settings-shipping-edit-panel]]). |
 
-The integrations section is filtered server-side by the country defined in [[settings-general]] (the `country` field). A Bulgarian store sees Econt / Speedy / Bulgarian Posts; a Romanian store sees Fan Courier / Cargus / DPD Romania; etc.
+The integrations section is filtered server-side by the country defined in [[settings-general]] (the `country` field). The section says so: *"The list of integrations is defined by your country: {country}"*. It lists the courier apps whose country limits include that country; the courier directory by country is on [[shipping]].
 
 ### All-installed empty state
 
@@ -58,7 +58,7 @@ When every installable integration is already installed, the integrations sectio
 
 ### Local Pickup visibility
 
-The **Local Pickup** card in the Custom section is hidden when the [[apps-stores]] (Stores) app is NOT installed; when the app IS installed but a marketplace shipping provider already exists, the card is hidden too (so the merchant cannot create two marketplace methods). See [[settings-shipping-custom-rates]] for the `marketplace` type semantics.
+The **Local Pickup** card sits in the Custom section. Its stores come from the [[apps-stores]] (Stores) app; without the app the method's settings ask to install it. Checkout offers the stores of one active Local Pickup method. See [[settings-shipping-custom-rates]] for the `marketplace` type semantics and [[apps-stores-main-shipping-payment]] for the method.
 
 ## Settings & fields
 
@@ -79,7 +79,7 @@ The list-level fields are the five columns above. The Add modal exposes only **t
 - [[settings-shipping-lifecycle]] — `active=yes/no` toggle, delete protection, hash deep-link `#add-shipping`.
 - [[apps]] — `apps.all?category=4` (the **View more Shipping methods** link target).
 - [[apps-shipping-hours-settings]] — adds the **Delivery time** column.
-- [[apps-stores]] — required for the **Local Pickup** card.
+- [[apps-stores]] — the stores the **Local Pickup** method offers.
 - [[settings-general]] — operation country drives the integrations filter.
 - [[settings-geo-zones]] — populates the **Deliver to** column for Custom methods.
 

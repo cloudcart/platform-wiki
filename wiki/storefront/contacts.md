@@ -5,7 +5,7 @@ route_path: /contacts/{product_url_handle?}
 themes_using: [all]
 tags: [storefront, contacts, forms, recaptcha]
 created: 2026-06-08
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -13,7 +13,7 @@ source_count: 4
 
 ## Purpose
 
-The customer-facing contact page. Combines optional Google Maps embed, store contact details (phone, e-mail, address, business hours), free-text page intro, and a contact form whose submissions are e-mailed to the merchant's `site_email`.
+The customer-facing contact page. Combines optional Google Maps embed, the merchant's contact text (phone, e-mail, address, hours as typed in the Contact information module), and a contact form whose submissions are e-mailed to the merchant's `site_email`.
 
 ## URL & route
 
@@ -31,7 +31,7 @@ The customer-facing contact page. Combines optional Google Maps embed, store con
 2. The template builds a `$google_map_enabled` flag from the platform code.
 3. When enabled, the map block and the information block render side-by-side at the top of the page.
 4. If the merchant set a `page_text` in **Contact information** settings, it renders as a free-form HTML block above the form.
-5. The form itself renders only when the platform code.
+5. The form itself renders only when the module's **Show contact form** (`show_form`) is `yes`; the product-request window at `/contacts/<product URL>` shows the form regardless.
 6. SEO + breadcrumb microdata come from the theme templates and the theme templates.
 
 ## What the customer sees
@@ -60,7 +60,7 @@ Logged-in customers skip the name / e-mail / phone fields — those identity val
 - **reCAPTCHA v3** — the hidden `g-recaptcha-response` token is regenerated on every submit attempt; on success/error the script replaces `#contact_us_id` and calls `onloadCallback` to refresh the token.
 - **GDPR** — `gdpr_policy_acceptances` middleware enforces the consent boxes when the store has GDPR policies configured.
 - **Product-context contact** — when the URL includes `/contacts/{product_url_handle}`, hidden fields `requested_product_id` and `requested_variant_id` are added so the merchant sees which item triggered the question.
-- **Where it goes.** Each submission is sent as the **Contact request** admin notification (`contact`) to the store email, `site_email` ([[settings-general]] → Store Details → Email). The visitor's name is the sender name and their address the Reply-To, so replying answers the visitor. It is not sent when that notification or the admin-notifications master switch is off ([[settings-admin-notifications]]).
+- **Where it goes.** Each submission is sent as the **Contact request** admin notification (`contact`) to the store email, `site_email` ([[settings-general]] → Store Details → Email). The visitor's name is the sender name and their address the Reply-To, so replying answers the visitor. No copy or confirmation email goes to the visitor; they see the on-page success message only ("Съобщението е изпратено успешно" / "Your message has been successfully sent"). It is not sent when that notification or the admin-notifications master switch is off ([[settings-admin-notifications]]).
 - **Nothing is kept in the admin.** The message is not saved anywhere in the admin panel and raises no alert at the bell; the email is the only copy. The sender's email is added to [[marketing-subscribers]] (source: contact form) when the store uses the Email channel; marketing consent is set only if they gave it on the form.
 
 ## JavaScript behaviour
@@ -74,7 +74,7 @@ Logged-in customers skip the name / e-mail / phone fields — those identity val
 
 ## Customisations available to the merchant
 
-- **Contact information module** — merchant fills phone, address, e-mail, business hours, custom info via the storefront module editor.
+- **Contact information module** ([[design-module-contact-information]]) — two free-text blocks (the page text and a custom contact block) and two switches; phone, address and hours are typed into those blocks. With the custom block on and left empty, the company address and phone from Settings → Invoicing are shown instead.
 - **Google Map module** — enable / disable, set address pin and zoom (uses the merchant's Google Maps key).
 - **show_form / show_custom_information / page_text** — three settings on the module; control which sections render.
 - **GDPR text** — managed under the GDPR / legal policies area (see [[settings-general]] — verify exact location).
@@ -104,5 +104,4 @@ Logged-in customers skip the name / e-mail / phone fields — those identity val
 
 ## Open questions
 
-- Confirm the storefront module key/path the merchant uses to edit `show_form` / `page_text` / `show_custom_information` (likely under Theme Editor → Pages → Contacts — verify).
 - Confirm whether `gdpr_policy_acceptances` blocks the request entirely or returns a structured validation error for the AJAX submit.

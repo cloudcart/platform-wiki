@@ -7,7 +7,7 @@ aliases: ["Google Sheets Tasks", "Sheets sync history", "Sheets job log"]
 tags: [apps, google, sheets, tasks, history, sync]
 plan_gates: ["google_sheets"]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # Google Sheets → Tasks
@@ -60,7 +60,7 @@ No merchant-editable settings live on this tab. The columns shown per task row:
 
 - Upload: *"Uploaded products: X of Y"*.
 - Download: *"Downloaded products: X of Y"*.
-- Failure: the progress text plus *": ERROR: &lt;message&gt;"*, e.g. *"Total products to upload: 1500: ERROR: Worksheet not found"*. Common OAuth errors (*"Please, reconnect your google account."*) are covered on [[apps-google-sheets-oauth]].
+- Failure: the progress text plus *": ERROR: &lt;message&gt;"*, e.g. *"Total products to upload: 1500: ERROR: Worksheet not found"*. Common OAuth errors (*"Please, reconnect your google account."*) and Google's own errors, such as a 403, are covered on [[apps-google-sheets-oauth]].
 
 ## Business rules
 
@@ -84,6 +84,10 @@ The link cell opens the configured spreadsheet (the stored spreadsheet URL) in a
 ### Per-row Remove (confirmation + cleanup only)
 
 The Remove action shows a confirmation modal, then calls `/admin/api/google_sheets/delete/{id}`. On success the row disappears and the table re-fetches; on failure an error toast keeps the row. Remove deletes only the CloudCart-side log entry — it never edits or deletes anything in the spreadsheet. Used to tidy old completed / failed tasks.
+
+### Who can start a task
+
+The Upload and Download buttons, like the whole app, need the staff **Apps** permission; no product permission is checked, although a Download changes products. A task can also be created through the Admin GraphQL mutation `createGoogleSheetsTask`, which needs the same permission and a token with the `settings` scope ([[admin-graphql-api-permissions-scopes]]).
 
 ### No filter / search; default sort newest-first
 

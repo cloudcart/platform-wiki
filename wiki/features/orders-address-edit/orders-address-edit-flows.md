@@ -7,7 +7,7 @@ aliases: ["Add order address", "Edit order address", "Change order address", "Or
 tags: [orders, address, flows, routes]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -21,11 +21,11 @@ There are FOUR distinct address-mutation operations on the order, plus a fifth s
 
 ## Where to find it
 
-All entry points are reachable from [[orders-details]] → Customer sidebar card → settings cog. The exact menu entry depends on the order's current state:
+Every entry point sits on the **Shipping address** (*Адрес за доставка*) or **Billing address** (*Адрес за фактуриране*) block in the [[orders-details]] sidebar, and shows only while that address can still be edited ([[orders-details-addresses]]):
 
-- **Add... address** — visible when the order has no address of that type yet.
-- **Edit... address** — visible when an address of that type already exists.
-- **Change... address** — visible when the customer has more than one saved address of that type.
+- **Add address** (*Добави адрес*) — button shown when the order has no address of that type yet.
+- **Edit** — the pencil icon in the block's title, when an address of that type exists.
+- **Change address** (*Промени адрес*) — link under the address; with no address yet, **Choose existing address** (*Избери съществуващ*). Both show when the customer has at least one saved address of that type.
 - **Office / Locker pickup** (shipping only) — visible when the order's courier integration registers `apps.<courier>.offices` or `apps.<courier>.lockers` routes.
 
 ## What the merchant can do here
@@ -51,7 +51,7 @@ Sub-routes under `/admin/orders/address/{type}/{order_id}/`:
 | `admin.orders.address.shipping.edit` | GET / POST | Edit existing shipping address. |
 | `admin.orders.address.shipping.update` | POST | Save shipping edit. |
 | `admin.orders.address.shipping.change` | GET / POST | Switch to a different saved address. |
-| `admin.orders.address.office.edit` | GET / POST | Office / locker pickup selection (Panel C). |
+| `admin.orders.address.office.edit` | GET / POST | Office panel (Panel C; no link on the order page). |
 | `admin.orders.address.billing` | GET | View the billing address. |
 | `admin.orders.address.billing.add` | GET / POST | Add new billing address. |
 | `admin.orders.address.billing.edit` | GET / POST | Edit billing address. |
@@ -87,20 +87,15 @@ Even for orders containing only digital products, the platform supports a shippi
 
 ### Office / Locker route is distinct from the Office radio
 
-There are two ways to reach office / locker selection on shipping addresses:
+Office / locker selection on a shipping address goes through the **Edit** form's shipping-method radio row (Panel A), or the pickup buttons of a courier's waybill form. The Office panel (Panel C — `admin.orders.address.office.edit`) re-uses the standard address form and has no link on the order page. See [[orders-address-edit-office-locker]] for the full picker mechanics.
 
-1. Through the **Edit** form's shipping-method radio row (Panel A — the dominant flow).
-2. Through the dedicated **Office / Locker** menu entry (Panel C — `admin.orders.address.office.edit`).
+### Change on an archived order
 
-Both write to the same underlying address record. Panel A is the rich path; Panel C is a thin wrapper that re-uses the standard address form. See [[orders-address-edit-office-locker]] for the full picker mechanics.
-
-### Edit on an archived order
-
-Likely blocked at controller level for archived orders (`(verify)`). The Edit form may be enabled regardless of order state, but saving on an archived order should fail.
+**Change** is refused on an archived order with *"Cannot perform this operation on archived order"*.
 
 ### Change uses the customer's saved address book
 
-The Change operation reads from the customer's saved addresses ([[customers-details-shipping-addresses]] / [[customers-details-billing-addresses]]). If the customer has only one saved address (or zero), the Change entry is effectively unusable — the merchant adds a new saved address on the customer profile first, then comes back to the order and uses Change.
+The Change operation reads from the customer's saved addresses ([[customers-details-shipping-addresses]] / [[customers-details-billing-addresses]]). With no saved address of that type the Change link is not shown; a saved address is added on the customer profile first.
 
 ## Related
 

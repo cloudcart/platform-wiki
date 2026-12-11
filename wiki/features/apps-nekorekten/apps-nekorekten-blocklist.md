@@ -7,7 +7,7 @@ aliases: ["Blocked customers", "blocked list", "blocklist", "block a customer fr
 tags: [apps, nekorekten, blocklist, cod, order-status, reporting]
 plan_gates: []
 created: 2026-10-05
-updated: 2026-10-05
+updated: 2026-12-11
 source_count: 8
 ---
 
@@ -17,7 +17,7 @@ source_count: 8
 
 ## Purpose
 
-The store's own list of phones and e-mails that are refused cash on delivery. The screen's own words: *"These customers never get "Cash on delivery". Phone numbers are matched in any format — 0888…, +359… or with spaces all count as the same customer."* The list is filled by hand, from an order, or automatically when an order reaches a chosen status, and it works without a nekorekten.com account.
+The store's own list of phones and e-mails that are refused cash on delivery. Phones match in any format (0888…, +359…, with spaces). The list is filled by hand, from an order, or automatically when an order reaches a chosen status, and it works without a nekorekten.com account.
 
 ## Where to find it
 
@@ -60,15 +60,15 @@ The store's own list of phones and e-mails that are refused cash on delivery. Th
 
 A phone and an e-mail added together become **two** entries, and each blocks on its own: an order matching either the phone or the e-mail is a blocked buyer. Adding a contact that is already listed updates its note and marks it **manual**. There is no edit button — to change an entry, remove it and add it again.
 
-A phone that cannot be read as a valid number is dropped. If an e-mail was given too, only the e-mail is added, without a warning. Local numbers are read as numbers of the store's country.
+A phone that is not a valid number is dropped (only the e-mail, if given, is added, without a warning). Local numbers are read by the store's country.
 
 ### What a blocked buyer loses
 
-Under the default checkout option, a blocked buyer never sees cash on delivery. Under **Always show it** they keep it and are only flagged **High risk** on every new order. See [[apps-nekorekten-checkout]]. A contact on the whitelist is never treated as blocked, even if it is on this list ([[apps-nekorekten-whitelist]]).
+Under the default checkout option a blocked buyer never sees cash on delivery; under **Always show it** they keep it and are flagged **High risk** ([[apps-nekorekten-checkout]]). A whitelisted contact is never treated as blocked ([[apps-nekorekten-whitelist]]).
 
 ### The Status column is mostly "unchecked"
 
-Status comes from the app's stored lookups, so opening the list costs nothing from the plan. A blocked contact is never looked up automatically — the blocked list is checked before nekorekten.com. So an entry shows **clean** or **reported** only if the contact was looked up before it was blocked, or through **Check again** on an order.
+Status comes from the app's stored lookups. A blocked contact is never looked up automatically — the blocked list is checked before nekorekten.com. So an entry shows **clean** or **reported** only if the contact was looked up before it was blocked, or through **Check again** on an order.
 
 ### Automatic blocking by order status
 
@@ -96,7 +96,7 @@ With **Allow reporting customers to nekorekten.com** on, each unreported entry g
 - the entry's **Note** as the report text, or *"Customer did not collect a cash-on-delivery order."* (Клиентът не потърси поръчка с наложен платеж.) when the note is empty. Automatically blocked entries carry the note *"Automatically blocked from order #N"*, and that is the text sent;
 - the store's web address.
 
-After a successful report the button disappears. Failures: *"Reporting to nekorekten.com is turned off in the app settings."*, *"The report could not be sent to nekorekten.com."*, or nekorekten.com's reason, such as a spent plan ([[apps-nekorekten-quota]]). A report cannot be withdrawn from CloudCart; removing the entry leaves it on nekorekten.com.
+Pressing **Report** sends at once, with no confirmation step; it works while the app is Disabled too, as long as reporting is allowed. After a successful report the button disappears; **Status** changes only at the contact's next lookup. CloudCart keeps no report history beyond each entry's report date, and nothing syncs: removing or unblocking sends nothing, and a change on nekorekten.com shows only through a later lookup ([[apps-nekorekten-data]]). Failures: *"Reporting to nekorekten.com is turned off in the app settings."*, *"The report could not be sent to nekorekten.com."*, or nekorekten.com's reason, such as a spent plan ([[apps-nekorekten-quota]]). A report cannot be withdrawn from CloudCart.
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Fixed discount auto-deactivation", "Fixed discount row deactivated af
 tags: [marketing, discounts, fixed, persistence, side-effects]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -44,7 +44,9 @@ Single-toggle (the row Active switch) and bulk-toggle flip the `active` column o
 When the merchant updates a product's catalog price elsewhere (Products → edit), the platform re-evaluates each fixed-discount row tied to the product:
 
 - If the new catalog price ≤ the row's fixed price, the row is **deactivated** (`active = 0`).
-- If the catalog price is now greater than the fixed price, the row's `save` field is re-computed (delta against the new catalog).
+- If the catalog price is now greater than the fixed price, the row's `save` field is re-computed (delta against the new catalog). A row with an MSRP keeps its saving, which is worked out against the MSRP.
+
+This runs for every Fixed discount that holds the product — active, switched off, scheduled or expired — and for an inactive or draft product too, on each customer group's row. It runs on a save from the product form, JSON-API v2, the Admin GraphQL API, Google Sheets and imports.
 
 This keeps fixed-prices honest relative to the moving catalog price without manual intervention. Once deactivated, a row stays deactivated until it is re-saved or switched back on — even if the catalog price later rises back above the fixed price. Merchants who edit catalog prices often while a Fixed discount is live should verify the rows after the edit — see [[fixed-discount-storefront-display]] for the storefront fallback when no active row is found.
 

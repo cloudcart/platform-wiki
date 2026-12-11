@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Subscribers → Subscribe Forms → Display triggers"
+nav_path: "Marketing → Campaigns → Popup forms → Display triggers"
 route_name: ""
 route_path: ""
 aliases: ["Subscribe form triggers", "Form display triggers", "startDisplaying", "stopDisplaying", "Exit intent popup", "Time on page popup", "Auto popup trigger", "Тригери на формата"]
 tags: [marketing, subscribers, forms, triggers, popup, storefront]
 plan_gates: ["subscriber_forms"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -67,7 +67,7 @@ The controller mutates `startDisplaying = [{type: 'auto'}]` on save for any form
 
 ### Cookie-based dismissal complements the triggers
 
-Once a visitor sees the form and dismisses it, the module JS writes a `popup-subscription-displayed_<form-id> = false` cookie so the same visitor isn't pestered repeatedly. This is independent of the trigger array — even an `auto` trigger won't re-show a dismissed form on the same browser. The cookie is per-form; a different form can still be triggered later. See [[subscribe-forms-gdpr-consent]] for the cookie-naming and the targeting-cookie gate.
+How long a closed form stays away is the form's own **Stop displaying...** setting (*Спри показване...*): its **After closure** rule (*След затваряне*) takes a number of minutes, hours or days (1 day when added) or *forever*. When the visitor closes the form, the storefront writes a `popup-subscription-displayed_<form-id> = false` cookie for that time (*forever* = 10 years); while it lasts, no trigger re-shows the form in that browser. Without the rule, closing writes no cookie and the form can open again on the next page. The cookie is per-form; a different form can still be triggered later. See [[subscribe-forms-gdpr-consent]] for the cookie-naming and the targeting-cookie gate.
 
 ### What triggers are NOT supported
 
@@ -81,7 +81,7 @@ The following common popup triggers are **NOT** in the builder:
 - Day-of-week trigger.
 - After-N-product-views / -category-views trigger.
 
-The only frequency-cap mechanism is the per-form dismissal cookie (binary: shown or never-again-this-browser). For day-/time-scheduling, the merchant manually toggles `active` on/off on [[subscribe-forms-list]]. See [[subscribe-forms-known-issues]] for the full list of missing capabilities.
+The only frequency-cap mechanism is the per-form **After closure** time. For day-/time-scheduling, the merchant manually toggles `active` on/off on [[subscribe-forms-list]]. See [[subscribe-forms-known-issues]] for the full list of missing capabilities.
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Sorry, you have been blocked", "Country block", "Geo block", "Visitor
 tags: [settings, domains, cloudflare, edge, security, logs]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-11-19
 source_count: 1
 ---
 
@@ -38,7 +38,11 @@ None.
 
 ### CloudCart runs the edge for every domain
 
-Every connected domain goes through CloudCart's own Cloudflare account: a domain on CloudCart's nameservers has its zone created in that account, and a CNAME-mode domain and every `*.cloudcart.net` address sit on CloudCart's own zone ([[settings-domains-dns-cloudflare]], [[settings-domains-external-dns]]). The merchant has no login there, so blocks, challenges, country rules and rate limits at the edge are CloudCart's to set and to lift, and a request to let a country or a visitor through goes to CloudCart.
+Every connected domain goes through CloudCart's own Cloudflare account: a domain on CloudCart's nameservers has its zone created in that account, and a CNAME-mode domain and every `*.cloudcart.net` address sit on CloudCart's own zone ([[settings-domains-dns-cloudflare]], [[settings-domains-external-dns]]). The merchant has no login there. Blocks, challenges, country rules and rate limits at the edge are CloudCart's protection for every store: they are the same by design, they are not changed, relaxed or lifted for one store on request, and a complaint about them does not change them.
+
+### A check at the edge is the protection working
+
+An automated tool that is not among the bots the protection lets through is checked (challenged) and gets HTTP 403 instead of the page, and a visitor whose request looks automated can be checked too. This is the protection doing its job, not a fault of the store or of the platform: it stops scrapers, scanners and attack traffic before they reach the store. An example is Google Search Console's live URL test, which comes as a separate Google tool (*Google-InspectionTool*), not as Google's indexing crawler; a 403 in that test is this check.
 
 A blocked visitor sees Cloudflare's own page (for example *"Sorry, you have been blocked"*, with a Ray ID), not a CloudCart page; that wording is Cloudflare's. The request never reaches the store, so the store's own records show nothing about it — see [[platform-rate-limits]].
 

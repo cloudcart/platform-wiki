@@ -4,7 +4,7 @@ nav_path: "Entity → Admin Notification"
 aliases: ["Admin Notification", "Admin alert", "Admin email", "Administrator notification", "Notification to administrators", "Email to admins", "Bell-icon alert", "Известие към администратор", "Известие към администраторите", "Имейл известие", "Камбанка"]
 tags: [entity, settings, notifications, email, alerts]
 created: 2026-05-24
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -18,7 +18,7 @@ Each Admin Notification ties together a **type** (one of 17 predefined event cat
 
 Admin Notifications are configured on [[settings-admin-notifications]] (Sidebar → Settings → Notifications to administrators). The merchant controls a master switch that mutes ALL toggleable notifications in one click, plus per-type toggles for 14 of the 17 categories. Three notification types — **email confirmation codes**, **two-factor authentication codes**, and **system alerts** — are **mandatory** and cannot be disabled at any layer. This is intentional: security-critical events MUST reach administrators regardless of their notification preferences.
 
-An Admin Notification is distinct from a **customer-facing notification** (order-confirmation email, password-reset email, shipping update SMS) — those go to the buyer's inbox, not the merchant's. It is also distinct from a [[webhook|Webhook]] (an HTTP POST to a third-party URL) and from an in-app banner / toast (a transient UI message tied to a specific page action). See [[notification-delivery]] for how Admin Notifications fit alongside email, SMS, and webhooks as parallel consumers of the same platform event stream.
+An Admin Notification is distinct from a **customer-facing notification** (order-confirmation email, password-reset email, shipment email) — those go to the buyer's inbox, not the merchant's. It is also distinct from a [[webhook|Webhook]] (an HTTP POST to a third-party URL) and from an in-app banner / toast (a transient UI message tied to a specific page action). See [[notification-delivery]] for how Admin Notifications fit alongside email, SMS, and webhooks as parallel consumers of the same platform event stream.
 
 This page is the **hub** for the Admin Notification entity. The substantive content lives in 6 aspect pages — drill into the one that matches the question.
 

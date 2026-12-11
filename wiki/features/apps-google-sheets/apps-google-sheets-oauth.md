@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → Google Sheets → OAuth & spreadsheet"
 route_name: apps.google_sheets.settings
 route_path: /admin/apps/google_sheets/settings
-aliases: ["Google Sheets OAuth", "Sheets connect", "Sheets spreadsheet provisioning", "Sheets reconnect", "Worksheet not found"]
+aliases: ["Google Sheets OAuth", "Sheets connect", "Sheets spreadsheet provisioning", "Sheets reconnect", "Worksheet not found", "Spreadsheet not found"]
 tags: [apps, google, sheets, oauth, connect, spreadsheet]
 plan_gates: ["google_sheets"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
 # Google Sheets → OAuth & spreadsheet provisioning
@@ -20,7 +20,7 @@ Explains how the merchant **connects Google**, how CloudCart **auto-creates the 
 
 ## Where to find it
 
-Sidebar → Apps → Google Sheets → **Settings tab** (`/admin/apps/google_sheets/settings`). The OAuth box sits at the top of Settings; the field-level UI is on [[apps-google-sheets-settings]]. OAuth itself uses the shared [[apps-google-connect]] foundation.
+Sidebar → Apps → Google Sheets → **Settings tab** (`/admin/apps/google_sheets/settings`). The OAuth box sits at the top of Settings; the field-level UI is on [[apps-google-sheets-settings]]. The app keeps its own Google connection; the Google Login app ([[apps-google-connect]]) is a different thing, for customers' sign-in.
 
 ## What the merchant can do here
 
@@ -48,6 +48,10 @@ Sidebar → Apps → Google Sheets → **Settings tab** (`/admin/apps/google_she
 
 Before starting any sync task, the platform calls Google's API to confirm the configured `worksheet_name` still exists in the spreadsheet (lists the sheets). If the merchant renamed or deleted the tab in Google, the task is never created and the error is *"Worksheet not found"*. The fix is to rename the tab back, or disconnect + reconnect to provision a fresh spreadsheet.
 
+### Validation: "Spreadsheet not found"
+
+If the spreadsheet in the settings was deleted, or the connected Google account can no longer open it (unshared, or a different account connected), starting a task is refused with *"Spreadsheet not found. Check the spreadsheet in the settings and that the connected Google account can open it."* (since 23.11.2026; the admin used to get a failure without a reason). Share the spreadsheet with the connected account again, or disconnect and reconnect to provision a fresh one.
+
 ## Business rules
 
 ### Auto-creates a fresh spreadsheet on connect
@@ -64,13 +68,17 @@ Practical consequences:
 - Revoking access at google.com/security removes the connection for ALL merchant stores using the same OAuth client identity.
 - Access tokens auto-refresh via the Google client's token-refresh callback — the merchant rarely needs to reconnect unless they explicitly disconnect or revoke.
 
-### The signed `state` payload returns the merchant to the right page
+### The spreadsheet belongs to the connected Google account
 
-The `state` parameter is a urlencoded JSON carrying `referer`, `site_id`, `type` (`google_sheets`), `type_id` (admin user ID), and `next` (the post-OAuth return URL). The broker uses `next` to bounce the merchant back to `/admin/apps/google_sheets/settings`, so the round-trip is deterministic — the same merchant returns to the same admin page.
+The spreadsheet is created with the connected account's own access, so it sits in that account's Google Drive and that account owns it. The sync reads and writes it only through that account: no sharing is needed for it to work. Sharing it with colleagues, or giving them view-only access, is done in Google and does not affect the sync, as long as the connected account can still open and edit it and the worksheet keeps its name. Ownership and sharing are managed in Google Drive.
 
-### Disconnect (or re-provision) wipes ALL sync jobs
+### Disconnect: the old spreadsheet stays in Google
 
-Disconnecting Google deletes ALL historical sync jobs from the database — the Tasks tab is empty after reconnect. The same wipe happens when a fresh spreadsheet is re-created. So job history does not survive a disconnect / reconnect cycle.
+Disconnecting (or uninstalling the app) revokes CloudCart's access and deletes the app's settings, the chosen columns and filter included, and all task history: the Tasks tab is empty afterwards. The spreadsheet itself is not touched: it stays in the account's Drive with its last contents, no longer linked to the store. Reconnecting creates a **new, empty** "CloudCart Products {site_id}" spreadsheet; nothing is carried over from the old one, and the first Upload fills it.
+
+### Other errors from Google
+
+An error that is neither an expired connection nor one of the two "not found" checks is written into the task's **Status Message** as Google returned it, after the task's own text, for example `Total products to upload: 62: ERROR: { "error": { "code": 403, "message": "The caller does not have permission" … } }`. Code 403 is Google refusing the connected account access to the spreadsheet in the settings. Such an error does not clear the connection, so no reconnect prompt appears; the task is marked Failed.
 
 ### Revocation is detected reactively
 
@@ -79,7 +87,6 @@ CloudCart detects a revoked / invalid token reactively on the next API call. The
 ## Related
 
 - [[apps-google-sheets]] — hub.
-- [[apps-google-connect]] — the shared OAuth foundation.
 - [[apps-google-sheets-settings]] — the Settings tab UI where the OAuth box lives.
 - [[apps-google-sheets-sync-pipeline]] — where auth failures surface as job errors.
 

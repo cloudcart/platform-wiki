@@ -7,7 +7,7 @@ aliases: ["Invoice action surfaces", "Create invoice button", "Manual invoice nu
 tags: [orders, invoice, invoicing, ui, smarty]
 plan_gates: ["invoices"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
 > Part of [[orders-invoice]]. See the hub for the other aspects (numbering, eligibility, rendering, customer email).
@@ -30,13 +30,13 @@ Routes involved:
 
 ### Surface A — "Create invoice" button (when `invoice_generate = 2` AND no invoice yet)
 
-Shown in the order's Action panel as a row labelled "Invoice" (`order.invoice_line`). Behaviour differs by `invoice_number_type` (see [[orders-invoice-single-numbering]] for the modes):
+Shown in the order's action rows (below Payment and Shipping) as a row labelled **Invoicing** (*Фактуриране*) with the button **Create Invoice** (*Създай фактура*). Behaviour differs by `invoice_number_type` (see [[orders-invoice-single-numbering]] for the modes):
 
 | `invoice_number_type` | Button behaviour |
 |-----------------------|------------------|
 | `1` (auto-sequential) | Direct AJAX POST to `admin.orders.generate.invoice` — the platform picks the next number and saves. No dialog. |
 | `2` (manual) | Opens a SMALL modal — see Surface B. |
-| `3` (external app — Szamlazz / SmartBill / FGO / etc.) | Direct AJAX POST — platform calls the external app, expects a number+date back. No dialog. |
+| `3` (External system — Gensoft) | Direct AJAX POST — platform calls the external app, expects a number+date back. No dialog. |
 
 The button is shown only when the order's `allow_invoicing` is true AND the `generate_order` flag is set (the order is in an invoiceable state per the gates on [[orders-invoice-single-eligibility]]).
 

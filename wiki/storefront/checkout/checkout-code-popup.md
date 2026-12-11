@@ -8,7 +8,7 @@ aliases: ["Checkout code popup", "Recognised account", "You have an account with
 tags: [storefront, checkout, customer, login, email-code, popup]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -20,7 +20,7 @@ source_count: 4
 
 A guest at the checkout's customer step types an email that already has an account. The store mails a 6-digit code to that address and opens a popup over the checkout to enter it. The right code signs the customer in, and the checkout continues with their profile.
 
-**The popup cannot be switched off.** It opens for every registered email, on every store. "Registered" means an account; the record of an earlier guest order does not count. The platform option `checkout_login_code` controls only whether the code email is sent. CloudCart sets this option for all stores, and can override it for a single store. The merchant cannot change it: it has no screen in the admin and no field in the Admin GraphQL API. This page describes the flow with the option on.
+**The popup cannot be switched off.** It opens for every registered email, on every store. "Registered" means a customer in any group other than Guests; the record of an earlier guest order does not count, while a guest already promoted by **Convert guests into members** ([[settings-cart-accounts-registration]]) does. Whether the account's email has been confirmed plays no part: an unconfirmed account gets the popup and signs in with the code too. The platform option `checkout_login_code` controls only whether the code email is sent. CloudCart sets this option for all stores, and can override it for a single store. The merchant cannot change it: it has no screen in the admin and no field in the Admin GraphQL API. This page describes the flow with the option on.
 
 ## URL & route
 
@@ -28,7 +28,7 @@ The popup opens over `/checkout`. See `route_path` in the frontmatter. It answer
 
 ## How it loads
 
-It comes back as the answer to the guest email form, or to the email field when the store collects the email in the shipping address form. Guest refusals come first: a cart with digital products, a cart with a subscription and a members-only store refuse the guest with their own messages (*"Only registered customers can purchase digital products"*, *"Only registered customers can purchase a subscription"*, *"Only registered users can perform checkouts"*).
+It comes back as the answer to the guest email form, or to the email field of the shipping address form. Which of the two asks for the email depends on the cart: when the shopper is not signed in, the store allows guest checkout and the cart holds a product that needs shipping, the email is asked inside the shipping address form ([[checkout-step-shipping-address]]); otherwise in the guest form of the customer step. Nothing typed in that form is saved before the popup opens. Guest refusals come first: a cart with digital products, a cart with a subscription and a members-only store refuse the guest with their own messages (*"Only registered customers can purchase digital products"*, *"Only registered customers can purchase a subscription"*, *"Only registered users can perform checkouts"*).
 
 ## What the customer sees
 
@@ -58,7 +58,7 @@ Six digit fields take typing or a paste. On a phone the popup rises from the bot
 - **The popup ends with the code or through Change email.** It has no close button, and a click outside leaves it open.
 - **Change email** opens a field for another address inside the popup. Another registered address gets a fresh code and popup. Any other address closes the popup, goes into the checkout form and continues as a guest.
 - **Remember me on this device** keeps the customer signed in for 400 days. Without it, the session lasts 7 days.
-- **After the right code**, the popup closes with *"You are signed in to your account."* and the checkout reloads with the customer's data.
+- **After the right code**, the popup closes with *"You are signed in to your account."* and the checkout reloads with the customer's data. The delivery chosen as a guest (address, office or locker pick, shipping method) is cleared. When the customer has a default address and the store delivers to an address, that address is put on the cart; the shopper then picks the shipping method again.
 - **An inactive account** is refused with *"Your user account is not active"*. A banned account is refused too.
 - **The password login** stays available through the **You have an account?** link in the step's header ([[checkout-step-customer]]).
 - **After the hour,** the right code is refused like a wrong one. **Send a new code** then mails a new code.

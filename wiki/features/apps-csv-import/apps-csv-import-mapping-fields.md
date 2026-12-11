@@ -7,7 +7,7 @@ aliases: ["CSV Import mapping", "CSV Import — product fields", "CSV Import —
 tags: [apps, imports, csv, mapping, fields]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -21,7 +21,7 @@ One upload + map + run flow handles five import types (products, customers, subs
 
 ## Where to find it
 
-Apps → CSV Import → upload → mapping step. The field picker is filtered by the import type selected at upload time.
+The mapping step of the import wizard (for products: **Products → Import → Import with CSV file**, step 3; [[apps-csv-import-wizard]]). The field picker follows the import type.
 
 ## What the merchant can do here
 
@@ -32,71 +32,42 @@ Apps → CSV Import → upload → mapping step. The field picker is filtered by
 
 ## Settings & fields
 
-### Multi-type pipeline — 5 import types
+### Import types and their required fields
 
-Five import types share one flow:
+Without the required fields mapped, the mapping step does not save:
 
-| Type | What it imports | Routed to |
+| Type | Imports | Required mapped fields |
 |---|---|---|
-| `products` | Product catalog (the primary use case). | CSV Import manager. |
-| `customers` | Customer accounts (with optional default group ID). | See [[customers-import]]. |
-| `subscribers` | Newsletter subscribers. | CSV Import manager. |
-| `redirects` | URL redirects. | CSV Import manager. |
-| `blog` | Blog articles. | `BlogCsvImportManager` — see [[apps-blog-csv-import]]. |
-
-### REQUIRED fields per import type
-
-Without these mapped, validation fails at the mapping step:
-
-| Type | REQUIRED mapped fields |
-|---|---|
-| `products` | `product.id` + `product.name` (variant rows additionally require `variant.parent_id`). |
-| `customers` | E-mail / identifier field per the customer importer. |
-| `subscribers` | E-mail field. |
-| `redirects` | `redirect.old_url` + `redirect.new_url`. |
-| `blog` | Per `BlogCsvImportManager` — see [[apps-blog-csv-import]]. |
+| `products` | Product catalogue | `product.id` + `product.name`; variant rows also `variant.parent_id`. |
+| `customers` | Customer accounts (optional default group) | The e-mail / identifier field ([[customers-import]]). |
+| `subscribers` | Newsletter subscribers | E-mail. |
+| `redirects` | URL redirects | `redirect.old_url` + `redirect.new_url`. |
+| `blog` | Blog articles | See [[apps-blog-csv-import]]. |
 
 ### Product fields
 
-For `products`, the mapper offers `product.id`, `product.name`, description, vendor, category, tags, price, SKU, barcode, weight, properties, image URLs (`product_images.src`), the **Not for parcel lockers** flag (`product.meta_no_locker`, see [[shipping-provider-mech-locker-fit]]) and more.
+The complete list the mapper offers for `products`:
 
-**Category cell**: without a category delimiter the whole cell is one main category name. With one, commas separate several categories and the delimiter separates levels (`Dogs > Food, Sale` with `>`): the first is the main category, the rest additional. A row with no category is imported as a draft.
+- **Product**: `product.id`, `product.name`, short description, description, image URLs (`product_images.src`), **SEO title** (`product.seo_title`, up to 191 characters), **SEO description** (`product.seo_description`, up to 2000), **old URL** (`product.old_url`: a 301 redirect from that address to the imported product), the on-sale, new, active, featured, quantity-tracking, requires-shipping and continue-selling flags, width / depth / height, and **Not for parcel lockers** (`product.meta_no_locker`, see [[shipping-provider-mech-locker-fit]]).
+- **Category** (`category.name`, `category.description`), **Other categories** (`categories.name`), **Vendor** (`vendor.name`), **Tags** (`tag.tags`, comma-separated), **Properties** (`properties.name` / `properties_options.value`), and the variant fields below.
 
-**Other categories** ("Други категории", `categories.name`): comma-separated names, or paths when the delimiter is set. Each level matches by name under its parent (a bare name: top level only); missing ones are created. Extra categories in the main Category cell replace this column.
+There is no column for the URL handle (it is made from the name, see [[products-editor-save-and-validation]]), for metafields (written in the product editor or through the API, [[metafields-metaobjects]]) or for a product status other than the active flag and the publish defaults. A description cell is stored as written, HTML tags and inline styles included.
+
+**Category cell**: without a category separator the whole cell is one main category name, commas included. With the separator set in the wizard, the cell is split on commas first, then each part on the separator (`Dogs > Food, Sale` with `>`): the first is the main category, the rest additional. So with a separator a comma always starts a new category and cannot be kept inside a name (quoting the cell only keeps it in one column). A row with no category is imported as a **draft**, so the import raises no category error. A product other than a bundle leaves draft only with a main category: the products list's bulk publish skips drafts without one, and a save of such a product as published is refused with *"Категорията е задължителна!"* (*"Category required!"*) ([[products-editor-save-and-validation]]).
+
+**Other categories** ("Други категории", `categories.name`): comma-separated names, or paths when the separator is set. Extra categories in the main Category cell replace this column.
+
+**Missing categories are created**, in both cells: each level matches an existing category by name under its parent (a bare name: top level only), and a level with no match is created there. A category name that does not exist is therefore never a row error.
 
 ### Variant fields — `variant.parent_id` links variants to parents
 
-Variant columns the merchant maps (for `products` type):
+- `variant.parent_id` — **required** on variant rows; rows sharing it collapse into one product with several variants.
+- `variant.external_record_key`, `variant.sku`, `variant.barcode`, `variant.price`, `variant.discount_price`, `variant.quantity` (per-variant stock, [[inventory-variant-model]]), `variant.weight` — optional.
+- `variant.v1` / `variant.v1_value`, `v2` / `v2_value`, `v3` / `v3_value` — up to **three option groups** (e.g. `Size: M`, `Color: Red`).
 
-| Field | Required? | What it does |
-|---|---|---|
-| `variant.parent_id` | **REQUIRED** for variant rows | Points at the variant's parent product. Multiple CSV rows sharing the same `parent_id` get collapsed into one product with multiple variants. |
-| `variant.external_record_key` | optional | External system's key for this variant row. |
-| `variant.sku` | optional | Variant SKU. |
-| `variant.barcode` | optional | Variant barcode. |
-| `variant.price` | optional | Per-Variant price. |
-| `variant.discount_price` | optional | Per-Variant discount price. |
-| `variant.quantity` | optional | Per-Variant stock — see [[inventory-variant-model]]. |
-| `variant.weight` | optional | Per-Variant weight. |
-| `variant.v1` / `variant.v1_value` | optional (one per option group) | First option group — e.g. `Size: M`. |
-| `variant.v2` / `variant.v2_value` | optional | Second option group — e.g. `Color: Red`. |
-| `variant.v3` / `variant.v3_value` | optional | Third option group — e.g. `Material: Cotton`. |
+### `product.id` is the file's identifier, not the CloudCart product ID
 
-**Up to 3 option groups per variant** are supported via the `v1` / `v2` / `v3` pairs.
-
-The REQUIRED fields are `product.name`, `product.id`, and (for variant rows) `variant.parent_id`. Both `product.id` and `product.name` **must** be mapped — they cannot be left unmapped.
-
-### 🔴 `product.id` is the FILE's identifier — NOT the CloudCart product ID
-
-This is the single biggest source of failed "update" attempts. The mapped `product.id` column is **the identifier used inside the file**: it groups the file's rows into products (all rows sharing a `product.id` / `variant.parent_id` become one product with several variants) and is stored as the product's **import key** (`csv-…`).
-
-It is **NOT** a pointer to an existing product in the store:
-
-- Putting a product's **CloudCart ID** there (the number from the admin URL, e.g. `583`) does **not** update that product — the import **creates a new product**.
-- Re-running an import for products that already exist **creates duplicates**, whatever value is in `product.id`.
-- So there is **no "update existing product" mode** in CSV Import — see [[apps-csv-import]] for the tools to use instead ([[apps-google-sheets]] for mass edits).
-
-So *"my import created a new product instead of updating mine"* is expected, not a mis-mapping. Steer the merchant to the Google Sheets round-trip (or the product editor / bulk actions) and clean up the duplicates.
+The mapped `product.id` groups the file's rows into products (rows sharing a `product.id` / `variant.parent_id` become one product with variants) and is stored as the product's import key (`csv-…`). It does not point at an existing product: a CloudCart ID there, or re-running an import for products already in the store, **creates new products** (duplicates). CSV Import never updates or adds to an existing product, its categories included; mass edits of existing products go through [[apps-google-sheets]], the product editor or bulk actions ([[apps-csv-import]]).
 
 ### Image URLs — comma-separated, downloaded into CloudCart media library
 
@@ -110,25 +81,11 @@ A field can take several source columns (e.g. `properties.name = [3, 5, 7]`); th
 
 ## Business rules
 
-### Variant rollup intentionally collapses rows
-
-If the CSV has 100 rows but they're for 25 products × 4 variants each, the formatter collapses to 25 product records by deduplicating on `variant.parent_id`. This is the source of the `total < CSV rows` final-status outcome — see [[apps-csv-import-final-statuses]].
-
-### Unmapped fields fall back to publish defaults (products)
-
-For `products`, fields the merchant doesn't map fall back to the per-task publish defaults captured in the wizard: `publish_as_active`, `publish_as_featured`, `publish_as_new`, `require_shipping`, `quantity_tracking`, `continue_sell`. See [[apps-csv-import-wizard]]. Per-row overrides require mapping a CSV column to the relevant field.
-
-### Empty `product.id` rows are silently filtered
-
-Rows where the `product.id` column resolves to empty are filtered out before record creation. When EVERY row is filtered (mis-mapped column), the task ends in the `total = 0` failed-state — see [[apps-csv-import-final-statuses]].
-
-### Mapping JSON is opaque per-task
-
-The mapping is stored as a JSON column on the `csv_tasks` row. It is NOT reusable across tasks — see [[apps-csv-import-wizard]] for the "no clone-mapping" rule.
-
-### `app_import` tag is written per row
-
-Every product the import creates gets tagged with `app_import = 'csv-{taskId}-<source>'`. This is the foundation of post-import cleanup via the products-list filter `import=csv-{taskId}-`. See [[apps-csv-import-side-effects]].
+- **Variant rollup**: rows sharing a `variant.parent_id` collapse into one product, so `total` can be lower than the CSV's row count ([[apps-csv-import-final-statuses]]).
+- **Unmapped fields fall back to the publish defaults** set in the wizard (`publish_as_active`, `publish_as_featured`, `publish_as_new`, `require_shipping`, `quantity_tracking`, `continue_sell`); to vary per row, map a column ([[apps-csv-import-wizard]]).
+- **Rows with an empty `product.id` are dropped** before records are created; when every row is dropped (mis-mapped column) the task ends `total = 0` ([[apps-csv-import-final-statuses]]).
+- **The mapping belongs to its task** and cannot be reused for another task.
+- **Every created product is tagged** `app_import = 'csv-{taskId}-<source>'`, the basis of the products-list cleanup filter ([[apps-csv-import-side-effects]]).
 
 ## Related
 

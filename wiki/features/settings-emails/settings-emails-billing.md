@@ -8,7 +8,7 @@ tags: [settings, emails, mailbox, billing, subscription, service-order, disconti
 plan_gates: []
 status: DISCONTINUED
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -24,9 +24,9 @@ Each hosted mailbox is a **separately-billed paid service** — its own recurrin
 
 Settings → Emails. The billing surfaces:
 
-- After Save in the **Create new email** modal (see [[settings-emails-create]]) — redirects to `/admin/services/purchase`.
+- After Save in the **Create new email** modal (see [[settings-emails-create]]) — redirects to `/admin/checkout`.
 - The per-row **Activate** action (replaces Webmail / Password / etc.) when the subscription is unpaid.
-- The per-row **Quota** action — upgrading to a more expensive tier returns HTTP 402 and the Vue layer redirects to the purchase page.
+- The per-row **Quota** action — upgrading to a more expensive tier returns HTTP 402 and the Vue layer redirects to the checkout.
 
 ## What the merchant can do here
 
@@ -37,7 +37,7 @@ When a mailbox is created but the subscription is unpaid, the row shows an **Act
 Clicking Activate hits `PATCH /emails/active/{email_id}`:
 
 - **If the subscription is paid**: calls Modoboa to activate the account and sets `active=1` on the local row.
-- **If the subscription is NOT paid**: creates a new service order and returns the (same) mailbox unchanged. The merchant gets redirected to `/admin/services/purchase` based on the order being in the session.
+- **If the subscription is NOT paid**: creates a new service order and returns the (same) mailbox unchanged. The merchant gets redirected to `/admin/checkout` based on the order being in the session.
 
 The activate path **doesn't return an error for unpaid mailboxes** — it silently creates the service order and returns success. The Vue layer handles the redirect.
 
@@ -47,7 +47,7 @@ The per-row **Quota** action opens a modal letting the merchant pick a different
 
 Quota change behaviour:
 
-- **Upgrade (larger tier)**: backend updates the local `service_id` on the mailbox row immediately, calls `updateServiceOrder` to create a new pending order, then returns **HTTP 402 Payment Required**. The Vue layer redirects to `/admin/services/purchase`. Only after payment does the backend update the Modoboa account's quota and flip the mailbox to active with the new tier.
+- **Upgrade (larger tier)**: backend updates the local `service_id` on the mailbox row immediately, calls `updateServiceOrder` to create a new pending order, then returns **HTTP 402 Payment Required**. The Vue layer redirects to `/admin/checkout`. Only after payment does the backend update the Modoboa account's quota and flip the mailbox to active with the new tier.
 - **Downgrade (smaller tier)**: HTTP 200, no extra billing. Applies immediately. The merchant should archive / clean the inbox first if existing content exceeds the smaller quota (risk of truncation).
 
 ## Settings & fields
@@ -64,11 +64,7 @@ The hosted email service has **five quota tiers**, each tied to a specific servi
 | 50 | 10240 | 10 GB | shared team mailbox |
 | 51 | 20480 | 20 GB | archive-heavy mailbox |
 
-Each tier has its own per-month price (set in the platform's `Service` catalog). The Quota dropdown shows the human-readable name + price (e.g., *"1 GB — 5.00 EUR/month"*). Picking a tier in the Create or Change quota modal sets both the storage allowance AND the recurring service price.
-
-### Quota size formatting in the list
-
-The list shows quota as `format_bytes(quota * 1000000, 0)` — so a quota of 5 (MB) is shown as "5 MB", a quota of 1024 as "1 GB". The conversion is **decimal** (MB = 1 000 000 bytes), not binary.
+Each tier has its own price and billing period in CloudCart's service catalogue. The Quota dropdown shows each option as *"<tier name> - <price>"*. Picking a tier in the Create or Change quota modal sets both the storage allowance and the recurring service price.
 
 ## Business rules
 
@@ -78,9 +74,13 @@ Each mailbox has its own service-order subscription:
 
 1. Merchant clicks **+ Add new email** → fills the form → Saves. See [[settings-emails-create]].
 2. The platform creates the mailbox in Modoboa AND creates a `ModoboaEmail` record AND creates a per-mailbox service order.
-3. The merchant is redirected to `/admin/services/purchase` to pay for the new mailbox's subscription.
+3. The merchant is redirected to `/admin/checkout` to pay for the new mailbox's subscription.
 4. **Until the subscription is paid, the mailbox is `active=no`** — Webmail login fails and the mailbox cannot send / receive.
 5. After payment is processed, the platform activates the mailbox (sets `active=yes`), and the row's actions switch from **Activate** to the normal set (Webmail / Password / Quota / Instructions / Delete — see [[settings-emails-management]]).
+
+### Where the subscription is listed
+
+The mailbox subscription is a **Service** row on [[subscriptions]] (My subscriptions), with the usual **Cancel** / **Renew** actions. A daily check keeps each mailbox in step with its subscription: a cancelled subscription keeps the mailbox active until the paid period ends, then the mailbox is deactivated; a paid one is activated.
 
 ### Renewal failure deactivates an active mailbox
 
@@ -92,17 +92,9 @@ The service-order creation stores the order in the **PHP session** (not a databa
 
 Logging out, switching browsers, or navigating to a different store before payment loses the pending mailbox. Support guidance: tell the merchant to complete the purchase page redirect in the same tab / session, or re-trigger Save / Activate to recreate the pending order.
 
-### Single backend route for both order types
-
-The Vue layer differentiates between **new-mailbox creation** and **change-quota** by sending different fields, but the backend uses the same controller endpoints (`store` for create, `updateQuota` for quota change) respectively. There is NO separate "preview the new bill" call before the redirect — the merchant only sees the bill amount on the purchase page after the redirect.
-
 ### Quota upgrade — temporary state mismatch until payment
 
 When an upgrade is in flight (HTTP 402 returned, merchant hasn't paid yet), the mailbox's local `service_id` and `quota` columns may temporarily reflect the new tier while the Modoboa-side quota stays at the old value. The user-visible storage allowance for sending / receiving doesn't change until the post-payment activation runs. The list view may show the new quota label while the actual mail-platform quota is still the old value.
-
-### Modoboa account creation never falls back to a different domain
-
-When the merchant creates a mailbox and the Modoboa domain doesn't exist yet, the backend calls Modoboa's create-domain endpoint. If that throws a non-conflict ClientException, the backend lists all existing Modoboa domains and tries to find one with a matching name. If neither succeeds, the merchant sees the original Modoboa error inline. So a network error on domain creation cascades visibly — but a domain-already-exists race condition is handled gracefully. See [[settings-emails-create]] for the full create flow.
 
 ## Related
 

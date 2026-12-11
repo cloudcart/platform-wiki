@@ -7,7 +7,7 @@ aliases: ["Econt Settings", "Econt configuration", "Настройки Екон�
 tags: [apps, shipping, courier, bulgaria, omniship, econt, settings]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -30,7 +30,7 @@ Route: `apps.econt.settings` at `/admin/shipping/econt/settings`.
 - Enter / validate Econt API credentials.
 - Pick active delivery channels (address / office / locker).
 - Per channel, use a real-time calculator or fixed-price / fixed-weight / combined tariffs.
-- Toggle geo zones offered and payment providers that combine with Econt.
+- Limit Econt to one geo zone and to chosen payment methods.
 - Set general (weight / dimensions / content), parcel / waybill (COD + payouts), and communication (SMS, acknowledgments) preferences.
 - Enable pallet shipment with category / weight triggers.
 
@@ -51,27 +51,27 @@ Route: `apps.econt.settings` at `/admin/shipping/econt/settings`.
 
 > ⚠️ Unlike other couriers, Econt shows **no** "Данни на подателя / Начин на вземане" block here. The sender pickup is set **only** in the [[econt-addresses-tab|Addresses tab]].
 
-### 4. Services box (Allowed methods)
-- Multi-select tags input (`settings.allowed_methods`), populated from Econt's service-tier list.
+### 4. Services box — not shown for Econt
+The shared courier form has a **Services** box (allowed service tiers) only for couriers whose integration can list their services; Econt's cannot, so the Econt tab has no such box and no service filter applies to Econt at checkout.
 
-### 5. "Service type to {address|office|locker}" cards — one per channel
+### 5. "Service type to {address|office|locker}" cards — one per channel (box **Service types**)
 - One card per supported channel (`address`, `office`, `locker`), each with an active/inactive badge + pencil → full-screen "Service type to {channel}" modal:
   - **Top toggle** — `to_{channel}` ON/OFF. Mutex guard: turning a channel OFF while no others are active flips another ON automatically (at least one always active).
   - **Delivery Price Calculation for {channel}** select — required; **five** options (Econt has **no** `calculator_fixed` / handling-fee option, unlike most other couriers):
-    - `calculator` — Econt real-time calculator (no extra field).
-    - `free` — calculator + free shipping: free when the cart total before shipping (subtotal minus discounts, plus taxes counted before shipping) is **at or above** "Minimum Order Value for Free Delivery"; an empty value makes it always free.
-    - `fixed_price` — fixed per cart subtotal tier.
-    - `fixed_weight` — fixed per weight tier.
-    - `price_and_weight` — combined cart total + weight matrix.
+    - `calculator` (*Econt calculator*) — Econt real-time calculator (no extra field).
+    - `free` (*Free shipping*) — calculator + free shipping: free when the cart total before shipping (subtotal minus discounts, plus taxes counted before shipping) is **at or above** "Minimum Order Value for Free Delivery"; an empty value makes it always free.
+    - `fixed_price` (*Fixes shipping rate calculated by the amount at the checkout*) — fixed per cart subtotal tier.
+    - `fixed_weight` (*Fixes shipping rate calculated by the weight of the products*) — fixed per weight tier.
+    - `price_and_weight` (*Fixes shipping rate calculated by the amount at the checkout and weight of the products*) — combined cart total + weight matrix.
   - **Fallback price for {channel} delivery** switch — for calculator / free; ON exposes fallback tiers used when the API returns no quote.
   - **Set different pricing conditions for products in category/ies for {channel} delivery** switch — ON exposes a category-filtered rate table.
   - `fixed_price` / `fixed_weight` / `price_and_weight` each show a flat rate-row table. The shared field-by-type reference is on [[shipping-calc-rate-card-fields]].
 
-### 6. Geo zones box (per-zone enable)
-- Lists the merchant's geo zones with toggles to allow/block Econt per zone.
+### 6. Ships to box
+- The shared courier control: a **Set custom shipping regions** switch that reveals one geo-zone select (with a **Set shipping regions(Geo zones)** button to create zones). Off = Econt everywhere; on = Econt, its offices and Econtomats only inside that zone. Rules: [[shipping-provider-checkout-filters]].
 
 ### 7. Payment providers box
-- Lists each store payment provider with a "combine with Econt" toggle. Drives Sync-COD; see [[econt-cod-insurance]] for the `sync_payments` plan-feature gate.
+- The shared courier control: a **Define payment methods** switch that reveals a multi-select of the store's payment methods. Off = every payment method is offered with Econt; on = after choosing Econt the payment step offers only those selected ([[shipping-provider-checkout-filters]]). The cash-on-delivery sync is a separate switch in Additional settings ([[econt-cod-insurance]]).
 
 ### 8. Additional settings — three inline-edit sub-boxes
 
@@ -97,7 +97,7 @@ A sticky bottom bar with **Save changes** / **Discard** appears on any change �
 - **Credentials gate the form.** Until **Connect** validates against Econt, the form is locked.
 - **At least one channel always active.** Turning a channel OFF while no other is active flips another ON automatically.
 - **Sender data is in Addresses, not Settings.** See section 3 and [[econt-addresses-tab]] for the Econt pickup point.
-- **Rate tables (`fixed_price`, `fixed_weight`, `price_and_weight`).** Rows are per channel, both bounds inclusive, an empty upper bound open. With the category switch on, the cheapest row matching the cart and one of its products' categories wins; otherwise the cheapest general row. The two are not added up, and a category table with no matching row falls back to the general rows. When no row matches, that channel's Econt method is not offered for the cart (exact checkout message: verify).
+- **Rate tables (`fixed_price`, `fixed_weight`, `price_and_weight`).** Rows are per channel, both bounds inclusive, an empty upper bound open. With the category switch on, the cheapest row matching the cart and one of its products' categories wins; otherwise the cheapest general row. The two are not added up, and a category table with no matching row falls back to the general rows. When no row matches, that channel's Econt option is left out of the shipping list, with no message of its own; the other channels still show.
 - **`dc` ↔ `dc_cp` and `pay_after_accept` ↔ `pay_after_test` are pairwise mutex.** Only one of each pair can be ON.
 - **`sync_payments` is plan-feature gated** (`SHIPPING_PAYMENT_SYNC`) — see [[econt-cod-insurance]] for COD rules and the 10000 BGN cap.
 

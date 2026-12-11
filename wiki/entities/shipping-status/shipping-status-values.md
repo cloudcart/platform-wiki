@@ -4,7 +4,7 @@ nav_path: "Entity → Shipping Status → Values"
 aliases: ["Shipping status values", "Shipping status enum", "Fulfillment status values", "2 shipping statuses", "Shipping status meanings", "Стойности на статус на доставка"]
 tags: [entity, orders, shipping, statuses]
 created: 2026-06-10
-updated: 2026-10-21
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -41,7 +41,7 @@ On the **Shipping** tab of [[settings-statuses]] the two values are listed with 
 ## Where it appears
 
 - [[order]] — every order carries one of these two values.
-- [[settings-statuses]] — taxonomy management: labels per language, customer-notification toggles, custom sub-statuses.
+- [[settings-statuses]] — taxonomy management: renaming the two labels.
 - [[orders-details]] — the current value renders as a status pill the merchant can change manually.
 - [[orders]] — the orders list shows a shipping/fulfillment-status filter and column.
 
@@ -51,7 +51,6 @@ On the **Shipping** tab of [[settings-statuses]] the two values are listed with 
 - [[order]] — carries one `status_fulfillment` value at a time.
 - [[order-status]] — the separate (extensible) Order Status enum; stores without couriers manage the negative branch there.
 - [[payment-status]] — the separate Payment Status enum.
-- [[settings-statuses]] — rename labels, set notification toggles, add custom sub-statuses.
 
 ## Open Questions
 

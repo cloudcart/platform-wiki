@@ -7,7 +7,7 @@ aliases: ["Partial refund", "Refund partial amount", "Stripe dashboard partial r
 tags: [orders, payment, refund, partial, webhook]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-07-24
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,12 +17,12 @@ source_count: 4
 
 ## Purpose
 
-CloudCart now has **two platform-side refund surfaces with different capabilities**. The standalone **Refund payment** button (see [[orders-payment-refund]]) is still **full-amount only** — it refunds the entire payment with no amount input. But the **order-return "refund to card"** flow — issued from a return on [[orders-details]] — **executes partial refunds through the gateway** for providers that support them (**Stripe, PayPal, Revolut, CloudCart Pay**): a full return refunds in full, a partial return refunds only the returned amount. A third path — the provider's own dashboard — remains the fallback for unsupported gateways, syncing back via webhook. This page explains all three, the history actions, and the reconciliation steps.
+CloudCart now has **two platform-side refund surfaces with different capabilities**. The **Refund** button's direct refund, used when the order is not returnable, is **full-amount only**; on a returnable order the same button opens the return modal ([[orders-details-returns]]). But the **order-return "refund to card"** flow — issued from a return on [[orders-details]] — **executes partial refunds through the gateway** for providers that support them (**Stripe, PayPal, Revolut, CloudCart Pay, SimplePay**): a full return refunds in full, a partial return refunds only the returned amount. A third path — the provider's own dashboard — remains the fallback for unsupported gateways, syncing back via webhook. This page explains all three, the history actions, and the reconciliation steps.
 
 ## Where to find it
 
-- **Platform-side partial** — issue an **order-return** on [[orders-details]] and use its **refund-to-card** action; for Stripe / PayPal / Revolut / CloudCart Pay a partial return refunds only the returned amount through the gateway.
-- **Standalone Refund button** — **full-amount only**, no partial input (see [[orders-payment-refund]]).
+- **Platform-side partial** — issue an **order-return** on [[orders-details]] and use its **refund-to-card** action; for Stripe / PayPal / Revolut / CloudCart Pay / SimplePay a partial return refunds only the returned amount through the gateway.
+- **Direct refund** (Refund button on a non-returnable order) — **full-amount only** ([[orders-payment-refund]]).
 - **Gateway dashboard (fallback)** — for unsupported providers, issue the partial refund in the provider's own dashboard (Stripe Dashboard, PayPal Refunds UI, Mollie portal, etc.); the inbound state lands as action 21 in [[orders-history]] via webhook.
 
 ## What the merchant can do here
@@ -49,22 +49,22 @@ This page documents a flow that has no platform-side settings. The configuration
 
 ## Business rules
 
-### The standalone Refund button is full-amount only
+### The direct refund is full-amount only
 
-The **Refund payment** button (on the payment — see [[orders-payment-refund]]) passes the payment to the gateway's refund API with **no amount parameter** — the gateway is asked to refund the FULL payment amount. The merchant cannot specify a partial sum from this button; there is no amount field on it. To refund only part of an order, use an **order-return** (below).
+When the order is not returnable, the **Refund** button asks the gateway to refund the FULL payment amount, with no amount field. On a returnable order it opens the return modal, where a partial return or **Refund an amount** refunds part (below).
 
 ### Platform-side partial refunds via an order-return
 
 Issuing a **return** on an order ([[orders-details]]) exposes a **"refund to card"** action that refunds through the gateway **matched to the return's scope**: a **full** return calls the gateway's full refund; a **partial** return calls its **partial refund** (only the returned amount). The card option is shown only when the gateway supports that mode:
 
-- **Partial-refund-capable** (full AND partial): **Stripe, PayPal, Revolut, CloudCart Pay**.
+- **Partial-refund-capable** (full AND partial): **Stripe, PayPal, Revolut, CloudCart Pay, SimplePay**.
 - **Full-only or unsupported**: Mollie, PayU, Mokka, Klear, COD, and others — a partial return hides the card option and the merchant falls back to a **bank-transfer** payout (recording the gateway id in `refund_reference`) or the gateway dashboard.
 
 This is the platform-side partial-refund path — for the capable providers the merchant no longer needs the gateway dashboard. Unlike a webhook / dashboard partial, a return **does** restock and adjust the order's returned totals. The [[apps-aftercare|Withdraw-from-contract]] app feeds partial withdrawals straight into this flow — see [[aftercare-order-return-sync]].
 
 ### History actions 20 / 21
 
-- Action 20 (`order_payment_refunded`) — a **full** refund (the standalone Refund button, or a full order-return card refund).
+- Action 20 (`order_payment_refunded`) — a **full** refund (the direct refund, or a full order-return card refund).
 - Action 21 (`order_payment_partially_refunded`) — a **partial** refund reported by the gateway.
 
 The old rule that *"no platform-side button produces a partial refund"* **no longer holds**: the order-return refund flow issues partial refunds directly for the capable providers (above). A partial refund can therefore originate either from a **CloudCart order-return** or from the **gateway's own dashboard** (synced back via webhook).
@@ -92,7 +92,7 @@ The PaymentSync stock auto-restore (see [[orders-payment-refund-side-effects]]) 
 
 ### Provider-specific partial-refund support
 
-Platform-side partial refunds (via the order-return flow) are wired for **Stripe, PayPal, Revolut, and CloudCart Pay**. Other gateways (Mollie, PayU, Mokka, Klear, …) are full-only or unsupported on the platform side — for those a partial refund is still done in the provider's own dashboard and synced back via webhook. BNPL / COD providers generally do not support refunds at all — see [[orders-payment-refund-provider-matrix]].
+Platform-side partial refunds (order-return flow) are wired for **Stripe, PayPal, Revolut, CloudCart Pay and SimplePay**. Other gateways (Mollie, PayU, Mokka, Klear, …) are full-only or unsupported on the platform side — for those a partial refund is still done in the provider's own dashboard and synced back via webhook. BNPL / COD providers generally do not support refunds at all — see [[orders-payment-refund-provider-matrix]].
 
 ## Related
 

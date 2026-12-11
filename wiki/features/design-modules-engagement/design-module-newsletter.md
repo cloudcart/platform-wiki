@@ -7,7 +7,7 @@ aliases: ["Newsletter module", "MailChimp newsletter module", "Newsletter popup 
 tags: [design, modules, engagement, newsletter, mailchimp]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -29,8 +29,8 @@ Clicking the card opens the side panel with the six settings below. When Mailchi
 
 ## What the merchant can do here
 
-- Toggle whether the pop-up renders (`form` — labelled *"Show form"*).
-- Decide whether the pop-up opens automatically (`automatic`) — alternative is manual trigger.
+- Toggle the inline footer form (`form` — labelled *"Showing the form at the footer"*).
+- Decide whether the pop-up opens by itself (`automatic` — *Automatically display* / *Автоматично показване*), after a **Delay** (*Изчакване*); otherwise it opens only from a menu link.
 - Set the auto-open **delay** in seconds.
 - Choose the initial subscriber **status** to send to Mailchimp — pending (double opt-in) or subscribed (single opt-in).
 - Edit the pop-up **title** and **description** (TinyMCE rich text).
@@ -40,15 +40,13 @@ Clicking the card opens the side panel with the six settings below. When Mailchi
 
 | Field | Type | Validation | Default | What it controls |
 |-------|------|------------|---------|------------------|
-| `enabled` | toggle | `bool` | `true` | Master on/off — when `false`, the module hides the pop-up AND the inline footer form entirely |
-| `form` | toggle | `bool` | `false` | Whether the pop-up render at all (label: *"Show form"*); also controls whether themes show the inline footer form |
+| `enabled` | toggle | `bool` | `true` | Master on/off — when `false`, there is no pop-up and no footer form |
+| `form` | toggle | `bool` | `false` | Whether themes show the inline footer form; the pop-up does not depend on it |
 | `title` | text | `char:0,50` | empty | Pop-up headline (and inline form title) |
 | `description` | TinyMCE rich text | `char:0,4096` | empty | Pop-up body copy — e.g., *"Subscribe to get 10% off your first order"* |
-| `automatic` | toggle | `bool` | `false` | When ON, the pop-up opens automatically after the delay; when OFF, it requires a manual trigger (theme button) |
+| `automatic` | toggle | `bool` | `false` | When ON, the pop-up opens by itself after the delay; when OFF, only a menu link opens it (see Business rules) |
 | `delay` | number (seconds) | `int:0,300` | `0` | Delay before the pop-up opens (only when `automatic = true`) — max 5 minutes |
 | `status` | select | `in:pending,subscribed` | `pending` | Initial subscriber status sent to Mailchimp: **pending** (double opt-in confirmation email) / **subscribed** (single opt-in — added immediately) |
-
-When Mailchimp is **not configured** (the app is disabled OR no list ID is set), the storefront hides the entire pop-up and footer-form markup from the page.
 
 This is a universal module type: every theme that supports newsletter capture ships a `newsletter` instance. Most themes use the SAME settings to drive BOTH a centred modal pop-up AND an inline footer subscribe form. The visual style of the pop-up (centred modal, slide-in, footer banner) is theme-controlled — this module configures content + timing, not visual position.
 
@@ -68,27 +66,30 @@ Without both, the panel shows *"Configure app first"* and the storefront does no
 - `status = pending` — Mailchimp sends a **double opt-in confirmation email**; the subscriber is added only after they click the confirmation link. GDPR-safe default.
 - `status = subscribed` — the email is added to the Mailchimp list **immediately**, no confirmation email. Higher capture rate but only legal in jurisdictions that permit single opt-in.
 
-Most merchants should leave this on the default `pending` unless their legal counsel has confirmed single opt-in is permitted in the markets they sell to.
-
 ### Single Mailchimp list per store
 
 Every `newsletter` module instance on the merchant's storefront subscribes to the SAME Mailchimp list — the list ID is store-wide, configured once in [[apps-mailchimp]]. There is no per-module list override. Multi-list segmentation requires [[marketing-subscribers-subscribe-forms]] with the [[design-module-cc-form]] embed instead.
 
-### Footer-form rendering
+### How the pop-up opens
 
-The `form` setting (labelled *"Show form"* in the panel) is a misleading name — it does NOT just control the pop-up; it ALSO governs the inline footer form. When `form = true` AND `enabled = true` AND Mailchimp is configured, themes that render an inline footer subscribe form will show it. When `form = false`, both the pop-up AND the footer form are hidden. Note: the default `form = false` means a fresh install with Mailchimp configured still doesn't show the pop-up until the merchant flips this on.
+The pop-up is on every page while the module is on and Mailchimp is configured. It opens:
+
+- **By itself**, when `automatic` is ON, `delay` seconds after the page loads. It then stays closed for that visitor for 7 days (a browser cookie), so it is not shown on every page.
+- **From a menu link**, whatever `automatic` says: a menu item of type **Subscription for Newsletter** in [[design-navigation]] ([[design-navigation-item-types]]) opens it on click. This is the only built-in trigger; with `automatic` OFF and no such menu item, shoppers never see the pop-up.
+
+The `form` setting is separate: it only shows or hides the inline subscribe form that themes print in the footer.
 
 ### Reset wipes everything
 
-Reset restores: `enabled=true`, `form=false`, `title=''`, `description=''`, `automatic=false`, `delay=0`, `status=pending`. The pop-up will not auto-open until the merchant re-configures.
+Reset restores: `enabled=true`, `form=false`, `title=''`, `description=''`, `automatic=false`, `delay=0`, `status=pending`.
 
 ### Submission endpoint
 
 The pop-up form posts to the storefront's `site.newsletter.subscribe` route, which sends the email to Mailchimp in the current locale. Success message: *"You have been successfully subscribed to our newsletter"* (default — translatable per locale). If the email is sent with `status = subscribed`, the confirmation step is skipped.
 
-### Anti-spam
+### Consent and anti-spam
 
-The submit form includes the platform's GDPR consent block (chunked variant in the pop-up, full variant in the inline footer form). reCAPTCHA is NOT applied to this form by default — Mailchimp's own bot detection handles abuse.
+The consent checkboxes on the pop-up and the footer form come from the **Policies** box of the Mailchimp app's settings ([[apps-mailchimp-settings]]), shown when the GDPR app is installed ([[apps-gdpr-overview]]). The policies attached there are printed under the e-mail field; a policy attached as required must be ticked, or the subscription is refused. With the GDPR app off, no consent box is shown. reCAPTCHA is not applied to this form.
 
 ### Failed signups show a generic error
 
@@ -113,7 +114,4 @@ The pop-up strips line breaks from `description`, so rich-text content with mult
 
 ## Open questions
 
-- 📡 **Mailchimp list ID.** Configured in [[apps-mailchimp]] — stored under `posts.mailchimp_newsletter_list`. GraphQL-resolvable: query the Mailchimp app settings for this merchant's list.
-- 📡 **Subscriber status default.** `pending` (double opt-in) is the safer default for GDPR; `subscribed` skips the confirmation email. GraphQL-resolvable: query the module's saved `status` value.
-- ⏸️ **reCAPTCHA on newsletter form.** Not applied by default — Mailchimp's bot detection handles abuse. (verify) whether merchants can request reCAPTCHA enablement.
 - ⏸️ **Multi-list segmentation.** Not supported by this module — every instance subscribes to the same list. Multi-list flows require [[marketing-subscribers-subscribe-forms]].

@@ -5,7 +5,7 @@ route_path: /checkout/return/{status}/{payment_hash}
 themes_using: [all]
 tags: [storefront, checkout, payment, return, thank-you, conversion]
 created: 2026-06-08
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -13,7 +13,7 @@ source_count: 6
 
 ## Purpose
 
-The page customers land on after returning from an off-site payment gateway (Stripe Checkout, PayPal, Borica, iCard, ePay, etc.). This page **interprets the gateway's outcome** — `{status}` ∈ {`completed`, `cancelled`, `failed`, `timeouted`, `requested`, `pending`, `held`, `voided`, `chargebacked`, `refunded`} — renders the appropriate message, completes the cart-to-order transition (cleanup + email + tracking), and either becomes the thank-you page or bounces back to `/checkout` so the customer can retry.
+The page customers land on after returning from an off-site payment gateway (Stripe Checkout, PayPal, Borica, iCard, ePay, etc.). This page **interprets the gateway's outcome** — `{status}` ∈ {`completed`, `cancelled`, `failed`, `timeouted`, `requested`, `pending`, `held`, `voided`, `chargebacked`, `refunded`} — renders the appropriate message, completes the cart-to-order transition (cleanup + email + tracking), and either becomes the thank-you page or bounces back to `/checkout` with the cart kept so the customer can pay again. The bounce happens for a cancelled payment and, on the gateway's return to the store, for a failed one; a `failed` status that reaches this page renders the failure message after the cart is deleted ([[checkout-return-load-flow]]).
 
 Two facts make this page disproportionately important, and both have their own aspect page:
 
@@ -37,7 +37,7 @@ Because the page covers distinct concerns — routing/cleanup, emails/tracking, 
 
 ## How it loads
 
-At a high level: crawler guard (404 for bots) → look up the order-payment by hash → register it for the pixel modules → on non-cancel, clear the draft flag and delete the user's carts → fire emails + set the tracking flag → optionally redirect to a custom thank-you page → render `return.tpl`. The full step-by-step sequence (and the cancel branch that redirects away) is on [[checkout-return-load-flow]].
+At a high level: crawler guard (404 for bots) → look up the order-payment by hash → register it for the pixel modules → on non-cancel, clear the draft flag and delete the user's carts → fire emails + set the tracking flag → render the custom thank-you page in place of the template when one is set (same address, no redirect), otherwise `return.tpl`. The full step-by-step sequence (and the cancel branch that redirects away) is on [[checkout-return-load-flow]].
 
 ## What the customer sees
 
@@ -45,7 +45,7 @@ A status-driven title + body (thank-you / failure / pending / refunded / process
 
 ## Storefront behaviour
 
-Refresh-resistant (no re-charge, no duplicate email); cart deletion is per-user (wipes carts on other devices too); a configured custom thank-you page bypasses this template entirely; the GA tracking flag is set on first non-cancel render. The cleanup/redirect details are on [[checkout-return-load-flow]]; the email + pixel idempotency is on [[checkout-return-emails-tracking]].
+An order placed in the [[checkout-v2|new checkout]] also comes back through this page: its e-mails are sent here and the buyer is forwarded to the new checkout's own Thank you (or back to the new checkout when unpaid; CIB Bank and SimplePay failures keep their own result page here), so the generic template and a custom thank-you page are not shown for it ([[checkout-v2-order-thank-you]]). Refresh-resistant (no re-charge, no duplicate email); cart deletion is per-user (wipes carts on other devices too); a configured custom thank-you page bypasses this template entirely; the GA tracking flag is set on first non-cancel render. The cleanup/redirect details are on [[checkout-return-load-flow]]; the email + pixel idempotency is on [[checkout-return-emails-tracking]].
 
 ## JavaScript behaviour
 
@@ -69,14 +69,14 @@ The return template and the order-details fragment (`return/order/details.tpl`) 
 - **Webhook vs return-URL race** — the webhook can arrive before the browser returns; the page still renders correctly because it reads live status — see [[checkout-return-load-flow]].
 - **Cart deletion is broad** — wipes all carts of the user, even on other devices — see [[checkout-return-load-flow]]. A wallet top-up or gift card order deletes only its own cart, and a cancelled payment returns to that same checkout ([[wallet-gift-instrument-checkout]]).
 - **`google_analitycs_tracking` meta-key typo** — the stored key is misspelled; don't "fix" it without a migration — see [[checkout-return-emails-tracking]].
-- **Cancel branch redirects, doesn't render the cancel template** — the `cancelled` template branch is mostly dead code (verify) — see [[checkout-return-load-flow]].
+- **Cancel address redirects, doesn't render** — except the CIB Bank and SimplePay result pages — see [[checkout-return-load-flow]].
 - **Crawler 404** — by design.
 
 ## Related
 
 - [[storefront-architecture]] — request lifecycle, no-cache headers, layout inclusion.
 - [[checkout]] — the page customers come from before being sent off to the gateway.
-- [[checkout-complete]] — the alternative "thank you" landing (in-page-tokenizing gateways skip the return URL).
+- [[checkout-complete]] — the thank-you view of this page, default or custom.
 - [[cart-vs-order-lifecycle]] — Order-status transition on return.
 - [[order-processing-pipeline]] — what fires server-side after the order is placed.
 - [[order-status-workflow]] — the order state machine; this page transitions to `pending` then to `paid` / `completed` / `failed`.
@@ -84,10 +84,9 @@ The return template and the order-details fragment (`return/order/details.tpl`) 
 - [[notification-delivery]] — how the new-order / completed-order emails are queued.
 - [[abandoned-cart-recovery]] — what happens if the customer never reaches this page.
 - [[storefront-known-issues]] — cross-page bugs.
+- [[checkout-v2-order-thank-you]] — where a new-checkout order is forwarded from here.
 
 ## Open questions
 
 - The full list of per-provider status mappings (which gateway statuses map to which order-payment status) isn't documented in one place. (verify per provider — see [[checkout-return-status-display]])
-- Whether the `cancel` branch of the template ever actually renders. (verify — see [[checkout-return-load-flow]])
 - Whether the `Purchase` analytics pixel is fully deduplicated when both the webhook and the return URL fire. (verify — see [[checkout-return-emails-tracking]])
-- Whether the `payment_hash` is rotated after first use, or remains valid forever. (verify — see [[checkout-return-load-flow]])

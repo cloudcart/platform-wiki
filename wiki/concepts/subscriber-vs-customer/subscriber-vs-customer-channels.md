@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Subscriber vs Customer → Channels"
-aliases: ["Subscriber channels", "SubscriberChannel", "Per-channel marketing", "Email Phone WebPush Messenger channels", "Channel deliverability flags", "verified unsubscribed bounced"]
+aliases: ["Subscriber channels", "SubscriberChannel", "Per-channel marketing", "Accepts marketing", "Приема маркетинг", "Email Phone WebPush Messenger channels", "Channel deliverability flags", "verified unsubscribed bounced", "Web Push marketing default"]
 tags: [customers, subscribers, marketing, channels, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -34,7 +34,7 @@ Covered:
 
 - The 4 channels and their identifiers.
 - The 4 per-channel deliverability flags (`marketing`, `verified`, `unsubscribed`, `bounced`).
-- The "deliverable on Email" check as the AND of all four flags + Customer-level `marketing`.
+- The "deliverable on Email" check as the AND of the four flags.
 - Channel-vs-channel independence (Email opt-out leaves Phone alive).
 - Why a Subscriber with no Email channel is unreachable on Email.
 
@@ -48,7 +48,7 @@ Not covered:
 
 - **Subscriber row vs SubscriberChannel row** — the Subscriber carries identity + audience metadata; the SubscriberChannel carries per-channel marketing-consent + deliverability flags. The platform gates a campaign send by reading the SubscriberChannel, not the Subscriber.
 - **`marketing` vs `verified`** — `marketing` is "did they consent?"; `verified` is "did they confirm we have the right address?". Both must be `yes` for most campaigns.
-- **`unsubscribed` vs `marketing = no`** — `unsubscribed` is a one-way latch set by the recipient clicking the unsubscribe footer (a strong signal); `marketing = no` is the consent flag, which the recipient or merchant can flip in either direction. Both block a send.
+- **`unsubscribed` vs `marketing = no`** — `unsubscribed` is set by the recipient clicking the unsubscribe footer, and only an explicit opt-in on that channel (or the merchant's toggle) clears it ([[subscriber-deliverability]]); `marketing = no` is the consent flag, which moves in either direction. Both block a send.
 - **`bounced` vs `unsubscribed`** — `bounced` is set by the email subsystem detecting a hard bounce (address doesn't exist / mailbox full); `unsubscribed` is set by the recipient choosing not to receive. Both block sends; only `unsubscribed` reflects user intent.
 - **Email channel vs Phone channel** — distinct rows, distinct flags. Unsubscribing from email never affects SMS.
 
@@ -60,20 +60,19 @@ Each SubscriberChannel row carries:
 
 - **`marketing = yes/no`** — has the merchant / customer / consent flow opted this channel into marketing? Default depends on creation path.
 - **`verified = yes/no`** — has the address been confirmed via the verification link / opt-in flow? Most campaigns refuse to send to `verified = no` (configurable per channel; see [[marketing-subscribers]]).
-- **`unsubscribed = yes/no`** — has the recipient clicked "unsubscribe" in a previous email footer (or the equivalent on other channels)? When `yes`, the platform never sends to this channel again until the merchant intervenes.
+- **`unsubscribed = yes/no`** — has the recipient clicked "unsubscribe" in a previous email footer (or the equivalent on other channels)? When `yes`, the platform does not send to this channel until an explicit opt-in on it or the merchant's toggle clears it.
 - **`bounced = yes/no`** — did the email subsystem detect a hard bounce? Bounced channels are silently dropped from future sends.
 
 So a "deliverable" Subscriber on Email needs:
 
 ```
-Customer marketing = yes
-AND SubscriberChannel(Email).marketing = yes
+SubscriberChannel(Email).marketing = yes
 AND SubscriberChannel(Email).verified = yes
 AND SubscriberChannel(Email).unsubscribed = no
 AND SubscriberChannel(Email).bounced = no
 ```
 
-Any one failing means no send. The Customer-level gate is described in [[subscriber-vs-customer-consent]].
+Any one failing means no send (`verified` is waived while the Email channel sends to unconfirmed addresses). The Customer-level flag acts by being copied into these rows — see [[subscriber-vs-customer-consent]].
 
 ### Channel-vs-channel independence
 
@@ -88,12 +87,20 @@ The Subscriber row carries a `subscribed_from` source explaining what creation p
 
 ### Default channel-marketing per creation path
 
-The `marketing` flag default on the Email channel depends on how the Subscriber was created:
+The `marketing` flag of a **new** channel row depends on how it was created; an existing row keeps its flag unless the path is an explicit opt-in ([[subscriber-vs-customer-consent]]).
 
-- Auto-create from `customer_creating` / `order_creating` / `customer_address_add` → `marketing = no` (unless the consent box was ticked in that flow).
-- Subscribe form / popup → `marketing = yes` (the form IS the consent).
-- "Notify me when in stock" → `marketing = no` for general marketing (the consent was for the back-in-stock notification only; product re-stock notifications send regardless of `marketing` because the user explicitly asked for THAT specific signal).
-- "Mark as subscriber" on Customer import → `marketing = yes` or `no` per the import row's marketing column.
+| Creation path | New row's `marketing` |
+|---|---|
+| Subscribe form / popup, contact form, back-in-stock form | `yes` only when the visitor ticks the store's marketing policy in the form (the GDPR app's marketing policy; without the app, the checkout terms page while the marketing box is shown), otherwise `no` |
+| Registration, guest checkout, order, new address (`customer_creating`, `order_creating`, `customer_address_creating`) | the customer's consent: with a GDPR marketing policy, whether the customer accepted it; otherwise the Customer's *Accepts marketing* flag |
+| Customer sign-in (`customer_login`) | `yes`; with a GDPR marketing policy, only when the customer accepted it |
+| Web Push permission (`web_push`) | `yes`: granting the browser permission is the opt-in. A WebPush row is `verified` from the start, like every non-Email channel |
+| Subscribers CSV import | the file's marketing value, or `yes` when the column is empty or the import's consent option is on ([[subscribers-import]]) |
+| "Mark as subscriber" on Customer import | `yes` or `no` per the import row's marketing column |
+
+### Customer-level changes reach the channels
+
+A change of the linked Customer's *Accepts marketing* flag, from any source (the merchant's toggle, a ticked consent box at checkout, accepting the GDPR app's marketing policy on a storefront form), is copied by a background task to **every** channel row of the subscribers linked to that customer, in both directions. Accepting the GDPR marketing policy therefore turns every linked channel's `marketing` on ([[subscriber-vs-customer-consent]]).
 
 ## Related
 

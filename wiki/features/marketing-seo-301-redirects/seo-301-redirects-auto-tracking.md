@@ -7,7 +7,7 @@ aliases: ["URL handle history", "30-day TTL on slug rename", "Auto-redirect on r
 tags: [marketing, seo, redirects, auto-tracking, cascade, lifecycle]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -19,10 +19,10 @@ source_count: 3
 
 This aspect covers the **two implicit redirect mechanisms** that run in the background, independent of the rows on [[marketing-seo-301-redirects]]:
 
-1. **URL-handle-history auto-redirect** — when a [[product]] / [[category]] / [[vendor]] / [[marketing-landing-pages|page]] / blog / [[blog-article]] is renamed (URL slug changed), the platform records the old slug into a URL-handle-history collection with a **30-day TTL** and the storefront serves an internal 301 from the old slug to the new URL for that window.
+1. **URL-handle-history auto-redirect** — when a [[product]] / [[category]] / [[vendor]] / [[marketing-landing-pages|page]] / blog / [[blog-article]] / [[products-smart-collections|smart collection]] is renamed (URL slug changed), the platform records the old slug into a URL-handle-history collection with a **30-day TTL** and the storefront serves an internal 301 from the old slug to the new URL for that window.
 2. **Entity-delete cascade** — when one of those entities is deleted, every redirect rule that points to it (entity-type rules only) is automatically deleted. Manual / External / Section rules survive.
 
-Together these mean the merchant rarely has to manually create a redirect on slug renames (within 30 days) — but DOES need to add a permanent rule on this page if they care about SEO past the 30-day window.
+A rule on this page is needed only to keep an old slug working past the 30 days.
 
 ## Where to find it
 
@@ -30,8 +30,8 @@ Both mechanisms are invisible from the [[marketing-seo-301-redirects]] page — 
 
 ## What the merchant can do here
 
-- Rename a product / category / vendor / page / blog / article URL slug from its own edit screen, and watch the old slug keep working on the storefront for 30 days afterwards — no manual redirect rule needed.
-- Delete an entity (product / category / vendor / page / blog / article) and trust that every entity-type redirect rule pointing to it is cleaned up automatically — no orphaned rules to maintain.
+- Rename a product / category / vendor / page / blog / article / smart collection URL slug from its own edit screen, and watch the old slug keep working on the storefront for 30 days afterwards — no manual redirect rule needed.
+- Delete an entity (product / category / vendor / page / blog / article) — every entity-type redirect rule pointing to it is removed with it.
 - Create a **permanent** redirect rule on [[marketing-seo-301-redirects]] before the 30-day window expires if the merchant cares about SEO past that point (the auto-tracked old slug has no UI, no extend mechanism, and silently expires).
 
 ### What the merchant CANNOT do here
@@ -45,7 +45,7 @@ Both mechanisms are invisible from the [[marketing-seo-301-redirects]] page — 
 
 ### URL-handle-history collection
 
-When a product's `url_handle` is edited (or a category / vendor / page / blog / article URL slug changes), the platform writes the old slug into a URL-handle-history collection with a **30-day TTL** (the collection auto-purges entries older than 30 days).
+When a product's `url_handle` is edited (or a category / vendor / page / blog / article / smart collection URL slug changes), the platform writes the old slug into a URL-handle-history collection with a **30-day TTL** (the collection auto-purges entries older than 30 days). A rename writes no row on [[marketing-seo-301-redirects]]. Deleting the item also deletes its slug history, so its old slugs answer 404 from then on.
 
 The collection is invisible to the merchant — no admin UI exposes it. The storefront's controllers consult it when a 404 would otherwise happen and serve an internal 301 to the entity's current URL.
 
@@ -69,8 +69,6 @@ When a product / category / vendor / page / blog / article is deleted, all redir
 ### 30-day TTL — after the window, the auto-redirect stops
 
 After 30 days, the auto-tracked old slug stops working. At that point, if the merchant cares about preserving SEO from the old URL, they should manually create a row on [[marketing-seo-301-redirects]] (which has no TTL) — ideally before the 30-day window expires, but the rule still works retroactively if Google has cached the old URL.
-
-**Support pattern:** "a URL that used to redirect now returns 404" — check whether the entity was renamed more than 30 days ago and no manual rule was created. Solution: create a manual rule pointing the old URL to the entity's current URL.
 
 ### The redirect middleware does NOT consult URL-handle-history
 
@@ -99,12 +97,8 @@ URL-handle-history is per-store. Renaming a product on one store does NOT auto-r
 
 - [[marketing-seo-301-redirects]] — hub.
 - [[seo-301-redirects-types]] — the entity types that participate in the cascade.
-- [[seo-301-redirects-middleware]] — the middleware that runs BEFORE the URL-handle-history fallback.
 - [[seo-redirect-auto-tracking]] — entity-side documentation of the same auto-tracking + cascade (data-model view).
-- [[product]] — slug rename triggers auto-tracking; delete triggers cascade.
-- [[category]] — same.
-- [[blog-article]] — same.
-- [[marketing-landing-pages]] — same.
+- [[product]], [[category]], [[blog-article]], [[marketing-landing-pages]] — slug rename triggers auto-tracking; delete triggers cascade.
 
 ## Open questions
 

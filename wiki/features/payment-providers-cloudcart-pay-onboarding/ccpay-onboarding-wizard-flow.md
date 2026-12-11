@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay onboarding wizard", "7-step onboarding", "Onboarding st
 tags: [paymentproviders, payment-providers, cloudcart-pay, onboarding, wizard]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -58,9 +58,9 @@ A step can be clicked when it is done, when it is not beyond the current step, o
 | 2 | Business | The account has a legal company name and a trading name. |
 | 3 | Representative | At least one person is on the account. |
 | 4 | Documents | At least one document is uploaded. Submitting needs every document: [[ccpay-onboarding-documents-upload]]. |
-| 5 | Verification | The account has been submitted for review. |
+| 5 | Verification | The account has been submitted for review, or an identity verification link was created in this step. |
 | 6 | Bank | A payout bank account is on the account. |
-| 7 | Status | The account is submitted and nothing is outstanding. |
+| 7 | Status | The account is submitted and nothing is outstanding, or card payments and payouts are both enabled, or the agreements were accepted in step 5. |
 
 Done states are worked out from the live account each time the tab opens, together with the steps this store has already completed. A store that links an existing account therefore sees the steps that account already covers marked as done, without entering anything again.
 

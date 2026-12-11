@@ -3,9 +3,10 @@ type: storefront-page
 route_name: checkout
 route_path: /checkout
 themes_using: [all]
+aliases: ["Order note", "Забележка към поръчката", "Free-shipping hint", "Edit step", "Редактирай"]
 tags: [storefront, checkout, accordion, address, shipping, payment, summary]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 9
 ---
 
@@ -15,22 +16,22 @@ source_count: 9
 
 ## Purpose
 
-The region-by-region layout of the express (single-page accordion) checkout: the stacked steps, the order-summary side panel, and the consent / notes / CTA elements — what's on the screen and what each box does. The routes the steps POST to are in [[checkout-page-routing]]; the place-order action is in [[checkout-page-submit]].
+The region-by-region layout of the express (single-page accordion) checkout: the stacked steps, the order-summary side panel, and the note / consent / CTA elements. Routes: [[checkout-page-routing]]; place order: [[checkout-page-submit]].
 
 ## URL & route
 
-All regions are served from route `checkout` at `/checkout`. Step fragments and shared includes are themeable (see Theme variations). The per-step render/save routes are catalogued in [[checkout-page-routing]].
+All regions are served from route `checkout` at `/checkout`; the per-step render/save routes are in [[checkout-page-routing]].
 
 ## How it loads
 
-The steps sequence is built server-side (see [[checkout-page-routing]]). Each step renders into one accordion section; the current step renders fully open, future steps render as empty placeholders. This aspect describes the rendered result the customer interacts with.
+The steps sequence is built server-side (see [[checkout-page-routing]]). Each step renders into one accordion section; the current step renders fully open, future steps render as empty placeholders.
 
 ## What the customer sees — at a glance
 
 The checkout is a **single-column page** of stacked accordion steps on the left + a fixed **sidebar** on the right (slide-over on mobile). Page-level regions:
 
 - **Mobile header** — store logo + cart-details toggle button.
-- **Free-shipping progress bar** — the "X left to free shipping" hint (`sf.widget.cart.totals.nfy.%s_left_to_free_shipping`). It comes **only** from free-shipping discounts with an "orders over" amount ([[marketing-discounts-shipping]]), never from a courier's own *Minimum Order Value for Free Delivery*. The amount is the nearest such threshold minus the cart total before shipping (subtotal minus discounts, plus taxes counted before shipping). Only the checkout renders it: in the summary and, on mobile, under the cart button. There is no on/off setting; it is hidden only when the Bumper Offer app's goal is free shipping.
+- **Free-shipping hint** — a dashed text box with the "X left to free shipping" / "X остават за безплатна доставка" message, not a graphic bar (`sf.widget.cart.totals.nfy.%s_left_to_free_shipping`). It comes **only** from free-shipping discounts with an "orders over" amount ([[marketing-discounts-shipping]]), never from a courier's own *Minimum Order Value for Free Delivery*. The amount is the nearest such threshold minus the cart total before shipping (subtotal minus discounts, plus taxes counted before shipping). It shows in the checkout summary and, on mobile, under the cart button; in the cart page's totals (desktop only); and in the cart side panel (every screen size). The header cart dropdown does not show it. There is no on/off setting; it is hidden only when the Bumper Offer app's goal is free shipping.
 - **Payment-cancelled flash** — error banner when the customer just returned from a cancelled payment gateway (`payment_canceled` session message).
 - **Steps stack** (`js-checkout-container`) — accordion sections, one active at a time.
 - **Sidebar** (`js-checkout-sidebar`) — order summary + discount-code + totals + messages, plus optional custom text widgets.
@@ -52,14 +53,19 @@ Each step has its own aspect page with the full per-template, per-field, per-end
 | → Discount-code field | [[checkout-step-discount]] | two-path resolution; step-reset; reload semantics |
 | → Bridge (storefront ↔ backend) | [[checkout-flow-storefront-backend-bridge]] | DOM → endpoint → cart-attribute → reload-fragment full map |
 
-Below: a concise cross-step overview. **For per-step depth, drill into the aspect page** — the Assistant should NOT use this overview as a substitute for the aspect.
+### Completed and not-yet-reached steps
+
+A completed step collapses to a one-line summary row: the step heading, what was chosen (the address, or the shipping method with its price), a pencil icon and an **Edit** / **Редактирай** link. Edit reopens that step in a side panel over the checkout, with the step's own heading (the shipping method step's is **Shipping method** / **Доставчик**), its **Loading** / **Зареждане…** placeholder while courier prices load, and its **Save and continue** / **Запази и продължи напред** button. Steps not reached yet show only their heading as a placeholder.
+
+### Order note and the last controls
+
+The payment step ends with the customer's free-text note: the heading **Order note** / **Забележка към поръчката** (key `sf.checkout.ph.order_note`) over an empty 4-line field. The heading is the only text there; the field has no label or hint of its own, so a permanent notice above the field is written into that heading in [[settings-translations]]. Below come the terms checkbox, the consent checkboxes and the **Complete order** / **Завърши поръчката** button. The note is saved as the order's customer note. No setting hides or moves it.
 
 ## Storefront behaviour
 
 - **Step transitions** — a "save and continue" submit on each step calls the relevant POST endpoint, which sets the cart's `step` attribute and returns the **updated steps HTML**. The form-submit AJAX pipeline reloads `.js-checkout-shipping-address`, `.js-checkout-shipping`, `.js-checkout-payment`, etc. as instructed by the response's `reload` array (see [[checkout-page-javascript]]).
-- **Country/state/city dependencies** — country picker → state picker → city picker; each change re-fires the relevant typeahead query. Custom event `cc.place.change` is mentioned in the brief but not directly verified in the templates surveyed; the trigger lives in the address-form module JS (verify).
+- **Address fields** — with Google Maps one search field fills the address; without it country is a dropdown and region and city are typed ([[checkout-step-shipping-address]]).
 - **Sidebar reload on step change** — the side panel's totals fragment reloads whenever a step changes — this keeps totals accurate as the customer picks shipping, switches address, etc.
-- **Office / locker typeahead in the address step** — the marketplace/office shipping types render a typeahead-search + Google Maps map with nearest offices (toggled by the `checkout_hide_*_map` settings).
 
 ## JavaScript behaviour
 
@@ -79,14 +85,12 @@ The form-fields config drives per-form (register / billing / shipping / customer
 
 ## Theme variations
 
-- The step layout is **almost entirely shared** from a single global checkout template set. Themes can override individual step fragments for per-step customisation, the logo include for branding, and the summary include for sidebar layout.
-- A handful of themes (`flair-clothesforyou`) tweak the checkout's logo placement.
+The step layout is shared from one global checkout template set; themes can override step fragments, the logo and the summary ([[checkout-page-customisation]]).
 
 ## Known issues / by-design vs bug
 
 - **The order summary is recomputed at submit, not trusted from the rendered side panel** — even when the sidebar's totals fragment reloads, the final total is recomputed from the cart entity at submit-time (see the idempotency guard in [[checkout-page-submit]]).
-- **`hide_marketing` and GDPR interaction** — when `hide_marketing` is on AND GDPR is inactive, the customer's marketing flag is automatically set to `no` on submit; this can confuse merchants who expected the customer's prior preference to be preserved.
-- **`checkout_hide_single_shipping` partially wired** — when only one shipping option exists, this setting is meant to auto-select and hide the picker, but the code paths are commented out in several places (verify).
+- **`checkout_hide_single_shipping`** — works in the browser: when the shipping step opens in the normal flow with one courier and one service left (and no delivery dates), that method is ticked and the step submits itself ([[checkout-step-shipping-method]]).
 
 ## Related
 
@@ -105,5 +109,4 @@ The form-fields config drives per-form (register / billing / shipping / customer
 
 ## Open questions
 
-- The `cc.place.change` event the brief mentions — referenced in some address-form module JS but the precise selector binding wasn't located in the surveyed templates. (verify in the address-form module JS)
-- `checkout_hide_single_shipping` setting — code paths are commented out in multiple places. Is this setting still functional? (verify)
+None.

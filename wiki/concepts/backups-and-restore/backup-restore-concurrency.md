@@ -5,7 +5,7 @@ aliases: ["One restore at a time", "Restore concurrency", "Restore 2FA gate", "C
 tags: [backups, ops, concurrency, 2fa, permission, cancellation, concepts]
 plan_gates: ["backups"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -64,7 +64,7 @@ Both the full Restore and Partial Restore actions REQUIRE a 2FA verification ste
 
 1. Clicks Restore (full) or Partial Restore on a backup row.
 2. Reviews the confirmation dialog (with the safety-backup notice).
-3. Requests a one-time code via the 2FA flow (email, SMS, or authenticator app per the merchant's 2FA setup).
+3. Requests a one-time code: the authenticator app's code, or an e-mailed code for a person without the app ([[account-cc2fa]]).
 4. Enters the code in the dialog.
 5. Only THEN does the restore job get enqueued.
 

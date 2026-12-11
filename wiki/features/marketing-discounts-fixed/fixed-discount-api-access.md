@@ -7,7 +7,7 @@ aliases: ["Fixed discount API", "Fixed discount JSON-API v2", "Fixed discount Gr
 tags: [marketing, discounts, fixed, api, json-api-v2, graphql]
 plan_gates: ["discount_fixed", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -78,7 +78,9 @@ Resource: `Discount`. The relevant mutations are:
 - `updateDiscount` — update the parent record.
 - `discountsBulkDelete` — bulk-delete discounts.
 - `changeDiscountsStatus` — flip the active flag; it takes effect immediately.
-- `addFixedDiscountProducts` / `updateFixedDiscountProduct` / `changeFixedProductsStatus` / `deleteFixedDiscountProducts` — manage the per-variant prices. `updateFixedDiscountProduct` replaces the product's rows on this discount only.
+- `addFixedDiscountProducts` / `updateFixedDiscountProduct` / `changeFixedProductsStatus` / `deleteFixedDiscountProducts` — manage the per-variant prices, in the main currency (`39.90`). `updateFixedDiscountProduct` replaces the product's rows on this discount only; variants left out lose their price.
+
+A variant's own sale price (`discount_price` on the variant and product mutations) is its row in the store's default Fixed discount, as the product editor writes it: below the regular price, `null` or `0` removes it. See [[discounts-admin-graphql]].
 
 GraphQL takes a personal access token created at [[settings-pat-tokens]], not the JSON-API v2 Site ID + key headers.
 
@@ -90,7 +92,7 @@ The paths have separate validation and side effects:
 |---|---|---|
 | Admin modal | From 0.01 up to and including the catalog price; a higher one fails the whole save. | An edit removes the product's rows from every discount, then writes this one. One row per customer group. Product-updated and search-engine-sync events. |
 | JSON-API v2 `product-to-discount` | `price` must be an integer; it is not compared with the catalog price. | Replaces that variant's rows on this discount only and keeps one row. Search-engine-sync event. |
-| Admin GraphQL API | Not compared with the catalog price. | `updateFixedDiscountProduct` replaces the product's rows on this discount only. One row per customer group. Product-updated and search-engine-sync events. |
+| Admin GraphQL API | Above 0 and at most the variant's regular price; every row is checked before any is written. | `updateFixedDiscountProduct` replaces the product's rows on this discount only. One row per customer group. Product-updated and search-engine-sync events. |
 
 On every path:
 
@@ -102,11 +104,9 @@ Creating the parent discount through an API is checked against the `discount_fix
 
 ### No audit-log row for discount writes
 
-There is **no audit-log row** captured for Fixed-discount create / update / delete operations, regardless of source (admin panel / JSON-API v2 / GraphQL).
+There is **no audit-log row** for Fixed-discount writes, whatever the source; the webhooks above cover the discount record only.
 
-If an integration needs to track when discounts changed, the `discount.created` / `discount.updated` webhooks ([[settings-hooks]]) signal changes to the discount record; changes to its products emit nothing.
-
-### No catalog-price check on the API
+### No catalog-price check on JSON-API v2
 
 `POST /api/v2/product-to-discount` accepts any integer `price`: it is not compared with the catalog price. Integrators should validate per-variant prices before submitting. A `price` equal to the catalog price writes a `save = 0` row, as in the admin — see [[fixed-discount-validation-rules]].
 

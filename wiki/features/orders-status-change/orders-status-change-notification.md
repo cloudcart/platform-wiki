@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Order details → Status → Customer notification"
 route_name: admin.orders.change-status
 route_path: /admin/orders/action/status/:order_id/:status
-aliases: ["Status change customer notification", "Customer email on status change", "notify_customer flag", "Notification gating", "Notification kill switch"]
+aliases: ["Status change customer notification", "Customer email on status change", "notify_customer flag", "Notification gating"]
 tags: [orders, status, notification, email]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,23 +17,22 @@ source_count: 3
 
 ## Purpose
 
-Every status change can — but does not always — send the customer an email. There is **one status-change email template shared by every status**; it is not per-status, and the status list on [[settings-statuses]] offers nothing but a name field. Whether that one email goes out is decided by **three switches**, all of which must allow it. This page is the canonical model of those switches plus the queue-delay behaviour that creates the "double-flip" risk. Bulk status changes follow the same gating, which is why bulk-completing 100 orders can result in 100 outbound emails (see [[orders-status-change-bulk]]).
+Every status change can — but does not always — send the customer an email. There is **one status-change email template shared by every status**; it is not per-status, and the status list on [[settings-statuses]] offers nothing but a name field. Whether that one email goes out is decided by **two switches**, both of which must allow it. This page is the canonical model of those switches plus the queue-delay behaviour that creates the "double-flip" risk. Bulk status changes follow the same gating, which is why bulk-completing 100 orders can result in 100 outbound emails (see [[orders-status-change-bulk]]).
 
 ## Where to find it
 
 - **Per-order flag**: `notify_customer` on [[orders-details]] (the right-rail toggle, documented on [[orders-notify-customer]]). The merchant flips this BEFORE changing status to suppress / enable the email for that specific order.
 - **The template's own on/off**: the status-change customer mail in the customer-mail list ([[marketing-omnichannel-mails-list]]). Deactivating it silences the status-change email for the whole store, for every status.
-- **Store-wide kill switch**: `customer_email_notifications`, on the same customer-mails screen. Anything other than "yes" suppresses ALL customer-notification emails store-wide.
+- **Not a gate here**: the store-wide *Send notifications to customers* switch (`customer_email_notifications`) is not checked for this send: the customer-mail helper reads it only for a send that asks for it, and the event-driven customer emails do not ([[email-template-transactional]]).
 
 ## What the merchant can do here
 
-### The three switches — ALL must allow it
+### The two switches — BOTH must allow it
 
-The customer-notification email on a status change fires ONLY when all three allow it:
+The customer-notification email on a status change fires ONLY when both allow it:
 
 1. **Per-order**: `notify_customer = 1` on this specific order (the [[orders-notify-customer]] right-rail toggle).
 2. **Per-template**: the status-change customer mail is **active** in [[marketing-omnichannel-mails-list]].
-3. **Store-wide**: `customer_email_notifications = "yes"`.
 
 Any one switch in the OFF position blocks the email. There is NO per-change inline toggle and **no per-status toggle** — the merchant cannot say "email on Completed but not on Paid". The single template covers them all; its body reflects whichever status the order is in when the email is rendered.
 
@@ -43,7 +42,7 @@ To silence the email for a single order, the merchant must flip `notify_customer
 
 ### Store-wide silencing — the two blunt instruments
 
-Deactivating the status-change customer mail in [[marketing-omnichannel-mails-list]] silences status-change emails across the whole store while leaving order confirmations and everything else alone. The `customer_email_notifications = "no"` switch on the same screen silences EVERY customer notification email store-wide — order confirmations, status changes, abandoned-cart, the lot. That one is typically used only by stores running in test / dev mode.
+Deactivating the status-change customer mail in [[marketing-omnichannel-mails-list]] silences status-change emails across the whole store while leaving order confirmations and everything else alone. The `customer_email_notifications = "no"` switch on the same screen does not silence it.
 
 ### The admin copy rides on the customer email
 
@@ -59,7 +58,7 @@ The banned-IP auto-cancel flow (see [[settings-banned-ip]]) flips `notify_custom
 |---------|------|----------------|
 | `notify_customer` | Per-order toggle on [[orders-details]] | This specific order's status changes don't email the customer (and don't email the store either) |
 | Status-change mail active flag | [[marketing-omnichannel-mails-list]] | No status-change email for any order, store-wide |
-| `customer_email_notifications` | [[marketing-omnichannel-mails-list]] | Store-wide silence on all customer notifications |
+| `customer_email_notifications` | [[marketing-omnichannel-mails-list]] | Not checked for this email ([[email-template-transactional]]) |
 
 ## Business rules
 
@@ -79,15 +78,15 @@ A routine online payment moving the order `pending → paid` from the gateway's 
 
 ### Bulk multiplier
 
-Bulk status changes do not bypass the gating — every selected order runs through the same three switches. So bulk-completing 100 orders where all three allow it will fire 100 outbound emails. Before a large bulk operation the options are: pre-flip `notify_customer = no` on the selected orders, or deactivate the status-change template for the duration. See [[orders-status-change-bulk]].
+Bulk status changes do not bypass the gating — every selected order runs through the same two switches. So bulk-completing 100 orders where both allow it will fire 100 outbound emails. Before a large bulk operation the options are: pre-flip `notify_customer = no` on the selected orders, or deactivate the status-change template for the duration. See [[orders-status-change-bulk]].
 
 ### Custom statuses
 
-Custom statuses (merchant-defined) use the same single template and the same three switches. There is no separate notification behaviour for them.
+Custom statuses (merchant-defined) use the same single template and the same two switches. There is no separate notification behaviour for them.
 
 ### Digital download links bypass the per-order flag
 
-For `paid` / `completed` orders containing digital products, the download-link email is queued **even when `notify_customer = 0`** — the customer paid for those files. Only the store-wide switch and the template's own flag can stop it.
+For `paid` / `completed` orders containing digital products, the download-link email is queued **even when `notify_customer = 0`** — the customer paid for those files. Only the template's own **Active** flag stops it; the store-wide `customer_email_notifications` switch does not ([[email-template-transactional]]).
 
 ### "Send notification" does not send anything
 
@@ -100,18 +99,18 @@ The notification control on [[orders-notify-customer]] only flips the order's `n
 
 ## Programmatic access
 
-JSON-API v2 PATCH of `status` honours all three switches — the API does not bypass any of them. The `notify_customer` flag on the order can also be PATCHed via the API before the status change. See [[orders-status-change-api]].
+JSON-API v2 PATCH of `status` honours both switches — the API does not bypass them. The `notify_customer` flag on the order can also be PATCHed via the API before the status change. See [[orders-status-change-api]].
 
 ## Related
 
 - [[orders-status-change]] — hub.
 - [[orders-notify-customer]] — the per-order `notify_customer` toggle.
-- [[marketing-omnichannel-mails-list]] — the status-change template, its active flag, and the store-wide kill switch.
+- [[marketing-omnichannel-mails-list]] — the status-change template, its active flag; the store-wide switch is not checked.
 - [[settings-statuses]] — status taxonomy (rename / add custom); no notification settings live here.
 - [[settings-banned-ip]] — auto-cancel auto-flips notify_customer.
 - [[orders-status-change-bulk]] — multiplier risk on bulk operations.
 - [[orders-status-change-side-effects]] — full side-effect chain, including the gateway-path suppression.
-- [[orders-status-change-api]] — API honours the same three switches.
+- [[orders-status-change-api]] — API honours the same two switches.
 
 ## Open questions
 

@@ -5,7 +5,7 @@ aliases: ["Customer status flags", "Active flag", "Banned flag", "Marketing flag
 tags: [entity, customers, status, flags, ban]
 plan_gates: ["customers"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 3
 ---
 
@@ -28,7 +28,7 @@ The three booleans on every [[customer|Customer]] record that gate **storefront 
 | Flag | Field | Effect when `no` | Where the merchant toggles it |
 |------|-------|------------------|------------------------------|
 | Active | `active` | Storefront login throws `'sf.err.account.inactive'`. Past orders intact, account recoverable. | Inline toggle on [[customers]] list, also on [[customers-details]]. |
-| Banned | `banned` (+ required `banned_reason` + `date_banned`) | Login throws `'sf.global.err.customer_banned'`; order placement throws `'customer.err.user_banned'`. | Ban modal on [[customers]] / [[customers-details]]; also bulk via [[customers-bulk-actions]] (verify). |
+| Banned | `banned` (+ required `banned_reason` + `date_banned`) | Storefront sign-in, social sign-in, the checkout access code, forgotten password and checkout answer *"Account has been suspended due to {reason} on {date}"*; only setting a new password from a reset link answers *"This customer is banned from this online store"* ([[customers-ban]]). | Ban modal on [[customers]] / [[customers-details]]; also bulk via [[customers-bulk-actions]]. |
 | Accept marketing | `marketing` | Customer excluded from marketing campaign sends entirely. Transactional emails still go through. | Inline / detail-page toggle; storefront preferences also let the customer flip this. |
 
 ### Three independent flags — no cascade

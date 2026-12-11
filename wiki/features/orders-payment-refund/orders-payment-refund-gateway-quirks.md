@@ -7,7 +7,7 @@ aliases: ["Refund gateway quirks", "Mokka refund quirk", "Klear refund email", "
 tags: [orders, payment, refund, gateway, quirks]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -21,7 +21,7 @@ The refund flow looks uniform from the merchant's perspective (click the red but
 
 ## Where to find it
 
-The quirks below apply when the merchant clicks **Refund payment** on [[orders-details]]. The user-visible difference is the toast message and the resulting state in [[orders-history]] / the gateway's own dashboard. See [[orders-payment-refund-visibility]] for when the button is rendered, and [[orders-payment-refund-provider-matrix]] for which providers expose refund at all.
+The quirks below apply whenever the platform asks the gateway for a refund: the direct **Refund** on [[orders-details]] and the card refund of a return ([[orders-details-returns]]). The user-visible difference is the toast message and the resulting state in [[orders-history]] / the gateway's own dashboard. See [[orders-payment-refund-visibility]] for when the button is rendered, and [[orders-payment-refund-provider-matrix]] for which providers expose refund at all.
 
 ## What the merchant can do here
 
@@ -35,12 +35,12 @@ This page documents gateway behaviour, not configuration. The relevant per-provi
 
 ### Mokka — error toast even on success
 
-The Mokka refund handler **always** throws `PaymentBadRequest($response['message'])` at the end of the method, AFTER setting the local payment to `refunded`. So clicking Refund on a Mokka order ALWAYS shows an error toast to the merchant — even when Mokka has accepted the refund. The local payment status will already be `refunded` (and an entry exists in [[orders-history]]), but the UX is misleading.
+The Mokka refund always ends with an error carrying Mokka's response message, also after it has set the local payment to `refunded`. So a Refund on a Mokka order always shows an error toast — also when Mokka has accepted the refund. In that case the local payment status is already `refunded` (and an entry exists in [[orders-history]]).
 
 Mokka's request shape:
 - Sends `return` if Mokka considers the order `finished`.
 - Sends `cancel` if Mokka considers the order not yet finished.
-- Always passes the FULL `price_total_input` — so if the order amount changed since checkout, the changed amount is what gets refunded.
+- Always passes the order's current full total — so if the order amount changed since checkout, the changed amount is what gets refunded.
 
 After clicking Refund on a Mokka order, the merchant should:
 
@@ -71,6 +71,8 @@ Stripe's refund is irrevocable on Stripe's side — once issued, the merchant ca
 ### Borica WAY4 — idle-retry helper
 
 The Borica WAY4 refund call uses the **same idle-retry helper** as capture and cancel. If Borica's endpoint is temporarily idle, the helper retries with a short backoff. This applies only to Borica WAY4; other bank gateways have their own retry behaviour or none.
+
+When BORICA answers a refund with its own error page instead of a result, the refund may or may not have gone through, so the merchant sees *"BORICA did not confirm the refund: its gateway answered with an error page instead of a result. Check the transaction in the BORICA merchant portal before you try again."* (*БОРИКА не потвърди възстановяването: …*). Nothing is recorded as refunded on the order, and the failed attempt is kept in the payment's transaction log ([[orders-details-payment-log]]).
 
 ### CIB Bank — retransfer auto-fallback
 

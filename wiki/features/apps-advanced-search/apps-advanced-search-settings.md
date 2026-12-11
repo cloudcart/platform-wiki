@@ -7,7 +7,7 @@ aliases: ["Aura Search settings", "Advanced Search settings", "search engine set
 tags: [apps, search, settings, autocomplete, ranking]
 plan_gates: ["advanced_search"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -70,7 +70,7 @@ A limit of **0** hides that block from the dropdown. The instant-results setting
 
 ### Sorting
 
-- **Show sort dropdown on the search results page** (`search.sort_ui.enabled`, off) — lets shoppers re-order `/search` themselves. A shopper's choice replaces the weights below for that page.
+- **Show sort dropdown on the search results page** (`search.sort_ui.enabled`, off) — lets shoppers re-order `/search` themselves. A shopper's choice replaces the weights below for that page. The dropdown has a fixed set of its own, not the category sort options: **Relevance** (**По съвпадение**, the default), **Best selling** (**Най-продавани**), **Most viewed** (**Най-разглеждани**), and price and name each ascending and descending (**Подреди по цена**, **Подреди по име**). It has no newest-first option.
 - Weights **0–100**, all **0** by default, the same list in the same order as the AI & relevance tab: **Best-selling**, **Most-viewed**, **In-stock quantity**, **In-stock** (hidden when the store already lists sold-out products last), **New products**, **Recently added**, **Discount amount**, **Discount %**, **Product label**, **Sale price** (more expensive first), **Featured**, **Category relevance**. All at 0 = pure relevance order. All are kept on save. How they apply, and when they are skipped, is on [[apps-advanced-search-ai]].
 - **Discounts that count for the discount weights** (under **Discount %**, empty = **Any discount**) — limits both discount weights to the chosen discounts. Only product discounts can be picked: no code, container, countdown or order-total condition, and not one for chosen customers only.
 - **Labels that count for the label weight** (under **Product label**, empty = **Any label**) — limits the label weight to the chosen labels.

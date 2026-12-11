@@ -7,7 +7,7 @@ aliases: ["Plan gates", "static_pages", "faq_page", "landing_page", "storefront_
 tags: [marketing, content, pages, plan-gates, billing]
 plan_gates: ["static_pages", "faq_page", "landing_page", "storefront_builder"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -33,7 +33,7 @@ When blocked by any gate, the merchant is redirected to the per-feature upsell p
 - Meet the access gates when a page-type card opens a screen the plan doesn't include (the modal itself hides or dims no card).
 - Click through to [[plan-features]] when over a cap or below a tier — that page shows the upgrade or feature-pack offer.
 - Extend the numeric `static_pages` cap via a feature pack (without a full plan upgrade) — see [[plan-vs-feature-pack]].
-- Extend the access gates (`landing_page`, `faq_page`, `storefront_builder`) only via a plan upgrade — they're not feature-pack extendable. (verify)
+- Lift an access gate (`landing_page`, `faq_page`, `storefront_builder`) with a plan that includes it, or with an active paid subscription to that one feature: the platform treats a switched-off feature as on while such a subscription is active ([[plan-vs-feature-pack-stacking]]). Which features are offered on their own is shown on [[plan-features]].
 
 ## Settings & fields
 
@@ -64,7 +64,7 @@ The merchant is redirected to the per-feature upsell at [[plan-features]]. The n
 
 ### When below the access tier for a specific page type
 
-The merchant is redirected to the per-feature upsell at [[plan-features]]. The per-type access gates (`landing_page`, `faq_page`, `storefront_builder`) require a plan upgrade — feature packs do NOT lift them. (verify)
+The merchant is redirected to the per-feature upsell at [[plan-features]]. The per-type access gates (`landing_page`, `faq_page`, `storefront_builder`) open with a plan that includes them or with an active paid subscription to that feature.
 
 ### Plan-feature gating sits on the destination, not the card
 
@@ -96,4 +96,3 @@ Each copy made via the bulk Copy action is a new page counted against `static_pa
 
 - 📡 **Exact plan caps per tier.** `static_pages`, `faq_page`, `landing_page`, and `storefront_builder` caps are set per plan via the platform's plan-gate config; merchants should check their plan's actual values via Account → Plan. GraphQL-resolvable: query the merchant's current plan + feature-pack stacks to read the actual caps.
 - 📡 **Whether bulk Copy pre-checks the cap.** When the merchant bulk-copies N pages but only M slots remain, does the controller copy M pages and block the rest, or refuse the entire bulk operation? (verify)
-- 📡 **Whether `landing_page` / `faq_page` / `storefront_builder` can be extended via feature packs.** Currently assumed plan-upgrade-only — verify against the feature-pack config. (verify)

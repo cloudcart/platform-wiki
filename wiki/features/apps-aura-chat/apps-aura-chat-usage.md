@@ -7,7 +7,7 @@ aliases: ["Aura Chat usage", "Aura Chat credits", "Buy more credits", "Top up no
 tags: [apps, ai, chat, billing, usage]
 plan_gates: ["aura-chat-credit"]
 created: 2026-09-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -53,7 +53,7 @@ Aura Chat runs on **prepaid credit**. Every answer the assistant gives uses up s
 
 ### Credit accumulates; it is not a monthly quota
 
-The allowance is a running total. It is **not reset each month** and credit **does not expire**. Each paid credit pack adds its value; buying the same pack three times adds it three times, and a pack that renews adds it again with each paid renewal. Only a **paid** invoice counts: a declined card or failed renewal adds nothing.
+The allowance is a running total. It is **not reset each month** and credit **does not expire**. Each paid credit pack adds its value; buying the same pack three times adds it three times, and a pack that renews adds it again with each paid renewal. Only a **paid** invoice counts: a declined card or failed renewal adds nothing. The store's own plan plays no part: the starter allowance, credit purchases and usage work the same while the store is on its free trial, and the allowance and the usage carry on unchanged when a paid plan starts.
 
 ### The starter allowance
 

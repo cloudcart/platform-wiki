@@ -7,7 +7,7 @@ aliases: ["Smart Collections storefront", "Selection storefront URL", "/selectio
 tags: [products, collections, selections, storefront, ajax, side-effects, search]
 plan_gates: ["product_collections"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,7 +17,7 @@ source_count: 2
 
 ## Purpose
 
-What happens once a collection is saved and the regeneration finishes: the storefront landing page becomes reachable, the search index updates so storefront search reflects the new grouping, the storefront page cache flushes, and any linked discounts re-evaluate. This page catalogues the storefront URL contract, the AJAX endpoints the theme uses to lazy-load collection content, and the side-effect chain triggered by Save and Delete.
+What happens once a collection is saved and the regeneration finishes: the storefront landing page becomes reachable, the search index updates so storefront search reflects the new grouping, and any linked discounts re-evaluate. This page catalogues the storefront URL contract, the AJAX endpoints the theme uses to lazy-load collection content, and the side-effect chain triggered by Save and Delete.
 
 ## Where to find it
 
@@ -66,20 +66,20 @@ The merchant configures only the slug after the prefix (the `url_handle`). Even 
 When the merchant saves or deletes a smart collection, three side-effect chains fire automatically:
 
 - **Search re-index.** The platform updates the search index for the products in the (new or old) collection's product set so the storefront search reflects the new grouping. For very large collections this can mean a sizeable re-index batch — see [[background-queue-inventory]] for the relevant queue behaviour.
-- **Storefront page cache flush.** The collection's landing page (`/selection/<slug>`) and any storefront module showing the collection are flushed from the storefront page cache. The next customer visit re-renders from the cached `products` field on the selection (see [[smart-collections-evaluation]]).
+- **Storefront page cache.** A collection save does not clear the full-page cache. A page rendered after the regeneration shows the new list; guests served a full-page copy see it when that copy expires, up to 20 minutes ([[storefront-arch-caching-invalidation]]).
 - **Discount re-evaluation.** If discounts are linked to the collection, they are re-evaluated to apply to the new product set. Linked-discount visibility on the list page (the Discounts column on [[smart-collections-list-view]]) reflects this binding.
 
 ### Adding a new product can ripple into the collection's storefront cache
 
-Because the platform re-evaluates affected collections on product changes (see [[smart-collections-evaluation]]), a new product that matches a collection's rules ripples into that collection's storefront landing page after the regeneration job finishes AND the page-cache flush triggers. The merchant should expect a short delay — typically seconds — between adding a product and seeing it on `/selection/<slug>`.
+Because the platform re-evaluates affected collections on product changes (see [[smart-collections-evaluation]]), a new product that matches a collection's rules ripples into that collection's storefront landing page after the regeneration job finishes and, for guests, once a cached copy of the page expires. A logged-in visitor sees it once the job finishes; a guest served a full-page copy sees it when that copy expires, up to 20 minutes.
 
 ### Removing a collection does not cascade to its discounts
 
 Deleting a collection from [[smart-collections-list-view]] removes the collection record but does NOT delete any discount that was scoped to it. The discount remains, now scoped to a no-longer-existing collection — the merchant must re-target the discount manually. (verify cascade semantics)
 
-### Per-product membership is read-only from the product editor
+### Membership from the product editor
 
-On the product Edit page (Smart Collections aside section in [[products-products]]), the merchant sees which collections the product currently belongs to. They cannot manually add the product to a collection from there — they would need to modify the collection's rules to include the product. This is by design — smart collections are rule-defined, not list-defined.
+The product editor's Smart Collections card ([[products-editor-aside-and-actions]]) lists the collections the product belongs to. There the merchant can also add the product to a collection by hand (search, or **Create new collection**) and remove the ones added by hand. Collections the product joined by their rules carry a **By criteria** badge and cannot be removed there; that membership changes only with the collection's rules or the product's own data.
 
 ### Discounts can target collections
 

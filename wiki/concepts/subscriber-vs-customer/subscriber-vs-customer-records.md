@@ -5,7 +5,7 @@ aliases: ["Customer vs Subscriber records", "Customer record vs Subscriber recor
 tags: [customers, subscribers, marketing, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -20,7 +20,7 @@ The platform keeps **two separate top-level records** about the people who inter
 - A **Customer** ([[customer]]) — someone who **bought from the store or registered an account to buy**. The Customer record carries identity, addresses, login credentials (registered only), order history, lifetime revenue, loyalty / Customer Group, and saved payment-method tokens. Managed on [[customers]].
 - A **Subscriber** ([[subscriber]]) — someone the platform has identified as a **marketing-audience contact on at least one communication channel** (Email, Phone, Web Push, Messenger). The Subscriber record carries the audience profile, per-channel rows, marketing-consent flags, RFM analytics bucket, tags, custom fields, segment memberships, and tracking UUIDs. Managed on [[marketing-subscribers]].
 
-The same person — same email, same phone — can exist as **both** a Customer and a Subscriber. The platform links them through a join table (see [[subscriber-vs-customer-linkage]]), but **the records are separate**: editing one does not auto-update the other; deleting a Customer also deletes the linked Subscriber, not the reverse ([[subscriber-vs-customer-privacy]]).
+The same person — same email, same phone — can exist as **both** a Customer and a Subscriber. The platform links them through a join table (see [[subscriber-vs-customer-linkage]]), but **the records are separate**: editing one does not update the other, except the marketing flag, which a Customer change copies to the linked channels; deleting a Customer also deletes the linked Subscriber, not the reverse ([[subscriber-vs-customer-privacy]]).
 
 A Subscriber row can exist with `marketing = no` on every channel — being a Subscriber is about **having a contact identifier in the audience pool**, not about having opted in. The marketing flags are then separately checked to decide who actually receives sends; see [[subscriber-vs-customer-consent]].
 
@@ -42,7 +42,6 @@ Not covered:
 
 ## Contrasts
 
-- **Customer record vs Subscriber record** — Customers carry order history, login, addresses, lifetime revenue, Customer Group. Subscribers carry channels, RFM bucket, segment memberships, marketing-consent state. The same person can be one, both, or neither.
 - **Registered Customer vs guest Customer** — both are full Customer records with order history; guests sit in the **Guests** group with no password, so they cannot log in.
 - **Subscriber row vs SubscriberChannel row** — the Subscriber row carries identity + audience-level metadata; the SubscriberChannel row carries per-channel marketing-consent + deliverability flags. A Subscriber has one row + many SubscriberChannel rows. See [[subscriber-vs-customer-channels]].
 - **Customer count vs Subscriber count** — different numbers, gated by different plan limits (see [[subscriber-vs-customer-limits]]); only Customers have a file export.
@@ -67,7 +66,7 @@ Two takeaways:
 1. **Buying does NOT give marketing consent.** A buyer-without-consent is a Customer whose Subscriber row has marketing off: order emails, no campaigns.
 2. **Subscribing does NOT automatically register a Customer.** A newsletter signup is a Subscriber with no Customer until they actually place an order.
 
-The platform **does** auto-create a Subscriber row in several customer-touching flows (registering as Customer, creating a Customer in admin, placing an order, adding a shipping address) — but the SubscriberChannel row that controls "will they receive marketing on Email" defaults to `marketing = no` unless consent was explicitly given.
+The platform **does** auto-create or update a Subscriber in several customer-touching flows (registering, a guest entering an e-mail at checkout, creating a Customer in admin, placing an order, adding an address with a phone), whether or not consent was given. A new channel row's `marketing` takes the customer's consent: on a store with a GDPR marketing policy, whether the customer accepted it; otherwise the Customer's *Accepts marketing* flag. An existing channel keeps its flag ([[subscriber-vs-customer-consent]]).
 
 ### The guest-Customer case
 

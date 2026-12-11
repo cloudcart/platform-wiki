@@ -4,7 +4,7 @@ nav_path: "Concept → JSON-API v2 → HTTP status codes"
 aliases: ["JSON-API v2 status codes", "JSON-API v2 errors", "HTTP 401 422 429 503 JSON-API", "JSON-API error envelope", "402 Payment Required", "406 Not Acceptable", "415 Unsupported Media Type"]
 tags: [api, json-api, status-codes, errors, integration, concepts]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -54,7 +54,7 @@ Not covered:
 | **422 Unprocessable Entity** | Validation failures — required field missing, value out of range, relationship target doesn't exist, etc. The `errors[*].source.pointer` points to the failing field |
 | **429 Too Many Requests** | Rate-limit exceeded for the store's domain. Body carries the rate-limit headers + `Retry-After: 60`. See [[platform-rate-limits]] for the per-plan caps. |
 | **500 Internal Server Error** | Unhandled exception in the platform (database connection drop, etc.). When the platform's error logger captures the exception, the response body includes a `details` field with a log record ID that CloudCart support can look up |
-| **503 Service Unavailable** | The merchant's store is in maintenance mode. Body: `{errors:[{status:"503",title:"Maintenance mode",detail:"Try again few minutes later"}]}` |
+| **503 Service Unavailable** | The merchant's store is in maintenance mode: every `/api/v2` call, reads and writes alike, order status and fulfilment changes included. It is answered once the key header is present and the store is found, before the key itself is checked. Body: `{errors:[{status:"503",title:"Maintenance mode",detail:"Try again few minutes later"}]}` |
 
 ## Error envelope, quirks and diagnostics
 

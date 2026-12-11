@@ -7,7 +7,7 @@ aliases: ["UpSell fields", "UpSell validation", "UpSell bundle exclusion", "UpSe
 tags: [marketing, upsell, list, validation, fields]
 plan_gates: ["upsells"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -43,7 +43,7 @@ The merchant fills the offer fields per node — internal title, customer-facing
 
 ### Bundles cannot be an UpSell trigger or offer
 
-The UpSell request registers a custom `not_bundle` validation rule that loads the picked variant and rejects if its product is a bundle-type product. So the merchant cannot pick a bundle as the variant being replaced, **nor** as the variant offered as the upgrade. The error message is *"Bundles is not supported. Please, select product."* Cross-Sell's product autocomplete excludes bundles too (see [[marketing-cross-sell]]).
+The UpSell request registers a custom `not_bundle` validation rule that loads the picked variant and rejects if its product is a bundle-type product. So the merchant cannot pick a bundle as the variant being replaced, **nor** as the variant offered as the upgrade. The error message is *"Bundles is not supported. Please, select product."* Cross-Sell lets a bundle be picked but leaves bundles out when it matches offers on the storefront (see [[marketing-cross-sell]]).
 
 If a previously valid variant is later converted to a bundle, the existing UpSell record continues to live in the database, but storefront-side it will not match — the offer / trigger checks include the visible scope, which excludes invalid records.
 
@@ -56,7 +56,7 @@ Unlike Cross-Sell (which has six selectable events), UpSell has a hard-coded tri
 - [[marketing-up-sell-list]] — hub.
 - [[marketing-up-sell-diagram]] — the edit modal these fields live in.
 - [[upsell-list-actions]] — create / edit actions that submit this form.
-- [[marketing-cross-sell]] — Cross-Sell engine; also excludes bundles and uses selectable events.
+- [[marketing-cross-sell]] — Cross-Sell engine; leaves bundles out on the storefront and uses selectable events.
 - [[products-products]] — products picked as trigger / offer variants.
 
 ## Open questions

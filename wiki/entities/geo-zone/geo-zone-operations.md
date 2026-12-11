@@ -4,7 +4,7 @@ nav_path: "Entity → Geo Zone → Operations"
 aliases: ["Geo Zone operations", "11 operation types", "OPERATION_ALL_IN_COUNTRY", "Zone rule operation IDs", "Country / region / city / polygon / distance / post-code operations"]
 tags: [entity, geo, zones, operations, settings]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -59,20 +59,18 @@ The 11 operations divide into four families:
 - **Within N km of a point** (e.g., radius from a brick-and-mortar store) — operation 10 + a distance entry on [[settings-geo-distances]]. **Distance radius is in METERS, not kilometers** (so 30 km = `30000`). See [[geo-distance]].
 - **By post code** (e.g., a courier supports only certain post codes) — operation 11 + the post-code pattern. See [[geo-zone-post-code-syntax]] for the grammar.
 
-### Country / region / city dataset
+### Where region and city codes come from
 
-The country, region, and city dropdowns are populated from CloudCart's **bundled** locale data (static ISO 3166-1 / ISO 3166-2 + city tables shipped with the platform), NOT from a live Google Places query. Coverage is comprehensive for major countries but smaller towns may not be in the dropdown. For those:
+There is no CloudCart list of settlements: the place is picked from Google Places autocomplete (a city rule offers places Google classes as cities, villages included), and the region code and second-level area code saved with the rule come from the GeoNames geographic service. See [[geo-targeting-address-resolution]]. For an area that is not one settlement:
 
 - Use post-code (operation 11) if the country has a stable post-code scheme.
 - Use polygon (operation 9) to draw the area manually on a map.
-
-The Google Maps Places autocomplete (when the merchant has a Maps API key set on [[settings-cart]]) still maps the picked Place back to CloudCart's static codes — so Google-supported places without a CloudCart entry don't gain coverage just because the autocomplete shows them. See [[geo-targeting-address-resolution]] for the dataset-vs-Google details.
 
 ### Polygons and distances are INPUTS, not consumers
 
 Operations 9 and 10 reference SEPARATE entities ([[geo-polygon]] / [[geo-distance]]) created on their own admin screens. The polygon defines the coordinates; the distance defines the center + radius. The zone simply REFERENCES them. One polygon or distance can be referenced from many zones.
 
-This separation matters: if the merchant tweaks a polygon's shape, every zone referencing it updates immediately (no need to edit each zone). Conversely, a polygon cannot be deleted while a zone still references it — FK-protected; see [[geo-zone-lifecycle]].
+This separation matters: if the merchant tweaks a polygon's shape, every zone referencing it updates immediately (no need to edit each zone). Conversely, deleting a polygon that a zone still references is not blocked: the zone rules that used it are removed ([[settings-geo-zones-deletion-cascade]]).
 
 ### Country normalisation applies before matching
 

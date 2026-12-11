@@ -7,7 +7,7 @@ aliases: ["Recent articles module", "Latest articles module", "recentArticles", 
 tags: [design, modules, blog, homepage, recent]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -107,8 +107,8 @@ The legacy variant uses the standard Modules screen buttons:
 
 | Button | Action | Confirmation | Success message |
 |---|---|---|---|
-| **Save module** | Persists settings; regenerates storefront cache | None | *"Module successfully edited"* |
-| **Reset module** | Reverts to theme defaults | *"Are you sure you want to reset this module?"* | *"Module successfully reset"* |
+| **Save widget** | Persists settings; regenerates storefront cache | None | *"Widget successfully edited"* |
+| **Reset widget** | Reverts to theme defaults | *"Are you sure you want to reset this widget?"* | *"Widget successfully reset"* |
 | **Cancel** | Closes panel | None | — |
 
 The page-builder block has no per-block save button — it is saved by saving the Dynamic page itself.

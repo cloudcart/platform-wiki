@@ -8,7 +8,7 @@ tags: [settings, emails, mailbox, modoboa, webmail, discontinued]
 plan_gates: ["change_email_notifications", "test_mail"]
 status: DISCONTINUED
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -18,7 +18,7 @@ source_count: 6
 
 ## Purpose
 
-The merchant's **hosted email mailbox manager** (DISCONTINUED). From this screen the merchant could create and manage branded `@yourdomain` mailboxes (e.g., `info@mystore.bg`, `support@mystore.bg`) on CloudCart's Modoboa-powered mail infrastructure. Each mailbox was a separately-billed paid subscription at one of five quota tiers (1 GB to 20 GB). Once paid, the merchant logged into Webmail at `https://mail.cloudcart.com` OR configured an external client via the IMAP / SMTP / POP3 instructions surfaced from the per-row Instructions modal.
+The merchant's **hosted email mailbox manager** (DISCONTINUED). From this screen the merchant could create and manage branded `@yourdomain` mailboxes (e.g., `info@mystore.bg`, `support@mystore.bg`) on CloudCart's Modoboa-powered mail infrastructure. Each mailbox was a separately-billed paid subscription at one of five quota tiers (1 GB to 20 GB). Once paid, the merchant logged into Webmail at `https://mail.cloudcart.com` or set up a mail app with the IMAP / SMTP settings from the per-row Instructions modal.
 
 This page is the **hub** for the cluster; pick the aspect below that matches the question rather than reading end-to-end.
 
@@ -30,10 +30,10 @@ Sidebar → Settings → **Emails**. Breadcrumb: "Settings → Emails". Header i
 
 This feature is split into 6 aspect pages, each covering one well-scoped slice:
 
-- [[settings-emails-create]] — the **Create new email** side modal (Name / Domain / Password / First+Last name / Quota), the POST to `/admin/api/core/settings/emails`, validation error strings, and the hand-off to `/admin/services/purchase`.
+- [[settings-emails-create]] — the **Create new email** side modal (Name / Domain / Password / First+Last name / Quota), the POST to `/admin/api/core/settings/emails`, validation error strings, and the hand-off to the checkout at `/admin/checkout`.
 - [[settings-emails-management]] — per-row actions on an active mailbox: Webmail link, change-password modal, delete (with the 404-as-success Modoboa edge), and password-rotation side effects on Webmail sessions.
 - [[settings-emails-billing]] — the per-mailbox paid subscription model, the five quota tiers (service IDs 47–51, 1 GB / 2 GB / 5 GB / 10 GB / 20 GB), the Activate flow, and the HTTP 402 re-billing path on quota upgrade.
-- [[settings-emails-dns-records]] — the four DNS records auto-written to the domain's Cloudflare zone (MX, SPF, DMARC, DKIM), the per-domain DKIM selector rule, the Cloudflare-only constraint, and the contents of the Instructions modal (DKIM key, IMAP / SMTP / POP3 hostnames + ports, TLS settings).
+- [[settings-emails-dns-records]] — the four DNS records (MX, SPF, DMARC, DKIM) auto-written on CloudCart-purchased domains, and the Instructions modal (records to add by hand on other domains, Webmail login, IMAP / SMTP settings).
 - [[settings-emails-vs-other-mail]] — disambiguation: how this hosted-mailbox service differs from the store outgoing sender (`site_email` in [[settings-general]]), the transactional event gating in [[settings-admin-notifications]], and marketing email delivery in [[marketing-channels-email]].
 - [[settings-emails-discontinued]] — deprecation context, why the two `plan_gates` (`change_email_notifications`, `test_mail`) actually enforce a different feature surface, and the recommended third-party migration path.
 
@@ -56,7 +56,6 @@ What the merchant **CANNOT** do on this page:
 - Change the store's outgoing sender (`site_email`) — that's in [[settings-general]].
 - Set up SMTP forwarding / aliases / auto-replies / bulk CSV import — aliases are managed inside Webmail.
 - Reset a mailbox password without knowing the current one — no admin-override; the merchant must delete + recreate (losing inbox contents).
-- Configure DKIM / SPF / DMARC manually — auto-set on first-mailbox activation (see [[settings-emails-dns-records]]).
 
 ## Settings & fields (top-level)
 
@@ -70,19 +69,19 @@ Top-level list columns (modal-level field shapes live in the aspect pages):
 | **Actions** | Webmail, Password, Quota, Instructions, Activate (if pending). |
 | **Remove** | Delete icon (separate from Actions). |
 
-The five quota tiers (service IDs 47–51) are defined in [[settings-emails-billing]]. The Instructions modal contents (DKIM, IMAP / SMTP / POP3, TLS) are in [[settings-emails-dns-records]]. Modal fields, validation messages, and UI shapes for Create / Change password / Change quota live in their respective aspect pages.
+The five quota tiers (service IDs 47–51) are defined in [[settings-emails-billing]]. The Instructions modal contents are in [[settings-emails-dns-records]]. Modal fields, validation messages, and UI shapes for Create / Change password / Change quota live in their respective aspect pages.
 
 ## Business rules (cluster-wide)
 
 - **A mailbox is a separately-billed paid subscription.** Until paid, `active=no` — Webmail login fails and mail can't send / receive. Renewal failure deactivates an active mailbox. See [[settings-emails-billing]].
 - **Domain must be attached + DNS-pointing first.** The Domain dropdown shows only attached external domains (`external=yes` in [[settings-domains]]); `*.cloudcart.net` is excluded. See [[settings-emails-create]].
-- **DKIM / SPF / DMARC auto-configured on first mailbox per domain** — four records written to the domain's Cloudflare zone (MX, TXT `_dmarc`, TXT SPF, TXT DKIM under `<domain>._domainkey`). The DKIM selector is the domain name itself (per-domain isolation). Cloudflare-only — external-DNS domains skip silently. See [[settings-emails-dns-records]].
+- **MX / SPF / DMARC / DKIM auto-written on CloudCart-purchased domains only**, when a mailbox is first activated. On any other domain the merchant adds them by hand from the Instructions modal. See [[settings-emails-dns-records]].
 - **Auto-DNS records are NOT removed on mailbox deletion.** Deleting the last mailbox on a domain leaves MX / SPF / DMARC / DKIM behind; remove them manually via [[settings-domains]] → Manage DNS.
 - **Hosted email vs storefront sender are separate systems.** This page never affects the `site_email` sender address, the storefront transactional delivery path, or marketing campaign mail. See [[settings-emails-vs-other-mail]] for the four-system disambiguation table.
 - **Mailbox deletion is irreversible.** Removes the Modoboa account permanently (inbox / sent / drafts lost), deactivates the subscription, removes the local row. No soft-delete. A 404 from Modoboa on delete is treated as success. See [[settings-emails-management]].
 - **Webmail uses a separate session.** No SSO from admin into `https://mail.cloudcart.com`. Password rotation does NOT invalidate existing Webmail sessions immediately.
 - **Permissions.** Requires the `settings` + `settings.emails` permission grants. Moderators ([[settings-staff]]) without the grant don't see the sidebar entry.
-- **Plan gates on this hub (`change_email_notifications`, `test_mail`) enforce a different surface** — the transactional-mail template editor and the **Send test email** button on [[settings-admin-notifications]]. The mailbox subscription itself is billed via the standard service-order flow, NOT via a plan-feature gate. See [[settings-emails-discontinued]].
+- **Plan gates on this hub (`change_email_notifications`, `test_mail`) enforce a different surface** — the transactional-mail template editor, and the store-wide rule that on a plan without `test_mail` customer emails go only to the store's own address. The mailbox subscription itself is billed via the standard service-order flow, NOT via a plan-feature gate. See [[settings-emails-discontinued]].
 
 ## Related
 

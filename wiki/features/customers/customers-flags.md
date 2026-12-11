@@ -7,7 +7,7 @@ aliases: ["Customer flags", "Active flag", "Marketing flag", "Accept marketing",
 tags: [customers, flags, active, banned, marketing, segments]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -56,7 +56,7 @@ A customer can be **active + not banned + opted out of marketing** (active shopp
 
 ### Inline toggles save immediately
 
-Toggling Marketing or Active on a row calls the action endpoint immediately — no batch / save-all. Success toast confirms; failure toast reverts the toggle.
+Toggling Marketing or Active on a row calls the action endpoint immediately — no batch / save-all. Success toast confirms; failure toast reverts the toggle. The row toggle is the only admin control for the customer's Marketing flag: the customer details page and the list's bulk actions have none. The Customers screens keep no history of the flag (who changed it and when); the marketing-change Log is on the subscriber side ([[segments-subscribers-modals]]).
 
 ### Active = inactive login throw — verified
 

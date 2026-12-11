@@ -7,7 +7,7 @@ aliases: ["View more export", "Full list CSV export", "view_more export", "Expor
 tags: [ccanalytics, analytics, full, view-more, export, csv]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 8
 ---
 # Full — CSV export
@@ -47,7 +47,7 @@ If `compare !== 'no'`, the Export link opens the **Export modal** (`ExportModal.
 
 ### `CC2FaAction` gate and async delivery
 
-All exports go through the `CC2FaAction` two-factor confirmation modal (`action: "export_analytics"`, full date / compare / group / view / box / record props). On successful 2FA the export is enqueued; the merchant sees the toast *"Your file will be generated shortly. You will be notified when it is ready!"* and the file arrives through the standard async export channel ([[settings-import-history]] / file-asset notification). See [[account-cc2fa]] for the 2FA flow itself.
+All exports go through the `CC2FaAction` two-factor confirmation modal (`action: "export_analytics"`, full date / compare / group / view / box / record props). On successful 2FA the export is enqueued; the merchant sees the toast *"Your file will be generated shortly. You will be notified when it is ready!"* and the file arrives through the standard async export channel (an email, an admin alert and Settings → Files — [[settings-files-tabs]]). See [[account-cc2fa]] for the 2FA flow itself.
 
 ### Export of View more uses the `view: view_more` flag
 
@@ -71,7 +71,7 @@ Reaching `/admin/analytics/full/:box/:record` at all requires `hasApiPermission:
 - [[analytics-details]] — shares the identical export flow and the box-keyed export lock.
 - [[analytics-more-details]] — third-level drill; its export carries `view: more_details`.
 - [[account-cc2fa]] — the 2FA confirmation flow behind every export.
-- [[settings-import-history]] — the async file-delivery / notification channel.
+- [[settings-files-tabs]] — Settings → Files, where a finished export file is kept.
 - [[settings-staff]] — `reports.reports` / `reports.reports_export` permissions.
 
 ## Open questions

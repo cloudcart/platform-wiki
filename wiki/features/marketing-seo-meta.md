@@ -7,7 +7,7 @@ aliases: ["Meta settings", "SEO meta", "Meta information", "Meta titles", "Meta 
 tags: [marketing, seo, meta-tags, translations]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 # Meta settings (per-section meta titles & descriptions)
@@ -34,7 +34,7 @@ This is the Vue version of the page. The legacy Smarty page, which showed more s
 
 - Set meta for an individual product, category, vendor, CMS page, or blog article — see [[seo-meta-per-entity]].
 - Set Open Graph (`og:image`, `og:title`, `og:description`) overrides. The default sharing image is on [[marketing-seo]] ("Main sharing picture"); per-entity `og:*` is on the entity editor. See [[seo-sharing-og-image]].
-- Edit per-language meta on one visit — meta is stored against the **current** storefront language. To edit another language, switch it in [[settings-translations]] first, then return. See [[seo-meta-multilang-storage]].
+- Edit per-language meta on one visit — meta is stored against the **current** storefront language. To edit another language, switch the storefront language in [[settings-general-language|Settings → General → Storefront language]] first, then return. See [[seo-meta-multilang-storage]].
 - Edit meta for the inner Checkout / Cart / Account / Login / Register / Search / Wishlist / Shops sub-pages — the new page exposes only 5 of the 16 sections (see Business rules).
 - Add new sections — the section list is hard-coded.
 - Use template variables / merge tags (no `{{store_name}}` substitution; the field is a literal string).
@@ -53,8 +53,8 @@ The page renders one **card per section**. Each card has two plain-text fields �
 
 Per card, two fields:
 
-- **Meta title** (text input) — stored as `seo.<section>.title` for the current language; renders into the storefront `<title>` tag. Default = a platform fallback string (`Home`, `Contacts`, `Products`, `Brands`, `Blog`). No character limit enforced; Google truncates at ~60 chars in SERP snippets but the platform does not warn or truncate.
-- **Meta description** (textarea) — stored as `seo.<section>.description`; renders as `<meta name="description" content="…">`. Default = a platform fallback string. No character limit enforced; Google truncates at ~160 chars. Blank = falls back to the language default.
+- **Meta title** (text input) — stored as `seo.<section>.title` for the current language; renders into the storefront `<title>` tag. Default = a platform fallback string (English `Home page`, `Contacts`, `Products`, `Brands`, `Blog`; Bulgarian `Начална страница`, `Контакти`, `Продукти`, `Производители`, `Блог`). No character limit enforced.
+- **Meta description** (textarea) — stored as `seo.<section>.description`; renders as `<meta name="description" content="…">`. Default = a platform fallback string. No character limit enforced. Blank = falls back to the language default.
 
 There is one **Save** button (in the settings-wrapper header / floating bar). It writes all changed sections in a single submit; the success toast reads "Saved Successfully".
 
@@ -74,6 +74,8 @@ Each saved value is stored against the **storefront language at save time** and 
 
 For a section page, the platform resolves the `<title>` / `<meta name="description">` in order: per-entity override → the value saved on this screen (current locale) → the base language-file default → the English language-file default. So leaving a field blank here is safe. Full chain: [[seo-meta-fallback-chain]].
 
+On a theme storefront with the Home card untouched, the home page's `<title>` is *Home page* (Bulgarian *Начална страница*), without the store name, and its description *This is the home page of your store* (*Това е началната страница на магазина*).
+
 ### Only 5 of 16 sections exposed in the new page
 
 The SEO translation namespace also contains `cart`, `checkout`, `account` (and their sub-pages), `login`, `register`, `search.results`, `shops`, `wishlists`, plus the per-entity fallbacks `product` / `category` / `vendor`. The page shows only the five top-level sections. The others were editable only on the legacy page, removed on 2026-10-21, and have no screen now.
@@ -88,7 +90,7 @@ Saving an empty string for a previously-set field clears the stored value to emp
 
 ### Translation cache invalidates on save
 
-After save the platform-wide translation cache is flushed by tag, so the next freshly rendered page picks up the new meta without a deploy. The full-page cache is not cleared: guests can get the old page for up to 20 minutes and crawlers for 1–2 days ([[storefront-arch-caching-invalidation]]). Because it is the platform-wide cache, that next request rebuilds cached translations for any key requested, not only SEO meta.
+After save the platform-wide translation cache is flushed by tag, so the next freshly rendered page picks up the new meta without a deploy. The full-page cache is not cleared: guests can get the old page for up to 20 minutes and crawlers for 1–2 days ([[storefront-arch-caching-invalidation]]).
 
 ### Permission
 
@@ -113,7 +115,7 @@ None — included with every plan.
 - [[seo-meta-per-entity]] — entity: per-product / category / vendor / blog meta overrides.
 - [[seo-sharing-og-image]] — default Open Graph sharing image.
 - [[apps-seo-spinner]] — AI content variation generator that can rewrite meta titles / descriptions for products in bulk.
-- [[settings-translations]] — manage storefront language strings; meta values are stored against the active storefront language.
+- [[settings-general-language]] — the storefront language the meta values are stored against.
 
 ## Open questions
 

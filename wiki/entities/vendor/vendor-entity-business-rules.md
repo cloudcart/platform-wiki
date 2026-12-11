@@ -4,7 +4,7 @@ nav_path: "Entity → Vendor → Business rules"
 aliases: ["Vendor business rules", "One vendor per product", "Reassign before delete vendor", "Has products filter", "Vendor discount coverage", "Vendor SEO", "Vendor landing page template", "Vendor plan gate"]
 tags: [entity, catalog, vendors, brands, business-rules]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 1
 ---
 
@@ -60,9 +60,9 @@ The default vendor landing page ([[storefront-vendor]]) renders Name + Logo + De
 
 A Vendor here is the customer-facing manufacturer label on the product detail page and the vendor landing page. The **Brand-model app** (a different app that adds device-compatibility metadata for accessory stores) is independent — installing it does NOT automatically create vendors for its brands, and creating a vendor does NOT register a brand-model entry. Merchants who need both maintain them independently.
 
-### No plan gate on vendor count
+### The plan caps the number of vendors
 
-Vendors are NOT plan-gated in the current model — the merchant can create as many as they want on any plan tier. (Contrast with [[customer-group|Customer Groups]] and [[product|Products]], which both have plan caps.)
+The number of vendors is a plan limit (`vendors`), like products, categories and customer groups: creating a vendor at the limit is refused, on every path that creates one. Detail: [[products-vendors-rules]].
 
 ## Where it appears
 
@@ -78,8 +78,8 @@ Vendors are NOT plan-gated in the current model — the merchant can create as m
 - [[discount]] / [[marketing-discounts-fixed]] — vendor-targeted discount coverage + automatic re-evaluation.
 - [[seo-redirect]] — URL-handle rename redirects.
 - [[storefront-vendor]] — the default (minimal) landing-page template.
-- [[plan-gates]] — vendor count is NOT plan-gated.
-- [[customer-group]] — contrast: a plan-gated catalog entity.
+- [[plan-gates]] — the `vendors` count limit.
+- [[customer-group]] — another plan-limited catalog entity.
 
 ## Open Questions
 

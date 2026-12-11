@@ -7,7 +7,7 @@ aliases: ["API keys overview", "API keys table", "Преглед на API клю
 tags: [settings, api-keys, developer, integration]
 plan_gates: ["api_requests"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -27,7 +27,7 @@ The page's breadcrumb reads "Settings → Api keys". The route is `/admin/settin
 
 ## What the merchant can do here
 
-- See the store's **Site ID** displayed in the page header as a chip — the store identifier integrations send alongside the API key.
+- See the store's **Site ID** displayed in the page header as a chip — the store's numeric identifier (API calls do not send it: the store's address decides the store).
 - See the **API Base URL** — `<store-host>/api/v2` — and the plan's current API requests-per-minute cap. See [[settings-api-keys-rate-limits]].
 - Click **Upgrade** (when shown) to buy extra `api_requests` capacity. See [[settings-api-keys-feature-packs]].
 - Click **+ Add Api key** to open the create modal — see [[settings-api-keys-create-edit-modal]].
@@ -44,7 +44,7 @@ The page's breadcrumb reads "Settings → Api keys". The route is `/admin/settin
 
 | Element | What it shows | Notes |
 |---------|---------------|-------|
-| **Site ID badge** | `Site ID: <numeric id>` chip in the top-right action area. | From `serverSettings('site.id')` (verify). The value the integration must send alongside the API key. |
+| **Site ID badge** | `Site ID: <numeric id>` chip in the top-right action area. | From `serverSettings('site.id')` (verify). Not sent with API calls. |
 | **+ Add Api key** | Primary button. | Opens the create modal. Always visible. |
 
 ### API rate-limit info banner

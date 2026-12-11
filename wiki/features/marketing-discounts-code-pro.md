@@ -7,7 +7,7 @@ aliases: ["Discount code PRO", "Code PRO codes", "Code PRO management", "Multi-c
 tags: [marketing, discounts, coupons, code-pro, multi-code-campaigns]
 plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -52,7 +52,7 @@ This feature is split into 7 aspect pages. Drill into the aspect that matches th
 
 From the list view:
 
-- See every code with columns **name**, **code**, **active** toggle, **uses** counter, **max_uses** (∞ if NULL), **date period**, **targets count**.
+- See every code with the columns **Discount**, **Discount code**, **Starts/Expires**, **Uses**, **Limit** (∞ when unlimited), **Conditions** and an **Active** toggle; newest first, 25 per page (see [[code-pro-fields]]).
 - **+ Add code** — opens the single-code form (see [[code-pro-form]]).
 - **Bulk-generate codes** — opens [[marketing-discounts-code-pro-generator]].
 - **Export to CSV** — downloads all codes via [[marketing-discounts-code-pro-export]].
@@ -60,9 +60,9 @@ From the list view:
 - Toggle a code `active` / `inactive` inline (inactive codes are rejected at checkout).
 - Bulk-toggle status and bulk-delete via the table action bar.
 
-Filters: `active`, `time_used`, `uses_left`, `start_date`, `date_end`.
+Search box: finds codes whose **name** or **code** contains the typed text (each word of a several-word search must be found). Filters: `active`, `time_used`, `uses_left`, `start_date`, `date_end`.
 
-The merchant **cannot** create a new code with a string already in `discounts_code_pro.code` store-wide (*"Discount code is exists"* — `code_pro.validation.code.unique`), save without `date_start` (*"Field is required"*), save without at least one condition (*"Conditions are required"* — `code_pro.validation.condition.required`), save an `order_over` condition without an amount (*"Amount is required"* — `code_pro.validation.condition.order_over.required_if`), or save a condition with `value < 0.01`. Switching off "All groups" (`customer_groups_target`) or "Make it Global" (`all_regions`) and picking nothing is accepted, and the code stays unrestricted. Full reference on [[code-pro-fields]].
+The merchant **cannot** create a new code with a string already in `discounts_code_pro.code` store-wide (*"Discount code is exists"* — `code_pro.validation.code.unique`), save without `date_start` (*"Field is required"*), save without at least one condition (*"Conditions are required"* — `code_pro.validation.condition.required`), save an `order_over` condition without an amount (*"Amount is required"* — `code_pro.validation.condition.order_over.required_if`), save a condition with `value < 0.01`, or save a percent condition above 100 (*"Percent value cannot be more than 100"*). Switching off "All groups" (`customer_groups_target`) or "Make it Global" (`all_regions`) and picking nothing is accepted, and the code stays unrestricted. Full reference on [[code-pro-fields]].
 
 ## Settings & fields
 
@@ -92,7 +92,7 @@ Cluster-wide rules that span multiple aspects:
 - [[products-smart-collections]] — selections used by `setting=selection` condition.
 - [[products-categories]] — categories used by `setting=category` / `category_vendor`.
 - [[products-vendors]] — vendors used by `setting=vendor` / `category_vendor`.
-- [[settings-statuses]] — `discounts_used_statuses` setting determines which statuses count toward `uses`.
+- [[discounts-lifecycle]] — `discounts_used_statuses` setting determines which statuses count toward `uses`.
 - [[settings-hooks]] — changes to Code PRO codes send no webhook; `discount.created` / `discount.updated` fire when the campaign itself is saved.
 - [[marketing-campaigns]] — `{$dynamic_discount_code}` issues one new code per recipient for their triggered products (`discount-code-pro`).
 - [[marketing-segments]] — segment conditions can reference Code PRO usage (also `discount-code-pro` gated).

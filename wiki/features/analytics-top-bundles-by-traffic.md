@@ -7,7 +7,7 @@ aliases: ["Bundles by traffic", "Top bundles by traffic", "Top viewed bundles", 
 tags: [analytics, ccanalytics, products, bundles, traffic, top-bundles-by-traffic]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
 # Bundles by traffic
@@ -76,9 +76,9 @@ Traffic boxes have **no status-filter alert** (no order data). The dashboard box
 ### Export flow (modal / 2FA / queue)
 
 1. Click **Export** → ExportModal with *"Include comparison data (separate csv file)"* checkbox when compare ≠ `no`; else straight to 2FA.
-2. **CC2FaAction modal** ([[account-cc2fa]]) — 6-digit code (email/TOTP); auto-submits `cc` if 2FA is off.
+2. **CC2FaAction modal** ([[account-cc2fa]]) — a code only while CloudCart's code step is on ([[csv-exports]]).
 3. POST `/admin/api/import-export/export_analytics` → queue `export7` → toast *"The export is being processed. You will receive an email with the download link."*
-4. CSV(s) generated asynchronously; the file lands in [[settings-import-history]]. Export row limit: **150 000 rows**.
+4. The CSV(s) are built in the background and kept in Settings → Files ([[settings-files-tabs]]); limit **150 000 rows**.
 
 The dashboard box caches its result client-side under `${routeName}.${boxKey}.${dateFrom}.${dateTo}.${compare}` for 60 s.
 
@@ -140,7 +140,6 @@ There is no `top-bundles-by-traffic` translation key in the Analytics EN/BG file
 - [[analytics]] — parent hub.
 - [[analytics-top-products-by-traffic]] — parent box pattern; same structure with no bundle filter.
 - [[analytics-top-order-bundles-by-sales]] — sister box, ranks bundles by revenue (not views).
-- [[analytics-top-order-products-by-units-sold]] — provides the column formatters this box reuses.
 - [[bundles-list]] — bundle entity model.
 - [[product]] — entity page.
 

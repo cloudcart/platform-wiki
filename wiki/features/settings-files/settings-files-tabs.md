@@ -7,7 +7,7 @@ aliases: ["Files tabs", "User files tab", "Files tab columns", "File preview mod
 tags: [settings, files, media, tabs]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -36,13 +36,14 @@ The page header breadcrumb reads "Settings → `<active tab label>`". The header
 
 ### Files tab (default)
 
-The store's general file manager. Every image, document, and asset the merchant has uploaded for use across the storefront (product photos, blog images, page assets, etc.) is listed here.
+The store's general file manager: the files uploaded here or through the editors' file-manager pickers (images, documents, videos, CSS / JS, fonts). Product photos uploaded in the product editor are stored with the product and are not listed here; they count in storage ([[settings-files-storage-quota]]).
 
-- See all files the merchant has uploaded via the file manager. **System-managed internal files** (generated thumbnails, internal exports) are hidden — the merchant only sees their own uploads.
+- See all files the merchant has uploaded via the file manager. **System-managed internal files** (generated thumbnails) are hidden. Large exports prepared in the background are listed here too.
 - See the [[settings-files-storage-quota|storage usage module]] at the top.
 - Click **+ Upload files** in the page header (only visible on this tab) — see [[settings-files-upload-flow]].
 - Filter, search, sort, and paginate the files table.
-- Click a file's name (or thumbnail) to open the image-preview modal — see below.
+- Click an image's or video's name (or thumbnail) to open the preview modal — see below; any other file's name downloads it.
+- Copy a file's address: every row shows the address under the file name (on a narrow screen the link reads **Copy URL**); clicking it copies the address, with the toast *"URL copied to clipboard"*.
 - Toggle bulk-select to multi-select files; bulk-delete with confirmation — see [[settings-files-delete-protection]].
 - Delete a single file via the row's delete button.
 
@@ -65,7 +66,7 @@ The interactive CDN-transform previewer. See [[settings-files-image-playground]]
 
 | Column | What it shows | Notes |
 |--------|---------------|-------|
-| **Name** (`name`) | Filename rendered by the `SettingsFilesFileName` component (icon + name + extension). Click opens preview. | |
+| **Name** (`name`) | Filename rendered by the `SettingsFilesFileName` component (icon + name + extension), with the file's address below it. Click opens the preview (images, videos) or downloads the file. | |
 | **Size** (`size`) | Human-formatted (`format_bytes`) — e.g., "245 KB", "1.2 MB". | |
 | **Created** (`created_at`) | ISO8601 timestamp, displayed as date. | |
 | **Used by** | Two counters surfaced from backend: `attached_records` (rows in `filemanager_records` — e.g., product/blog/page bindings) + `total_orders` (rows in `orders_products` referencing this file). Drives delete-protection visibility — see [[settings-files-delete-protection]]. | |

@@ -7,7 +7,7 @@ aliases: ["Analytics data freshness", "Analytics aggregation", "Analytics the an
 tags: [analytics, dashboard, ccanalytics, the analytics store, aggregation, permissions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-This aspect answers the most common Analytics question — *"why doesn't my new order / visit show up yet?"* — by explaining that the dashboard reads **precomputed aggregations** on a roughly hourly cycle rather than querying live store data. It also covers where the data physically lives, how long it is kept, the device-breakdown date cutoff, and the staff permissions that gate the screen.
+This aspect answers the most common Analytics question — *"why doesn't my new order / visit show up yet?"* — by explaining that the dashboard reads **precomputed records** rather than querying live store data: order-driven boxes are updated within about 1–2 minutes of an order event, visit and cart boxes on an hourly cycle. It also covers where the data physically lives, how long it is kept, the device-breakdown date cutoff, and the staff permissions that gate the screen.
 
 ## Where to find it
 
@@ -25,7 +25,7 @@ This behaviour is invisible on the screen itself — it explains the *numbers* t
 
 ## What the merchant can do here
 
-- Understand why a just-placed order may not appear in the boxes for up to an hour.
+- Understand why a just-placed order takes a minute or two to appear in the sales boxes, and a visit up to about two hours in the visit boxes.
 - Know that very old date ranges are still available (data is kept indefinitely).
 - Understand why device columns read "N/A" for ranges starting before 17 Jan 2023.
 - Know which staff role permissions are required to see the dashboard and its drill-ins.
@@ -48,12 +48,12 @@ These are assigned in [[settings-staff]].
 
 The Analytics dashboard is NOT a live query against the merchant's store data. It's a precomputed cache:
 
-1. The **`cc_analytics_aggregation` recurring job** (visible in [[settings-queue-view]]) runs once per hour. It reads recent orders, visits, products, etc. from the live store, transforms them, and writes denormalised summaries (orders, total orders, top products, visitors, etc.) into the dedicated analytics store.
+1. Two lanes write the analytics store. Each order event (creation, edit, payment, status or fulfilment change) re-writes that order's analytics records, including the products, categories, brands and discounts it carries, within about 1–2 minutes ([[analytics-event-processing]]). The **`cc_analytics_aggregation` recurring job** (visible in [[settings-queue-view]]) runs once per hour and summarises visits, carts and checkouts ([[analytics-aggregation]]).
 2. The dashboard hits `GET /admin/api/analytics/dashboard/{box}` for each box; the box reads the matching summary from the analytics store for the date range, applies the merchant's status filter + device toggle, and returns the chart / table payload.
 3. The boxes render the result (line chart / bar / funnel / table).
 4. Settings (statuses, sorting, devices, industry) are stored as merchant preferences under the `cc_analytics` configuration group — NOT in the analytics store — because they're preferences, not data. See [[analytics-overview-settings]].
 
-So if the merchant adds an order at 10:05 and the aggregation last ran at 10:00, that order won't show until the 11:00 run. The job runs more often in practice (the system picks it up as soon as it's free to run again), but **1 hour is the worst-case freshness expectation**. The per-box latency detail is in [[analytics-pipeline]].
+So an order placed at 10:05 shows in Total Sales and the by-sales boxes at about 10:07, while a visit at 10:05 waits for the hourly run after the 10:00–11:00 hour closes. The per-box latency list is on [[analytics-dashboard-reads]].
 
 ### Where the analytics data physically lives
 

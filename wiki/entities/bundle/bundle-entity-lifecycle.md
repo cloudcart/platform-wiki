@@ -4,7 +4,7 @@ nav_path: "Entity → Bundle → Lifecycle"
 aliases: ["Bundle lifecycle", "Bundle states", "Bundle draft to active", "Bundle deactivation", "Bundle deletion", "Bundle out of stock state"]
 tags: [entity, catalog, products, bundles, lifecycle, states]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -28,9 +28,9 @@ The six merchant-controlled states:
 
 | State | How to recognise | What it means |
 |-------|------------------|---------------|
-| **Created (Draft)** | `is_active = false`, freshly created | The merchant has clicked **+ Create bundle** on [[bundles-list]], filled name + image + price + components + description + SEO, saved. The Bundle exists in the catalogue but is invisible on the storefront. |
+| **Created (Draft)** | `is_active = false`, freshly created | The merchant has clicked **+ Add bundle** on [[bundles-list]], filled name + image + price + components + description + SEO, saved. The Bundle exists in the catalogue but is invisible on the storefront. |
 | **Active** | `is_active = true` AND all constituents in stock (or "Continue selling" enabled) AND all constituents active+non-draft | Visible on the storefront, addable to cart. |
-| **Out of stock (derived)** | `is_active = true` BUT at least one constituent has `quantity = 0` AND `continue_selling = no` | The Bundle disappears from the storefront / shows as unavailable. The Bundle's own `is_active` flag is STILL `true`; only the derived availability flipped. Once the constituent is restocked, the Bundle reappears automatically. |
+| **Out of stock (derived)** | `is_active = true` BUT at least one constituent has `quantity = 0` AND `continue_selling = no` | The Bundle shows **Out of Stock** and cannot be bought; whether it stays in listings follows the store's out-of-stock display setting ([[product-visibility]]). Its own `is_active` flag stays `true`. Once the constituent is restocked, the Bundle is sellable again automatically. |
 | **Auto-deactivated** | `is_active = false`, flipped by the platform | A constituent product was deactivated. The platform auto-flipped this Bundle's `is_active` to false. **NOT symmetric**: re-activating the constituent does NOT auto-re-activate the Bundle. The merchant must manually toggle it back on. |
 | **Inactive** | `is_active = false`, set manually by the merchant | Invisible on the storefront, cannot be added to cart. Existing carts containing the Bundle keep it until checkout. |
 | **Deleted** | Record removed from `bundles-list` | Active carts have the Bundle line removed (the constituent items are NOT auto-added as separate lines). Customers see it disappear on next page load. The Bundle URL returns the storefront's 404. |

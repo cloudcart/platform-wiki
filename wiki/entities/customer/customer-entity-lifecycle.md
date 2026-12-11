@@ -5,7 +5,7 @@ aliases: ["Customer lifecycle", "Customer states", "Guest to registered", "Custo
 tags: [entity, customers, lifecycle, states]
 plan_gates: ["customers"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -33,7 +33,7 @@ The seven named states:
 | **Pending confirmation** | `email_confirmed = no`, registered (non-guest group) | Depending on `unconfirmed_accounts_restrict`, login or checkout may be restricted. See [[customer-entity-auth]]. |
 | **Active** | `active = yes`, `banned = no` | Nothing — standard live state. Can log in, place orders, manage addresses, change password. |
 | **Inactive** | `active = no` | Storefront login throws `'sf.err.account.inactive'`. Past orders remain intact. The merchant can re-enable by toggling `active = yes` (inline toggle on [[customers]]). |
-| **Banned** | `banned = yes`, `banned_reason` filled, `date_banned` set | Login AND order placement. Detail page shows a red **Banned** chip. Storefront: `'sf.global.err.customer_banned'`. Admin: `'customer.err.user_banned'`. See [[customer-entity-status-flags]]. |
+| **Banned** | `banned = yes`, `banned_reason` filled, `date_banned` set | Login AND order placement. Detail page shows a red **Banned** chip. Storefront: sign-in, social sign-in, the checkout access code, forgotten password and checkout answer *"Account has been suspended due to {reason} on {date}"*; only setting a new password from a reset link answers *"This customer is banned from this online store"* ([[customers-ban]]). See [[customer-entity-status-flags]]. |
 | **Marketing-suppressed** | `marketing = no` | Excluded from marketing campaign sends (newsletters, promo blasts). Does NOT block transactional emails (order confirmation, password reset, etc.). |
 | **Deleted** | Record removed (hard delete) | All `Cart` rows are cascade-deleted; a queued job then deletes the linked Subscriber(s). `customer.deleted` webhook fires. **Orders survive** with their own copy of name and email; no delete path blocks on orders. |
 
@@ -42,29 +42,25 @@ The three operational flags — `active`, `banned`, `marketing` — are **indepe
 ### Save-time transitions
 
 - **Registered guest event** — when a customer is created with `group_id = <guests-group-id>`, the platform fires a special `RegisterGuest` event (distinct from the normal `Registered` event). Listeners use this to skip welcome emails for guests.
-- **Email change** — modifying `email` flips `email_confirmed` back to `no`, stores the new value in `email_for_confirmation`, and triggers a new confirmation email. See [[customer-entity-auth]] for the full re-confirmation flow.
+- **Email change** — the customer's own change on the storefront and a JSON-API v2 PATCH keep the current `email`, put the new value in `email_for_confirmation`, set `email_confirmed` to `no` and send a confirmation email ([[customer-entity-auth]]). An edit in the admin panel, and the order-level customer edit, write the new `email` at once, with no confirmation email ([[customer-details-email-verification]]).
 - **Address create / delete** — first-created address auto-becomes the default; deleting the default address requires picking a new default (or clears the default). See [[customer-entity-relationships]].
 - **Ban / unban** — bulk ban and per-customer ban share the same path (accepts single ID or array). Unban clears `banned`, `banned_reason`, AND `date_banned` in one call. Ban preserves the reason for audit. **No history of past bans is retained** — only the most recent reason.
 
 ### Convert-guest-to-customer flow
 
-When a guest places a second order and the storefront is configured for "Convert guests into members" ([[settings-cart]]), the platform calls `convertGuestToCustomer` which:
+With **Convert guests into members** on ([[settings-cart]]), every guest order placed while the setting is on promotes its guest record at that order — so a guest becomes a member at the **first** order placed after the setting was turned on. The promotion:
 
 1. Moves the customer from the Guests group to the **Default group**.
 2. Generates a random **8-char password**.
 3. Marks the email as `confirmed`.
-4. Optionally logs the customer in immediately and fires both `Login` and `CustomerCreated` events.
+4. Logs the customer in and fires both `Login` and `CustomerCreated` events.
 
-This is the **only path** that "promotes" a guest into a registered account. There is no manual "Promote guest to customer" admin action — it's tied to the second-order moment.
+### Guest records and registered emails — one record per email
 
-### Guest dedup at checkout
-
-When a buyer checks out as a guest, the platform looks up an existing GUEST customer (scope `guest`) by email **first**:
-
-- If a guest with the same email exists → that record is **reused** and the new order is attached to it.
-- If only a REGISTERED customer has the email → a **NEW guest record** is created. The platform does NOT promote the registered account or attach the order to it.
-
-So a buyer who has a registered account but proceeds as guest creates a **parallel guest record** with the same email; both records coexist until manual merge.
+- **Guest checkout** looks up the guest record (Guests group) by email: an existing one is **reused** and the order attached to it; otherwise one is created. Its order counts and revenue therefore include every earlier guest order with that email.
+- **A registered email cannot check out as a guest**: typing it opens the code popup, and the order is placed on the account once the shopper signs in ([[checkout-code-popup]]).
+- **Registering later with a guest's email** (storefront registration, social sign-in) turns the guest record into the account: same record, moved to the default group, earlier orders kept. No second profile is created.
+- There is no "Promote guest to customer" admin action.
 
 ### `add` vs `addGuest` factory entry points
 
@@ -110,4 +106,4 @@ Guests share most of the lifecycle but with carve-outs:
 
 ## Open Questions
 
-- ⏸️ The precise rule for when a guest customer is "promoted" to a registered customer if the same email later registers — is the guest record merged with the new registered record, or do they stay separate?
+None.

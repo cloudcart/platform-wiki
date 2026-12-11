@@ -7,7 +7,7 @@ aliases: ["Payout History", "CloudCart Pay payout history", "CloudCart Pay payou
 tags: [paymentproviders, payment-providers, cloudcart-pay, payouts, reconciliation, csv]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -17,7 +17,7 @@ source_count: 1
 
 ## Purpose
 
-The **Payout History** section of the Payouts tab lists every payout CloudCart Pay sent to the merchant's bank account, newest first: the day, the amount, how many payments it carries, the refunds taken from it, when it arrives and its status. Opening a payout shows what it is made of: each payment paid out in it and each refund deducted from it, with a link to the order, and a CSV of the same lines. It is the page for "which orders are in this bank transfer?", "why is this payout smaller?" and "did my payout go out?".
+The **Payout History** section of the Payouts tab lists every payout CloudCart Pay sent to the merchant's bank account, newest first: the day, the amount, how many payments it carries, the refunds taken from it, when it arrives and its status. Opening a payout shows what it is made of: each payment paid out in it and each refund deducted from it, with a link to the order, and a CSV of the same lines.
 
 ### Aspect pages
 
@@ -31,8 +31,8 @@ Settings → Payment methods → CloudCart Pay → **Payouts** tab → **Payout 
 
 - **See every payout**, 25 at a time, with **Load More** for older ones.
 - **Open a payout** to see its payments, refunds and fees, and open each line's order.
-- **Download CSV** of one payout's lines, to match the bank transfer to orders in a spreadsheet.
-- There is no **Refresh** button (removed 16.11.2026): it only re-read CloudCart's own copy and never fetched new payouts. New payouts arrive by themselves (hourly check and payout notifications, see below); reopen the tab or reload the page to see them.
+- **Download CSV** of one payout's lines (the Transactions export narrowed to the payout, after the code step), to match the bank transfer to orders.
+- There is no **Refresh** button: new payouts arrive by themselves (hourly check and payout notifications, see below); reopen the tab or reload the page to see them.
 
 ## Settings & fields
 
@@ -40,11 +40,11 @@ Settings → Payment methods → CloudCart Pay → **Payouts** tab → **Payout 
 
 | Column | What it shows |
 |---|---|
-| **Paid Out On** | The day the payout was made. Each payment in it shows the same day in **Paid Out On** on the [[payment-providers-cloudcart-pay-transactions|Transactions tab]]. |
+| **Paid Out On** | The payout's bank day: the day the money reaches the bank account, or the day the payout was made while CloudCart Pay gives no arrival day. Each payment and refund in it shows the same day on the [[payment-providers-cloudcart-pay-transactions|Transactions tab]]. |
 | **Amount** | The amount of the bank transfer. On an account shared with other stores, this store's part of it (see below). |
 | **Payments** | How many of the store's payments the payout carries; "-" until its contents are published. |
 | **Refunds Deducted** | The refunds taken from this payout; "-" when none, or until its contents are published. |
-| **Arrives On** | The day the money is expected on the bank account; it can be a day after **Paid Out On**. |
+| **Arrives On** | The day CloudCart Pay gives for the money to reach the bank account, shown as CloudCart Pay reports it; CloudCart does not work it out. |
 | **Status** | **Paid** (green), **In Transit** (blue), **Pending** (amber), **Failed** (red) or **Canceled** (grey). |
 
 ### An opened payout and its CSV
@@ -59,7 +59,7 @@ Find the payout by **Paid Out On** or by its **Amount**, open it, and read the o
 
 ### Why a payout is smaller, and when its lines appear
 
-A payout pays out payments less their fees and takes off refunds made after their payment was paid out; chargebacks and other costs can also be taken from it. Its lines are published once it is paid and reconciled; CloudCart checks for new payouts about every hour while CloudCart Pay is **Active** in a store on the account. Details on [[cloudcart-pay-payouts-history-breakdown]].
+A payout pays out payments less their fees and takes off refunds made after their payment was paid out; chargebacks and other costs can also be taken from it. Its lines are published once it is paid and reconciled; CloudCart reads a payout as soon as Paypercut reports it, and also checks for new payouts every hour while CloudCart Pay is **Active** in a store on the account. This is the payout list; the **Paid Out** marks on single payments in the Transactions tab come from a separate read of the payments, every 6 hours ([[cloudcart-pay-transactions-payouts]]). There is no export of the whole payout list; **Download CSV** is per payout, and the Transactions export carries each payment's payout ([[cloudcart-pay-transactions-export]]). Details on [[cloudcart-pay-payouts-history-breakdown]].
 
 ### Empty list
 
@@ -96,4 +96,3 @@ Like the rest of the CloudCart Pay tabs, it needs the permission for the store's
 ## Open questions
 
 - Bulgarian labels of **Payout History** and its columns, statuses and figures: they are not in the code nor in the CloudCart Pay translation seed (which holds only **Payments** = Плащания, **Load More** = Зареди още, **Bank Accounts** = Банкови сметки, **Payout Status** = Статус на изплащането), so they live only in the admin's production translation table. "История на изплащанията" in the aliases is a search wording, not a confirmed label.
-- The open question on the names under **Other Movements** moved to [[cloudcart-pay-payouts-history-breakdown]].

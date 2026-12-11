@@ -7,7 +7,7 @@ aliases: ["myPOS Virtual Checkout", "myPOS 3DS", "myPOS IPN", "myPOS webhook", "
 tags: [paymentproviders, payment-providers, mypos, lifecycle, 3ds, ipn, status-codes]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -35,9 +35,9 @@ This aspect does not expose its own fields — the lifecycle is the runtime beha
 
 ## Business rules
 
-### 3-D Secure is mandatory
+### 3-D Secure is mandatory on the hosted page
 
-Every myPOS Virtual Checkout charge runs through 3DS on myPOS's hosted page (`www.mypos.com/vmp/checkout` for live, `www.mypos.com/vmp/checkout-test` for test). The merchant cannot disable 3DS — it's myPOS policy.
+Every myPOS charge made on the hosted Virtual Checkout page runs through 3DS there (`www.mypos.com/vmp/checkout` for live, `www.mypos.com/vmp/checkout-test` for test). The merchant cannot disable 3DS — it's myPOS policy. A charge to a **saved card** (see [[mypos-save-card]]) does not open the hosted page: it is a server-to-server charge with no step from the customer.
 
 ### Payment lifecycle (verified against backend)
 

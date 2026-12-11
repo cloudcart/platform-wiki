@@ -7,7 +7,7 @@ aliases: ["Cart Rules", "Aura Cart Rules", "Правила за количкат
 tags: [apps, marketing, automation, rules-engine, discounts]
 plan_gates: ["cart_rules_total", "cart_rules_range", "cart_rules_conditions", "cart_rules_actions"]
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 9
 ---
 
@@ -17,7 +17,7 @@ source_count: 9
 
 **Cart Rules** (marketed as **Aura Cart Rules**) is a **trigger-and-action rules engine** that runs against every cart. Unlike simple [[marketing-discounts]] (one discount, one condition), it declares composite promotions — e.g. *"10% off when the cart has 3+ items from Vendor X AND total > 50 EUR"*, *"Buy 5, get the cheapest free"*, or tiered deals.
 
-One rule can hold **multiple distinct deals** (called "rows"). Every cart at checkout passes through every active rule in **priority order** (sort order, descending). Matching rules **partially stack** — product-level matches accumulate on the targeted lines; cart-level matches are winner-takes-all (only the single highest-`value` cart-level match applies). Each row can carry a **customer message** (*"Add 6 EUR more for free shipping"*): a dashed box in the cart and the checkout summary, shown while the shopper has **not** reached that row — see [[cart-rules-stacking]] for exactly when it shows and [[apps-cart-rules-rules-editor]] for hiding it.
+One rule can hold **multiple distinct deals** (called "rows"). Every cart at checkout passes through every active rule in **priority order** (sort order, descending). Matching rules **partially stack** — a product line is discounted by the first rule that claims it (rules on different lines all apply); cart-level matches are winner-takes-all (only the single highest-`value` cart-level match applies). Each row can carry a **customer message** (*"Add 6 EUR more for free shipping"*): a dashed box in the cart and the checkout summary, shown while the shopper has **not** reached that row — see [[cart-rules-stacking]] for exactly when it shows and [[apps-cart-rules-rules-editor]] for hiding it.
 
 > This page is the **hub**. It defines what Cart Rules is, then points to focused aspect pages for every dimension. For deep dives, follow the wikilinks below — the body here does not repeat them.
 
@@ -85,7 +85,7 @@ GraphQL only; there is no JSON-API v2 resource. Operations, enums and the AI gen
 - [[marketing-discounts-shipping]] — Native Free shipping discount (contrast with Cart Rule `free_shipping` action — see [[cart-rules-actions]]).
 - [[marketing-segments]] — customer segmentation (similar condition language).
 - [[customers-custom-groups]] — customer groups referenced via `customer_group` record_type.
-- [[customer-group-targeting]] — the concept: a customer-group condition here is the mechanism that gates payment / shipping methods per group.
+- [[customer-group-targeting]] — the concept (a group condition here targets a discount only).
 - [[products-products]] / [[products-vendors]] / [[products-categories]] / [[products-tags]] / [[products-smart-collections]] — entities referenced by record-set filters.
 - [[products-options-overview]] — product options referenced by `product_option` filter.
 - [[apps-cloudio-overview]] — contrast: Cart Rules AI calls OpenAI directly, NOT Cloudio.

@@ -4,7 +4,7 @@ nav_path: "Entity → Site → Maintenance & data"
 aliases: ["Site maintenance mode", "Store maintenance mode", "maintenance", "IP whitelist bypass", "Site backup scope", "Backup scope", "No full-Site export", "Site data export", "Handle rename", "CloudCart subdomain fixed", "Поддръжка на магазина", "Износ на данни"]
 tags: [multistore, settings, entity, core, maintenance, backups]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -18,7 +18,7 @@ This aspect covers the **operational toggles and data-boundary rules** of a Site
 
 ## Aliases
 
-- **Maintenance mode** (`maintenance`) — the merchant-controlled store-offline toggle.
+- **Maintenance mode** — the merchant-controlled store-offline toggle (**Enable maintenance mode**, stored as `manual_maintenance` on the Site). The platform's own maintenance splash is a separate flag that the admin does not switch ([[maintenance]]).
 - **IP whitelist bypass** — the merchant's own IP that can preview the store during maintenance.
 - **Backup scope** — the per-Site boundary on backup / restore.
 - **Handle rename** — the support-only change of the `<handle>.cloudcart.net` identifier.
@@ -36,6 +36,8 @@ Backups are scoped to the Site — a backup of Site A cannot be restored into Si
 ### No self-serve full-Site data export
 
 There is no single self-serve "download all my data" button. The merchant can export individual entities (products / customers / orders / etc.) via each entity's own CSV export action while the Site is still active. **Full-account data export on closure is a support-led process** — the merchant requests a backup snapshot via support before closure (see [[site-entity-lifecycle]] for the closure phase).
+
+A domain's **DNS zone** (for a domain on CloudCart's nameservers) is not store data: backups hold the store's own records (products, customers, orders, settings …), not DNS records. While the store is active the records are listed in the domain's DNS management; **Download DNS records** gives them as a text file in the transfer window of a CloudCart-bought domain ([[settings-domains-transfer-out]]). What happens to the zone when the plan expires is on [[settings-domains-dns-move-away]].
 
 ### The CloudCart subdomain is fixed at signup
 

@@ -5,7 +5,7 @@ route_path: /search
 themes_using: [liquid]
 tags: [storefront, search, predictive, instant, autocomplete, liquid, search-engine]
 created: 2026-06-11
-updated: 2026-09-23
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -37,9 +37,11 @@ The page renders through the new engine's `templates/search` Liquid template (or
 
 The new search runs on the **indexed search engine** (see [[storefront-arch-search-read-side]]), not a raw database `LIKE`. That widens what it can find and how it ranks:
 
-- **Which fields it matches.** A query is matched against the product's **name, short & long description, SKU, barcode, tags, vendor / brand, the category name(s) and full category path, the variant parameters** (e.g. *"Color: Red"*) and **category properties / specs** (e.g. *"Material: Cotton"*). So *"red cotton shirt"* can match a product named just "Shirt" that has a Red colour option and a Cotton material spec; a **SKU or barcode** lands the exact product; a **brand or category name** surfaces its products.
+- **Which fields it matches.** Without Aura Search: the product **name**, **SKU**, **barcode**, **tags** and the variants' **option values** (e.g. *Red*, *M*); the short and long **description** too when the search module's **Search in products description** (*Търсене в описанието на продуктите*) is on ([[design-modules]]). Categories, vendor / brand and category properties are not searched. With Aura Search active, the fields are the ones switched on in its Matching settings ([[apps-advanced-search-settings-matching]]), and SKU and barcode are always searched. A **SKU or barcode** lands the exact product, also on part of the code.
+- **Minimum length.** A query shorter than 2 characters finds nothing, on the results page and in the dropdown.
 - **Typo tolerance.** Matching is fuzzy — a small misspelling still matches (most visibly in the predictive dropdown).
-- **Meaning-based matching.** Beyond exact keywords, the engine also ranks **semantically related** products (meaning-based, not just literal words), so close synonyms / related wording can still surface relevant items.
+- **Cross-script names.** A product name is also matched in Latin transliteration, so a Cyrillic spelling of a Latin brand or model (*моторола*, *гума барум*) finds *Motorola* or *Barum*, and since 20.11.2026 those products rank with other name matches instead of falling to the end.
+- **Meaning-based matching.** With Aura Search's AI semantic search on ([[apps-advanced-search-ai]]), the engine also ranks **semantically related** products, so related wording can surface relevant items.
 - **Relevance ranking.** Results are ordered by **relevance to the query first**; sellable items are favoured and (when the store hides out-of-stock) out-of-stock items are pushed to the end. Variants of the same product are **grouped** into one result. For search, the store's usual "featured / on-sale first" ordering is intentionally **not** applied — relevance wins so the best match is on top.
 - **Synonyms / pins / boosts.** Merchant-defined synonyms, pinned products and ranking signals come from the Aura Search app — see [[apps-advanced-search-vocabulary]], [[apps-advanced-search-pinned]] and [[apps-advanced-search-ai]].
 

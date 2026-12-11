@@ -4,7 +4,7 @@ nav_path: "Entity → Credit Note → Attributes & relationships"
 aliases: ["Credit Note attributes", "Credit Note fields", "credit_number", "credit_date", "credit_payment", "Credit Note relationships", "Credit Note 1:1 invoice"]
 tags: [entity, finance, invoicing, refund, credit-note, attributes]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -54,7 +54,7 @@ Re-downloads re-render fresh from current Order data — see [[credit-note-templ
 ## Where it appears
 
 - [[orders-credit]] — the per-order Credit Note generation + download + send flow.
-- [[orders-details]] — the order detail hub; the **View credit note** dropdown lives in the header toolbar.
+- [[orders-details-returns]] — the Returns & exchanges box where credit notes are issued, viewed and re-sent.
 - [[settings-invoicing-credit-note]] — the dedicated Credit Note configuration sub-page.
 - [[settings-invoicing-numbering]] — the number-format editor.
 - [[settings-invoicing-issuer-block]] — issuer / company block, read live on every render (not snapshotted).

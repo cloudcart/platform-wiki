@@ -5,7 +5,7 @@ route_path: /checkout/payment
 themes_using: [all]
 tags: [storefront, checkout, payment, submit, idempotency, recalculation, discount]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 8
 ---
 
@@ -19,7 +19,7 @@ What happens when the customer interacts with the dynamic parts of checkout and 
 
 ## URL & route
 
-- **Shipping recalculation** — `checkout.shipping.recalculate` — `/checkout/shipping-recalculate` (POST; fires when address or COD/POP-affecting payment changes).
+- **Shipping recalculation** — `checkout.shipping.recalculate` — `/checkout/shipping-recalculate` (POST; fires on every payment-method pick once a shipping method is chosen, [[checkout-step-payment]]).
 - **Discount code** — `checkout.discount.code` (POST) / `checkout.discount.code.remove` — `checkout.discount.code.remove/{code?}` (GET).
 - **Payment render** — `checkout.payment` — `/checkout/payment` (GET).
 - **Place order** — `checkout.payment.submit` — POST.
@@ -31,7 +31,11 @@ These inherit the `/checkout/*` middleware stack (`XSS`, `cart_checkout`, plus `
 
 The submit endpoint is a POST action, not a rendered page. The place-order flow:
 
-1. **Idempotency guard** — duplicate submits for the same cart don't create a second order. If an in-flight order exists for this cart with an unchanged signature, the controller resumes its payment instead of inserting a new order. A genuinely changed cart yields a different signature and creates a new order.
+1. **Idempotency guard** — it looks at orders placed from this same cart in the last 3 hours that bill exactly what the cart bills now (same grand total, same quantity):
+   - one already paid (completed or authorised) → the shopper is sent to that order's confirmation page instead of paying again;
+   - with an online method, an order still pending whose payment is initiated, requested or pending → that payment is resumed;
+   - with an offline method (cash on delivery, bank transfer), an order of the same method whose confirmation page never showed → the shopper is sent to that order's confirmation page, so no second order is made.
+   A changed cart, or an order older than 3 hours, gives a new order.
 2. Validates that shipping address + shipping are present (if shippable). If missing → set step back to authorize/shippingAddress and redirect to `/checkout`.
 3. Fires the `PreOrderCreated` event.
 4. Saves marketing-consent if the customer ticked it (and `hide_marketing` is off + GDPR is inactive).
@@ -39,17 +43,18 @@ The submit endpoint is a POST action, not a rendered page. The place-order flow:
 6. Creates the `Order` + `OrderPayment` rows; hands off to the payment provider, which returns either:
    - **A redirect URL** to the gateway (Stripe / PayPal / Borica / etc.) → customer is sent off-site and returns via `/checkout/return/...` ([[checkout-return]]).
    - **A render-in-place payload** (Braintree Drop-in, Mokka inline form) → customer completes payment without leaving the page; the page then redirects to the success return URL.
+   - **A final status** (cash on delivery, bank transfer and other offline methods) → the browser goes straight to `/checkout/return/requested/{payment_hash}`, the thank-you page, where the purchase events fire ([[checkout-complete]]).
 
 ## What the customer sees
 
-- **Recalculated quotes** — after an address change or a COD-affecting payment choice, the shipping options refresh in place (new prices / delivery dates).
+- **Recalculated quotes** — after an address change or a payment pick, the shipping options refresh in place.
 - **Updated totals** — applying or removing a discount code refreshes the side-panel totals, products, and discount-code fragments.
 - **Validation messages** — a failed `OrderModelPopulate` validation returns JSON messages rendered inline in the relevant step.
 - **The gateway / inline form** — on submit, the customer is either redirected off-site to the gateway, sees a popup (Mokka), or completes an inline tokenized form (Braintree Drop-in) without leaving the page.
 
 ## Storefront behaviour
 
-- **Shipping recalculation** — when address changes, OR when a payment provider is chosen that supports recalculation, OR when the customer toggles COD vs not, the `shipping-recalculate` endpoint is POSTed. The recalc runs the omniship quotes engine ([[shipping-calculation]]) and pushes back updated quote prices/services/dates.
+- **Shipping recalculation** — every payment-method pick POSTs `shipping-recalculate`, which asks the chosen courier for a new quote for that payment ([[checkout-step-payment]], [[shipping-calculation]]).
 - **Discount code submit** — POSTs to `checkout.discount.code`. The cart-side `setDiscountCode` runs (or `setDiscountContainerCode` for container codes); response includes `reload: ['.js-checkout-summary-totals', '.js-checkout-shipping-address', '.js-checkout-shipping', '.js-checkout-payment', '.js-checkout-summary-products', '.js-checkout-summary-discount-code', '.js-cc-cart-panel']` + event `cc.checkout.step`. If the referer included `/cart/`, also reloads `[data-module="cart"], [data-module="cart-compact"]`. See [[discount-stacking]] for stacking rules.
 - **Discount code remove** — `checkout.discount.code.remove/{code?}` — same reload set + event.
 - **Submit payment** (Place Order) — POST `checkout.payment.submit`, running the validation + idempotency cascade above before handing off to the provider.
@@ -58,7 +63,7 @@ The submit endpoint is a POST action, not a rendered page. The place-order flow:
 
 - **`[data-shipping-recalculate="{url}"]`** — radio data attribute on payment providers that need to trigger shipping recalc when chosen.
 - **`.js-checkout-payment-form`** — the place-order form; submitted via the modern AJAX pipeline (`.js-form-submit-ajax-new`, with `data-submit-loader="true"` for the spinner overlay).
-- **`.js-loading`** — the submit button's built-in loading spinner.
+- **`.js-loading`** — the submit button's built-in loading spinner. On Place order a full-page overlay reads *"Please wait... We are processing your order."* / *"Моля изчакайте... Обработваме вашата поръчка."*, and the form is locked: a second click sends nothing until the answer arrives.
 - **Braintree dropin** — inline-tokenizing gateways load `https://js.braintreegateway.com/web/dropin/1.37.0/js/dropin.min.js` to tokenize the card without leaving the page.
 - Events fired during submit/recalc: `cc.checkout.step` (every step transition + discount apply/remove), `cc.cart.product.updated` / `cc.cart.updated` (when discount/total recomputation affects the cart). The full hook + event catalogue is in [[checkout-page-javascript]].
 
@@ -89,7 +94,7 @@ The full settings catalogue is on [[checkout-page-customisation]]. See [[payment
 
 - **The checkout page IS the single source of truth for cart totals** — even when the cart's "cart-summary" reloads, the final total is recomputed from the cart entity at submit-time (the idempotency guard catches anyone who tries to double-submit a stale total).
 - **Browser back from the payment provider** — when a customer hits "back" from Stripe Checkout, they land on `/checkout` with the cart restored. The submit may or may not be re-submittable depending on the provider's session state. The idempotency guard prevents double-charging.
-- **In-flight order resume — same-cart only** — the idempotency guard only resumes payments where the cart's signature (contents + totals) matches. A customer who modifies their cart in another tab while a payment is mid-flight will produce a second order. By design.
+- **Resume is same-cart, same-total only** — a customer who changes the cart in another tab while a payment is open gets a second order. By design.
 - **The order's `email_sent` flag is set after the return-page email is sent** — emails only fire from [[checkout-return]], NOT from this submit. Direct admin-created orders that bypass the storefront need to fire emails manually.
 
 ## Related

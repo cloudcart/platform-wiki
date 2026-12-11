@@ -7,7 +7,7 @@ aliases: ["Multilang per-sister configuration", "Sister site configuration modal
 tags: [apps, administration, multilang, stores, sister-sites, translation]
 plan_gates: [multilang_product_copy, multilang_product_translate]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -54,7 +54,7 @@ Sidebar → Apps → Multilang → **Stores tab** → a sister-site row's **Conf
 | **Approval method** (`settings.method`) | Dropdown: `manual` (default — new master products NOT auto-copied; merchant approves each via [[apps-multilang-products]]) or `automatic` (auto-copy on master create). |
 | **Automatic product deletion** (`settings.delete`) | When ON, deleting a master product cascades the delete to this sister. |
 | **Display the language version on the site** (`settings.show_version`) | The per-sister storefront language-switcher visibility — same flag as the footer toggle on [[apps-multilang-stores-table]], but settable per sister site from this modal. |
-| **Manipulating URLs in descriptions** (`settings.url_manipulation`, 3 options) | 1 = Remove the URLs from the description, 2 = Do not change the URLs at the description, 3 = Try to change the URLs with the new domain. |
+| **Manipulating URLs in descriptions** (`settings.url_manipulation`, 3 options) | 1 = Remove the URLs from the description (each master-site link's address becomes `#`, the link text stays), 2 = Do not change the URLs at the description, 3 = Try to change the URLs with the new domain (a master link with a sister-side counterpart is pointed to the sister's URL). Applies when product descriptions and short descriptions are translated. |
 | **If the system can not identify the right URL remove the link from the description** (`settings.url_remove`, default 1) | Sub-toggle visible only when `url_manipulation = 3` — fallback behaviour when URL rewrite can't find a sister-side match. |
 
 ## Business rules

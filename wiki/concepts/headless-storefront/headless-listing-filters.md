@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Headless storefronts → Listing filters and offers"
-aliases: ["Storefront API filters", "ProductFilter", "marketingFilters", "MarketingFilterGroup", "anyOf", "productLabel", "productBanner", "productDiscount", "filters ids", "filterCapabilities", "smartFacetCounts", "Facet counts", "Offers page", "Promotions page", "Filter by label", "Filter by banner", "Filter by discount campaign", "Filter by tag", "collections productFilters", "children withProducts", "Subcategories with products", "Филтри в Nitrogen", "Филтър по етикет", "Филтър по банер", "Филтър по отстъпка", "Страница Оферти", "Страница Промоции", "Подкатегории с продукти"]
+aliases: ["Storefront API filters", "ProductFilter", "marketingFilters", "MarketingFilterGroup", "anyOf", "productLabel", "productBanner", "productDiscount", "filters ids", "filterCapabilities", "smartFacetCounts", "Facet counts", "Offers page", "Promotions page", "Filter by label", "Filter by banner", "Filter by discount campaign", "Filter by tag", "isBundle", "Bundles listing", "collections productFilters", "children withProducts", "Subcategories with products", "Филтри в Nitrogen", "Филтър по етикет", "Филтър по банер", "Филтър по отстъпка", "Страница Оферти", "Страница Промоции", "Подкатегории с продукти"]
 tags: [nitrogen, headless, storefront-api, catalogue, filters, facets, labels, banners, discounts, tags, collections, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 16
 ---
 
@@ -57,12 +57,17 @@ Not covered:
 | `tag` | A tag, by its text or its handle |
 | `variantOption`, `productMetafield` | A variant option's value, a category property's value (best by `optionId`) |
 | `onSale`, `isNew`, `isFeatured` | Discounted, new, featured products |
+| `isBundle: true` | Only bundles ([[bundles-list]]), as the store's `/bundles` page lists them (with `category`, `/bundles/category/{handle}`); `false` restricts nothing |
 | `productLabel` | One of the merchant's product labels |
 | `productBanner` | One of the merchant's product banners |
 | `productDiscount` | The products a discount campaign prices, for the visitor's customer group |
 | `anyOf` | Products matching at least one of its filters ([[headless-listing-filters-offers]]) |
 
-A label, banner, campaign, vendor, tag, option value or property value the store does not have lists nothing, never the whole catalogue. The ids are on a product (`ProductLabel.id`, `ProductBanner.id`, `ProductDiscount.id`) and in `marketingFilters`.
+A label, banner, campaign, vendor, tag, option value or property value the store does not have lists nothing, never the whole catalogue. So does a `tag` filter from a token without the `read_product_tags` scope ([[headless-storefront-api-scopes]]). The ids are on a product (`ProductLabel.id`, `ProductBanner.id`, `ProductDiscount.id`) and in `marketingFilters`.
+
+### Showing labels and banners
+
+`Product.labels` gives each label a product carries, with `name`, `color` (background), `textColor` and `position` on the card; the platform's own "New" and "Featured" come with no id. `Product.banners` gives its banners. The CloudCart starter shows the labels as badges in the merchant's colours, on the product card and beside the product page's title; any other look is the storefront's own code.
 
 ### Offers, facets and categories with products
 
@@ -83,6 +88,7 @@ Everything above runs on the platform's the search index listing engine. On the 
 
 - `productLabel`, `productBanner`, `productDiscount` and `anyOf` are ignored, and the listing comes back unfiltered, as `onSale` does.
 - `marketingFilters` is empty.
+- `isBundle` is refused: *"The bundles filter needs the store's listing engine."*
 - `productFilters` on `collections` and `children` is refused: *"productFilters is not available on this store: its listing engine cannot narrow which collections have products."*
 
 Which engine a store runs is set by CloudCart for each store; the merchant has no setting for it, and CloudCart moves a store to the search index with its own indexing step ([[apps-listing-engine]]). A new store starts on the search index only while CloudCart's platform-wide switch for that is on; otherwise, and for any store with no engine set, the database engine answers.

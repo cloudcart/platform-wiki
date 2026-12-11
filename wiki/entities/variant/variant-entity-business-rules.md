@@ -1,10 +1,10 @@
 ---
 type: entity
 nav_path: "Entity → Variant → Business rules"
-aliases: ["Variant business rules", "Variant invariants", "Variant save rules", "Variant SKU uniqueness", "Default variant pointer", "Cascade rename of v1/v2/v3", "Variant cascade cleanup"]
+aliases: ["Variant business rules", "Variant invariants", "Variant save rules", "Duplicate SKU", "Duplicate barcode", "Default variant pointer", "Cascade rename of v1/v2/v3", "Variant cascade cleanup"]
 tags: [entity, catalog, variants, business-rules]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -14,7 +14,7 @@ source_count: 3
 
 ## Identity
 
-The catalogue of invariants and save-time rules the [[variant|Variant]] record obeys — SKU uniqueness, the 3-parameter hard cap, the one-default-Variant rule, the cascade rename of denormalised labels (`v1` / `v2` / `v3`), the `minimum` floor, the unit-of-measure auto-defaults, the cascade cleanup on delete, and the historical-order-survives rule.
+The catalogue of invariants and save-time rules the [[variant|Variant]] record obeys — SKU and barcode limits, the 3-parameter hard cap, the one-default-Variant rule, the cascade rename of denormalised labels (`v1` / `v2` / `v3`), the `minimum` floor, the unit-of-measure auto-defaults, the cascade cleanup on delete, and the historical-order-survives rule.
 
 ## Aliases
 
@@ -28,7 +28,7 @@ For every product — even simple, single-variant products — SKU and barcode a
 
 ### Hard caps: 3 Parameter Options per Variant, 500 Variants per Product
 
-A Variant references at most 3 Parameter Options (via `p1` / `p2` / `p3`) because a Product allows at most 3 parameters — there is no merchant setting to lift this. The Variant matrix size = product of option counts (10 colors × 5 sizes × 3 materials = 150 Variants). Total Variants per product is capped at **500** at product-save validation. See [[variants-matrix-generation]].
+A Variant references at most 3 Parameter Options (via `p1` / `p2` / `p3`) because a Product allows at most 3 parameters — there is no merchant setting to lift this. Total Variants per product is capped at **500** at product-save validation. See [[variants-matrix-generation]].
 
 ### One default Variant per Product
 
@@ -46,15 +46,15 @@ The Product-list quantity column shows the SUM of `quantity` across the Product'
 
 The Product's `price_from` and `price_to` are min/max `price` across its active Variants — the storefront card shows the flat price if all share one, "from X to Y" if they differ. A Variant may have its own image (the gallery swaps to it when picked), else the Product's primary image is used; see [[variants-image-mapping]] for the 3-layer fallback chain.
 
-### SKU uniqueness store-wide — admin returns 422, bulk CSV silently skips
+### SKU and barcode: up to 191 characters, not unique
 
-SKU uniqueness is validated store-wide on save. The inline-edit save returns a validation error with the SKU field highlighted (*"This SKU is already in use"* or the localized equivalent). The **bulk CSV import path logs the duplicate row and SKIPS** it rather than failing the whole import — intentional, since bulk imports often contain a few duplicates.
+Each is limited to 191 characters (*"SKU maximum available characters are 191"*); neither must be unique. The product editor, JSON-API v2, GraphQL, the imports and the supplier syncs — the IT4Profit (ASBIS) sync included, which writes the supplier's product code as SKU and the EAN as barcode — all save a code another Variant already carries. What the store refuses twice is the same set of Parameter Options within one Product.
 
 ### Sale price is per-Variant, on the default Fixed discount
 
-The **Discount** cell of the [[products-variants-matrix|Variants matrix]] takes an amount or percent per Variant; the editor turns it into a sale price saved on the store's default Fixed discount, not on the Variant row. Every product save rewrites these prices, so an empty cell leaves the Variant without one. A Variant has no `compare_at_price`, `msrp` or `cost_price` field. For a catalogue dump use an [[apps-xml-feed|XML product feed]] or the [[apps-google-sheets|Google Sheets app]].
+The **Discount** cell of the [[products-variants-matrix|Variants matrix]] takes an amount or percent per Variant; the editor turns it into a sale price saved on the store's default Fixed discount, not on the Variant row. Every product save rewrites these prices, so an empty cell leaves the Variant without one. A Variant has no compare-at, MSRP or cost-price field. For a catalogue dump use an [[apps-xml-feed|XML product feed]] or the [[apps-google-sheets|Google Sheets app]].
 
-### Restock-notification trigger; deleting a Parameter Option does NOT block
+### Restock-notification trigger; Parameter Option deletion guard
 
 The back-in-stock email fires when a Variant's stock transitions from `<= 0` to `> 0` — NOT only when the merchant explicitly clears an out-of-stock label. The waitlist is queried, emails dispatched, and rows cleared in one batch ([[products-missing-product]]). In the admin, deleting a Parameter Option is refused while any Variant uses it; historical orders do not block it. When a Variant row does go, order line items' `variant_id` is set to NULL and the line keeps its **snapshotted SKU and label text** ([[variant-entity-lifecycle]]).
 
@@ -66,32 +66,31 @@ The `fixed` discount type ([[marketing-discounts-fixed]]) overrides the price of
 
 When the Variant is saved from the **admin namespace** (NOT from storefront / API contexts), the `saving` hook normalizes three fields:
 
-- **`minimum` floor of 1** — if `minimum <= 0`, it is reset to `1`. Clamps out-of-bounds CSV imports / API payloads to a safe default.
+- **`minimum` floor of 1** — if `minimum <= 0`, it is reset to `1`.
 - **`base_unit_id` defaults to `unit_id`** — copied when the merchant sets `unit_id` but never set `base_unit_id`.
-- **`base_unit_value` defaults to `1`** — filled when `unit_id == base_unit_id` and `base_unit_value` is empty. Guarantees the price-per-base-unit calculation always has a non-null value at runtime.
+- **`base_unit_value` defaults to `1`** — filled when `unit_id == base_unit_id` and `base_unit_value` is empty.
 
 ### Cascade cleanup on delete
 
-When a Variant is deleted (typically as part of a Product cascade — see [[product]] — or via the Parameter Option removal flow), the model's `deleting` hook removes two child tables BEFORE the Variant row goes: **Variant images** (every `ImageVariant` row hard-deleted; their image-cache directories wiped through the image trait's boot hook) and **external-meta-data rows** (carrier-specific overrides, ERP barcodes, app-installed fields). Historical Order line items are NOT touched (see the restock / delete rule above).
+When a Variant is deleted (as part of a Product cascade — see [[product]] — or when removed in the product editor), the model's `deleting` hook removes two child tables BEFORE the Variant row goes: **Variant images** and **external-meta-data rows** (carrier-specific overrides, ERP barcodes, app-installed fields). Historical Order line items are NOT touched (see the restock / delete rule above).
 
 ## Where it appears
 
 - [[products-variants-options]] — Parameter / Option management; option rename triggers the `v1` / `v2` / `v3` cascade.
 - [[products-products]] — the editor's Variants matrix: per-Variant price, Discount and SKU.
-- [[products-inventory]] — bulk SKU / quantity edits; uniqueness errors surface here.
-- [[apps-csv-import]] — CSV import; silent-skip-duplicates rule applies.
+- [[products-inventory]] — bulk SKU / quantity edits.
 - [[marketing-discounts-fixed]] — `fixed` discount picker; one Variant per discount.
 
 ## Related
 
 - [[variant]] — hub.
 - [[product]] — parent record; carries `default_variant_id`, `price_from` / `price_to`, the `tracking` / `continue_selling` / `threshold` switches.
-- [[product-option]] — Parameter Option; rename / delete cascades through Variants.
+- [[variants-option]] — Parameter Option; renames cascade to Variant labels, delete is refused while in use.
 - [[order]] — order line items hold snapshots that survive Variant delete.
 - [[discount]] — `fixed` discount type targets one Variant.
 - [[variants-matrix-generation]] — the 3-parameter / 500-Variant caps.
 - [[variants-image-mapping]] — Variant image fallback chain.
-- [[variant-entity-side-effects-and-api]] — JSON-API behaviour vs admin behaviour (clamping, uniqueness).
+- [[variant-entity-side-effects-and-api]] — JSON-API behaviour vs admin behaviour (clamping).
 
 ## Open Questions
 

@@ -7,7 +7,7 @@ aliases: ["Free shipping other paths", "Has free shipping flag", "Receiver pays 
 tags: [marketing, discounts, shipping, cross-sell, payment, waybill, cart-rule]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -19,11 +19,9 @@ source_count: 5
 
 A merchant-configured Free-shipping discount is only **one of several** mechanisms that can zero the shipping line on a cart / order. This page catalogues them, plus a condition table for **why the waybill sometimes hides the "receiver pays" option**.
 
-Tickets that land here: *"my order has free shipping but I didn't set a discount"*, *"why is receiver-pays missing on this waybill"*.
-
 ## Where to find it
 
-These mechanisms are NOT configured from the Free-shipping discount form. Each lives on a different surface: Cross-Sell injection (cross-sell admin), payment-provider waive (per-provider promo bundle), order modification (manually on [[orders-details]] `(verify)`), Cart Rule with `free_shipping` action ([[apps-cart-rules]]). The receiver-pays-hidden behaviour is read on the [[orders-shipping-waybill|waybill]] picker.
+These mechanisms are NOT configured from the Free-shipping discount form. Each lives on a different surface: Cross-Sell injection (cross-sell admin), payment-method free shipping (the payment method's settings), order modification (manually on [[orders-details]] `(verify)`), Cart Rule with `free_shipping` action ([[apps-cart-rules]]). The receiver-pays-hidden behaviour is read on the [[orders-shipping-waybill|waybill]] picker.
 
 ## What the merchant can do here
 
@@ -43,7 +41,7 @@ Beyond the merchant-configured Free shipping discount, **these other mechanisms*
 
 1. **Cross-Sell injection** — a cart line triggered by a Cross-Sell configured with `free_shipping > 0` injects a synthetic in-memory shipping discount. The cart's discount-lookup returns a synthetic Discount object (constructed in-memory, not saved to the database) named after the cross-sell. This auto-applies free shipping for that cart even if no Free-shipping discount is configured by the merchant. The merchant doesn't see this discount in the Discounts list — it's a hidden cross-sell side-effect.
 
-2. **Payment-provider-driven shipping waive** — certain payment-provider promo bundles (e.g., specific BNPL or CloudCart Pay configurations) attach a `payment-shipping-*` discount type to the order, which adds a free-shipping row to the totals. This is independent of the merchant-configured Free shipping discount.
+2. **Payment-method free shipping** — a payment method's own discount ([[settings-payment-providers-credentials-shell]]) can be a free-shipping one. When the customer picks that method and the cart has a shipping method, the totals get a free-shipping row: no minimum order amount applies, the row takes off the whole shipping price quoted, and it reads *"Free Shipping"* with the name the merchant gave that discount beside it. The order stores it as a `payment-shipping-*` discount, independent of any Free shipping discount.
 
 3. **Order modification** — an admin can manually attach an order modification of type `discount` and value-type `free_shipping` to an existing order `(verify)`, which adds a free-shipping row to the totals. Used when staff want to comp shipping on a single order without affecting other carts.
 
@@ -64,11 +62,11 @@ Other actions that ALSO trigger this hide (independent of the free-shipping disc
 | Trigger | Side-effect |
 |---|---|
 | Free shipping discount attached AND `order_over` met (this discount) | "has free shipping" flag becomes true |
-| Payment provider with seller-pays-shipping promotion attached (the `payment-shipping-*` discount types of mechanism 2 above) | "has free shipping" flag becomes true |
-| Shipping provider's per-method **Free shipping threshold** setting is reached by the order total | Receiver-pays is hidden directly (no flag toggle — checked at waybill time) |
+| Payment-method free shipping (mechanism 2 above) | "has free shipping" flag becomes true |
+| The courier's **Minimum Order Value for Free Delivery** (Free shipping pricing type) is reached by the order total | Receiver-pays is hidden directly (no flag toggle — checked at waybill time) |
 | Order status is `paid` or `completed` **and the payment covered the delivery** | Receiver-pays is hidden. A paid order whose completed payment came to no more than the total minus the shipping (e.g. a TBI Bank purchase of the goods only) keeps receiver-pays; full rule on [[waybill-payer-side]] |
 | Shipping pricing model is `fixed_price`, `fixed_weight`, `calculator_fixed`, or `price_and_weight` | Receiver-pays is hidden (these pricing models don't support per-side payer split) |
-| Payment provider's `seller_payer_shipping` flag is on (provider-level promo, e.g., select CloudCart Pay configurations) | Receiver-pays is hidden |
+| Payment provider's `seller_payer_shipping` flag is on | Receiver-pays is hidden |
 | The shipping method has no pricing type | Receiver-pays is hidden |
 | The order was paid partly from the wallet | Receiver-pays is hidden |
 
@@ -78,7 +76,7 @@ Other actions that ALSO trigger this hide (independent of the free-shipping disc
 
 - **Native Free-shipping discount** — store-wide, condition-based, customer-visible. Use for "Free shipping over X EUR" / "Free shipping for VIPs" / a code limited to one region. Sets the flag.
 - **Cross-Sell free_shipping** — bundle promo ("buy this, get free shipping"). Synthetic; not in the Discounts list. Sets the flag.
-- **Payment-provider waive** — payment-method-specific promo (e.g., pay with BNPL → free shipping). Sets the flag.
+- **Payment-method free shipping** — the method's own free-shipping discount. Sets the flag.
 - **Order modification** — one-off staff comp on a single existing order `(verify)`. Does NOT set the flag.
 - **Cart Rule with `free_shipping` action** — free shipping on conditions the Discounts form doesn't have (cart contents, customer history). It zeroes the whole line; there is no partial shipping action. **Does NOT set the flag** — waybill keeps both sides, sender by default.
 
@@ -92,8 +90,8 @@ A no-code discount or Cross-Sell row shows its `name` only. A code row shows the
 - [[apps-cart-rules]] — Cart Rules with `free_shipping` action (does NOT set the "has free shipping" flag).
 - [[orders-shipping-waybill]] — the waybill picker that hides receiver-pays when the flag is true.
 - [[orders-details]] — admin order screen where order modifications are added `(verify)`.
-- [[shipping]] — store's shipping providers; per-method *"Free shipping threshold"* is an independent trigger.
-- [[settings-shipping]] — per-method shipping settings, including the threshold.
+- [[shipping-calc-rate-card-fields]] — a courier's Minimum Order Value for Free Delivery, an independent trigger.
+- [[settings-shipping]] — the shipping methods.
 
 ## Open questions
 

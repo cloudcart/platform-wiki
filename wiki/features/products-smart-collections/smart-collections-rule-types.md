@@ -7,7 +7,7 @@ aliases: ["Smart Collections rule types", "Smart Collections value types", "Smar
 tags: [products, collections, selections, rule-types, operators, validation]
 plan_gates: ["product_collections"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,9 +17,9 @@ source_count: 2
 
 ## Purpose
 
-Every `value_type` a smart-collection rule row accepts, with its operators, its server-side validation and the gaps between the UI dropdown and what the backend accepts. Use it for *"why does my rule reject this value"* or *"why does this product not match"*.
+Every `value_type` a smart-collection rule row accepts, with its operators, its server-side validation and the gaps between the UI dropdown and what the backend accepts.
 
-The row-layout UI for picking a type lives on [[smart-collections-rule-builder]] — this page is the field reference.
+The row-layout UI lives on [[smart-collections-rule-builder]].
 
 ## Where to find it
 
@@ -27,7 +27,7 @@ The rules live inside the Add / Edit modal's General settings card — see [[sma
 
 ## What the merchant can do here
 
-The merchant picks one of the 10 visible types per row from the Type dropdown, then picks one of the operators valid for that type, then provides the value(s). The available types and their operators are catalogued below — and the row builder validates the combination on Save.
+Per row: pick one of the 10 visible types, an operator valid for it, then the value(s); Save validates the combination.
 
 ## Settings & fields
 
@@ -36,15 +36,15 @@ The merchant picks one of the 10 visible types per row from the Type dropdown, t
 | Type | Visible in UI? | Operators | Value shape | Notes |
 |---|---|---|---|---|
 | **`product`** | Yes (Products) | `In` / `Not in` | Multi-record (tag select) | Records from `/admin/api/core/items/search`. |
-| **`category`** | Yes (Categories) | `In` / `Not in` | Multi-record | Records from `/admin/api/core/product-categories/search`. **Matches the named category AND all descendants** (materialised path). See [[products-categories]]. |
-| **`discount`** | Yes (Discounts) | `In` / `Not in` | Multi-record | Records from `/admin/api/core/discounts/search`, server-filtered to `type IN (fixed, percent, flat)`, `only_customer=no`, `shipping=no`. Subject to anti-circular safeguard — see [[smart-collections-rules-and-limits]]. |
+| **`category`** | Yes (Categories) | `In` / `Not in` | Multi-record | Records from `/admin/api/core/product-categories/search`. **Matches the named category AND all descendants** (materialised path), by main or additional category. See [[products-categories]]. |
+| **`discount`** | Yes (Discounts) | `In` / `Not in` | Multi-record | Records from `/admin/api/core/discounts/search`, server-filtered to the discounts written onto products: Fixed, Flat or Percent, with no code, not a container, no minimum order amount, not a Countdown, not for registered users only, aimed at all products, products, categories, manufacturers or a collection. Subject to anti-circular safeguard — see [[smart-collections-rules-and-limits]]. |
 | **`vendor`** | Yes (Manufacturer) | `In` / `Not in` | Multi-record | Records from `/admin/api/core/vendors/search`. See [[products-vendors]]. |
 | **`tag`** | Yes (Tags) | `In` / `Not in` | Multi-record | Records from `/admin/api/core/product-tags/search`. |
 | **`category_property_option`** | Yes (Category property) | `In` / `Not in` | Multi-record | Records from `/admin/api/core/properties/value-autocomplete`. Matches by specific property value (e.g., Color = Red). See [[products-property]]. |
 | **`selection`** | **No** (backend only) | `In` / `Not in` | Multi-record (other collections) | "Collection-of-collections" — references other smart collections by ID. Subject to anti-circular safeguard — see [[smart-collections-rules-and-limits]]. UI-hidden as a known gap. |
 | **`price`** | Yes (Price) | `equal`, `not_equal`, `gt`, `gte`, `lt`, `lte`, `between`, `not_between` | Numeric currency input(s) | Integer **0 ≤ price ≤ 50,000** validated server-side. `between` / `not_between` use two inputs; the second must be **strictly greater than** the first. |
 | **`digital`** | Yes (Digital product) | `is` / `is_not` | Yes / No dropdown | Product-flag boolean. |
-| **`sale`** | Yes (Sale) | `is` / `is_not` | Yes / No dropdown | Not a flag: an active product discount, from a list rebuilt on discount saves and nightly — see [[smart-collection-entity-discount-link]]. |
+| **`sale`** | Yes (Sale) | `is` / `is_not` | Yes / No dropdown | Not a flag: an active product discount, from a list rebuilt on discount saves, on the discount's start and end days, and nightly — see [[smart-collection-entity-discount-link]]. |
 | **`new`** | Yes (New) | `is` / `is_not` | Yes / No dropdown | Product-flag boolean. |
 | **`featured`** | **No** (backend only) | `is` / `is_not` | Yes / No dropdown | "Is featured" flag; hidden in the UI. |
 
@@ -76,11 +76,17 @@ For Price rules with the `between` (or `not_between`) operator, the platform enf
 
 ### Multi-record types accept multiple values per row, AND-combined across rows
 
-Within one row, a multi-record selector (e.g., `category` with operator `In` and three categories picked) treats the three categories as OR among themselves — a product matches the row if it belongs to any of the three. Across rows, the AND combination from [[smart-collections-rules-and-limits]] still applies — every row must match for the product to be in the collection. To express "Category A OR Category B" as a top-level collection logic, the merchant creates two separate collections.
+Within one row, a multi-record selector (e.g., `category` with operator `In` and three categories picked) treats the three categories as OR among themselves — a product matches the row if it belongs to any of the three. Across rows, the AND combination from [[smart-collections-rules-and-limits]] still applies — every row must match for the product to be in the collection.
 
 ### `category` matches descendants via materialised path
 
-A `category` rule on a parent category includes products in all descendant categories (materialised path lookup on the category tree). The merchant doesn't need to enumerate every leaf — naming the parent covers the whole subtree. See [[products-categories]] for the tree model.
+A `category` rule on a parent category includes products in all descendant categories (materialised path lookup on the category tree). See [[products-categories]] for the tree model.
+
+The rule looks at both the product's main category and its additional ("Show also in") categories: with `In`, a product matches when either sits in the named subtree. With `Not in`, a product is left out when its main category or any additional category sits in the named category or one of its subcategories — `Not in` a parent excludes the whole subtree.
+
+### Bundles
+
+The rules apply to bundle products like to any other product. A bundle joins or leaves a collection when the whole collection is re-evaluated (its save, a discount change); saving the bundle itself does not re-check collections ([[smart-collections-evaluation]]).
 
 ### `discount` and `selection` types are subject to circular-reference guards
 

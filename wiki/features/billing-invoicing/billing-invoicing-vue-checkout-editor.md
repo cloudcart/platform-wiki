@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Profile → Billing → Invoice details → Vue checkout editor"
+nav_path: "User menu → Merchant profile → Invoice details → Vue checkout editor"
 route_name: admin.billing.invoicing
 route_path: /admin/api/core/billing/invoicing
 aliases: ["Vue inline invoicing", "Inline Vue editor invoicing", "Checkout panel invoicing", "Hungary VAT validator", "VatIdHuRule", "CompanyIdHuRule"]
 tags: [billing, invoicing, vue, checkout, hungary, surface-differences]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -80,12 +80,12 @@ Both can be edited freely before save.
 The two save surfaces enforce different required-field rules:
 
 - **Smarty `/admin/billing/invoicing` route** — `company_id`, `company`, `address`, `name`, `country`, `email` are ALL `required` regardless of country. See [[billing-invoicing-fields-and-validation]].
-- **Vue checkout API** (`/admin/api/core/billing/invoicing`) — relaxes two of them:
+- **Vue checkout API** (`/admin/api/core/billing/invoicing`) — used by every Checkout panel (plan, app, service purchases) and by the Invoice details card on Merchant profile. It relaxes two of them:
   - `name` (MOL) — `required_if:country,BG` (optional for non-BG countries at save level).
-  - `company_id` — `required_if:country,BG|eik` (for HU with the HU format rule when filled). For other non-BG countries it's not blockingly required.
+  - `company_id` — `required_if:country,BG|eik` (for HU with the HU format rule when filled). For other countries it may be left empty and the purchase or save goes through.
   - `country`, `company`, `address`, `email` remain always required.
 
-The form UI marks fields visually as required regardless of country; the relaxed `required_if:country,BG` rules apply only on the Vue-checkout API path.
+The form UI marks fields visually as required regardless of country; the save follows the relaxed rules above.
 
 ### Hungary (HU) custom validators — Vue path only
 

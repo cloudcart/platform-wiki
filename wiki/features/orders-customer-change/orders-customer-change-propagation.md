@@ -7,7 +7,7 @@ aliases: ["Update customer info toggle", "Propagate order edit to customer recor
 tags: [orders, customer, edit, propagation, webhooks]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -58,6 +58,10 @@ In practice: if the merchant changes any of the three fields and the order has a
 This is a known behavior — the **"Update customer info" toggle is effectively decorative** in the customer-edit panel.
 
 If no fields actually changed, the customer record is NOT touched even though the truthiness check passes (the dirty-check still gates it) — this avoids no-op writes.
+
+### A copied email is active at once
+
+When the save copies a new email to the customer record, the record's `email` changes immediately. No pending address is kept, no confirmation email goes out, and `email_confirmed` stays as it was — the same as an edit in the customer panel ([[customer-details-email-verification]]). If another customer already holds the new email, the whole save is refused ([[orders-customer-change-validation]]). The customer's marketing subscriber keeps the address it had; the new one is added at the customer's next storefront sign-in ([[subscriber-vs-customer-linkage]]).
 
 ### No webhook for customer.updated — only order.updated fires
 

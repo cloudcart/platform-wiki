@@ -3,11 +3,11 @@ type: feature
 nav_path: "Design → Static pages → Dynamic page → Page-builder modules → CloudCart form"
 route_name: admin.pages.builder
 route_path: /admin/marketing/pages/builder/{page_id?}
-aliases: ["CloudCart form module", "CC form block", "Form embed block", "Subscriber form embed", "Модул форма CloudCart"]
+aliases: ["Embedded subscription form", "Вградена форма за абониране", "CloudCart form module", "CC form block", "Form embed block", "Subscriber form embed", "Модул форма CloudCart"]
 tags: [design, modules, page-builder, forms, marketing, subscribers]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,15 +17,15 @@ source_count: 3
 
 ## Purpose
 
-The **CloudCart form** block embeds a CloudCart-managed form (subscriber signup form, contact form, lead capture form) directly inside a Dynamic page. The merchant builds the form in [[marketing-subscribers-subscribe-forms]] then drops the corresponding form via this block on any landing page. The form renders inline (no pop-up, no off-canvas) and submits to the same Subscribers backend as if it lived in a header pop-up.
+The **CloudCart form** block, named **Embedded subscription form** (*Вградена форма за абониране*), embeds a form built in Subscribe Forms (a signup or lead-capture form of type form) directly inside a Dynamic page. The merchant builds the form in [[marketing-subscribers-subscribe-forms]] then drops the corresponding form via this block on any landing page. The form renders inline (no pop-up, no off-canvas) and submits to the same Subscribers backend as if it lived in a header pop-up.
 
 ## Where to find it
 
-Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** → pick **CloudCart form** from the block picker.
+Open a Dynamic page in [[marketing-landing-pages]] → in a column click **+ Add new widget** (*+ Добави нов модул*, [[landing-pages-builder-rows]]) → pick **Embedded subscription form** from the block picker.
 
 ## What the merchant can do here
 
-- Pick a form from the dropdown — the list shows every active, non-draft form owned by the store, with type = `form`.
+- Pick a form from the dropdown — the list shows every active, non-draft form of type `form` with embedding switched on.
 - Toggle the master enable switch.
 
 ## What the merchant cannot do here
@@ -40,17 +40,17 @@ Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** →
 | Field | Type | Default | Notes |
 |-------|------|---------|-------|
 | `enabled` | toggle | `true` | Master on/off. Stored as `int(0|1)` after `saveSettings`. |
-| `form_id` | select (dropdown) | `''` | Form ID — sourced from the Subscribers `SubscriberForm` model, filtered to active, owned, non-draft, type = `form`. |
+| `form_id` | select (dropdown) | `''` | The form, from the store's Subscribe Forms: active, non-draft, type `form`, embedding switched on. |
 
-### Save / Reset / Cancel
+### Saving the block
 
-Page-builder side panel — see [[marketing-landing-pages]].
+The block's settings open in a modal with **Откажи** (*Cancel*) and **Запази** (*Submit*). **Запази** puts the change on the canvas, which is auto-saved as a draft until **Публикувай** — see [[landing-pages-builder-rules]].
 
 ## Business rules
 
 ### Form catalogue is store-scoped
 
-The dropdown lists only forms owned by the active store — the model query is the platform code. Forms from other stores never appear.
+The dropdown lists only forms owned by the active store — only active, non-draft forms of type `form` with embedding switched on are listed. Forms from other stores never appear.
 
 ### Embed script is rendered inline
 

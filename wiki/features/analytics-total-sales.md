@@ -7,7 +7,7 @@ aliases: ["Total Sales", "Sales over time", "Общи продажби", "Про
 tags: [analytics, ccanalytics, orders, total-sales]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 9
 ---
 # Total Sales
@@ -51,7 +51,7 @@ The box has **no settings of its own**. It is driven by the Dashboard-wide contr
 
 - The shared **date-range picker** (component `DateRangePicker.vue`) and the resulting **auto time-bucket grouping** — see [[analytics-total-sales-comparison]].
 - The Dashboard **"Compare" selector** (`no` / `period` / `year`) — see [[analytics-total-sales-comparison]].
-- The merchant's **analytics-counted order statuses**, edited under **Settings → Analytics settings** — see [[analytics-total-sales-order-filter]] and [[settings-statuses]].
+- The merchant's **analytics-counted order statuses**, edited in **the Analytics settings panel** — see [[analytics-total-sales-order-filter]] and [[settings-statuses]].
 - All money is in store currency only; the pipeline does not convert. Empty periods render a flat zero chart with no special "no data" card.
 
 ## Business rules

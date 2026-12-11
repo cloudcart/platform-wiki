@@ -5,7 +5,7 @@ aliases: ["Admin GraphQL API", "Admin GraphQL", "GraphQL Admin API", "admin gql"
 tags: [api, graphql, admin, permissions, rate-limit, bulk, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -37,6 +37,14 @@ Aspect pages:
 - [[admin-graphql-api-permissions-scopes]] — which staff permission or token scope each kind of work needs, and who may manage tokens.
 - [[admin-graphql-api-limits-refusals-jobs]] — the request limit, every refusal code and message, and background-job status and cancel.
 
+### Lists and paging
+
+A list answers in pages. The page size is `first` and the next page starts `after` the last item's cursor; `pageInfo` gives `hasNextPage`, `endCursor`, `total`, `count`, `currentPage` and `lastPage`. The `products` list and most top-level lists default to 25 items and take at most 100; a request for more is refused with *"Maximum number of 100 requested items exceeded, got 101. Fetch smaller chunks."* A product's own tags, files and linked products take up to 50, and its tabs and labels up to 20. The `products` list filters by name, SKU, barcode, category, vendor, tag, stock, price range, flags, and by `date_modified` or `date_added` ranges. A bigger page also costs more against the query-cost cap ([[admin-graphql-api-limits-refusals-jobs]]).
+
+### Product images
+
+Images are changed per product: `uploadProductImage` (from an address or file data), `updateProductImage` (name, order, crop), `reorderProductImages` (the first becomes the main image), `setPrimaryImage` and `deleteProductImages` (the next image becomes the main one). There is no bulk image operation.
+
 ### Customers
 
 With the **Customers** permission (scope `customers`) unless noted:
@@ -67,10 +75,12 @@ The CloudCart Admin app's customer screens use these: [[mobile-admin-app-custome
 - [[ai-agent-access]] — how an AI agent signs in.
 - [[metafields-admin-api]] — metafields and metaobjects through this API.
 - [[orders-status-change-admin-graphql]] — status changes and fulfilment through this API.
+- [[discounts-admin-graphql]] — discounts through this API: amounts in whole units, partial updates, Fixed and variant sale prices.
 - [[customers-import-api-alternative]] — customers export and import.
 - [[settings-brand]] — store logos.
 - [[customers-filters]] — customer filters and regions through this API.
 - [[virtual-wallet-api]] — wallet credits through this API.
+- [[products-tags-consumers-api]] — adding and removing product tags in bulk (`productsBulkSetTags`, `productsBulkRemoveTags`).
 - [[settings-geo-zones]] — geo zones, also through this API.
 - [[csv-exports]] — the code step and permission rows the export operations share with the admin.
 

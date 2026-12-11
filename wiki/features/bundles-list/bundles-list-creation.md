@@ -7,7 +7,7 @@ aliases: ["Add bundle", "Edit bundle", "Bundle editor", "Bundle item rows", "Bun
 tags: [apps, administration, products, bundles]
 plan_gates: ["bundles"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 5
 ---
 # Bundles — creation, item rows & list actions
@@ -28,38 +28,36 @@ This aspect covers the **mechanics of building and managing a bundle**: the list
 
 ### Bundle-level fields
 
-- **Bundle name** — what the customer sees on the storefront.
-- **Bundle image** — the main visual.
-- **Bundle description** — explanatory text.
-- **Included products** — multi-select from the catalogue, with a quantity per product.
-- **SEO settings** — title, description, URL handle.
-- **Active period** — `publish_date` (start) + `active_to` (end), plus two timer switches (see below).
+- **Bundle details** — **Name**, image (with **Display photo in detailed page**), description, and the **Mark as new**, **Mark as featured** and **Hide from store** switches.
+- **Show in category** — the bundle's category.
+- **Select products** — the products in the bundle (**Select which products to be included into the bundle**) and **Products per row**; under the list, the price card (see [[bundles-list-pricing]]).
+- **Date range** — start and end date, plus two timer switches (see below).
+- **Advanced SEO settings** — SEO title, description, URL handle.
 
-### Per-item overrides (the bundle item rows)
+A bundle has no SKU or barcode field: the Bundles editor offers none, and a bundle does not open in the Products editor.
 
-Each item in a bundle is more than "product + quantity". On each constituent row the merchant can set:
+### Per-item settings (the bundle item rows)
 
-- **`qty`** — how many of this product the bundle contains. Per-item `qty` requires toggling **`individual_qty_enabled`** ON for that row, then entering a value (min 1). If the toggle is OFF, qty resets to 1 regardless of what was entered.
-- **`optional`** — whether the customer can opt out of this constituent at checkout.
-- **`individual_price`** + **`individual_price_enabled`** — override this item's price inside the bundle (different from its standalone price). The pricing knock-on of enabling this is on [[bundles-list-pricing]].
-- **`discount`** — a per-item discount inside the bundle.
-- **`override_title`** / **`title`** — override the displayed name for this item in the bundle context.
-- **`override_short_description`** / **`short_description`** — override the displayed description.
-- **`hide_thumb`** — hide this item's thumbnail in the bundle layout.
-- **Three independent visibility toggles** — `visible_product_details` (show on the product page), `visible_cart` (show in the cart), `visible_order_details` (show on the order detail). A parallel set of `price_visible_*` toggles hide the per-item price separately from the item itself.
+Opening a product row in **Select products** shows these switches:
 
-These overrides make bundles flexible. The merchant can build "buy one, get one hidden free gift" by hiding the gift item in the cart and order details.
+- **Change product quantity** → **Quantity** — how many of this product the bundle contains (min 1). With the switch off, the quantity is 1.
+- **Change product price** → **Individual product price** — this item's price inside the bundle. Turning it on for any row changes how the bundle total is set ([[bundles-list-pricing]]).
+- **Change product title** → **New title**, and **Change product description** → **Short description** — override the item's name and text inside the bundle.
+- **Hide product thumbnail** — hides the item's thumbnail in the bundle layout.
+- **Price on detailed page** — shows or hides the item's own price on the bundle page.
+
+Example: a bundle of one product at quantity 4 for a fixed total — add the product, open its row, turn on **Change product quantity** and enter 4, then under **Apply discount to the bundle** pick **Price** and type the total.
 
 ## Settings & fields
 
-### Time-window scheduling
+### Date range
 
-The editor's "Active period" section accepts a publish date (`publish_date` / start) and an end date (`active_to`). Two extra switches control storefront timer visibility:
+The **Date range** block holds the start date (`publish_date`) and, behind the **Active till** switch, the end date (`active_to`); with **Active till** off the bundle has no end date. Two switches work only while an end date is set:
 
-- **Show timer in products listing** — shows a countdown badge on the bundle's listing card. Only enabled when `active_to` is set.
-- **Show timer in product details page** — shows a countdown on the bundle's product page. Only enabled when `active_to` is set.
+- **Show timer in products listing** — a countdown on the bundle's listing card.
+- **Show timer in product details page** — a countdown on the bundle page.
 
-After `active_to` passes, the bundle remains visible until it is manually deactivated (there is no auto-disable like banners — only the timer disappears). To auto-hide after expiry, the merchant must also set `active = 0` manually.
+On the storefront a bundle follows the same publishing window as any product: before its start date and after its end date it is left out of listings and its page returns 404, even by direct URL ([[product-visibility]]).
 
 ### Bulk actions on the list
 
@@ -69,16 +67,15 @@ The list table supports multi-select with: **Publish** (set `active = 1`), **Unp
 
 ### Server-side validation rules
 
-The bundle save runs a small set of rules on top of the standard product-save validation (since a bundle is also a product, the heavy product-side rules also apply — see [[products-products]] § "Server-side validation"):
+The bundle editor's Save runs these rules:
 
 | Field | Rules | Wording on failure |
 |---|---|---|
-| `name` | **required**, max **191** chars | *"Product name is required"* / *"The maximum allowed characters for 'name' are 191"* |
-| `description` | max **250,000** chars (LONGTEXT column) | *"The maximum allowed characters for 'description' are 250000"* |
-| `bundle` | **required** array, min 1 entry (a bundle must contain at least one constituent — note the merchant-facing wording says *"at least two products"*, but the rule actually allows a single-item bundle through) | *"You have to choose products to be added into the bundle"* / *"Please choose at least two products to be added into the bundle"* |
-| `bundle.*.product_id` | **required**, must exist in the catalogue — picking a product deleted between page load and save fails | Standard *"The selected product is invalid"* |
-
-The constituent-product rule uses a standard existence check against the catalogue, so the picker's autocomplete is the merchant's defence against typo'd ids; an API caller passing an unknown product id gets a 422 even though no merchant-visible UI affords that input.
+| `name` | **required**, max **191** chars | *"Field is required"* / *"Field may not be greater than 191 characters"* |
+| `description` | max **250,000** chars (LONGTEXT column) | *"Field may not be greater than 250000 characters"* |
+| `bundle_products` | **required**, at least one product. A bundle of a single product (for example at quantity 6) is accepted. | *"Field is required"* / *"Products are required"* |
+| `bundle_products.*.qty` | whole number, min 1, required while **Change product quantity** is on | *"Field must be at least 1"* / *"Field is required"* |
+| product in a row | must exist in the catalogue — a product deleted between page load and save fails | *"Field is invalid"* |
 
 ### Cart cleanup on bundle delete
 

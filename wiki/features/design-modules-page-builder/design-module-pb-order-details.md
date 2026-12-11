@@ -7,7 +7,7 @@ aliases: ["Order details module", "Thank-you page receipt", "Receipt block", "М
 tags: [design, modules, page-builder, order, thank-you, marketing]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ The **Order details** block renders the customer's order summary on a Dynamic pa
 
 ## Where to find it
 
-Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** → pick **Order details** from the block picker.
+Open a Dynamic page in [[marketing-landing-pages]] → in a column click **+ Add new widget** (*+ Добави нов модул*) → pick **Order details** from the block picker.
 
 The block is only meaningful when the page is assigned to the `thank_you` system slot (see [[marketing-landing-pages]]) — on any other page the customer context doesn't have an order to render, and the block returns empty.
 
@@ -45,9 +45,9 @@ The block is only meaningful when the page is assigned to the `thank_you` system
 
 (No additional fields — the block self-configures from the current order context.)
 
-### Save / Reset / Cancel
+### Saving the block
 
-Page-builder side panel — see [[marketing-landing-pages]].
+The block's settings open in a modal with **Откажи** (*Cancel*) and **Запази** (*Submit*). **Запази** puts the change on the canvas, which is auto-saved as a draft until **Публикувай** — see [[landing-pages-builder-rules]].
 
 ## Business rules
 
@@ -57,15 +57,15 @@ The block pulls the order from the platform's checkout context. If the customer 
 
 ### Thank-you slot is the intended surface
 
-The block is designed for pages assigned to the `thank_you` system slot in [[marketing-landing-pages]]. On any other Dynamic page, the block renders empty because the platform's `checkout.order_payment` registry entry isn't populated outside the post-checkout flow.
+The block is designed for pages assigned to the `thank_you` system slot in [[marketing-landing-pages]]. On any other Dynamic page the block renders empty, as there is no just-placed order to show.
 
 ### Customer + order are passed to the receipt partial
 
-The block renders the order via the platform code view, passing `customer`, `order`, and the `TRACK17` shipping provider constant (so tracking links resolve correctly). The view itself is the same one used for the order-confirmation email and the order-details email link — keeping the on-page receipt visually consistent with the email receipt.
+The block renders the order with the platform's own receipt template. That template is the same one used for the order-confirmation email and the order-details email link — keeping the on-page receipt visually consistent with the email receipt.
 
 ### Tracking-link integration
 
-When the order has shipping tracking data and the carrier supports it, the receipt embeds a tracking link via Track17 (or the carrier's own URL). The block doesn't expose merchant controls for this — it's automatic per order.
+A delivery and tracking line shows only once the order is fulfilled and its fulfilment carries a tracking number, a tracking address or a delivery date. With a tracking number or address the line names the shipping provider. The tracking link is printed only when the fulfilment also has a delivery date: it is the fulfilment's tracking address, or, with only a number, a 17TRACK link for that number. Right after checkout an order is usually not fulfilled yet, so the line is usually absent there. There is no setting for it; the tracking data comes from the order's fulfilment ([[orders-details]]).
 
 ### No merchant overrides
 
@@ -77,7 +77,6 @@ The merchant has no way to hide specific lines, tweak the totals layout, or rebr
 - [[marketing-landing-pages]] — Dynamic pages (the `thank_you` system slot is the intended surface).
 - [[orders-details]] — admin-side order detail view (the receipt source).
 - [[cart-vs-order-lifecycle]] — checkout flow that populates the order context.
-- **Settings → Tracking** — shipping tracking configuration (drives the on-receipt tracking link).
 
 ## Open questions
 

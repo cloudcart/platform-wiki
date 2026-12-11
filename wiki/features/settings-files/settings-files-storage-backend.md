@@ -7,7 +7,7 @@ aliases: ["File storage backend", "object storage", "the image delivery service"
 tags: [settings, files, cdn, the image delivery service, infrastructure]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -29,7 +29,7 @@ This page documents infrastructure behaviour that's invisible in the admin UI. T
 
 ## What the merchant can do here
 
-- Copy the per-file URL from the table and paste it into custom storefront templates, app webhook payloads, or external integrations.
+- Copy a file's address from the Files tab (the address under the file name copies it — [[settings-files-tabs]]) and paste it into custom storefront templates, app webhook payloads, or external integrations.
 - Use the cache-busted variant `url_time` (the URL with a `?{unix_timestamp}` query) when they need to force a re-fetch — e.g., after rotating a logo.
 
 ### What the merchant CANNOT do
@@ -62,6 +62,7 @@ Both forms route through the image delivery service:
 - **Image directories** → S3 + the image delivery service (resize / format / quality transform on the fly).
 - **Doc / video / archive / text / font / audio directories** → S3 passthrough (no transform).
 
+The CDN URL is the only supported way to link a file.
 
 ### All filemanager files are public (CDN URL is openable by anyone)
 
@@ -88,9 +89,9 @@ The Image playground exposes the common transforms; the image delivery service b
 
 **Note on SVG**: SVG files bypass the image delivery service entirely and are served as-is from S3. Transform query parameters on an SVG URL are silently ignored.
 
-### Storage statistics endpoint
+### Storage use counts more than this tab
 
-The polymorphic `system_storage` table tracking every file-attached object across the platform is what powers the [[settings-files-storage-quota|quota module]]. The "Used" number is the platform code over this table — including filemanager files plus product images, logos, vendor images, page assets, fiscal-printer audit files, etc. So a single filemanager delete may not free as much quota as the merchant expected if their bottleneck is in another category — the statistics modal shows the full breakdown.
+The storage figure counts every stored file of the store, product images and logos included, so deleting files here may free less than expected — see [[settings-files-storage-quota]].
 
 ## Related
 

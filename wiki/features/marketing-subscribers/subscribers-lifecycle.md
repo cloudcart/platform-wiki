@@ -7,7 +7,7 @@ aliases: ["Subscriber lifecycle", "Subscriber sources", "Subscriber webhooks", "
 tags: [marketing, subscribers, lifecycle, gdpr, webhooks, plan-cap, sources]
 plan_gates: ["subscribers"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -17,21 +17,16 @@ source_count: 6
 
 ## Purpose
 
-Subscriber identity is created, mutated, and (sometimes) erased on signals from many directions: storefront forms, customer registrations, order placements, API writes, CSV imports, GDPR requests. This aspect documents the source taxonomy, marketing-consent capture, the lifecycle webhooks, the GDPR-erasure cascade, the permission gate, and the chronological plan-cap rule that decides which subscribers are campaign-eligible.
+Subscribers are created, changed and erased from many directions. This aspect covers sources, marketing-consent capture, webhooks, the erasure cascade, the permission gate and the chronological plan cap.
 
 ## Where to find it
 
-Mostly invisible UI — cross-cutting business rules. The merchant interacts with it through:
-
-- The "Subscribed from" filter on [[subscribers-list-view]].
-- The marketing-consent toggles on [[subscribers-bulk-actions]] and [[subscribers-detail-modal]].
-- The `subscriber.*` webhook settings on [[settings-hooks]].
-- The `marketing.subscribers` permission grant on [[settings-staff]].
+Mostly invisible UI — cross-cutting business rules, reached through the screens listed below.
 
 ## What the merchant can do here
 
 - See the source attribution per subscriber (the "Subscribed from" column on [[subscribers-list-view]]).
-- See and override the marketing-consent state per channel.
+- See and override the marketing-consent state per channel ([[subscribers-detail-modal]], [[subscribers-bulk-actions]]).
 - Receive `subscriber.created` / `updated` / `deleted` webhook events in their hook receiver.
 - See the plan-cap status via the Limits modal (see [[subscribers-settings]]).
 - Grant the `marketing.subscribers` permission to a moderator from [[settings-staff]].
@@ -88,13 +83,14 @@ See [[subscriber-vs-customer]] for the full contrast.
 
 When the merchant deletes a subscriber (single row or bulk), the platform wipes the subscriber's channels, device IDs, tags, segment memberships, tracked events, custom-field values, and campaign history / campaign-action logs. **Linked orders and carts get their `subscriber_id` nulled** (the order / cart itself stays). A `subscriber.deleted` webhook fires.
 
-### Marketing-consent capture — 4 paths in
+### Marketing-consent capture — paths in
 
 The `accept_marketing` flag is per-channel, set in one of these ways:
 
 - **Storefront** — the "Accept marketing" box (label `marketing.yes` / `marketing.no`) in checkout, signup, or subscribe form. If GDPR is active the policy page is the GDPR `marketing_policy` setting, otherwise the store's `checkout_terms_page` setting.
 - **Admin override** — the channel-edit form ([[subscribers-detail-modal]]) or bulk-marketing actions ([[subscribers-bulk-actions]]).
-- **Auto-on at signup** — "Mark all email allow marketing" on CSV import ([[subscribers-import]]).
+- **CSV import** — the **"Mark imported subscribers as accepting marketing"** switch (off by default) sets consent on for every imported row; otherwise the mapped Marketing column decides, and an empty cell or unmapped column counts as on ([[subscribers-import]]).
+- **Customer sign-in** — a sign-in (source `customer_login`) writes the customer's e-mail and address phone as channels. On a store whose GDPR app has a marketing policy, it switches marketing on only when the customer has accepted that policy's current text; on a store without one, every sign-in switches it on. Without consent, an existing channel keeps its value and a channel the sign-in creates starts with marketing off.
 - **Force-on / Force-off** — constants `FORCE_MARKETING_ON` / `FORCE_MARKETING_OFF` (`force-1` / `force-0`) carry an explicit override through the storefront subscribe flow even if the box wasn't ticked (legacy field, see [[checkout-flow]]).
 
 The "Second marketing" setting ([[subscribers-settings]]) adds a rule: if a subscriber accepted marketing at signup but did NOT re-confirm at checkout (when marketing is optional), the system flips them to "Does not accept marketing."
@@ -103,21 +99,18 @@ The "Second marketing" setting ([[subscribers-settings]]) adds a rule: if a subs
 
 When a linked Customer's `marketing` flag flips `yes → no` (admin or storefront preferences), a background task flips each linked per-channel marketing flag off. **The REVERSE (`no → yes`) does NOT auto-flip per-channel back on** — the merchant must re-enable each channel explicitly.
 
-Rationale: opt-out propagates automatically, opt-in requires explicit per-channel consent. The bulk admin action on [[subscribers-bulk-actions]] is symmetric — bulk-accept-marketing DOES propagate yes both directions, being an explicit admin operation.
+The bulk admin action on [[subscribers-bulk-actions]] is symmetric: bulk-accept-marketing sets both directions.
 
 ### Plan cap is chronological, not random
 
-When the plan's `subscribers` feature is finite, a recurring background task (every 10 minutes) computes the **Nth subscriber id** (sorted ascending) among non-bounced, non-unsubscribed, marketing-on contacts — N being the plan's cap. This id is stored as the `subscribers.max_id` setting. Segment evaluation then silently excludes any subscriber newer than that id from campaigns and segments.
+When the store's `subscribers` cap is finite, a recurring background task (every 10 minutes) computes the **Nth subscriber id** (sorted ascending) among non-bounced, non-unsubscribed, marketing-on contacts — N being the plan's cap. This id is stored as the `subscribers.max_id` setting. Segment evaluation then silently excludes any subscriber newer than that id from campaigns and segments.
 
-Practical implications:
-
-- The "active" subscribers are the **chronologically earliest** N opt-ins, not random.
-- The cap is recomputed every 10 minutes, so bulk-deleting bounced / unsubscribed contacts opens slots within ~10 minutes.
-- The cap is global per store, not per segment.
-- An admin sees ALL subscribers in the list (no cap filter), but only eligible ones appear in segment counts / campaign reach.
+- The "active" subscribers are the **chronologically earliest** N opt-ins, global per store, not per segment.
+- Bulk-deleting bounced / unsubscribed contacts opens slots at the next 10-minute recompute. The same holds when the cap changes: N is the plan's value plus the store's paid subscriber packs, and a pack stops counting when it expires or, once Canceled, when its next billing date passes; contacts above the new cut-off drop out of segments and campaigns at the next 10-minute recompute.
+- The list shows ALL subscribers; only eligible ones appear in segment counts and campaign reach. RFM buckets are not limited by the cap ([[subscribers-rfm]]).
 - On an unlimited plan the `subscribers.max_id` setting is removed.
 
-When the store approaches the cap, the alert reads: *"You reached the limit of feature **Subscribers - :limit** — To continue you should purchase a feature pack or upgrade to a plan with higher limits!"* Two paths out: prune bounced / unsubscribed via [[subscribers-bulk-actions]], or upgrade the plan via [[subscribers-settings]]. Some segments self-limit to the first `:limit` of the population, per the "Active for segments" / `planLimit` condition.
+When the store approaches the cap, the alert reads: *"You reached the limit of feature **Subscribers - :limit** — To continue you should purchase a feature pack or upgrade to a plan with higher limits!"* Ways out: prune bounced / unsubscribed via [[subscribers-bulk-actions]], buy a subscribers feature pack, or upgrade the plan ([[subscribers-settings]]). Every segment then works on the subscribers up to the cut-off; the segment editor shows the notice *"You have reached your subscriber limit. At the moment, the system can process the first {limit} subscribers from your list, the rest are not processed and are not included in your segments. The total number of subscribers you have is {total}."*
 
 ### GDPR — erasure and right-to-be-forgotten
 
@@ -125,25 +118,16 @@ The GDPR app records the request; the merchant erases. Deleting the Customer als
 
 ### Custom fields — per-subscriber attributes
 
-Subscribers support arbitrary **custom fields** defined at `/admin/marketing/subscribers/fields` ([[marketing-subscribers-custom-fields]]). Once defined they appear in subscribe forms ([[marketing-subscribers-subscribe-forms]]) and as the `subscriber.custom_field` segment condition (*"where custom field ':field' is ':options'"*). These are distinct from [[customer]] custom fields, which the `customer.custom_field` condition reads.
+Subscriber **custom fields** are defined at `/admin/marketing/subscribers/fields` ([[marketing-subscribers-custom-fields]]) and used in subscribe forms and the `subscriber.custom_field` segment condition; they are distinct from [[customer]] custom fields.
 
 ## Related
 
 - [[marketing-subscribers]] — hub.
-- [[subscribers-list-view]] — surfaces the source filter + plan-cap eligibility.
-- [[subscribers-bulk-actions]] — explicit admin marketing flips (symmetric).
-- [[subscribers-detail-modal]] — per-channel marketing toggles.
-- [[subscribers-channels]] — channel identity + merge that this aspect's cascade tears down.
-- [[subscribers-import]] — `subscribed_from = 'import'` source attribution + plan-cap truncation.
-- [[subscribers-settings]] — Limits modal + chronological-cap setting `subscribers.max_id`.
-- [[settings-hooks]] — `subscriber.created` / `updated` / `deleted` webhooks.
-- [[settings-staff]] — `marketing.subscribers` permission grant.
+- [[subscribers-settings]] — Limits modal and raising the cap.
+- [[subscribers-channels]] — channel identity and merge.
 - [[subscriber-vs-customer]] — concept contrast.
-- [[customer]] — entity; marketing-flip propagates from customer side.
-- [[marketing-subscribers-custom-fields]] — custom-field definitions on subscribers.
 - [[marketing-subscribers-subscribe-forms]] — storefront forms that create subscribers.
-- [[background-queue-inventory]] — plan-cap recompute + consent-propagation tasks.
-- [[checkout-flow]] — `FORCE_MARKETING_ON` / `FORCE_MARKETING_OFF` storefront override.
+- [[background-queue-inventory]] — plan-cap recompute and consent-propagation tasks.
 
 ## Open questions
 

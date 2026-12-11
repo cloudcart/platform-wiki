@@ -4,7 +4,7 @@ nav_path: "Concept → Multi-currency → BGN → EUR transition"
 aliases: ["BGN to EUR transition", "BGN → EUR Convert action", "Dual-currency display app", "Fixed 1.95583 rate", "Bulgaria currency transition", "Преход BGN към EUR"]
 tags: [finance, currency, bgn, eur, bulgaria, transition, concepts]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,8 +17,6 @@ source_count: 3
 Bulgaria's national-bank-set fixed rate `1 EUR = 1.95583 BGN` drives a Bulgaria-specific app — [[apps-bgn2eur]] — used by all Bulgarian stores during the 2026 currency transition. The app does two things: it **dual-displays prices** in BGN and EUR side-by-side at the fixed rate, and it provides a one-time **Convert** action that mathematically rewrites every monetary field in the store at the fixed rate and flips the site currency from BGN to EUR.
 
 The Convert action is the **only** safe way to perform a real currency change in CloudCart. Once run, the store is in EUR and **cannot be reverted** — the operation is sticky.
-
-For non-Bulgarian merchants, the equivalent operation has **no built-in tool**. The closest path is: export the catalog, recompute prices in a spreadsheet, re-import via the XML/CSV sync apps, then change the currency setting. This is slow and risky — most non-Bulgarian merchants stick with the currency they launched in.
 
 ## Scope
 
@@ -74,7 +72,7 @@ The Convert action mathematically rewrites every monetary field in the store at 
 
 - **Product variants** — `price` and `delivery_price` on every Variant.
 - **Products** — `price_from` / `price_to` recomputed from variants.
-- **Discounts** — flat-amount discounts, fixed-price discounts, shipping discounts.
+- **Discounts** — flat-amount and fixed-price discounts, and the **Orders over** amount of every discount (a Free shipping discount included).
 - **Discount codes** — code-level price targets.
 - **Code-Pro** — per-code targets across the Code Pro module.
 - **Quantity discounts** — step prices on each tier.
@@ -83,7 +81,7 @@ The Convert action mathematically rewrites every monetary field in the store at 
 - **Bundles** — bundle prices.
 - **Cross-sells** — action prices and target product prices.
 - **Form fields** — add-on prices configured on customer-facing forms.
-- **Shipping rates** — every numeric rate on every shipping method.
+- **Shipping rates** — on methods priced by order value, or by value and weight: each rate row's from / to bounds and its amount. Rate rows of the other method types, and the settings inside courier apps (such as a courier's minimum order value for free delivery), are left as they were.
 - **Flat taxes** — flat money amounts configured as tax lines (percentage taxes are unchanged — see [[multi-currency-taxes-analytics]]).
 - **Payment-provider fees** — and the provider's configured currency code (BGN → EUR per provider) — see [[multi-currency-payment-providers]].
 

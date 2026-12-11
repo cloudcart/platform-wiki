@@ -7,7 +7,7 @@ aliases: ["GDPR data retention", "Срок на съхранение на дан
 tags: [apps, gdpr, compliance, requests, data-model]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 # GDPR → Requests: data model
@@ -24,8 +24,7 @@ The merchant sees these fields rendered in the admin Requests tab (`/admin/apps/
 
 ## What the merchant can do here
 
-- Read the stored fields per row: customer, email, request type, the customer's message, submission timestamp, and processed-at timestamp.
-- Mark a request **processed** — this sets the `processed_at` timestamp; leaving it open keeps `processed_at` NULL. That single flag is the entire workflow state.
+- Read the listed fields per row: ID, Client, Request type, Email, IP address, Saved on, Updated to. The list has no action on a row.
 
 What the merchant **cannot** rely on: a status enum (`Open / Processed / Closed / Rejected` is a description of the *workflow*, not stored states), a guaranteed-populated Name column, or the top-level `/api/gdpr/requests` endpoint returning data.
 
@@ -42,9 +41,9 @@ A submission writes a row to the `gdpr_requests` table with:
 - `type` (one of the 4 types — see [[apps-gdpr-requests-types-channels]]).
 - `client_ip` (IP at submission).
 - `created_at` (timestamp).
-- `processed_at` (set when the merchant marks the request processed; NULL while open).
+- `processed_at` (a processed date; no admin action sets it, so it stays empty).
 
-The admin lists `created_at` and `processed_at` formatted as datetime, plus a human-readable type label.
+The admin lists the submission date (Saved on) and the last change (Updated to) as datetimes, plus a human-readable type label.
 
 ### Storefront form validation — split by mode
 
@@ -63,9 +62,9 @@ Although the full-page form validates `name` as required, the row's `name` colum
 
 ## Business rules
 
-### No "approve / reject / close" semantics — only "processed or not"
+### No stored workflow state
 
-The `gdpr_requests` table has only `created_at` and `processed_at` timestamps. There is no `status` enum, no `rejected_at`, no `closed_at`. The merchant marks a request "processed" (sets `processed_at`) or leaves it "open" (NULL). The `Open / Processed / Closed / Rejected` terminology describes the merchant's external *workflow*; the backend stores only binary processed/not-processed.
+The `gdpr_requests` table has no `status` enum, no `rejected_at`, no `closed_at`, and its `processed_at` date is not set by any admin action. A request looks the same before and after the merchant handles it; the `Open / Processed / Closed / Rejected` terminology describes the merchant's own workflow, kept outside the app ([[apps-gdpr-requests-processing]]).
 
 ### IP captured automatically — cannot be spoofed via form
 
@@ -95,7 +94,7 @@ The submission wraps the row insert in a database transaction. On error the whol
 
 - [[apps-gdpr-requests]] — hub.
 - [[apps-gdpr-requests-types-channels]] — the 4 stored `type` values and the storefront routes that write these rows (referenced inline above).
-- [[apps-gdpr-requests-processing]] — how the merchant transitions a row from open to processed.
+- [[apps-gdpr-requests-processing]] — how the merchant handles a request.
 - [[customers]] — the customer record `customer_id` links to.
 
 ## Open questions

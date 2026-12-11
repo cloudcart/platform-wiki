@@ -5,7 +5,7 @@ aliases: ["Theme switch modules", "Theme switch blocks", "Modules hide on theme 
 tags: [design, modules, page-builder, themes, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -41,10 +41,10 @@ Not covered:
 
 ## Contrasts
 
-- **Module hide vs. block survive**: switching themes hides module settings (theme-keyed storage), but Dynamic-page blocks remain (page-keyed storage).
-- **Hide vs. delete**: module settings are NOT deleted on theme switch — they're filtered out at read time by theme slug. Switching back restores them.
+- **Module hide vs. block survive**: switching themes hides the settings of instances the new theme does not declare, but Dynamic-page blocks remain (page-keyed storage).
+- **Hide vs. delete**: module settings are NOT deleted on theme switch — an instance name the new theme does not declare is simply not read. Switching back restores them.
 - **Block data vs. block render**: block data always survives. Block RENDER may degrade if the new theme doesn't declare that block type in its page-builder block library.
-- **Same-name collision**: if both themes ship an instance named `bannersHomePage`, they're two independent stores under the same name — switching does NOT migrate settings from one to the other.
+- **Same name in both themes**: settings are stored per instance name only, so if both themes ship `bannersHomePage`, the new theme shows the settings saved under that name ([[design-modules-cross-storage]]).
 - **Theme switch vs. theme uninstall**: switching only changes the active theme; the inactive theme's settings persist in the DB. Uninstall behaviour is out of scope for this aspect.
 
 ## Where it applies
@@ -56,15 +56,15 @@ Not covered:
 
 ## Module side — settings hide
 
-The module instance is identified by its **instance name** AND the **theme slug**. On switch:
+The module instance is identified by its **instance name** only; the stored row carries no theme. On switch:
 
 - The new theme exposes its own catalogue of module instances (defined in its `theme.json`).
-- Old theme's module settings are still in the `front_widget` DB rows but **filtered by theme slug** at read time. (verify)
-- If the new theme happens to have a module instance with the **same name** as the old theme (e.g., both ship `bannersHomePage`), the merchant sees the new theme's defaults — NOT the old theme's saved settings. The two are independent stores under the same name.
+- Old theme's module settings stay stored; those whose instance name the new theme does not declare are not read.
+- If the new theme declares an instance with the **same name** as the old theme (e.g., both ship `bannersHomePage`), the settings saved under that name apply on the new theme too, on top of the new theme's defaults.
 
 Switching BACK to the old theme reveals the saved settings exactly as they were left.
 
-There is no "import module settings from theme A to theme B" affordance — the merchant must reconfigure modules from scratch on the new theme, then can switch freely between the two themes' configurations.
+There is no "import module settings from theme A to theme B" affordance for instances with different names — those are configured anew on the new theme.
 
 ## Block side — content survives, rendering may degrade
 

@@ -7,7 +7,7 @@ aliases: ["Store Locations", "Warehouses", "Multi-warehouse", "Geo-based invento
 tags: [apps, administration, inventory, multi-warehouse, geo]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 # Store Locations (multi-warehouse inventory)
@@ -81,7 +81,7 @@ A placed order is attributed to the location serving the customer's zone, so ful
 
 ### Click-and-Collect / BOPIS
 
-This app routes the **online catalog** only; it adds neither a pickup shipping method nor a pay-in-store payment method. For pickup-in-store the merchant installs [[apps-stores]] alongside it (Stores adds the **Local Pickup** shipping method and **Pay on place** payment method). Store Locations decides which warehouse's catalog the customer sees; Stores decides whether they can pick up in person.
+This app routes the **online catalog** only; it adds neither a pickup shipping method nor a pay-in-store payment method. For pickup-in-store the merchant installs [[apps-stores]] alongside it (its stores are offered at checkout through the **Local Pickup** shipping method, [[apps-stores-main-shipping-payment]]). Store Locations decides which warehouse's catalog the customer sees; Stores decides whether they can pick up in person.
 
 ### Suppliers are independent
 
@@ -99,7 +99,7 @@ Standard apps permission scope.
 - [[settings-geo-zones]] — zone definitions that map to locations.
 - [[products-inventory]] — per-location stock view (when this app is installed).
 - [[products-variants-options]] — per-variant stock tracked here.
-- [[apps-stores]] / [[apps-stores-sync]] — multi-storefront / pickup concept (distinct from multi-warehouse).
+- [[apps-stores]] — Local Pickup: the physical stores and their per-store quantities.
 - [[apps-suppliers]] — supplier availability (independent of warehouse stock).
 - [[customers-custom-groups]] — customer-group pricing (the per-location-pricing alternative).
 - [[orders]] — orders attributed to locations.

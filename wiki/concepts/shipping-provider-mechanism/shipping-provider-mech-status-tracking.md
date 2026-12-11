@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Shipping provider mechanism → Status tracking & overrides"
-aliases: ["Shipping status tracking", "Carrier webhooks", "Tracking webhook updates", "Cart rules override shipping", "Customer group shipping restriction", "Default shipping selection", "Delete protection shipping", "Уебхук за статус на доставка", "Кеш правила за доставка", "Защита от изтриване"]
+aliases: ["Shipping status tracking", "Carrier webhooks", "Tracking webhook updates", "Cart rules override shipping", "Default shipping selection", "Delete protection shipping", "Уебхук за статус на доставка", "Кеш правила за доставка", "Защита от изтриване"]
 tags: [shipping, couriers, providers, webhooks, status, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -15,7 +15,7 @@ source_count: 1
 
 ## Definition
 
-**Status tracking** is the post-dispatch half of the mechanism: issuing a waybill ([[shipping-provider-mech-waybill]]) sets the order's [[shipping-status]] to **Fulfilled** and the customer gets the shipment email. From then on the parcel's progress is the carrier's own tracking status, which some courier integrations show for each shipment; the order's shipping status has only two values and does not follow it. **Overrides** are the cross-cutting side rules that bend the standard pipeline — Cart Rules can hide / force shipping methods, customer groups can see different method sets, the default selection at checkout is controlled in [[settings-cart]], and methods with order history can't be deleted.
+**Status tracking** is the post-dispatch half of the mechanism: issuing a waybill ([[shipping-provider-mech-waybill]]) sets the order's [[shipping-status]] to **Fulfilled** and the customer gets the shipment email. From then on the parcel's progress is the carrier's own tracking status, which some courier integrations show for each shipment; the order's shipping status has only two values and does not follow it. **Overrides** are the cross-cutting side rules that bend the standard pipeline — the default selection at checkout is controlled in [[settings-cart]], and methods with order history can't be deleted.
 
 This page collects every "after the carrier is configured and quoting works" rule in one place — the things merchants encounter once orders are flowing.
 
@@ -25,8 +25,7 @@ Covered:
 
 - The carrier's tracking status vs the order's shipping status.
 - The customer email on fulfilment.
-- Cart Rules override (force, modify, COD surcharge).
-- Customer-group restrictions on method visibility.
+- Customer groups and shipping methods (no filter).
 - Default-selection rules at checkout.
 - Delete protection for methods with orders attached.
 
@@ -41,32 +40,26 @@ Not covered:
 
 - **Carrier tracking status vs. shipping status**: the carrier's statuses (picked up, in transit, delivered, returned …) belong to the shipment and are shown in the courier integration where it keeps them. The order's shipping status is `not_fulfilled` or `fulfilled` only, and a waybill makes it `fulfilled`.
 - **`shipping-status` (the value) vs. status label (the displayed string)**: the two values are fixed. The [[settings-statuses]] Shipping tab lets the merchant rename their *displayed labels* without changing the value — useful for storefront tone (e.g., "Sent on its way" instead of "Fulfilled").
-- **Cart Rules override vs. method configuration**: method configuration (per-method Geo Zone, customer groups, pricing) decides which methods are eligible by default. Cart Rules sit *after* discounts and can force a specific method, modify the shipping line, or add COD surcharges *on this cart only* — they're per-cart overrides on top of the per-method config.
+- **Cart Rules vs. method configuration**: method configuration (per-method Geo Zone, allowed payments, pricing) decides which methods are eligible. A Cart Rule does not change that; its only effect on shipping is a free-shipping discount on the shipping line ([[cart-rules-actions]]).
 - **Default carrier (settings-cart) vs. method ordering (settings-shipping)**: [[settings-cart]] picks which method auto-selects at checkout when multiple are eligible. The order methods appear in the checkout picker is configured separately on [[settings-shipping]] (drag-reorder). Both are merchant-facing UX decisions and don't affect pricing.
 
 ## Where it applies
 
 ### Carrier tracking
 
-After the waybill, the carrier tracks the parcel: picked up, in transit, out for delivery, delivered, or failed and returned. Where a courier integration keeps this status, it is shown for each shipment in that integration's shipments list, for example Econt's *Pending pickup / In transit / Delivered / Failed / Returned* ([[econt-shipments]]). It does not change the order's shipping status, which stays **Fulfilled**. Delivery is recorded on the order only as the expected **Delivery date** entered with the fulfilment, and a parcel that comes back is handled as a return ([[orders-details-returns]]). (verify — how often each integration refreshes the carrier status.)
+After the waybill, the carrier tracks the parcel: picked up, in transit, out for delivery, delivered, or failed and returned. Where a courier integration keeps this status, it is shown for each shipment in that integration's shipments list, for example Econt's *Pending pickup / In transit / Delivered / Failed / Returned* ([[econt-shipments]]). It does not change the order's shipping status, which stays **Fulfilled**. Delivery is recorded on the order as the expected **Delivery date** entered with the fulfilment, and a parcel that comes back is handled as a return ([[orders-details-returns]]). Wolt Drive and Glovo (ODR) also set the delivery date when they report the delivery (GLS while one of its delivered-order switches is on), and their two delivered-order switches can mark the order paid and completed ([[shipping-provider-mech-delivered-order]]).
 
 ### Customer notification on fulfilment
 
-Shipping statuses have no per-status notification switch. When the order is fulfilled (by a waybill, **Fulfill products** or the status menu), the customer gets the shipment email, provided the order's Notify-customer flag is on. Un-fulfilling sends no email. See [[shipping-status-side-effects]] and [[notification-delivery]].
+Shipping statuses have no per-status notification switch, and there is no SMS to the customer on a status or shipping change. When the order is fulfilled (by a waybill, **Fulfill products** or the status menu), the customer gets the shipment email, provided the order's Notify-customer flag is on. Un-fulfilling sends no email. See [[shipping-status-side-effects]] and [[notification-delivery]].
 
-### Cart Rules override
+### Cart Rules
 
-Cart Rules ([[apps-cart-rules]]) can override the standard shipping pipeline at three levels:
+A Cart Rule ([[apps-cart-rules]]) acts on shipping only as a discount: its **free shipping** action zeroes the shipping line of a qualifying cart ([[cart-rules-actions]]). No Cart Rule action chooses, hides or re-prices a shipping method otherwise, and none adds or removes a COD charge ([[shipping-provider-checkout-filters]]). For the interaction with free-shipping discounts see [[shipping-calc-discounts-rules]].
 
-- **Force a specific shipping method** on qualifying carts (e.g., "carts over 5kg must use Econt to-address only").
-- **Modify the shipping line** (add / subtract a fixed amount, apply a percentage discount).
-- **Add / remove COD surcharges** independent of the carrier's default.
+### Customer groups
 
-Cart Rules run **after** discounts on the cart, so a free-shipping discount that already zeroed the line will see zero shipping when the Cart Rule runs. See [[shipping-calc-discounts-rules]] for the interaction with discounts.
-
-### Customer Group restriction — wholesale vs. retail
-
-Customer groups ([[customers-custom-groups]]) can restrict which shipping methods are visible to which group. Common pattern: wholesale customers see a different set of shipping methods (heavy / pallet-only) than retail customers. Configured per-method via the allowed-customer-groups multi-select (when present) or per-discount via the customer-group restriction on the discount.
+Shipping methods carry no customer-group setting and a customer group ([[customers-custom-groups]]) holds no list of shipping methods, so every customer sees the same methods for the same address and cart ([[shipping-provider-checkout-filters]]). A customer group can be a condition of a discount or Cart Rule, including one that makes shipping free.
 
 ### Default selection at checkout
 
@@ -98,5 +91,4 @@ For "I can't delete this method" support tickets, the answer is always the same:
 
 ## Open Questions
 
-- ⏸️ Exact polling cadence for carriers without webhook support. Differs per carrier and likely per plan/environment.
-- ⏸️ Whether the "force a specific shipping method" Cart Rule action can force a method that's normally outside the customer's Geo Zone (i.e., does the override bypass geo gating?). (verify against the rule engine.)
+- ⏸️ How often each integration refreshes the carrier's tracking status on its shipments list.

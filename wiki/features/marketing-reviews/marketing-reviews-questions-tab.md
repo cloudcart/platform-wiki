@@ -7,7 +7,7 @@ aliases: ["Questions and Answers tab", "Q&A tab", "Product Q&A", "Въпроси
 tags: [marketing, apps, reviews, qa, moderation]
 plan_gates: ["product_reviews_added_rating"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ The Product Reviews app exposes a second tab — **Questions and Answers** — t
 
 ## Where to find it
 
-Sidebar → **Apps** → **Product Reviews** → **Questions** tab.
+Sidebar → **Marketing** → **Apps** → **CloudCart Reviews** → **Questions** tab.
 
 Route: `/admin/apps/product_review/questions`. The tab strip exposes two tabs:
 
@@ -72,7 +72,7 @@ The Answers modal in Questions mode behaves identically to Reviews mode — same
 
 ### Q&A submission shares the SAME plan-cap
 
-Both Reviews and Q&A submissions count against `product_reviews_added_rating` — there is no separate Q&A-specific plan-feature key. So a store at the cap loses BOTH manual Add new review and manual Add new question affordances at once. See [[marketing-reviews-plan-cap]].
+Adding a review and adding a question by hand share `product_reviews_added_rating` — there is no separate Q&A key. A plan without it locks both manual adds at once; customers' questions still arrive. See [[marketing-reviews-plan-cap]].
 
 ### The "+ Add new" modal is shared
 
@@ -89,7 +89,7 @@ The arrival-flow settings (`accept_review` and friends) and the reply settings (
 - [[marketing-reviews-moderation-queue]] — the Reviews tab counterpart.
 - [[marketing-reviews-modals]] — the shared create / detail / answers modal components.
 - [[marketing-reviews-replies]] — the reply lifecycle (same mechanics in Q&A mode).
-- [[marketing-reviews-plan-cap]] — the shared `product_reviews_added_rating` plan-cap.
+- [[marketing-reviews-plan-cap]] — the shared `product_reviews_added_rating` plan feature.
 - [[marketing-reviews-arrival-flows]] — the shared arrival-flow policies.
 
 ## Open questions

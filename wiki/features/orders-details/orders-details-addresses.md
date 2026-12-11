@@ -7,7 +7,7 @@ aliases: ["Order addresses", "Order shipping address", "Order billing address", 
 tags: [orders, order-details, addresses, shipping-address, billing-address, pickup]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -23,7 +23,7 @@ This page documents the SIDEBAR SECTION as it appears on order details. The full
 
 ## Where to find it
 
-Sidebar of `/admin/orders/details/<order_id>`, under the **Customer** card. The shipping-address block sits above the billing block; each has its own pencil-icon (edit), **Choose existing address** link (swap), and **Add address** button (when empty).
+Sidebar of `/admin/orders/details/<order_id>`, under the **Customer** card. The **Shipping address** (*Адрес за доставка*) block sits above the **Billing address** (*Адрес за фактуриране*) block; each has its own pencil-icon (edit), a **Change address** (*Промени адрес*) link under a filled address, and, when empty, an **Add address** (*Добави адрес*) button with a **Choose existing address** (*Избери съществуващ*) link. The two links show when the customer has at least one saved address of that type.
 
 ## Aspect pages
 
@@ -65,7 +65,7 @@ The Google Maps thumbnail is gated on a Google Maps API key set in [[settings-ca
 
 ### Address change does NOT propagate by default
 
-Saving a new address from the edit panel updates ONLY the order snapshot — not the customer's saved-address list. To also update the customer's master record, the merchant must tick **Update address in customer's profile** (`update_address_in_profile`) before saving. Default OFF.
+For a **shipping** address, saving updates only the order unless **Update address in customer's profile** (`update_address_in_profile`, default OFF) is ticked. A **billing** edit ignores that checkbox: it always updates the customer's saved billing address it came from, and adding a billing address also adds it to the customer's saved billing addresses ([[orders-address-edit-propagation]]).
 
 This is the same toggle exposed on Add-address. The merchant should expect that, by default, addresses on the order DRIFT from the customer's profile after an edit. See [[orders-details-known-issues]].
 

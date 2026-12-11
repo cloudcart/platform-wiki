@@ -7,7 +7,7 @@ aliases: ["Queue families", "Worker groups", "Numeric suffix routing", "Plan tie
 tags: [settings, queue, workers, infrastructure, plan-tier]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -44,7 +44,7 @@ CloudCart's queue layer is processed by 22 worker daemon groups. Each daemon lis
 | `worker-install` | `install` | Site provisioning (DB seed, translations install, default templates) |
 | `worker-cc-system` | `cc-system`, `cc-system7`, `cc-system8` | Platform-wide single jobs (currency sync, subscription billing, SSL renewal, settlement) |
 | `worker-order-events` | `order-events`, `order-events6`, `order-events8`, `order-events9` | Order-event side effects (webhook deliveries, discount-usage sync, customer notifications) |
-| `worker-export` | `export`, `export6`, `export9` | Customer / order / product exports (`download_aggregate`, `generate_by_sql`, ERP exports) |
+| `worker-export` | `export`, `export6`, `export9` | Customer, order, ordered-products, invoice and return exports (`download_aggregate`, `generate_by_sql`, ERP exports); there is no export of the product catalogue |
 | `worker-segments` | `segments`, `segments9` | RFM + customer-segment aggregation jobs |
 | `worker-subscribers` | `subscribers`, `subscribers9` | Newsletter subscriber import + segment assignment |
 | `worker-campaigns` | `campaigns`, `campaigns9` | Marketing campaign workflow |

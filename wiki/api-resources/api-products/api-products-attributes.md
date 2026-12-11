@@ -8,7 +8,7 @@ aliases: ["Products API attributes", "products attribute reference", "products r
 tags: [api, json-api-v2, products]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 # Products API — attributes & relationships
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-This aspect is the **field reference** for the `products` resource: every writable / read-only attribute, the appendable sparse-field values, and the relationship table. Numeric-looking storefront values (per-variant price, stock, weight) live on the child [[api-variants|variants]] resource. For write behaviour (parameter validation, variant wipe, webhooks), see [[api-products-side-effects]]; for payloads, see [[api-products-examples]].
+This aspect is the **field reference** for the `products` resource: attributes, appendable values and relationships. Per-variant price, stock and weight live on the child [[api-variants|variants]] resource; payloads are on [[api-products-examples]].
 
 ## Endpoint
 
@@ -39,7 +39,7 @@ This aspect is the **field reference** for the `products` resource: every writab
 | `continue_selling` | enum `yes`/`no` | yes | yes | no | Allow Add-to-Cart at stock = 0. See [[inventory-oversell]]. |
 | `minimum` | numeric (decimal 20,3) | yes | yes | no | Minimum order quantity. DB default `1.000`. |
 | `status_id` | integer / null | yes | yes | no | Must exist in the product-status catalog (see [[product-status]]). |
-| `description`, `short_description`, `description_title` | text | yes | yes | no | Product copy. |
+| `description`, `short_description`, `description_title` | text | yes | yes | no | Product copy. HTML is stored as sent: no cleaning or reformatting, so the sender's tags, inline styles and fonts reach the storefront. |
 | `seo_title`, `seo_description` | string / text | yes | yes | no | SEO overrides. |
 | `sort_order` | integer | yes | yes | no | Catalog-wide manual ordering. |
 | `featured` | tinyint | yes | yes | no | Featured-products flag. |
@@ -57,6 +57,8 @@ This aspect is the **field reference** for the `products` resource: every writab
 | `unit_id` | integer / null | — | — | — | **Read-only.** Set indirectly via `unit_short_name` (Grocery Store app). |
 
 System-managed columns NOT exposed for writing: `default_variant_id`, `price_percent`, `individual_price`, `price_type`, `is_hidden`, `date_added`, `date_modified`, `deleted_at`, `seo_generated_through_spinner`.
+
+**Tags** are not part of this resource: there is no `tags` attribute, relationship, include or append. A `tags` value sent on POST or PATCH is ignored, and GET does not return a product's tags. Tags are set in the product editor, by import, or with the tags bulk action ([[products-tags-assignment]]).
 
 ## Relationships
 
@@ -97,15 +99,11 @@ Attribute writes run a save pipeline (parameter validation, boolean default fill
 - [[api-products]] — hub.
 - [[json-api-v2]] — protocol contract (auth, rate limits, error envelope, pagination, includes).
 - [[product]] — full product entity reference.
-- [[api-variants]] — child variants resource (per-variant stock, SKU, price).
-- [[api-images]] — image upload / delete.
 - [[api-categories]] — category resource.
-- [[api-vendors]] — vendor resource.
-- [[api-properties]] / [[api-property-options]] — properties + per-option values.
 - [[api-variant-parameters]] / [[api-variant-options]] — parameter dimensions + option values.
 - [[product-status]] — `status_id` target catalog.
 - [[inventory-variant-model]] — `tracking` / `continue_selling` / `threshold` semantics.
 
 ## Open questions
 
-None at the attribute level — see [[api-products-side-effects]] for the parameter-wipe and webhook caveats still flagged for confirmation.
+None at the attribute level.

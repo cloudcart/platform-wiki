@@ -7,7 +7,7 @@ aliases: ["Robots.txt trial block", "Disallow all override", "Trial store not in
 tags: [marketing, seo, robots, plan-gates, trial]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,7 +17,7 @@ source_count: 3
 
 ## Purpose
 
-The storefront has a separate code path for **non-production** sites. For stores in development mode, stores with `plan_expired`, and stores on the `trial` plan, the merchant's saved `robots.txt` is **completely ignored** and a hard-coded blanket-block is served instead:
+The storefront has a separate code path for **non-production** sites. For stores with `plan_expired`, stores on the `trial` plan, and every store on CloudCart's own non-production environments, the merchant's saved `robots.txt` is **completely ignored** and a hard-coded blanket-block is served instead:
 
 ```
 User-agent: *
@@ -33,11 +33,11 @@ This is a storefront-side override, not an admin control. There is no toggle for
 ## What the merchant can do here
 
 - Diagnose the block by comparing the live `/robots.txt` (returns `Disallow: /`) against the [[seo-robots-editor]] textarea (still shows their typed body).
-- Lift the block by upgrading to a paid plan (or moving the store to production) — the live `/robots.txt` immediately starts serving the saved body or the platform default.
+- Lift the block by upgrading to a paid plan — the live `/robots.txt` starts serving the saved body or the platform default within the 5-minute cache ([[seo-robots-served-file]]).
 
 ### What the merchant CANNOT do here
 
-- Override the block from the SEO page. No robots.txt body, however correct, makes a trial / expired / dev store crawlable.
+- Override the block from the SEO page. No robots.txt body, however correct, makes a trial or expired store crawlable.
 - See a warning banner. There is currently no merchant-visible notice that the override is active.
 
 ## Settings & fields
@@ -52,21 +52,21 @@ The blanket-block template is served when the store is in **development** OR has
 
 - **trial** — a pre-purchase store still on the trial plan.
 - **plan_expired** — a lapsed paid plan that has expired.
-- **development** — stores running in a non-production environment.
+- **development** — CloudCart's own test and staging environments, not a state a merchant's live store can be in.
 
 Any one of the three is enough to trigger `Disallow: /`.
 
 ### The saved body is ignored, not deleted
 
-The textarea on [[seo-robots-editor]] still accepts edits and the database still stores them. Only the live-served file is overridden. When the merchant upgrades to a paid plan and `plan_expired` flips off (or the store moves to production), the live `/robots.txt` **immediately** starts serving the merchant's saved body — or the platform default template if they never edited it. See [[seo-robots-served-file]] for that normal pipeline.
+The textarea on [[seo-robots-editor]] still accepts edits and the database still stores them. Only the live-served file is overridden. When the merchant upgrades to a paid plan and `plan_expired` flips off, the live `/robots.txt` starts serving (within the 5-minute cache) the merchant's saved body — or the platform default template if they never edited it. See [[seo-robots-served-file]] for that normal pipeline.
 
 ### The blanket block still gets the appended safety lines
 
-The `Disallow: /` template is concatenated with the same checkout / cart / wishlist Disallow block + `Crawl-Delay: 3` that the normal pipeline appends (see [[seo-robots-served-file]]). Since `Disallow: /` already blocks everything, the extra lines are redundant but harmless.
+The `Disallow: /` template is concatenated with the same checkout / cart / wishlist Disallow block + `Crawl-Delay: 3` that the normal pipeline appends (see [[seo-robots-served-file]]). Since `Disallow: /` already blocks everything, the extra lines are redundant but harmless. A trial or expired store serves no llms.txt, so no `Llms:` line is added.
 
 ### No warning banner — first thing to check on an indexing ticket
 
-There is no admin-side notice that the override is active. For a "my new store isn't on Google" ticket, the first thing to check is the store's **plan state**, not the robots.txt text. If the store is on trial / expired / development, the block is by-design and the fix is to upgrade or go to production. Only after that should the merchant's robots.txt content (on [[seo-robots-editor]]) be reviewed.
+There is no admin-side notice that the override is active. For a "my new store isn't on Google" ticket, the first thing to check is the store's **plan state**, not the robots.txt text. If the store is on trial or expired, the block is by design and lifts with a paid plan. Only after that should the merchant's robots.txt content (on [[seo-robots-editor]]) be reviewed.
 
 ### Relationship to other SEO trial overrides
 

@@ -7,7 +7,7 @@ aliases: ["Google Shopping feed formatter", "GMC payload builder", "Google Shopp
 tags: [apps, google, shopping, feed, payload, formatter]
 plan_gates: ["google_shopping"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 # Google Shopping → Feed formatter (per-variant offer payload)
@@ -20,7 +20,7 @@ Aspect pages:
 
 ## Purpose
 
-The **feed formatter** turns each CloudCart Variant into the Google Merchant Center (GMC) offer payload sent to Google (the Content API for Shopping or the Merchant API, as chosen in **Google API** on [[apps-google-shopping-settings]]; on the Merchant API every write carries the full payload, [[apps-google-shopping-auto-sync]]) — encoding variant grouping, sale-price effective dates, unit pricing, condition + adult flags, dimensions in cm, weights in grams, custom labels, and expiration dates.
+The **feed formatter** turns each CloudCart Variant into the Google Merchant Center (GMC) offer payload sent to Google through the Merchant API (every write carries the full payload, [[apps-google-shopping-auto-sync]]) — encoding variant grouping, the sale price, unit pricing, condition + adult flags, dimensions in cm, weights in grams, custom labels, and expiration dates.
 
 The merchant cannot edit the formatter, but knowing what it sends explains why specific GMC disapprovals appear on [[apps-google-shopping-products]] and which CloudCart fields feed which Google attributes.
 
@@ -48,7 +48,7 @@ The merchant influences the formatter's output by:
 
 ### Per-Variant offer payload
 
-Each Variant becomes one Google offer. The full field-by-field table (offer and group IDs, title, images, price and sale price with its dates, availability and its stock fallback, quantity, condition, adult, GTIN from the barcode, brand, weight in grams, dimensions in cm, expiration date, custom label, checkout link, bundle flag, size system, destinations, unit pricing) is on [[apps-google-shopping-feed-formatter-payload]].
+Each Variant becomes one Google offer. The full field-by-field table (offer and group IDs, title, images, price and sale price, Google category, availability and its stock fallback, quantity, condition, adult, GTIN from the barcode, brand, weight in grams, dimensions in cm, expiration date, custom label, checkout link, bundle flag, size system, destinations, unit pricing) is on [[apps-google-shopping-feed-formatter-payload]].
 
 ### Attribute setters
 
@@ -61,11 +61,11 @@ Any other attribute the merchant maps — even though it appears in the dropdown
 
 ### Sale price auto-population
 
-When a Variant has a `detailed_discount`, its discounted price is sent as `sale_price`, and the discount's start + end dates as `sale_price_effective_date` (ISO). The merchant does NOT configure sale fields separately — they flow from the standard CloudCart discount system.
+The sale price comes from the variant's per-variant discount rows, the ones Flat, Percent and Fixed discounts without a code write ([[discount-stacking-product-rows]]): the cheapest row that is active, of an active discount, inside its dates, and for all customers or the guests' group. Rows for another customer group are not used. Codes, Code PRO, Quantity, Countdown and Container discounts write no such rows and never reach the feed. No effective-date range is sent with it. The value is read when the product is written: switching a discount off, or its automatic deactivation after the end date, re-sends nothing, and the sale price last sent stays in Merchant Center until the product's next write ([[apps-google-shopping-auto-sync]]).
 
-### Tax + shipping defaults
+### No tax or shipping fields
 
-Tax and shipping defaults are store-wide, set on [[apps-google-shopping-settings]] (`default_tax`). Per-product overrides are NOT exposed.
+The offer carries no tax and no shipping price; only the shipping weight and dimensions are sent. Tax and shipping are set in the Merchant Center account itself.
 
 ## Business rules
 
@@ -83,7 +83,7 @@ The formatter sends whatever image URL the variant has (sorted by `sort_order`) 
 
 ### Target country + language come from store settings
 
-The feed uses the store's **primary language**, **operation country**, and **currency** from store-level settings. It does NOT support one feed targeting multiple countries; merchants selling in several countries use separate CloudCart sites (one per country) with separate Merchant Center IDs.
+The feed uses the store's **operation country** and **currency** from store-level settings; CloudCart's data source in Merchant Center targets that country. The product text is the store's own, and its declared **content language** is the store's language when Google evaluates products in it for Shopping. Otherwise, as for Bulgarian, Macedonian, Albanian, Serbian, Bosnian and Croatian, the products are declared as English (`en`): Google never evaluates a product declared in a language it does not support, and Merchant Center deletes such products after about a week. It does NOT support one feed targeting multiple countries; merchants selling in several countries use separate CloudCart sites (one per country) with separate Merchant Center IDs.
 
 ### Custom label semantics
 
@@ -99,7 +99,7 @@ Setting `active_to` on a product (typically a seasonal / campaign field) implici
 
 ### Status values Google reports back
 
-GMC returns one of nine status values per offer, surfaced on [[apps-google-shopping-products]]: `Processing`, `Under Review`, `Approved`, `Approved (Limited)`, `Disapproved`, `Pending`, `Expired`, `Pending Review After Appeal`, `Not Showing`. CloudCart adds a tenth, **Not in Google**, when Google answers that it no longer holds the product.
+Google's per-country results are collapsed into **Approved**, **Disapproved**, **Pending** or **Under Review**, and CloudCart adds **Not in Google**, **Error** and **Product error**. The values and the daily refresh are on [[apps-google-shopping-products-statuses]].
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Policy as page", "Policy storefront page", "Policy HTML rendering", "
 tags: [apps, gdpr, compliance, policy, storefront, multilang]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 5
 ---
 # GDPR — Policy: storefront rendering
@@ -32,7 +32,11 @@ A policy is created and edited from the Policy tab (`/admin/apps/gdpr/policy`), 
 
 ### Policy is a Page with a global scope
 
-A policy record is a specialized **page** filtered to policy-typed records. **It uses the same content editor as regular pages** — full HTML / rich text, image embedding, etc. — and carries all standard Page fields (name, content, slug, SEO, status). The URL handle is auto-derived from the title (e.g., `privacy-policy`), which is why the edit modal exposes no separate handle / SEO field (see [[apps-gdpr-policy-editor]]).
+A policy is a storefront **page** of the regular (text) type, the same record as the pages under **Design → Static pages** ([[marketing-landing-pages]]). The Policy tab lists every regular page of the store, and each policy also appears among the store's pages, where it can be opened in the full page editor.
+
+### URL derived from the title on each save in the Policy tab
+
+The URL handle is derived from the title (e.g., `privacy-policy`), which is why the edit modal exposes no separate handle / SEO field ([[apps-gdpr-policy-editor]]). The Policy tab derives it again **on every save**: renaming a policy there changes its address to one made from the new title, and the old address is not redirected. Links to the old address (in the footer menu, in other policies' text, in e-mails) then lead nowhere until they are updated.
 
 ### `{cookies_table}` placeholder
 

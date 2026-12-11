@@ -5,7 +5,7 @@ route_path: /checkout/return/completed/{payment_hash} (default) OR custom page U
 themes_using: [all]
 tags: [storefront, checkout, thank-you, post-purchase, conversion, tracking]
 created: 2026-06-08
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -18,9 +18,9 @@ The page the customer sees **after a successful order placement** — the "Thank
 1. **Default** — the `/checkout/return/{status}/{payment_hash}` URL renders a thank-you message when `{status}` is `completed` / `requested` / `pending` (see [[checkout-return]] for the full status table).
 2. **Merchant-customised** — when a Page Builder page is marked as the `thank_you` system page, the return URL **serves that page in place of the default** (no redirect, same order context).
 
-For in-page-tokenizing gateways (Braintree, Mokka, custom inline forms) the customer never leaves `/checkout`; the JS receives success and navigates to the return URL.
+In-page payment forms end on the same return URL: the answer to a card form's result (Braintree and the other in-page widgets) sends the browser there, and Mokka's popup is given the store's payment return address, which forwards to it. Their purchase events therefore fire like any other order's. An order placed in the [[checkout-v2|new checkout]] gets neither form: it lands on that checkout's own Thank you ([[checkout-v2-order-thank-you]]).
 
-This page is where the Facebook Pixel, Google Analytics, Google Ads and TikTok purchase events fire, so anything broken here breaks the merchant's CPA / ROAS numbers.
+The Meta, Google Analytics, Google Ads and TikTok purchase events fire on this page.
 
 ## URL & route
 
@@ -34,9 +34,9 @@ No `checkout.complete` route name exists.
 
 **Default template** — the browser lands on `/checkout/return/completed/{payment_hash}` (see [[checkout-return]]); the handler does cart cleanup, the email cascade, and analytics tagging, then renders the `completed`-status branch of the return template.
 
-**Custom thank-you page** — same arrival flow, but the handler resolves the active page where `system_page = 'thank_you'`, runs it through the Page Builder with the order injected, and returns that HTML directly — the default template is bypassed.
+**Custom thank-you page** — same arrival flow, but the handler resolves the active page where `system_page = 'thank_you'`, renders it with the order passed to it, and returns that HTML directly — the default template is bypassed. A Page Builder page can show the order through its modules; a Regular or FAQ page shows only its own content (nothing of the order is printed), while the store's scripts on it still read the order for the purchase events.
 
-To configure it: Admin → Pages → create a page, design it, then mark it "Use as: Thank-you page" (`system_page = thank_you`). Modules can reference the order context (number, total, items, email).
+To configure it: **Add page** → **Thank you page** on the Static pages list opens the builder for the slot `thank_you`, or pick **Thank You Page** in a page's **System page** column ([[landing-pages-system-slots]]). Modules can reference the order context (number, total, items, email).
 
 ## What the customer sees
 
@@ -49,7 +49,7 @@ To configure it: Admin → Pages → create a page, design it, then mark it "Use
 - **UBB block** — provider-specific receipt header when `payment_provider === 'ubb'`.
 - **Order details** — full summary: number, date, line items with images, totals, shipping/billing address, payment + shipping method, "Track shipment" link via the `17track.net` pattern.
 
-**Custom page** — whatever the merchant designed. Common modules: Order summary, cross-sell carousel, subscribe-to-newsletter, free-form HTML, Bumper Offer upsell, pixel injection.
+**Custom page** — whatever the merchant designed.
 
 ## Storefront behaviour
 
@@ -58,7 +58,7 @@ To configure it: Admin → Pages → create a page, design it, then mark it "Use
 - **Cart bubble empty** — the header cart icon shows 0 items (cart deleted on arrival).
 - **Customer session** — a guest keeps their `guest` record with the order attached; a registered customer has it on their account.
 - **Membership side effect** — for `page`-type products the access expiry (`date_expired`) is set on this render (`days` × quantity), unlocking the "My pages" section.
-- **Google purchase events go out once per order** — the first render flags the order and later renders send none ([[apps-google-analytics-purchase-event]]); other pixels: verify per app.
+- **Google purchase events go out once per order** — the first render flags the order and later renders send none ([[apps-google-analytics-purchase-event]]). Meta's Purchase carries an event ID built from the order and its products, the same on every render, so Meta discards a repeat within 48 hours ([[apps-facebook-pixel-events]]).
 
 ## JavaScript behaviour
 
@@ -74,8 +74,8 @@ No add-to-cart UI. No custom `cc.*` events fire — terminal state.
 
 ## Customisations available to the merchant
 
-- **Custom thank-you page** (the big one) — create a Page Builder page, mark `system_page = thank_you`, and the return URL serves it instead of the default, with the order context.
-- **Per-status copy** (default template) — all `sf.checkout.header.status_*` and `sf.checkout.succ.status_*` strings are editable (admin → Languages).
+- **Custom thank-you page** — see How it loads above.
+- **Per-status copy** (default template) — all `sf.checkout.header.status_*` and `sf.checkout.succ.status_*` strings are editable in Settings → Translations ([[settings-translations]]).
 - **Pixel / tracking** — each ID is set in its own app under Apps (e.g. Apps → Google Analytics → Settings for the GA4 ID).
 - **Apps adding UI here** — Yotpo ("Write a review" prompt), Bumper Offer (attribution finalised), Membership (digital-page expiry), AdScout (clears bumpcart attribution).
 
@@ -83,15 +83,13 @@ The default page has no Theme Editor module — its layout is hard-coded. To cus
 
 ## Theme variations
 
-The default template is **rarely overridden** per theme; the order-details fragment is shared. A custom Page Builder thank-you page is wrapped by the theme's header + footer like any other Page Builder page.
+The default template is rarely overridden per theme; a custom thank-you page is wrapped by the theme's header and footer.
 
 ## Known issues / by-design vs bug
 
-- **There is NO `/checkout/complete` URL** — any doc referencing it means the conceptual page; the real URL is the return URL with `completed` status (or the custom page). (verify — no `checkout.complete` route exists.)
-- **Pixel firing depends on this page rendering** — a custom page served in the store's layout still sends the Google purchase events, since the order data comes from the return URL; a landing-type page has no store scripts, so nothing fires (verify).
+- **Pixel firing depends on this page rendering** — the order data the pixels read is chosen by the return address, so a custom thank-you page served in the store's layout (a builder or regular page) still sends the purchase events, Google's and Meta's alike. A **landing** page is returned without the store's scripts, so no purchase event fires from it.
 - **Custom page bypasses ALL default-page logic** — the digital-files link, digital-pages link, UBB receipt block, and order-details template are NOT auto-rendered; the merchant adds equivalent modules.
 - **Order can be `pending` when this page renders** — gateways with `requested` / `pending` final status show a thank-you message while the order is still `pending`; the merchant ships nothing until the webhook flips it to `paid`. Customers may see "Thank you" then a "Payment failed" email. By design.
-- **Cart already deleted** — any "you also bought" carousel relying on cart contents falls back to general recommendations.
 - **`google_analitycs_tracking` meta typo** — the meta key is misspelled (missing the second `c`). Don't "fix" without migration.
 - **Webhook-vs-return race** — the page may render before the webhook (`pending`) or after (`completed`); the message is identical (see [[checkout-return]]).
 
@@ -111,7 +109,4 @@ The default template is **rarely overridden** per theme; the order-details fragm
 
 ## Open questions
 
-- Whether non-Google `Purchase` pixels dedupe across renders. (verify per provider)
-- Whether the `payment_hash` is single-use or permanent. (verify)
-- Whether in-page-tokenizing gateways (Braintree, Mokka inline) reliably navigate to the return URL, or sometimes leave the customer on `/checkout`. (verify)
 - The full list of `system_page` slugs recognised beyond `thank_you`. (verify)

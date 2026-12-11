@@ -7,7 +7,7 @@ aliases: ["Send demo message", "Send example email", "Test send", "Demo email", 
 tags: [marketing, campaigns, message, template, demo, test-send]
 plan_gates: ["campaigns"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,7 +17,7 @@ source_count: 2
 
 ## Purpose
 
-Every channel editor exposes a **Send demo** (Email: **Send example email**) button so the merchant can preview the rendered message in their own inbox / phone / browser **before** launching the campaign. This aspect documents how demos differ from real campaign sends: they don't queue, don't consume credits, don't write to the campaign delivery log, and use synthetic subscriber data for variable substitution.
+Every channel editor exposes a **Send demo** (Email: **Send example email**) button so the merchant can preview the rendered message in their own inbox / phone / browser **before** launching the campaign. This aspect documents how demos differ from real campaign sends: they don't queue, don't consume credits, don't write to the campaign delivery log, and fill the variables from a stand-in subscriber.
 
 ## Where to find it
 
@@ -28,11 +28,11 @@ Every channel editor exposes a **Send demo** (Email: **Send example email**) but
 
 ### Trigger a demo
 
-The merchant fills the **Send to** field (or accepts its default — `siteUser.email` for Email) and clicks the demo button. The platform:
+The merchant fills the **Send to** field and clicks the demo button. For Email it starts with the address last saved on this campaign step's template, otherwise the email of the store owner's CloudCart account (not the store email `site_email`). The platform:
 
 1. Validates the message body + variables (same passes as a real save — see [[message-template-validation]]).
 2. Posts the message draft to `POST /admin/api/core/marketing/campaigns/message/demo/{type}` (`{type}` = `email` / `sms_nth_message` / `sms_msghub_message` / `viber_message` / `web_push`).
-3. The platform builds a synthetic subscriber + synthetic channel record and dispatches a one-off send through the channel's normal send path with a demo flag.
+3. The platform takes a stand-in subscriber (below) with the **Send to** address and dispatches a one-off send through the channel's normal send path with a demo flag.
 4. On success: toast *":channel message is successfully send to:to"*.
 5. On failure: shows the error from the channel (invalid email, insufficient credits, channel suspended, etc.).
 
@@ -57,16 +57,15 @@ The Email demo:
 
 ### Variable substitution preview
 
-Variables in the message body resolve to placeholder values during demo sends. Full catalogue on [[message-template-merge-tags]]; the most-used substitutions:
+Variables in the message body are filled for the stand-in subscriber. Full catalogue on [[message-template-merge-tags]]; the most-used substitutions:
 
 | Variable | Demo value |
 |----------|------------|
-| `{$customer.first_name}` | `FirstName` |
-| `{$customer.last_name}` | `LasName` (typo verified — missing second `T`) |
-| `{$shop.name}` | The merchant's actual shop name |
-| `{$shop.url}` | The merchant's actual shop URL |
-
-The merchant's real customer data is never touched.
+| `{$subscriber_first_name}` / `{$subscriber_last_name}` | The stand-in subscriber's names — `FirstName` / `LasName` (spelled so) when the store has no subscribers |
+| `{$subscriber_email}` | The **Send to** address |
+| `{$shop_name}` / `{$shop_url}` | The store's real name / storefront address |
+| `{$unsubscribe_url}` | A working link to the stand-in subscriber's subscription page |
+| `{$products_leave_feedback_url}` | A demo review page: the form shows, its email field is read-only and the submit button is disabled and reads *"This is demo url for products reviews"*; nothing can be sent from it ([[apps-product-review-campaign-link]]) |
 
 ## Settings & fields
 
@@ -93,17 +92,17 @@ This means the merchant can demo as often as they like without burning their mon
 
 ### Demo Email uses transactional rails, not campaign rails
 
-The Email demo doesn't dispatch through the campaign send queue. It sends through the platform's transactional mail path instead, using the store's `site_name` and `site_email` settings as the sender identity. This bypasses:
+The Email demo doesn't dispatch through the campaign send queue. It goes out like the store's notifications: From `noreply@cloudcart.com` with the store's name and Reply-To the store email `site_email`, or From the store's email through its own mail server when the [[apps-smtp|SMTP app]] is active (sender table on [[notification-delivery-email-accounts]]). This bypasses:
 
 - The campaign credit counter (no plan-cap consumption).
 - The campaign delivery log (no delivery-log entry created for the demo).
 - The Elastic Email campaign-channel pipeline.
 
-The demo email uses the merchant's transactional `site_email` sender, **not** their verified marketing-from address. So a deliverability quirk that affects marketing sends (DKIM / SPF mismatches, marketing-from reputation) may not show up in demos — and vice versa.
+The demo therefore does **not** use the campaign sender address set for the Email channel ([[marketing-channels-email]]); a deliverability difference tied to that address does not show up in a demo.
 
-### Demos use synthetic subscriber data
+### The stand-in subscriber
 
-The demo builds a synthetic subscriber (first name `FirstName`, last name `LasName`, country from the store's `country` setting) plus a synthetic channel record for it. Variables resolve against this synthetic record. The merchant's real subscriber list is never touched.
+The demo uses the store's first subscriber record when the store has one; a store with no subscribers gets a made-up one (first name `FirstName`, last name `LasName`, country from the store's `country` setting). Either way the message goes only to the **Send to** address and nothing is written to the subscriber.
 
 ### Tracking URL shortening + UTM stamping still apply
 
@@ -125,7 +124,7 @@ The success toast pattern is *":channel message is successfully send to:to"* (e.
 
 - [[marketing-campaigns-message-template]] — hub.
 - [[marketing-campaigns-edit]] — parent campaign editor.
-- [[message-template-merge-tags]] — variables that get substituted with synthetic data during demos.
+- [[message-template-merge-tags]] — variables that get substituted with stand-in subscriber's data during demos.
 - [[message-template-validation]] — same two-pass validation runs before a demo dispatches.
 - [[marketing-channels-email]] — Email channel internals; transactional mail facade used for demos.
 - [[marketing-channels-sms-msghub]] / [[marketing-channels-sms-nth]] — SMS demo paths.

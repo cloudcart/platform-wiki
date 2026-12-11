@@ -5,7 +5,7 @@ aliases: ["Discount target meaning", "For every product in the cart", "For each 
 tags: [marketing, discounts, targeting, flat, percent, concepts]
 plan_gates: []
 created: 2026-11-04
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -52,10 +52,12 @@ The sums match apart from rounding. The rounding differs because a no-code perce
 |---|---|
 | No code, products | A product whose lowest price is below the amount gets no discount |
 | No code, orders over | Not applied, and no other orders-over discount is tried |
-| Code, every product or a specific target | Refused when entered if the matching lines add up to less than the amount. Each line has no lower limit, so a line and the total can go below zero. 30 EUR on three lines worth 72.22 EUR in all gives −17.78 EUR |
-| Code, orders over | Only the threshold is checked, not the amount. A 40 EUR code with a 13 EUR threshold on a 20 EUR cart gives −20 EUR |
-| Code PRO | The amount is not compared with the cart. Lines and the total can go below zero |
+| Code, every product or a specific target | Refused when entered if the matching lines add up to less than the amount. Once accepted, each line saves at most what it costs (unit price × quantity). 30 EUR off every product on lines of 10, 22.22 and 40 EUR saves 10 + 22.22 + 30 EUR: the lines come to 0, 0 and 10 EUR |
+| Code, orders over | Only the threshold is checked, then the amount is cut to the subtotal. A 40 EUR code with a 13 EUR threshold on a 20 EUR cart takes 20 EUR off |
+| Code PRO | Each line saves at most what it costs; an Orders-over condition at most the subtotal. A percent condition counts as at most 100 % |
 | Countdown | Not applied |
+
+**Discounts together never take the total below zero.** The order-level discounts (the Orders-over discount without a code, the code, the Countdown, the payment-method discount) are taken off one after another, and each is cut to what the ones before it left of the subtotal: an automatic 15 EUR and a 15 EUR code on an 18 EUR cart take 18 EUR off in all. Shipping is added after them and is still charged.
 
 ### Which target for which aim
 

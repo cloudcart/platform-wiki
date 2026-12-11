@@ -7,7 +7,7 @@ aliases: ["GDPR Requests", "Data subject requests", "DSR", "Right to access", "R
 tags: [apps, gdpr, compliance, requests, data-subject-rights]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 6
 ---
 # GDPR → Requests
@@ -23,7 +23,7 @@ This page is the **hub** for the GDPR Requests cluster. It is intentionally slim
 This feature is split into 3 aspect pages, each covering one well-scoped slice:
 
 - [[apps-gdpr-requests-types-channels]] — the **4** customer-initiated request types (`info`, `download`, `delete`, `marketing_unsubscribe`), why rectification and restriction are NOT request types, the storefront form routes (page + popup), the invalid-type fallback to `info`, the self-service download endpoints, and why the storefront form is the only submission channel.
-- [[apps-gdpr-requests-data-model]] — the `gdpr_requests` row fields, the binary `processed_at` workflow (no status / approve / reject / close enum), the storefront form validation split (popup vs full page), the 191-char `message` cap, automatic IP capture, the DB-transaction insert, and the vestigial empty `requestsList` endpoint.
+- [[apps-gdpr-requests-data-model]] — the `gdpr_requests` row fields, the `processed_at` date no action sets (no status / approve / reject / close enum), the storefront form validation split (popup vs full page), the 191-char `message` cap, automatic IP capture, the DB-transaction insert, and the vestigial empty `requestsList` endpoint.
 - [[apps-gdpr-requests-processing]] — the merchant workflow: the 30-day window (no built-in deadline indicator), identity verification, erasure scope and legal retention, manual anonymisation via [[customers-details]] with no rollback, portability format, no customer-side status notification, and the absent type-filter dropdown.
 
 ## Where to find it
@@ -32,9 +32,9 @@ Sidebar → Apps → GDPR → **Requests tab**. Route: `/admin/apps/gdpr/request
 
 ## What the merchant can do here
 
-- **View incoming requests** — a standard data table with search / pagination, one row per request, showing customer, request type, submission date, and processed-at timestamp. See [[apps-gdpr-requests-data-model]] for the stored fields and [[apps-gdpr-requests-processing]] for the missing type-filter dropdown.
-- **Process a request** — generate a data export (Access / Portability), anonymise personal fields (Erasure), or unsubscribe from marketing. The actual data actions happen on the related customer record; the merchant marks the request done by setting `processed_at`. See [[apps-gdpr-requests-processing]].
-- **Track completion** — the workflow is binary: a request is either *open* (`processed_at` NULL) or *processed* (`processed_at` set). See [[apps-gdpr-requests-data-model]].
+- **View incoming requests** — a standard data table with search / pagination, one row per request, showing ID, client, request type, e-mail, IP address, submission date and last change. See [[apps-gdpr-requests-data-model]] for the stored fields and [[apps-gdpr-requests-processing]] for the missing type-filter dropdown.
+- **Process a request** — generate a data export (Access / Portability), anonymise personal fields (Erasure), or unsubscribe from marketing. The actual data actions happen on the related customer record; the list has no action to mark a request done. See [[apps-gdpr-requests-processing]].
+- **Track completion** — outside the app: no stored state tells handled requests from open ones. See [[apps-gdpr-requests-data-model]].
 
 What the merchant **cannot** do here: auto-process requests, fully delete a customer's financial / tax history (legal retention applies), undo an anonymisation, or rely on a built-in 30-day overdue badge. See [[apps-gdpr-requests-processing]].
 
@@ -47,7 +47,7 @@ There are no setting keys unique to the hub. The request-row fields, validation 
 
 ## Business rules
 
-The cluster-wide rule: **the storefront form is the only intake channel, the workflow is binary processed/not-processed, and the actual data actions are manual.** The platform stores the request and a single `processed_at` timestamp; it does not anonymise data, notify the customer, or track a 30-day deadline for the merchant. Those operational rules — identity verification, erasure scope, legal retention, portability format — all live on [[apps-gdpr-requests-processing]].
+The cluster-wide rule: **the storefront form is the only intake channel, the admin list is read-only, and the actual data actions are manual.** The platform stores the request; it does not anonymise data, notify the customer, or track a 30-day deadline for the merchant. Those operational rules — identity verification, erasure scope, legal retention, portability format — all live on [[apps-gdpr-requests-processing]].
 
 ## Related
 

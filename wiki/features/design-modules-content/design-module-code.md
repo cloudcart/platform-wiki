@@ -7,7 +7,7 @@ aliases: ["Code module", "Raw HTML module", "HTML/JS module", "Custom code modul
 tags: [design, modules, content, code, html, javascript, page-builder]
 plan_gates: ["storefront_builder"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,7 +17,7 @@ source_count: 3
 
 ## Purpose
 
-The **Code** module is a raw HTML / JS block — the escape hatch for embedding third-party modules, analytics fragments, affiliate snippets, iframes, and any code the platform's other modules don't directly support. It is exposed primarily inside the Dynamic page builder (see [[marketing-landing-pages]]) — not as a standalone module INSTANCE on the storefront Modules screen. The merchant drops it onto a page in the builder, pastes the code, and the storefront renders it inside an isolated container.
+The **Code** module is a raw HTML / JS block — the escape hatch for embedding third-party modules, analytics fragments, affiliate snippets, iframes, and any code the platform's other modules don't directly support. It is exposed primarily inside the Dynamic page builder (see [[marketing-landing-pages]]) — not as a standalone module INSTANCE on the storefront Modules screen. The merchant drops it onto a page in the builder, pastes the code, and the storefront writes it into the page as typed.
 
 Because the module renders the code AS IS — no sanitisation, no escaping — it is also the most dangerous module. A broken `<script>` block can hang the page; an unclosed tag can cascade into the layout.
 
@@ -38,7 +38,6 @@ The module is also available as a backing INSTANCE for any theme that registers 
 What the merchant CANNOT do here:
 
 - Have CloudCart sanitise the code — it is rendered exactly as pasted.
-- Embed `<script>` tags that reach the parent DOM directly when rendered inside the page-builder's `<iframe srcdoc>` container — the iframe sandboxing prevents direct DOM access. To send messages out, the script must use `postMessage`.
 - Use this module to drop in store-wide analytics tags. For that, use [[design-custom-assets]] — that code goes into the `<head>` of every page.
 
 ## Settings & fields
@@ -52,8 +51,8 @@ What the merchant CANNOT do here:
 
 | Button | Action | Confirmation | Success message |
 |--------|--------|--------------|------------------|
-| **Save module** | Persists the code; regenerates page-builder render | None | *"Module successfully edited"* |
-| **Reset module** | Clears the code field back to empty | *"Are you sure you want to reset this module?"* | *"Module successfully reset"* |
+| **Save widget** | Persists the code; regenerates page-builder render | None | *"Widget successfully edited"* |
+| **Reset widget** | Clears the code field back to empty | *"Are you sure you want to reset this widget?"* | *"Widget successfully reset"* |
 | **Cancel** | Closes the panel without saving | None | — |
 
 ## Business rules
@@ -67,17 +66,17 @@ The module stores the merchant's input verbatim and renders it verbatim. There i
 
 This is intentional — the module's whole purpose is to be the escape hatch.
 
-### Page-builder iframe isolation
+### Written into the page, framed only on the builder canvas
 
-When the Code module renders inside a Dynamic page built in the [[marketing-landing-pages]] page builder, the platform wraps the rendered output in an `<iframe srcdoc="...">` with auto-height. This sandboxes the code — scripts inside cannot directly touch the parent page's DOM. They can only communicate via `window.postMessage`. This is what protects the surrounding storefront from a broken Code block — but it also means analytics scripts pasted here will not track page-views on the parent page.
+On the storefront, a Dynamic page included, the code is written into the page's own HTML where the block sits: no frame, so its scripts run on the page and can read and change all of it, and its markup and styles are part of the page. Only the page builder's editing canvas shows the block inside a frame (`<iframe srcdoc>`); the builder's preview link shows it as the storefront does ([[design-module-pb-code]]).
 
 ### Variable replacement on read
 
-Like [[design-module-text]], the Code module runs the body through a text-variables-replace pass on read — placeholders like `{store_name}` are substituted with runtime values before render. This is useful for embedding personalised affiliate links.
+The Code module replaces one token, `{add-to-cart:<product ID>}`, with that product's **Add to cart** button (the page builder's Text block does the same); any other text in braces stays as typed.
 
 ### Use [[design-custom-assets]] for store-wide tracking
 
-Google Analytics, Facebook Pixel, and similar tracking tags belong in their apps or in the single head snippet of [[design-custom-assets]], NOT in a Code module on a single page. Tracking tags inside an iframe-sandboxed Code block will not fire on the parent page.
+Google Analytics, Facebook Pixel, and similar tracking tags belong in their apps or in the single head snippet of [[design-custom-assets]], NOT in a Code module on a single page: a tag in a Code block runs only on the page that holds the block.
 
 ### 3 MB code cap
 
@@ -90,9 +89,8 @@ Both **Save** and **Reset** regenerate the per-site cache key + the page-builder
 ## Theme-specific notes
 
 - **Primarily a page-builder block** — surfaced through the Dynamic page builder, not the Modules screen. A few themes register a `code` instance for a specific theme slot (e.g., a "below header" raw HTML block), but most do not.
-- **`code` page-builder block** renders inside `<iframe srcdoc>` with auto-height. The iframe sandboxing is theme-agnostic — set by the page-builder rendering pass, not the theme.
+- **`code` page-builder block** is written into the page as typed on every theme; only the builder's editing canvas frames it.
 - **For raw HTML in a standalone module surface** outside the page builder, use:
-  - [[design-module-banner]] `type=script` slot — a 6-row textarea per banner, renders inline (no iframe sandbox). For small embed scripts.
   - [[design-custom-assets]] — for `<head>` code that should apply to every page (there is no body placement).
 
 ## Related
@@ -101,11 +99,8 @@ Both **Save** and **Reset** regenerate the per-site cache key + the page-builder
 - [[design-modules]] — parent module catalogue.
 - [[marketing-landing-pages]] — Dynamic page builder; this is where the Code block primarily lives.
 - [[design-custom-assets]] — the store-wide custom `<head>` snippet (one field, head only).
-- [[design-module-banner]] — the `script` slot on banners is the inline (non-iframe) alternative for small HTML snippets.
 - [[plan-gates]] — `storefront_builder` plan feature gates the Page Builder.
 
 ## Open questions
 
-- 📡 **Iframe sandbox flags.** The exact `sandbox` attribute applied to the `<iframe srcdoc>` (whether `allow-scripts`, `allow-same-origin`, `allow-popups` are set) determines what merchant code can do. (verify) against the page-builder rendering code.
-- 📡 **`postMessage` API contract.** Whether the platform listens to messages from Code-block iframes for height resizing / event tracking — (verify).
-- 📡 **Per-language code content.** With `multylang`, the `code` field could store per-language variants — useful for localised affiliate snippets. (verify) whether the module supports this.
+- None.

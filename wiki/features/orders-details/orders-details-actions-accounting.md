@@ -7,7 +7,7 @@ aliases: ["Convert to EUR", "Convert prices to EUR", "Manual invoice number", "E
 tags: [orders, order-details, sidebar, eur-conversion, invoice, erp]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -31,11 +31,11 @@ Visible only when the site currency is `EUR` but the order's currency is `BGN`. 
 
 The confirmation dialog says exactly that ("This action cannot be undone"), and names the invoice number when the order has one — but naming it is not permission: **an order that already has an invoice number is rejected outright** with *"Cannot convert order with existing invoice number"*, and nothing is changed. So the conversion must happen **before** the invoice is issued; an invoiced BGN order stays in BGN permanently. An order whose currency is not BGN is likewise rejected.
 
-The same conversion is needed before generating a waybill for a BGN order after 2026-01-01 — see [[orders-details-shipping]]. Every converted value is recorded in the order's history ([[orders-details-history]]).
+The same conversion is needed before generating a waybill for a BGN order after 2026-01-01 — see [[orders-details-shipping-fulfill]]. The two rules together mean that a BGN order which already has an invoice number cannot get a courier waybill from the order page: the conversion is refused because of the invoice, and **Fulfill products** with a courier integration ends in *"Orders in BGN cannot be shipped after 01.01.2026. Please convert the order to EUR."* The manual fulfil form of a shipping method without a courier integration is not blocked. Every converted value is recorded in the order's history ([[orders-details-history]]).
 
 ### Invoice / Receipt / Credit-note actions (back-references)
 
-From the **header toolbar** (Print order PDF, **Issue return** — see [[orders-details-header]]) and product-table action rows: **Create invoice** ([[orders-invoice]]), **Generate receipt** ([[orders-receipt]]). The credit note is no longer a toolbar action — it is issued from a return in the **Returns & exchanges** box ([[orders-details-returns]] → [[orders-credit]]).
+From the **header toolbar** (Print order PDF, **Issue return** — see [[orders-details-header]]) and the action rows below Payment and Shipping: **Create Invoice** (row **Invoicing**) ([[orders-invoice]]), **Generate receipt** ([[orders-receipt]]). The credit note is no longer a toolbar action — it is issued from a return in the **Returns & exchanges** box ([[orders-details-returns]] → [[orders-credit]]).
 
 ### Manual-invoice-number modal
 

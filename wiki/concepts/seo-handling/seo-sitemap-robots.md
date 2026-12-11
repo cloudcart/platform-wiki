@@ -5,7 +5,7 @@ aliases: ["Sitemap", "Sitemap.xml", "Robots.txt", "Crawl directives", "Sitemap-r
 tags: [seo, sitemap, robots, crawler, indexing, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -43,7 +43,7 @@ Not covered here:
 
 - **Sitemap.xml vs robots.txt vs RSS** — sitemap is the "here are my indexable URLs" catalog. Robots.txt is the "here's what you can / can't fetch" instruction. RSS is a product feed (Skroutz / Pricerunner / RSS-to-email), NOT a search-engine submission — see [[seo-sharing-rss]].
 - **Merchant-saved robots vs platform safety block** — the merchant cannot make `/checkout`, `/cart`, `/wishlist` crawlable. Even an empty merchant body gets the safety block appended.
-- **Per-file cap 1,000 vs the old 20,000** — verified: the active sitemap helper hardcodes **`maxURLsPerSitemap = 1000`** (verify). The 20,000 number applied to a legacy class no longer used for live requests. A store with 60k products produces **60 sub-sitemap pages** (`/sitemap/product/1.xml` through `/sitemap/product/60.xml`), all linked from `/sitemap.xml`.
+- **Per-file cap 1,000 vs the old 20,000** — each sub-sitemap file holds at most **1,000** addresses. The 20,000 number applied to a legacy class no longer used for live requests. A store with 60k products produces **60 sub-sitemap pages** (`/sitemap/product/1.xml` through `/sitemap/product/60.xml`), all linked from `/sitemap.xml`.
 
 ## Where it applies
 
@@ -60,9 +60,9 @@ Not covered here:
 
 Plus `/contacts`, `/vendors` and `/blog`. The home page `/` and old (renamed) addresses are never listed. Details: [[marketing-seo-sitemap]].
 
-Per-entity sub-sitemap pagination caps at **1,000 URLs per file** (verify). The `.xml.gz` addresses return the same uncompressed XML.
+Per-entity sub-sitemap pagination caps at **1,000 URLs per file**. The `.xml.gz` addresses return the same uncompressed XML.
 
-**Newly created products lag by up to 1 hour** in the sitemap because of the 1-hour cache TTL. There is no proactive cache flush on product create.
+**New, switched-off or deleted items lag** in the sitemap: each sub-sitemap is cached 1 hour, and the sitemap addresses are also in the full-page cache (crawlers 1–2 days, guests 20 minutes — [[storefront-arch-caching-invalidation]]). No save flushes either cache, and the platform pings no search engine.
 
 The sitemap does not check noindex ([[seo-canonical-noindex]]); it lists clean item addresses, so filter variants and cart / checkout / account pages never appear.
 
@@ -103,7 +103,7 @@ Even a save with unchanged content updates `Last-Modified`. Crawlers re-parse th
 
 - [[seo-handling]] — hub.
 - [[seo-plan-overrides]] — trial / expired / dev `Disallow: /` overrides this whole pipeline.
-- [[seo-canonical-noindex]] — `noindex` decisions feed back into which URLs the sitemap omits.
+- [[seo-canonical-noindex]] — `noindex` decisions; the sitemap does not check them.
 - [[seo-route-catalog]] — the storefront route lists that govern which pages emit indexable / noindex tags.
 - [[marketing-seo-sitemap]] — admin card for the sitemap URL display.
 - [[marketing-seo-robots]] — admin editor for the robots.txt body.

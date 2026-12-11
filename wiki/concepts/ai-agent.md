@@ -7,7 +7,7 @@ aliases: ["AI agent", "AI co-worker", "Connect your store to an AI agent", "Conn
 tags: [ai, agent, automation, bulk-edit, cli, mcp, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -30,7 +30,7 @@ The agent runs in its own app, on the merchant's computer or wherever that agent
 
 ## Scope
 
-- [[ai-agent-connect]]: the card and the bar in the admin, the copied sentence, what the agent does after it is pasted, what only the merchant can do.
+- [[ai-agent-connect]]: the card, the bar and the **AI agent** sidebar button in the admin, the copied sentence, what the agent does after it is pasted, what only the merchant can do.
 - [[ai-agent-capabilities]]: what to ask it for, how bulk changes run, what it cannot reach.
 - [[ai-agent-access]]: the two ways to sign it in, whose rights it works with, the token's options, disconnecting it.
 - [[ai-agent-toolkit]]: the parts it installs, which agents are supported and how each is set up, how it stays up to date.

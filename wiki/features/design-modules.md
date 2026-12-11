@@ -3,11 +3,11 @@ type: feature
 nav_path: "Design → Modules"
 route_name: admin.storefront.widgets
 route_path: /admin/storefront/widgets
-aliases: ["Widgets", "Storefront widgets", "Widget editor", "Уиджети", "Widget", "Уиджет", "Modules", "Storefront modules"]
+aliases: ["Widgets", "Модули", "Storefront widgets", "Widget editor", "Уиджети", "Widget", "Уиджет", "Modules", "Storefront modules"]
 tags: [design, widgets]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -15,17 +15,17 @@ source_count: 1
 
 ## Purpose
 
-The **Widgets** screen (also known as **Modules**) is the merchant's per-theme component configurator. It lists every editable module that the currently active theme has placed on the storefront — sliders, banners, showcases, text blocks, search bar, social-icons row, MailChimp newsletter pop-up, contact information block, Google map, blog modules, product modules, layout settings (header / footer / buttons / grid), promo bar, and more — and lets the merchant tune each one without touching the theme code.
+The **Widgets** screen (*Модули*; the wiki also calls it **Modules**) is the merchant's per-theme component configurator. It lists every editable module the active theme has placed on the storefront — sliders, banners, showcases, text blocks, search bar, social icons, newsletter pop-up, contact block, map, blog and product modules, header / footer settings, promo bar — and lets the merchant tune each one without touching the theme code.
 
 Each module on the screen is a named **instance** of an underlying widget **type** (e.g., `homeText1` is an instance of `extra.text`; `bannersHomePage` is an instance of `extra.banner`). The same TYPE can appear multiple times under different names with independent settings. The instance list is **defined by the active theme** — switching themes via [[design-themes]] swaps the catalogue.
 
-This page is the navigation pivot for everything that is **cross-cutting** across all module categories — the instance model, storage layering, tabs / groups taxonomy, save / reset pipeline, cache invalidation, and plan / `editable` gating. Per-category module catalogues live on the eight sibling hubs listed below.
+This page is the pivot for what is **cross-cutting** across module categories; per-category catalogues live on the eight sibling hubs below.
 
 ## Where to find it
 
-Sidebar → **Design** → **Widgets**.
+Sidebar → **Design** (*Дизайн*) → under the **Settings** (*Настройки*) heading → **Widgets** (*Модули* in the Bulgarian admin). The route is `/admin/storefront/widgets`.
 
-The route is `/admin/storefront/widgets`. The breadcrumb reads "Settings".
+The entry shows to every staff member with the permission below, whatever the theme; with a Nitrogen storefront the screen still opens, but its modules do not reach that storefront ([[nitrogen-vs-themes]]).
 
 Sub-routes (shared across every module category):
 
@@ -95,7 +95,8 @@ The cross-cutting rules are stated in full on the aspect pages. The minimum rule
 - **Save validates against per-type restrictions; unknown fields drop silently. Reset has no undo** — see [[design-modules-cross-save-reset]].
 - **Save and Reset both regenerate the per-site cache key** — see [[design-modules-cross-cache-invalidation]].
 - **`editable: no`, missing-class, and paid widgets without plan feature are gated** — see [[design-modules-cross-gating]].
-- **The Widgets screen requires storefront-design permission** — see [[settings-staff]]. (verify)
+- **The sidebar item needs the `store` or `store.widgets` permission** — see [[settings-staff]] and [[design-menu-access-rules]].
+- **One set of module settings per store**; with the Multilang app each language is a sister store with its own modules ([[multi-language-sister-site-model]]).
 
 ## Related
 
@@ -110,5 +111,4 @@ The cross-cutting rules are stated in full on the aspect pages. The minimum rule
 
 ## Open questions
 
-- 📡 **Per-language module content.** With `multylang`, text fields accept per-language entries via the language switcher. (verify)
-- ⏸️ **Permission key.** Storefront-design permission key for this screen, to be confirmed against [[settings-staff]]. (verify)
+- None.

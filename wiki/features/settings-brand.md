@@ -7,7 +7,7 @@ aliases: ["Brand settings", "Brand", "Logos", "Favicon", "Лого", "Бранд
 tags: [settings, brand, logos, visual-identity]
 plan_gates: ["brand_removal"]
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 6
 ---
 # Brand settings
@@ -79,7 +79,7 @@ This feature is gated by these plan-features (see [[plan-gates]], [[plan-vs-feat
 
 | Mapping | Shape | What it controls |
 |---|---|---|
-| `brand_removal` | Boolean (plan-level enable) | Whether the merchant can **hide the "Powered by CloudCart" footer credit** on the storefront. The toggle that enforces this lives on [[settings-general]] (Brand box), NOT on the Brand-assets page documented here. Brand-asset uploads (logos, favicon, OG image) on this page are NOT plan-gated. See [[settings-brand-limitations]] for the full plan-gate behaviour. |
+| `brand_removal` | Boolean (plan-level enable) | Whether the merchant can **hide the "Powered by CloudCart" footer credit** on the storefront. The toggle that enforces this lives on [[settings-general]] (the Store Details box, switch "Show CloudCart information in the footer"), NOT on the Brand-assets page documented here. Brand-asset uploads (logos, favicon, OG image) on this page are NOT plan-gated. See [[settings-brand-limitations]] for the full plan-gate behaviour. |
 
 ## Related
 

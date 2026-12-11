@@ -1,10 +1,10 @@
 ---
 type: entity
 nav_path: "Entity → Site"
-aliases: ["Site", "Store", "Store instance", "Shop", "Tenant", "Storefront", "Магазин", "Сайт", "Онлайн магазин"]
+aliases: ["Site", "Store", "Store instance", "Shop", "Tenant", "Storefront", "Магазин", "Сайт", "Онлайн магазин", "Моите магазини", "My stores"]
 tags: [multistore, settings, entity, core, tenancy]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 # Site (Store)
@@ -13,11 +13,11 @@ source_count: 0
 
 A **Site** is the merchant's complete store instance on CloudCart — the single tenant record that ties together everything the merchant owns on the platform: the storefront the customer browses, the admin panel the merchant logs into, every product / customer / order / setting / theme / app installation / discount / page that belongs to the business, the active subscription [[plan|Plan]], the attached [[domain|Domains]], and the per-store identity (name, primary email, currency, language, country). The Site is the **unit of multi-tenancy** in CloudCart: every other entity in the platform either belongs to one Site (an order, a product, a customer) or is shared across Sites (a Plan definition, a country list, a payment-provider catalog). When the platform serves a storefront page or an admin panel request, the first thing the routing layer does is **resolve the request's hostname to a Site** — and from there every downstream query is scoped to that Site's data. See [[site-entity-tenancy-resolution]].
 
-Most CloudCart merchants own exactly **one Site per account** — one shop, one URL, one set of products. The platform also ships a multi-storefront capability where a single account can host multiple storefronts (each appearing as its own Site to the resolver), but for the typical merchant the Site = the account = the business. The Site is created at signup, suspended when the merchant lapses, and lives indefinitely while the merchant remains a customer — there is NO merchant-facing "delete Site" button. See [[site-entity-lifecycle]].
+A CloudCart account can own **several stores**, each its own Site with its own plan, data and domains; the owner opens them from **My stores** (**Моите магазини**) on the CloudCart account at my.cloudcart.com. Inside a store's admin, the only action that creates another store is the [[apps-multilang]] wizard's **+ Add language site**, which makes a language sister site linked to the store; an independent store is created outside the store's admin, on the CloudCart account side. Most merchants run one store, so for them the Site = the business. The Site is created at signup in a test environment ([[site-entity-test-environment]]), lives while its plan is paid, and is closed by the owner from the CloudCart Admin app or by cancelling its plan. See [[site-entity-lifecycle]].
 
 A Site is distinct from a [[domain|Domain]] (a Site can have many Domains attached), distinct from an [[account|Account]] (the merchant's billing identity that owns the Site), distinct from a [[plan|Plan]] (the catalog tier the Site is on), and distinct from a [[design|storefront / theme]] (the visual layer customers see — the Site can swap themes without losing data). The full belongs-to / has-many graph is on [[site-entity-relationships]].
 
-This page is the **hub** for the Site entity. The substantive content lives in 5 aspect pages — drill into the one that matches the question.
+This page is the **hub** for the Site entity. The substantive content lives in 6 aspect pages — drill into the one that matches the question.
 
 ## Aliases
 
@@ -30,13 +30,14 @@ This page is the **hub** for the Site entity. The substantive content lives in 5
 
 ## Key Attributes
 
-Five aspect pages own the substantive detail. This hub gives the top-level shape — drill in.
+Six aspect pages own the substantive detail. This hub gives the top-level shape — drill in.
 
 ### Sub-pages (in this cluster)
 
 - [[site-entity-identity-config]] — the immutable identifiers (Site ID, handle / `<handle>.cloudcart.net` subdomain) and the editable Site-wide identity ([[settings-general]] values: name, email, currency, language, country, timezone, unit system); the settings-cascade rule (one set of values feeds every customer-facing surface).
 - [[site-entity-tenancy-resolution]] — the multi-tenancy model; how the hostname resolves to exactly one Site per request; the Site ID as the integration anchor for Webhooks + API; the multilang sister-site pattern (one Site per language, billed independently).
-- [[site-entity-lifecycle]] — the phases (signup → active trial → active paid → suspended → reactivated → account closure); suspension causes; "suspension is reversible, deletion is not"; in-flight carts survive suspension.
+- [[site-entity-lifecycle]] — the phases (signup → free → paid → past due → expired → reactivated → closure); suspension; data and carts survive until erasure.
+- [[site-entity-test-environment]] — the test environment before Go live: owner-only orders (checkout, Fast Order, Storefront API), what it does not restrict, and what Go live deletes and keeps.
 - [[site-entity-relationships]] — the belongs-to / has-many graph (Account, Plan, Domains, Staff, every business entity, Backups); what a Site is NOT (shared / movable / cloneable from the admin); the active-Plan-drives-every-gate rule.
 - [[site-entity-maintenance-data]] — maintenance mode (merchant-controlled, distinct from suspension); the Site-scoped backup rule; no self-serve full-Site export; the fixed-at-signup CloudCart subdomain + handle-rename-is-support-only rule.
 
@@ -46,7 +47,8 @@ Five aspect pages own the substantive detail. This hub gives the top-level shape
 |--------------------|----------|
 | Who it is (name, email, currency, language, country, Site ID, handle) | [[site-entity-identity-config]] |
 | How a request becomes "this Site" + multilang | [[site-entity-tenancy-resolution]] |
-| Where it is in its life (signup → suspended → closure) | [[site-entity-lifecycle]] |
+| Where it is in its life (signup → expired → closure) | [[site-entity-lifecycle]] |
+| Test environment and Go live | [[site-entity-test-environment]] |
 | What it owns / what owns it | [[site-entity-relationships]] |
 | Maintenance, backups, data export, subdomain | [[site-entity-maintenance-data]] |
 

@@ -7,7 +7,7 @@ aliases: ["Econt countries", "Econt BG RO", "Econt Romania", "Econt weight cap",
 tags: [apps, shipping, courier, bulgaria, romania, econt, coverage, cache, currency]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -26,8 +26,8 @@ These rules are invisible — they apply automatically when the storefront calls
 ## What the merchant can do here
 
 - (Indirectly) ship to Bulgarian AND Romanian customers under one Econt integration — no second integration required.
-- (Indirectly) rely on the platform refreshing Econt's offices list once a day — no manual refresh action.
-- (Indirectly) ship Econt orders in the store's currency — the quote currency follows the store currency.
+- (Indirectly) rely on the platform syncing Econt's offices list once a day — no manual refresh action.
+- (Indirectly) ship Econt orders in the store's currency — amounts are sent in it and the price is shown in it.
 - Choose WHICH sender address is used for every order by marking exactly one address as Default in [[econt-addresses-tab]].
 
 ## Settings & fields
@@ -39,8 +39,8 @@ This page has no merchant-facing fields of its own — the rules below are platf
 | Multi-country coverage | Quote / waybill country selector | Bulgaria (`BG`) + Romania (`RO`) under one set of credentials |
 | Office weight cap | Quote API | **1000 kg**, no size limit (above → only "To address" is offered) |
 | Econtomat limit | Checkout | **20 kg**, cells 8 / 18 / 37 × 44 × 61 cm |
-| Offices / Econtomats list cache | Quote / office-picker call | **1 day** server-side |
-| Quote currency | Quote API request | Store currency (BGN / EUR / RON / etc.) |
+| Offices / Econtomats list | Background sync; office-picker search | Synced **once a day**; a search is cached up to **1 day** |
+| Quote currency | Quote API request | Sent in the store currency; Econt's price converted into it when it differs |
 | Sender address selection | Waybill generation | Merchant's Default address from [[econt-addresses-tab]] |
 
 ## Business rules
@@ -55,11 +55,11 @@ The fallback allowed countries list is `['BG', 'RO']` — the Econt integration 
 
 ### Offices / lockers list is refreshed daily
 
-The list of Econt offices and Econtomats shown at checkout (and in the office picker on the order page) is cached for **1 day** server-side. After Econt updates its registry, merchants see the new offices within 24 hours; merchants don't need to do anything to refresh it.
+The list of Econt offices and Econtomats shown at checkout (and in the office picker on the order page) is the platform's copy of Econt's registry, synced **once a day** by a platform-wide background task that runs 24 hours after its previous run (an interval, not a fixed time of day): offices Econt changed are updated, new ones added and the ones Econt no longer lists removed. A search in the picker is cached for up to 1 day. After Econt updates its registry, the change reaches the picker within about a day; merchants don't need to do anything to refresh it. How the sync works for every courier: [[shipping-provider-mech-pickup-points-stale]].
 
-### Quote currency follows the store currency
+### Quote currency
 
-The platform sends the store currency (BGN / EUR / RON / etc.) to Econt's quote API; Econt returns prices in that currency. For Bulgaria-currency stores Econt's BGN tariff applies; for EUR or RON Econt's corresponding tariff applies. The COD cap (10000 BGN) is enforced only when the store currency is BGN — non-BGN stores rely on Econt's server-side limits. See [[econt-cod-insurance]] for the COD cap detail.
+The platform sends the request in the store currency: the cash-on-delivery and declared-value amounts go in it, with its currency code, with no conversion first. Econt's reply carries its own currency code; a price quoted in a currency other than the store's is converted into the store currency at the store's exchange rate before it is shown at checkout. The COD cap (10000 BGN) is enforced only when the store currency is BGN — non-BGN stores rely on Econt's server-side limits. See [[econt-cod-insurance]] for the COD cap detail.
 
 ### Multi-warehouse sender selection — by merchant default only
 

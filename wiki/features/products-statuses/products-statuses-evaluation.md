@@ -7,7 +7,7 @@ aliases: ["Product status evaluation", "Which status applies", "Status priority"
 tags: [products, statuses, stock, customer-facing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 10
 ---
 # Product statuses — how a status is chosen
@@ -31,12 +31,12 @@ The rules below are defined on the Product statuses screen (Sidebar → Products
 
 ### Two manual status pickers on the product editor
 
-The product editor (per [[products-products]]) has TWO manual status pickers that store onto the product record:
+The product editor's Inventory card has a **Custom statuses** switch that unfolds two pickers stored on the product record ([[products-variants-matrix-editor-cards]]):
 
-- **"Status when in stock"** → `status_id`.
-- **"Status when out of stock"** → `out_of_stock_id`.
+- **"Product status in stock"** → `status_id`.
+- **"Product status out of stock"** → `out_of_stock_id`.
 
-These let the merchant override BOTH the in-stock and out-of-stock outcomes independently for that specific product, without changing the global Conditional rule list.
+These let the merchant override BOTH the in-stock and out-of-stock outcomes independently for that specific product, without changing the global Conditional rule list. The picks are made once per product and apply to every variant of it; a variant has no status setting of its own. Both pickers list every status of the store, Conditional and Non-conditional, whatever its action; a picked status applies by itself, its quantity condition is not checked.
 
 ## Business rules
 
@@ -55,12 +55,12 @@ If the variant is below minimum AND tracking is on AND continue-selling is off, 
 
 ### A sold-out variant that keeps selling never gets an out-of-stock status
 
-When the product tracks quantity, has **"Continue selling when out of stock"** (*Продължи продажбата*) on, and the variant's quantity is below its minimum selling quantity, the variant can still be ordered, so its status is taken from in-stock statuses only (since 11.11.2026):
+When the product tracks quantity, has **"Continue selling when out ot stock"** (as spelled on the product editor; *Продължи продажбата*) on, and the variant's quantity is below its minimum selling quantity, the variant can still be ordered, so its status is taken from in-stock statuses only (since 11.11.2026):
 
-1. The manual **"Status when in stock"** on the product, if one is set (as above).
+1. The manual **"Product status in stock"** on the product, if one is set (as above).
 2. Otherwise the first status whose condition is **Continue selling** (see [[products-statuses-operators-actions]]): the merchant's own label for this case, such as *"Available to order, ships in 7 days"*. It wins over every quantity rule.
-3. Otherwise the first in-stock Conditional rule that matches the quantity.
-4. Otherwise the store's default in-stock status.
+3. Otherwise the first Conditional rule with the **Show "Buy" Button** action that matches the quantity.
+4. Otherwise the first Conditional status in the list order with the **Show "Buy" Button** action, whatever its quantity condition. On a store that still has the seeded **In stock** status (*"Greater than 0"*), that status is shown although the quantity is 0. With no such status at all, the storefront shows the built-in label *In stock* (*В наличност*).
 
 A quantity rule such as *"Lower than 1 → Out of stock"*, or one that shows **Request** or **Notify me**, no longer applies to such a variant. Before this change it could win, which hid the Buy button and kept the variant from being pre-selected on the product page although it could be ordered. A merchant who wants shoppers to see that the item is sold out but still orderable creates a status with the **Continue selling** condition.
 

@@ -4,7 +4,7 @@ nav_path: "Entity → Vendor (Brand)"
 aliases: ["Vendor", "Brand", "Manufacturer", "Supplier brand", "Vendor brand", "Производител", "Бранд", "Марка", "Доставчик (бранд)"]
 tags: [entity, catalog, products, vendors, brands]
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 1
 ---
 
@@ -59,7 +59,7 @@ The Vendor is a multi-faceted record split across **four well-scoped aspects**. 
 - [[multi-language]] — vendor name, description, SEO title, and SEO description are translatable per active storefront language.
 - [[seo-handling]] — vendor pages have their own SEO metadata; URL-handle changes generate 301 redirects.
 - [[variants-model]] — vendors live at the Product level, not the Variant level (all variants of a product share the same vendor).
-- [[plan-gates]] — vendor count is NOT plan-gated, in contrast to several other catalog entities.
+- [[plan-gates]] — the number of vendors is a plan limit (`vendors`); see [[products-vendors-rules]].
 
 ## Open Questions
 

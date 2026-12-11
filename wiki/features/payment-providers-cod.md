@@ -7,7 +7,7 @@ aliases: ["Cash on delivery", "COD", "Pay on delivery", "Cash on delivery to cou
 tags: [paymentproviders, payment-providers, cod, cash, offline, bulgaria]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 # Cash on delivery
@@ -16,7 +16,7 @@ source_count: 1
 
 A configuration screen for the **Cash on delivery (COD)** payment method — the customer pays the courier in cash (or by card on the courier's POS) when the package is handed over. This is **the dominant payment method on the Bulgarian e-commerce market** and the simplest provider to enable: no API credentials, no merchant account, no test mode.
 
-COD is an **offline payment** in CloudCart terminology — no money flows through the platform during checkout. The order is created with order status `pending` (its payment record `requested`) and the merchant marks it Paid manually after receiving the cash payout from the courier (see [[orders-payment-mark-paid]], and [[orders-sync-cod]] for courier-driven automatic sync from BoxNow, Speedy, Econt, etc.).
+COD is an **offline payment** in CloudCart terminology — no money flows through the platform during checkout. The order is created with order status `pending` (its payment record `requested`) and the merchant marks it Paid manually after receiving the cash payout from the courier (see [[orders-payment-mark-paid]], and [[orders-sync-cod]] for courier-driven automatic sync from the couriers that support it, e.g. Econt and DPD Bulgaria (Speedy)).
 
 ### Aspect pages
 
@@ -31,8 +31,8 @@ Payment Providers → **Cash on delivery**. After installing from [[settings-pay
 - **Install / uninstall** COD from [[settings-payment-providers]] → "Add payment method".
 - **Toggle active** — hides COD from checkout without removing the configuration.
 - **Set a customer-facing title** (e.g., rename "Cash on delivery" → "Плати при доставка") and upload a **custom logo**.
-- **Write a long-form description** (HTML, TinyMCE) shown on the order-success page — e.g., reminding the customer to prepare exact cash.
-- **Set a discount** when COD is selected — a **+2-5 BGN COD fee** or a **-3 BGN discount** to incentivize prepaid methods.
+- **Write two descriptions** (HTML, TinyMCE): a short one shown under the COD row at checkout, and a long-form one shown on the order-success page and in the order email — e.g., reminding the customer to prepare exact cash.
+- **Set a discount** when COD is selected (flat, percent or free shipping). A COD **fee** is set separately, as a Fee row in Settings → Taxes and fees ([[settings-taxes-fees]]).
 - **Set a min order value** (`min_price`) and a **"from / to" availability window** — e.g., disable COD during holidays.
 
 ## Settings & fields
@@ -41,8 +41,9 @@ Payment Providers → **Cash on delivery**. After installing from [[settings-pay
 |-----------------|--------------|---------|--------------------|
 | **Title** | Customer-facing label at checkout (`title`). | "Cash on delivery" / locale equivalent | Free text. |
 | **Logo** | Custom image next to the title at checkout. | Stock courier-cash icon | Optional upload. |
-| **Description** | Long-form HTML shown on the order-success page. | empty | TinyMCE editor; no enforced character limit today (validation rule commented out in source). |
-| **Discount type** | Fee or discount when COD is chosen — see [[discount]]. | none | Percent (e.g., +5%, -3%) or flat (e.g., +2 BGN, -3 BGN), applied to the cart total. |
+| **Description when choosing the payment method** (*Описание при избор на метода за плащане*) | HTML shown under the COD row at checkout. | empty | TinyMCE editor. |
+| **Description** (*Описание*) | Long-form HTML shown on the order-success page and in the COD order email. | empty | TinyMCE editor; no enforced character limit today (validation rule commented out in source). |
+| **Discount type** / **Amount** | Discount when COD is chosen: flat amount, percent, or shipping (free shipping). | none | The amount must be 0 or more; it is always a discount, never a surcharge. |
 | **From / To** | Time window during which COD is offered. | always available | Outside the window, COD is hidden. |
 | **Min price** | Minimum order amount to offer COD (`min_price`). | 0 (no min) | Stored in cents. Orders below this don't see COD. |
 | **Active** | Master switch — same toggle as in [[settings-payment-providers]]. | active after install | Hides/shows COD at checkout. |
@@ -55,19 +56,20 @@ There are **no API credentials, no test mode, no webhook URL, no certificate upl
 
 COD is an **offline** payment: the order is created `pending` with its payment `requested`, with no redirect or external call, and the payment becomes `completed` on **Mark as paid** or a courier's COD sync. The customer pays shipping, and there is no refund flow. Details: [[payment-providers-cod-order-flow]].
 
-### The customer-facing description appears AFTER the order is placed
+### Where the customer reads the description
 
-The description is **NOT shown at checkout** — it shows on the order-success/thank-you page **after** the order is committed. Source label: *"The description above will be visible for your customers after every successfull placed order with those payment providers. ... If you're describing COD, here you can write to your customers that they would have to pay cash on the delivery provider."*
+The two fields reach the customer at different moments. **Description when choosing the payment method** shows in the COD row's body at checkout when the store's **Show a description of payment methods** switch is on (the default; [[checkout-step-payment]]). **Description** shows only after the order is placed, on the order-success page and in the order email. Its source label: *"The description above will be visible for your customers after every successfull placed order with those payment providers. ... If you're describing COD, here you can write to your customers that they would have to pay cash on the delivery provider."*
 
 Common Bulgarian merchant pattern: *"Моля, подгответе точната сума в брой. Куриерът ще ви предаде касов бон при доставка. Имайте предвид, че за наложен платеж се начислява такса от X лв."*
 
 ### COD fee vs COD discount
 
-The `discount` row attached to the provider (see [[discount]]) is the standard mechanism for a "COD fee" or "COD discount", shown as a separate line at checkout. A **positive flat amount** (e.g., +3 BGN) adds a "Cash on delivery fee" line — common in Bulgaria, where couriers charge merchants ~2 BGN per COD packet that merchants pass through. A **negative percent or flat** grants a discount on the cart total (less common; usually a "prepay discount" via CloudCart Pay or ePay).
+The two are set in different places and can both apply to the same order:
 
-### Bulgarian market context
+- **COD discount** — the Discount type / Amount on this provider. It becomes an order discount in the payment group, worked out on the subtotal before shipping ([[order-pipeline-recalculation-payment-method]]); the shipping type gives free shipping instead.
+- **COD fee** — a **Fee** row in **Settings → Taxes and fees** targeted at the Cash on delivery payment method, flat or percent ([[settings-taxes-fees]], [[shipping-calc-cod-surcharge]]). It shows as its own line at checkout.
 
-COD is the highest-share payment method in BG e-commerce. It is preselected by default in many themes, and the courier integrations (BoxNow, Speedy, Econt, Rapido, ACS) all support COD as a first-class shipping option. Some couriers (Speedy, Econt) also offer **"card payment at delivery"** via a POS terminal. This is STILL the same COD provider; the payment goes through the courier's POS, not CloudCart, so no separate setup is needed.
+A fee and a discount do not cancel each other out: each is its own line in the totals.
 
 ### COD can be withheld from individual buyers by the Nekorekten app
 
@@ -83,10 +85,10 @@ Configuring COD requires the `store.payment_providers` permission section (see [
 - [[settings-payment-providers]] — install/uninstall and the Active toggle.
 - [[payment-providers-cod-order-flow]] — order and payment statuses, shipping payer, no refund flow.
 - [[orders-payment-mark-paid]] — manual "Mark as paid" for COD orders.
-- [[orders-sync-cod]] — automatic "paid by recipient" sync from courier APIs (BoxNow, Speedy, Econt, etc.).
+- [[orders-sync-cod]] — automatic "paid by recipient" sync from courier APIs; the supported couriers are listed on [[orders-sync-cod-quota]].
 - [[orders-payment-manual]] — manually adding a payment row to a COD order.
-- [[apps-boxnow]] — courier integration that drives COD settlement.
-- [[discount]] — the per-provider discount mechanism (used for COD fees).
+- [[apps-boxnow]] — courier integration with cash on delivery.
+- [[discount]] — discounts in general (the COD discount is an order discount; the COD fee is a fee row).
 - [[checkout-flow]] — how COD appears in the checkout payment-method list.
 - [[apps-nekorekten]] — app that screens COD buyers against nekorekten.com and can withhold COD per buyer.
 

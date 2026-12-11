@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Payment Providers → Borica Way4 → Settings & fields"
+nav_path: "Settings → Payment methods → Borica Way4 → Settings & fields"
 route_name: apps.borica_way4.overview
 route_path: /admin/payment-providers/borica_way4
 aliases: ["Borica Merchant ID", "Borica MID", "Borica EGW_SECURITY", "Borica MAC_GENERAL", "Borica MAC_ADVANCED", "Borica currency", "Borica BGN", "Borica EUR", "Borica EGW_MERCH_BACKREF", "Borica return URL"]
 tags: [paymentproviders, payment-providers, borica-way4, settings, fields, currency]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -21,7 +21,7 @@ Once Phase 1 (CSR + certificate) is complete — see [[borica-way4-setup-csr]] �
 
 ## Where to find it
 
-Sidebar → **Payment Providers** → **Borica Way4** → **Settings** tab. Route: `/admin/payment-providers/borica_way4`. After certificate setup, the settings page renders four cards stacked vertically:
+Sidebar → **Settings** → **Payment methods** → **Borica Way4** → **Settings** tab. Route: `/admin/payment-providers/borica_way4`. After certificate setup, the settings page renders four cards stacked vertically:
 
 1. **Borica Way4 environment** — the per-environment config card.
 2. **Save customer card settings** — toggle described in [[borica-way4-save-card-wallets]].
@@ -34,7 +34,7 @@ Sidebar → **Payment Providers** → **Borica Way4** → **Settings** tab. Rout
 - **Set the Currency** for each environment (BGN or EUR).
 - **Set the Merchant ID (MID)** Borica issued alongside the terminal.
 - **Pick the security mode** (signing algorithm): `MAC_GENERAL` (newer, SHA-256) or `MAC_ADVANCED` (legacy).
-- **Configure the standard payment-method options**: Logo / Title / Description, Min / Max amount, optional Discount, Authorization mode.
+- **Configure the standard payment-method options**: Logo / Title / Description, Min / Max amount, optional Discount, Authorize payment.
 - **Copy the EGW_MERCH_BACKREF return URL** the merchant needs to give to Borica.
 - **Copy the EGW_TERM_GROUP value** (`SAVE_TOKEN` or `SALE`).
 
@@ -44,14 +44,14 @@ Sidebar → **Payment Providers** → **Borica Way4** → **Settings** tab. Rout
 |-----------------|--------------|---------|--------------------|
 | **Logo** | Provider logo override shown on storefront checkout. | Provider default | Standard logo section. |
 | **Title / Description** | Customer-facing payment method label and rich-text description. | "Pay with card" | Standard payment-provider settings fields. |
-| **Mode** radio | Switches between Test and Live environment. | Test | Cannot switch to live unless live certificates are present — see [[borica-way4-setup-csr]]. |
+| **Mode** radio | Switches between Test and Live environment. | Test | Cannot switch to live unless live certificates are present — see [[borica-way4-setup-csr]]. Independent of the store's own **Go live**: a store still in its test environment can run Borica in Live mode, and the test-environment checkout rule (only the owner's email can order) applies to Borica as to every payment method — see [[site-entity-lifecycle]]. |
 | **Amount from / to** | Order total range in which Borica appears at checkout. | Empty (any amount) | Standard payment-method gating. |
 | **Discount** | Optional fixed / percent discount on this payment method. | None | Standard. |
-| **Authorization mode** | Auto-capture (charge immediately) vs Manual capture (authorize now, capture later). | Auto-capture | Server returns *"Your plan does not support authorized payments."* if the current plan lacks the `authorize_payment` feature — see [[plan-gates]] and [[borica-way4-authorize-capture]]. |
+| **Authorize payment** | **Disabled** (charge at once), **Automatic capture** (two-step, captured when the order is shipped) or **Manual capture** (two-step, captured from the order). | Disabled | Server returns *"Your plan does not support authorized payments."* if the current plan lacks the `authorize_payment` feature — see [[plan-gates]] and [[borica-way4-authorize-capture]]. |
 | **Merchant ID (MID)** | Borica-issued merchant identifier passed in every transaction. | Empty | If empty, the platform's Site ID is used as fallback. |
 | **EGW_SECURITY** dropdown | Signature algorithm: `MAC_GENERAL` (SHA-256, newer) or `MAC_ADVANCED` (older). | `MAC_ADVANCED` | Must match the terminal's provisioning at Borica. No auto-detection. |
-| **Currency** (test) | Either BGN or EUR for the test terminal. | `site('currency')` (typically BGN) | Each terminal is provisioned for one currency at Borica. |
-| **Currency** (live) | Either BGN or EUR for the live terminal. | `site('currency')` (typically BGN) | Each terminal is provisioned for one currency at Borica. |
+| **Currency** (test) | Either BGN or EUR for the test terminal. | The store's currency | Each terminal is provisioned for one currency at Borica. |
+| **Currency** (live) | Either BGN or EUR for the live terminal. | The store's currency | Each terminal is provisioned for one currency at Borica. |
 | **Save Customer Card** switch | Enables MERCH_TOKEN_ID tokenisation — see [[borica-way4-save-card-wallets]]. | `no` | `yes` / `no` only. |
 | **Enable Google Pay / Apple Pay** switch | Adds wallet buttons on checkout — see [[borica-way4-save-card-wallets]]. | `0` (off) | `1` / `0`. Wallets must also be enabled by Borica on the terminal. |
 | **EGW_MERCH_BACKREF URL** display | The return URL the merchant copy-pastes into Borica's terminal configuration. | `<cc_payments_domain>/return/provider/borica_way4` | Read-only. |

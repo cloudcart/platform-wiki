@@ -7,7 +7,7 @@ aliases: ["Add order wizard", "Manual order wizard", "Add order panel layout", "
 tags: [orders, manual, smarty, draft, wizard]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -45,7 +45,7 @@ The draft flag is **not** cleared for every manual order. Clicking **Create orde
 | Payment provider on the order | What clicking **Create order** does |
 |---|---|
 | **Offline** (cash on delivery, bank transfer, cash on pickup…) | The **draft flag is cleared** — the order becomes a real order. Customer notifications are switched on, the new-order confirmation email is sent, and the full order-created pipeline fires (stock, webhooks, apps). |
-| **Online** (card gateway, BNPL, wallet…) | The order **stays a draft**. No order-created pipeline, no confirmation email. If the merchant ticked *notify customer*, the platform emails the customer a **checkout link** so they can pay; the order leaves draft only once that payment (or a later status change) lands. |
+| **Online** (card gateway, BNPL…) | The order **stays a draft**. No order-created pipeline, no confirmation email. If the merchant ticked *notify customer*, the platform emails the customer a **checkout link** so they can pay; the order leaves draft only once that payment (or a later status change) lands. |
 
 This is the mechanism behind the frequent *"I created the order but it's still showing as a draft"* report: the order is waiting on the customer's online payment. To force it, the merchant can pay it manually — **Mark as paid** on the Payment row ([[orders-payment-mark-paid]]) — or change its status, which also clears the draft flag (see [[orders-details-known-issues]]).
 
@@ -66,6 +66,7 @@ The wizard itself has no settings. Step-1 required fields are documented on [[or
 - **The merchant cannot skip step 1.** Products, payment, and shipping cannot be configured on the slide-in panel — they always go through step 2 on [[orders-details]].
 - **The draft is created at the end of step 1, not at the end of step 2.** The draft flag is set on the step-1 save; **Create order** in step 2 removes it **only for offline payment providers**. So a half-finished manual order in step 2 is already a draft visible in [[orders]] (filtered by "Created by admin") — and an online-payment order stays a draft even after **Create order**. See [[orders-add-draft-state]].
 - **Wallet top-ups and gift cards cannot be added** to an order by hand. See [[wallet-gift-instrument-checkout]].
+- **The customer's Virtual Wallet balance cannot pay a manual order**: the panel has no wallet amount, and the checkout-link page the customer pays on has no **Pay with wallet** box. The wallet is spent only at the storefront cart checkout ([[virtual-wallet-checkout]]).
 - **`preview=true` is not a separate route** — it's a query-string flag on [[orders-details]] that flips the page into draft-edit mode.
 
 ## Related

@@ -7,7 +7,7 @@ aliases: ["Main SEO settings", "SEO settings", "SEO", "Marketing SEO", "Глав
 tags: [marketing, seo, sitemap, robots, canonical, rss, sharing]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 15
 ---
 # Main SEO settings
@@ -18,14 +18,14 @@ The Main SEO screen is where the merchant controls the storefront-wide search-en
 
 This is a **hub page**. The screen is laid out as seven self-contained cards, and each card has its own deep-dive page (see [[marketing-seo-canonical]], [[marketing-seo-deindex]], [[marketing-seo-meta-title]], [[marketing-seo-sitemap]], [[marketing-seo-robots]], [[marketing-seo-sharing]], [[marketing-seo-rss]]). The page-level mechanics that span every card — layout, the per-card save model, the full field reference, the save endpoints, and the trial-store crawl block — are split into the `marketing-seo-overview-*` aspects listed below.
 
-This page does NOT contain per-page meta titles/descriptions for specific sections like Home / Products / Blog — those live on [[marketing-seo-meta]]. It also doesn't contain per-URL 301 redirects — those live on [[marketing-seo-301-redirects]]. For AI-generated content variations of product / category descriptions, see [[apps-seo-spinner]] (a separate paid app).
+This page does NOT contain per-page meta titles/descriptions for specific sections like Home / Products / Blog — those live on [[marketing-seo-meta]]. It also doesn't contain per-URL 301 redirects — those live on [[marketing-seo-301-redirects]]. For template-based variations of product meta titles and descriptions (written by the merchant with spin syntax, no AI), see [[apps-seo-spinner]] (a separate paid app).
 
 ## Sub-pages (in this cluster)
 
 Page-level aspects (cross-cutting, NOT per-card) — drill into the one that matches the question:
 
 - [[marketing-seo-overview-layout]] — where to find the screen, the seven-card layout, and what the merchant can / cannot do here.
-- [[marketing-seo-overview-card-save]] — the independent per-card Save / Revert model, dirty detection, the Robots confirm modal, and the Canonical instant-save exception.
+- [[marketing-seo-overview-card-save]] — the independent per-card Cancel / Save model, dirty detection, the Robots confirm modal, and the Canonical instant-save exception.
 - [[marketing-seo-overview-settings-map]] — the complete field-by-field reference table (every control, default, and validation rule) across all seven cards.
 - [[marketing-seo-overview-save-endpoints]] — the per-card save routes, the single on-mount load, and the one card that posts to the legacy route.
 - [[marketing-seo-overview-trial-block]] — why trial / expired / development / demo stores are forced to `Disallow: /` (or noindex meta) regardless of what the merchant types.
@@ -93,7 +93,7 @@ Card-specific business rules (how canonical actually renders, how the noindex th
 - [[marketing-seo-llms]] — Llms.txt card.
 - [[marketing-seo-meta]] — per-section meta titles & descriptions.
 - [[marketing-seo-301-redirects]] — per-URL 301 redirects manager.
-- [[apps-seo-spinner]] — AI content-variation generator for descriptions + meta.
+- [[apps-seo-spinner]] — template-based (spin-syntax) generator of meta title and description variations.
 - [[apps-domain-redirect]] — country-based routing between the merchant's own stores (302; not a forwarder to an external domain).
 - [[product]] — per-product meta-tag overrides.
 - [[category]] — per-category meta-tag overrides.

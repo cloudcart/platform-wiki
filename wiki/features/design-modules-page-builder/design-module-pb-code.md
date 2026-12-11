@@ -3,11 +3,11 @@ type: feature
 nav_path: "Design → Static pages → Dynamic page → Page-builder modules → Code"
 route_name: admin.pages.builder
 route_path: /admin/marketing/pages/builder/{page_id?}
-aliases: ["Code module", "Raw HTML block", "JS embed block", "Модул HTML", "Модул код"]
+aliases: ["Add Code Snippets", "Добави код", "Code module", "Raw HTML block", "JS embed block", "Модул HTML", "Модул код"]
 tags: [design, modules, page-builder, code, embed, marketing]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -23,7 +23,7 @@ This module is also documented at the utility level in [[design-modules-utility-
 
 ## Where to find it
 
-Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** → pick **Code** from the block picker.
+Open a Dynamic page in [[marketing-landing-pages]] → in a column click **+ Add new widget** (*+ Добави нов модул*) → pick **Add Code Snippets** (*Добави код*) from the block picker.
 
 ## What the merchant can do here
 
@@ -43,23 +43,21 @@ Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** →
 | `enabled` | toggle | `bool` | `true` | Master on/off. |
 | `code` | textarea (rows: 6) | char:1-3,000,000 | `''` | Raw HTML / JS body. Accepts up to 3 million characters. |
 
-### Save / Reset / Cancel
+### Saving the block
 
-Page-builder side panel — see [[marketing-landing-pages]].
+The block's settings open in a modal with **Откажи** (*Cancel*) and **Запази** (*Submit*). **Запази** puts the change on the canvas, which is auto-saved as a draft until **Публикувай** — see [[landing-pages-builder-rules]].
 
 ## Business rules
 
-### Output runs through text-variable replacement
+### One text token: `{add-to-cart:<product ID>}`
 
-Before render, the module pipes the snippet through `replaceTextVariables` — the same template-variable substitution used on `extra.text` content. So a merchant can write `{customer_name}` or `{store_name}` inside the snippet and the platform substitutes the current customer / store name at render time. (verify exact list of available variables)
+Before render, the snippet goes through the same token replacement as the Text module. It knows one token: `{add-to-cart:<product ID>}`, replaced by that product's **Add to cart** button (*Out of stock* when its quantity is 0, a quick-view button when the product needs a choice first). There are no order, customer or store tokens. Any other text in braces, such as the braces of a JSON-LD block, is left exactly as typed.
 
-### `nofilter` render — no escaping
+### Written into the page as typed
 
-The storefront template renders the snippet with the Smarty `nofilter` modifier — meaning the HTML is injected verbatim, no escaping, no sanitisation. The merchant is responsible for sane HTML / JS.
+On the published page, and on the builder's **Прегледай** (*Preview*) link, the snippet is written into the page's own HTML exactly as typed, inside the block's column: no frame, no escaping, no sanitisation. Its scripts run on the page itself and can read and change the whole page, and markup in it (for example a `<script type="application/ld+json">` block) is part of the page's HTML. A broken snippet can therefore break the page around it.
 
-### Use a sandboxed iframe for untrusted code
-
-The module does NOT wrap the snippet in an iframe sandbox. If the merchant pastes JavaScript that they don't fully control (e.g., a vendor pixel that mutates the DOM aggressively), it runs in the parent page's context with full DOM access. For dangerous third-party code, the merchant should manually wrap it in `<iframe srcdoc="...">` to sandbox it.
+Only the builder's editing canvas shows the block inside a frame (`<iframe srcdoc>`), so a script that works on the page may look different, or do nothing, on the canvas. See also [[design-module-code]].
 
 ### Global vs. per-page injection
 
@@ -78,5 +76,4 @@ Google Analytics, Facebook Pixel, GTM container, and similar tracking tags need 
 
 ## Open questions
 
-- 📡 **Variable substitution catalogue.** Exact list of `{variable}` tokens the snippet can use (`replaceTextVariables` map). (verify against the helper)
-- 📡 **CSP behaviour.** Some merchants may have a stricter Content-Security-Policy — confirm whether inline `<script>` injected via this block is allowed. (verify per merchant)
+None.

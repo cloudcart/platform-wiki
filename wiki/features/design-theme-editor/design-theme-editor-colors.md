@@ -7,7 +7,7 @@ aliases: ["Theme colours", "Theme colors", "Colour picker", "Colour palette", "B
 tags: [design, theme, customization, colors, palette]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -23,7 +23,7 @@ The **Colours** sub-tab is where the merchant changes every named colour the act
 
 `/admin/builder?colors` — the deep-link auto-opens the Colours sub-tab.
 
-Otherwise: open `/admin/builder` (sidebar → **Design** → **Colors and typography**) and the Colours sub-tab is the default.
+Otherwise: open `/admin/builder` (sidebar → **Design** → **Colors and Fonts**) and the Colours sub-tab is the default.
 
 The sub-tab link is rendered whenever the active theme exposes any variable of `type: color` (effectively always — every CloudCart theme ships a colour palette).
 
@@ -33,8 +33,8 @@ The sub-tab link is rendered whenever the active theme exposes any variable of `
 - **Click any colour swatch** to open the inline colour picker — a Bootstrap colour picker with hex input, RGB input, and a slider (hue + saturation + brightness).
 - **Type a hex code directly** (e.g., `#1A8B3F`) into the input next to the swatch.
 - **See human-readable variable names** translated into the admin's language (e.g., "Background", "Text", "Title", "Button", "Border", "Active link" — and their Bulgarian equivalents "Фон", "Текст", "Заглавие", "Бутон", "Граница", "Активен линк").
-- **Save the palette** via the bottom-right **Save theme** button — full mechanics in [[design-theme-editor-save-reset]].
-- **Reset the palette** (along with all typography and image customisations — Reset is global, not per-tab) via the **Reset theme** button.
+- **Save the palette** via the bottom-right **Save theme** button (*Запази*) — full mechanics in [[design-theme-editor-save-reset]].
+- **Reset the palette** (along with all typography and image customisations — Reset is global, not per-tab) via the **Reset theme** button (*Възобнови*; confirmation *"Сигурни ли сте, че искате да възобновите настройките на дизайна?"*).
 - **NOT save just one colour** — every save submits all variables of all types; partial-tab saves do not exist.
 - **NOT preview a colour without saving** — the live-preview iframe shows the LIVE storefront, not a draft; the new colour appears only after Save recompiles the storefront CSS. See [[design-theme-editor-css-compile]].
 
@@ -94,6 +94,10 @@ In theory — in practice every shipped CloudCart theme declares at least one co
 ### Colour values are not language-specific
 
 The `value` of a colour variable is one string regardless of storefront language. The variable LABEL is translated to the admin's language; the VALUE is not. See [[design-theme-editor-variables]].
+
+### Which element a variable paints is set by the theme
+
+Each theme's stylesheet decides which elements a variable colours, so the same kind of button can take a different group in different themes (on Motivation the product page's buy button takes **Secondary → Primary buttons**, card buttons take **Buttons → Primary**). The per-element mapping of Motivation is on [[design-theme-editor-motivation]]. The shared checkout stylesheet, loaded alongside the theme, uses no Theme Editor variables, so its buttons are not recoloured from here; [[design-custom-assets]] can override them.
 
 ### Picker is Bootstrap colour picker
 

@@ -5,7 +5,7 @@ aliases: ["Stock decrement trigger", "When is stock restored", "Bulk cancel pend
 tags: [orders, statuses, side-effects, stock, discounts, webhooks, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -19,7 +19,7 @@ Three parts of the cascade that merchants most often misread: the actual rule th
 
 ## Scope
 
-Covered: the stock rule and its common consequences; the two discount-uses recount paths; `order.created` / `order.updated` / `order.deleted`.
+Covered: the stock rule and its common consequences; the two discount-uses recount paths; `order.created` / `order.updated`.
 
 Not covered here: the cascade order itself and custom-status participation — see [[order-status-side-effects]]; the extra rules of the negative statuses — see [[order-status-negative-semantics]].
 
@@ -49,13 +49,12 @@ The discount's `uses` figure is **recounted**, not incremented: the platform re-
 
 ### Webhook events — the full set
 
-Three platform-wide order webhook events are emitted ([[settings-hooks]]):
+Two order webhook events are emitted ([[settings-hooks]]); `order.deleted` is not in the event list, and orders are archived, not deleted:
 
 | Event | When |
 |-------|------|
 | `order.created` | First persist of a new order (after draft confirmation if applicable — see [[order-status-auto-transitions]]). |
 | `order.updated` | Any subsequent edit — status change, address edit, payment confirmation, line-item change, archive toggle, etc. **A status transition emits exactly one `order.updated`** — including one that auto-promotes to `completed`, because the promotion happens before the event fires. |
-| `order.deleted` | Permanent delete (NOT fired on archive). |
 
 The payload carries the status CODE (`pending`, `paid`, etc.) regardless of label customisations — integrations sync on stable codes. `order.created` carries a **24-hour idempotency guard**, so a retried or re-dispatched creation cannot deliver it twice for the same order.
 

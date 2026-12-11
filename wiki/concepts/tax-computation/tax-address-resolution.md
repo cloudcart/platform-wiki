@@ -5,7 +5,7 @@ aliases: ["Tax address resolution", "Billing vs shipping address", "invoicing_ad
 tags: [taxes, vat, finance, address, snapshot, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -54,7 +54,7 @@ This guarantees that a re-computation of an existing order's tax (e.g., when an 
 - **Billing-first vs shipping-first** — the merchant picks one as the default, but both stores fall back gracefully.
 - **Per-order address-priority snapshot vs store-wide setting** — existing orders use their captured priority; new orders use the current store-wide setting.
 - **Address-priority snapshot vs rates snapshot** — two distinct freezings, both protect historical accuracy. See [[tax-order-snapshot]] for the rates side.
-- **Tax engine vs shipping engine** — both use the same `invoicing_address` priority, but the [[shipping-calculation]] engine sees the FULL geo-zone rule set (city, polygon, post-code) while [[tax-rate-selection]] only sees country rules.
+- **Tax engine vs shipping engine** — only the tax side follows `invoicing_address`. The [[shipping-calculation]] engine matches a method's zone against the shipping address (else the billing address), whatever the setting ([[shipping-calc-geo-gating]]).
 
 ## Worked example — fallback in action
 

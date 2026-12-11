@@ -7,7 +7,7 @@ aliases: ["Product Catalog Settings module", "Filters module", "filters module",
 tags: [design, modules, products, catalog, filters]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -17,13 +17,13 @@ source_count: 5
 
 ## Purpose
 
-The **Product Catalog Settings** card (*Настройки на продуктов каталог*, instance `filters`, type `product.filters`) sets every product-listing page of the storefront: category, search, vendor, smart-collection and wishlist pages. It controls per-page count, products per row, sorting ([[design-module-product-filters-sorting]]), the filter sidebar ([[design-module-product-filters-sidebar]]), price ranges, card visuals and out-of-stock handling. There is no per-page override.
+The **Product Catalog Settings** card (*Настройки на продуктов каталог*, instance `filters`, type `product.filters`) sets every product-listing page of the storefront: category, search, vendor, smart-collection and wishlist pages. It controls per-page count, products per row, sorting ([[design-module-product-filters-sorting]]; its default sort is not applied to search results, which follow relevance — [[search]]), the filter sidebar ([[design-module-product-filters-sidebar]]), price ranges, card visuals and out-of-stock handling ([[design-module-product-filters-out-of-stock]]). There is no per-page override.
 
 ## Where to find it
 
 Sidebar → **Design** → **Modules** → **Products** tab → card labelled **"Product Catalog Settings"** (instance `filters`, type `product.filters`). Edit-panel URL: `/admin/storefront/widgets/filters`.
 
-It drives the layout and filter sidebar of every product-listing page: `/category/...`, `/vendor/...`, `/search`, `/collection/...`, `/wishlist`.
+It drives the layout and filter sidebar of every product-listing page: `/category/...`, `/vendor/...`, `/search`, `/selection/...` (smart collections), `/wishlist`.
 
 ## What the merchant can do here
 
@@ -32,33 +32,33 @@ It drives the layout and filter sidebar of every product-listing page: `/categor
 - Choose the filter blocks — [[design-module-product-filters-sidebar]]. Define price ranges, or the slider step in slider mode.
 - Toggle card elements (wishlist, compare, buy, price, quick view, badges) and out-of-stock handling; on new themes, the card template and its extras.
 
-The merchant **cannot** override settings for one specific listing page — the same settings apply to all listings; per-page customisation needs a Dynamic page, see [[marketing-landing-pages]].
+The same settings apply to all listings; a page of its own needs a Dynamic page ([[marketing-landing-pages]]).
 
 ## Settings & fields
 
 | Setting key | Default | Allowed values / range | Notes |
 |---|---|---|---|
-| `per_row` | `3` | 1-5 | Products per row on desktop |
-| `per_row_mobile` | `1` | 1-2 | Products per row on mobile |
+| `per_row` | `3` | 1-5 | **Products per row** (*Продукти на ред*), desktop |
+| `per_row_mobile` | `1` | 1-2 | **Products per row for mobile** (*Продукти на ред за мобилна версия*), screens narrower than 480 px |
 | `per_page` | `15` | int 2-100 | Default; must be present in `per_page_options` |
 | `per_page_options` | `[15, 30, 50]` | 2-10 entries, each 2-100 | Per-page picker options |
 | `order_by` | `id` | one of the ticked `order_by_options` | Default sort — [[design-module-product-filters-sorting]] |
-| `order_by_options` | all six | the six admin options (`orders` / `views` are accepted but not offered) | Sort options shown to the customer |
+| `order_by_options` | all six | the six admin options | Sort options shown to the customer |
 | `order_direction` | `asc` | `asc`, `desc` | Default direction |
 | `products_price_ranges` | `[]` | 1-2 rows of `{from,to}` (verify) | Price-range chips (when NOT in slider mode) |
 | `price_range_step` | — | positive int | Slider step (only with `mode: range_slider`) |
-| `hide_sale` | `false` | on / off | Hide the SALE badge on cards |
-| `hide_featured` | `false` | on / off | Hide the FEATURED badge on cards |
+| `hide_sale` | `false` | on / off | Hide the SALE badge |
+| `hide_featured` | `false` | on / off | Hide the FEATURED badge |
 | `filters_options` | theme's list | 0-20 filter keys | Filter blocks in the sidebar — [[design-module-product-filters-sidebar]] |
 | `listing_show_compare` | `true` | on / off | Compare icon on the card |
 | `listing_show_wishlist` | `true` | on / off | Wishlist heart icon on the card |
-| `listing_show_buy` | `true` | on / off | Buy button on the card |
-| `listing_show_price` | `true` | on / off | Price on the card |
-| `show_quick_view` | `true` | on / off | Quick-view link on hover |
-| `enable_category_properties` | `false` | on / off | Enable category-property facets |
-| `category_properties_limit` | `3` | 0-100000 | Max category-property facets shown |
+| `listing_show_buy` | `true` | on / off | **Show "Add to cart" button** (BG: *Показване на бутон "Купи"*), [[products-list-card-buttons]] |
+| `listing_show_price` | `true` | on / off | Card price |
+| `show_quick_view` | `true` | on / off | **Show "Quick view" button** (BG: *Показване на "Бърз преглед"*) |
+| `enable_category_properties` | `false` | on / off | **Показване на характеристики по категории**: characteristics on product cards |
+| `category_properties_limit` | `3` | 0-100000 | **Брой характеристики по категории** (hidden field) |
 | `show_short_description` | `false` | on / off | Short description on the card |
-| `show_out_of_stock_products` | `false` | on / off | Include out-of-stock products in the listing |
+| `show_out_of_stock_products` | see Business rules | on / off | Include products that cannot be bought |
 | `mark_out_of_stock_products` | `false` | on / off | Show OUT-OF-STOCK badge (when above is on) |
 | `order_latest_out_of_stock` | `false` | on / off | Push out-of-stock products to the END |
 | `list` | `lists/list-one.tpl` | theme-defined | **Позиция на филтрите**: Ляво / Отгоре / Дясно |
@@ -77,15 +77,15 @@ Save / Reset messages are the shared module ones ([[design-modules-products]]). 
 
 ### Which fields appear depends on the theme
 
-The core fields (everything except the rows below) render on every theme with a listing page. These render **only on new themes**: `list`, `list_class`, `list_horizontal_size`, `second_image_show`, `manufacturer_logo_show`, `color_product_variants`, `variants`, `filters_sort_numbers`, `show_facet_counts`. The category-property facet (`enable_category_properties`, `category_properties_limit`) renders only when the theme also ships a `categoryProperties` system module — see [[design-modules-utility-system]]. `price_range_step` appears only with `mode: range_slider` (see Business rules).
+The core fields (everything except the rows below) render on every theme with a listing page. These render **only on new themes**: `per_row_mobile`, `list`, `list_class`, `list_horizontal_size`, `second_image_show`, `manufacturer_logo_show`, `color_product_variants`, `variants`, `filters_sort_numbers`, `show_facet_counts`. `enable_category_properties` shows only on themes whose listing loads characteristics with the products; built-in themes do not print them on cards, and the sidebar facets do not depend on it ([[design-module-product-filters-sidebar]]). `price_range_step` appears only with `mode: range_slider` (see Business rules).
 
-Themes confirmed to ship the new-theme settings: a theme that ships it, another custom theme, `themex`, `echappe` (verify per-store). Older themes (e.g., `delicious`, `happydreams`) expose only the core fields.
+The new themes are Knowledge Freedom, Jobs and the Motivation family; all other themes (Zora, Themex, Echappe, Amber and the rest) expose only the core fields. On the new themes the mobile count applies below 480 px screen width; wider screens use the theme's own responsive columns up to the desktop count.
 
 ## Business rules
 
 ### `per_page` must be inside `per_page_options`
 
-The default `per_page` must be one of the values in `per_page_options`. If the merchant replaces the options with `9`, `18`, `36` but `per_page` is still `15`, the next save requires updating `per_page` to an allowed value.
+The default `per_page` must be one of the values in `per_page_options`; replacing the options with `9`, `18`, `36` while `per_page` is `15` makes the save ask for an allowed value.
 
 ### Price ranges OR slider step — never both
 
@@ -93,31 +93,22 @@ When the theme sets `"mode": "range_slider"` for the `filters` instance, the for
 
 ### Save and Reset
 
-Both renew the module cache; guests see the change within 20 minutes ([[storefront-arch-caching-invalidation]]). Reset re-publishes the defaults for all listings.
+Guests see the change within 20 minutes ([[storefront-arch-caching-invalidation]]). Reset re-publishes the defaults.
 
-### Out-of-stock layering
+### Out-of-stock handling
 
-The three switches (Bulgarian admin: **Покажи продукти без наличност**, **Покажи маркирай продукти без наличност**, **Покажи продуктите без наличност в края на листинга**) apply to every listing, `/products` included:
-
-- `show_out_of_stock_products` OFF drops products that cannot be bought (no stock, no overselling); ON keeps them.
-- `mark_out_of_stock_products` adds a red ribbon (storefront label, default "Няма наличност" / "Out of stock") and fades the card, where the theme shows labels on cards. A product with variants gets it when none of its variants can be bought; a product without variants only when its resolved stock status is of the out-of-stock type ([[products-statuses]]), so one whose status is, say, "Show as request" gets none. Bundles never get it.
-- `order_latest_out_of_stock` puts them after all others, whatever the sort.
-
-The hiding and the push-to-end are done by the indexed listing engine; a store on the basic database engine lists sold-out products in their normal place ([[apps-listing-engine]]; verify a store's engine). On a store that never saved this card, the first switch shows as on while the engine treats it as off; saving stores what is shown. (verify) Stock reaching 0 never redirects or deactivates a product — see [[product-visibility]].
+The three out-of-stock switches (hide, mark, push to the end), what counts as "cannot be bought", and the switch's state on a store that never saved this card: [[design-module-product-filters-out-of-stock]].
 
 ## Related
 
 - [[design-modules-products]] — hub.
-- [[design-module-product-filters-sorting]] / [[design-module-product-filters-sidebar]] — sorting; the filter sidebar.
-- [[design-modules]] — parent module editor.
+- [[design-module-product-filters-sorting]] / [[design-module-product-filters-sidebar]] / [[design-module-product-filters-out-of-stock]] — sorting; the filter sidebar; out-of-stock handling.
 - [[design-themes]] — theme controls which fields render here.
 - [[products-products]] — products that flow into the listings.
 - [[products-categories]] — category pages this drives.
 - [[products-smart-collections]] — smart-collection pages this drives.
 - [[marketing-landing-pages]] — Dynamic pages for per-page overrides.
-- [[design-modules-utility-system]] — `categoryProperties` module that pairs with `enable_category_properties`.
 
 ## Open questions
 
 - 📡 **`color_product_variants` source.** The select pulls from colour-flagged parameter values — confirm the exact list on a real store.
-- 📡 **`category_properties_limit` with deep trees.** The limit applies to the flat list — exact behaviour with grouped/nested properties needs verification on a real store.

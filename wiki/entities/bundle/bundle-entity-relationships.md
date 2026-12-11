@@ -4,7 +4,7 @@ nav_path: "Entity → Bundle → Relationships"
 aliases: ["Bundle relationships", "Bundle associations", "Bundle and constituents", "Bundle cart item type", "Bundle is a product"]
 tags: [entity, catalog, products, bundles, relationships]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -27,11 +27,11 @@ How a Bundle connects to the rest of the catalogue: which entities it owns, whic
 A Bundle:
 
 - **Has many** constituent [[product|Products]] via a pivot table — multi-select with per-item quantity, plus rich per-item overrides (catalogued in [[bundle-entity-component-overrides]]).
-- **Is itself a** [[product|Product]] — the parent record has `type = 'bundle'`. It carries its own image, price, description, SEO, category assignments, vendor, tags, custom fields.
-- **Belongs to** zero-or-more [[category|Categories]] — same category model as regular products. Bundles can be browsed under category pages.
+- **Is itself a** [[product|Product]] — the parent record has `type = 'bundle'`. It carries its own image, price, description, SEO, category, vendor, tags, custom fields.
+- **Belongs to** zero or one [[category|Category]] — the category is optional for a Bundle; a categorised Bundle is listed on that category's page.
 - **Has many** [[file-asset|File Assets]] — main image plus optional gallery images.
 - **Belongs to** one Bundles-app installation (the app must be installed for Bundles to exist; uninstalling does NOT auto-delete existing Bundles but hides the admin screens — see [[bundle-entity-app-and-storefront]]).
-- **References** [[variant|Variants]] indirectly — when a constituent product has variants, the Bundle's pivot row specifies which variant (or accepts any). Stock derivation uses the specific variant's quantity.
+- **References** [[variant|Variants]] indirectly — a component row stores the constituent product only, never a Variant. When a constituent has variants, the shopper picks the Variant on the Bundle page; the merchant cannot pin one. Bundle stock follows the constituents' Variants ([[inventory-bundle-stock]]).
 - **Appears in** [[cart|Carts]] as a special Bundle cart-item type — a single cart line that internally holds references to all constituent products, NOT as N separate cart lines.
 - **Appears in** [[order|Orders]] as one parent order line with a snapshot of the constituent breakdown; [[orders-ordered-products]] expands that breakdown for the admin.
 
@@ -82,9 +82,9 @@ A Bundle does NOT have first-class relationships to:
 
 - [[bundle]] — hub.
 - [[product]] — Bundle inherits Product's schema and relationships.
-- [[variant]] — constituents with Variants are referenced indirectly via the pivot.
+- [[variant]] — the shopper picks a constituent's Variant; the component row stores the product only.
 - [[file-asset]] — Bundle gallery files.
-- [[category]] — Bundle categorisation.
+- [[category]] — a Bundle's one optional category.
 - [[cart]] — Bundle cart-item type.
 - [[order]] / [[orders-ordered-products]] — Bundle order line + constituent breakdown.
 - [[bundle-entity-component-overrides]] — per-row override columns that drive cart / order visibility.

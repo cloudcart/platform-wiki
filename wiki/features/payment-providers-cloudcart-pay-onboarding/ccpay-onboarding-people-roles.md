@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay representative", "Beneficial owners CloudCart Pay", "UB
 tags: [paymentproviders, payment-providers, cloudcart-pay, onboarding, kyb, ubo]
 plan_gates: []
 created: 2026-10-06
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -72,7 +72,7 @@ If the review expects people who are missing, steps 4 and 7 show *"Some people a
 
 ### Confirmation before the first submission
 
-The Representative step and the Documents step both say that every manager and every owner holding 25% or more must be added, with their documents. Before the first submission, a checkbox asks: *"I confirm that I have added every manager and every owner holding 25% or more of the company."* (Потвърждавам, че съм добавил всички управители и всички собственици с дял 25% или повече от фирмата.) Unticked, **Continue** shows *"Confirm that every manager and every owner holding 25% or more of the company has been added."* (Потвърдете, че всички управители и всички собственици с дял 25% или повече от фирмата са добавени.) Later visits are not blocked by it.
+The Representative step and the Documents step both say that every manager and every owner holding 25% or more must be added, with their documents. Before the first submission, a checkbox asks: *"I confirm that I have added every manager and every owner holding 25% or more of the company."* (Потвърждавам, че съм добавил всички управители и всички собственици с дял 25% или повече от фирмата.) Unticked, **Continue** shows *"Confirm that every manager and every owner holding 25% or more of the company has been added."* (Потвърдете, че всички управители и всички собственици с дял 25% или повече от фирмата са добавени.) Later visits are not blocked by it. An owner at exactly 25% is included: the Documents step's heading still says *"more than 25%"*, but the people it asks documents for are those added here, by the 25%-or-more rule.
 
 ### People can be added and edited, not removed
 

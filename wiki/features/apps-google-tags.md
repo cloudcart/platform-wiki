@@ -7,16 +7,16 @@ aliases: ["Google Tags", "Google Tag Manager", "GTM", "Tag Manager", "Гугъл
 tags: [apps, google, tag-manager, tracking]
 plan_gates: ["google_tags"]
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 # Google Tag Manager (GTM)
 
 ## Purpose
 
-**Google Tag Manager** integration — injects a GTM container into the storefront so the merchant can manage ALL tracking scripts (Google Ads, Facebook Pixel, TikTok Pixel, Hotjar, custom JavaScript, etc.) through the GTM UI WITHOUT touching CloudCart's storefront theme. The benefit: marketers add / remove / change tags via GTM's web interface; developers aren't needed.
+**Google Tag Manager** integration — injects a GTM container into the storefront so the merchant manages tracking scripts (Google Ads, Facebook Pixel, TikTok Pixel, Hotjar, custom JavaScript, etc.) in GTM's web interface, without touching the storefront theme.
 
-Pairs well with [[apps-google-analytics]] (GA emit) and [[apps-google-dynamic]] (dynamic remarketing tags).
+Pairs with [[apps-google-analytics]] and [[apps-google-dynamic]] (remarketing tags).
 
 ## Where to find it
 
@@ -37,7 +37,7 @@ Sidebar → Apps → install → **Google Tag Manager**. See [[apps-google-tags-
 The Manager exposes:
 - the configured check — credential / container-ID validity check.
 
-The integration injects the standard GTM snippet (head + body initialization) on every storefront page.
+On every storefront page the shared apps file loads the container asynchronously (`gtm.js`, once the Performance cookie group is accepted — see Business rules), and the page body starts with the standard GTM `<noscript>` iframe.
 
 ## Business rules
 
@@ -73,6 +73,7 @@ Behaviour: lower plans cannot install the app. Existing installs continue workin
 
 ## Related
 
+- [[apps-google-analytics-with-gtm]] — page views, running GA with Tag Manager (double counting), consent parameters, Enable/Disable.
 - [[apps]] — App Store.
 - [[apps-google-tags-settings]] — settings sub-page.
 - [[apps-google-analytics]] — analytics measurement (often paired with GTM).
@@ -107,7 +108,7 @@ Each storefront page emits ONE primary push on load: `dataLayer.push({cc_page_da
 
 ### Preview mode works because injection is plain HTML
 
-The integration adds the standard GTM `<script>` to `<head>` and `<noscript>` to `<body>` using the merchant's container ID. GTM's Preview Mode operates by appending a query parameter to the page URL and reading container state — this works normally on a CloudCart storefront because no special wrapper interferes with GTM's standard bootstrap. There is no CloudCart-specific Preview Mode setting; the merchant uses GTM's UI directly.
+The container loads through GTM's own `gtm.js` with the merchant's container ID, and the `<noscript>` iframe sits at the start of `<body>`. GTM's Preview Mode operates by appending a query parameter to the page URL and reading container state — this works normally on a CloudCart storefront because no special wrapper interferes with GTM's standard bootstrap. There is no CloudCart-specific Preview Mode setting; the merchant uses GTM's UI directly.
 
 ### GTM bootstrap rides the shared apps JS file (CDN), not per-request
 

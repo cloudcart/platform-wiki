@@ -7,7 +7,7 @@ aliases: ["Generator modes", "Range mode", "Random mode", "Generator strategies"
 tags: [marketing, discounts, coupons, code-pro, bulk-generation]
 plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -114,7 +114,7 @@ The random-mode retry loop's `while count < limit` has no upper-bound retry coun
 - [[code-pro-generator-fields]] — per-mode field tables.
 - [[code-pro-generator-validation]] — full list of validation messages including the numeric-only limit.
 - [[code-pro-generator-business-rules]] — transactional persistence + shared-terms propagation.
-- [[marketing-discounts-codes]] — the simpler Container codes' generator (fixed shape, percent only, no upper limit on the count) for comparison.
+- [[marketing-discounts-codes]] — the simpler Container codes' generator (fixed shape, percent only, at most 1,000 codes per generation) for comparison.
 
 ## Open questions
 

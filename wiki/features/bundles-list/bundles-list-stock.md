@@ -7,7 +7,7 @@ aliases: ["Bundle stock", "Bundle availability", "Bundle out of stock", "Bundle 
 tags: [apps, administration, products, bundles, inventory]
 plan_gates: ["bundles"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 # Bundles — stock & availability
@@ -27,12 +27,11 @@ Availability surfaces on the Bundles list (route `bundles-list`, path `/admin/pr
 ## What the merchant can do here
 
 - See whether each bundle is in stock (driven by constituents, not a typed number).
-- Toggle the bundle's `enable_sell` flag to force its storefront status.
-- Restock a bundle by restocking its worst-stocked constituent (there is no bundle-level stock field to edit).
+- Restock a bundle by restocking its sold-out constituent (there is no bundle-level stock field to edit).
 
 ## Settings & fields
 
-- `enable_sell` — the bundle's own sell flag (forces In Stock / Out of Stock status, see below).
+- `enable_sell` — derived, not a switch: on only while every product in the bundle can be sold (see below).
 - `tracking` — derived: YES if at least one component is tracked, NO if none are. Not a typed bundle field.
 
 ## Business rules
@@ -47,12 +46,9 @@ The displayed bundle quantity is the **minimum quantity across constituents that
 
 ### Bundle availability ignores the standard "Out of stock" overlay
 
-The red "Out of stock" overlay/label the platform automatically applies to regular products (when `enable_sell` is off OR a variant is out of stock) is **explicitly skipped for bundles**. Bundles get their availability solely from constituent stock plus the bundle's own `enable_sell` flag. The storefront product status is forced:
+A bundle is sellable (`enable_sell` on) only while **every** product in it can be sold — stock tracking off, **continue selling** on, or quantity above 0. When one product runs out (tracked, quantity 0, continue selling off), the bundle's status is **Out of Stock** and it cannot be bought; there is no bundle-level switch that overrides this. Whether an out-of-stock bundle stays in listings follows the store's out-of-stock display setting, as for products ([[product-visibility]]). The red "Out of stock" overlay drawn on regular products is skipped for bundles, and the conditional product-status rules of [[products-statuses]] are not evaluated for them.
 
-- `enable_sell` ON → bundle shows **In Stock** status.
-- `enable_sell` OFF → bundle shows **Out of Stock** status.
-
-The conditional product-status rules configured in [[products-statuses]] are NOT evaluated for bundles.
+Deactivating a product that is in a bundle deactivates the bundle (`active = no`); reactivating the product does not reactivate the bundle.
 
 ### Maximum buy quantity = MIN of constituent max-quantities
 

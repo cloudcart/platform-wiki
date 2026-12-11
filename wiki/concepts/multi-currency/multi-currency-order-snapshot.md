@@ -4,7 +4,7 @@ nav_path: "Concept → Multi-currency → Order currency snapshot"
 aliases: ["Order currency snapshot", "Frozen order currency", "Order currency at creation", "Refund currency", "Mixed-currency history", "Замразена валута на поръчка"]
 tags: [finance, currency, orders, refunds, concepts]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -60,7 +60,7 @@ From that point on, the order's totals and the order's `currency` are paired and
 - **Refund and partial-refund flows** — read the order's `currency` for the refund amount.
 - **Order edits** ([[orders-details]]) — adding line items, changing quantities, applying additional discounts on a historical order — all stay in the order's original currency.
 
-The Convert action on [[apps-bgn2eur]] explicitly does NOT touch order tables. After Convert, a BGN-placed order keeps BGN totals forever.
+The store-wide Convert action on [[apps-bgn2eur]] does not touch orders: after it, a BGN-placed order keeps its BGN totals until the merchant converts that order on its own page (below).
 
 ### Mixed-currency order history
 
@@ -91,7 +91,7 @@ A Bulgarian merchant running the Convert action on [[apps-bgn2eur]] ends with:
 - All historical orders **untouched** — they remain in BGN.
 - New orders captured in EUR.
 
-Support tickets about "why does my old order show BGN totals after the EUR cutover" map directly to this frozen-snapshot rule. The merchant cannot retroactively convert old orders without exporting and processing them externally.
+An old order showing BGN totals after the EUR cutover follows this frozen-snapshot rule. A single BGN order can be converted afterwards with **Convert prices to EUR** on its details page, shown while the store's currency is EUR and the order's is BGN: it rewrites that order's amounts and currency to EUR at the fixed rate, is recorded in the order history, cannot be undone, and is refused with *"Cannot convert order with existing invoice number"* once the order has an invoice number ([[orders-details-actions-accounting]]). Orders are converted one at a time; there is no bulk conversion.
 
 ## Related
 

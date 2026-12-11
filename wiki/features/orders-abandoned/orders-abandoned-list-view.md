@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Abandoned → List view"
 route_name: admin.abandoned.list
 route_path: /admin/abandoned
-aliases: ["Abandoned list", "Abandoned cart list view", "Abandoned grid", "Abandoned empty state", "Списък с изоставени поръчки"]
+aliases: ["Abandoned list", "Abandoned cart list view", "Abandoned grid", "Abandoned empty state", "Abandoned Orders", "Незавършени поръчки", "Незавършени", "Списък с изоставени поръчки"]
 tags: [orders, abandoned, cart-recovery, smarty, list-view]
 plan_gates: ["abandoned_orders"]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ The list grid at `/admin/abandoned` — the merchant's main entry point into the
 
 ## Where to find it
 
-Sidebar → **Orders** → **Abandoned**.
+Sidebar → **Orders** → **Abandoned** (BG **Поръчки → Незавършени**). The page title is **Abandoned Orders** (BG **Незавършени поръчки**).
 
 ## What the merchant can do here
 
@@ -34,10 +34,10 @@ Sidebar → **Orders** → **Abandoned**.
 
 | Column | Sortable | Notes |
 |--------|----------|-------|
-| **Abandoned #** | No | Cart ID + customer / subscriber summary (name + group + total orders count). Clickable — opens [[orders-abandoned-detail-view]]. |
-| **Date updated** | Yes | When the cart was last touched. Used by the recovery threshold timer. |
-| **Products** | No | How many distinct line items in the cart. |
-| **Quantity** | No | Total quantity across all line items. |
+| **Abandoned #** (BG *Незавършена #*) | No | Cart ID + customer / subscriber summary (name + group + total orders count). Clickable — opens [[orders-abandoned-detail-view]]. |
+| **Date last updated** (BG *Дата*) | Yes | When the cart was last touched. Used by the recovery threshold timer. |
+| **Products** (BG *Продукти*) | No | How many distinct line items in the cart. |
+| **QTY** (BG *Количество*) | No | Total quantity across all line items. |
 
 **Sort fields — only 1 sortable column.** Despite 4 visible columns, only **Date updated** is sortable (header has `sorting` class). The other three carry `data-sort="no"`. Default sort is `id DESC` (newest first) — the grid mapping converts the URL field `abandoned` to the DB column `id`, and `date_last_updated` to `updated_at`.
 
@@ -45,9 +45,9 @@ Sidebar → **Orders** → **Abandoned**.
 
 | Filter | Operator | Notes |
 |--------|----------|-------|
-| **Customer** | Autocomplete | Pick from the customer list — useful for "did this customer leave a cart recently?". |
-| **Customer group** | Autocomplete | Filter by customer-group membership. |
-| **Date added** | Exactly / Before / After | Date picker (no time, day-level). |
+| **Customer** (BG *Клиент*) | Autocomplete | Pick from the customer list — useful for "did this customer leave a cart recently?". |
+| **Customer group** (BG *Клиентска група*) | Autocomplete | Filter by customer-group membership. |
+| **Date added** (BG *Дата на добавяне*) | Exactly / Before / After | Date picker (no time, day-level). |
 | **Date updated** | Exactly / Before / After | Date picker — when was the cart LAST modified. |
 
 A **Total price** filter exists in the template but is commented out — not exposed to the merchant.
@@ -58,8 +58,8 @@ The merchant selects one or multiple carts via checkboxes, then chooses from the
 
 | Action | What it does |
 |--------|--------------|
-| **Send restore link** | Calls `admin.abandoned.sendBulk` POST with selected IDs. No confirm dialog. Returns *"X emails sent"* (`order.succ.abandoned_%d_emails_sent`) or *"No emails were sent"* (`order.err.abandoned_no_emails_sent`). Silently skips carts that fail eligibility or already have a `date_sent` value — see [[orders-abandoned-eligibility]] + [[orders-abandoned-restore-link]]. |
-| **Delete** | Calls `admin.bulk.delete` POST with the `abandoned` namespace. Confirm dialog: *"Are you sure you want to delete the selected abandoned cart(s)?"* (`order.abandoned.confirm.delete`). Soft-deletes the underlying cart record. |
+| **Send restore email** (BG *Изпрати линк на клиента към тази поръчка*) | Calls `admin.abandoned.sendBulk` POST with selected IDs. No confirm dialog. Returns *"X emails were successfully sent"* (BG *"X и-мейла са изпратени успешно"*), or, when nothing went out, *"No emails sent. You can send only 1 email per customer per day!"* (BG *"Няма изпратени и-мейли. Можете да изпращате по 1 имейл на клиент на ден!"*, `order.err.abandoned_no_emails_sent`). Carts that already have a `date_sent` value are left out; carts with no recipient email, no products or an order already made from them are deleted instead of sent — see [[orders-abandoned-eligibility]] + [[orders-abandoned-restore-link]]. |
+| **Delete** (BG *Изтриване*) | Calls `admin.bulk.delete` POST with the `abandoned` namespace. Confirm dialog: *"Are you sure you want to remove the selected abandoned orders?"* (BG *"Сигурни ли сте, че искате да изтриете избраните незавършени поръчки?"*). Soft-deletes the underlying cart record, as the automatic clean-up does ([[orders-abandoned-cart-lifecycle]]). |
 
 There is NO bulk action to mark-as-converted, no bulk export, no bulk-set-status. The merchant either restores or deletes.
 

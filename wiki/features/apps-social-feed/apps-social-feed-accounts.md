@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → Social Feed → Accounts"
 route_name: apps.social_feed.settings
 route_path: /admin/apps/social_feed/settings
-aliases: ["Social Feed accounts", "Social accounts", "connect Instagram", "connect Facebook Page", "connect TikTok", "Reconnect", "Disconnect", "Choose which Page to connect", "Connected through the Facebook login", "No Facebook Pages found", "Session expired, please try again.", "The page selection expired. Please connect Facebook again.", "This network cannot be connected yet. Please contact CloudCart support.", "Instagram Business account", "свържи Instagram", "свържи Facebook страница", "свържи TikTok", "Изборът на страница изтече. Моля, свържете Facebook отново.", "Тази мрежа все още не може да бъде свързана. Моля, свържете се с поддръжката на CloudCart."]
+aliases: ["Social Feed accounts", "Social accounts", "connect Instagram", "connect Facebook Page", "connect TikTok", "Reconnect", "Disconnect", "Choose which Page to connect", "Connected through the Facebook login", "No Facebook Pages found", "No Facebook Page was found for this login", "Session expired, please try again.", "The page selection expired. Please connect Facebook again.", "This network cannot be connected yet. Please contact CloudCart support.", "Instagram Business account", "свържи Instagram", "свържи Facebook страница", "свържи TikTok", "Изборът на страница изтече. Моля, свържете Facebook отново.", "Тази мрежа все още не може да бъде свързана. Моля, свържете се с поддръжката на CloudCart."]
 tags: [apps, social-feed, instagram, facebook, tiktok, connect, login]
 plan_gates: []
 created: 2026-10-05
-updated: 2026-10-05
+updated: 2026-12-11
 source_count: 14
 ---
 
@@ -77,7 +77,8 @@ The login must be finished within **15 minutes** of clicking **Connect**. Only t
 - **One Page:** it is connected straight away, together with its linked Instagram account.
 - **Several Pages:** the merchant picks one, within 10 minutes.
 - **A Page with no linked Instagram Business account:** Facebook is connected and Instagram stays empty. An Instagram account connected earlier is removed.
-- **Reconnecting with another Page** replaces both the Facebook Page and the Instagram account.
+- **Reconnecting with another Page** replaces both the Facebook Page and the Instagram account. The Page is changed only through a new login: **Reconnect**, then pick the Page.
+- **Which Pages come back:** the Pages selected in Facebook's window during the login that the logging-in profile can manage.
 - **Disconnecting one of them leaves the other working.** Instagram keeps showing after Facebook is disconnected. To get Instagram back after disconnecting it, **Reconnect** Facebook.
 
 The banner after a Facebook login does not say whether Instagram came with it. The Instagram card does.
@@ -92,7 +93,7 @@ One login connects one account, and **Reconnect** replaces it. The connection re
 |---|---|
 | *"Connected! Choose a style and where the feed appears in your store."* | The account is connected. |
 | *"Session expired, please try again."* | More than 15 minutes passed, **Connect** was clicked again elsewhere, or the app was uninstalled in the meantime. |
-| *"No Facebook Pages found. The account must manage at least one Page (with a linked Instagram Business account for the Instagram feed)."* | The Facebook account manages no Page. |
+| *"No Facebook Page was found for this login. Connect again and select your Page in the Facebook window. The Facebook profile you log in with must be able to manage the Page."* | No Page came back from the Facebook login: none was selected in Facebook's window, or the profile manages none. |
 | *"This network cannot be connected yet. Please contact CloudCart support."* (*Тази мрежа все още не може да бъде свързана. Моля, свържете се с поддръжката на CloudCart.*) | Shown right after clicking **Connect**: that network is not set up on CloudCart's side. |
 | *"The page selection expired. Please connect Facebook again."* | The Page was not chosen within 10 minutes. |
 | The network's own text | The merchant cancelled, refused the access, or the network rejected the login. The text is shown as Facebook or TikTok sent it. |

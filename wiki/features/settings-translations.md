@@ -7,7 +7,7 @@ aliases: ["Translations", "System labels", "Storefront translations", "Custom la
 tags: [settings, translations, i18n, labels]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 11
 ---
 # Translations
@@ -65,8 +65,9 @@ The page renders a header bar with the status badge + toggle button, a filter ba
 
 The screen's most important cross-cutting rules — each is expanded in the relevant aspect page:
 
+- **Any storefront label can be reworded here.** Every key of the platform's storefront language file is a row, plus the active theme's own labels, and each can carry the store's own wording: buttons, headings, notices and messages of every storefront page, the product page, cart and checkout included. It is the easiest way to change the wording of a storefront text the theme prints; hiding an element instead is done with a style in [[design-custom-assets]] ([[design-custom-assets-injection]]). Which rows exist: [[settings-translations-table]].
 - **Overrides survive the master toggle.** Flipping system labels OFF stops applying overrides but does **not** delete them; flipping back ON restores the merchant's accumulated work. See [[settings-translations-toggle]].
-- **Two reset levels are not symmetric.** Per-row / bulk reset deletes only the selected override rows; "Reset all to default" truncates **every** override for the current site (across all languages of the current theme). See [[settings-translations-reset]].
+- **Two reset levels are not symmetric.** Per-row / bulk reset deletes only the selected override rows; "Reset all to default" deletes **every** row of the current language and theme and reloads the defaults, the home page's SEO title and description included. See [[settings-translations-reset]].
 - **Storefront only.** This page customises storefront labels (the platform's and the active theme's). Admin-panel labels use a separate, non-merchant-accessible system, and customer emails are not edited here: their wording, subjects and captions belong to the templates on [[marketing-omnichannel-mails-list]], and the captions inside `{$product_list}` are fixed ([[omnichannel-mails-order-confirmation]]). See [[settings-translations-permissions]].
 - **Overrides are scoped to `(locale, theme)`.** Switching the storefront language in [[settings-general]] or switching themes loads a different override pool. To translate one key into multiple languages × themes, the merchant must repeat the override per combination. See [[settings-translations-scoping]].
 - **Saves are synchronous and chatty.** Every save regenerates the storefront data asset and (on resets) rebuilds the translation table inline — saves are slower than a typical "save and continue" UX, and 100 successive edits trigger 100 cache flushes. See [[settings-translations-side-effects]].

@@ -7,7 +7,7 @@ aliases: ["Copy campaign", "Duplicate campaign", "Clone campaign", "Replicate ca
 tags: [marketing, campaigns, copy, duplicate]
 plan_gates: ["abandoned_orders", "campaigns"]
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # Copy campaign
@@ -20,7 +20,7 @@ This is a **one-click action** — no modal asking for a new title, no per-field
 
 ## Where to find it
 
-Sidebar → **Marketing** → **Campaigns** → on any non-archived tab (Active / Inactive / Draft) → click the **Copy** action in any row's action column. The icon is a stack-of-papers in a small round button with a *"Copy campaign"* hover tooltip.
+Sidebar → **Marketing** → **Campaigns** → on any tab, Archived included → click the **Copy** action in any row's action column. The icon is a stack-of-papers in a small round button with a *"Copy campaign"* hover tooltip.
 
 Copy is not a page — it's a one-click row action wired to an API mutation:
 

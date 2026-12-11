@@ -7,7 +7,7 @@ aliases: ["Status PATCH API", "JSON-API v2 status change", "API order status upd
 tags: [orders, status, api, json-api-v2]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -72,7 +72,7 @@ A status change through JSON-API v2 permanently marks the order as manually mana
 
 ### PATCH `notify_customer` flag — control email gating per order
 
-The `notify_customer` flag is PATCH-able via the same orders resource. Integrators can flip it OFF in a separate PATCH BEFORE the status PATCH to silence the customer email for that specific change, or flip it ON to ensure the email fires (subject to the status-change template's own active flag and the store-wide kill switch — see [[orders-status-change-notification]]).
+The `notify_customer` flag is PATCH-able via the same orders resource. Integrators can flip it OFF in a separate PATCH BEFORE the status PATCH to silence the customer email for that specific change, or flip it ON to ensure the email fires (subject to the status-change template's own active flag — see [[orders-status-change-notification]]).
 
 ### PATCH `note` — admin note
 
@@ -88,7 +88,7 @@ The API consumes the SAME settings as the admin pill:
 
 - [[settings-statuses]] — status taxonomy (rename / add custom).
 - [[settings-cart]] — `order_status_for_quantity_decrease` (decrement timing, snapshotted per order at placement).
-- [[marketing-omnichannel-mails-list]] — the status-change template's active flag + the store-wide `customer_email_notifications` kill switch.
+- [[marketing-omnichannel-mails-list]] — the status-change template's active flag; the store-wide `customer_email_notifications` switch (not checked for this email, [[email-template-transactional]]).
 - [[settings-hooks]] — `order.updated` webhook fires on every successful API PATCH.
 
 ## Business rules
@@ -122,7 +122,7 @@ The full side-effect chain runs identically (see [[orders-status-change-side-eff
 
 ### History namespace = `api2` (rendered "API")
 
-Audit-history entries written by API PATCH carry the `api2` source namespace. [[orders-history]] renders this as "API" — distinct from "Admin" (breadcrumb pill / bulk action) and "System" (automated triggers like banned-IP cancel). So the merchant can identify which status changes came from external integrations.
+Audit-history entries written by API PATCH carry the `api2` source namespace. [[orders-history]] renders this as "API" — distinct from the admin's own name (status pill / bulk action) and from the fallback *"There is no such admin"* / *"системата"* shown for automated triggers such as the banned-IP cancel ([[orders-history-acting-party]]). So the merchant can identify which status changes came from external integrations.
 
 ### No bulk endpoint — iterate one-by-one
 
@@ -136,7 +136,7 @@ For high-volume status updates, integrators should rate-limit per [[json-api-v2]
 
 ### Plan-feature gating
 
-The orders resource itself is gated by the same plan features as the admin orders pages (`orders_amount`, `orders_revenue`, `users_traffic`). API calls beyond the plan limits receive a 403. See [[plan-features]].
+JSON-API v2 does not check the order quotas (`orders_amount`, `orders_revenue`, `users_traffic`) on the orders resource. What the plan refuses here answers **402**, as every JSON-API v2 call does while the store is past due or expired; see [[json-api-status-codes]] and [[plan-features]].
 
 ## Programmatic access
 

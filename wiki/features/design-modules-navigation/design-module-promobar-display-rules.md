@@ -7,7 +7,7 @@ aliases: ["Promo bar not showing", "Promo bar hidden", "Promo bar schedule", "Pr
 tags: [design, modules, navigation, header, promo, marketing]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -29,11 +29,23 @@ Sidebar → **Дизайн → Модули** (`/admin/storefront/widgets`) → 
 
 ## Settings & fields
 
-### Theme-specific notes
+### Placement per header
 
-- **Top vs bottom placement.** The `promobar_position` field only appears in the form when the active header is the `header-two` template. On any other header, position is pinned by the theme — usually top, but it varies.
-- **Sticky behaviour.** Some themes stick the bar to the top as the customer scrolls; others let it scroll away. Theme-controlled, not configurable.
-- **Single-line vs multi-line.** Long `text` may wrap or overflow depending on the theme's CSS. Keep messages short.
+- On every header template except `header-two`, the bar is the first strip of the page, above the header.
+- On the `header-two` template (offered by the Motivation themes, `knowledge-freedom` and `jobs`) the bar sits under the header. Only there does the form show **Позиция спрямо навигацията** (*Position relative to navigation*): **Отдолу** (the default) or **Отгоре**. Of the built-in themes, `knowledge-freedom` moves the bar above the header when **Отгоре** is chosen.
+- Some themes stick the bar to the top as the customer scrolls; others let it scroll away. Theme-controlled.
+
+### Which themes ship the bar
+
+Every built-in theme has the **Промо лента** card except `handie`, `jeans`, `jeans-gameon`, `motion`, `one`, `wonderland` and `zooland`.
+
+### Phones and long text
+
+The bar has no device setting: it shows on phones, tablets and desktops alike. The message has no length limit and is never cut: it wraps onto as many lines as it needs. On the Motivation themes, below desktop width the text and the button stack — the button goes under the text when set to Right, above it when set to Left.
+
+### Checkout page
+
+The platform checkout page (`/checkout`) has its own header with the store logo and does not draw the promo bar.
 
 ## Business rules
 
@@ -53,19 +65,20 @@ If `text` has no visible text (blank, whitespace or tags only), the bar is force
 
 The merchant enters `period.from` / `period.to` in store-local time using the store's `date_format` + `time_format`. On save the values are converted to UTC; at render they are compared against UTC.
 
-### Cookie name auto-rotated on every save
+### Close control and cookie
 
-The shared bar template carries a close control, handled by each theme's script (verify per theme). Closing sets a cookie named after `cookie_name`, which is regenerated on every save, so a customer who closed last week's promo sees the new one.
+The bar template shared by the themes always carries a close control (**+**) at its right end; the card has no setting to remove it. Closing sets a cookie named after `cookie_name`, which is regenerated on every save, so a customer who closed last week's promo sees the new one.
 
-### Button text auto-hides when empty
+### Button and its text
 
-Even with `button.enabled = true`, clearing the button text force-hides the button. The merchant can keep the button toggled on globally but suppress it for one promo by leaving the text blank.
+The form does not save with the button switch on and the button text empty (see [[design-module-promobar]]). A text made only of tags or spaces hides the button on the storefront.
 
 ## Related
 
 - [[design-module-promobar]] — the Promo bar module and its fields.
 - [[design-modules-navigation]] — hub.
-- [[design-themes]] — theme controls bar's CSS, stickiness, and default position (top vs bottom).
+- [[design-themes]] — theme controls bar's CSS and stickiness.
+- [[checkout-page-steps]] — the checkout page.
 
 ## Open questions
 

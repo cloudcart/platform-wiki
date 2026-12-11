@@ -7,7 +7,7 @@ aliases: ["Refund button visibility", "When refund appears", "Refund permission 
 tags: [orders, payment, refund, permissions, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,16 +17,16 @@ source_count: 3
 
 ## Purpose
 
-Defines **when** the **Refund payment** button is rendered on the order details page and **where** it appears. Three independent conditions gate visibility; failing any one hides the button. The gate is enforced at both the Smarty template render AND the route handler — direct URL access without permission is denied.
+Defines **when** the **Refund** button (*Възстанови сумата*) is rendered on the order details page, **where** it appears and what a click opens. Three independent conditions gate visibility; failing any one hides the button. The gate is enforced at both the Smarty template render AND the route handler — direct URL access without permission is denied.
 
 ## Where to find it
 
 From [[orders-details]] → **Payment action row** (under the order summary). When visible, the button appears in **two surfaces** on the same page:
 
-1. **Primary action row** — large red **Refund payment** button under the payment row, rendered from the `payment/action.tpl` template.
-2. **Cog-dropdown secondary action** — a small settings icon (`<i class="fal fa-cog">`) next to the payment status badge, rendered from `payment/details_action.tpl`. Opens a menu containing a **Refund payment** item with a red undo icon (`fa fa-undo notification-red`). For gateways that also support `sync`, the same dropdown lists a **Sync payment** entry alongside Refund.
+1. **Primary action row** — large red **Refund** button under the payment row.
+2. **Cog-dropdown secondary action** — a small settings icon next to the payment status badge. Opens a menu containing a **Refund** item with a red undo icon. For gateways that also support `sync`, the same dropdown lists a **Sync payment** entry alongside Refund.
 
-Both surfaces call the same route: `/admin/orders/action/payment/refund/{payment_id}` (GET — the action runs on click).
+Both surfaces behave the same. On a **returnable** order (invoiced, or paid / completed / fulfilled / digital, and not in a negative status) the click opens the **Issue return** modal pre-set to **By card** ([[orders-details-returns]]). Otherwise it calls the direct refund route `/admin/orders/action/payment/refund/{payment_id}`.
 
 ## What the merchant can do here
 
@@ -34,13 +34,14 @@ This page documents the **visibility logic**, not actions. The merchant interact
 
 ## Settings & fields
 
-### Visibility conditions (all three must be true)
+### Visibility conditions (all must be true)
 
 | Condition | What it checks | If false |
 |-----------|---------------|----------|
 | Payment status is `completed` | The customer has actually paid (not Authorized, not Pending, not Failed). | Button hidden. Authorized payments use Cancel Authorization instead — see [[orders-payment-capture]]. |
 | Provider supports programmatic refunds | The payment gateway's class reports refund capability. | Button hidden. See [[orders-payment-refund-provider-matrix]] for the supported / unsupported provider list. |
 | Staff has `orders.refund` grant | Both `orders` (general orders access) AND `orders.refund` (specific) on [[settings-staff]]. | Button hidden. Direct URL access also returns access-denied at the route handler. |
+| No CloudCart Pay refund in progress | For CloudCart Pay, an earlier refund still being processed. | Button hidden until that refund finishes; **Sync payment** stays available. |
 
 ### Terminal-state hiding
 
@@ -50,7 +51,7 @@ The Refund button only appears when the payment status is `completed`. Once the 
 
 ### Permission gate — defense in depth
 
-Both surfaces (primary button + cog dropdown) AND the route handler check the platform code. So:
+Both surfaces (primary button + cog dropdown) AND the route handler check the `orders` + `orders.refund` grants. So:
 
 - A staff member with `orders` alone can SEE the order details page but the Refund button is hidden.
 - The route URL is protected — typing it into the browser returns access-denied.
@@ -62,23 +63,17 @@ The "does this provider support refunds?" check is set internally by each gatewa
 
 ### Cog dropdown also lists Sync payment
 
-For gateways that implement `sync` (most BNPL + bank gateways), the cog dropdown lists **Sync payment** **alongside** **Refund payment** when the payment is in `completed` state. The merchant can choose either action from the same menu — Sync re-fetches the payment's current state from the gateway; Refund initiates a reversal.
+For gateways that support syncing (most BNPL + bank gateways), the cog dropdown lists **Sync payment** **alongside** **Refund** when the payment is in `completed` state. The merchant can choose either action from the same menu — Sync re-fetches the payment's current state from the gateway; Refund initiates a reversal.
 
 ### Confirmation dialog
 
-Clicking the button (either surface) triggers a browser-style confirmation (`data-confirm`) with the translated message *"Refund payment?"* (`order.payment.confirm.refund`). Only on Accept does the AJAX call fire — `modal: false` in the action config, so there is no platform modal layered on top of the browser confirm.
-
-### Smarty + jQuery + AJAX
-
-- Button uses the `js-payment-action` class.
-- Click handler: AJAX call to the refund URL.
-- Success / error toast via the platform's standard `toastr` library.
+For the direct refund (order not returnable), the click asks for confirmation: *"Are yo sure you want to refund this payment?"* (*"Потвърждавате ли, че искате да възстановите плащането?"*). Only on Accept does the refund run. On a returnable order there is no confirmation dialog: the return modal opens and the refund runs when the return is issued with **Automatically refund to the card** on.
 
 ## Related
 
 - [[orders-payment-refund]] — hub.
 - [[orders-payment-refund-provider-matrix]] — which providers expose the button.
-- [[orders-details]] — parent page where the button lives.
+- [[orders-details-returns]] — the return modal the button opens on a returnable order.
 - [[orders-payment-capture]] — Cancel Authorization (alternate flow for Authorized payments).
 - [[settings-staff]] — `orders.refund` permission grant.
 - [[settings-payment-providers]] — provider list with refund-support indicators.

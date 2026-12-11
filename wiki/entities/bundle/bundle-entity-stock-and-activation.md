@@ -4,7 +4,7 @@ nav_path: "Entity → Bundle → Stock and activation"
 aliases: ["Bundle stock derivation", "Bundle decrement", "Bundle active scope", "Bundle constituent decrement", "Bundle availability", "Bundle worst-stocked component"]
 tags: [entity, catalog, products, bundles, stock, activation]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -31,13 +31,7 @@ This aspect catalogues the derivation rule, the per-constituent decrement on che
 
 ### Stock is derived, never independent
 
-A Bundle has no `quantity` column of its own. Its availability is computed at storefront-render time and at cart-add time as the **lowest available quantity** across constituents, accounting for the per-component `qty`:
-
-```
-bundle_units_available = min( constituent_quantity / per_bundle_qty ) across all constituents
-```
-
-So a Bundle that needs 2 cameras + 1 lens has `min(cameras / 2, lenses / 1)` units available. If ANY constituent is at zero AND "Continue selling" is off on that constituent, the Bundle is unavailable.
+A Bundle has no `quantity` column of its own. Its quantity is the **lowest stock among the constituents that track stock**, taken as it is: a constituent included more than once (per-component `qty` above 1) is not divided by that `qty`. So a Bundle of 2 cameras (5 in stock) + 1 lens (2 in stock) has quantity 2. If ANY constituent is at zero AND "Continue selling" is off on that constituent, the Bundle shows **Out of Stock** and cannot be bought (see [[bundles-list-stock]]).
 
 The storefront does NOT display a numeric "X Bundles available" anywhere — the check is **binary** (in stock / out of stock). The merchant who wants a numeric count has to compute it manually from the constituent stocks. See [[inventory-bundle-stock]] for the full inventory-side semantics.
 

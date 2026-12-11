@@ -7,7 +7,7 @@ aliases: ["Aura Search", "Advanced Search", "AI search", "AI Semantic Search", "
 tags: [apps, others, search, ai, analytics, merchandising]
 plan_gates: ["advanced_search", "advanced_search_packs"]
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 15
 ---
 
@@ -91,7 +91,7 @@ Synonyms, pinned products, weights and signals are applied when each search runs
 
 ### Algolia is an alternative engine, not an add-on
 
-With [[apps-algolia]] installed and active, **Settings → Search engine** can hand the search box to Algolia. Aura Search's own dropdown settings then stop applying ([[apps-advanced-search-indexing]]).
+With [[apps-algolia]] installed and active, **Settings → Search engine** can hand the search box to Algolia. Aura Search's settings, its Sorting weights included, then stop applying ([[apps-advanced-search-indexing]]).
 
 ### Nitrogen storefronts use it too
 

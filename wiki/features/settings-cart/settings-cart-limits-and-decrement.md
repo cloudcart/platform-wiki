@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Cart and checkout → Order limits and stock decrement"
 route_name: cart.settings
 route_path: /admin/settings/cart
-aliases: ["Min order amount", "Max order amount", "checkout_min_price", "checkout_max_price", "cart_max_products", "cart_max_quantity", "product_threshold", "order_status_for_quantity_decrease", "order_id_display", "order_complete", "Cart caps", "Stock decrement setting", "Order number format", "Auto-complete orders"]
+aliases: ["Min order amount", "Max order amount", "checkout_min_price", "checkout_max_price", "cart_max_products", "cart_max_quantity", "product_threshold", "order_status_for_quantity_decrease", "order_id_display", "order_complete", "Cart caps", "Stock decrement setting", "Order number format", "Auto-complete orders", "Номер на поръчка", "Автоматично завършване на поръчката"]
 tags: [settings, cart, checkout, orders, inventory, limits]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -30,11 +30,11 @@ Sidebar → Settings → **Cart and checkout** → box **Order and product quant
 ## What the merchant can do here
 
 - Set min/max order amount (store currency) — checkout blocked outside this range.
-- Set per-customer caps: max units of a single SKU, max total cart items.
+- Set cart caps: max units of one variant on a cart line, max total units in the cart.
 - Set a low-stock threshold that fires the `product_quantity_low` admin email.
 - Pick when stock decrements: `paid` (paid + fulfilled) or `pending` (pending + fulfilled).
-- Pick the order-number display: internal numeric ID or alphanumeric hash.
-- Toggle auto-complete orders (skip manual mark-as-complete).
+- Pick the order number customers see: System ID or a string of numbers and letters.
+- Switch automatic completion of paid and fulfilled orders.
 
 ## Settings & fields
 
@@ -44,12 +44,12 @@ Sidebar → Settings → **Cart and checkout** → box **Order and product quant
 |-----------------|--------------|-------|
 | **Minimum amount for an order** (`checkout_min_price`) | Customer cannot check out below this total (store currency). | Blank = 0 (no minimum). Saved as currency (`floatval`). **No non-negative guard** — this field has **no** client `min` floor **and** no backend validation, so a **negative value can be entered in the form and saved** (see Business rules). |
 | **Maximum amount of products in the cart** (`checkout_max_price`) | Hard cap on cart total. | Blank = 0 = no maximum. Form input floors at 0 (client `min: 0`), but **not** backend-validated — a negative could still be stored via the API. |
-| **Maximum products quantity of a kind per customer** (`cart_max_products`) | Hard cap on quantity of a single SKU per customer. | Integer. Blank = 0 = no cap. Form floors at 0 (client `min: 0`); no backend non-negative validation. |
-| **Maximum cart quantity of a kind per customer** (`cart_max_quantity`) | Hard cap on total items in the cart per customer. | Integer. Blank = 0 = no cap. Form floors at 0 (client `min: 0`); no backend non-negative validation. |
+| **Maximum products quantity of a kind per customer** (`cart_max_products`) | Caps the quantity of one variant on one cart line; despite the label, the cap is per cart, not per customer. | Integer. Blank = 0 = no cap. Form floors at 0 (client `min: 0`); no backend non-negative validation. |
+| **Maximum cart quantity of a kind per customer** (`cart_max_quantity`) | Caps the total quantity of all items in the cart; per cart, like the field above. | Integer. Blank = 0 = no cap. Form floors at 0 (client `min: 0`); no backend non-negative validation. |
 | **When the total quantity of a product decreases, send me an email** (`product_threshold`) | Low-stock alert threshold. Triggers the `product_quantity_low` admin notification when a product's stock crosses below this value. Recipient is `site_email` (see [[settings-admin-notifications]]). | Integer ≥ 1. Backend-validated (nullable, integer ≥ 0). |
 | **I want to decrease product quantity when the status is** (`order_status_for_quantity_decrease`) | `paid` = stock comes off when the order is paid (or earlier, when fulfilled). `pending` = when the order is placed. New stores start with `pending`. | See [[inventory-decrement-timing]] for the matrix. |
-| **Order number** (`order_id_display`) | `id` = display the internal numeric system ID; `increment_hash` = display an alphanumeric hash that's shorter and customer-friendly. | Affects all places where order numbers appear: storefront, emails, invoices. |
-| **Automatic completion of the order** (`order_complete`) | When ON, orders auto-complete (no manual "mark as complete" step in the admin). | |
+| **Order number** (`order_id_display`; Bulgarian "Номер на поръчка") | **System ID** (`id`, "Системно ид") = the sequential order id; **A string of numbers and letters** (`increment_hash`, "Низ от числа и букви") = the order's 7-character code. | Default **System ID**. Affects the number customers see: storefront, order emails, invoices. |
+| **Automatic completion of the order** (`order_complete`; Bulgarian "Автоматично завършване на поръчката") | When ON, an order that is both paid and fulfilled moves to `completed` on its next save. | Default **ON** (also when never saved). See [[order-status-auto-transitions]]. |
 
 ## Business rules
 
@@ -64,7 +64,7 @@ New stores are created with `pending`. A store that never saved the setting plac
 
 ### Order and cart caps — enforcement
 
-The min/max order amount is checked when the customer opens checkout (the page then shows only the error message); `cart_max_products` and `cart_max_quantity` are refused at add-to-cart. Blank = 0 = no limit; only `product_threshold` is validated non-negative. Full detail on [[settings-cart-limits-enforcement]].
+The min/max order amount is checked when the customer opens checkout (the page then shows only the error message), and the maximum also at add-to-cart; `cart_max_products` and `cart_max_quantity` are refused at add-to-cart. Blank = 0 = no limit; only `product_threshold` is validated non-negative. Full detail on [[settings-cart-limits-enforcement]].
 
 ### Stock auto-restore on cancel / refund / void
 
@@ -72,7 +72,7 @@ When an order moves OUT of a "decrementing state" (cancelled, refunded, voided, 
 
 ### Low-stock threshold is per-variant with per-product override
 
-The `product_threshold` field on this page is the **store-wide default**. Each individual product can override it via the per-product threshold field on the product Edit page — see [[inventory-variant-model]] for the override rules (including the `0` validation and the `tracking=no` interaction). The check fires during order placement, comparing against the resulting variant stock after the decrement. So a product with two variants where one drops below threshold and the other doesn't will trigger the low-stock notification for only the affected variant.
+The `product_threshold` field on this page is the **store-wide default**. Each individual product can override it via the per-product threshold field on the product Edit page — see [[inventory-variant-model]] for the override rules (including the `0` validation and the `tracking=no` interaction). The check fires during order placement, comparing against the resulting variant stock after the decrement.
 
 ### Low-stock alert recipient and master gating
 
@@ -80,11 +80,11 @@ The `product_threshold` field defines WHEN the `product_quantity_low` admin noti
 
 ### `order_id_display` affects every customer-visible surface
 
-Switching from `id` to `increment_hash` (or back) changes the order identifier shown to customers in: storefront order tracking, order-confirmation emails, status-change emails, invoices, and any place the merchant references the order from the customer's perspective. The internal numeric `id` is still used everywhere in the admin and in webhook payloads regardless of this setting — so the merchant and API integrations see the system ID; only the customer sees the alphanumeric hash.
+The setting picks the number customers see in storefront order tracking, order-confirmation and status-change emails, invoices and the online-payment description. Every order gets its 7-character code when it is created, and the setting is read each time a number is shown, so switching it changes the number on existing orders as well as new ones. The numeric id stays the order's reference in the admin search and in webhook payloads; the credit-note email always quotes the id. See [[order-entity-identifiers]].
 
-### Auto-complete shortcut for fully-automated stores
+### Automatic completion
 
-`order_complete = ON` causes orders to skip the manual "mark as complete" step in the admin. Useful for fully-automated stores (digital goods, pre-fulfilled inventory, drop-ship). For stores with manual fulfillment processes, leaving this OFF keeps the order in a state where the merchant explicitly marks it complete after shipping.
+With `order_complete` ON (the default), a `paid` + `fulfilled` order is promoted to `completed` when it is saved; with it OFF, orders stay `paid` after fulfilment until the merchant completes them.
 
 ## Related
 

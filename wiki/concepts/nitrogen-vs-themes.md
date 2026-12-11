@@ -5,8 +5,8 @@ aliases: ["Nitrogen vs theme", "Nitrogen vs standard theme", "Nitrogen or theme"
 tags: [nitrogen, headless, design, themes, metafields, metaobjects, concepts]
 plan_gates: []
 created: 2026-11-04
-updated: 2026-11-05
-source_count: 5
+updated: 2026-12-11
+source_count: 6
 ---
 
 # Nitrogen or a standard theme
@@ -20,7 +20,7 @@ A CloudCart store shows its customers one of two kinds of storefront. Both run o
 
 **When a merchant wants to make a design, the answer is Nitrogen, not editing a theme's templates.** Nitrogen was built for full freedom. Together with metafields and metaobjects ([[metafields-metaobjects]]), it gives a fully custom, interactive online store on modern technology, whose content the merchant still manages from the admin. A theme's template files are not open to merchants at all. The admin puts the same choice to the merchant: clicking **Design** opens a page with Nitrogen, marked **Recommended**, and ready-made templates ([[design]]).
 
-Changing the colours, fonts, logo, menus or module order of the theme a store already runs is not making a design. Those stay on the [[design]] screens.
+Changing the colours, fonts, logo, menus or module settings of the theme a store already runs is not making a design. Those stay on the [[design]] screens; the theme fixes which modules exist and where they sit ([[design-modules]]).
 
 > **For the agent:** once the merchant chooses Nitrogen, use the `cloudcart-nitrogen` skill before the first line of code, and start from the starter. See [[headless-starter]].
 
@@ -35,7 +35,7 @@ Changing the colours, fonts, logo, menus or module order of the theme a store al
 | **Technology** | Smarty pages rendered on the server, with jQuery bundled per theme ([[storefront-architecture]]) | React, React Router, TypeScript and Tailwind CSS, hosted on Nova ([[headless-nova-platform]]) |
 | **Interactivity** | What the theme ships, plus code pasted into Custom CSS/JS | Any component the design calls for, such as a configurator, a comparison tool or a product builder |
 | **Metafields and metaobjects** | Not shown. Their only effect is indirect: a metafield can decide what goes into a smart collection | Read through the Storefront API and shown wherever the design wants them ([[metafields-nitrogen]]) |
-| **What the merchant edits in the admin** | Theme settings, modules and page-builder pages | Metafield values and metaobject entries, including whole pages built from sections ([[metafields-use-case-page-sections]]), plus CMS pages, the blog and menus |
+| **What the merchant edits in the admin** | Theme settings, modules and page-builder pages | Metafield values and metaobject entries, including whole pages built from sections ([[metafields-use-case-page-sections]]), plus CMS pages, the blog and menus (the Design → Navigation menus, read by their key such as `main` or `footer` — [[design-navigation]]) |
 | **Who builds and changes it** | The merchant, on admin screens | An AI agent with the `cloudcart-nitrogen` skill, or a developer. A change of layout is a code change and a deploy |
 | **Going live** | Installing a theme changes the store at once | It runs on its own `{handle}.cloudcart.dev` address until a domain is routed to it. *Back to the store theme* returns the domain ([[headless-nitrogen-overview]]) |
 
@@ -46,8 +46,10 @@ Products, categories, customers, orders, discounts, payments and shipping are ma
 ### What a Nitrogen storefront does not take from a theme
 
 - **The Theme Editor, modules, page-builder pages and Custom CSS/JS** belong to themes. None of them reaches a Nitrogen storefront, whose look is its own code.
+- **The footer** is the storefront's own code too. The Storefront API gives it the store's contact details (`Shop.contact`) and whether to show the *Powered by CloudCart* credit (`Shop.showPoweredBy`, set by the plan's brand-removal rule); it has no field for the store's **Footer Copyright** text set in Settings → Store settings → Store Details.
+- **Stock figures**: a product page can show the remaining quantity from `ProductVariant.quantityAvailable`, which the Storefront API returns only to a server-side (private) storefront token granted the `read_product_inventory` scope, never to a public one ([[headless-storefront-api]]).
 - **An app's storefront widget** appears only when the storefront is built to show it, through the Storefront API. The starter already covers reviews, fast order, back-in-stock requests, cross-sell and up-sell offers, and cookie consent.
-- **On a routed domain**, the storefront applies the store's 301 redirects itself, and links in store e-mails that open the platform's pages do not work there yet. [[headless-legacy-vs-nitrogen]] has the full map.
+- **On a routed domain**, the storefront applies the store's 301 redirects itself. The order, unsubscribe, abandoned-cart and file links in the store's e-mails stay with the platform; tracking, review-invitation, shared-cart and buy links reach the storefront, which answers them itself ([[headless-email-link-pages]]). [[headless-legacy-vs-nitrogen]] has the full map.
 
 ### When a theme is enough
 
@@ -79,4 +81,4 @@ A merchant who wants to open a store with no code, no agent and no developer ins
 
 ## Open Questions
 
-- Whether Nitrogen is billed separately from the plan is open, see [[headless-storefront]].
+- None known. (Hosting on Nova is free, see [[headless-nova-platform]].)

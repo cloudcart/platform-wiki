@@ -7,7 +7,7 @@ aliases: ["Buy Button builder", "Buy Button visual builder", "Generate code", "E
 tags: [marketing, sales-channels, embed, builder, module]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 # Buy Button — Visual builder
@@ -51,6 +51,7 @@ The **Action on click** dropdown picks the post-click behaviour:
 
 - **Button** — text colour, background colour, font size (slider, px).
 - **Product** — toggles for *Display SKU*, *Display Properties*, *Display description*, *Display quantity*; colours for title, text, background, price, input text, input background.
+  With all four toggles off, the **Full** card still shows the product image and gallery, title, price and button; the **Basic** card shows image, title, price and button. A toggled item also needs the store's matching product-page setting to be on (show SKU, show characteristics, show description), and the price follows the store's price-visibility settings.
 - **Cart** (only shown when `action = cart`) — text colour, background colour, input text colour, input background colour.
 
 Clicking **Generate code** routes to `/admin/buy-button/build/{product_id}`, which renders the snippet (see below).

@@ -7,7 +7,7 @@ aliases: ["Container code redemption", "Cart-link auto-apply", "Container code r
 tags: [marketing, discounts, coupons, container, redemption, cart]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -49,7 +49,7 @@ The checkout lookup matches case-insensitively — a customer typing `mycode` ma
 
 ### Active scope at checkout lookup
 
-Typing a code at checkout accepts only active codes; an inactive one gets *"Invalid discount code"*. To retire a leaked code fully, delete it.
+Typing a code at checkout accepts only active codes; an inactive one gets *"Invalid discount code"*. Switching a code off does not remove it from carts that already hold it: on every cart read the cart looks its codes up without checking the code's own switch, so it keeps its discount there, and the `/cart/discount:<CODE>` link still applies an inactive code. A deleted code is no longer found and drops out of the cart. Switching off the Container discount itself (its **Discount status**, or an ended date range) stops every Container code at the next cart read, since only active Containers are applied. To retire a leaked code fully, delete it.
 
 ### Cart can hold many Container codes — but only ONE stand-alone code
 

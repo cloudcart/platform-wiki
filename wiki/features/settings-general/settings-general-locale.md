@@ -7,7 +7,7 @@ aliases: ["Date format", "Time format", "Timezone", "Currency", "Unit system", "
 tags: [settings, general, locale, currency, timezone, country, units, date-format]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -78,7 +78,7 @@ When the merchant picks a timezone, the value passes through a Windows-canonical
 
 ### `operation_country` filters shipping + payment integration lists
 
-The country chosen here is used by [[settings-shipping]] to filter the "Browse shipping integrations" modal — a Bulgarian store sees Econt / Speedy / Bulgarian Posts; a Romanian store sees Fan Courier / Cargus / DPD Romania; etc. The merchant cannot override this filter from the list; to access integrations for other countries, they must change `operation_country` first. Several payment providers (NewPay, BGN2EUR, etc.) also gate activation by `operation_country`. See [[payment-providers-newpay]] / [[apps-bgn2eur-settings]] for examples.
+The country chosen here is used by [[settings-shipping]] to filter the "Browse shipping integrations" modal — it lists the courier apps whose country limits include that country (courier directory: [[shipping]]). The merchant cannot override this filter from the list; to access integrations for other countries, they must change `operation_country` first. Several payment providers (NewPay, BGN2EUR, etc.) also gate activation by `operation_country`. See [[payment-providers-newpay]] / [[apps-bgn2eur-settings]] for examples.
 
 ### Date/time format enum values are non-contiguous
 

@@ -7,7 +7,7 @@ aliases: ["Notify customer toggle", "notify_customer switch", "Customer email sw
 tags: [orders, notification, customer, email, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-11-18
 source_count: 4
 ---
 
@@ -60,7 +60,7 @@ Default state depends on how the order was created:
 
 ### Per-order, persistent flag
 
-The flag saves to the order and persists for its lifetime. Setting it OFF on a test order means NO status change on that order will ever fire an email. To silence ALL customer notifications globally (not per order), the merchant deactivates the status-change template or flips the store-wide kill switch on [[marketing-omnichannel-mails-list]] (see [[orders-notify-customer-suppression-scope]]) — a different, store-wide approach.
+The flag saves to the order and persists for its lifetime. Setting it OFF on a test order means NO status change on that order will ever fire an email. To silence ALL customer notifications globally (not per order), the merchant deactivates the status-change template on [[marketing-omnichannel-mails-list]] (the store-wide switch does not stop it) (see [[orders-notify-customer-suppression-scope]]) — a different, store-wide approach.
 
 ### Draft orders are disabled
 

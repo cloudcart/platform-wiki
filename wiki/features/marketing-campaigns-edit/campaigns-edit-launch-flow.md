@@ -7,7 +7,7 @@ aliases: ["Review and launch modal", "Save draft", "Start campaign", "Campaign d
 tags: [marketing, campaigns, edit, launch, draft, activation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -58,7 +58,7 @@ The draft guard fires automatically on Vue-router navigation and on browser `bef
 | **Campaign settings** | One info badge per unique send channel (Email / SMS / Viber / Web push) used in any action step — deduped in campaign order |
 | **Exit criteria** | Exit-when label (*"Completes the last step"* by default) |
 
-**Summary banner** (light-purple bg, rocket icon): *"You are about to launch this campaign to **{N}** subscribers via **{channel_list}**."*
+**Summary banner** (light-purple bg, rocket icon): *"You are about to launch this campaign to **{N}** subscribers via **{channel_list}**."* N (and the Subscribers count above it) is the same figure as the subscriber counter next to the segment in Step 2 ([[campaigns-edit-step-2-trigger]]); it shows *"…"* while the segment is still being filtered.
 
 **Footer:** **Cancel** (secondary, closes — nothing saved) | **Start campaign** (primary, triggers launch flow).
 
@@ -97,18 +97,18 @@ Save draft does **NOT** run the pre-flight validators (channel checks, all-messa
 
 ### Activation cascade — what runs after `active=1`
 
-On Start campaign with `gets_in_segment`, two chained jobs dispatch immediately:
+On Start campaign with `gets_in_segment`, two chained jobs are queued at the click:
 
 1. **`SetSubscribersToSingleSegment`** — rebuilds the segment's subscriber pivot. Onto the `segments5` queue.
 2. **`ExecuteCampaign`** — enrols subscribers + dispatches per-step messages. Onto the `campaigns6` queue, chained after step 1.
 
-If `start_at` is set, the first job is delayed until that timestamp; otherwise it runs as soon as a worker picks it up. A campaign with no start delay can dispatch messages **within seconds** of clicking Start (subject to queue worker availability).
+If `start_at` is set, the first job waits in the queue until that timestamp and the second runs only after the first finishes, so no segment refresh, enrolment or message happens before the start time; without `start_at` the first job runs as soon as a worker picks it up. A campaign with no start delay can dispatch messages **within seconds** of clicking Start (subject to queue worker availability).
 
 **Side-effect — channel log labels.** Activation writes channel-log-name entries — `(type=campaign, name=title, channel=action_type)` and `(type=segment, name=segment.name, channel=action_type)` — used by the per-channel logs and [[marketing-campaigns-statistics]] for human-readable labels.
 
 ## Business rules
 
-- **Save draft skips pre-flight checks** — only basic schema validation runs. Full pre-flight (channels configured + active + credits, messages set, segment filtered) fires only on **Start campaign**. See [[campaigns-edit-validation-rules]].
+- **Save draft and Start share the save validation** — the channel credit check runs on both; the remaining pre-flight checks fire on **Start campaign**. See [[campaigns-edit-validation-rules]].
 - **Pre-start confirmation modal precedes Start campaign**: *"Clicking the 'Start Campaign' button will launch your chosen campaign, and you won't be able to edit it once it's started."* Regular campaigns become immutable once started; Automated campaigns can be paused and re-edited, but the wording is cautious.
 - **Save endpoint is guarded for non-Draft campaigns** — *"Campaign has status {status}! You can only edit draft campaigns!"* See [[campaigns-edit-validation-rules]].
 - **Draft guard only fires when `hasChanges` is truthy.** Navigating away from an untouched draft skips the modal.

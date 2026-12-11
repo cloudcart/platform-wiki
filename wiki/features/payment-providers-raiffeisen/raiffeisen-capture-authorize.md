@@ -7,7 +7,7 @@ aliases: ["Raiffeisen authorize", "Raiffeisen capture", "Raiffeisen manual captu
 tags: [paymentproviders, payment-providers, raiffeisen, kbc, card-gateway, authorize, capture]
 plan_gates: [authorize_payment]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 2
 ---
 
@@ -21,30 +21,31 @@ This aspect covers Raiffeisen's **two-phase payment** (Authorize + Capture). Whe
 
 ## Where to find it
 
-The **Authorization mode** control sits on the Raiffeisen overview page (Sidebar → **Payment Providers** → **Raiffeisen Bank**) in the standard settings rows. Route: `/admin/payment-providers/kbc`. The capture / cancel actions themselves are triggered later from the order, not from this screen — see [[orders-payment-capture]].
+The **Authorize payment** control sits on the Raiffeisen overview page (Sidebar → **Payment Providers** → **Raiffeisen Bank**) in the standard settings rows. Route: `/admin/payment-providers/kbc`. The capture / cancel actions themselves are triggered later from the order, not from this screen — see [[orders-payment-capture]].
 
 ## What the merchant can do here
 
-- **Pick Authorization mode** — Auto-capture (default) or Manual capture.
-- After a Manual-mode order is placed and `Authorized`, **Capture** the held funds from the order's payment panel (see [[orders-payment-capture]]).
+- **Pick Authorize payment** — **Disabled** (default, charge at once), **Automatic capture** (the hold is captured when the order is shipped) or **Manual capture** (captured only from the order).
+- After an order is placed and `Authorized`, **Capture** the held funds from the order's payment panel (see [[orders-payment-capture]]).
 - Alternatively **Cancel** the authorization to release the hold (also from [[orders-payment-capture]]).
 
 ## Settings & fields
 
 | Field / Control | What it does | Default | Validation / notes |
 |-----------------|--------------|---------|--------------------|
-| **Authorization mode** | Auto-capture vs Manual capture. | Auto | Plan gate: server returns *"Your plan does not support authorized payments."* if the plan lacks `authorize_payment`. When Authorize is on, **Save customer card is forcibly disabled** at runtime — see [[raiffeisen-save-card]]. |
+| **Authorize payment** | Disabled / Automatic capture / Manual capture. | Disabled | Plan gate: server returns *"Your plan does not support authorized payments."* if the plan lacks `authorize_payment`. When Authorize is on, **Save customer card is forcibly disabled** at runtime — see [[raiffeisen-save-card]]. |
 
 ## Business rules
 
 ### The Delay flag drives the two-phase behaviour
 
-- **Manual** mode → the platform sends `Delay=1` on every purchase. Raiffeisen reserves the funds without capturing. The order is marked `Authorized` (see [[payment-status]]).
-- **Auto** mode → the platform sends `Delay=0` and the purchase is captured immediately, landing the payment at `Completed`.
+- **Automatic capture** or **Manual capture** → the platform sends `Delay=1` on every purchase. Raiffeisen reserves the funds without capturing. The order is marked `Authorized` (see [[payment-status]]).
+- **Disabled** → the platform sends `Delay=0` and the purchase is captured immediately, landing the payment at `Completed`.
+- With **Automatic capture** the hold is captured when the order is shipped ([[orders-payment-capture-auto-triggers]]); with **Manual capture** only from the order.
 
 ### Capture window — 7 days
 
-After a Manual-mode authorization, the merchant has up to **7 days** (Raiffeisen's standard hold window) to capture or cancel. After that the hold expires bank-side.
+After an authorization, the merchant has up to **7 days** (Raiffeisen's standard hold window) to capture or cancel. After that the hold expires bank-side.
 
 ### Capture
 

@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Queue → Recurring jobs"
 route_name: queue.settings
 route_path: /admin/settings/queue-view
-aliases: ["Recurring jobs", "Populate poller", "Queue intervals", "One-shot jobs", "Job mappings"]
+aliases: ["Recurring jobs", "Populate poller", "Queue intervals", "Job mappings"]
 tags: [settings, queue, recurring, scheduler, populate]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -17,7 +17,7 @@ source_count: 5
 
 ## Purpose
 
-Catalogue every recurring job mapping the platform runs — including its interval, queue, and visibility — and explain the **populate-poller** engine that schedules them (CloudCart does NOT use the application framework's Scheduler / crontab for its recurring jobs). Also documents the on-demand one-shot mappings dispatched by app actions.
+Catalogue every recurring job mapping the platform runs — including its interval, queue, and visibility — and explain the **populate-poller** engine that schedules them (CloudCart does NOT use the application framework's Scheduler / crontab for its recurring jobs).
 
 ## Where to find it
 
@@ -66,6 +66,7 @@ The merchant-visible **Next run** timestamp is computed from `last completed_at 
 | `reseller_payouts` | 24 h | `cc-system8` | yes | Process reseller payouts |
 | `settlement_batch` | 24 h | `cc-system8` | yes | Daily payment-provider settlement batches |
 | `marketing_dashboard` | 6 h | `system7` | no | Schedule marketing-dashboard collector chain per active store |
+| `subscribers_rfm` | 12 h | `subscribers2` | no | Recompute each store's subscriber RFM scores (stores whose plan includes RFM) — see [[subscribers-settings]] |
 | `borica_way4_status` | per-plugin | `cc-system8` | no | Poll Borica Way4 for delayed-capture status |
 | `disable_all_expired_discounts` | 1 h | `system` | no | Disable discounts past end-date |
 | `abandoned_all_cart_email` | 3 min | `system` | no | Sweep + dispatch abandoned-cart reminders |
@@ -86,44 +87,11 @@ The merchant-visible **Next run** timestamp is computed from `last completed_at 
 | `remove_global_import_records_failed` | 24 h | `import` | no | Cleanup failed import log records |
 | `send_pending_events_for_approval` | 24 h | `cc-system` | no | Send gateway-pending events for approval |
 
-### One-shot job mappings — dispatched on demand (no `interval`)
-
-| Mapping | Queue | Trigger |
-|---|---|---|
-| `statistic` | `default` | Visit-tracking record write |
-| `email` | `email` | Transactional email send |
-| `products_import` | `import6` | XML / supplier product import |
-| `products_import_csv` | `import6` | CSV product import |
-| `customers_import` / `customers_import_csv` | `import6` | Customer import |
-| `blog_import` | `import6` | Blog import |
-| `blog_import_csv` | `import` | Blog CSV import |
-| `redirects_import` | `import6` | Redirects import |
-| `erp_imports` / `erp_imports_execute` | `import` | ERP integration import |
-| `disable_missing_products` | `import2` | Post-import sweep removing missing products |
-| `install_site` | `install` | Provision a new store |
-| `image_from_url` | `product-images` | Download image to S3 |
-| `text_image_from_url` | `product-images` | Text-image variant |
-| `product_variants_images` | `product-images` | Variant-image attachment |
-| `product_image_color` | `product-images` | Image dominant-color extraction |
-| `product_primary_image_update` | `product-images3` | Re-pick product primary image |
-| `download_aggregate` | `export6` | Export CSV / file build |
-| `generate_by_sql` | `export6` | Sub-job generation by SQL |
-| `delete_temporary_product` / `delete_temporary_product_execute` | `system` | Cascade-clean temp product |
-| `admin_notify` | `system7` | Admin notification (bell icon) |
-| `marketing_dashboard_execute` | `system7` | Per-store marketing-dashboard collector chain |
-| `order_discount_usage_sync` | `order-events6` | Post-order discount usage write |
-| `order_hooks_send` | `order-events8` | Webhook delivery attempt (initial multi-webhook + all retries) — see [[settings-queue-view-event-subscribers]] |
-| `sites_per_industries_statistic` / `sites_incomes_by_payment_type_and_industry_statistic` | `system` | Platform-wide industry rollups |
-
 ## Business rules
 
 ### Why `Next run` can drift
 
 Because intervals are computed as `last completed_at + interval` and the populate-poller fires every 60 s, a job whose previous run completed late will have its `Next run` shift by the lag amount. There is no fixed wall-clock schedule like cron — the schedule is relative.
-
-### Hidden vs visible — see the visibility aspect
-
-The "Visible?" column above mirrors `config('queue.mapping.<name>.visible')`. The full visible-vs-hidden catalogue with rationale lives in [[settings-queue-view-visibility-rules]].
 
 ### Plan tier affects which numbered sub-queue a job lands on
 

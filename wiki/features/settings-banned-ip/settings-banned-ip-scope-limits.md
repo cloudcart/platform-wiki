@@ -7,7 +7,7 @@ aliases: ["Banned IP scope", "Banned IP limits", "No auto-ban", "No bulk import 
 tags: [settings, security, ban, ip, permissions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -43,7 +43,7 @@ This aspect has no extra fields beyond the list / modal documented on [[settings
 
 ### Scope — order rejection, NOT site blocking
 
-This list affects **order placement only**. A customer with a blocked IP can still load product pages, view the cart, etc. — the rejection happens at checkout / order submission. Merchants who need site-level blocking should use Cloudflare or another WAF (CloudCart's Cloudflare integration is documented in [[apps]] and configured at the [[settings-domains]] level).
+This list affects **order placement only**. A customer with a blocked IP can still load product pages, view the cart, etc. — the rejection happens at checkout / order submission. Blocking visitors before they reach the store happens only at the edge in front of every store, which CloudCart runs and the admin has no settings for ([[settings-domains-edge-security]]).
 
 ### No auto-ban — strictly manual
 
@@ -65,8 +65,7 @@ The banned-IP API endpoints require either `settings` (the general Settings gran
 
 - [[settings-banned-ip]] — hub.
 - [[settings-staff]] — where the `settings.banned` permission grant is assigned.
-- [[settings-domains]] — Cloudflare firewall layer for true site-level / subnet blocking.
-- [[apps]] — Cloudflare integration (separate site-level IP blocking at the firewall).
+- [[settings-domains-edge-security]] — the edge in front of the store; no merchant settings.
 - [[order]] — only future orders are affected; past orders are untouched.
 
 ## Open questions

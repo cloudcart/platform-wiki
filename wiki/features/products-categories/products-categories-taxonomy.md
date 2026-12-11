@@ -7,7 +7,7 @@ aliases: ["Category taxonomy", "Google Shopping taxonomy", "Google Product Taxon
 tags: [products, categories, taxonomy, google-shopping, feeds]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-11
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -45,7 +45,7 @@ For the storefront search / filter (powered by [[apps-listing-engine|the listing
 
 | Field | What it does |
 |-------|--------------|
-| **Google Product Taxonomy** (`taxonomy_id`) | Reference to a node in the taxonomy lookup. Picker is a tree-search modal over ~5,500 nodes. Optional. Read by every feed exporter (Google Shopping, Meta / Facebook Catalog, Criteo) plus the storefront search index; every product in the category inherits it automatically. |
+| **Taxonomy** card — *Select Taxonomy category that best fits* (`taxonomy_id`, the Google product taxonomy) | Reference to a node in the taxonomy lookup. Picker is a tree-search modal over ~5,500 nodes. Optional. Read by every feed exporter (Google Shopping, Meta / Facebook Catalog, Criteo) plus the storefront search index; every product in the category inherits it automatically. |
 
 ### The standalone Define-taxonomy modal
 

@@ -7,7 +7,7 @@ aliases: ["XML Sync Step 2", "XML Sync mapping", "Xml Sync field mapping"]
 tags: [apps, imports, xml, sync, mapping, wizard]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 # XML Sync → Step 2 (Field Mapping)
@@ -75,7 +75,7 @@ When the merchant first lands on Step 2, the platform fetches a small sample of 
 
 ### Required-field validation
 
-Only the match-key row is required. The other rows are Price, Discounted price (only when a fixed discount is chosen), Quantity, Minimum order qty and Status, plus **Stores > Store name** and **Stores > Store quantity** when [[apps-stores]] is installed (per-store stock).
+Only the match-key row is required. The other rows are Price, Discounted price (only when a fixed discount is chosen), Quantity, Minimum order qty and Status (the product's active state, read from yes / no values — [[apps-xml-sync-update-policy]]), plus **Stores > Store name** and **Stores > Store quantity** when [[apps-stores]] is installed (per-store stock).
 
 ### Re-saving Step 2 may invalidate Step 3
 

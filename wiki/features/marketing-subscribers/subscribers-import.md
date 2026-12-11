@@ -7,7 +7,7 @@ aliases: ["Subscribers import", "CSV import subscribers", "Import wizard", "Bulk
 tags: [marketing, subscribers, import, csv, bulk]
 plan_gates: ["subscribers"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -17,7 +17,7 @@ source_count: 5
 
 ## Purpose
 
-The CSV import brings an external contact list into the audience pool. The wizard validates the file, maps CSV columns to subscriber fields, and dispatches a queued background import; the platform handles dedup, phone normalisation, tag stacking, and plan-cap truncation.
+The CSV import brings an external contact list into the audience pool. The wizard validates the file, maps CSV columns to subscriber fields, and dispatches a queued background import; the platform handles dedup, phone normalisation and tag stacking.
 
 ## Where to find it
 
@@ -77,13 +77,9 @@ If neither source provides a tag, the imported subscriber lands without tags —
 
 Imported subscribers land with `subscribed_from = 'import'` (visible under the "Import" bucket in the "Subscribed from" filter on [[subscribers-list-view]]).
 
-### Plan-cap truncation
+### The plan's subscriber cap
 
-The plan's subscriber-count limit is enforced during the import — if the import would exceed the cap, the import truncates and the merchant sees:
-
-> *"You have:has subscribers. Your limit is:limit"*
-
-The truncation drops the trailing rows (rows are processed in order). Rows that fit may stay above the active cap threshold for ~10 minutes until the background recompute — see [[subscribers-lifecycle]].
+The import does not check the plan's `subscribers` cap: every valid row is imported, also past the cap. Subscribers beyond the cap stay on the list but are left out of segments and campaigns until the cap is raised; the cut-off is recomputed every 10 minutes ([[subscriber-vs-customer-limits]]).
 
 ### Identity resolution applies — imports merge into existing subscribers
 
@@ -104,7 +100,7 @@ Each imported subscriber fires `subscriber.created`, so receivers get a burst; t
 - [[marketing-subscribers]] — hub.
 - [[subscribers-list-view]] — header button that opens this wizard.
 - [[subscribers-channels]] — channel-identifier validation + verification mechanics.
-- [[subscribers-lifecycle]] — plan-cap rule that drives truncation; source taxonomy (`subscribed_from`).
+- [[subscribers-lifecycle]] — the plan-cap rule; source taxonomy (`subscribed_from`).
 - [[subscribers-settings]] — plan-cap limits + "Upgrade" CTAs.
 - [[background-queue-inventory]] — the queued background import task + its queue.
 - [[settings-hooks]] — per-row `subscriber.created` webhook fires.

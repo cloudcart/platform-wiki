@@ -5,7 +5,7 @@ aliases: ["Headless analytics", "Server-side tracking Nitrogen", "analyticsEvent
 tags: [nitrogen, headless, storefront-api, analytics, pixels, gdpr, consent, concepts]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -15,16 +15,11 @@ source_count: 4
 
 ## Definition
 
-A Nitrogen storefront loads the merchant's pixels itself and also reports events to the platform with `analyticsEventPublish`. The platform then sends them server-side to Meta, TikTok, Google Analytics 4 and CloudCart Analytics, under the buyer's consent. `analyticsSettings` says which pixels the merchant runs. `cookieConsent` gives the banner.
+A Nitrogen storefront loads the merchant's pixels itself ([[headless-marketing-pixels]]) and also reports events to the platform with `analyticsEventPublish`. The platform then sends them server-side to Meta, TikTok, Google Analytics 4 and CloudCart Analytics, under the buyer's consent. `analyticsSettings` says which pixels the merchant runs. `cookieConsent` gives the banner.
 
 ## Scope
 
-Covered:
-
-- The events, and what each reaches.
-- Event ids, and counting a conversion once.
-- Consent: the groups, and what a refusal stops.
-- The `cookieConsent` banner.
+Covered: the events and what each reaches, event ids, consent and the `cookieConsent` banner.
 
 Not covered:
 
@@ -33,7 +28,7 @@ Not covered:
 
 ## Contrasts
 
-- **Browser pixel vs server-side report** — a storefront with pixels sends both where `AnalyticsPixel.serverSide` is true, since a browser pixel can be blocked. Meta and TikTok count the two once when they share an id. Google Analytics adds them up.
+- **Browser pixel vs server-side report** — a storefront with pixels sends both where `AnalyticsPixel.serverSide` is true, since a browser pixel can be blocked; see Event ids for counting them once.
 - **`analyticsSettings.consentGroups` vs `cookieConsent.groups`** — the first lists every group a pixel can follow, switched-off groups included. Build a banner from the second, which lists only what the store offers.
 
 ## Where it applies
@@ -48,7 +43,7 @@ Not covered:
 | `IDENTIFY_CUSTOMER` | CloudCart Analytics only. The customer is the buyer in `@inContext(buyer:)`, never an id from the input; without one nothing is sent. |
 | `BEGIN_FAST_ORDER` | The start of the fast order form. Meta and TikTok get it under the merchant's name for this step (`fastOrderSettings.trackingEvents.checkout`). `fastOrderSubmit` then reports the purchase and links it for the same visitor. |
 | `VIEW_CART` | A cart shown without a page of its own, such as a drawer. CloudCart Analytics records a cart view; ad vendors are not sent it. The cart page is a `PAGE_VIEW` with `pageType: CART`. |
-| `BEGIN_CHECKOUT`, `PURCHASE` | Ad vendors only: the checkout itself reports them to CloudCart Analytics. |
+| `BEGIN_CHECKOUT`, `PURCHASE` | Ad vendors only: the checkout itself reports them to CloudCart Analytics. With `input.ownCheckout` (a checkout of the client's own, such as the [[checkout-v2|new checkout]]) CloudCart Analytics also records the start as an initiated checkout. |
 
 **Without `input.visitorId` nothing is sent server-side.** It comes from `visitorSessionCreate`, or from CloudCart Analytics' own `init` in the browser.
 
@@ -72,15 +67,16 @@ Vendors are sent the event right after the response. `reportsTo` lists them. Emp
 `consentedGroups` and `refusedGroups` state the buyer's choice for this event.
 
 - A refusal wins, and stops Meta, TikTok and Google Analytics for that event.
-- A group in neither list counts as its default (`acceptedByDefault`): the **Default state** the merchant saved for the group ([[apps-gdpr-cookies-groups]]), `system` always accepted, as on the platform's own storefront. Until 10.11.2026 it was the platform's built-in state (every group accepted but Consent Mode's), so a group saved off still let its pixels fire before an answer.
+- A group in neither list counts as its default (`acceptedByDefault`): the **Default state** the merchant saved for the group ([[apps-gdpr-cookies-groups]]), `system` always accepted, as on the platform's own storefront. Until 10.11.2026 on the Storefront API (09.11.2026 on the platform's own storefront) it was the platform's built-in state (every group accepted but Consent Mode's), so a group saved off still let its pixels fire before an answer.
 - `AnalyticsPixel.consentGroup` says which group each pixel waits for. A browser client must not fire a pixel until its group is accepted.
 
 | Vendor | Group |
 |---|---|
-| Meta, TikTok | `targeting` |
-| Google Analytics | `performance` |
-| Google Ads | `targeting` |
+| Meta, TikTok, Google Ads, Retargeting, Glami, Skroutz, Profitshare, theMarketer ([[apps-the-marketer]]) | `targeting` |
+| Google Analytics, Google Tag Manager | `performance` |
 | Google Analytics and Ads while the GDPR app's Google Consent Mode group runs | `consent_mode_for_traffic`, default as saved (ships off) |
+
+When `cookieConsent.googleConsentMode` is `ADVANCED` (else `BASIC`), Google Analytics and Ads run at once, consent denied until the buyer accepts ([[apps-gdpr-cookies-consent-mode]]).
 
 Without the GDPR app, `consentGroups` is empty and nothing gates the pixels.
 
@@ -106,7 +102,7 @@ The API's own description of `cookieName` still says 365 days. A storefront that
 
 - **Google Analytics:** the app installed and active, a `G-` id, the **Measurement Protocol API secret** ([[apps-google-analytics-settings]]), a visitor id, and consent.
 - **TikTok:** the pixel, **Enable Events API** with a token, a visitor id, and consent to `targeting`.
-- **Meta:** the Conversions API set up in [[apps-facebook-pixel-settings]], a visitor id, and consent.
+- **Meta:** the Conversions API set up in [[apps-facebook-pixel-settings]], a visitor id, and consent. Without the Conversions API only the browser pixel reports.
 
 ### Staff visits
 
@@ -115,6 +111,7 @@ The API has no admin session and cannot tell whose browser is asking. Suppressin
 ## Related
 
 - [[headless-storefront]] — hub.
+- [[headless-marketing-pixels]] — the pixels in the browser and Google Consent Mode.
 - [[headless-checkout-submit]] — the fast order's purchase report.
 - [[apps-gdpr-cookies-groups]] — the groups.
 - [[apps-google-analytics-settings]] — the Measurement Protocol secret.

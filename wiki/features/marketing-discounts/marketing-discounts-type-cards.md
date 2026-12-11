@@ -7,7 +7,7 @@ aliases: ["Discount types", "Add discount modal", "Type-picker modal", "Which di
 tags: [marketing, discounts, coupons, promo-codes, discount-types]
 plan_gates: ["total_discounts", "discount_global", "discount_fixed", "discount_coupon", "discount_quantity", "discount_banner", "discount-code-pro", "discount-code-pro-generator"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 8
 ---
 
@@ -44,8 +44,10 @@ The **+ Add discount** modal offers **10 cards, in this order**. The first opens
 - **Quantity discount** — buy-more-pay-less unit-price tiers; the target is ONE product (up to 12 tiers on the form for a product with one variant): [[marketing-discounts-quantity]].
 - **Countdown discount** — flash sale + timer + confetti / fireworks / parade effect. It targets every product or orders over a threshold, and reduces the order as a row in the totals: [[countdown-discount-cart-totals]]. A second one can be saved, but checkout uses only the first active one found: [[marketing-discounts-countdown]].
 - **Discount code** (PRO) — multi-code campaign where each code carries its own conditions, each with its own target; the only card that can show an upgrade panel: [[marketing-discounts-code-pro]] (+ [[marketing-discounts-code-pro-generator]], [[marketing-discounts-code-pro-export]]).
-- **Label Discount** — a text label on products (visual only, not a price cut), managed under Products → Product labels: [[products-banners-labels]].
+- **Label Discount** — a text label on products (visual only, not a price cut): [[products-banners-labels]].
 - **Visual Label/Image** — a sticker / image badge over products (visual only): [[products-banners-labels]].
+
+The two visual cards sit in a separate block, *"Product labels — Manage from Products → Product labels"*. Choosing one opens the same create form as **Create new** on the Sidebar → Products → **Products labels** screen ([[products-banners-labels-fields]]); a label or banner made either way is the same record and is listed and edited on that screen, not in the Discounts list.
 
 ## Business rules
 

@@ -7,7 +7,7 @@ aliases: ["Blog Home module", "blogHome", "blogHome module", "Recent articles ho
 tags: [design, modules, blog, homepage]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -98,8 +98,8 @@ Identical to the parent module type:
 
 | Button | Action | Confirmation | Success message |
 |---|---|---|---|
-| **Save module** | Persists settings; regenerates storefront cache | None | *"Module successfully edited"* |
-| **Reset module** | Reverts to theme defaults | *"Are you sure you want to reset this module?"* | *"Module successfully reset"* |
+| **Save widget** | Persists settings; regenerates storefront cache | None | *"Widget successfully edited"* |
+| **Reset widget** | Reverts to theme defaults | *"Are you sure you want to reset this widget?"* | *"Widget successfully reset"* |
 | **Cancel** | Closes panel | None | — |
 
 After Save or Reset the module cache is bumped, so pages rendered afterwards reflect the new settings; guests may get a cached page for up to 20 minutes ([[storefront-arch-caching-invalidation]]).

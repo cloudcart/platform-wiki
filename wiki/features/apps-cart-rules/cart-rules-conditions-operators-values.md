@@ -7,7 +7,7 @@ aliases: ["Cart rule operators", "Operator pools", "value_type vs operator", "Ca
 tags: [apps, cart-rules, marketing, promotions, conditions, triggers, operators]
 plan_gates: ["cart_rules_conditions"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -21,7 +21,7 @@ How the comparison in a condition is stored and checked: the two different opera
 
 ## Where to find it
 
-Each row in the **rule editor** at `/admin/apps/cart-rules/rules/create` (or `/edit/{id}`) has a *Triggers* section. Click *Add condition* to add a row-trigger; the picker exposes the four parts of a condition (`condition_type` → `filter_type` → `value_type` → `value`). Action-triggers (a different, narrower list) live inside the row's *Action* block — see [[cart-rules-actions]].
+Each row in the **rule editor** (new rule: `/admin/apps/cart-rules/rules/create/:type/:rule`; existing rule: `/admin/apps/cart-rules/rules/:id`) has a *Triggers* section. Click *Add additional condition* to add a row-trigger; the picker exposes the four parts of a condition (`condition_type` → `filter_type` → `value_type` → `value`). Action-triggers (a different, narrower list) live inside the row's *Action* block — see [[cart-rules-actions]].
 
 ## What the merchant can do here
 
@@ -86,7 +86,14 @@ So *"cart over 50 EUR"* is **`value: 50`**, not `5000` — sending the already-�
 
 ### `sub_value` rule
 
-`sub_value` is **REQUIRED** when `value_type = "between"` (numeric pool only) and must be null otherwise (schema-enforced on save).
+`sub_value` is the upper bound of a `between` range and is ignored for every other operator. In a range rule (one `between` row per tier):
+
+- The **first** row's lower bound (`value`) may be left blank — no lower bound.
+- The **last** row's upper bound (`sub_value`) may be left blank — no upper bound, so a top tier such as "251 EUR and above" is a `between` row with an empty upper field.
+- Every other row needs an upper bound greater than its lower bound, and each row's lower bound must be at least the previous row's upper bound (*"Field must be at least {min}"*).
+- Bounds are plain numbers and may carry cents (`150.50`). Nothing requires the ranges to be contiguous: with rows 100–150 and 151–250, a cart total of 150.50 matches neither row, the rule does not fire, and the editor shows no warning.
+
+A numeric value of **0** is accepted (minimum 0) for every numeric filter. For `order_count`, a guest and a registered customer with no completed orders both count as 0, so `order_count` **=** `0` matches a first order.
 
 ## Business rules
 

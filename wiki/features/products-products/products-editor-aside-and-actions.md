@@ -7,7 +7,7 @@ aliases: ["Product aside", "Product Statuses card", "Publish later", "Postponed 
 tags: [catalog, products, editor, aside, publishing, checkout-link]
 plan_gates: ["products"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -32,7 +32,7 @@ Sidebar → Products → **Products** → click a product's name → right colum
 - **Vendors** — pick a manufacturer; typing a new name offers to create it, as does **Add new vendor**.
 - **Tags** — tag autocomplete; new tags are accepted, and a comma-separated paste adds several.
 - **Smart Collections** — [[products-smart-collections]]: search to add the product to a collection, or **Create new collection**. Collections it joined by their rules carry a **By criteria** badge linking to the collections screen; the ones added by hand can be removed here.
-- **Sort number** — counts only under **Ръчно сортиране**, in the saved direction ([[design-module-product-filters-sorting]]).
+- **Sort number** — counts only under **Ръчно сортиране**, in the saved direction ([[design-module-product-filters-sorting]]). A new product is saved with it blank; the platform assigns no number.
 - **Applied discounts** (visible when any apply) — read-only — see Business rules.
 
 ### Header action menu
@@ -47,7 +47,7 @@ Sidebar → Products → **Products** → click a product's name → right colum
 
 ### Postponed publishing window — "Save and publish later"
 
-While **Published** is on, the **Publish later** button opens a popup with two toggle + date-picker rows: **Publish on specific date** (saved as Draft, published automatically then) and **Active till** (auto-unpublishes then). Its **Save** saves the whole product straight away, and the dates then show on the **Active and publish dates** card. A date the server refuses reopens the popup with the error on the field.
+While **Published** is on, the **Publish later** button opens a popup with two toggle + date-picker rows: **Publish on specific date** (saved as Draft, published automatically then) and **Active till** (auto-unpublishes then). Its **Save** saves the whole product straight away, and the dates then show on the **Active and publish dates** card. A date the server refuses reopens the popup with the error on the field. No background step switches the product: listings, search and the product page compare the two dates with the current time on each request, so the product appears or drops out from the minute set (a guest's cached page can lag — [[storefront-arch-caching-invalidation]]).
 
 ## Settings & fields
 

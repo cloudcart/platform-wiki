@@ -4,7 +4,7 @@ nav_path: "Entity → Shipping Provider → Pricing models"
 aliases: ["Shipping provider pricing models", "Shipping pricing models", "Live API quote", "Carrier-integration pricing", "Custom shipping rate rows", "Based on price", "Based on weight", "Based on price and weight", "Local pickup pricing", "Fixed flat shipping", "Marketplace shipping pricing", "Multi-currency shipping conversion"]
 tags: [entity, shipping, couriers, providers, pricing, rates, multi-currency]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -34,7 +34,7 @@ A shipping method is exactly one of three patterns:
   - **Based on price** — rate rows = price brackets.
   - **Based on weight** — rate rows = weight brackets.
   - **Based on price and weight** — nested brackets.
-  Rate rows have `from` (inclusive), `to` (exclusive, blank = no upper bound), and `amount`. A row with `amount = 0` is effectively free shipping for that bracket. The merchant also picks a single geographic scope per method (see [[shipping-provider-checkout-filters]]).
+  Rate rows have `from` and `to`, both inclusive (blank `to` = no upper bound; a value on a shared boundary matches both rows, and the cheaper row is used — [[shipping-calc-rate-rows]]), and `amount`. A row with `amount = 0` is effectively free shipping for that bracket. The merchant also picks a single geographic scope per method (see [[shipping-provider-checkout-filters]]).
 - **Local Pickup / Fixed flat** — Local Pickup is `type = marketplace` and requires the Stores app ([[apps-stores]]) — the customer picks a physical store location. Fixed flat is a Custom method (`type = price`) with one rate row covering the whole bracket at a fixed amount (often 0 for free shipping over a threshold).
 
 ### Category-rate split (custom methods only)
@@ -45,7 +45,7 @@ Custom methods support a **SECOND rate table scoped to specific product categori
 
 For multi-currency stores, the platform converts amounts to the carrier's billing currency at API-call time:
 
-- **Speedy** requires amounts in BGN; for a EUR or RON store, the platform converts COD / insurance / subtotal to BGN.
+- **DPD Bulgaria (Speedy)** takes amounts in EUR, or in the recipient country's currency where DPD gives one (RON for Romania); the platform converts COD and the declared value from the store currency on every call ([[apps-dpdbulgaria-speedy]]).
 - **Cargus** requires amounts in RON; non-RON stores convert to RON.
 - **DHL** typically supports multi-currency directly.
 
@@ -70,7 +70,7 @@ Carrier-integration quotes are re-fetched when the cart's quotable inputs change
 
 - [[shipping-provider]] — hub.
 - [[shipping-provider-lifecycle]] — pricing-model type is chosen at install and is permanent.
-- [[shipping-provider-checkout-filters]] — geographic scope + customer-group restriction interact with the pricing model (per-method customer-group multi-select is exposed on Custom methods only).
+- [[shipping-provider-checkout-filters]] — geographic scope and allowed payments decide which priced methods show at checkout.
 - [[settings-shipping]] — where the pricing model is set.
 - [[apps-stores]] — required for Local Pickup.
 - [[multi-currency]] — FX-rate conversions for carrier API calls.
@@ -79,4 +79,3 @@ Carrier-integration quotes are re-fetched when the cart's quotable inputs change
 
 ## Open Questions
 
-- Whether the per-row `from` / `to` brackets are inclusive / exclusive in all UI surfaces `(verify)`.

@@ -7,14 +7,14 @@ aliases: ["CloudCart Pay settings", "CloudCart Pay configuration", "Save custome
 tags: [paymentproviders, payment-providers, cloudcart-pay]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 # CloudCart Pay — Settings
 
 ## Purpose
 
-The **Settings** tab of CloudCart Pay is where the merchant decides how the method behaves at checkout: whether customers can save cards, whether the card fields sit inline on the checkout page, open in a popup or on a separate payment page, whether Apple Pay and Google Pay are offered in the card form, and where the express buttons appear, with which wallets, to which delivery countries and whether they first ask for the checkout's agreements. It also shows which CloudCart Pay account the store is linked to and whether the store domain is registered for Apple Pay. There are no API keys or test/live switches here.
+The **Settings** tab of CloudCart Pay is where the merchant decides how the method behaves at checkout: whether customers can save cards, whether the card fields sit inline on the checkout page, open in a popup or on a separate payment page, whether Apple Pay and Google Pay are offered in the card form, and where the express buttons appear, with which wallets, to which delivery countries and whether they first ask for the checkout's agreements. It also shows which CloudCart Pay account the store is linked to and whether the store domain is registered for Apple Pay.
 
 ### Aspect pages
 
@@ -45,7 +45,7 @@ Settings → Payment methods → CloudCart Pay → **Settings** tab. Address: `/
 | **Digital wallets** box (Дигитални портфейли) | The look of the express buttons: wallet order, layout, height, corner radius, theme. | Google Pay first, side by side, default size, black | See [[cloudcart-pay-express-button-settings]]. |
 | **Checkout display** box (Показване при плащане) → **Card form display** | **Inline card fields** (Вградено) — the card fields inside the checkout page; **Popup window** (Изскачащ прозорец) — the card form opens after the complete-order button; **CloudCart Pay payment page** — the shopper is sent to a separate page ([[cloudcart-pay-hosted-page]]). | **Inline card fields** | Required; an empty value shows *"Card form display is required"*. |
 | **Checkout display** box → **Google Pay**, **Apple Pay** | Offers each wallet in the card form: inline, popup and payment page. | On, On | The express buttons have their own switches. While the store domain is not verified, Apple Pay is left out of the store and the switch cannot be turned on. See [[cloudcart-pay-apple-pay-domain]]. |
-| **Logo / Title / Description** | The method's label at checkout. | Provider defaults | Free to change. |
+| **Logo / Title / Description** | The **Title** names the method's row at checkout. | Provider defaults | Empty Title: the provider's own name. |
 | **Amount (min / max)** | Order totals for which CloudCart Pay is offered. | Empty | Standard field. |
 | **Discount** | A discount when the customer pays with CloudCart Pay. | None | Standard field. |
 | **Active** (page header) | Turns the method on or off at checkout. | Off | Checked on every switch-on — see [[cloudcart-pay-activation-gate]]. |

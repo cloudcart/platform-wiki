@@ -8,7 +8,7 @@ aliases: ["Discount Codes API", "Container codes API", "JSON-API v2 discount-cod
 tags: [api, json-api-v2, discounts, container-codes]
 plan_gates: ["discount_multi_coupon"]
 created: 2026-05-26
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 # Discount Codes (JSON-API v2)
@@ -58,7 +58,7 @@ A write here fires no webhook of its own (the `discount.*` events fire from the 
 
 ## Equivalent UI
 
-- [[marketing-discounts-codes]] — admin-panel Container codes list / bulk-generator form / export (mirrors GET / POST / POST /generate / PATCH / DELETE on this endpoint).
+- [[marketing-discounts-codes]] — admin-panel Container codes list / bulk-generator form (mirrors GET / POST / POST /generate / PATCH / DELETE on this endpoint).
 - [[marketing-discounts]] — parent Discount type picker (set `is_container = 1` + `discount_type = percent` on [[api-discounts]] for API parity).
 - [[discount-code]] — entity attribute reference.
 
@@ -68,7 +68,7 @@ A write here fires no webhook of its own (the `discount.*` events fire from the 
 - [[api-discounts]] — Container Discount endpoint (set `is_container = 1` + `discount_type = percent`).
 - [[api-discount-codes-pro]] — Code PRO codes (each carries its OWN terms — different pattern).
 - [[discount-code]] — Discount Code entity reference.
-- [[marketing-discounts-codes]] — admin-panel Container codes list / generator / export.
+- [[marketing-discounts-codes]] — admin-panel Container codes list / generator (the list has no export).
 - [[marketing-discounts]] — parent Discount type picker.
 - [[discount-stacking]] — Container stacking, uses-recompute.
 - [[settings-hooks]] — `discount.*` events (no dedicated `discount_code.*` event exists).

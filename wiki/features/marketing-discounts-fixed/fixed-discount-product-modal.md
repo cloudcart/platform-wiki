@@ -7,7 +7,7 @@ aliases: ["Fixed discount product modal", "Common price vs Multiple price", "Add
 tags: [marketing, discounts, fixed, modal, ui]
 plan_gates: ["discount_fixed", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -96,7 +96,7 @@ No Discount-target block (Fixed discounts target products via the per-product at
 ### What the merchant CANNOT do here
 
 - **Set a fixed price higher than the variant's catalog price** — *"Price must be at least 1 and less than &lt;catalog price&gt;"*; the whole save fails.
-- **Mass-import per-variant prices** — one product at a time here; for bulk price import, use the Products listing's price-import feature.
+- **Mass-import per-variant prices** — one product at a time here. Fixed prices for many products are written with the [[apps-google-sheets]] Discount column, which takes one Fixed discount per sheet ([[apps-google-sheets-columns-filters]]); the Products list has no price import.
 
 See [[fixed-discount-validation-rules]] for the full validation set, including the cross-discount uniqueness story.
 

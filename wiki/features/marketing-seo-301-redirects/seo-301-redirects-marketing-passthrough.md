@@ -7,7 +7,7 @@ aliases: ["Preserve UTM on redirect", "fbclid gclid passthrough", "Marketing tra
 tags: [marketing, seo, redirects, utm, tracking, analytics]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -22,11 +22,9 @@ This aspect covers two related behaviours the 301 redirect middleware applies on
 1. **Marketing-tracking query param pass-through** — a hardcoded whitelist of click-tracking params is preserved from the original URL onto the redirect target so the merchant's analytics still attribute the click.
 2. **URL normalisation on save** — `manual` rules auto-strip the store's own scheme+host so the rule survives HTTP→HTTPS migrations; `external` rules auto-prepend `http://` if the merchant forgot to type a scheme.
 
-Both behaviours are invisible to the merchant in the editor but critical to support questions like "my UTMs are gone after the redirect" or "I pasted a full URL into the Manual field — why does the redirect still work after we moved to HTTPS?"
-
 ## Where to find it
 
-Both behaviours run automatically — no UI. The pass-through happens at request time inside the redirect middleware (see [[seo-301-redirects-middleware]]). The URL normalisation happens at save time inside the saving callback on the redirect model.
+Both behaviours run automatically — no UI. The pass-through happens at request time ([[seo-301-redirects-middleware]]); the URL normalisation at save time.
 
 ## What the merchant can do here
 
@@ -74,7 +72,7 @@ Merchants who rely on `utm_term` / `utm_content` for ad-level attribution will l
 
 For `manual` redirects, the platform auto-strips the merchant's own scheme+host from `new_url` if they pasted a full URL to one of the store's own hosts. So pasting `https://merchant.com/contacts` into a manual redirect's New URL field gets stored as `/contacts` (relative).
 
-The resulting `Location` header is **always relative** to the storefront's current scheme+host. This handles HTTP→HTTPS migrations gracefully: a rule created when the store was HTTP keeps working after the merchant moves to HTTPS — the `Location` header simply uses whatever scheme the current request is on.
+At request time the store's primary site address (scheme and host) is put in front of the stored path, so the `Location` header always names the primary domain, whichever of the store's domains the visitor used. A rule created while the store was on HTTP keeps working after the move to HTTPS.
 
 ### External auto-prepend `http://`
 
@@ -92,9 +90,9 @@ If the merchant's redirect target already contains query params (e.g., `new_url 
 
 The whitelist is a **filter**, not a default. If the customer hit the old URL without a `gclid`, the redirect target won't grow a `gclid`. The middleware only copies params that were actually on the incoming URL.
 
-### Manual auto-strip uses the store's primary domain
+### Manual auto-strip covers every domain of the store
 
-The auto-strip is keyed on the store's **primary domain** from [[settings-domains]]. Pasting a URL on a secondary domain may NOT be stripped — the saving callback only recognizes the primary host as "own scheme+host" (verify the exact host-comparison logic against the saving callback).
+The auto-strip recognises every domain attached to the store in [[settings-domains]], not only the primary one. A full URL on another host is kept as typed, but its scheme and host are still dropped at request time in favour of the primary site address, so a `manual` rule never leaves the store — an off-store target needs an `external` rule.
 
 ### External auto-prepend handles protocol-less URLs only
 
@@ -114,11 +112,10 @@ Once a `manual` URL is auto-stripped to relative, switching the rule's type to `
 - [[seo-301-redirects-types]] — `manual` auto-strip / `external` auto-prepend are properties of these types.
 - [[seo-301-redirects-middleware]] — the middleware that fires the 301 with the appended params.
 - [[seo-redirect-marketing-passthrough]] — entity-side documentation of the same pass-through (data-model view).
-- [[settings-domains]] — primary domain determines which hosts the auto-strip recognises.
+- [[settings-domains]] — the store's domains the auto-strip recognises; the primary one names the target.
 - [[analytics-pipeline]] — the analytics-attribution layer that consumes the preserved tracking params.
 
 ## Open questions
 
 - The merge order when the destination URL already has a marketing-tracking param that's also on the source URL (verify against the middleware merge logic).
-- Whether the auto-strip recognises secondary domains from [[settings-domains]] or only the primary (verify).
 - Whether a config exists to extend the 10-param whitelist (e.g., to add `utm_term` / `utm_content`) (verify).

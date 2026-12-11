@@ -7,7 +7,7 @@ aliases: ["Geo zone Google Maps", "Geo zone Places autocomplete", "google_map_ap
 tags: [settings, geo, zones, google-maps, places]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -51,6 +51,8 @@ So **operations 2, 3, 5, 6, 7, 8, 9, 10 are all gated behind a Google Maps API k
 
 The full 11-operation catalogue in [[settings-geo-zones-operations]] applies only when Maps is configured; otherwise the form has no UI affordance to even reach those operations.
 
+The **Show Google Map** switch on [[settings-cart]] counts too: switched off, the store behaves as if no key were set, so the Geo Zones form also shows only operations 1, 4 and 11 and no autocomplete.
+
 ### Two Google Places components — new vs legacy API
 
 Two Google Places components exist in the codebase:
@@ -78,14 +80,12 @@ This means the merchant's picked place may save with different country/region/ci
 
 When saving operations 5/6/7/8 (city or neighborhood scoped) without an `admin_zone_1_iso` (region) supplied — typically when the merchant typed city-only into the autocomplete without picking a Google Place suggestion — the model triggers a **Geonames API lookup** to resolve the missing region for the given country + city. This is critical because the runtime `scopeZone` query requires region to match — without it, the rule "silently matches nothing". See [[settings-geo-zones-matching]] for the region requirement, and [[settings-geo-zones-save-semantics]] for the silent-failure mode if Geonames can't resolve the city.
 
-### Country / region / city data is CloudCart's static dataset, not live Google
+### Region and city codes come from Google Places and GeoNames
 
-The country, region, and city dropdowns (where shown) are populated from CloudCart's bundled locale data (static data shipped with the platform), NOT from a live Google Places query. Coverage is comprehensive for major countries (ISO 3166-1/2) but smaller towns may not be available as a dropdown option — for those, the merchant has two options:
+There is no CloudCart list of settlements. The place for a region, city or neighbourhood rule is picked from the Google Places autocomplete (a city rule offers the places Google classes as cities, villages included), and on save the platform stores the place's region code and second-level area code (in Bulgaria, the municipality) looked up in GeoNames. See [[geo-targeting-address-resolution]]. For an area that is not one settlement:
 
 - Use the post-code operation (11) with the matching postal pattern — see [[settings-geo-zones-post-codes]].
-- Use the polygon operation (9) to manually draw the desired area on the map — see [[settings-geo-zones-polygon-distance]].
-
-The Google Places autocomplete shown when the Maps key is configured is a convenience for the COMMON case — under the hood it still maps the picked Place to CloudCart's internal country/region/city codes.
+- Use the polygon operation (9) to draw the area on the map — see [[settings-geo-zones-polygon-distance]].
 
 ## Related
 

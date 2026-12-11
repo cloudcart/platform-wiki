@@ -7,7 +7,7 @@ aliases: ["Sitemap", "Sitemap.xml", "XML sitemap", "Site map", "Карта на 
 tags: [marketing, seo, sitemap, crawl-directives]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 # Sitemap.xml (auto-generated XML sitemap)
@@ -35,9 +35,9 @@ The card sits on the Vue page. The legacy Smarty page and its `marketing-seo-mai
 - **Edit the URL** — it is derived from the store's **primary domain** and the `/sitemap.xml` path is fixed. To change the displayed host, change the primary domain in [[settings-domains]].
 - **Edit the content** — which entities are listed, the `<changefreq>` / `<priority>` per URL, or how URLs are grouped. Inclusion rules are platform-level, not per-store editable.
 - **Turn entity types on / off** (e.g. "don't include blog articles"). There is no per-entity toggle.
-- **Trigger a manual rebuild** — the sitemap is generated on demand with a cache layer in between (see Business rules).
+- **Trigger a manual rebuild** — see Caching below.
 - **Add custom URLs** — a hand-built landing page outside CloudCart would need a separate sitemap and index, not configurable here.
-- See the last-generated timestamp or URL count; set up automatic ping to Google / Bing. None of these exist on the card.
+- See the last-generated timestamp or URL count.
 
 ## Settings & fields
 
@@ -62,18 +62,18 @@ When a crawler fetches `/sitemap.xml`, the storefront returns a **sitemap index*
 
 - **vendor** — all vendor / brand pages.
 - **category** — categories whose branch holds at least one active product; empty ones are left out.
-- **product** — active, published products (with their image, see below). Hidden, draft, inactive, scheduled and expired ("active to" passed) products are left out.
-- **page** — published CMS pages, except a Dynamic page never published from the builder, including a page assigned to the home, thank-you or 404 slot (listed at `/page/<slug>`).
+- **product** — active, published products (with their image, see below), in stock or not. Hidden, draft, inactive, scheduled and expired ("active to" passed) products are left out.
+- **page** — CMS pages that are switched on and not hidden. Hidden is an internal mark with no switch, carried only by a Dynamic page never published from the builder ([[landing-pages-list-view]]). A page assigned to the home, thank-you or 404 slot is included at `/page/<slug>`, a private page at `/private-page/<slug>`.
 - **blog** — blogs with at least one active article.
 - **article** — blog articles visible on the storefront.
 
-Plus a **boilerplate** sub-sitemap: `/contacts`, `/vendors` and `/blog` (even without blogs). The home page `/` itself is not listed. Every URL is built from the item's current address, so renamed (old) addresses never appear.
+Plus a **boilerplate** sub-sitemap: `/contacts`, `/vendors` and `/blog` (even without blogs). The home page `/` itself is not listed. Every URL is built from the item's current address, so renamed (old) addresses never appear, and a 301 rule does not change what is listed.
 
 The merchant cannot toggle entity types from the admin. Several others (`blog_tags`, `product_selection`, `product_tags`, `category_properties`, `shops`) exist but are disabled platform-wide.
 
 ### Pagination — large catalogs split into multiple files
 
-The XML sitemap protocol caps each file at 50,000 URLs / 50 MB. The live storefront splits each entity set at **1,000 URLs per file**, so a 60,000-product store produces `/sitemap/product/1.xml` through `/sitemap/product/60.xml`, all listed in the master `sitemap.xml`. Splitting happens automatically at request time — the merchant does nothing.
+The live storefront splits each entity set at **1,000 URLs per file**, so a 60,000-product store produces `/sitemap/product/1.xml` through `/sitemap/product/60.xml`, all listed in the master `sitemap.xml`. Splitting happens automatically at request time — the merchant does nothing.
 
 ### `<changefreq>`, `<priority>`, `<lastmod>`
 
@@ -83,9 +83,9 @@ Products / categories / vendors / pages / articles are tagged `changefreq=daily`
 
 Products include an `<image:image>` block with the product's 600×600 image URL, under the `xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"` namespace, for Google Images discovery.
 
-### Caching — fresh within ~1 hour
+### Caching
 
-Each sub-sitemap is **cached for 1 hour** per entity + page and only expires on time, so a new product can take up to an hour to appear. Responses carry `Cache-Control: no-store` and `application/xml; charset=utf-8`.
+Each sub-sitemap is **cached for 1 hour** per entity + page and only expires on time. The sitemap addresses are also in the platform's full-page cache, like storefront pages: crawlers get a copy kept 1–2 days, guests one kept 20 minutes ([[storefront-arch-caching-invalidation]]). So a new, switched-off or deleted item can take that long to appear in or drop out of what a crawler reads. Responses are `application/xml; charset=utf-8`.
 
 ### Compressed variant — `.gz` files
 
@@ -93,7 +93,7 @@ The storefront answers both `sitemap.xml` and `sitemap.xml.gz`, but the `.gz` ad
 
 ### What the sitemap does not check
 
-The sitemap does not look at noindex. It lists clean item addresses only, so filtered or sorted variants ([[marketing-seo-deindex]]) and cart / checkout / account pages never appear. The admin has no "hidden" switch for CMS pages ([[landing-pages-list-view]]).
+The sitemap does not look at noindex. It lists clean item addresses only, so filtered or sorted variants ([[marketing-seo-deindex]]) and cart / checkout / account pages never appear. The platform pings no search engine when the sitemap changes; crawlers re-read it on their own schedule or when it is resubmitted in their webmaster tools.
 
 ### Trial / expired stores
 
@@ -101,7 +101,7 @@ Trial, expired and development stores still serve a working `sitemap.xml`, but t
 
 ### Permission
 
-The sitemap URL is part of the SEO settings response (`GET /admin/api/core/seo/settings`), guarded by the **marketing.seo** permission — the merchant needs it to open the SEO page at all. The storefront `/sitemap.xml` endpoint itself is public; anyone (Google's crawler, the merchant, a competitor) can fetch it.
+The sitemap URL is part of the SEO settings response (`GET /admin/api/core/seo/settings`), guarded by the **marketing.seo** permission — the merchant needs it to open the SEO page at all. The storefront `/sitemap.xml` itself is public.
 
 ### Plan gates
 
@@ -120,4 +120,4 @@ None — included with every plan, including trial.
 
 ## Open questions
 
-- ⏸️ **1-hour cache TTL on new products.** Newly created products take up to an hour to appear in the sitemap (passive expiration only).
+None.

@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Details → Billing → Transaction list"
+nav_path: "Profile menu → Billing / Cards → Transaction list"
 route_name: billing-list
 route_path: /admin/details/billing
 aliases: ["Billing transaction list", "Billing table", "Transaction table", "Billing list columns", "Expand card details", "Списък с транзакции"]
 tags: [accountdetails, details, billing, transactions, table]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 6
 ---
 # Billing — transaction list
@@ -20,7 +20,7 @@ This aspect documents the **table itself** on the *Details → Billing* tab: the
 
 ## Where to find it
 
-- **Details (sidebar) → Billing** tab — the table renders directly under the tab.
+- **Profile menu → Billing / Cards** (the Billing tab of *Details*) — the table renders directly under the tab.
 - URL pattern: `/admin/details/billing`. The active page / per-page state is reflected in the query string (e.g. `?page=2&perpage=25`), so a specific page can be bookmarked or shared.
 
 ## What the merchant can do here

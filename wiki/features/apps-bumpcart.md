@@ -7,14 +7,14 @@ aliases: ["Bumpcart", "Bump Cart", "Bumper Offer", "Cart upsell module"]
 tags: [apps, marketing, conversion, cart, upsell]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 8
 ---
 # Bump Cart (cart-upsell module)
 
 ## Purpose
 
-**Bump Cart** (internal name: Bumper Offer) — adds a **goal-based motivation module** to the storefront's cart page and checkout. The module shows the customer how close they are to a target (e.g., "Spend 10 BGN more to get free shipping") and may auto-add bumper products if the customer's cart is below a threshold. Used to:
+**Bump Cart** (internal name: Bumper Offer) — adds a **goal-based motivation module** to the storefront's cart page and checkout. The module shows the customer how close they are to a target (e.g., "Spend 10 € more to get free shipping") and suggests bumper products that close the gap, each with its own add-to-cart button for the customer. Used to:
 
 - Increase average order value via goal-gamification (free shipping at X, discount at Y).
 - Encourage discovery of specific add-on products (the bumper offer).
@@ -37,7 +37,7 @@ Sidebar → Apps → install → **Bump Cart**. Two sub-pages:
 
 ### Stats card
 Recent activity:
-- **Added products** count + sum value (e.g., "5 / 50.00 BGN" — 5 products auto-added totalling 50 BGN).
+- **Added products** count + sum value (e.g., "5 / 50.00 €" — 5 suggested products the customers added, totalling 50 €).
 - Per-period analytics (date-range picker).
 - Link to detailed reports.
 
@@ -57,11 +57,11 @@ When the merchant picks a goal type, additional fields appear:
 - **Total cart amount** (for total_cart) — the target value.
 - **Shipping discount ID** (for free_shipping) — references a free-shipping discount in [[marketing-discounts]].
 - **Discount ID** (for discount) — references the target discount.
-- **Bumper products** — products to auto-add when the goal applies.
+- **Bumper products** — the products suggested when the goal applies.
 
 ### What the merchant CANNOT do here
 - Run multiple bump cart modules simultaneously (single module per store).
-- Run outside the cart and checkout. On `/cart` it sits in the totals; on checkout, in the order summary on large screens and inside the steps (address, payment, final step) on smaller ones.
+- Run outside the cart and checkout. On `/cart` it sits in the totals; on checkout, in the order summary on large screens and inside the steps (address, payment, final step) on smaller ones; in the [[checkout-v2|new checkout]], in its order summary ([[checkout-v2-summary-offers]]).
 
 ## Settings & fields
 

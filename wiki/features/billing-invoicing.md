@@ -7,7 +7,7 @@ aliases: ["Invoice details", "Invoicing details", "Billing invoice details", "Co
 tags: [billing, invoicing, company-details, vat, eik, vies, apis]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -38,7 +38,7 @@ Aspect pages (read the one that matches the question):
 - [[billing-invoicing-eik-apis-lookup]] — the BG branch: 9-digit / 13-digit EIK check-digit algorithm, EGN sole-trader path, APIS Trade Register call at `regdata.apis.bg`, Bulgarian-language address formatting.
 - [[billing-invoicing-vat-vies-lookup]] — the non-BG branch: VIES validation, HMRC for `GB`, per-country VAT pattern enforcement, the three skip cases (BG / CH / non-VAT countries), outage handling.
 - [[billing-invoicing-country-driven-form]] — how the Country dropdown swaps which field is primary; the `disabledMapping` named maps (`countryBg`, `countryNoBg`, `eikBg`, `vatNoBg`); the auto-trigger watchers; the DE-only `euOnly` filter.
-- [[billing-invoicing-save-flow]] — what happens on Submit: silent APIS enrichment for non-BG, VIES overwriting submitted Company/Address values, language defaulted from country (`bg` vs `en`), single record replaced in place, panel auto-close + parent reload.
+- [[billing-invoicing-save-flow]] — what happens on Submit: silent APIS enrichment for non-BG, VIES overwriting submitted Company/Address values, which language the invoices take, each save adding a new record, panel auto-close + parent reload.
 - [[billing-invoicing-vue-checkout-editor]] — the Vue inline editor inside Checkout (`/admin/api/core/billing/invoicing`): relaxed `required_if:country,BG` rules, Hungary's `VatIdHuRule` + `CompanyIdHuRule` carve-outs, DE-issuer EU-only country filter, hidden Company ID for DE.
 
 ## What the merchant can do here
@@ -67,7 +67,8 @@ The cluster's rules live on the aspect pages. The headline rules:
 - **VIES outages do NOT let the merchant bypass validation when they entered a VAT.** Empty VAT field is allowed for sole traders below their VAT threshold; format-checked VAT with VIES unreachable fails the save with the *"system unreachable"* message. See [[billing-invoicing-vat-vies-lookup]].
 - **GB uses HMRC, not VIES** — post-Brexit. UK merchants get the same auto-fill experience via a different upstream. See [[billing-invoicing-vat-vies-lookup]].
 - **VIES values overwrite typed values on save** for non-BG EU records — VIES is authoritative. Similarly, when country ≠ BG, the save runs a silent APIS enrichment that can overwrite the typed country code with the APIS-derived country. See [[billing-invoicing-save-flow]].
-- **Two save surfaces have different required-field rules.** The Smarty `/admin/billing/invoicing` route marks `company_id` + `name` + everything else as always-required. The Vue `/admin/api/core/billing/invoicing` checkout API relaxes `name` and `company_id` to `required_if:country,BG`, hides Company ID entirely for DE, and bypasses VIES for HU via `VatIdHuRule`. See [[billing-invoicing-vue-checkout-editor]].
+- **Merchant profile saves under the checkout rules.** The Invoice details card on `/admin/merchant` and every Checkout panel post to the Vue `/admin/api/core/billing/invoicing` API: `name` (MOL) and `company_id` are required only when Country is Bulgaria, Company ID is hidden for DE, and HU has its own checks. Only the old Smarty form at `/admin/billing/invoicing` requires them everywhere. See [[billing-invoicing-vue-checkout-editor]].
+- **Changing the company details.** The details the Terms let the merchant edit after registration ([[terms-of-use-account-support]]) are changed here by saving new invoice details. For a Bulgarian company the name, address and VAT come from the Trade Register entry of the Company ID entered and cannot be typed ([[billing-invoicing-eik-apis-lookup]]).
 - **One current record per store.** Each save adds a record that later invoices use; issued invoices keep theirs, and the admin cannot re-issue one. See [[billing-invoicing-save-flow]].
 - **Not the owner's profile; invoices go to its Email.** *Profile details* on Merchant profile are the owner's account. Invoice details are their own record, prefilled from the owner's name, country and email when empty. CloudCart's invoice emails go to the invoice details' **Email**, not the account email.
 - **Per store in the contract too.** The Terms of Use issue CloudCart's invoices to the details entered in each store's admin, and each store may be invoiced to a different company (§11.15, §6.2). See [[terms-of-use-billing-renewal]].

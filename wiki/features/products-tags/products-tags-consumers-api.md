@@ -7,7 +7,7 @@ aliases: ["Product tag consumers", "Tags in cart rules", "Tags in smart collecti
 tags: [products, tags, classification, taxonomy, api, permissions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 8
 ---
 
@@ -21,26 +21,31 @@ This aspect documents **what consumes product tags** (the features that match on
 
 ## Where to find it
 
-Each consumer has its own admin screen (linked below). The programmatic surface is reached through the merchant-facing JSON-API v2 ([[json-api-v2]]) and, for full tag CRUD, the internal admin REST endpoint `/admin/api/core/product-tags` (not a merchant-facing surface).
+Each consumer has its own admin screen (linked below). The programmatic surface for tags is the Admin GraphQL API ([[admin-graphql-api]]); the JSON-API v2 products resource carries no tags.
 
 ## What the merchant can do here
 
 - Use a tag as a **condition / population criterion** in several downstream features (see Business rules).
-- Set tag values **programmatically** on a product via the parent product's `tags` field on [[api-products]] (when the resource accepts it).
+- Read a product's tags (`tags { id name }`) and add or remove tags programmatically through the Admin GraphQL API: `productsBulkSetTags` adds tags by name (new names are created), `productsBulkRemoveTags` takes tags off by id, and the bulk product create accepts tag names.
 - Grant or restrict tag create / update / delete via the `products.tags` permission scope.
 
-What the merchant **cannot** do programmatically: rename, merge, or delete tags through JSON-API v2 — none of those have a JSON-API v2 surface (see Business rules).
+JSON-API v2 has no tags surface: the products resource has no `tags` attribute or relationship, ignores a `tags` value on write and returns no tags on read ([[api-products-attributes]]).
 
 ## Settings & fields
 
-### JSON-API v2 surface
+### Programmatic surface
 
-- **No dedicated JSON-API v2 resource for tags** in the merchant-facing API. Tag values are set via the parent product's `tags` field on [[api-products]] (when the resource accepts it).
-- On a product PATCH with new tag strings, the same auto-create resolver runs (lower-cased `firstOrCreate`, trimmed, wildcard-only `%` / `_` dropped, ≤ 191 chars per tag, ≤ 100 tags per product) — identical to the UI save path. The full mechanics are on [[products-tags-lifecycle]].
-- No auto-prune of orphan tags happens on either path.
-- For renames, merges, or deletes of tags themselves — none of those have a JSON-API v2 surface; the merchant must re-tag products one-by-one (or via [[apps-csv-import]]) and live with orphan tag records.
+- **JSON-API v2** — no tags resource, and the products resource ignores a `tags` value ([[api-products-attributes]]).
+- **Admin GraphQL** — tags are read on the product and changed with the bulk tag operations above; adding a tag by name runs the same auto-create as the editor save ([[products-tags-lifecycle]]). No auto-prune of orphan tags happens on any path.
 
-See [[json-api-v2]] for authentication, rate limit, and the side-effects principle.
+### Admin GraphQL
+
+The Admin GraphQL API ([[admin-graphql-api]]) changes product tags in bulk, as background jobs:
+
+- `productsBulkSetTags(ids, tags)` attaches tags by name to many products, keeps the tags they already carry, and creates names that do not exist yet.
+- `productsBulkRemoveTags(ids, tagIds)` takes tags off by id, at most 250 products and 250 tags per call (since 2 December 2026). Every other tag stays. A product that does not carry the tag is skipped, and the tag itself is never deleted (`deleteTag` does that).
+
+Both write the product's change log and re-index the changed products, so storefront tag filters see the change. Until 2 December 2026, a tag attached through `productsBulkSetTags` did not reach the search index, and storefronts could not filter by it until something else re-indexed the product.
 
 ### Internal admin REST endpoint
 
@@ -76,8 +81,9 @@ Caps that DO apply are NOT plan-gated — they are platform-wide validation rule
 ## Related
 
 - [[products-tags]] — hub.
-- [[api-products]] — the JSON-API v2 product resource that carries the `tags` field.
+- [[api-products-attributes]] — the JSON-API v2 product fields (no tags).
 - [[json-api-v2]] — auth, rate limit, side-effects principle.
+- [[admin-graphql-api]] — the Admin GraphQL API and its bulk jobs.
 - [[apps-cart-rules]] — uses tags in rule conditions.
 - [[products-smart-collections]] — auto-population by tag.
 - [[apps-google-shopping-attributes]] — maps tags to Google attributes.
@@ -87,4 +93,4 @@ Caps that DO apply are NOT plan-gated — they are platform-wide validation rule
 
 ## Open questions
 
-- Whether the merchant-facing [[api-products]] resource always accepts the `tags` field on write across all product types (verify per product type).
+None.

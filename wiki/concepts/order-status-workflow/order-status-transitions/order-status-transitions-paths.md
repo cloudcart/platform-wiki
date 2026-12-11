@@ -5,7 +5,7 @@ aliases: ["Manual status change", "Bulk status change", "API status change", "St
 tags: [orders, statuses, transitions, bulk, api, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -57,6 +57,10 @@ Because API clients often batch status + fulfillment changes (creating a fulfill
 The status pill on the [[orders]] list and every JSON-API v2 status PATCH set a `manual` marker on the order. From that point on the platform **stops recomputing the order's status from its payment rows**, permanently. A gateway webhook arriving afterwards still updates the payment row, but no longer drags the order's status with it.
 
 That is usually what the merchant wants (their manual decision sticks), but it explains a common report: *"I set this order to Paid by hand, then the customer actually paid online, and the order never moved."* Once flagged, only another manual change moves the status.
+
+### `abandoned` is a flag, not a transition
+
+`abandoned` is never an order status. The order carries an `abandoned` flag copied from its cart when the order is placed: it is set when the cart was brought back through the abandoned-cart e-mail's restore link ([[abandoned-cart-recovery]]). It appears in the `order.updated` webhook payload and in analytics. Because it is not a status, it is never reached by any of the three paths above and writes no history row; the history action `order_abandoned` exists in the code list ([[orders-history-action-codes]]) but nothing records it.
 
 ## Related
 

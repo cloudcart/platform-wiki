@@ -5,7 +5,7 @@ route_path: /page/{slug}
 themes_using: [all]
 tags: [storefront, cms, faq, accordion]
 created: 2026-06-08
-updated: 2026-06-08
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -36,33 +36,37 @@ A special render mode of the [[page]] route used when the merchant marks a CMS p
 - A `<ul>` (class `_faq`) of `<li>` entries. Each entry has:
   - `_faq-title` `<h3>` with the question text.
   - `_faq-text` `<p>` with the answer (rendered `nofilter`, so HTML is allowed in answers).
-- Themes typically style the items as a click-to-expand accordion (only one open at a time, or click-toggle individual items — depends on theme CSS/JS).
+- Whether the list opens and closes like an accordion depends on the theme (see Theme variations).
 
 ## Storefront behaviour
 
-- Questions and answers come from two parallel arrays stored on the page record.
+- Each question-and-answer pair is stored as its own record attached to the page ([[landing-pages-faq-editor]]); when the page is shown, these records are laid out as a list of questions and a matching list of answers.
 - An empty `$page->questions` array renders an empty `<ul>` — no error notification.
-- Like all static pages, inactive (`active != yes`) FAQ pages render the notification `sf.page.err.page_no_longer_active` rather than `404`.
+- Like all static pages, an inactive (`active != yes`) FAQ page answers not found (404), with the message `sf.page.err.page_no_longer_active`.
 
 ## JavaScript behaviour
 
 - The template itself ships no JS — the open/close interaction is added by theme-level scripts that target the `_faq` block or the `_faq-title` elements.
-- Most themes use the storefront's generic accordion handler; verify the exact selector per theme (commonly `._faq-title` toggling `is-open` on the parent `<li>`).
+- Themes that make it an accordion mark it in their own FAQ template (see Theme variations).
 
 ## Customisations available to the merchant
 
-- **Add / remove / reorder Q&A entries** — managed inside the page editor when `type = faq` is selected.
+- **Create an FAQ page** — Sidebar → Design → Static pages → **Add page** → the **FAQ** card ([[landing-pages-types]]).
+- **Add / remove / reorder Q&A entries** — in the FAQ page's editor ([[landing-pages-faq-editor]]); there is no cap on the number of pairs.
 - **HTML in answers** — supported (rendered `nofilter`); merchants can embed links, formatting, even small media.
 - **Page-level fields** — name, slug, SEO title/description, active toggle, OG image — same as any [[page]].
 
 ## Theme variations
 
-- Visual: card-style vs minimal list, expand-collapse animation, accent colour — theme CSS only.
-- Some themes auto-expand the first item; some collapse all by default.
+- **One open at a time** (an accordion: opening a question closes the open one): amber, gameofdrones, gameofdrones-living, hades, handie, happydreams, jeans, jeans-gameon, properties, properties-shadower, zooland.
+- **Own click-to-toggle on each question**: construction, construction-inlabs, themex, virtuoso.
+- **Every other theme**, flair and its family included, uses the plain list above: every question with its answer, with no accordion markup of its own.
+- No theme's FAQ template marks an item as open in advance.
+- Card or list look, animation and colours come from the theme's CSS.
 
 ## Known issues / by-design vs bug
 
-- The questions/answers arrays are stored as parallel arrays — adding an answer without a matching question (or vice versa) can shift the pairing visually. Merchants should always edit in pairs.
+- A question and its answer are saved together as one pair, and the editor refuses a pair with either field empty, so the two lists always match.
 - HTML in answers is NOT escaped — by design — but means a malformed `<a>` tag could break layout.
 - The route shows up in the storefront sitemap the same way as a regular page; nothing about the URL signals "FAQ".
 
@@ -75,6 +79,4 @@ A special render mode of the [[page]] route used when the merchant marks a CMS p
 
 ## Open questions
 
-- Confirm the exact admin nav path / field labels for switching a page's `type` to `faq`.
-- Confirm which themes ship an explicit accordion script vs relying on global storefront JS.
-- Confirm whether there is a maximum number of Q&A items per page.
+- None at present.

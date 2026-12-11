@@ -4,7 +4,7 @@ nav_path: "Entity → Credit Note → External providers"
 aliases: ["External Credit Note providers", "Szamlazz credit note", "FGO credit note", "SmartBill credit note", "FlixFacts credit note", "Gensoft credit note", "ERP credit note", "External Invoicing App"]
 tags: [entity, finance, invoicing, refund, credit-note, integrations, erp]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -74,7 +74,7 @@ A replacement provider is activated by installing and enabling its App (which se
 
 When the active provider is an external App, the **external system's Credit Note ID** is stored as a reference on the Order. Visibility of this reference in the merchant UI varies:
 
-- May appear on [[orders-details]] near the **View credit note** dropdown.
+- May appear on [[orders-details]] as the app's own action row.
 - May appear on the rendered PDF.
 - May only be visible in the external system itself.
 

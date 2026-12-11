@@ -3,11 +3,11 @@ type: feature
 nav_path: "Marketing → Campaigns → Edit → Step 1 (Main settings)"
 route_name: campaigns-edit
 route_path: /admin/marketing/campaigns/edit/:type(regular|automated)/:id
-aliases: ["Campaign main settings", "Campaign title", "Start delay", "Start delay time zone", "Campaign starts at the wrong time", "Repeat campaign", "Use existing subscribers"]
+aliases: ["Campaign main settings", "Campaign title", "Start delay", "Start delay time zone", "Campaign starts at the wrong time", "Repeat campaign", "Use existing subscribers", "Отложено стартиране", "Стартирай кампанията", "Повтаряй кампанията за клиенти, които са попаднали повече от веднъж в нея", "Изпълни кампанията за вече съществуващите абонати в сегмента"]
 tags: [marketing, campaigns, edit, step-1]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -33,7 +33,8 @@ Top box on the **Edit campaign** screen ([[marketing-campaigns-edit]]) — the f
 ### Automated shape — stacked
 
 - Enter the **Campaign name** (required, unique per store).
-- **Repeat the campaign for customers that got into it more than once** — switch. If ON, a customer re-entering the trigger re-enters the campaign; if OFF, each customer flows through once and is locked out from re-enrolment.
+- **Repeat the campaign for customers that got into it more than once** — switch, off on a new campaign. If ON, a customer re-entering the trigger re-enters the campaign; if OFF, each customer flows through once and is locked out from re-enrolment.
+- No **Start delay**: the start time field is shown only on Regular campaigns.
 - **Execute campaign for existing subscribers in segment** — switch. ON enrols all current segment members at campaign launch; OFF enrols only subscribers who newly enter the segment after launch.
 
 ## Settings & fields

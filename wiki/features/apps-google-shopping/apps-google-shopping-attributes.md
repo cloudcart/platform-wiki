@@ -7,7 +7,7 @@ aliases: ["Google Shopping Attributes", "GMC attribute mapping", "Google Shoppin
 tags: [apps, google, shopping, attributes, mapping]
 plan_gates: ["google_shopping"]
 created: 2026-05-21
-updated: 2026-06-11
+updated: 2026-12-11
 source_count: 2
 ---
 # Google Shopping → Attributes (Mappings)
@@ -76,7 +76,7 @@ This is the most important rule. Even though the picker lists many Google attrib
 - **Resolved from a variant parameter OR category property**: `color`, `material`, `pattern`, `size`. For each, the system auto-detects whether the saved source is a variant parameter or a category property and reads the product's matching value — so the merchant may map `color` to a variant parameter named "Color" or to a category property called "Color".
 - **Direct setters**: `age_group`, `gender`, `size_type`, `size_system`.
 
-Any other attribute the merchant maps is **not** sent to Google. If a product is disapproved for a required attribute outside this set, mapping it here will not fix it.
+Any other attribute the merchant maps is **not** sent to Google. If a product is disapproved for a required attribute outside this set, mapping it here will not fix it. The Google product category is one of them: it is sent from the **Google category** set on the product's main category ([[products-categories-taxonomy]]), not from a `google_product_category` row here.
 
 ### Category-driven requirements
 

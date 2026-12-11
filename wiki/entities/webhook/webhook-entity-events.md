@@ -3,7 +3,7 @@ type: entity
 aliases: ["Webhook events", "Webhook event catalog", "Supported webhook events", "Webhook event types", "Уебхук събития", "Каталог на събитията"]
 tags: [settings, developer, webhooks, integrations, events, entity]
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -40,7 +40,7 @@ Wallet and gift card fields on the order payload: `wallet_amount` (0 when unused
 Firing semantics merchants must understand:
 
 - **`*.updated` fires on EVERY save of the entity, not just on a meaningful change.** `order.updated` fires on a status change, an address edit, a payment confirmation, a line-item edit, an archive toggle, and so on. Receivers that only care about one kind of change must inspect the payload and filter themselves — the platform does NOT offer per-field event subscriptions. `product.updated` is similarly chatty: every stock decrement on an order fires it (see [[inventory-tracking]]), so receivers must be idempotent.
-- **`order.deleted` is currently disabled at the code level.** No Webhook can subscribe to order deletion today. Archiving an order is a hide (not a delete) and has never fired `order.deleted`; permanent order delete on [[orders-details]] also does NOT propagate to Webhooks. Merchants who need this signal must poll the order list via [[api-orders]], or rely on related `customer.*` events.
+- **`order.deleted` is currently disabled at the code level.** No Webhook can subscribe to order deletion today. Orders are not deleted: archiving hides an order and fires no webhook ([[orders-archive]]). Merchants who need this signal must poll the order list via [[api-orders]], or rely on related `customer.*` events.
 - **One Webhook = one event.** To listen to several events (e.g. `order.created` + `order.updated`), the merchant creates one Webhook row per event — see [[webhook-entity-configuration]].
 
 ## Where it appears

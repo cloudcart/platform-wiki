@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Statuses → Orders"
 route_name: order-statuses
 route_path: /admin/settings/statuses/order
-aliases: ["Order statuses tab", "Orders status taxonomy", "Add custom order status", "Delete custom order status", "Статуси на поръчки"]
+aliases: ["Order statuses tab", "Orders status taxonomy", "Add custom order status", "Delete custom order status", "Статуси на поръчки", "Изпълнена", "Отказана"]
 tags: [settings, statuses, orders]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -92,13 +92,9 @@ There is no "Save" button at the page level. Each rename or create is a separate
 
 The canonical 11 do NOT include `draft`, yet the platform's translation file has a label `Чернова` for it. This suggests an additional internal "draft" state used somewhere (possibly admin-side order workflow). Worth tracking if a merchant mentions a "Draft" status they can't find in the admin. *(verify)*
 
-### Default Bulgarian status labels (sample, for reference)
+### Default Bulgarian status labels
 
-- `status_authorized` → "Оторизирано плащане"
-- `status_paid` → "Платена"
-- `status_pending` → "Изчакваща"
-- `status_fulfilled` → "Изпратена" (shipping taxonomy — see [[settings-statuses-shipping-tab]])
-- `status_draft` → "Чернова"
+The platform's Bulgarian language file gives the built-ins these default names (a rename replaces them): `authorized` Оторизирано плащане, `pending` Изчакваща, `voided` Анулирана, `timeouted` Изтекла, `cancelled` Отказана, `failed` Неуспешна, `refunded` Възстановена, `chargebacked` Оспорено плащане с карта, `paid` Платена, `completed` Изпълнена, `disputed` Оспорено плащане. `status_draft` is Чернова; `fulfilled` (Изпратена) belongs to the shipping taxonomy ([[settings-statuses-shipping-tab]]).
 
 Many of the English-language defaults are EMPTY strings — Bulgarian is the primary localisation for status labels. English-locale stores often see the raw code or the merchant's custom rename. The rename overrides this default — see [[settings-statuses-rename-mechanic]].
 

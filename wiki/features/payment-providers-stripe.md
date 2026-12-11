@@ -7,7 +7,7 @@ aliases: ["Stripe", "Stripe payment", "Stripe gateway", "Card payments internati
 tags: [paymentproviders, payment-providers, stripe, international, card-gateway]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -86,7 +86,7 @@ Not covered here:
 - Settlement money-flow / payouts / Stripe Dashboard reporting — these are Stripe-side; CloudCart does not surface them.
 - Storefront checkout-button rendering — see [[checkout-flow]].
 - The order-details Refund button itself — see [[orders-payment-refund]].
-- The customer's *Cards on file* panel — see [[customers-details-payments]].
+- The customer's saved cards — shown to the customer at the checkout's payment step ([[checkout-step-payment]]); the admin has no saved-card view.
 
 ## Related
 
@@ -95,7 +95,7 @@ Not covered here:
 - [[settings-payment-providers]] — global payment-providers list where Stripe is installed / uninstalled.
 - [[orders-payment-refund]] — initiates a refund through Stripe from the order details page (see [[stripe-refunds-sync]]).
 - [[orders-payment-capture]] — manual capture flow (not used by Stripe, which is auto-capture).
-- [[customers-details-payments]] — where saved customer cards appear (see [[stripe-save-card]]).
+- [[customers-details-payments]] — the customer's payment transactions (saved cards: [[stripe-save-card]]).
 - [[payment-provider]] — entity definition.
 - [[payment-status]] — requested / completed / cancelled / refunded mapping.
 - [[plan-gates]] — Stripe has no plan gate at the provider level.

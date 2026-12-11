@@ -7,7 +7,7 @@ aliases: ["XML Import wizard", "XML Import — create task", "XML Import — 3-s
 tags: [apps, imports, xml, wizard, mapping]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,13 +17,13 @@ source_count: 2
 
 ## Purpose
 
-The XML Import wizard is how the merchant turns a raw supplier XML feed into a configured task. Three steps walk the merchant from "here is a URL" to "this is the field mapping that will run every parse cycle". The wizard's output is a **task record** with URL, structure pattern, field-to-tag mapping, per-field update flags, and a handful of operational toggles — everything the parse / insert pipeline needs to process the feed unattended thereafter.
+The XML Import wizard turns a supplier XML feed into a configured task: URL, structure pattern, field-to-tag mapping, per-field update flags and operational toggles — everything the pipeline needs to process the feed unattended.
 
 This page covers what each step asks for, what's optional, and how the mapping persists between re-parses. For the actual tags the wizard can MAP TO see [[apps-xml-import-mapping-fields]]; for what happens after Step 3 is saved see [[apps-xml-import-job-pipeline]].
 
 ## Where to find it
 
-Apps → XML Import → **+ New task** button. Existing tasks are edited from the Status list — Edit reopens the wizard pre-populated with the saved mapping.
+Apps → XML Import → **+ Create a job** button. Existing tasks are edited from the Status list — Edit reopens the wizard pre-populated with the saved mapping.
 
 ## What the merchant can do here
 
@@ -33,11 +33,11 @@ The merchant points the integration at the feed and picks operational defaults:
 
 - **Feed URL** — required, must be a valid HTTP/HTTPS URL. File upload is NOT accepted in this app (use [[apps-csv-import]] for files). See [[apps-xml-import-fetch-transport]] for the fetch rules.
 - **Action** — "Import and update" (creates new products and updates matched ones) or "Update" (rows matching no product are skipped). **Compare by** — "Official ID" (default), "SKU" or "Barcode"; see matching below.
-- **Publish imported products** — off by default, so new products are created inactive until it is switched on.
-- **Track inventory** (`track_inventory`) — whether the imported `quantity` field is written to Variant stock. ON = quantity from XML applied (missing-or-zero = 0 stock); OFF = quantity ignored, merchant manages stock manually. See [[inventory-variant-model]] for what `quantity` means on a Variant.
+- **Publish imported products** — off by default, so new products are created inactive until it is switched on. It applies when a product is created: a re-parse never changes the Published state of a product that already exists.
+- **Supplier** (with the Suppliers app), **Assign to** (a main task, or *This is a main XML job*), **Task ID number** and **Choose Fixed Discount type**.
+- **Track quantity of imported products** (`track_inventory`) — ON: products are created with stock tracking and the feed quantity is written; a missing quantity is written as 0, and a text quantity keeps only its digits (`5+` → 5, `in stock` → 0), so a word is turned into a number with a *Check value* rule in Step 3. OFF: tracking off and no quantity written (an empty quantity, unlimited — [[inventory-variant-model]]).
 - **Continue selling** (`continue_selling`) — copied to every imported product. See [[inventory-oversell]].
-- **Disable missings** (`disable_missings`) — opt-in: when ON, products that previously came from this task but are no longer in the feed get deactivated automatically. OFF by default — feed-shrink doesn't touch the catalog.
-- **Fixed category** (`category_id`) — when set, the XML's category mapping is IGNORED and every imported product lands in the chosen category. When blank, the Category row mapped in Step 2 drives placement.
+- **Disable missing products** (`disable_missings`) — off by default; see the rule below.
 
 ### Step 2 — XML tag mapping
 
@@ -45,17 +45,12 @@ The merchant identifies which XML tag is the "product" (the repeating element th
 
 - The platform reads a preview window of XML rows to surface the structure (the `lines` field — validated `min:20`, `max:1500` — controls how many rows the wizard scans to discover structure). This is NOT a cap on the import itself; the full import processes every record.
 - Variant structural pattern is chosen here — multilevel / singlelevel / template — and stored on the task. See [[apps-xml-import-mapping-fields]] for what each pattern means.
-- Each mappable field has a per-field **Update** checkbox. Only fields the merchant explicitly marks as "updatable" overwrite on subsequent re-parses. Unmarked fields keep their existing CloudCart values. This is how the merchant says "refresh prices every parse, but don't trample my edited descriptions".
+- **Import all products in one category** / **Import all products to manufacturer** — a fixed category or manufacturer for every product; the mapped Category / Manufacturer row is then ignored.
+- Each row has an **Update for existing** checkbox: ticked rows overwrite existing products on every re-parse; unticked rows are written only when the product is created.
 
-### Step 3 — finalisation
+### Step 3 — Operations and Rules
 
-The wizard collects the remaining configuration before persisting the mapping:
-
-- **Category operations** — Split / Has rules on the category value mapped in Step 2 (see [[apps-xml-import-mapping-fields]]).
-- **Default tax / vendor** — applied per product when the field is unmapped.
-- **Custom field assignments** — category properties, description tabs, supplier metadata. See [[apps-xml-import-mapping-fields]].
-
-Saving Step 3 commits the task. The mapping is then reused on every re-parse cycle — see [[apps-xml-import-job-pipeline]].
+Step 3 holds only per-field value rules (Check value, multiply, divide, add, subtract, split, yes/no — [[apps-xml-import-step3]]); **Save job** commits the task. The import sets no tax: imported prices are stored as given and read under the store's VAT rule like any price entered in the admin ([[settings-taxes-pricing-display]]). The mapping is then reused on every re-parse cycle — see [[apps-xml-import-job-pipeline]].
 
 ## Settings & fields
 
@@ -68,17 +63,13 @@ The wizard writes to a single task record. Key fields:
 | `track_inventory` | Step 1 | Whether `quantity` is written. |
 | `continue_selling` | Step 1 | Copied to every imported product. |
 | `disable_missings` | Step 1 | Opt-in deactivation of products no longer in feed. |
-| `category_id` | Step 1 | Fixed category override; when set, XML category mapping is bypassed. |
+| `category_id` / `vendor_id` | Step 2 | Fixed category / manufacturer; the mapped row is then ignored. |
 | `lines` | Step 2 | Preview-window size (20–1500) for structure detection. |
 | Structure pattern | Step 2 | `multilevel` / `singlelevel` / `template` variant pattern. |
 | Field mapping | Step 2 | Per-field tag bindings + Update checkbox flags. |
-| Category operations / tax / vendor | Step 3 | Finalisation; the Category row is mapped in Step 2. |
+| Operations | Step 3 | Per-field value rules. |
 
 ## Business rules
-
-### Mapping persists per task
-
-Once configured, the same mapping is reused on every re-parse — the merchant doesn't re-map every 12 hours. The mapping skeleton and operation rules are stored on the task record.
 
 ### Editing the task clears the feed hash + records
 
@@ -88,13 +79,17 @@ Editing the task URL, parameters, name or any Step 1/2/3 field resets `xml_hash`
 
 Only the fields the merchant ticks as "updatable" in Step 2 are overwritten on subsequent re-parses. With Compare by "Official ID", a product matches by the task's "Task ID number" plus the feed's product ID stored on it, never by SKU: a changed feed ID creates a new product, and tasks sharing a Task ID number share matches. With "SKU" or "Barcode", any variant in the store with that code matches. A store importing another CloudCart store's generator feed keeps a stable key by mapping its `<id>`, the plain product id ([[apps-xml-feed-generator]]).
 
-### Step 1 `category_id` overrides the category mapping
+### Fixed category and manufacturer
 
-When the merchant sets a fixed `category_id` in Step 1, the XML's category tag is ignored — every product from the feed lands in that one category regardless of the mapped category.
+If the fixed category or manufacturer chosen in Step 2 is later deleted, the task stops until another is chosen ([[apps-xml-import-job-pipeline]]).
 
-### `disable_missings` only deactivates this-task products
+### Disable missing products
 
-The opt-in lookup is scoped to products previously imported by THIS task. Products from other tasks (or from manual entry) are never touched even if they happen not to be in the feed. See [[apps-xml-import-side-effects]] for the deactivation side-effects.
+After a run that read a changed feed, active products carrying the task's Task ID number whose feed ID is no longer in the feed are made inactive; manual products and other Task ID numbers are never touched. Details: [[apps-xml-import-side-effects]].
+
+### The feed product ID
+
+The feed's ID is stored as text of up to 255 characters, any characters, with no prefix setting. A product whose ID tag is unmapped or empty is keyed by a fingerprint of its whole record, so any change in its data creates a new product. Two records with the same ID in one feed write to the same product.
 
 ## Related
 

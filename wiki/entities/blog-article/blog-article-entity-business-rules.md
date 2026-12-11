@@ -4,7 +4,7 @@ nav_path: "Entity → Blog Article → Business rules"
 aliases: ["Blog Article business rules", "Article slug uniqueness", "Article required category", "Article title length", "Article permission", "Article plan limit", "Article author", "Article SEO fallback", "Article comment moderation"]
 tags: [entity, blog, marketing, content, business-rules, validation, permissions]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -28,7 +28,7 @@ The rules below behave as constraints (block save) or fallbacks (fill a default)
 
 ### Slug uniqueness
 
-Article slugs must be unique within the store. The platform blocks save on duplicate slug with a validation error. If the merchant renames a slug, the old slug is kept in a hidden 30-day history, not as a redirect rule; for links that must keep working longer, add a rule on the 301 Redirects screen. See [[seo-redirect]].
+Article slugs are unique within the store. The admin editor and the CSV import give a duplicate a numeric suffix (`-1`, `-2`, …) instead of refusing it; the JSON-API v2 refuses a duplicate `url_handle`. If the merchant renames a slug, the old slug is kept in a hidden 30-day history, not as a redirect rule; for links that must keep working longer, add a rule on the 301 Redirects screen. See [[seo-redirect]].
 
 ### Required category at publish
 
@@ -40,11 +40,11 @@ When social platforms (Facebook, LinkedIn, etc.) crawl the article URL, they rea
 
 ### SEO meta falls back to title + truncated body
 
-When `meta_title` is empty, the storefront uses the article's `title` as the `<title>`. When `meta_description` is empty, it uses a truncation of `excerpt` (or `body` if `excerpt` is also empty). The merchant can override either to tune search-result snippets without editing the visible title or body. See [[seo-meta]].
+An empty SEO title is filled with the article title when the article is saved (on every save path), so a saved article always carries its own SEO title and the SEO meta section default does not apply to it. An empty SEO description is filled from the start of the body text (the editor does it on save; on other paths the server does). The merchant can override either to tune search-result snippets without editing the visible title or body. See [[seo-meta]].
 
-### Title length: admin form 191, model-level 3191
+### Title length by save path
 
-The admin API form (the request validator) caps the article title at 191 characters with *"Name is too long"*. The model's underlying `_validateData` (used by legacy editor + CSV import + API v2) caps the title at **3,191 characters**. So depending on the save path, an unusually long title may be accepted by the API but rejected by the modern admin editor. Practical advice: keep titles under 191 for cross-path safety.
+The admin editor and the GraphQL article mutations cap the title at 3–191 characters (*"Name is too long"* / *"Name is too short"*). The CSV import cuts a longer title to 191 characters. The JSON-API v2 requires at least 3 characters and sets no length rule of its own. See [[blog-articles-rules]].
 
 ### Author is an admin user, not a customer
 

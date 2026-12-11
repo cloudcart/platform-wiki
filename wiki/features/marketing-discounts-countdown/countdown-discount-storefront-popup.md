@@ -7,7 +7,7 @@ aliases: ["Countdown popup", "Countdown timer module", "Checkout countdown", "Co
 tags: [marketing, discounts, countdown, storefront, popup, timer]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -19,7 +19,7 @@ source_count: 2
 
 This page documents the customer-facing side of the Countdown discount: the checkout-only popup modal, the celebration animation that plays once on first view, and the live ticking timer rendered in the checkout summary's totals area.
 
-**The timer is checkout-only.** The Countdown timer is rendered ONLY in the checkout summary's totals area `(verify)`; category and product-detail pages do NOT show the countdown timer for this discount type. (The category / product-detail timer overlay seen on other discounts is driven by separate per-product fields like `timer_in_listing` / `timer_in_details` + `date_end`, NOT by Countdown's `countdown_minutes`.)
+**The timer is checkout-only.** The Countdown timer is rendered ONLY in the checkout summary's totals area `(verify)`; category and product-detail pages do NOT show the countdown timer for this discount type. (The category / product-detail timer seen on other discounts comes from that discount's own **Show timer** switches and its end date — or, for a bundle, from the bundle's timer switches and end date — NOT from Countdown's `countdown_minutes`.)
 
 ## Where to find it
 
@@ -38,7 +38,7 @@ The popup is served from the dedicated route `/checkout/countdown-discount-popup
 - Preview the chosen animation inline in the admin via the **Preview** button before saving.
 - Inspect the per-cart meta the popup writes (`countdown_popup_first_showing`, `countdown_discount_popup_was_shown`) through support tooling when troubleshooting "the timer didn't start" tickets `(verify)`.
 
-The merchant CANNOT trigger the popup outside of the checkout flow, cannot make it re-fire on the same cart after the first view, and cannot combine it with the [[apps-fast-order]] one-click buy flow (which bypasses Countdown entirely).
+The merchant CANNOT trigger the popup outside of the checkout flow, cannot make it re-fire on the same cart after the first view, or combine it with [[apps-fast-order]] (see below).
 
 ## Settings & fields
 
@@ -54,6 +54,8 @@ When the storefront's checkout page fetches `/checkout/countdown-discount-popup`
 3. If the popup was already shown for this cart, return null (no re-pop) — but the cart's `countdown_popup_first_showing` keeps governing when the timer expires.
 
 So the timer starts the **first time** the customer's cart visits the popup endpoint — typically when they hit step 1 of the checkout flow.
+
+In the [[checkout-v2|new checkout]] the timer starts when the checkout opens, and the offer shows only in the order summary, without this popup or its animation ([[checkout-v2-summary-offers]]).
 
 ### Animation effects (vue-rewards)
 

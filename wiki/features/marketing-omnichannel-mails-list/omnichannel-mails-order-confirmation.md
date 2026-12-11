@@ -7,7 +7,7 @@ aliases: ["Order confirmation email", "New order email", "Order confirmation per
 tags: [marketing, omnichannel, email, notifications, orders, vat, product-list]
 plan_gates: ["change_email_notifications"]
 created: 2026-11-09
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -57,7 +57,7 @@ The block is built by the platform at send time; the editor only holds the varia
 - the variant's parameters ("Size: M, Colour: Red");
 - the **brand line**: caption plus the product's brand ([[products-vendors]]) as recorded on the order line when the order was placed; left out when the product has no brand;
 - **"Количество: N"** (English "Quantity:");
-- options with their prices, then discount and discount-code lines;
+- options, one line each: a priced option as "*quantity* x *price* (*Option name*: *value*)", where the quantity is the line's for a per-item option and 1 otherwise; an option without a price as "(*Option name*: *value*)"; a file option as a link to the file; then discount and discount-code lines;
 - on the right, the price in bold; when discounted, the old price struck through in grey.
 
 ### Captions are fixed platform strings
@@ -69,11 +69,17 @@ The block is built by the platform at send time; the editor only holds the varia
 
 ### Colours
 
-- The name's dark grey and the old price's grey are fixed. All other text in the block has no colour of its own and takes the colour of the text block that holds `{$product_list}` (verify per email client).
+- The name's dark grey and the old price's grey are fixed. All other text in the block has no colour of its own and takes the colour of the text block that holds `{$product_list}`.
 - No control recolours the block, per template, per mail type or store-wide. On a dark template, give the row or column holding `{$product_list}` a light background in the editor; the product name stays dark grey whatever the template.
 - The editor is the embedded Unlayer designer; its row and column background panels are its own, and CloudCart does not pass it a language (verify which language its panels show).
 
 ## Business rules
+
+### Amounts and the BGN / EUR dual display
+
+The block's prices are in the order's currency. While the [[apps-bgn2eur]] dual display is on, an amount in the store's own currency (BGN or EUR) is followed by its value in the other one, as "*amount* / *other amount*", in this and every other order email (status change, shipment). With the display off, one amount is shown.
+
+The same product-list block is what `{$product_list}` renders in the status-change (`order_status_change`) and shipment (`order_product_fulfil`) emails; both default templates contain it.
 
 ### Which language is sent
 
@@ -81,7 +87,7 @@ Each template keeps one version per language. The email is built in the **store'
 
 ### When it is not sent
 
-The store-wide **Send notifications to customers** switch and the template's own on/off both apply ([[omnichannel-mails-toggles-gating]]). For orders paid through a gateway, the confirmation goes out from the checkout return page, once per order ([[checkout-return-emails-tracking]]). A wallet top-up or gift-card purchase gets none of the four: it gets its own email when the credit is added ([[virtual-wallet-emails]]).
+The template's own on/off decides; the store-wide **Send notifications to customers** switch is not checked for it ([[omnichannel-mails-toggles-gating]]). For orders paid through a gateway, the confirmation goes out from the checkout return page, once per order ([[checkout-return-emails-tracking]]). A wallet top-up or gift-card purchase gets none of the four: it gets its own email when the credit is added ([[virtual-wallet-emails]]).
 
 ## Related
 

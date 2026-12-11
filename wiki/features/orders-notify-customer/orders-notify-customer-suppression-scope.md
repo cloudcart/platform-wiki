@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Order details → Notify customer → Suppression scope"
 route_name: admin.orders.notify-customer
 route_path: /admin/orders/action/other/:order_id/notify-customer
-aliases: ["What notify_customer suppresses", "Notification suppression scope", "Customer email kill switch", "Digital download link exception"]
+aliases: ["What notify_customer suppresses", "Notification suppression scope", "Digital download link exception"]
 tags: [orders, notification, customer, email]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,18 +17,18 @@ source_count: 4
 
 ## Purpose
 
-Exactly which emails the `notify_customer = no` flag suppresses, which it never blocks, the one non-suppressible digital exception, the store-wide kill switch that overrides everything, the queue-delay timing that defeats last-second suppression, and the channels the flag governs. This is the canonical "will the customer get an email?" reference for a single order.
+Exactly which emails the `notify_customer = no` flag suppresses, which it never blocks, the one non-suppressible digital exception, why the store-wide switch is not a gate, the queue-delay timing that defeats last-second suppression, and the channels the flag governs. This is the canonical "will the customer get an email?" reference for a single order.
 
 ## Where to find it
 
-The flag is the per-order toggle on [[orders-details]] ([[orders-notify-customer-toggle]]). The store-wide kill switch `customer_email_notifications` and each mail's own active flag live on [[marketing-omnichannel-mails-list]]. There is no per-status notification setting — one status-change template covers every status. The combined three-switch model is documented on [[orders-status-change-notification]].
+The flag is the per-order toggle on [[orders-details]] ([[orders-notify-customer-toggle]]). Each mail's own active flag (and the store-wide `customer_email_notifications` switch, which does not stop these emails) live on [[marketing-omnichannel-mails-list]]. There is no per-status notification setting — one status-change template covers every status. The combined two-switch model is documented on [[orders-status-change-notification]].
 
 ## What the merchant can do here
 
 The merchant reasons about a single order's outbound emails:
 - Flip `notify_customer = no` to suppress this order's automated emails (the suppressible set below).
 - Know which emails will go out regardless (the non-suppressible set below).
-- Check the store-wide kill switch when NO order is emailing.
+- When NO order is emailing, check the template's own Active flag; the store-wide switch is not the cause.
 
 ## Settings & fields
 
@@ -36,7 +36,7 @@ The merchant reasons about a single order's outbound emails:
 
 The flag gates these automated customer emails:
 - **Status change** — every transition that has a notification template configured in [[settings-statuses]].
-- **Product fulfillment** — fires when the courier confirms dispatch.
+- **Product fulfillment** — fires when the order becomes fulfilled: a courier waybill saved, **Fulfill products** saved, or the fulfilment set from the status menu. No courier confirmation is waited for.
 
 ### What it does NOT suppress
 
@@ -49,13 +49,13 @@ The platform's customer notifications are email-only. The `notify_customer` flag
 
 ## Business rules
 
-### Store-wide kill switch overrides the toggle
+### The store-wide switch is not a gate here
 
-The store-wide setting `customer_email_notifications` (on [[marketing-omnichannel-mails-list]]) is the top-level gate. When it is anything OTHER than "yes", NO customer email leaves the platform — regardless of the per-order `notify_customer` flag. A merchant troubleshooting "why aren't emails firing on this order?" should check BOTH the per-order toggle AND the global kill switch. This switch is typically used by stores in test / dev mode and should not be left on for production.
+The store-wide setting `customer_email_notifications` (on [[marketing-omnichannel-mails-list]]) is **not** a top-level gate for order emails: the store-wide *Send notifications to customers* switch (`customer_email_notifications`) is not checked for this send: the customer-mail helper reads it only for a send that asks for it, and the event-driven customer emails do not ([[email-template-transactional]]). A merchant troubleshooting "why aren't emails firing on this order?" checks the per-order toggle and the template's own Active flag.
 
 ### The three-gate model
 
-A status-change email fires only when ALL THREE allow it: the per-order `notify_customer` flag, the status-change template's own active flag, and the store-wide `customer_email_notifications`. Any one OFF blocks the email. The canonical cross-aspect model is on [[orders-status-change-notification]].
+A status-change email fires when BOTH allow it: the per-order `notify_customer` flag and the status-change template's own active flag. Either OFF blocks the email; the store-wide *Send notifications to customers* switch (`customer_email_notifications`) is not checked for this send: the customer-mail helper reads it only for a send that asks for it, and the event-driven customer emails do not ([[email-template-transactional]]). The canonical cross-aspect model is on [[orders-status-change-notification]].
 
 ### Email queue delay — under 5 minutes typical
 
@@ -74,8 +74,8 @@ When the merchant commits a draft with an online payment provider (the "Create o
 - [[orders-notify-customer]] — hub.
 - [[orders-notify-customer-toggle]] — the per-order switch this scope governs.
 - [[orders-status-change-notification]] — the canonical three-gate model + double-flip detail.
-- [[marketing-omnichannel-mails-list]] — the status-change template's active flag + the store-wide kill switch.
-- [[settings-cart]] — store-wide `customer_email_notifications` kill switch.
+- [[marketing-omnichannel-mails-list]] — the status-change template's active flag; the store-wide switch is not checked.
+- [[email-template-transactional]] — what the store-wide switch does and does not stop.
 - [[settings-banned-ip]] — auto-cancel auto-flips `notify_customer`.
 - [[orders-notify-customer-send-url]] — commit flow auto-flips `notify_customer` ON.
 - [[orders-status-change]] — the gated mechanism.

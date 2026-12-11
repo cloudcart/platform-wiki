@@ -7,7 +7,7 @@ aliases: ["Cart rule examples", "Cart rule recipes", "Cart rule worked scenarios
 tags: [apps, cart-rules, marketing, promotions, examples, recipes]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -106,9 +106,10 @@ Customer-aggregate trigger. Uses the `order_count` aggregate that reads `custome
 
 ## Business rules
 
-Two cross-cutting rules to remember when adapting these examples:
+Cross-cutting rules to remember when adapting these examples:
 
 - **Provide human values; the save helper stores them ×100.** Money: send `50` for 50 EUR (stored `5000` cents). Percent: send the whole percent — `10` for 10% (stored `1000`). Quantity/count: plain integers (`2` = 2). Free shipping's `value=null`. See [[cart-rules-conditions]] → *Value scale*.
+- **Free shipping above one manufacturer's subtotal** — a vendor condition, then a cart amount condition, with a free-shipping action; worked through on [[cart-rules-actions]].
 - **Multi-row rules are an OR-fallback ladder, not accumulating.** Only ONE row per rule fires. To stack effects, use multiple rules — and remember that products are consumed across rules in `sort_order DESC`. See [[cart-rules-stacking]].
 
 ## Related

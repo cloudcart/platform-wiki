@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay bank accounts", "Add bank account payouts", "Default pa
 tags: [paymentproviders, payment-providers, cloudcart-pay, payouts, bank-account, iban]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -84,7 +84,7 @@ The table is read live from the connected account each time; nothing about bank 
 
 ### Currencies
 
-The form offers 11 currencies, the same as the **Supported Settlement Currencies** list. Onboarding step 6 additionally offers BGN — see [[cloudcart-pay-payouts-schedule-limits]].
+The form offers 11 currencies, the same as the **Supported Settlement Currencies** list and the list in CloudCart Pay's own documentation, which notes that the payout currencies available can depend on the account's country and capabilities. BGN is not among them; onboarding step 6 still offers it in its list — see [[cloudcart-pay-payouts-schedule-limits]].
 
 ## Related
 

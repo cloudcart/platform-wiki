@@ -7,7 +7,7 @@ aliases: ["Analytics known gaps", "Analytics limitations", "Analytics currency m
 tags: [analytics, pipeline, limitations, currency, retention]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -56,7 +56,7 @@ Not applicable — these are limits, not configurable knobs. Ops-side levers (no
 **Bot / crawler filtering — layered at 3 levels**, so neither external crawlers nor staff previews pollute Total Visits:
 1. The tracker script is not emitted on crawler requests (see [[analytics-event-capture]]).
 2. No UUID cookie is set for crawlers.
-3. At aggregation, UUIDs matching `^admin-.*` are excluded — catches admin-panel previews and merchant-logged-in test sessions (see [[analytics-aggregation]]).
+3. Browsing while signed in to the store's admin is not counted ([[analytics-visit-counting]]).
 
 **Ad-blocker / corporate-proxy blind spot.** The storefront tracker posts to a separate analytics hostname, distinct from the storefront and admin. Ad blockers or corporate proxies that block it mean the events **never arrive**, so those visitors don't appear in Total Visits at all. There is no first-party fallback — a structural limit. Work-around: run [[apps-google-analytics]] in parallel on a different domain.
 

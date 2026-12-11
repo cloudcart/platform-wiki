@@ -7,7 +7,7 @@ aliases: ["TCS Courier", "Tcscourier"]
 tags: [apps, shipping, courier, greece, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 # TCS Courier
@@ -84,7 +84,7 @@ TCS Courier supports three pricing models (the merchant picks one):
 - **Fixed value by weight** (`fixed_weight`) — flat price per weight tier.
 - **Fixed value by price and weight** (`price_and_weight`) — combined flat rules.
 
-There is no live-quote mode like the carrier-priced couriers (Econt, Speedy/DPD Bulgaria, GLS). The TCS API IS still called for waybill creation and credential validation — just not for rate calculation at checkout.
+There is no live-quote mode like the carrier-priced couriers (Econt, Speedy/DPD Bulgaria). The TCS API IS still called for waybill creation and credential validation — just not for rate calculation at checkout.
 
 ### Address channel only
 Supported delivery channels = `['address']`. No locker / office pickup.

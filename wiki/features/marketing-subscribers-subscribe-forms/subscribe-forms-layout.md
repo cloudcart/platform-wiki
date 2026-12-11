@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Subscribers → Subscribe Forms → Layout position"
+nav_path: "Marketing → Campaigns → Popup forms → Layout position"
 route_name: ""
 route_path: ""
 aliases: ["Subscribe form layout position", "Form positioning", "layoutPosition enum", "Per-device form position", "Позиция на формата"]
 tags: [marketing, subscribers, forms, layout, position, popup, storefront]
 plan_gates: ["subscriber_forms"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 

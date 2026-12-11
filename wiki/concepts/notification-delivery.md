@@ -3,7 +3,7 @@ type: concept
 aliases: ["Notification delivery", "Email/SMS/webhook delivery", "Event-driven notifications"]
 tags: [notifications, events, webhooks, email, sms, concepts]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-11-18
 source_count: 3
 ---
 # Notification delivery (email, SMS, webhook, admin-panel alert)
@@ -14,7 +14,7 @@ How CloudCart turns an in-store event (a new order, a product change, a customer
 
 The unifying rule is **fire the event once, let independent subscribers fan out to queues**. This is why a merchant clicking "Save Order" doesn't wait for the email, the webhook, the analytics document, and the admin alert — only the synchronous database write blocks the save; everything else runs asynchronously off separate queues.
 
-This is the **hub** for the shared mechanism, so feature pages for individual notifications (order-confirmation email, abandoned-cart email, status-change SMS, etc.) don't have to repeat it. The detail is split across the five aspect pages below.
+This is the **hub** for the shared mechanism, so feature pages for individual notifications (order-confirmation email, abandoned-cart email, status-change SMS, etc.) don't have to repeat it. The detail is split across the seven aspect pages below.
 
 ## Sub-pages (in this cluster)
 
@@ -23,18 +23,21 @@ The Assistant should drill into the aspect that matches the question, not read e
 - [[notification-delivery-event-spine]] — the event → subscriber → queued job pattern; the four-channel fan-out table; the queue layout (`analytics2`, `order-events8`, `cc-system6`, mail, `campaigns-process`); per-order analytics delays.
 - [[notification-delivery-retry]] — the per-channel retry profiles; webhook 6-attempts-over-15-minutes timeline + auto-disable codes; analytics hourly auto-resume; email reap-and-retry.
 - [[notification-delivery-admin-alerts]] — the bell-icon Alerts feed; what raises an alert; in-panel alert vs. email escalation; no "mute the bell".
-- [[notification-delivery-email-inventory]] — the ~30 customer-facing transactional email labels; the Active switch, locked mails and the `customer_email_notifications` master switch.
+- [[notification-delivery-email-inventory]] — the ~30 customer-facing transactional email labels; the Active switch, locked mails and the store-wide `customer_email_notifications` switch and what it does not stop.
 - [[notification-delivery-suppression]] — the per-order `notify_customer` flag; the absence of a merchant-facing global mute; the analytics-only ops kill switch; marketing vs. transactional suppression.
+- [[notification-delivery-email-accounts]] — which sending account and sender each kind of email uses (shared accounts, the store's own account, the SMTP app); transactional or promotional; the delivery record; "a shopper did not get the order email".
+- [[notification-delivery-provider-suppression]] — the email provider's own statuses (Unsubscribed, Invalid, Complaint): what sets them, that they reach across stores and stop order emails, who can lift them; hard and soft bounces.
 
 ## Scope
 
-What this concept covers (across the five sub-pages):
+What this concept covers (across the seven sub-pages):
 
 - The shared event → subscriber → queued job pattern for all four outbound channels.
 - The merchant-facing webhook system (`Settings → Webhooks`) and its retry semantics (full detail on [[settings-hooks]]).
 - The admin-panel alert system — the bell icon at the top right of the admin panel.
 - How [[analytics-pipeline|the analytics pipeline]] consumes the SAME event stream as the webhook pipeline.
 - Email and SMS dispatch flow at a high level (per-channel details live on their feature pages).
+- How notification email leaves the platform and what the email provider does with it.
 
 What it does NOT cover:
 

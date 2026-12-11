@@ -1,14 +1,14 @@
 ---
 type: feature
 nav_path: "Apps → Local Pickup (Stores) → Stores"
-route_name: apps.stores.overview
-route_path: /admin/stores
-aliases: ["Local Pickup locations", "Physical store locations", "Pickup points", "Stores list", "Store address editor", "Working hours editor"]
+route_name: apps.stores.settings
+route_path: /admin/apps/stores/list, /admin/apps/stores/create, /admin/apps/stores/edit/{id}
+aliases: ["Local Pickup locations", "Physical store locations", "Pickup points", "Stores list", "Store address editor", "Working hours editor", "Add store", "Edit store", "Working hours note", "Stores are not offered at checkout", "Settings → Stores"]
 tags: [apps, stores, local-pickup, physical-location, seo, working-hours]
 plan_gates: ["stores"]
 created: 2026-06-10
-updated: 2026-11-03
-source_count: 2
+updated: 2026-12-11
+source_count: 3
 ---
 # Local Pickup — physical store locations
 
@@ -20,88 +20,99 @@ Lets the merchant create and manage the **physical store locations** that power 
 
 ## Where to find it
 
-Sidebar → Apps → install → **Local Pickup** → manage stores. The route is `/admin/stores` (reached via the `RedirectOldApp` wrapper from `/admin/apps/stores`). Empty state (`notify.no_records_yet`): *"You have not added any stores yet."* (`notify.no_records_info`: *"Your stores will show up here."*)
+Sidebar → Apps → **Local Pickup** → **Stores** tab, or **Settings → Stores** in the menu once the app is installed.
+
+- The list: `/admin/apps/stores/list` (route `apps.stores.settings`).
+- **Add store**: `/admin/apps/stores/create` (route `apps.stores.create`).
+- **Edit**: `/admin/apps/stores/edit/{id}` (route `apps.stores.edit`).
+
+The old addresses under `/admin/stores` redirect here.
 
 ## What the merchant can do here
 
-- **Add a store** (`action.add`) — create a physical location.
-- **Edit / delete** any store.
-- Configure **per-store SEO** (Header: "SEO configuration") — friendly URL handle + standard meta tags so each store's public page is indexable separately.
-- Set **working hours** per day of the week.
-- Toggle a store **active / inactive** to control storefront visibility.
-- Drag to **reorder** stores for storefront display order.
-
-### What the merchant CANNOT do here
-- Edit the public stores page layout — it's auto-generated from the saved locations.
-- Add a manual "Google Maps embed code" — the map is derived from the saved GPS coordinates.
-- Set per-store prices — pricing is product-level across all stores (see [[apps-stores-main-stock]]).
+- **Add store** and **Edit** a store.
+- Switch a store **Active** on or off from the list (*"Activated successfully"* / *"Deactivated successfully"*).
+- **Drag** the rows to set the storefront order (*"Sorted successfully"*).
+- **Delete** a store, after *"Are you sure you want to delete this store? Its product quantities are deleted with it."* (*"Store deleted successfully"*).
+- Open a store's products from the **Products** count ([[apps-stores-main-stock]]).
 
 ## Settings & fields
 
-### Per-store fields
+### The list
 
-| Field | lang key | Placeholder / tip |
+Columns: **Store** (name and address), **Products** (how many products the store holds), **Total quantity** (the sum of its quantities), **Active**, **Edit**, delete. Empty list: *"You have no stores yet"* — *"Add your physical stores: their address and opening hours show on the storefront and at Local Pickup."*
+
+When the store has no Local Pickup shipping method, a notice above the list reads *"Stores are not offered at checkout"* — *"Add a Local Pickup shipping method so customers can collect their orders from your stores."*, with **Add Local Pickup**, which opens the shipping methods page ([[apps-stores-main-shipping-payment]]).
+
+### The add / edit form
+
+| Card | Field | Notes |
 |---|---|---|
-| **Title** | `label.title` | `ph.title`: "E.g. main store" — internal + customer-facing name. |
-| **URL** (handle) | `label.url_handle` | `ph.seo_url_handle`: "Enter friendly and unique SEO url"; `tip.seo_url_handle`: "This is the store's friendly URL." |
-| **Store Address** | `label.address` | Physical address — used for the Google Map embed. |
-| **Email** | `label.email` | `ph.email`: "Email". |
-| **Phone** | `label.phone` | `ph.phone`: "Phone". |
-| **Work time** | `label.work_time` | `ph.work_time`: "Work time". |
+| **Store** | **Name** (required) | *"E.g. Downtown store"*. Up to 191 characters. |
+| | **Email** | Must be a valid e-mail (*"Please enter a valid email"*). |
+| | **Phone** | Up to 64 characters. |
+| **Address** | Address search (*"Enter city and address here"*) and map | Picking a place fills the fields below and sets the map marker. The marker can be **dragged**; dragging fills the address from the new point. |
+| | **Country** (required), **State**, **City** (required), **Street**, **Street number**, **City postal code**, **Additional address info** | Editable by hand. |
+| **Working hours** | One row per day, Monday to Sunday: open/closed, **From**, **To** | A new store starts with every day closed, 10:00–22:00 filled in. |
+| | **Working hours note** | Free text, e.g. *"E.g. Closed on public holidays"*. |
+| **Search engine listing** | Title, description, URL handle | The store page's address is `/store/{handle}`. |
 
-### Working hours
+The map needs a Google Maps API key; without one the form says *"To see Google Map, you need to set up a Google Maps Api Key"* and links to the setting. The address can still be typed into the fields.
 
-The per-store working-hours editor exposes one row per day of the week (Monday–Sunday) with **From** / **To** times and an **active / closed** checkbox. The default fill is `10:00` – `22:00`. Special handling:
+Saving uses the bar at the bottom of the page, which shows the saved message. A new store then opens as **Edit store**.
 
-- If `From > To`, the platform interprets that as overnight (no error).
-- `To = 00:00` is rewritten to `23:59` so the hours render correctly as "ends at midnight".
+### Messages
 
-There is **no** holiday / special-date override (Christmas, public holidays, etc.) — the merchant manually edits a day or marks it closed for the period.
-
-### Success / notify messages
-- `succ.add`: "Successfully added".
-- `succ.edit`: "Successfully edited".
-- `notify.no_records_yet`: "You have not added any stores yet".
-- `notify.no_records_info`: "Your stores will show up here".
+| Message | When |
+|---|---|
+| *"Field is required"* | Name, country or city left empty; or an open day without a time. |
+| *"Time format is invalid"* | A time that is not HH:MM. |
+| *"The closing time must be after the opening time"* | An open day whose **To** is not later than **From** (00:00 as **To** is accepted as midnight). |
 
 ## Business rules
 
 ### Unlimited locations
 
-The merchant can create **unlimited** physical locations — there is no cap in the model.
+There is no cap on the number of stores.
 
-### Active flag controls storefront visibility
+### A new store is active
 
-The Storefront API follows the flag too: an inactive store is left out of `storeLocations` and `stockByStore`, and refused as the pickup store ([[headless-catalogue-reads]]). Each store has an `active` boolean (0 / 1). The storefront's public-stores page lists only `active = 1` stores; inactive stores are hidden from customers but kept in the admin — useful for prepping a future store (data entry) without listing it. Inactive stores also won't appear as Local Pickup options at checkout.
+A store is active when created. An inactive store is left off the public stores page and the Local Pickup picker but stays in the admin. The Storefront API follows the flag too: an inactive store is left out of `storeLocations` and `stockByStore`, and refused as the pickup store ([[headless-catalogue-reads]]).
 
-### Sort order is per-store, auto-incremented at create
+### Order is the merchant's
 
-New stores get `sort = max(sort) + 1` automatically. The merchant can drag/reorder to change display order on the storefront. The platform does **not** auto-sort alphabetically; merchant-controlled order takes precedence.
+The list and the storefront follow the dragged order; a new store goes to the end.
 
-### Unique URL handle; storefront route is `/stores/<handle>`
+### Store page and URL handle
 
-The `url_handle` field must be **unique** across stores; the platform validates uniqueness at save. The storefront's per-store public page renders at `/stores/<handle>` (route `stores.view`). Each store has its own indexable URL. The store's title plus its address (city, street, street number) is auto-formatted for sharing.
+Each store has its own storefront page at `/store/{handle}` (route `stores.view`); the list of all stores is `/stores` (route `stores.list`). An empty handle is made from the name, and a handle already in use gets a number added, so every store's address is unique.
 
-### GPS coordinates power the map
+The **Theme section** list of the menu editor has no stores entry. A menu item to the list of stores is a **Web link** with the full address, for example `https://<store domain>/stores` ([[design-navigation-item-types]]).
 
-The store address captures GPS latitude / longitude (`gps_lt`, `gps_ll` on the Shop model) — these power the Google Map embed on the public page. There is no manual "Google Maps embed code" field; the platform derives the map from the saved coordinates.
+### Address line and map
 
-### Stores listed by city for filtering
+When the address search is not used, the one-line address is built from the fields as "street and number, city, country". The saved point on the map is what the public store page shows.
 
-The storefront's stores listing module groups active stores by city so customers can filter by city. Each unique city in a store's address becomes a filter chip. This is a pure storefront concern — it affects nothing in admin.
+### Working hours
 
-### Delete cascades to addresses and shipping rates
+A closing time of 00:00 is saved as 23:59, the end of the day. There are no date-specific hours (holidays); a day is marked closed or the **Working hours note** explains the exception.
 
-Deleting a store also deletes its `ShopAddresses` row and any `ShippingProviderAddresses` whose `marketplace_id` equals the store id. The merchant loses the store's per-location shipping configuration on delete. The "marketplace" terminology is internal; merchant-facing it's just "store" / "physical location".
+### Stores listed by city
+
+The storefront's stores listing groups active stores by city, so customers can filter by city.
+
+### Delete removes what belongs to the store
+
+Deleting a store deletes its address, its working hours, its product quantities and the per-location shipping settings tied to it.
 
 ## Related
 
 - [[apps-stores]] — hub.
-- [[apps-stores-settings]] — install / overview screen.
+- [[apps-stores-settings]] — the Settings tab.
 - [[apps-store-locations]] — multi-warehouse inventory (separate, uncoupled app with a different data model).
 - [[shipping]] — per-location shipping rates are keyed on the store id.
 - [[api-stores]] — JSON-API v2 read surface for these locations (read-only).
 
 ## Open questions
 
-None.
+- Bulgarian labels of the Vue screens are in the production translation table (verify).

@@ -7,7 +7,7 @@ aliases: ["Details export", "Analytics CSV export", "Export report", "Export wit
 tags: [ccanalytics, analytics, details, export, csv]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 9
 ---
 # Details — CSV Export
@@ -58,7 +58,7 @@ When `compare === 'no'`, the Export link skips the modal entirely and goes strai
 
 ### `CC2FaAction` modal
 
-A 2-factor confirmation modal shared across the platform. For analytics exports it carries the `action: "export_analytics"` flag plus props containing `dateFrom`, `dateTo`, `compare`, `group`, `view` (details / sub_details / view_more / more_details), `box`, `record`, and `export` (= "currently" or "currently,previous"). On successful 2FA the export job is enqueued on the `export7` queue; the merchant sees the toast *"Your file will be generated shortly. You will be notified when it is ready!"*. The file is delivered through the standard async export channel ([[settings-import-history]] / file-asset notification). See [[account-cc2fa]] for the 2FA flow itself.
+A 2-factor confirmation modal shared across the platform. For analytics exports it carries the `action: "export_analytics"` flag plus props containing `dateFrom`, `dateTo`, `compare`, `group`, `view` (details / sub_details / view_more / more_details), `box`, `record`, and `export` (= "currently" or "currently,previous"). On successful 2FA the export job is enqueued on the `export7` queue; the merchant sees the toast *"Your file will be generated shortly. You will be notified when it is ready!"*. The file is delivered through the standard async export channel (an email, an admin alert and Settings → Files — [[settings-files-tabs]]). See [[account-cc2fa]] for the 2FA flow itself.
 
 ### Row-count cap
 
@@ -80,7 +80,7 @@ The export endpoint refuses a second request for the same box while the first is
 
 - [[analytics-details]] — hub.
 - [[account-cc2fa]] — the 2FA confirmation flow behind every export.
-- [[settings-import-history]] — the async file-delivery / notification channel.
+- [[settings-files-tabs]] — Settings → Files, where a finished export file is kept.
 - [[settings-staff]] — `reports.reports_export` permission that unlocks Export.
 - [[analytics-full]] — the view-more table that shares the same box-keyed export lock.
 

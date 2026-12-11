@@ -7,7 +7,7 @@ aliases: ["Policy form mapping", "Required policy", "Optional policy", "Marketin
 tags: [apps, gdpr, compliance, policy, consent, marketing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 # GDPR — Policy: form mapping
@@ -51,7 +51,7 @@ Each policy is one checkbox: **I accept** / **Приемам**, then the policy'
 
 ### Marketing-policy designation — at most ONE per store
 
-The `marketing_policy` setting holds the ID of a single policy. When a customer accepts/rejects the marketing policy in the consent flow, their `customer.marketing` field flips to yes/no accordingly and a customer-marketing-changed event fires. Other integrations (subscriber lists, mail tools) react to that event.
+The `marketing_policy` setting holds the ID of a single policy. When a signed-in or matched customer ticks the marketing policy on a form, their `customer.marketing` becomes `yes` and a customer-marketing-changed event fires; subscriber lists and mail tools follow that change. Leaving it unticked changes nothing (below).
 
 Saving a new policy with the marketing toggle ON **overwrites** the previous designation. **Only ONE policy can be the marketing policy per store at any time** — designating a different one silently demotes the previous one (no warning).
 
@@ -61,7 +61,11 @@ The autocomplete dropdown lists inactive policies too (see [[apps-gdpr-policy-ed
 
 ### Acceptance is recorded per policy + content snapshot
 
-When the customer ticks "I accept," the platform records the acceptance in [[apps-gdpr-acceptance]] keyed to the policy plus a snapshot of the exact text accepted (see [[apps-gdpr-policy-storefront]] for the snapshot/versioning mechanics). Required acceptances are mandatory for form submission; optional ones are recorded as yes or no.
+When the customer ticks "I accept," the platform records the acceptance in [[apps-gdpr-acceptance]] keyed to the policy plus a snapshot of the exact text accepted (see [[apps-gdpr-policy-storefront]] for the snapshot/versioning mechanics). Required acceptances are mandatory for form submission.
+
+### Optional boxes start unticked; unticked is not a rejection
+
+Every policy box, optional or required, starts unticked. A box left unticked is not sent with the form: it writes no row in the log and does not touch the customer's `marketing` flag, so a customer who was `yes` stays `yes` and a new guest customer starts at `no`. Only ticked boxes are recorded.
 
 ## Related
 

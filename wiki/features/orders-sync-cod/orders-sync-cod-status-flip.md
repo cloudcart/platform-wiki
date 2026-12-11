@@ -7,7 +7,7 @@ aliases: ["COD sync status flip", "COD sync marks completed", "COD sync amount o
 tags: [orders, cod, sync, order-status, payment]
 plan_gates: ["shipping_payment_sync"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 # COD sync — status flip
@@ -37,14 +37,14 @@ When the courier reports the COD collected with a non-zero amount, the platform:
 1. **Overwrites the order's payment amount** with the courier-reported amount — so if the courier collected a different sum than the original order total (e.g., the customer paid rounded cash, the courier kept change as a fee), the platform's payment record matches what the courier actually got.
 2. Sets the payment's `provider_reference_id` to the courier's waybill ID.
 3. Sets the payment status to `completed`.
-4. **Flips the order's status DIRECTLY to `completed`** (not `paid`) — bypassing the normal status precedence. This is a hard status-change-to-`completed` call.
+4. **Flips the order's status DIRECTLY to `completed`** (not `paid`) — bypassing the normal status precedence. This is a hard status-change-to-`completed` call. The store's **Automatic completion of the order** setting (`order_complete`, [[settings-cart-limits-and-decrement]]) does not gate it: the flip happens with that setting on or off.
 5. Records the amount + courier-returned `type` (cash / card / other) + `last` timestamp in order meta.
 6. Clears any previous `sync_payment_error` and counter meta.
 7. Fires the normal customer-notification / invoice-generation / webhook pipeline for the new status.
 
 ### Amount mismatch — courier-reported wins
 
-The courier's amount **overrides** the original order total. If the courier reports 45 BGN collected but the order total was 50 BGN, the platform stores 45 BGN as the payment amount and the order is marked completed at that figure. The merchant can reconcile by checking the order's history (action code `19` = `order_payment_paid`, carrying the new amount) or by comparing against the courier's own report.
+The courier's amount **overrides** the original order total. If the courier reports 45 EUR collected but the order total was 50 EUR, the platform stores 45 EUR as the payment amount and the order is marked completed at that figure. The merchant can reconcile by checking the order's history (action code `19` = `order_payment_paid`, carrying the new amount) or by comparing against the courier's own report.
 
 ## Business rules
 

@@ -7,7 +7,7 @@ aliases: ["Payment method", "Payment cards", "Billing card", "Credit card", "Car
 tags: [billing, payment-method, card, subscription-billing, stripe, braintree]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -23,11 +23,9 @@ Once a card is on file, CloudCart automatically charges it on each renewal of ev
 
 ## Where to find it
 
-- **Profile dropdown** (top-right user-account menu) → **Billing**.
-- The same panel opens automatically from several other places the merchant might be in:
-  - The **Invoicing details** screen at `/admin/billing/invoicing` shows the current card alongside the invoicing block; the pencil icon opens this panel to replace the card. If no card is on file, an **Add payment method** button opens this same panel.
-  - The **Subscriptions** list shows a payment-method link in the header bar that opens this panel.
-  - The **Services purchase** flow (see [[services]]) renders this panel inline when the merchant has no card on file.
+- **Profile menu** (name at the bottom of the left menu) → **Billing / Cards** or **Subscriptions**: the **Payment method** button in the header of that section — on each of its tabs (Subscriptions, Billing, Invoices, Offers, Contracts; `/admin/details/*`) — opens the panel.
+- **Merchant profile** (`/admin/merchant`, owner only): the **Payment methods** card shows the current card; its pencil, or **Add payment method** when none is saved, opens the card form in place.
+- Every **Checkout** panel (plan, app, service purchase) shows the same **Payment methods** card ([[services]]).
 
 URL pattern: `/admin/billing/card` (panel-only — the merchant cannot navigate to this URL directly; the link is always opened via AJAX as a side panel, see [[billing-cards-https-throttle-prereqs]]).
 
@@ -38,9 +36,9 @@ This feature is split into 7 aspect pages. The Assistant should drill into the a
 - [[billing-cards-stripe-flow]] — Stripe accounts: SetupIntent + CustomerSession + Payment Element; Stripe panel + Checkout variant; issuer-company picks the Stripe account; off-session renewal charges.
 - [[billing-cards-braintree-flow]] — Braintree accounts: Drop-in UI + payment-method nonce; Braintree panel + Checkout variant; `makeDefault=true`; first-time-customer duplicate-ID race recovery.
 - [[billing-cards-3ds-and-security]] — 3D Secure mandatory at registration on both gateways; PCI-DSS scope (tokenisation only); the gateway-hosted challenge UI; the "Authentication required" off-session failure mode.
-- [[billing-cards-https-throttle-prereqs]] — HTTPS-on-primary-domain hard block + insecure-warning template; the 3-attempts-per-24-hours throttle (success or failure); AJAX-only route access.
-- [[billing-cards-replacement-and-deletion]] — one-card-per-merchant model; replacement attaches new then detaches old; no Delete UI; the internal `card/delete/{token}` route; auto-clear on expiry.
-- [[billing-cards-renewal-charging]] — saved cards driving subscription renewals; retry schedule (2/3/4/5 days, max 5 attempts); PAST_DUE → EXPIRED daily sweep; refund flow on the same gateway.
+- [[billing-cards-https-throttle-prereqs]] — HTTPS-on-primary-domain hard block + insecure-warning template; the too-many-card-saves block; AJAX-only route access.
+- [[billing-cards-replacement-and-deletion]] — one-card-per-merchant model; replacement attaches new then detaches old; removal only inside the gateway's form; the internal `card/delete/{token}` route; auto-clear on expiry.
+- [[billing-cards-renewal-charging]] — saved cards driving subscription renewals; retry schedule (days 0, 3 and 7 — max 3 attempts); PAST_DUE → EXPIRED daily sweep; refund flow on the same gateway.
 - [[billing-cards-display-summary]] — the read-only card summary string format (`VISA **** 1234 Exp. 05/27`) + everywhere it's shown + the metadata stored locally (brand / last 4 / expiry / country / logo URL / token).
 
 ## What the merchant can do here
@@ -53,7 +51,7 @@ What the merchant **cannot** do here:
 
 - View full card numbers — only brand, last four, expiry, country of issuance are stored anywhere — see [[billing-cards-display-summary]].
 - Store multiple cards — adding a new card replaces the previous one — see [[billing-cards-replacement-and-deletion]].
-- Delete the on-file card from the UI — there is no Delete control; change by replacing — see [[billing-cards-replacement-and-deletion]].
+- Delete the card from a CloudCart button — removal exists only inside the gateway's card form — see [[billing-cards-replacement-and-deletion]].
 - Bypass 3D Secure — both gateways require a 3DS-validated card at registration — see [[billing-cards-3ds-and-security]].
 - Enter card details from a domain that does not use HTTPS — see [[billing-cards-https-throttle-prereqs]].
 
@@ -74,12 +72,12 @@ All variants show a 3D Secure pre-authorisation notice above the module — *"In
 The cluster's rules live on the aspect pages. The headline rules:
 
 - **Card data never touches CloudCart.** All entry happens inside the gateway-hosted module; CloudCart receives only a token + masked summary. See [[billing-cards-3ds-and-security]].
-- **One card per merchant, replacement-only.** No multi-card list, no Delete button — the merchant replaces by entering a new card. See [[billing-cards-replacement-and-deletion]].
+- **One card per merchant.** No multi-card list and no CloudCart Delete button — the merchant replaces by entering a new card. See [[billing-cards-replacement-and-deletion]].
 - **3D Secure is mandatory at registration on both gateways.** Issuers without 3DS 2.x support cannot be saved. See [[billing-cards-3ds-and-security]].
 - **HTTPS on the primary domain is required.** `http://` primary domains see the warning template only; the module is not loaded. See [[billing-cards-https-throttle-prereqs]].
-- **Card-add throttle: 3 attempts per 24 hours** — counts every attempt regardless of success. After the limit: *"Service temporary disabled. Too many card validations."*. See [[billing-cards-https-throttle-prereqs]].
+- **Card-add throttle** — too many card saves in a short time are refused, successful ones included: *"Service temporary disabled. Too many card validations."*. See [[billing-cards-https-throttle-prereqs]].
 - **Two billing-side gateways: Stripe and Braintree.** Assigned by CloudCart at account provisioning; the merchant cannot switch from the admin UI. Token migration between gateways is support-driven. See [[billing-cards-stripe-flow]] and [[billing-cards-braintree-flow]].
-- **Renewal failure escalation.** Renewal retries (2/3/4/5 days), PAST_DUE on first failure, EXPIRED via the daily sweep about 1 month past `next_billing_date`. See [[billing-cards-renewal-charging]] and [[expired-subscription]].
+- **Renewal failure escalation.** Renewal retries on days 0, 3 and 7, PAST_DUE on first failure, EXPIRED via the daily sweep 10 days past `next_billing_date`. See [[billing-cards-renewal-charging]] and [[expired-subscription]].
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["SMTP", "Custom SMTP", "Mail server", "Email sending", "enable disable
 tags: [apps, administration, email, infrastructure, deliverability]
 plan_gates: ["smtp"]
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 # SMTP (custom email sending)
@@ -52,7 +52,11 @@ Typical SMTP fields:
 
 ### Outbound only
 
-The app carries what the store's notification mailer sends: order and account notifications to customers, admin notifications, bulk e-mails to customers and campaign test sends. It never carries campaign mails or the subscriber confirmation, which always go through the [[marketing-channels-email|Email channel]], nor two-factor login codes, which go through CloudCart's own account. A customer notification goes From the store's email ([[settings-general-store-details]]) with the store's name, and Reply-To the same address. Inbound (customer replies) goes to the merchant's actual mailbox — CloudCart doesn't fetch.
+The app carries everything the platform's store mailer sends: order and account notifications to customers, admin notifications, bulk e-mails to customers sent through the Admin API, and a campaign's **Send example email**. It never carries campaign mails or the subscriber confirmation, which always go through the [[marketing-channels-email|Email channel]], nor two-factor login codes, which go through CloudCart's own account.
+
+The From address is the sender the mail names: customer notifications and example sends come From the store's email ([[settings-general-store-details]]) with the store's name, and Reply-To the same address; a bulk Admin API e-mail comes From its reply-to address (or the store's email); an admin notification keeps CloudCart's sender. Inbound (customer replies) goes to the merchant's actual mailbox — CloudCart doesn't fetch.
+
+The plan's `test_mail` rule applies before the route is chosen: without it, customer mails go only to the store's own email address, through this app or not ([[notification-delivery-email-inventory]]).
 
 ### Per-domain deliverability prerequisites
 
@@ -98,27 +102,20 @@ The integration requires ALL FIVE settings:
 
 All 5 must be non-empty for the integration to be considered configured. Missing any leaves the integration inactive — system falls back to default mail transport.
 
-### Single-server design
-
-The Manager is intentionally MINIMAL — just credentials + isConfigured check. No multi-server fallback, no rate-limit tracking, no test-send method exposed. SMTP integration is purely a transport-replacement: the platform uses this SMTP server INSTEAD of CloudCart's shared sending account for the notification mailer's emails (see Outbound only above).
 
 ### Live connection test before save
 
 The settings form does **not** rely on the merchant to "test" their SMTP credentials separately. Saving the form runs a live SMTP handshake against the configured host / port / username / password / encryption via the platform code. If the server refuses the connection, the save is rejected with *"Failed to connect to SMTP server."* and no setting is persisted.
 
-So the merchant gets immediate feedback the moment they save — there is no follow-up "Send test email" button needed for credential verification.
+The check runs whenever the settings are submitted with the app switched on: pressing **Enable** submits them that way, and so does **Save** while the app is enabled. Saving while the app is disabled stores the fields without contacting the server, so a first setup is checked at the moment of enabling.
 
 ### Port and encryption validation
 
 The `port` field is validated as an integer in the range **0–65535** with messages *"Port is required"*, *"Port must be a number"*, *"Port cannot be less than 0"*, *"Port cannot be greater than 65535"*. The encryption setting accepts plain values; the validator treats anything other than `none` as TLS-on. Default port is **25**, default encryption is **none** — the merchant must usually override both (587 + TLS or 465 + SSL) for common providers.
 
-### Single-server only — no fallback, no rate-limit tracking
+### One server, checked at every send
 
-The Manager stores exactly one set of credentials and one host. The platform does not allow a primary + secondary SMTP server, does not track outgoing email rate limits, and does not throttle sends based on the provider's published per-hour caps. If the merchant's SMTP provider rate-limits, the merchant sees those emails fail at delivery time without an in-app warning.
-
-### Outbound only — no inbound parsing
-
-Customer replies to platform emails land in the inbox of the store's email, the From and Reply-To address (typically their mail provider's mailbox). CloudCart does not connect IMAP / POP to read replies. Order-related replies are managed in the merchant's own mail client.
+The app stores one server; there is no second server, rate-limit tracking or throttling. Before each mail the server is contacted: when it does not answer, that mail goes out through CloudCart's own sending instead, From CloudCart's default sender address, and the failure is logged. A mail the server accepts and later rejects or bounces stays with the server.
 
 ### Per-store SMTP
 

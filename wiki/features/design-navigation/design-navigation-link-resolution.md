@@ -7,7 +7,7 @@ aliases: ["Navigation link resolution", "Menu URL resolution", "Menu active stat
 tags: [design, navigation, menus]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 # Navigation — link resolution & active state
@@ -44,9 +44,9 @@ There are no extra fields here beyond the per-type picker on [[design-navigation
 | `url` | The exact URL typed (e.g., `https://google.com`). |
 | `product` | `/product/<product-slug>`. |
 | `category` | `/category/<category-slug>`. |
-| `vendor` | `/brand/<vendor-slug>` (storefront `site.vendor.view`). |
+| `vendor` | `/vendor/<vendor-slug>` (storefront `site.vendor.view`). |
 | `blog` | `/blog/category/<blog-slug>`. |
-| `article` | `/blog/article/<article-slug>`. |
+| `article` | `/article/<article-slug>`. |
 | `page` | `/page/<page-slug>`. |
 | `section` | The route's path (e.g., `/cart`, `/account`, `/search`). |
 | `selection` | `/selection/<collection-slug>`. |
@@ -59,6 +59,10 @@ There are no extra fields here beyond the per-type picker on [[design-navigation
 ### Typed pickers resolve a slug at render time
 
 The 7 typed pickers (`product`, `category`, `vendor`, `blog`, `article`, `page`, `selection`) save a `link_id` + `link_type` pair, NOT a frozen URL. The storefront resolves the linked entity's current slug on each request, so renaming a product / category / brand automatically updates the menu link with no merchant action.
+
+### Each item resolves its own stored target
+
+Every menu item, at any nesting level, renders the address of the target saved on that item. A sub-item does not take its address from its parent item, and moving an item under another parent (see [[design-navigation-tree-editing]]) keeps its own target. When an item holds more than one stored value, the storefront uses the first that resolves, in this order: a stored theme section (route name), then the typed target (`link_type` + `link_id`), then the external `url`. An item whose typed target was deleted and that holds no `url` renders without an address.
 
 ### `url`-type links are saved verbatim
 

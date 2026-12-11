@@ -7,7 +7,7 @@ aliases: ["Aftercare Pro", "aftercare_pro", "Aftercare free vs pro", "withdrawal
 tags: [apps, aftercare, plan-gates, pro, withdrawal]
 plan_gates: ["aftercare_pro"]
 created: 2026-07-24
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -48,7 +48,7 @@ The Pro-gated settings themselves (`auto_create_return`, `use_custom_page` / `cu
 | **Viber** notifications (`notify_viber`) | ❌ | ✅ |
 | **Custom-page** button (`use_custom_page`) | ❌ | ✅ |
 | **Webhook** events | ❌ | ✅ |
-| In-account **live countdown** + `/withdrawal/order` one-click shortcut | ❌ | ✅ |
+| In-account **live countdown** (can be hidden with **Show the withdrawal countdown**, [[aftercare-settings-setup]]) + `/withdrawal/order` one-click shortcut | ❌ | ✅ |
 | `block_resubmit` (lock lines after a cancel) | ❌ | ✅ |
 | `cancel` resolution for a whole not-yet-shipped order | ❌ | ✅ |
 | Store-credit **voucher** / **exchange** / **wallet** refunds in the withdrawal flow | — declared, **not offered** — | |
@@ -61,7 +61,7 @@ The **free core** works on any plan — the legal minimum every EU store must of
 
 - the storefront withdrawal button + form ([[storefront-withdrawal]]), **guest-accessible**, with email-code verification. The free form has **no item picker**: every request covers the **whole order**, and the customer can say which items in the optional **Note** („Забележка (по желание)“), shown to the merchant as **Customer's note** on the request. The merchant's email then has an empty *Requested items* list ([[aftercare-withdrawals-admin]]);
 - the always-on **acknowledgement of receipt** and the **terms snapshot** ([[aftercare-compliance]]);
-- the **14-day (or longer) window**, counted from delivery;
+- the **14-day (or longer) window**, counted from the order's completion;
 - the admin inbox with the `pending → returned / cancelled` lifecycle ([[aftercare-withdrawals-admin]]);
 - the `withdrawal` resolution; the merchant arranges the refund (no IBAN is asked on Free).
 

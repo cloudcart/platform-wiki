@@ -5,7 +5,7 @@ aliases: ["Tax", "Fee", "VAT", "Tax rate", "VAT rate", "Surcharge", "Handling fe
 tags: [entity, taxes, fees, vat, finance, invoicing]
 plan_gates: []
 created: 2026-05-24
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -82,7 +82,7 @@ A Tax / Fee is **distinct from** [[discount]] (subtractive promotion vs additive
 - [[orders-details]] — every order's totals section displays the per-line and total tax breakdown.
 - [[orders-invoice]] — the issued invoice carries the snapshotted tax values.
 - [[orders-credit]] — credit notes carry the same tax values.
-- [[orders-receipt]] — cash receipts include the tax breakdown.
+- [[orders-receipt]] — the receipt prints each line's VAT group letter (А 0 %, Б 20 %, Г 9 %) and the order's VAT total line; see [[orders-receipt-rendering]].
 - [[checkout-flow]] — where the engine fires for the customer's cart.
 
 ## Related

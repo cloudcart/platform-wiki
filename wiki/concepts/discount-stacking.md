@@ -7,7 +7,7 @@ aliases: ["Discount stacking", "Stacking discounts", "Combining discounts", "Cum
 tags: [marketing, discounts, stacking, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -15,7 +15,7 @@ source_count: 6
 
 ## Definition
 
-**Discount stacking** is the set of rules that decide what happens at checkout when more than one [[discount|Discount]] could apply to the same cart at the same time. Discounts are stored as `flat`, `percent`, `shipping`, `fixed`, `quantity` or `code-pro`, and a single cart can be a candidate for several at once — e.g. a global percent-off, a fixed-price override on one product, a quantity-tier deal on another, a free-shipping code, and a countdown discount. **Countdown** is a flat or percent discount with timer settings, and **Container** is a flat or percent discount with `is_container = 1`; each has its own card in the type-picker. The stacking rules govern which of these apply, which are left out, and in what order they evaluate.
+**Discount stacking** is the set of rules that decide what happens at checkout when more than one [[discount|Discount]] could apply to the same cart at the same time. Discounts are stored as `flat`, `percent`, `shipping`, `fixed`, `quantity` or `code-pro`, and a single cart can be a candidate for several at once — e.g. a global percent-off, a fixed-price override on one product, a quantity-tier deal on another, a free-shipping code, and a countdown discount. **Countdown** is a flat or percent discount with timer settings, and **Container** is a percent discount with `is_container = 1`; each has its own card in the type-picker. The stacking rules govern which of these apply, which are left out, and in what order they evaluate.
 
 The single most important rule is the **`code_apply`** toggle on a code-based discount: it decides what happens to lines that already hold a product discount. Off (default `code_apply = 0`), an Orders-over code, a free-shipping code or a Code PRO code is refused at entry, while a code for every product or a specific target is accepted and skips those lines. On (`code_apply = 1`), the code also applies to them, with an `apply_regular_price` modifier that compares the code with the current discounted price. See [[discount-stacking-code-apply]].
 
@@ -90,7 +90,7 @@ Stacking rules apply identically when discounts are created or updated via **JSO
 - [[cart-vs-order-lifecycle]] — entity lifecycle for cart and order.
 - [[order-status-workflow]] — statuses that decide whether an order counts in `uses`.
 - [[plan-gates]] — per-type discount-counter plan-feature gates.
-- [[settings-statuses]] — `discounts_used_statuses` setting that controls counted statuses.
+- [[discounts-lifecycle]] — `discounts_used_statuses` setting that controls counted statuses.
 - [[settings-hooks]] — `discount.*` webhook events fire on CRUD.
 - [[geo-zone]] — region restriction on a discount (`geo_zone_id`).
 - [[customer-group]] — `customer_groups[]` restriction.

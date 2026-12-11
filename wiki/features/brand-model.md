@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → Brand-Model"
 route_name: apps.brand_model.overview
 route_path: /admin/brand_model
-aliases: ["Brand Model", "Brand-Model catalog", "Device compatibility", "Brand & Model", "no enable disable button", "app has no active toggle"]
+aliases: ["Brand Model", "Brand-Model catalog", "Device compatibility", "Brand & Model", "no enable disable button", "app has no active toggle", "Марка и модел", "Група марки"]
 tags: [apps, administration, catalog, brands, models, compatibility]
 plan_gates: ["brand_model"]
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 12
 ---
 
@@ -38,7 +38,7 @@ Sidebar → Apps → install → **Brand-Model**. Route `/admin/brand_model`. Tw
 - Create / edit / delete models per brand — see [[brand-model-model]].
 - Tag products with brand + model combinations via a multi-select picker on the product editor (see [[products-products]] "Brand-Model" section). The picker is really a **model-picker** — the brand is derived from the chosen model.
 - Soft-disable a brand or model via its **Active status** toggle (retire without losing product-link history).
-- Bulk import / export brand-model data via [[apps-csv-import]] / [[apps-xml-import]] (verify field mapping).
+- Bulk-assign brands and models to products with [[apps-xml-import]]: while the app is installed, the import's mapping offers a **Brand group** (Група марки) with **Brand** (Марка) and **Model/s** fields; a brand or model not yet in the app is created, and the product is linked to each model. The CSV import has no Brand-Model field. For export, the CloudCart XML feed ([[apps-xml-feed-cloudcart]]) writes each product's brands with their models; there is no separate Brand-Model file export in the admin.
 
 ### What the merchant CANNOT do here
 
@@ -55,7 +55,7 @@ The brand and model edit forms share the **same three fields** (see [[brand-mode
 - **Description** — rich-text editor; its content is also written into `seo_description` on save.
 - **Active** toggle — set from the list grid, not from the modal.
 
-Both brand and model carry their own SEO metadata (`seo_title`, `seo_description`, `url_handle`), producing storefront URLs `/brand/<handle>/` and `/model/<handle>/` with independent meta tags. **`url_handle` and `seo_title` are auto-derived from Title** — the modal does not expose them for editing; customising a handle or SEO title needs an importer / API path (verify).
+Both brand and model carry their own SEO metadata (`seo_title`, `seo_description`, `url_handle`), producing storefront URLs `/brand/<handle>/` and `/model/<handle>/` with independent meta tags. **`url_handle` and `seo_title` are auto-derived from Title** — the modal does not expose them for editing; they can be set through the [[admin-graphql-api]] (`createBrand` / `updateBrand`, `createBrandModel` / `updateBrandModel`, fields `url_handle`, `seo_title`, `seo_description`).
 
 There are **no** fields for parent-brand nesting, sort priority, year, or category mapping — earlier wiki claims to that effect were incorrect; the schema is flat (Brand → Model only). Models also carry an optional `background` hex colour column that no admin field surfaces — see [[brand-model-model]].
 
@@ -89,10 +89,9 @@ Lower plans cannot install the app. Existing installs keep working on plan downg
 - [[products-vendors]] — distinct flat vendor taxonomy.
 - [[products-categories]] — products are still categorised separately.
 - [[apps-listing-engine]] — search index that brand-model changes propagate to.
-- [[apps-csv-import]] / [[apps-xml-import]] — bulk import path.
+- [[apps-xml-import]] — bulk brand/model assignment (**Brand group** mapping).
+- [[apps-xml-feed-cloudcart]] — feed that carries each product's brands and models.
 
 ## Open questions
 
-- Bulk-import field mapping for brands / models via [[apps-csv-import]] / [[apps-xml-import]] — verify.
 - Whether any current theme reads the per-model `background` hex colour column.
-- Whether customising `url_handle` / `seo_title` independently of Title is possible via importer or API.

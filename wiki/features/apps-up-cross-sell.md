@@ -7,7 +7,7 @@ aliases: ["Up Cross Sell", "Up Cross Up Sell", "Upsell", "Cross-sell", "UpCrossU
 tags: [apps, marketing, upsell, cross-sell, conversion]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 # Up/Cross-Sell
@@ -16,7 +16,7 @@ source_count: 3
 
 **Up/Cross-Sell** integration — enables the **Marketing → Cross Sell** feature on the storefront. Lets the merchant configure conditional product recommendations shown to customers:
 
-- **Cross-sell**: "Customers also bought" or "Frequently bought together" — products shown alongside the current product.
+- **Cross-sell**: "Customers also bought" or "Frequently bought together" — products offered when a product is added to the cart, on the cart page, at checkout and on the thank-you page.
 - **Upsell**: "Consider this higher-tier alternative" — premium / larger / better product variants suggested.
 
 The app is mainly an **installation gateway** — once installed, it opens `/admin/marketing/cross-sell` where the merchant manages the actual rules in the Vue Cross-Sell & UpSell manager.
@@ -80,18 +80,13 @@ The actual functionality lives in the Marketing module, not in the App's own cod
 | Feature | Purpose |
 |---|---|
 | [[apps-cart-rules]] | Conditional DISCOUNTS at cart/checkout. |
-| **Up/Cross-Sell** | Conditional PRODUCT RECOMMENDATIONS surfaced on product pages / cart. |
+| **Up/Cross-Sell** | Conditional product offers shown around the cart, checkout and thank-you page. |
 
 Both are trigger-action systems but solve different conversion problems.
 
 ### Storefront placement
 
-Cross-sell + upsell recommendations typically appear:
-- Below the product description on product pages.
-- In the cart / mini-cart panel ("Frequently bought together").
-- On the order-confirmation page (post-purchase upsell).
-
-Exact placement depends on the storefront theme template implementation.
+Cross-sell offers show as a pop-up window (or are added to the cart outright) at the moments set by each offer's event: an add to cart, the cart page, the checkout and its shipping / payment choice, and the thank-you page ([[cross-sell-trigger-events]]). An offer is never a block on the product page: an add-to-cart cross-sell opens when the shopper adds the product, from the product page as from anywhere else, and an up-sell opens before the product is added ([[product-detail-buying]]). The pop-up is opened by the storefront's shared scripts, so it is the same on every standard theme.
 
 ### Permission
 Standard apps permission scope.

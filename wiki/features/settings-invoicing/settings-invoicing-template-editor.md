@@ -7,7 +7,7 @@ aliases: ["Invoice template", "Click-to-edit preview", "Section modals", "Header
 tags: [settings, invoicing, template, preview, sections]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -64,7 +64,7 @@ The five clickable sections in the preview and their corresponding modal titles:
 | `company_info` | "Invoice company info settings" | All issuer fields: `company_name`, `company_bulstat`, `company_vat`, `site_phone`, `company_mol`, `country`, `site_city`, `site_street`, `postal_code`, plus the custom-rows builder. See [[settings-invoicing-issuer-block]]. |
 | `list` | "Invoice products list settings" | `show_product_image_list`, `print_product_barcode`, `invoice_hide_zero_shipping`. |
 | `payment` | "Invoice payment settings" | `show_payment_details`, `show_payment_description`. |
-| `footer` | "Invoice footer settings" | `issuer_name`, `issuer_code`, `footer_note` (text area). |
+| `footer` | "Invoice footer settings" | `issuer_name`, `issuer_code`, `footer_note` (text area). The **Footer Copyright** of Store settings is not printed on invoices or credit notes. |
 
 Each modal carries its own preview sub-component so the merchant sees a focused preview of just the section being edited.
 

@@ -7,7 +7,7 @@ aliases: ["Change log initiator", "Who changed my product", "Change log actor", 
 tags: [catalog, products, audit, history, debugging, support]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -53,7 +53,7 @@ The Initiator cell stacks up to three things vertically:
 | `api2` | `Update` / `Create` / `Delete` | An external integration wrote to this product through the [[api-products\|Products JSON-API v2 endpoint]]. The integration's specific API key is captured separately in the platform's audit log. |
 | *<staff name>* | `Update` / `Create` | A merchant admin acted on the product. |
 | *<system source>* | `Order` | An order-edit operation changed the product. The action renders as a **clickable link**: **"Edit from order #N"** pointing to `/admin/orders/details/N` — the merchant clicks through to see the originating order. This is the case for *productAdd*, *productEdit*, and *productRemove* operations triggered from [[orders-products]] (the order detail's Products tab). |
-| *<import source>* | `Update` | A CSV / XML / ERP import wrote to the product. Specifically, the [[apps-csv-import]] / [[apps-xml-sync]] / ERP-app integrations register themselves as the initiator with the import's source identifier. |
+| *<app name>* | `Update` | An app wrote to the product: the Initiator is the app's name as the Apps catalogue shows it — for example the [[apps-google-sheets]] app for a Download, the XML Import app for a one-time [[apps-xml-import]], [[apps-xml-sync]], the [[apps-csv-import]] or an ERP app. The import task's own name is not shown. |
 | *<empty>* with `(CC Console: <name>)` | any | A CloudCart support engineer made the change via CC Console. The merchant did NOT make this change — escalate to support if the merchant didn't authorise it. |
 
 ## Business rules

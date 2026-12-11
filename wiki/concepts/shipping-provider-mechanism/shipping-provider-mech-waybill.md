@@ -5,7 +5,7 @@ aliases: ["Waybill generation", "Bill of Lading", "AWB", "Shipping label", "Trac
 tags: [shipping, couriers, providers, waybill, fulfillment, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -42,7 +42,7 @@ Not covered:
 
 - **Waybill vs. tracking number**: the waybill is the *printable label* attached to the parcel (PDF / ZPL file the merchant prints). The tracking number is the *identifier* the carrier issues so the customer can check delivery progress on the carrier's tracking page. Both are returned in the same API response.
 - **Outgoing waybill vs. return waybill**: a normal waybill ships the package from the merchant *to* the customer. A return waybill ships it back *from* the customer *to* the merchant — used for customer-initiated returns. The sender / receiver fields are swapped, and the COD flag is usually off on returns. Configured per-carrier (e.g., Econt's Shipments Return tab).
-- **Pre-payment waybill vs. post-payment waybill**: most merchants wait until the order is paid before issuing the waybill, so a failed payment doesn't ship goods. The platform doesn't block issuing a waybill on an unpaid order — that's the merchant's discipline. (verify — whether any plan-gate or per-carrier toggle enforces "must be paid" before waybill.)
+- **Pre-payment waybill vs. post-payment waybill**: most merchants wait until the order is paid before issuing the waybill, so a failed payment doesn't ship goods. The platform doesn't block issuing a waybill on an unpaid order: on the order page the button shows for Pending, Paid, Authorized and custom statuses ([[orders-details-shipping-fulfill]]); the bulk waybill run takes Pending, Paid and Authorized orders.
 
 ## Where it applies
 
@@ -89,5 +89,4 @@ Some carriers also offer **return waybills** for customer-initiated returns — 
 
 ## Open Questions
 
-- ⏸️ Whether the platform enforces "order must be paid" before allowing waybill generation, or whether that's purely merchant discipline. (verify per carrier and per global setting.)
 - ⏸️ The exact label format (PDF vs. ZPL vs. PNG vs. ZIP-of-labels) per carrier — needs a per-carrier reference list.

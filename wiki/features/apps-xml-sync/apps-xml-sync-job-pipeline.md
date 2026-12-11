@@ -7,7 +7,7 @@ aliases: ["XML Sync job pipeline", "XML Sync parse insert pipeline", "XML Sync q
 tags: [apps, imports, xml, sync, recurring, queue, pipeline]
 plan_gates: ["xml_sync_limit"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -84,7 +84,7 @@ There is **no Last-Modified / If-Modified-Since HTTP-header check** before fetch
 
 ### Manual trigger: save Step 3, or toggle Active OFF→ON
 
-Saving [[apps-xml-sync-step3]] forces the next queue tick to re-parse the task **immediately** (without waiting for the 12h timer) by re-initialising the parser queue and clearing the feed hash. Toggling the Active switch off and on also enqueues the parser, but clears nothing, so a task read under an hour ago is skipped. The Status page Start does the same. There is no "Run now" button.
+Saving [[apps-xml-sync-step3]] forces the next queue tick to re-parse the task **immediately** (without waiting for the 12h timer) by re-initialising the parser queue and clearing the feed hash. Toggling the Active switch off and on also enqueues the parser, but clears nothing, so a task read under an hour ago is skipped. The **Activate** button in the Status page header only restores the store-wide schedule ([[apps-xml-sync-status]]). There is no "Run now" button.
 
 ### The 1-hour gate counts from the end of the last read
 

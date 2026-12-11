@@ -7,7 +7,7 @@ aliases: ["Selmatic", "Selmatic ERP", "Selmatic Bulgaria", "enable disable butto
 tags: [apps, erp, accounting, bulgaria]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 # Selmatic (Bulgarian ERP)
@@ -15,8 +15,6 @@ source_count: 4
 ## Purpose
 
 **Selmatic** integration — Bulgarian retail / accounting ERP. Used by Bulgarian merchants who run their accounting in Selmatic and want CloudCart orders / customers synced for unified bookkeeping.
-
-The Manager exposes an `orderDetails($order)` method referenced in [[orders-details]] (commented out in current code) — suggesting Selmatic may add a sidebar module showing Selmatic-specific order metadata.
 
 > **On/off control appears only when the integration is configured.** Every ERP that uses this shared screen supports being switched on and off, but the **Enable / Disable** button (and the enabled / disabled indicator next to the app name) stays hidden until the connection credentials are filled in and saved — so a missing button on a fresh install is not a fault. Fill in the credentials on the **Settings** tab, save, and the button appears.
 
@@ -27,7 +25,7 @@ Sidebar → Apps → install → **Selmatic**.
 ## What the merchant can do here
 - Configure Selmatic credentials.
 - Sync customers to Selmatic, and **manually** push individual orders. (Automatic order push is currently **disabled** in code — see Business rules.)
-- (Possibly) see per-order Selmatic module on the order details page.
+- See the Selmatic module on the order details page.
 
 ### What the merchant CANNOT do here
 - Use without Selmatic license + network module.
@@ -56,14 +54,6 @@ Standard apps scope.
 
 Required credentials are `host`, `port`, `username`, `password`. The merchant configures Selmatic's local server endpoint (host + port) + auth. Confirms **Selmatic is a LOCAL / SELF-HOSTED ERP** (not a cloud service), with the merchant exposing a specific host:port to CloudCart.
 
-### Two background queue jobs
-
-Selmatic sync has TWO distinct background pipelines (`selmatic_load_quantities_and_prices`, `selmatic_categories`):
-1. **Quantities + prices** — frequent sync of stock + price changes.
-2. **Categories** — periodic sync of category structure.
-
-These run on different cadences (verify intervals).
-
 ### Order-details module IS active
 
 The integration renders a per-order sidebar module on [[orders-details]]. **Answers the order-details module question**: YES, the module is active. It shows Selmatic-specific data (e.g., the order's status in Selmatic's system).
@@ -72,24 +62,24 @@ The integration renders a per-order sidebar module on [[orders-details]]. **Answ
 
 The reset-import action instructs Selmatic to drop / reset its database views used for sync. Simpler than Microinvest's full meta cleanup; relies on Selmatic-side cleanup.
 
-### supportActions + supportCompareNothing
+### No compare-nothing mode, no per-action toggles
 
-Per the support flags: `supportActions = true` (per-action UI) and `supportCompareNothing = true` (allows comparison-less sync mode where Selmatic data fully overrides CloudCart without checking differences).
+SelMatic offers neither the "compare nothing" sync mode nor per-action toggling: products are always matched by the configured `compare_by` (default SKU). Microinvest differs here.
 
 ### Bi-directional sync confirmed
 
 The integration has both directions:
 - **Selmatic → CloudCart**: `selmatic_load_quantities_and_prices`, `selmatic_load_products`, `selmatic_load_images`, `selmatic_load_external_data`, `selmatic_import_products`, `selmatic_remove_missing_products`.
 - **CloudCart → Selmatic**: `selmatic_send_order` (orders pushed to Selmatic).
-- Stock-write back: `selmatic_set_quantities_and_prices` (rare reverse direction for setting prices back).
+- `selmatic_set_quantities_and_prices` writes the loaded SelMatic quantities and prices onto the linked CloudCart products (in batches of 500).
 
 Products + stock + prices flow from Selmatic to CloudCart. Order push in the other direction (CloudCart → Selmatic) exists but its **automatic listener is currently disabled** (see "Order push is currently DISABLED in the listener" below) — orders reach Selmatic only via the manual send-order action.
 
 ### Database-view based integration
 
-Selmatic exposes 15 named database VIEWS that the integration reads (`ITEMS_VIEW_ID`, `PRICES_VIEW_ID`, `QUANTITIES_VIEW_ID`, `VENDORS_VIEW_ID`, `DYNAMIC_ATTRIBUTES_VIEW_ID`, `DYNAMIC_ATTRIBUTES_VALUES_VIEW_ID`, `CUSTOM_ATTRIBUTES_VALUES_VIEW_ID`, `CATEGORIES_VIEW_ID`, `ITEM_TO_CATEGORY_VIEW_ID`, `CUSTOMER_VIEW_ID`, `ADDRESS_VIEW_ID`, `MASTER_ORDER_VIEW_ID`, `DETAILS_ORDER_VIEW_ID`, `COMMIT_ORDER_VIEW_ID`, `LOGRESET`).
+Selmatic exposes 15 named database views that the integration reads: items, prices, quantities, vendors, attributes and their values, categories, item-to-category, customers, addresses, the three order views and a reset log.
 
-The merchant's Selmatic admin / consultant creates these database views in Selmatic; the merchant then enters each view's ID into the Settings tab. This means Selmatic must expose a network-accessible database (typically MS SQL) that CloudCart reads from. **The merchant should restrict network access via firewall / IP whitelist** to CloudCart's egress IPs.
+The merchant's Selmatic admin / consultant creates these database views in Selmatic; the merchant then enters each view's ID into the Settings tab. Selmatic's database must be reachable over the network for CloudCart to read it.
 
 ### Settings persisted (per `keySettings`)
 
@@ -103,16 +93,16 @@ Once a Selmatic item is linked it is stored in the shared [[external-record-mapp
 
 Toggle `show_selmatic_id` (when ON): CloudCart prepends Selmatic's product ID into the short description — useful for the merchant to cross-reference with Selmatic's records.
 
-### supportCompareNothing override
-
-Selmatic does NOT support the "compare nothing" sync-mode override or per-action toggling — it always uses the configured `compare_by` (default SKU). Different from Microinvest which supports compare-nothing mode.
-
 ### Sync frequency
 Two recurring jobs:
 - **Quantities + prices** (`selmatic_load_quantities_and_prices`) — every **4 hours** (14400 s). This is the high-frequency stock / price sync.
 - **Categories** (`selmatic_categories`) — every **8 hours** (28800 s). The category-tree refresh.
 
-On-demand jobs (no recurring interval): `selmatic_load_products`, `selmatic_load_images`, `selmatic_load_external_data`, `selmatic_import_products`, `selmatic_remove_missing_products`, `selmatic_send_order`, `selmatic_set_quantities_and_prices`.
+The product import has no schedule of its own: it runs as a chain after each categories run — external data, then images (when a Google Drive folder is set), then products are loaded and imported, then products SelMatic no longer returns are removed (with `delete_missing_products` on). The first chain follows the first categories run after the app is set up. `selmatic_send_order` runs per order.
+
+### The stock and price run
+
+Every 4 hours the integration loads SelMatic's quantities and prices, then updates the CloudCart products carrying a `selmatic-` origin tag. While no product is linked yet, nothing is written. Quantity and price are always written for linked products — the **Fields to be updated on change in the ERP** list does not govern them. A linked product SelMatic returns no quantity for gets 0 when it tracks stock; with `discount_id` set, a SelMatic discounted price goes into that discount.
 
 ### Sync direction — automatic catalogue pull only; automatic order push is off
 
@@ -123,7 +113,7 @@ The integration supports comparison by SKU (default), EAN, or barcode — chosen
 
 ## UI structure — tabs + sub-flows
 
-ErpMain shell. Visible tabs (in order): **Overview**, **Status**, **Settings**, **Categories mapping**, **Processed products**, **Import history** (+ drilldown). The Settings tab's four credential fields and image-source modal, the categories-mapping modal, the missing Tasks tab and the order-details module are on [[apps-selmatic-tabs]].
+Visible tabs (in order): **Overview**, **Status**, **Settings**, **Processed products**, **Import history** (+ drilldown); there is no Categories mapping or Tasks tab. Each tab, the credential fields, the image-source modal and the order-details module are on [[apps-selmatic-tabs]].
 
 ## Aspect pages
 

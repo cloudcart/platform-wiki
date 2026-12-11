@@ -4,7 +4,7 @@ nav_path: "Entity → Product Status → Attributes"
 aliases: ["Product Status fields", "Product Status attributes", "Quantity operators", "Action types", "8 quantity operators", "4 action types", "Button text auto-clear"]
 tags: [entity, catalog, products, statuses, fields]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -28,7 +28,7 @@ A Product Status row carries these fields. The merchant edits them through the A
 
 | Field | What the merchant controls | Notes |
 |-------|----------------------------|-------|
-| **Status name** | Customer-facing label shown on the storefront product card. | Required. E.g., *"In stock"*, *"Out of stock"*, *"Limited stock"*, *"Coming soon"*, *"Request a quote"*. The label is fixed per-store (no theme styling controls here — colour / font / icon / position is theme-driven). |
+| **Status name** | Customer-facing label shown on the storefront product card. | Required. E.g., *"In stock"*, *"Out of stock"*, *"Limited stock"*, *"Coming soon"*, *"Request a quote"*. One text per store, shown in every storefront language of that store (colour / font / icon / position is theme-driven). With the Multilang app each language store holds its own copy of the statuses, taken over with the products, so each language store's status names (and Button text) are set in that store's admin ([[apps-multilang-main-model]]). |
 | **Quantity operator** (`If the quantity is`) | One of 8 operators that triggers the status automatically based on the product's stock count. | Leave EMPTY to make the status **non-conditional** (manual assignment only). See *"8 quantity operators"* below. |
 | **Quantity value** | The numeric value to compare against. | Visible only for operators that need a value (Equals, Not equal to, Lower than, Lower than or equal, Greater than, Greater than or equal). |
 | **Action type** (`Actions`) | What happens to the customer-facing Buy button when this status applies. | One of 4 values — see *"4 action types"* below. |
@@ -55,7 +55,7 @@ A Product Status row carries these fields. The merchant edits them through the A
 |--------|------------------------|
 | **Show "Buy" Button** | Normal: Buy / Add to cart button is visible. The internal `type` key for this state is `in_stock`. |
 | **Hide "Buy" Button** | Status badge shown, no Buy button. Customer can view the product but not order. The internal `type` key for this state is `out_stock`. |
-| **Show as request** | Buy button replaced with a *"Request"* button (custom text from the Button text field). Triggers a request / quote form. Typical for bespoke / quote-on-demand items. Requires the Request app (or similar inquiry-form app) to be installed. The internal `type` key is `request`. |
+| **Show as request** | Buy button replaced with a *"Request"* button (custom text from the Button text field). Triggers a request / quote form. Typical for bespoke / quote-on-demand items. Opens the built-in product-request form; no app needed ([[product-status-actions-buy-button]]). The internal `type` key is `request`. |
 | **Show as subscribe for quantity** | Buy button replaced with a *"Notify me when in stock"* subscription button. Customer enters their email and gets notified when stock returns. Subscriptions managed at [[products-missing-product]]. The internal `type` key is `subscribe`. |
 
 ### Button text auto-clears for non-button actions

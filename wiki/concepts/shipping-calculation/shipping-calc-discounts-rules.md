@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Shipping calculation → Discounts and Cart Rules"
-aliases: ["Free shipping discount vs rate row", "Cart Rules shipping override", "Percentage off shipping", "Force shipping method", "order_over free shipping", "Безплатна доставка отстъпка", "Правила за поръчка доставка"]
+aliases: ["Free shipping discount vs rate row", "Cart Rules free shipping", "Percentage off shipping", "order_over free shipping", "Безплатна доставка отстъпка", "Правила за поръчка доставка"]
 tags: [shipping, discounts, cart-rules, free-shipping, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -65,11 +65,11 @@ Cascade Steps 1–8 produce a method and quote. Then one row takes it: a no-code
 - **Option A — `$0` rate row** (custom method, no discount). A Custom **Based on price** method, e.g. `0–50 → 5.00`, `50–100 → 3.00`, `100–blank → 0.00`. Carts of 100+ get free shipping; `amount = 0` renders as "Free". Simplest for the merchant.
 - **Option B — Free-Shipping discount with `order_over`** (`target = order_over`, `order_over = 100`). Customer keeps a normal paid method, the discount zeros it once the total before shipping reaches 100. Lets the same threshold work uniformly across multiple methods.
 - **Option C — Cart Rule with a cart-amount condition** — the Free shipping action zeroes the line when the condition is met. Most flexible (customer-group / category / cart-content conditions) but needs the app and is least discoverable.
-- **Option D — the shipping method's own *Free shipping threshold*** on [[settings-shipping]]. Set per method, runs at quote time.
+- **Option D — a courier's own free-delivery threshold.** On the courier app's rate card, the **Free shipping** pricing type with a **Minimum Order Value for Free Delivery**, set per delivery channel ([[shipping-calc-rate-card-fields]]). Custom methods have no threshold field; they use Option A.
 
 ### Free shipping is NEVER global
 
-There is no store-wide "Free shipping above 100 EUR" master setting on [[settings-shipping]] or [[settings-cart]]. Each shipping method has its own Free shipping threshold; every other free-shipping configuration is one of the patterns above.
+There is no store-wide "Free shipping above 100 EUR" master setting on [[settings-shipping]] or [[settings-cart]]. Every free-shipping configuration is one of the patterns above.
 
 ## Related
 

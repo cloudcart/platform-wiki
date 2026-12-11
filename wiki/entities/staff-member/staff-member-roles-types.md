@@ -3,7 +3,7 @@ type: entity
 aliases: ["Staff member roles", "Owner vs Moderator", "Staff member type", "Owner type", "Moderator type", "Ownership transfer", "Собственик срещу Модератор"]
 tags: [settings, access, staff, permissions, admin, entity]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 # Staff Member — Roles & Types
@@ -54,7 +54,7 @@ The Profile dropdown items **Plan**, **Billing**, **Invoices**, and **My subscri
 
 ### Ownership transfer is support-led
 
-Ownership transfer is **not exposed in the admin panel** — it is a CloudCart support-led process initiated by emailing support. The support team verifies the requester's identity (typically requires both the outgoing and incoming Owner's email confirmation), then flips the `type = owner` flag and links the new Owner's account record. Turnaround time is typically same-day to 1 business day for verified requests. This usually happens when a business is sold or the founding admin leaves.
+Ownership transfer is **not exposed in the admin panel** — it is a CloudCart support-led process requested through the support ticket system; support flips the `type = owner` flag and links the new Owner's account record. This usually happens when a business is sold or the founding admin leaves. See [[merchant-roles-owner]].
 
 ### Owner vs Moderator in the 2FA edit rules
 

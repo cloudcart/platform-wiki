@@ -4,7 +4,7 @@ nav_path: "Entity → Marketing Campaign → Types (Regular vs Automated)"
 aliases: ["Campaign types", "Regular campaign", "Automated campaign", "Campaign type field", "Drip campaign type", "Trigger condition", "gets_in_segment", "Видове кампании", "Регулярна кампания", "Автоматизирана кампания"]
 tags: [entity, marketing, campaigns, automation, triggers]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -17,7 +17,7 @@ source_count: 1
 The `type` field on a Campaign is set at creation time via the **Create campaign** modal and is one of two literal string values: `regular` or `automated`. The shape decides scheduling semantics, recipient picking strategy, edit-time behaviour, and re-enrolment rules. **Both shapes share the same Campaign entity** — there's one record type, one set of action / channel / log / statistics relationships, one anti-spam policy gate — but the lifecycle expectations diverge.
 
 - **Regular** — a one-shot blast. The merchant picks a Segment, composes per-channel messages, picks a send time (immediate OR scheduled future date / time), and the campaign fires once. Used for newsletters, promotional announcements, sale launches, seasonal greetings.
-- **Automated** — a multi-step automation. The campaign is triggered by a customer event (entering a Segment, placing an order, being inactive N days, abandoning a cart) and fires a sequence of messages with conditional branches and per-step delays. Used for welcome series, post-purchase drip, win-back flows, re-engagement, birthday offers.
+- **Automated** — a multi-step automation. A subscriber enters it when they **get into** (or **get out of**) the campaign's trigger Segment, and then receives a sequence of messages with conditional branches and per-step delays. Flows such as post-purchase or win-back are built on a Segment whose conditions describe that customer state; the campaign has no separate order, inactivity or abandoned-cart trigger.
 
 The `type` cannot be switched after creation — the merchant must copy or recreate to change shape.
 
@@ -33,11 +33,11 @@ The `type` cannot be switched after creation — the merchant must copy or recre
 |-----------|---------|-----------|
 | **`type`** | `'regular'` | `'automated'` |
 | **Recipient picking** | Snapshot at send time — every subscriber currently in the Segment receives one message. | Stream — every subscriber enters the flow as they hit the trigger event. |
-| **`trigger_condition`** (verified) | Auto-set to `'gets_in_segment'` by a boot hook at create time. The UI does not expose this for Regular campaigns since they only have one possible trigger. | Set by the merchant via the editor — values include `'gets_in_segment'`, `'place_order'`, `'cart_abandoned'`, `'inactivity'`. |
+| **`trigger_condition`** (verified) | Auto-set to `'gets_in_segment'` by a boot hook at create time. The UI does not expose this for Regular campaigns since they only have one possible trigger. | Set by the merchant in the editor's **When customer** field; the save accepts exactly `'gets_in_segment'` (Попадне в сегмент), `'gets_out_of_segment'` (Излезе от сегмент) or `'none'`. See [[campaigns-edit-step-2-trigger]]. |
 | **Schedule** | Immediate OR scheduled for a future date / time. | No explicit send time — the trigger event drives entry; per-step delays drive timing within the flow. |
 | **Number of actions per channel** | One — the merchant composes one Email body, one SMS body, one Viber body, one Web Push body. | Many — across steps and channels. Step 1: send Email; Step 2: wait 3 days; Step 3: send SMS if Email not opened. |
 | **Auto-archive on completion** | Yes — hourly aggregation calls `markAsCompleted` when `successfully_sent >= subscribers_to_campaign_count > 0`, sets `progress = 'completed'` AND `archived_at = now`. The Regular campaign silently moves to the Archived tab. | No — by design Automated campaigns are "always-on" listeners. They never auto-archive. |
-| **Re-enrolment** | N/A — a Regular campaign sends once per subscriber per (campaign, channel). | Allowed by default — subscribers re-enter on repeat triggers via separate pivot rows on `subscriber_to_campaigns`, each with its own `times_completed` counter. |
+| **Re-enrolment** | N/A — a Regular campaign sends once per subscriber per (campaign, channel). | Controlled by the **Repeat the campaign for customers that got into it more than once** checkbox (*Повтаряй кампанията за клиенти, които са попаднали повече от веднъж в нея*). |
 
 ## Where it appears
 
@@ -53,23 +53,20 @@ The `type` cannot be switched after creation — the merchant must copy or recre
 
 Both share the same actions / channels / logs / statistics structure — only the entry semantics differ. The per-step editor for Automated campaigns is part of [[marketing-campaigns]].
 
-### Automated re-enrolment cycle (verified against backend)
+### Automated re-enrolment (verified against the code)
 
-An Automated campaign re-fires for the SAME subscriber each time the trigger event happens again — e.g., the merchant has an Automated "post-purchase thank-you" campaign; every time the customer places a new order, the trigger fires and they re-enter the flow.
-
-The platform supports re-enrolment via separate pivot rows on `subscriber_to_campaigns` — each re-enrolment is a new pivot row with its own `times_completed` counter and `progress` state. So a subscriber who completes an Automated post-purchase campaign three times has three pivot rows, each marking one cycle through the flow. Whether the customer also gets the second send depends on per-campaign settings (some Automated flows are once-only per subscriber, others are recurring) — see Open Questions on [[campaign]] for unresolved edge cases.
+A subscriber is added to an Automated campaign when they enter its trigger Segment. One subscriber has one row on the campaign: entering the Segment again while already in the campaign adds nothing. With **Repeat the campaign for customers that got into it more than once** ON, a subscriber who has completed the flow and gets into the Segment again (after leaving it) starts the flow over on the same row; with it OFF, the completed subscriber is not sent the flow again.
 
 ## Related
 
 - [[campaign]] — hub.
 - [[campaign-entity-attributes-schema]] — full attribute / column reference including `trigger_condition` values.
 - [[campaign-entity-lifecycle]] — auto-archive on completion (Regular only).
-- [[campaign-entity-relationships]] — how subscribers attach to a campaign via the `subscriber_to_campaigns` pivot (the row backing re-enrolment).
+- [[campaign-entity-relationships]] — how subscribers attach to a campaign via the `subscriber_to_campaigns` pivot.
 - [[segment]] — the audience-definition entity that gates entry on both shapes.
 - [[subscriber]] — the recipient entity that holds the per-channel consent flags.
 - [[marketing-campaigns]] — the list / create / edit / statistics screens.
 
 ## Open Questions
 
-- ⏸️ Whether an Automated campaign with `trigger_condition = 'gets_in_segment'` re-fires when the same subscriber re-enters the segment after exiting — or whether each subscriber can pass through the flow only once even with re-enrolment enabled. `(verify)`
 - ⏸️ The exact behavior when a Regular campaign's Segment changes between save time and send time. `(verify)`

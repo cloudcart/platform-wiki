@@ -5,7 +5,7 @@ route_path: /products
 themes_using: [all]
 tags: [storefront, products, catalogue, filters, listing]
 created: 2026-06-08
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -22,6 +22,7 @@ The route carries the `robots:noindex` middleware — `/products` is excluded fr
 ## Aspect pages
 
 - [[products-list-javascript]] — the JavaScript hooks, custom event and AJAX endpoints of the listing.
+- [[products-list-card-buttons]] — the card's Buy button and Quick view per kind of product.
 
 ## URL & route
 
@@ -32,7 +33,7 @@ The route carries the `robots:noindex` middleware — `/products` is excluded fr
 
 Query-string filters (applied by the search-engine driver):
 
-- `?page=N` — pagination page; `?sort=<key>` — sort key; `?per_page=N` — page size override.
+- `?page=N` — pagination page; `?order_by=<key>&order_direction=asc|desc` — the shopper's sort ([[design-module-product-filters-sorting]]); `?per_page=N` — page size override.
 - `?categories=slug1,slug2`, `?vendors=...`, `?price_from=...`, `?price_to=...`, `?p_<property>=...`, `?v_<variant>=...`, `?new=1`, `?sale=1`, `?featured=1` — facet selections (verify exact param names per filter type).
 
 ## How it loads
@@ -76,9 +77,9 @@ The page's hook classes (sidebar toggler, sort / per-page dropdowns, pagination,
 |-----------|--------------------|
 | Which filters appear, sort options offered, per-page choices | [[design-modules]] → Products filters module |
 | Show / hide facet counts next to filter labels | [[design-modules]] → `show_facet_counts` |
-| Grid columns per breakpoint | [[design-modules]] → Products module → `per_row_desktop` |
-| Show "Quick view" button on tiles | Setting `show_product_quick_view` (yes/no) |
-| Show "Buy" button on tiles | [[design-modules]] → `listing_show_buy` |
+| Products per row | Product Catalog Settings ([[design-module-product-filters]]) → `per_row` (desktop), `per_row_mobile` (phones) |
+| Show "Quick view" button on tiles | Product Catalog Settings → `show_quick_view`, in every theme — [[products-list-card-buttons]] |
+| Show "Buy" button on tiles | [[design-modules]] → `listing_show_buy` — what it does per product: [[products-list-card-buttons]] |
 | Product card visuals (price / labels / etc.) | [[products-banners-labels]], [[design-theme-editor]] |
 | SEO title / description for `/products` | Translation strings (`sf.products.seo_title` etc.) — not editable per-merchant |
 

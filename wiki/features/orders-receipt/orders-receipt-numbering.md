@@ -7,7 +7,7 @@ aliases: ["Receipt numbering", "Receipt number series", "Receipt auto-generation
 tags: [orders, receipt, numbering, invoicing, history]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 > Part of [[orders-receipt]]. See the hub for the other aspects (surfaces, eligibility, rendering).
@@ -20,7 +20,7 @@ Explains **how the receipt number is assigned**: its own sequential series (sepa
 
 ## Where to find it
 
-The merchant does not assign receipt numbers manually and there is no receipt-numbering screen in [[settings-invoicing]] (contrast invoice numbering, which is configurable). The assigned number surfaces only as the *"Order receipt #&lt;number&gt;"* link in the **Order history** section of [[orders-details]] — see [[orders-receipt-surfaces]].
+The merchant does not assign receipt numbers manually and there is no receipt-numbering screen in [[settings-invoicing]] (contrast invoice numbering, which is configurable). The assigned number surfaces only as the *"Receipt number # &lt;number&gt;"* link in the **Order history** section of [[orders-details]] — see [[orders-receipt-surfaces]].
 
 ## What the merchant can do here
 
@@ -48,9 +48,9 @@ The platform generates ONE receipt per order regardless of how many payment reco
 
 The receipt number is assigned automatically by the platform's order event subscriber whenever the order transitions into a state that satisfies `isReadyForReceipt` (which delegates to `isReadyForInvoice` — fulfilled OR paid/completed OR digital-only; see [[orders-receipt-eligibility]]). The merchant never clicks "Generate receipt" — it happens as a side-effect of status-change / fulfillment / payment events. The merchant only OPENS the resulting PDF via the history link.
 
-### First generation writes the `order_receipt_sent` history row
+### The `order_receipt_sent` history row is built at view time
 
-The first generation also writes the `order_receipt_sent` history row (action code 48) with the customer email, names, and the assigned receipt number + date. This row is what renders the clickable *"Order receipt #&lt;number&gt;"* link on the order history (see [[orders-receipt-surfaces]]). Subsequent opens of the PDF do not write further history rows.
+No history row is stored when the receipt number is assigned. Each time the history is shown, while an invoicing provider is active and the order has a receipt number, the platform adds an `order_receipt_sent` entry (action code 48) dated by the receipt date, carrying the customer email, names and the receipt number + date ([[orders-history-synthetic-entries]]). This entry is what renders the clickable *"Receipt number # &lt;number&gt;"* link on the order history (see [[orders-receipt-surfaces]]). Subsequent opens of the PDF do not write further history rows.
 
 ## Related
 

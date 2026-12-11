@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Details → Billing → Invoice download"
+nav_path: "Profile menu → Billing / Cards → Invoice download"
 route_name: billing-list
 route_path: /admin/details/billing, /admin/details/invoices
 aliases: ["Billing invoice download", "Download invoice PDF", "Transaction vs invoice", "Invoice link on billing", "Изтегляне на фактура"]
 tags: [accountdetails, details, billing, transactions, invoice]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 6
 ---
 # Billing — invoice download
@@ -20,8 +20,8 @@ This aspect documents how the merchant gets the **invoice PDF** from the *Detail
 
 ## Where to find it
 
-- **Details (sidebar) → Billing** tab — the **Invoice** column on each row, where an approved transaction shows a **Download** link.
-- The same PDF is also reachable from the *Invoices* tab ([[customers-details-payments|Invoices]]) and from `/admin/details/invoices`.
+- **Profile menu → Billing / Cards** (the Billing tab of *Details*) — the **Invoice** column on each row, where an approved transaction shows a **Download** link.
+- The same PDF is also reachable from the *Invoices* list at `/admin/details/invoices` ([[subscription-invoices]]).
 - URL pattern of the billing tab: `/admin/details/billing`.
 
 ## What the merchant can do here
@@ -59,7 +59,7 @@ The Download button opens exactly the PDF the merchant can also get from the *In
 - [[details-billing]] — hub.
 - [[details-billing-transaction-list]] — the table where the Invoice column renders.
 - [[details-billing-statuses]] — only *Paid* (`approved == 1`) rows expose the Download link.
-- [[customers-details-payments|Invoices]] — the issued-invoices list (one entry per finalised invoice); this aspect serves the same PDF per charge attempt.
+- [[subscription-invoices|Invoices]] — the issued-invoices list (one entry per finalised invoice); this aspect serves the same PDF per charge attempt.
 - [[billing-invoicing]] — the invoicing details (recipient / numbering / language) printed on each PDF.
 
 ## Open questions

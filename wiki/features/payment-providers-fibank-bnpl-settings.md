@@ -1,24 +1,24 @@
 ---
 type: feature
-nav_path: "Payment Providers → Fibank BNPL → Settings"
+nav_path: "Settings → Payment methods → Fibank BNPL → Settings"
 route_name: apps.fibank_bnpl.settings
 route_path: /admin/payment-providers/fibank_bnpl/settings
 aliases: ["Fibank BNPL Settings", "Fibank BNPL configuration", "Fibank E-Credit settings", "Настройки Fibank BNPL", "Фибанк БНПЛ настройки"]
 tags: [paymentproviders, payment-providers, fibank-bnpl, bnpl, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 1
 ---
 # Settings
 
 ## Purpose
 
-The Settings tab for Fibank BNPL captures just two things: the **Store Unique ID** issued by Fibank under the merchant's E-Credit contract, and a **minimum order value** below which the Fibank BNPL method is hidden from checkout. Unlike the [[payment-providers-dsk-bnpl-settings|equivalent DSK BNPL screen]] there is NO public-key file upload — Fibank's public key is bundled with CloudCart's code and used automatically. The merchant just types in the Store Unique ID and a minimum-order amount, hits save, and CloudCart validates the credentials by calling Fibank's calculation API with a dummy 200 BGN order.
+The Settings tab for Fibank BNPL captures just two things: the **Store Unique ID** issued by Fibank under the merchant's E-Credit contract, and a **minimum order value** below which the Fibank BNPL method is hidden from checkout. Unlike the [[payment-providers-dsk-bnpl-settings|equivalent DSK BNPL screen]] there is NO public-key file upload — Fibank's public key is bundled with CloudCart's code and used automatically. The merchant just types in the Store Unique ID and a minimum-order amount, hits save, and CloudCart validates the credentials by calling Fibank's calculation API with a test amount of 200.
 
 ## Where to find it
 
-Sidebar → **Payment Providers** → **Fibank BNPL** → **Settings** tab.
+Sidebar → **Settings** → **Payment methods** → **Fibank BNPL** → **Settings** tab.
 
 The route is `/admin/payment-providers/fibank_bnpl/settings`. The page renders the shared payment-provider settings shell with the `fibank_bnpl` provider key and a single settings box titled **Fibank BNPL settings**.
 
@@ -33,8 +33,8 @@ The route is `/admin/payment-providers/fibank_bnpl/settings`. The page renders t
 
 | Field / Control | What it does | Default | Validation / notes |
 |-----------------|--------------|---------|--------------------|
-| **Store Unique ID** | Unique merchant identifier issued by Fibank (sent as `unicid` in every API request). | Empty | Required (server message: `Store Unique ID is required.`). **Multi-line text input** (`multiLine: true`). Placeholder: *"This Store Unique ID is provided from Fibank"*. Field width: full (`inputSize: 12`). On save, the form calls Fibank's calculation API with a dummy 200 BGN order to verify the credential. If Fibank returns an error, the save fails with that error attached to the field. **No public-key file field** (unlike DSK BNPL Settings) — Fibank's public key is shipped with CloudCart's code. |
-| **Minimum order value** | Order total below which Fibank BNPL is hidden from checkout (in BGN). | Empty | Required (server message: `Minimum price is required`). Number input. **In addition to** the global `min_price` / `max_price` controls every payment provider has — both must pass for Fibank BNPL to show on checkout. |
+| **Store Unique ID** | Unique merchant identifier issued by Fibank (sent as `unicid` in every API request). | Empty | Required (server message: `Store Unique ID is required.`). **Multi-line text input** (`multiLine: true`). Placeholder: *"This Store Unique ID is provided from Fibank"*. Field width: full (`inputSize: 12`). On save, the form calls Fibank's calculation API with a test amount of 200 to verify the credential. If Fibank returns an error, the save fails with that error attached to the field. **No public-key file field** (unlike DSK BNPL Settings) — Fibank's public key is shipped with CloudCart's code. |
+| **Minimum order value** | Order total below which Fibank BNPL is hidden from checkout, in the store's currency and in whole units (`100` = 100.00), not cents. | Empty | Required (server message: `Minimum price is required`). Number input. **In addition to** the global `min_price` / `max_price` controls every payment provider has — both must pass for Fibank BNPL to show on checkout. |
 | **Logo / Title / Description** | Customer-facing label and image on the checkout. | Provider defaults | Standard payment-provider settings fields. |
 
 ## Business rules
@@ -58,7 +58,7 @@ The merchant cannot rotate or replace this key from the settings screen. Key rot
 
 ### Credentials are validated against Fibank on every save
 
-On save, the platform constructs the API client with the new value and immediately calls Fibank's calculation API with a dummy 200 BGN order. If Fibank rejects the call (bad Store Unique ID, network error, etc.) the error message bubbles back to the form. The merchant cannot save unusable credentials.
+On save, the platform constructs the API client with the new value and immediately calls Fibank's calculation API with a test amount of 200. If Fibank rejects the call (bad Store Unique ID, network error, etc.) the error message bubbles back to the form. The merchant cannot save unusable credentials.
 
 ### Min order value: two layers
 

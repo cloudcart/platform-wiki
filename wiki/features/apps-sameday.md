@@ -7,18 +7,18 @@ aliases: ["Sameday", "Sameday Courier", "Sameday Romania", "Sameday Hungary", "S
 tags: [apps, shipping, courier, romania, bulgaria, hungary, locker, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 8
 ---
 # Sameday (Romanian / Bulgarian courier)
 
 ## Purpose
 
-**Sameday** integration — Romania's dominant courier service, also serving Bulgaria. Sameday offers three delivery channels: **traditional courier delivery** (to home / office), **office pickup**, AND **EasyBox lockers** (self-service pickup network). The app provides real-time quotes, waybill generation, sender configuration, and EasyBox locker selection at checkout.
+**Sameday** integration — a Romanian courier also serving Bulgaria and Hungary, with three delivery channels: **to address**, **to office** (PUDO points) and **to EasyBox locker**. The app provides real-time quotes, waybills, sender configuration and locker selection at checkout.
 
 ## Where to find it
 
-Sidebar → Apps → install → **Sameday** OR direct routes. Sameday exposes FOUR sub-pages — note there is **no Payments tab** (different from Econt / DPD); pair-with-payment-provider configuration lives only inside Settings.
+Sidebar → Apps → install → **Sameday**. Four sub-pages; there is **no Payments tab**, and payment-provider pairing lives inside Settings.
 
 | Sub-page | Route name | Path |
 |----------|------------|------|
@@ -39,11 +39,10 @@ Shipments and Shipments-return share one screen; bulk-print offers A4/A6 format 
 **What the merchant CANNOT do here:**
 - Use a single Sameday account across multiple countries simultaneously — each country (BG, RO, HU) needs its own credentials/contract; configure one country per install.
 - Select a Sameday market other than Bulgaria, Romania or Hungary.
-- Generate waybills outside Sameday's served countries.
 
 ## Settings & fields
 
-### Credentials box (`CourierCredentialsSection.vue`)
+### Credentials box
 - **Username** (`username`) — Sameday API username; required.
 - **Password** (`password`) — masked; required.
 - **Country** (`country`) — select with THREE options: `Bulgaria (bg)` | `Romania (ro)` | `Hungary (hu)` (Унгария). A connection saved without a country uses Sameday's Bulgarian service, and the select now shows **Bulgaria** for it.
@@ -51,13 +50,13 @@ Shipments and Shipments-return share one screen; bulk-print offers A4/A6 format 
 The sign-in token is obtained, cached and refreshed automatically. A "Connect" button shows until validated; invalid credentials show "Invalid credentials" on all three fields. The country picker drives the API endpoint, the service list, the locker network and the account's currency (see Business rules).
 
 ### Services / rate cards
-The standard Services tags box is conditionally HIDDEN for Sameday — service tiers are managed per-channel inside the calculator instead. Each channel (address / office / locker) has its own rate card opened via the pencil. A Sameday-specific extra, **Type of services** (`allowed_methods_{channel}`), is a multi-tag select against `/admin/api/sameday/services?type={channel}` that picks which service tiers (e.g., NextDay / SameDay / 2H Express) offer that channel. Free-shipping service follow-ups (city / intercity) are available.
+The standard Services box is hidden for Sameday; each channel's rate card (opened via the pencil) has its own **Type of services** (`allowed_methods_{channel}`), a multi-select of the account's Sameday services (e.g., NextDay / SameDay / 2H Express) offered on that channel.
 
-Geo zones and Payment providers boxes are standard. Name & logo (Visualization) is standard. Sameday's Vue defines no custom sender editor — the sender is chosen via `default_address` below.
+Geo zones, Payment providers and Name & logo boxes are standard. The sender is chosen via `default_address` below.
 
-### Additional settings (Box 1 and Box 2)
+### Additional settings (Box 1, Box 2 and courier VAT)
 
-Box 1 (`general_settings`: package defaults, **Submit product sizes**, sender address, package type, content description) and Box 2 (`parcel_and_waybill_settings`: COD, insurance, open before payment, **Create return waybill**). Defaults out of the box: sender pays; address channel on; Sameday-calculator (real-time API quote) pricing. Field by field: [[apps-sameday-additional-settings]].
+Box 1 (`general_settings`: package defaults, **Submit product sizes**, sender address, package type, content description), Box 2 (`parcel_and_waybill_settings`: COD, insurance, open before payment, **Create return waybill**) and Box 3 (`courier_vat_settings`: the VAT % added to Sameday's net price per receiver country). Defaults: sender pays; address channel on; calculator pricing. Field by field: [[apps-sameday-additional-settings]].
 
 ## Business rules
 
@@ -68,12 +67,12 @@ Box 1 (`general_settings`: package defaults, **Submit product sizes**, sender ad
 - **COD supported per country**, synced via [[orders-sync-cod]]. The platform caps COD at 10000 BGN per order **only when the store currency is `BGN`** (or at the merchant's lower COD maximum). With EUR or RON there is no platform-side cap; Sameday's own limits apply.
 - **Currency, quote contents, price sync, automatic waybills and payer:** [[apps-sameday-waybill-price]] (incl. RON amounts for a Romanian recipient, and Sameday's COD fee dropping when the customer switches to online payment).
 - **Return waybills** (return service by the order's country, the drop-off easybox, a refused return cancelling the outbound waybill): [[apps-sameday-return-waybill]].
-- **Services and cross-border.** The service list is what Sameday's API returns for the account; names like *"Crossborder HD 24H"* are Sameday's, and cross-border use depends on the merchant's Sameday contract (no quote when not covered).
+- **Services and cross-border.** The service list is what Sameday's API returns for the account; names like *"Crossborder HD 24H"* are Sameday's, and which countries and services an account covers is set by the merchant's Sameday contract (no quote when not covered). The username and password are the ones Sameday issues for that account.
 - **Live service.** Quotes and waybills go to Sameday's production service for the country chosen (Bulgaria, Romania or Hungary).
 
 ## Per-channel delivery pricing
 
-Each of the **3** channels (address, office, locker) is a separate rate card with its own toggle (`to_address` / `to_office` / `to_locker`) and a **Delivery price calculation** type:
+Each of the **3** channels (address, office, locker) is a separate rate card with its own toggle (`to_address` / `to_office` / `to_locker`) and a **Delivery price calculation** type. After install only the address channel is on. Quotes are asked for the services ticked under the channel's **Type of services**; a locker channel with none ticked (and no older store-wide service list) asks Sameday for no locker quote. Types:
 
 - `calculator` — the real-time Sameday quote.
 - `calculator_fixed` — the quote **plus** the **Parcel processing Fee**.
@@ -84,7 +83,7 @@ Calculator types also have an optional **Fallback price** table; every type adds
 
 ## Aspect pages
 
-- [[apps-sameday-additional-settings]] — Additional settings Box 1 and Box 2 field by field.
+- [[apps-sameday-additional-settings]] — Additional settings Box 1, Box 2 and the courier VAT box field by field.
 - [[apps-sameday-waybill-price]] — currency conversion, what the quote includes, the waybill price sync, automatic waybills and the payer.
 - [[apps-sameday-return-waybill]] — return service by order country, the drop-off easybox, and refused returns.
 

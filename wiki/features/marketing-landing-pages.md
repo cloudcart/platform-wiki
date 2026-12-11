@@ -7,7 +7,7 @@ aliases: ["Landing pages", "Static pages", "Pages", "Landing Pages", "Page CMS",
 tags: [marketing, content, pages, cms, seo]
 plan_gates: ["static_pages", "landing_page", "faq_page", "storefront_builder"]
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -17,7 +17,7 @@ source_count: 6
 
 The **Landing Pages** screen is the merchant's storefront CMS for everything that isn't a product, a category, a blog article, or the checkout flow. This is where the merchant creates the "About Us", "Contact", "Privacy Policy", "Terms & Conditions", "Shipping Information", "FAQ", and any custom one-off landing page (e.g. a Black Friday promo, a partnership announcement, a brand story). Each page has its own URL, its own SEO title and description, optional cover image, type-specific content, an active/inactive toggle, and an optional **system-page assignment** that wires the page up as the store's actual Home page, Thank-you page, or 404 page.
 
-These pages are **distinct from blog articles** ([[marketing-blog-articles]] — `/blog/<slug>` content with comments and tags) and from product / category pages (auto-generated from the catalogue). Landing pages live at `/page/<url-handle>` on the storefront (or `/private-page/<url-handle>` when the [[apps-membership]] gate is on), and are routinely linked from the storefront's main menu, footer, checkout disclaimers, and email-template legal links.
+These pages are **distinct from blog articles** ([[marketing-blog-articles]] — `/article/<slug>` content with comments and tags) and from product / category pages (auto-generated from the catalogue). Landing pages live at `/page/<url-handle>` on the storefront (or `/private-page/<url-handle>` when the [[apps-membership]] gate is on), and are routinely linked from the storefront's main menu, footer, checkout disclaimers, and email-template legal links.
 
 Because the screen covers several independent concerns — the list view, the type picker, the per-type editor, the system-slot assignment, the FAQ editor, the builder editor, and the plan-gate stack — it is split into aspect pages. Drill into the aspect that matches the question rather than reading every page.
 
@@ -75,7 +75,7 @@ Cross-cutting rules summarised — the full rule rationale lives on the aspect p
 - **Builder module-restriction validation covers ONLY `blog.list` / `blog.view` system slots** — there are NO required modules for `home`, `thank_you`, or `error.404`. See [[landing-pages-system-slots]] + [[landing-pages-builder-rules]].
 - **Name uniqueness is case-insensitive**, URL-handle uniqueness is exact-match. See [[landing-pages-editor]].
 - **Defensive fallback for unknown page types** — creation is strict (404 on unknown type), editing is lenient (falls back to `regular`). See [[landing-pages-types]] + [[landing-pages-editor]].
-- **Permission** — gated by the `marketing` permission family in [[settings-staff]] (verify exact key).
+- **Permission** — the Design → Static pages menu entry shows to a Moderator who has the whole My store (`store`) row or its `store.static_pages` row in [[settings-staff]].
 
 ## Related
 
@@ -99,6 +99,6 @@ Cross-cutting rules summarised — the full rule rationale lives on the aspect p
 None at the hub level — open items live on the relevant aspect pages:
 
 - Exact plan caps per tier — see [[landing-pages-plan-gates]].
-- Theme `page_builder` + `system_pages` flag origin — see [[landing-pages-types]] + [[landing-pages-builder-rules]].
+- Theme `page_builder` flag origin — see [[landing-pages-builder-rules]].
 - Bulk-Copy cap pre-check behaviour — see [[landing-pages-plan-gates]].
 - FAQ `multylang` translation persistence across delete-and-reinsert saves — see [[landing-pages-faq-editor]].

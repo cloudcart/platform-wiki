@@ -7,7 +7,7 @@ aliases: ["Container codes API", "Container codes JSON-API", "Programmatic code 
 tags: [marketing, discounts, coupons, container, json-api, programmatic]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -50,7 +50,7 @@ The platform does **not** capture an audit-log row for Container code create / u
 
 ### Generate — up to 1,000 per call
 
-`POST /discount-codes/generate` takes `count` (1–1,000) and `value` (1–10000) and creates that many percent codes. Creating or generating codes on this resource needs `discount_multi_coupon` on the plan, otherwise **HTTP 402 Payment Required**. To make more than 1,000, send several calls. The admin modal has no upper limit on the count (see [[discounts-codes-generator]]).
+`POST /discount-codes/generate` takes `count` (1–1,000) and `value` (1–10000) and creates that many percent codes. Creating or generating codes on this resource needs `discount_multi_coupon` on the plan, otherwise **HTTP 402 Payment Required**. To make more than 1,000, send several calls; the admin modal has the same 1,000 limit per generation (see [[discounts-codes-generator]]).
 
 ## Related
 

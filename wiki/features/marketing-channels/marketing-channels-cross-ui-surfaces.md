@@ -7,7 +7,7 @@ aliases: ["Channels page UI", "Channel card layout", "Channels modals", "Deactiv
 tags: [marketing, channels, ui, modals, card-layout]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -37,7 +37,7 @@ Sidebar → **Marketing** → **Channels** → **Channels setup**. The whole pag
 
 | Band | Visible when | What it contains |
 |------|--------------|------------------|
-| 1. **Header band** | Always | Channel icon + name + status badge (*"Active"* / *"Inactive"* / *"Suspended"* / *"Configuration required"*) + Active toggle switch + Install or Uninstall button. Below the name, installed channels show inline usage stats (sends today / opens / clicks). |
+| 1. **Header band** | Always | Channel icon + name + status badge (*"Not installed"* until installed, then *"Enabled"* or *"Disabled"* from the Active switch; a channel suspended for reputation shows *"Disabled"*) + on the installed Email card only, a second badge *"Configured"* or *"Not configured"* (set when Step 4 of the setup wizard is saved) + Active toggle switch + Install or Uninstall button. Below the name, installed channels show usage: *"Limit"* and *"Remaining"* (or *"Unlimited"*) and *"Sent"*. |
 | 2. **Actions band** | `is_installed = true` | Slide-up reveal of available action buttons. Possible buttons: **System Message** (Viber, Web Push), **Configuration** (Email — opens the 4-step wizard), **Settings** (Email, Viber, Web Push), **Reputation** (Email only), **Usage** (all), **Log** (all), **Saved Templates** (Email only — routes to `campaigns-email-saved-templates`). |
 | 3. **Restrictions band** | `plan.allow_execute = false` OR `plan_remaining = 0` (and `plan_value != null`) | Yellow info-box with *"You have reached your channel limit. Your plan limit is {limit}. You need to purchase more to continue the use of this channel."* + **Buy more** button. See [[marketing-channels-cross-plan-caps]]. |
 

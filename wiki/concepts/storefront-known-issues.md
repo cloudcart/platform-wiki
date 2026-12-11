@@ -4,7 +4,7 @@ nav_path: "Concept → Storefront known issues"
 aliases: ["Storefront known issues", "Storefront bugs", "By design vs bug", "Storefront quirks", "Known storefront issues", "Известни проблеми storefront"]
 tags: [storefront, bugs, issues, support, debugging]
 created: 2026-06-08
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -27,7 +27,7 @@ This concept is split into 7 aspect pages, each scoped to a coherent group of sy
 - [[storefront-issue-framework]] — the four categories (By design vs Known bug vs UX trade-off vs Pending fix), scope rules, how to use the catalogue on a live ticket, how to add new entries.
 - [[storefront-issue-inventory-display]] — stock-display behaviours: automatic restock on cancel, race-condition oversells, clamp-at-0, "Out of stock" still showing Add-to-cart, variant-picker out-of-stock label, bundle stock derivation.
 - [[storefront-issue-cart-discount-codes]] — discount-code interactions in the cart: container-code vs promo-code mutual exclusion, single-code default rule, shipping / `order_over` carve-outs.
-- [[storefront-issue-cart-lifecycle]] — cart-state behaviours: anonymous-vs-logged-in merge, 24-hour guest cookie lifetime, abandoned-cart restore that merges instead of replaces, thank-you-page refresh safety.
+- [[storefront-issue-cart-lifecycle]] — cart-state behaviours: anonymous-vs-logged-in merge, 7-day guest session, abandoned-cart restore that merges instead of replaces, thank-you-page refresh safety.
 - [[storefront-issue-listing-search]] — category / search behaviours: empty-query handling, scalar-guarded search, filter-sidebar back-button state, infinite-scroll scroll-position, `products_count = 0` placeholder.
 - [[storefront-issue-display-and-customer]] — display + customer-area behaviours: single-currency design, VAT-included display, Google Maps autocomplete dependency, compare / wishlist persistence, blog-comment moderation gate, session length.
 - [[storefront-issue-pending-bugs]] — the actual Known bug + Pending fix entries: crawler 404 on order return (by design), cart cross-sell empty (bug), customer-account order missing per-line parameters + weight (bug), COD-only shipping mismatch (bug), checkout step-jumping (verify), scalar-guard search fix (pending fix).

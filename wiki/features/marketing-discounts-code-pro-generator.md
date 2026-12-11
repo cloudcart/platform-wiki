@@ -7,7 +7,7 @@ aliases: ["Code PRO generator", "Bulk code generator", "Codes generation", "Ге
 tags: [marketing, discounts, coupons, code-pro, bulk-generation]
 plan_gates: ["discount-code-pro", "discount-code-pro-generator"]
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -92,7 +92,7 @@ Bulk generation is also exposed via JSON-API v2, with its own route, fields and 
 - [[marketing-discounts]] — parent feature.
 - [[marketing-discounts-code-pro]] — per-code create / edit / list (codes generated here appear there).
 - [[marketing-discounts-code-pro-export]] — export the generated batch to CSV for distribution.
-- [[marketing-discounts-codes]] — Container codes' simpler bulk generator (percent only, no upper limit on the count, no length / structure controls).
+- [[marketing-discounts-codes]] — Container codes' simpler bulk generator (percent only, at most 1,000 codes per generation, no length / structure controls).
 - [[code-pro-form]] — per-code form sharing the conditions sub-component.
 - [[code-pro-overview]] — Code PRO discount type overview.
 - [[code-pro-business-rules]] — Code PRO discount-level business rules.
@@ -103,7 +103,7 @@ Bulk generation is also exposed via JSON-API v2, with its own route, fields and 
 - [[customers-custom-groups]] — customer groups applied per batch.
 - [[geo-zone]] — region applied per batch.
 - [[products-smart-collections]] — selections used by `setting=selection` conditions.
-- [[settings-statuses]] — `discounts_used_statuses` setting determines which statuses count uses on generated codes.
+- [[discounts-lifecycle]] — `discounts_used_statuses` setting determines which statuses count uses on generated codes.
 - [[plan-gates]] / [[plan-vs-feature-pack]] / [[plan-features]] — plan-gating model.
 
 ## Open questions

@@ -5,7 +5,7 @@ aliases: ["Status change notifications", "Customer did not get status email", "P
 tags: [orders, statuses, side-effects, notifications, payments, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 5
 ---
 
@@ -15,11 +15,11 @@ source_count: 5
 
 ## Definition
 
-Whether a status change emails the customer — the three switches that must all allow it, why there is no per-status control, how the queue delay shapes what the email shows, the digital-files exception — and why a routine online payment produces no email, webhook or history row at all.
+Whether a status change emails the customer — the two switches that must both allow it, why there is no per-status control, how the queue delay shapes what the email shows, the digital-files exception — and why a routine online payment produces no email, webhook or history row at all.
 
 ## Scope
 
-Covered: the three customer-notification switches; queue timing; the digital-files exception; gateway-callback suppression of the post block.
+Covered: the two customer-notification switches (and why the store-wide switch is not one); queue timing; the digital-files exception; gateway-callback suppression of the post block.
 
 Not covered here: the cascade order itself and custom-status participation — see [[order-status-side-effects]]; the extra rules of the negative statuses — see [[order-status-negative-semantics]].
 
@@ -30,15 +30,16 @@ Not covered here: the cascade order itself and custom-status participation — s
 
 ## Where it applies
 
-### Customer notification — the three real switches
+### Customer notification — the two real switches
 
-There is **one** status-change email template shared by every status — it is not per-status, and the status editor on [[settings-statuses]] has nothing but a name field. The email goes out only when all three of these allow it:
+There is **one** status-change email template shared by every status — it is not per-status, and the status editor on [[settings-statuses]] has nothing but a name field. The email goes out only when both of these allow it:
 
 1. The order's **`notify_customer`** flag is on (default at placement; toggled per order via [[orders-notify-customer]]).
 2. The status-change mail template is **active** in the customer-mail list ([[marketing-omnichannel-mails-list]]).
-3. The store-wide **`customer_email_notifications`** switch is `yes`.
 
-Because there is no per-status control, "silence emails for this one status" is not a thing the merchant can configure. To run a large bulk change quietly, the options are: pre-flip `notify_customer` off on the selected orders, deactivate the status-change template for the duration, or use the store-wide switch (test / dev stores only).
+The store-wide **`customer_email_notifications`** switch (*Send notifications to customers*) does not stop it: the switch is checked only for sends that ask for it, and this one does not.
+
+Because there is no per-status control, "silence emails for this one status" is not a thing the merchant can configure. To run a large bulk change quietly, the options are: pre-flip `notify_customer` off on the selected orders, or deactivate the status-change template for the duration.
 
 **Queue timing matters.** The email is queued with a ~10 second delay and carries only the order's identifier — the template is rendered when the job runs, from whatever the order looks like **then**. Two status changes inside that window therefore produce **two emails that both show the final status**.
 
@@ -58,7 +59,7 @@ Stock, invoice / receipt numbers, income recomputation, discount recount, author
 - [[order-status-workflow]] — hub.
 - [[settings-statuses]] — the status editor (name field only).
 - [[orders-notify-customer]] — per-order suppression toggle.
-- [[marketing-omnichannel-mails-list]] — the status-change mail template + its active switch and the store-wide switch.
+- [[marketing-omnichannel-mails-list]] — the status-change mail template + its active switch.
 - [[notification-delivery]] — how the platform actually sends those emails.
 
 ## Open Questions

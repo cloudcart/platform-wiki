@@ -7,7 +7,7 @@ aliases: ["Products by traffic", "Top products by traffic", "Top viewed products
 tags: [analytics, ccanalytics, products, traffic, top-products-by-traffic]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 8
 ---
 # Products by traffic
@@ -62,7 +62,7 @@ The Details column formatters are **reused** from [[analytics-top-order-products
 ## Business rules
 
 - **A "view" is one product-page `viewProduct` event, deduplicated per UUID × hour × device** — 50 refreshes in an hour by the same visitor count as one view. Full attribution model: [[analytics-top-products-traffic-data-source]].
-- **Admin-panel previews are excluded** — visitors with `uuid_id` matching `/^admin-.*/i` are filtered out, so the merchant's own previews don't inflate traffic. See [[analytics-top-products-traffic-data-source]].
+- **The merchant's own browsing is excluded** while their browser is signed in to the store's admin: it sends no page events ([[analytics-visit-counting]]).
 - **Bundles appear alongside regular products** — the match does not filter `product_type`, so a high-traffic bundle can take a top-5 slot. The bundle-only view is [[analytics-top-bundles-by-traffic]]. See [[analytics-top-products-traffic-data-source]].
 - **Top-N is fixed at 5; Details/ViewMore paginate at 100/page with a 1000-row force-limit.** The merchant cannot configure these. See [[analytics-top-products-traffic-data-source]].
 - **All queries are tenant-scoped** (`site_id` + UTC date range) — no cross-site reads. See [[analytics-top-products-traffic-data-source]].

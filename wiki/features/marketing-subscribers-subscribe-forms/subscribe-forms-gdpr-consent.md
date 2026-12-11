@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Subscribers → Subscribe Forms → GDPR consent"
+nav_path: "Marketing → Campaigns → Popup forms → GDPR consent"
 route_name: ""
 route_path: ""
 aliases: ["Subscribe form GDPR", "cookies_consent semantic", "Marketing policy gate", "PolicyAcceptanceLog on subscribe form", "Targeting cookie group gate", "Inverted cookies_consent flag", "GDPR на формата за абонамент"]
 tags: [marketing, subscribers, forms, gdpr, consent, cookies, audit, storefront]
 plan_gates: ["subscriber_forms"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -21,21 +21,20 @@ Subscribe forms intersect GDPR in three distinct ways:
 
 1. **Display gating** — the `cookies_consent` flag on the form determines whether the storefront targeting-cookie group must be accepted before the form is allowed to show.
 2. **Marketing-consent capture** — ticking the marketing-policy terms page on submission propagates marketing consent to both the Subscriber and any matched Customer.
-3. **Audit log** — every successful submission writes a `PolicyAcceptanceLog` row per ticked policy page, capturing IP / UA / time / content snapshot for compliance.
+3. **Audit log** — while the GDPR app is active, every successful submission writes a `PolicyAcceptanceLog` row per ticked policy page, capturing IP / UA / time / content snapshot for compliance.
 
 ## Where to find it
 
 - **`cookies_consent` flag** — in [[subscribe-forms-builder]] (top-level form settings).
 - **Marketing-policy gate** — set on the GDPR app (`marketing_policy` setting) or legacy `checkout_terms_page` setting — see [[apps-gdpr-overview]].
 - **Targeting-cookie group** — managed on [[apps-gdpr-cookies]].
-- **`PolicyAcceptanceLog`** — populated automatically on each successful submit; no admin UI surfaces it directly (verify).
+- **`PolicyAcceptanceLog`** — populated automatically on each successful submit; the merchant reads the rows on **Apps → GDPR → Acceptance**, form `segment_subscription_popup` ([[apps-gdpr-acceptance]]).
 
 ## What the merchant can do here
 
 - Decide whether the form is allowed to render before the visitor accepts the GDPR targeting-cookie group.
 - Designate which legal Page is the **marketing-policy page** (see *Where to find it*).
 - Attach terms checkboxes (any Page) to the form's `terms` array, marking each as required or optional with custom label styling.
-- Rely on automatic `PolicyAcceptanceLog` writes for GDPR compliance — every ticked policy gets its own log row at submit.
 
 ## Settings & fields
 
@@ -62,13 +61,13 @@ The submission flow's marketing-consent logic checks for a designated **marketin
 At submit:
 
 - If the visitor ticked the marketing-policy checkbox → the subscriber is created with marketing consent forced on. This is the **forced override** that bypasses per-channel default behaviour.
-- If not → the subscriber row is created (`marketing = 0`; it is in the audience pool) but excluded from marketing campaigns (marketing off).
+- If not → a new subscriber gets `marketing = 0` (in the audience pool, out of marketing campaigns). An existing subscriber's channel keeps the marketing flag it had, and an unsubscribed channel stays unsubscribed; only a ticked box turns marketing on and re-subscribes it ([[subscribe-forms-submission-flow]]).
 
 **Customer propagation**: if the visitor's email matches an existing Customer AND marketing was forced on, the Customer's marketing flag is also updated to "yes" — same email, two records, propagated together.
 
 ### `PolicyAcceptanceLog` — per-policy audit row
 
-When a submission succeeds and the request carries a `terms` array, the system writes a `PolicyAcceptanceLog` row **per ticked policy page**, with:
+While the GDPR app is active, when a submission succeeds and the request carries a `terms` array, the system writes a `PolicyAcceptanceLog` row **per ticked policy page**, with:
 
 - `email` (from `email` field, or `phone` if email empty).
 - `customer_id` (if matched to an existing customer).
@@ -80,7 +79,7 @@ When a submission succeeds and the request carries a `terms` array, the system w
 
 ### Dismissal cookie
 
-Once a popup form is shown and dismissed, a `popup-subscription-displayed_<form-id> = false` cookie is written so the same visitor isn't pestered repeatedly. The cookie is per-form (a different form can still be triggered later). This `popup-subscription-displayed_*` prefix is whitelisted by the encrypted-cookies layer so the storefront JS can read it in cleartext. The popup also needs its `startDisplaying` trigger to have fired — see [[subscribe-forms-triggers]].
+When a visitor closes a popup form that has an **After closure** rule, a per-form `popup-subscription-displayed_<form-id> = false` cookie keeps it away for the rule's time ([[subscribe-forms-triggers]]). This `popup-subscription-displayed_*` prefix is whitelisted by the encrypted-cookies layer so the storefront JS can read it in cleartext. The popup also needs its `startDisplaying` trigger to have fired — see [[subscribe-forms-triggers]].
 
 ### Storefront eligibility filter — full query
 
@@ -96,22 +95,17 @@ When a storefront page renders, the available subscribe forms are filtered by:
 8. **Cookie-based dismissal**: `popup-subscription-displayed_<form-id> = false` cookies are read; any matching form id is excluded from results.
 9. Limit 5 results (popup mode) — defensive cap; embed mode is effectively 1 by id match.
 
-### GDPR-active vs GDPR-off — different gating
+### Which checkboxes the form shows
 
-For stores with GDPR active (or the legacy `setting('hide_marketing')` flag), marketing acceptance must be captured **explicitly** via the marketing-policy terms checkbox. Without that tick, see *Marketing-policy gate* above.
+The form shows only the pages in its own **Terms** list ([[subscribe-forms-builder]]). Each checkbox reads the page's title; to change the wording, rename the page. The page's content is sent along with it. A page that is inactive or hidden is left out. With the GDPR app off and `hide_marketing` on, the store's checkout terms page is left out even when it is in the list.
 
-For stores with GDPR off AND `hide_marketing = false`, there's no marketing-policy page enforced — the checkbox is not required, and consent is implicit via the act of submitting (legacy behaviour).
+The GDPR app's consent box **Subscribers - subscription forms** (*Абонати - форми за абониране*) is not read by the subscribe form: what is attached there does not appear on it. The name only labels the form under which the app logs acceptances from subscribe forms ([[apps-gdpr-acceptance]]).
 
-### Disadvantages of running WITHOUT the GDPR module
+### With the GDPR app off
 
-The subscribe form still works without the GDPR app, but the merchant gives up the consent guarantees the module provides:
-
-- **No explicit opt-in.** With no marketing-policy page to attach, there is no marketing-consent checkbox on the form — consent is *implicit* (see above). That is legally weaker than an explicit ticked opt-in and harder to defend under GDPR / ePrivacy.
-- **No audit-grade consent log.** `PolicyAcceptanceLog` rows are written **only** when the submission carries ticked policy pages (the `terms` array). With no GDPR marketing-policy page there is nothing to tick, so **no per-acceptance record** (email, IP, user-agent, timestamp, content snapshot) is stored — the merchant later cannot prove *who* consented to *what* and *when*.
-- **Weaker legal-page wiring.** The only fallback is the legacy `checkout_terms_page` setting — no per-purpose policy management, no versioned content hashing, no data-request handling that the GDPR app adds.
-- **Still subject to the cookie gate.** The `cookies_consent` targeting gate can still suppress the form at render, but without the module the merchant has less control over the cookie-group banner that drives it.
-
-To capture defensible, auditable marketing consent from subscribe forms, the store should run the GDPR app, designate a `marketing_policy` page, and mark it required on the form. See [[apps-gdpr-overview]].
+- The marketing-policy page is the checkout terms page, unless `hide_marketing` is on. Ticked on the form, it turns marketing on as above; left unticked, a new row gets `marketing = 0`. Consent is never implied by the submit itself.
+- With `hide_marketing` on there is no marketing-policy page: a new row always gets `marketing = 0`.
+- No acceptance is logged: the log is written only while the GDPR app is active.
 
 ## Related
 

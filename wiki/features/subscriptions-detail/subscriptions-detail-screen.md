@@ -7,7 +7,7 @@ aliases: ["Subscription detail screen", "Subscription info cards", "Subscription
 tags: [subscriptions, details, display, billing, account, modern-vue]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -45,7 +45,7 @@ The visible surface of the per-subscription view: the header, the three info car
 
 | Field | What it shows |
 |-------|---------------|
-| **Price** | Per-cycle price in the subscription's currency. |
+| **Price** | Per-cycle price in the subscription's currency, without VAT. |
 | **Billing period** | `once` / `month` / `year` / `2years` — or a literal month count for non-standard cycles. |
 | **Value** | The subscription's quantitative value when applicable (e.g. for a "1000 extra products" feature pack the value is `1000`; for a 24-month contract the value is `24`). Renders ` - ` when null. |
 
@@ -54,7 +54,7 @@ The visible surface of the per-subscription view: the header, the three info car
 | Field | What it shows |
 |-------|---------------|
 | **Next billing date** | When the next renewal will be attempted, formatted per the store's date format. Renders `-` when the subscription has no next billing date (one-time / fully expired). |
-| **Next billing amount** | The amount that will be charged on next billing. |
+| **Next billing amount** | The amount of the next renewal, without VAT. The card is charged this amount plus VAT at the rate of the invoice details the invoice is issued to (no VAT when those details carry none, [[billing-invoicing]]). |
 | **Status** | A coloured badge — `Active` (green) / `Canceled` / `Past due` / `Expired`. |
 
 ### Transactions table (under the info cards)

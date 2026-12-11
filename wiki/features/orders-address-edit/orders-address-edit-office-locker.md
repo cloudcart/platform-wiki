@@ -7,7 +7,7 @@ aliases: ["Office pickup", "Locker pickup", "Courier office", "Parcel locker", "
 tags: [orders, address, office, locker, courier, shipping]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -17,14 +17,11 @@ source_count: 5
 
 ## Purpose
 
-When the courier integration supports it, the merchant can swap the order's shipping destination from a home address to a courier OFFICE or parcel LOCKER. This page covers the shipping-method radio row, the courier-specific picker behaviour, and the special handling for the BoxNow and EuShipment integrations.
+Swapping an order's shipping destination between a home address, a courier office and a parcel locker: the radio row, the picker, and the BoxNow and EuShipment specifics.
 
 ## Where to find it
 
-Two paths reach office / locker selection:
-
-1. **Through Panel A's shipping-method radio row** — when the merchant opens Edit shipping address ([[orders-address-edit-flows]]), the top of the form has up to three radios (Address / Office / Locker). Picking Office or Locker switches the form to the picker mode. This is the dominant flow.
-2. **Through the dedicated Office submenu entry** — `admin.orders.address.office.edit`. This opens Panel C, which is a thin wrapper around the standard address `_form.tpl`. See [[orders-address-edit-form-fields]].
+Office / locker selection is reached through **Panel A's shipping-method radio row**: when the merchant opens Edit shipping address ([[orders-address-edit-flows]]), the top of the form has up to three radios (Address / Office / Locker), and picking Office or Locker switches the form to the picker mode. The waybill form of a courier with offices opens the same pickup panel ([[orders-details-addresses-edit-panel]]). The separate Office panel (Panel C, `admin.orders.address.office.edit`) has no link on the order page.
 
 Office / Locker is **shipping-only**. Billing addresses have no concept of courier office.
 
@@ -36,11 +33,11 @@ When the order's courier registers an `apps.<courier>.offices` and / or `apps.<c
 
 | Radio | Label | Visible when | Selected when |
 |-------|-------|--------------|---------------|
-| **address** | "Ship to address" | All couriers EXCEPT BoxNow | The order has no office linkage. |
-| **office** | "Ship to office" | Courier registers `apps.<courier>.offices` | The order has an office linkage AND it is NOT a locker. |
-| **locker** | "Ship to locker" | Courier registers `apps.<courier>.lockers` | The order has an office linkage AND it is flagged as a locker. |
+| **address** | "Delivery to address" (*Доставка до адрес*) | All couriers EXCEPT BoxNow | The order has no office linkage. |
+| **office** | "Delivery to office" (*Доставка до офис*) | Courier registers `apps.<courier>.offices` | The order has an office linkage AND it is NOT a locker. |
+| **locker** | "Ship to locker" (*Доставка до автомат*) | Courier registers `apps.<courier>.lockers` | The order has an office linkage AND it is flagged as a locker. |
 
-For BoxNow specifically, the **address** radio is HIDDEN — BoxNow is locker-only and doesn't support home delivery. For couriers without any office / locker support, the radio row doesn't render at all and the form is plain address.
+For couriers without any office / locker support, the radio row doesn't render at all and the form is plain address.
 
 ### Picking a radio
 
@@ -52,9 +49,9 @@ For BoxNow specifically, the **address** radio is HIDDEN — BoxNow is locker-on
 
 The picker is a Select2 AJAX-loaded dropdown:
 
-- Each query goes through the courier app's `apps.<courier>.offices` / `apps.<courier>.lockers` autocomplete route, which calls the courier's own API directly.
+- Each query goes through the courier app's `apps.<courier>.offices` / `apps.<courier>.lockers` autocomplete route, which searches the platform's stored copy of the courier's points (see Business rules).
 - Each option shows: office / locker name, full address, working hours (when the courier returns them).
-- Placeholders use the Bulgarian strings *"Изберете офис"* / *"Изберете автомат"* — these are NOT localised at present.
+- Placeholders read *"Изберете офис"* / *"Изберете автомат"* in every admin language.
 - After picking, the platform sets a hidden "office name" input and the form is ready to save.
 
 ## Settings & fields
@@ -72,6 +69,8 @@ The radio options are visibility-gated by route registration:
 
 Without the courier app installed (or with the relevant route not registered), the merchant only sees the standard Address option.
 
+Courier apps that register both routes, so an order shows Office and Locker: DPD Bulgaria (Speedy), Econt, Sameday, GLS, DPD Romania, EuShipment, MPL, Next Level, Pigeon Express. Office only: ACS Courier, Cargus, DHL Express, ELS Logistic, Evropat, FAN Courier, Rapido, SendCloud. Locker only: BoxNow, D Express.
+
 ### EuShipment `external_id` extraction
 
 The EuShipment courier integration is special — the form parses the integration string in the `eushipment_<id>` format and extracts the `<id>` as `external_id`, which is then passed as a query parameter on the picker AJAX call. This routes the office / locker list to the correct sub-courier within EuShipment's aggregator-style integration.
@@ -82,26 +81,25 @@ BoxNow is locker-only. The address radio is hidden. The merchant cannot ship a B
 
 ## Business rules
 
-### Shipping method switch may invalidate the waybill
+### Shipping method switch re-quotes the delivery
 
-Changing shipping method (Address → Office, Office → Locker, etc.) may trigger:
+Changing Address / Office / Locker re-quotes the delivery ([[orders-address-edit-side-effects]]). An order with a waybill is fulfilled, so its address controls are hidden until the waybill is removed on [[orders-shipping-waybill]].
 
-- Courier recalculation (different shipping cost — see [[orders-address-edit-side-effects]]).
-- If a waybill is already generated: the merchant typically must void via [[orders-shipping-waybill]] and regenerate, because the waybill points at the old destination type.
+### Office / locker list comes from the platform's daily copy
 
-The platform does NOT auto-void the waybill on a shipping-method change — the merchant must do it manually before editing.
+The courier app's office / locker autocomplete searches the platform's own copy of the courier's offices and lockers, which is synced from the courier once a day, and on most couriers a search is cached for up to a day. A point the courier opened or closed since can take up to that long to appear or disappear in the dropdown. Sync and cache: [[shipping-provider-mech-pickup-points-stale]].
 
-### Office / locker list is fetched live, no cache
+### Panel C is a thin wrapper with no link
 
-Each query through the courier app's office / locker autocomplete routes calls the courier's API directly. The platform does NOT cache the office list between requests — so the merchant always sees the courier's current active offices / lockers, including new openings and closures. The trade-off: the dropdown is slower than a cached pick-list (network round-trip on every search), but always fresh.
-
-### Panel C (Office submenu) is a thin wrapper
-
-Panel C is reached via the explicit "Office" submenu link (`admin.orders.address.office.edit`) — distinct from Panel A's office radio. This panel re-uses the same standard address `_form.tpl` include, NOT a dedicated office picker. So the merchant filling in the Office panel gets the regular address-form layout, with the OFFICE picker exposed through the regular Country / City / etc fields. (This is a template artefact — for actual office picking, Panel A's office-radio path is the dominant flow.) The action URL is `admin.orders.address.office.edit/<order_id>`, which writes the same address record but is reached via the Office menu entry.
+Panel C (`admin.orders.address.office.edit`) re-uses the standard address form, not a dedicated office picker, and the order page shows no link to it; office picking is done through Panel A's Office radio.
 
 ### Office address overwrites the home address
 
-When the merchant picks an office or locker and saves, the platform OVERWRITES the order's shipping address fields with the office / locker's address (street, city, postal code). The original home address on the order is gone — the merchant cannot toggle Office → Address and get the original home address back automatically; they must re-type it or use Change to pull a saved one.
+When the merchant picks a different office or locker and saves, the order's country, city and postal code are filled from the courier's record of that point (the postal code is the city's). A courier record without a city leaves the order's city empty; picking the same point again does not refresh these fields. The original home address on the order is gone: switching back to **Delivery to address** needs it re-typed, or **Change** to pull a saved one.
+
+### Delivery to address clears the office link
+
+Saving with **Delivery to address** removes the office / locker from the order's shipping address and re-quotes the delivery. Couriers that verify addresses check it with the courier on this save ([[orders-address-edit-side-effects]]).
 
 ### Shipping address swap re-applies courier mapping
 

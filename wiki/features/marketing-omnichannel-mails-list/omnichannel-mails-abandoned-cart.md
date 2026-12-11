@@ -7,7 +7,7 @@ aliases: ["Abandoned cart recovery", "Abandoned cart email", "abandoned_restore_
 tags: [marketing, omnichannel, email, notifications, abandoned-cart, recovery]
 plan_gates: ["abandoned_orders"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -21,16 +21,15 @@ The `abandoned_restore_link` mail is the **single highest-marketing-impact** tra
 
 ## Where to find it
 
-- The **template** is edited from the **Email notifications** list at `/admin/marketing/omnichannel/mails/list` (row labelled `abandoned_restore_link`). See [[omnichannel-mails-editor-modal]].
-- The **send settings** (`abandoned_remainder`, `abandoned_remainder_interval`) live under **platform Settings**, NOT on this Vue page (verify exact admin route).
+- The **template** is edited from the **Email notifications** list at `/admin/marketing/omnichannel/mails/list` (label `abandoned_restore_link`; default row name **Reminder for an abandoned order**, BG **Незавършена поръчка**). See [[omnichannel-mails-editor-modal]].
+- The **send settings** (`abandoned_remainder`, `abandoned_remainder_interval`) are in the **Abandoned cart reminder** box of Settings → Cart and checkout (`/admin/settings/cart`) — see [[settings-cart-abandoned-reminder]].
 - The **plan gate** `abandoned_orders` is upsold at [[plan-features]].
 
 ## What the merchant can do here
 
 - Edit the **template** (Name, Subject, HTML body, variables) like any other label.
-- The Subject is the single highest-leverage edit — it drives the open rate, which drives recovery revenue.
 - Use the **`{$link}`** variable to render the one-click restore URL (the most important variable in this template).
-- Tune **`abandoned_remainder_interval`** in platform Settings — default 60 minutes, but stores with high checkout-completion latency may benefit from 90–120 minutes (less aggressive).
+- Tune **`abandoned_remainder_interval`** on Settings → Cart and checkout — the choices are 30, 45, 60, 90 and 180 minutes; the box recommends 60.
 
 ## Settings & fields
 
@@ -38,18 +37,14 @@ The `abandoned_restore_link` mail is the **single highest-marketing-impact** tra
 
 | Field | Setting key | Default | Effect |
 |---|---|---|---|
-| **Abandoned-cart reminder on** | `abandoned_remainder` | `no` | When `yes`, the job runs against eligible carts |
+| **Abandoned-cart reminder on** | `abandoned_remainder` | `yes` for a new store; a store where it was never set reads `no` | When `yes`, the job runs against eligible carts |
 | **Reminder interval (minutes)** | `abandoned_remainder_interval` | `60` | Cart is considered abandoned when `updated_at` is older than now minus this interval |
 
-Both live in the central platform settings table — edited under platform Settings, not on the Email-notifications list page.
+Both are edited in the Abandoned cart reminder box of Settings → Cart and checkout, not on the Email-notifications list page.
 
 ### Template variables (sampling)
 
-The `abandoned_restore_link` label's `allowed_vars` includes (verify):
-
-`{$link}` (the one-click restore URL), `{$shop_url}`, `{$shop_name}`, `{$logo}`, `{$customer_first_name}`, `{$customer_last_name}`, `{$customer_email}`, `{$product_list}` (cart contents).
-
-The `{$link}` is what makes this email work — without it, the customer has nothing to click.
+The `abandoned_restore_link` allow-list: `{$link}` (the one-click restore URL; `{$link:CODE}` adds a recovery discount code, see [[orders-abandoned-auto-recovery]]), `{$shop_url}`, `{$shop_name}`, `{$logo}`, `{$customer_first_name}`, `{$customer_last_name}`, `{$customer_email}`, `{$product_list}` (cart contents), `{$related_products}`, `{$best_sellers}`, `{$subtotal}`, `{$total}`, `{$shipping_price}`, `{$order_status}` (always empty here).
 
 ### UTM tagging on the link
 
@@ -96,11 +91,11 @@ Every e-mail sent by the job increments `plan.count.email.abandoned_notification
 
 ### `date_sent` is set after one send — no spam
 
-Once the platform sends `abandoned_restore_link` for a cart, the platform code is timestamped. The cart will **not** be re-sent — even if the customer continues to edit the cart and abandon it again. There is **no second reminder** in CloudCart's native flow (only one mail per cart instance) (verify whether a fresh cart for the same customer is treated as a new abandonment).
+Once the platform sends `abandoned_restore_link` for a cart, the platform code is timestamped and never cleared. The automatic sweep and the bulk **Send restore email** on the list skip a cart that has it, even if the customer edits the cart and abandons it again: there is no second automatic reminder. The per-cart Send on [[orders-abandoned-detail-view]] does not check the stamp: it sends again and overwrites it, and each such send counts against `abandoned_notification`.
 
-### Independent of the global toggle? NO — it's gated
+### Not stopped by the global toggle
 
-The global `customer_email_notifications` toggle (see [[omnichannel-mails-toggles-gating]]) **DOES** gate this label like every other. Turning OFF the global switch suppresses abandoned-cart recovery alongside everything else.
+The global `customer_email_notifications` toggle (see [[omnichannel-mails-toggles-gating]]) is not checked for this send; the template's own Active switch is what stops it.
 
 ### NOT a campaign — anti-spam policy not required
 
@@ -112,10 +107,9 @@ When the cart's identifier is a [[subscriber]] (subscribed via popup / form to t
 
 ## Recommended merchant use
 
-- **Test the subject line.** A/B test recovery subjects in a non-platform A/B framework — CloudCart doesn't natively split-test transactional templates (verify).
-- **Tune `abandoned_remainder_interval`.** 60 min is aggressive — good for impulse buys, bad for considered purchases. 90–120 min suits boutique / B2B stores.
+- **Tune `abandoned_remainder_interval`.** The choices are 30, 45, 60, 90 and 180 minutes; the box recommends 60.
 - **Use `{$product_list}` in the body.** Listing the actual cart contents has measurable lift over generic "you left something" copy.
-- **Add a discount in the template body.** Hardcoding a discount code in the body (e.g., `COMEBACK10`) is the highest-ROI tweak after subject-line testing.
+- **Add a discount.** Write the code into the link as `{$link:COMEBACK10}`: the code is applied when the customer opens the link.
 
 ## Related
 

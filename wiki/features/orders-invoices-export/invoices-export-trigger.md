@@ -7,7 +7,7 @@ aliases: ["Invoices export trigger", "Launch invoice export", "Invoice export 2F
 tags: [orders, invoices, export, csv, 2fa, async]
 plan_gates: ["invoices"]
 created: 2026-06-10
-updated: 2026-07-29
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -34,7 +34,7 @@ The Export action is the header button; there is **no** per-row bulk menu, **no*
 3. Verify via 2FA code (when 2FA is active).
 4. Receive the CSV directly (small set) or an email link (large set).
 
-The Export button forwards the **list's current filter query** to the export action, but the action reads only the legacy `extra.ids` parameter — which the current UI no longer sends — so the export currently covers **every invoiced order regardless of the applied filter** (the filter narrows only the on-screen list). It does **not** depend on selecting rows — the list has no row selection.
+The export covers the invoices the list shows under the filters applied when Export is clicked. It does **not** depend on selecting rows — the list has no row selection.
 
 ### Receive the result
 
@@ -74,9 +74,9 @@ When 2FA is not active, the verification step is skipped — the action fires th
 | **limit** | 10 | Threshold at/below which the export runs synchronously. At or below 10 invoices, the CSV is returned directly. |
 | **chunk** | 500 | Async chunk size — when going async, each background job processes 500 invoices. |
 
-### Scope — currently all invoiced orders (the filter is not applied)
+### Scope — the filtered list
 
-The Export button forwards the list's filter query (the same chips shown on screen: **Date** / **Credit note** / **Customer**, plus the search box), but the `export_invoices` action reads only the legacy `extra.ids` parameter, which the current UI no longer sends. So the filter is **not** applied to the export: it currently covers **every invoiced order** regardless of the on-screen filter (the same is true of the **Download** button). It does **not** collect ticked rows — the list has no row selection — and there is no separate date-range picker.
+The Export button forwards the list's filter query (the same chips shown on screen: **Date** / **Credit note** / **Customer**, plus the search box), and the filters in place at the click are kept with the verification step and applied to the file (the same holds for **Download**). Since 27 July 2026; before, every run covered every invoiced order. It does **not** collect ticked rows — the list has no row selection — and there is no separate date-range picker.
 
 ### Filename pattern
 
@@ -85,9 +85,9 @@ The Export button forwards the list's filter query (the same chips shown on scre
 
 ## Business rules
 
-### Scope — no row selection, no header picker, filter not applied
+### Scope — no row selection, no header picker
 
-Unlike the earlier list UI (which had per-row checkboxes and a bulk dropdown), the current Invoices list has **no row selection**. The Export button forwards the applied filter query, but the action does not consume it — so **there is currently no way to export only a slice**: every run covers **all** invoiced orders. Filtering the list first changes what the merchant sees, not what the file contains.
+Unlike the earlier list UI (which had per-row checkboxes and a bulk dropdown), the current Invoices list has **no row selection**. A slice is exported by filtering the list first; the file then holds exactly the filtered invoices.
 
 ### Async threshold — 10 invoices
 
@@ -95,7 +95,7 @@ The synchronous threshold (10) is lower than the orders-export threshold (50). T
 
 ### Two header actions: Export (CSV) vs Download (PDF)
 
-The Export button (CSV register) sits next to the **Download** button (PDF bundle — see [[orders-invoices-list-bulk]] / [[orders-invoices-download]]). The merchant chooses based on downstream need — CSV for spreadsheet / ERP, PDF for archive / printing. Neither currently applies the list filter to the file — both cover all invoiced orders.
+The Export button (CSV register) sits next to the **Download** button (PDF bundle — see [[orders-invoices-list-bulk]] / [[orders-invoices-download]]). The merchant chooses based on downstream need — CSV for spreadsheet / ERP, PDF for archive / printing. Both follow the list's applied filters.
 
 ### Side effects
 

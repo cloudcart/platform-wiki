@@ -7,7 +7,7 @@ aliases: ["Blog modules", "Blog module", "Recent articles module", "Recent comme
 tags: [design, modules, blog, content]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 7
 ---
 # Storefront Modules — Blog
@@ -51,8 +51,8 @@ The remaining blog modules do NOT have a card here:
 
 Common actions for the three editable cards (exact messages in the Save / Reset / Cancel table under Business rules):
 
-- **Save module** — persists settings; pages rendered afterwards use them, while guests may get a cached page for up to 20 minutes ([[storefront-arch-caching-invalidation]]).
-- **Reset module** — wipes the merchant's saved settings and reverts to theme-shipped defaults.
+- **Save widget** — persists settings; pages rendered afterwards use them, while guests may get a cached page for up to 20 minutes ([[storefront-arch-caching-invalidation]]).
+- **Reset widget** — wipes the merchant's saved settings and reverts to theme-shipped defaults.
 - **Cancel** — closes the panel without saving.
 - **Enable / disable** — every form has a master toggle. When OFF, the module is hidden on the storefront.
 
@@ -86,8 +86,8 @@ Which of the three editable cards appear on the Modules screen depends on the ac
 
 | Button | Action | Confirmation | Success message |
 |---|---|---|---|
-| **Save module** | Persists settings; regenerates storefront cache | None | *"Module successfully edited"* |
-| **Reset module** | Reverts to theme defaults | *"Are you sure you want to reset this module?"* | *"Module successfully reset"* |
+| **Save widget** | Persists settings; regenerates storefront cache | None | *"Widget successfully edited"* |
+| **Reset widget** | Reverts to theme defaults | *"Are you sure you want to reset this widget?"* | *"Widget successfully reset"* |
 | **Cancel** | Closes panel | None | — |
 
 ### Cache invalidation on save
@@ -133,4 +133,3 @@ A module whose theme declares it non-editable shows no card and its settings for
 ## Open questions
 
 - 📡 **Page-builder "Blog list" revival.** A blog-list page-builder block is implemented but disabled. Verify whether it will be enabled in an upcoming release or replaced entirely by the Recent Articles block.
-- 📡 **Per-language module content.** With multi-language enabled, module text fields (titles, captions) accept per-language entries via the language switcher.

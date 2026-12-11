@@ -7,7 +7,7 @@ aliases: ["Content module storage", "Content module cache", "Content module save
 tags: [design, modules, content, storage, cache, plan-gates]
 plan_gates: ["video_slider_widget", "storefront_builder", "static_pages"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -64,7 +64,7 @@ Two conditions block the edit panel:
 
 ### Save pipeline — schema-derived validation
 
-Save validates the POST against the module's declared restriction rules — dot-flattened where the schema has nested arrays (slides, banners). Unknown fields are **silently dropped**. The validated array is upserted into `front_widget`, the per-site cache key is bumped, and *"Module successfully edited"* is returned.
+Save validates the POST against the module's declared restriction rules — dot-flattened where the schema has nested arrays (slides, banners). Unknown fields are **silently dropped**. The validated array is upserted into `front_widget`, the per-site cache key is bumped, and *"Widget successfully edited"* is returned.
 
 ### Reset pipeline
 
@@ -84,9 +84,9 @@ Content modules used in Dynamic pages (`title`, `separator`, `video`, plus `caro
 
 Lower plans get redirected to the per-feature upsell at [[plan-features]]. All other content modules (carousel, banners, text blocks, text carousel) are universally available.
 
-### Translation merge — per-language string fields
+### Instance names and languages
 
-Instance-level metadata (`name`, `description`) picks the current locale's value from the theme JSON if it ships per-language values, else falls back to `module.<setting>.<map>`. Merchant content (`text` body, slide captions, HTML overlays) becomes per-language when the `multylang` app is active — the saved JSON gains per-language sub-keys. Without multylang, only one body is stored.
+Instance-level metadata (`name`, `description`) picks the current locale's value from the theme JSON if it ships per-language values, else falls back to `module.<setting>.<map>`. Merchant content (`text` body, slide captions, HTML overlays) is stored once per instance. With the Multilang app each language is a sister store with its own module settings, edited in that sister's admin ([[multi-language-sister-site-model]]).
 
 ## Business rules
 
@@ -109,7 +109,7 @@ Merchants pasting an "exported" module JSON from a different theme may lose fiel
 ### Hidden quirks affecting merchant behavior
 
 - Banner `script` type — no server-side sanitisation; a broken snippet can break the storefront page. See [[design-modules-content-banners]].
-- `code` page-builder module renders inside `<iframe srcdoc>` with auto-height — embedded scripts cannot reach the parent DOM without `postMessage`. Analytics belongs in [[design-custom-assets]].
+- `code` page-builder module is written into the storefront page as typed, so its scripts run on the page itself; only the builder's editing canvas frames it ([[design-module-pb-code]]). Store-wide analytics belongs in [[design-custom-assets]].
 - Same module TYPE under different INSTANCE names is fully independent — `homeText1`/`homeText2`/`homeText3` are three rows; copy does NOT propagate. See [[design-modules-content-text]].
 
 ## Related
@@ -118,7 +118,7 @@ Merchants pasting an "exported" module JSON from a different theme may lose fiel
 - [[design-modules-content-catalogue]] — full module list.
 - [[design-modules-content-carousel]] — `carousel` field reference.
 - [[design-modules-content-banners]] — banner modules + `script` sanitisation note.
-- [[design-modules-content-text]] — text modules + multylang per-language behaviour.
+- [[design-modules-content-text]] — text modules.
 - [[design-modules-content-video]] — `videoSlider` plan-gate and data preservation.
 - [[design-modules-content-page-builder]] — page-builder access gate (`storefront_builder`) and page count quota (`static_pages`).
 - [[design-modules-utility-storage]] — the cross-cluster generic storage description (same mechanics, different cluster).
@@ -129,4 +129,4 @@ Merchants pasting an "exported" module JSON from a different theme may lose fiel
 
 ## Open questions
 
-- Per-language carousel / banner content. With `multylang`, each slide / caption supports per-language entry via the language switcher in the editor. GraphQL-resolvable: query whether the `multylang` app is installed on this merchant's store. (verify)
+- None.

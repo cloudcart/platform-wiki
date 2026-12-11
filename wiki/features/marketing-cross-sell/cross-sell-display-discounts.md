@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Cross-Sell & UpSell → Display modes & discounts"
+nav_path: "Marketing → Cross Sell & UpSell → Display modes & discounts"
 route_name: admin.cross_sell.diagram
 route_path: /admin/marketing/cross-sell/diagram/{id?}
-aliases: ["Cross-Sell display type", "Cross-Sell popup vs add to cart", "Cross-Sell discount type", "Cross-Sell free product", "Cross-Sell free shipping offer", "Cross-Sell action conditions"]
+aliases: ["Cross-Sell display type", "Cross-Sell popup vs add to cart", "Cross-Sell discount type", "Cross-Sell free product", "Cross-Sell free gift", "Cross-Sell free shipping offer", "Conditions for display", "Number of offers", "Add discount to the cross sell offer"]
 tags: [marketing, cross-sell, display, discounts, actions]
 plan_gates: ["cross_sells"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,84 +17,75 @@ source_count: 4
 
 ## Purpose
 
-Once an offer's trigger fires, two things decide what the customer experiences: **how** the offered products are surfaced (popup vs silent auto-add) and **what discount** rides along with them. This page documents **Box 4 — Action conditions** (display type + offered products) and **Box 6 — Discounts** of the [[cross-sell-offer-form]].
+Once an offer's trigger fires, two things decide what the customer experiences: **how** the offered products are surfaced (popup or automatic add) and **what discount** rides along with them. Both are set on the **Products and Rules** tab of the [[cross-sell-offer-form]]: the **Conditions for display** box and the **Discount** box.
 
 ## Where to find it
 
-Open a Cross-Sell offer → the **Action conditions** box (`cross_sell.label.actions`) holds the display type + offered-products builder; the **Discounts** box holds the discount type + value. Both are on the same edit form reached via the diagram side-panel (see [[cross-sell-offer-form]]).
+Sidebar → Marketing → **Cross Sell & UpSell** → open or create an offer → **Products and Rules** tab.
 
 ## What the merchant can do here
 
-### Box 4 — Action conditions
+### Conditions for display
 
-- **Display type** dropdown (`cross_sell[display_type]`) — **Display popup** vs **Add matched to cart**.
-- **Products limit** dropdown (`cross_sell[products_limit]`) — values 1 through 10 (hard-capped — see [[cross-sell-filters-limits]]).
-- **Display popup** dropdown (`cross_sell[meta][display_popup]`) — Yes / No. It matters only with **Add matched to cart**: Yes shows a closable popup of the products just added; No adds them silently, unless the offer has a follow-up ("yes") offer, whose popup then opens. A **Display popup** display type always shows its popup, whatever this says. Per event: [[cross-sell-trigger-events]].
-- **Offered products list** (`cross_sell[actions]`) — a dynamic group builder identical in shape to the targets list. The merchant picks specific products / categories / vendors / smart-collections to OFFER when the trigger fires.
+- **Display type** (`cross_sell[display_type]`) — **Display popup** or **Add matched to cart**.
+- **Number of offers** (`cross_sell[products_limit]`) — how many offered products are taken: 1, 2, 3, 4, 5, 6, 8 or 10 ([[cross-sell-filters-limits]]).
+- **Display popup with added products** (`cross_sell[meta][display_popup]`) — Yes / No. It matters only with **Add matched to cart**: Yes shows a closable popup of the products just added; No adds them silently, unless the offer has a follow-up ("yes") offer, whose popup then opens. Per event: [[cross-sell-trigger-events]].
+- **will offer** (`cross_sell[actions]`) — the offered products, in offer groups (**Offer 1**, **Offer 2**, … joined by **Also offer**).
 
-### Box 6 — Discounts
+### Discount
 
-- **Type** dropdown (`cross_sell[type]`) — `simple` or `extended`. **Extended** unlocks the discount fields below.
-- **Discount type** dropdown (`cross_sell[discount_type]`) — `fixed` / `percent` / `shipping` / `free_product`.
-- **Discount value** input (`cross_sell[discount_percent]`) — currency-masked when type = `fixed`, percent-masked when type = `percent`, hidden when type = `shipping`.
-
-### Display modes compared
-
-| Display type | UX |
-|---|---|
-| **Popup** | Modal with the offered products + Add-to-cart buttons. Customer can dismiss. |
-| **Add matched to cart** | Auto-adds the offered product to cart without asking. Aggressive — use for free-gift offers, not generic recommendations. |
+- **Add discount to the cross sell offer** switch (`cross_sell[type]`: off `simple`, on `extended`) — shows the fields below.
+- **Discount type** (`cross_sell[discount_type]`) — **Percent**, **Fixed amount**, **Shipping** or **Free product**.
+- **Discount value** (`cross_sell[discount_percent]`) — shown only for **Fixed amount** (an amount in the store currency, taken off the product's price) and **Percent** (a plain percentage: 15 means 15 %).
 
 ## Settings & fields
 
 | Field | Key | Values |
 |---|---|---|
 | Display type | `cross_sell[display_type]` | popup / add_to_cart |
-| Products limit | `cross_sell[products_limit]` | 1-10 |
-| Display popup | `cross_sell[meta][display_popup]` | Yes / No |
-| Offered products | `cross_sell[actions]` | product / category / vendor / selection groups |
-| Type | `cross_sell[type]` | `simple` / `extended` |
-| Discount type | `cross_sell[discount_type]` | `fixed` / `percent` / `shipping` / `free_product` |
-| Discount value | `cross_sell[discount_percent]` | currency / percent / hidden by type |
+| Number of offers | `cross_sell[products_limit]` | the form offers 1–6, 8, 10 |
+| Display popup with added products | `cross_sell[meta][display_popup]` | Yes / No |
+| Offered products | `cross_sell[actions]` | offer groups of product / category / vendor / collection conditions |
+| Discount switch | `cross_sell[type]` | `simple` / `extended` |
+| Discount type | `cross_sell[discount_type]` | `percent` / `fixed` / `shipping` / `free_product` |
+| Discount value | `cross_sell[discount_percent]` | amount or percentage; not used by Shipping and Free product |
 
 ## Business rules
 
-### Discount auto-flags
+### Which products are offered
 
-The four discount types are wired through the single `discount_type` field, and two of them silently set additional flags:
-- Picking **`shipping`** auto-sets `free_shipping = 1` (free shipping on the offered product).
-- Picking **`free_product`** auto-sets `free_products = 1` (the offered product is free).
+Inside an offer group, conditions are joined by the **and / or** toggle between them; groups are alternatives, so a product matching any group is offered. Each condition takes one value: product is / is not / is empty, category is / is not / contains (with subcategories), vendor is / is not, collection is / is not. "Category X and product A" in one group therefore offers only products that are both. Bundles, gift cards and wallet top-ups are never offered; which products pass the hide filters is on [[cross-sell-filters-limits]].
 
-The merchant does NOT manually toggle `free_shipping` / `free_products` — they follow from the discount type.
+### Display modes compared
 
-### Real catalog discount, not virtual
+| Display type | What the shopper gets |
+|---|---|
+| **Display popup** | A popup of the offered products, each with **its own** add-to-cart button (its text is the offer's **Button text** when set); a product with variants first shows an option button that opens its variant choice. No single button takes the whole set. After one product is added, the popup stays open: that product's button is replaced by the add message and the others can still be added. On the checkout page, an offer with no follow-up offer closes 2 seconds after an add. **No, thanks** (the cancel text) closes it and counts as a dismissal; an add counts as acceptance. |
+| **Add matched to cart** | Every product taken for the event (up to **Number of offers**) is added at once, without asking: one unit of its default variant (the variant's minimum quantity when stock is tracked). There is no accept or decline step. |
 
-The discount belongs to the **cart line added through the offer**, not to the popup. It is worked out again on every cart read and shows as a line discount named after the offer's title. So:
+In the [[checkout-v2|new checkout]] neither type opens a popup: the offer shows in the order summary, and an **Add matched to cart** offer waits for the buyer's **Add all** ([[checkout-v2-summary-offers]]).
 
-- Closing the popup without choosing adds nothing and gives no discount; the same product added another way gets none either.
-- A line added through the offer keeps its discount after the popup closes, while the cart still holds the product that triggered the offer. Remove that product and the discount drops. Offers targeting the whole cart, post-purchase offers and auto-add offers at checkout skip this check.
+### The discount belongs to the cart line
+
+The discount belongs to the **cart line added through the offer**, not to the popup. It is worked out again on every cart read and shows as a line discount named after the offer's title. **Free product** makes the line free (100 % off). **Shipping** adds no line discount: while a line added through the offer is in the cart, the order's delivery is free, shown as a shipping discount named after the offer.
+
+- Closing the popup without choosing adds nothing; the same product added another way gets no discount.
+- The line keeps its discount while the cart still holds the product that triggered the offer, and while the rest of the cart still meets the offer's **cart** amount condition, if it has one. When either stops holding, the discount drops and the line stays in the cart at its own price. Offers on the Thank You Page and auto-add offers at checkout skip the trigger-product check.
+- A **Free product** line is different: each time a line is removed from the cart, every free gift's offer is checked again against the cart as it now is, and a gift whose offer no longer matches is **removed from the cart**. A lower quantity or a lower total without a removal does not run this check.
 - The discount does not re-check the offer's status or dates; it ends only if the offer is deleted.
 
-### Auto-add bypasses customer choice
+### Free lines keep their quantity
 
-The "Add matched to cart" display type silently injects the offered product into the cart. It should be reserved for free-gift / bundled-freebie scenarios. Most merchants pick popup.
-
-### Auto-add force-locks the hide filters
-
-When `display_type = add_to_cart`, the saving hook silently sets `hide_out_of_stock = 1` and `hide_cart_products = 1` regardless of what the merchant ticked — to prevent auto-adding an out-of-stock or already-in-cart product, which would break the cart flow. See [[cross-sell-filters-limits]].
-
-### Auto-add has no accept / decline step
-
-A `display_type = add_to_cart` Cross-Sell offer drops the product straight into the cart instead of showing an accept/decline popup, so there is no "decline" path for the customer to take.
+A cart line whose total is 0 or less, such as a free gift or a product priced 0.00, cannot have its quantity changed, on the classic storefront and through the Storefront API alike. Together with the auto-add rule that never adds a product already in the cart ([[cross-sell-filters-limits]]), one event gives one unit of each gift.
 
 ## Related
 
 - [[marketing-cross-sell]] — hub.
-- [[cross-sell-offer-form]] — the form; Box 4 + Box 6 host these fields.
-- [[cross-sell-filters-limits]] — the hide filters that auto-add force-locks; the `products_limit` cap.
-- [[cross-sell-trigger-events]] — `add_to_cart` display type constrains the event to `product_details`.
+- [[cross-sell-offer-form]] — the form; the Products and Rules tab hosts these fields.
+- [[cross-sell-filters-limits]] — the hide filters and the number of offers.
+- [[cross-sell-trigger-events]] — events and target conditions, including the cart amount.
 - [[marketing-discounts]] — the catalog discount machinery the offer attaches to.
-- [[marketing-up-sell-diagram]] — the offer editor / diagram page (same page shape for Cross-Sell and UpSell).
+- [[marketing-up-sell-diagram]] — the diagram page.
 
 ## Open questions
 

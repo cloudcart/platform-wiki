@@ -7,7 +7,7 @@ aliases: ["Analytics dashboard", "Reports", "Stats", "Sales analytics", "Ана�
 tags: [analytics, hub, dashboard, ccanalytics, reports]
 plan_gates: ["cc_analytics.allow_period_compare", "cc_analytics.allow_industry_compare", "cc_analytics.compare_range"]
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 8
 ---
 # Analytics
@@ -47,7 +47,8 @@ The dashboard's controls split across three aspect pages:
 
 ## Business rules
 
-- The dashboard reads **precomputed aggregations** from the analytics store, not live store data; freshness is up to one hour. See [[analytics-overview-data-freshness]].
+- The dashboard reads **precomputed records** from the analytics store, not live store data: order-driven boxes within about 1–2 minutes, visit and cart boxes up to about two hours. See [[analytics-overview-data-freshness]].
+- The **Reports** section is separate from this dashboard and reads the store's orders directly. Its Products report counts sold quantities and income per product from orders; add-to-cart counts exist only in the cart boxes here ([[analytics-cart-conversion-funnel]]). See [[reports-customers]] for the Customers report.
 - Three **plan features** gate comparisons (`allow_period_compare`, `allow_industry_compare`, `compare_range`); CloudCart employees get all three unlocked. See [[analytics-overview-date-compare]].
 - The **industry-average** comparison line uses a fixed status set platform-wide and recalculates weekly. See [[analytics-overview-industry-compare]].
 - Boxes load **asynchronously and independently**; a slow box doesn't block the others. See [[analytics-overview-dashboard]].
@@ -82,7 +83,7 @@ This screen is split into 7 aspect pages, each covering one well-scoped slice. T
 - [[vendor]] — source data for brand (vendor) boxes.
 - [[plan-gates]] — concept page on plan-feature flags (`cc_analytics.allow_period_compare`, `allow_industry_compare`, `compare_range`).
 - [[plan]] — entity page for the merchant's plan.
-- [[multi-currency]] — the store-currency model behind the revenue / sales boxes (and the EUR conversion shown on money figures).
+- [[multi-currency]] — the store-currency model. Analytics amounts are the orders' own amounts, not converted at display, shown with the store's current currency sign ([[analytics-total-sales-order-filter]]).
 - [[analytics-returning-customers]] — returning-customers box (Total Customers).
 
 - [[analytics-online-store-sessions]]

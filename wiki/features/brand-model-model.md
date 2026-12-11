@@ -7,7 +7,7 @@ aliases: ["Models", "Model list", "Brand models"]
 tags: [administration, brandmodel, brand-model, model]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 9
 ---
 # Model
@@ -50,7 +50,7 @@ The form is identical in structure to the Brand modal (see [[brand-model-brand]]
 Each model has an **Active status** toggle on the grid — flipping a model between visible and hidden in the storefront filter without losing the product links.
 
 ### What the merchant CANNOT do here
-- Move a model to a different brand (no "Change brand" action — recreate the model under the new brand and re-link products).
+- Move a model to a different brand (no "Change brand" action, and the [[admin-graphql-api]]'s `updateBrandModel` keeps the model's brand too — recreate the model under the new brand and re-link products).
 - Define which categories a model is restricted to.
 - Specify a year or release date as a structured field (only free-text description).
 - Edit the URL handle or SEO title independently from the model name — both are auto-derived.
@@ -115,5 +115,4 @@ This page requires the Brand-Model app to be **installed** and the merchant to h
 ## Open questions
 
 - Whether the `background` hex colour column is exposed in any current theme — it exists on the DB row but no admin field surfaces it.
-- Whether moving a model between brands is supported through any path (API, importer) other than recreate.
 - Whether per-brand uniqueness for model titles is on any roadmap — current global uniqueness can be surprising for stores carrying many overlapping product lines.

@@ -7,7 +7,7 @@ aliases: ["Countdown API", "Countdown GraphQL", "Countdown webhook", "Countdown 
 tags: [marketing, discounts, countdown, api, webhooks, graphql]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -80,9 +80,9 @@ Saving a Countdown discount fires the standard [[settings-hooks]] `discount.*` e
 |-------|------|---------|
 | `discount.created` | A Countdown is created (via admin SPA or GraphQL). | The Discount record, with `countdown_minutes`, `countdown_description`, `countdown_popup_effect` in the meta payload `(verify)`. |
 | `discount.updated` | A Countdown is edited and saved through the form, JSON-API v2 or GraphQL. | The updated Discount. |
-| `discount.deleted` | A Countdown is deleted through JSON-API v2. | The deleted Discount's last state. |
+| `discount.deleted` | A Countdown is deleted from the admin list, through JSON-API v2 or with `discountsBulkDelete`. | The deleted Discount's last state. |
 
-The `active` switch in the list, bulk status, list delete, `changeDiscountsStatus`, `discountsBulkDelete` and the expiry sweep send none.
+The `active` switch in the list, bulk status, `changeDiscountsStatus` and the expiry sweep send none.
 
 ### No audit-log row for Countdown CRUD
 
@@ -94,7 +94,7 @@ This is the same behaviour as other discount types — discount CRUD is generall
 
 ### Each path validates separately
 
-GraphQL and JSON-API v2 do not run the admin form's checks, such as the limit of 100 on a percent (see [[countdown-discount-editor]]). JSON-API v2 does not store the **Save the discount on your order** setting.
+JSON-API v2 does not run the admin form's checks, such as the limit of 100 on a percent (see [[countdown-discount-editor]]). GraphQL takes the percent in whole units and checks it like the form: above 0, at most 100; `updateDiscount` keeps the timer settings it is not sent ([[discounts-admin-graphql]]). JSON-API v2 does not store the **Save the discount on your order** setting.
 
 ### Webhook payload includes meta_data fields
 

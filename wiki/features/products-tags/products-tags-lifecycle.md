@@ -7,7 +7,7 @@ aliases: ["Product tag lifecycle", "Tag auto-create", "firstOrCreate tags", "Tag
 tags: [products, tags, classification, taxonomy, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 8
 ---
 
@@ -21,7 +21,7 @@ This aspect documents **how a product tag is born, validated, and never auto-pru
 
 ## Where to find it
 
-This lifecycle runs invisibly whenever a product is saved with tag strings — from the product editor's Tags aside ([[products-tags-assignment]]), from a [[products-products]] bulk-tag action, from bulk imports ([[apps-csv-import]] / [[apps-xml-sync]]), or from a JSON-API v2 product PATCH ([[products-tags-consumers-api]]). There is no screen the merchant visits for it.
+This lifecycle runs invisibly whenever a product is saved with tag strings — from the product editor's Tags aside ([[products-tags-assignment]]), from a [[products-products]] bulk-tag action, from bulk imports ([[apps-csv-import]] / [[apps-xml-sync]]), or from the Admin GraphQL tag operations ([[products-tags-consumers-api]]). There is no screen the merchant visits for it.
 
 ## What the merchant can do here
 
@@ -66,7 +66,7 @@ When a product is saved with a new tag string, the platform's tag-resolver:
 3. Lowercases each tag name, then calls a `firstOrCreate` per lowercased tag name, so a missing tag is created on the fly.
 4. Caches the resolved tag in-memory for the rest of the save batch (to avoid re-resolving the same tag many times during bulk imports).
 
-The resolver tolerates concurrent inserts: if two parallel product-save jobs try to create the same tag, the second falls back to a shared-lock SELECT to load the row the first inserted. This auto-create runs **identically** on JSON-API v2 product PATCHes (see [[products-tags-consumers-api]]).
+The resolver tolerates concurrent inserts: if two parallel product-save jobs try to create the same tag, the second falls back to a shared-lock SELECT to load the row the first inserted. This auto-create runs identically when the Admin GraphQL API adds tags by name (see [[products-tags-consumers-api]]).
 
 ### Stale-tag recovery on deadlock
 

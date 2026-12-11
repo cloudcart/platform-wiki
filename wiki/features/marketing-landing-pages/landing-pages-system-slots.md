@@ -7,7 +7,7 @@ aliases: ["Home Page", "Homepage", "Thank You Page", "Thank-you page", "Error 40
 tags: [marketing, content, pages, system-slots, homepage, thank-you, 404, cache]
 plan_gates: ["static_pages"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -30,11 +30,11 @@ Two entry points wire a page into a system slot:
 
 ## What the merchant can do here
 
-- Assign a Regular, FAQ or Dynamic page to a system slot, published or not. An External (`landing`) page can't hold one: its row shows "—" and the server refuses it.
+- Assign a Regular, FAQ or Dynamic page to a system slot, published or not. An External (`landing`) page can't hold one: its row shows "—" and the server refuses it with *"Invalid page type"* (*Невалиден тип страница*). An External page is served as its raw HTML alone, without the store's layout ([[landing-pages-types]]).
 - Move a page out of a system slot (clear the dropdown).
 - Reassign a slot — the previous page loses it in the same transaction.
 - Delete the page currently in a slot — the slot is freed (no replacement); the storefront falls back to the platform default for that slot until reassigned.
-- Reach the page builder pre-bound to a builder system slot via `/admin/marketing/pages/builder/system_page/{key}` (when the theme declares `system_pages` — see [[landing-pages-types]]).
+- Reach the page builder pre-bound to a slot via `/admin/marketing/pages/builder/system_page/{key}`, with `{key}` one of `home`, `thank_you`, `error.404` (any other key answers not found). The address works on every theme; the **Homepage**, **Thank you page** and **Error 404 page** cards of the type picker are shown on every store, while the matching sidebar items under **Design** need a theme with the page builder (`page_builder`) and the `store.builder` permission.
 
 ## Settings & fields
 
@@ -57,7 +57,7 @@ A slotted page also keeps its own address `/page/<slug>`. For the `home` page th
 
 ### Assignment is wrapped in a single DB transaction
 
-The assignment endpoint wraps the swap in a DB transaction: first, any existing page assigned to the same slot has its `system_page` set to `null`; then the new page is assigned. This guarantees the unique-per-slot constraint behaviour even under concurrent requests.
+The previous holder of the slot is cleared and the new page assigned in one transaction, so a slot never has two pages.
 
 ### Side effect — cache flush cascade
 
@@ -72,10 +72,6 @@ A freshly rendered page uses the new homepage / thank-you at once; a cached home
 
 The list's **Published** switch and its Publish / Unpublish bulk actions ([[landing-pages-list-view]]) write the status directly, without the page's save step, so they clear neither entry.
 
-### Builder system pages: theme-declared additional slots
-
-If the active theme declares `system_pages` in its config, additional builder-only system slots become available (declared per-theme; common examples: `home`, `thank-you`, `404` as builder-only counterparts). These route through `/admin/marketing/pages/builder/system_page/{key}` — see [[landing-pages-types]] for the secondary modal that surfaces them.
-
 ### Builder system pages: module restrictions cover only Blog slots
 
 The `PageRestriction` validator that runs when a builder page is published (auto-saves are not checked) has restriction entries ONLY for `blog.list` (which requires the `blog-list` module on the page) and `blog.view` (which requires `blog-view`) — and both blog slots are currently switched off, so a page can be assigned only to `home`, `thank_you` or `error.404`. It has **NO** entries for those three — a builder page can be assigned to the homepage slot without any required modules and publishing will pass. See [[landing-pages-builder-rules]] for the full module-restriction story.
@@ -88,14 +84,14 @@ There is no "this is your homepage — are you sure?" confirm. Deleting (or bulk
 
 ### Bulk Copy drops system-page assignment
 
-The bulk Copy action ([[landing-pages-list-view]]) does NOT copy the `system_page` value — each copy is a normal static page, so the duplicate of the homepage is not also the homepage. The original keeps the slot.
+The bulk Copy action ([[landing-pages-list-view]]) does not copy the slot: the copy of the homepage is a normal page, and the original keeps the slot.
 
 ## Related
 
 - [[marketing-landing-pages]] — hub.
 - [[landing-pages-list-view]] — the **System page** inline dropdown lives here.
-- [[landing-pages-types]] — builder system-page picker (`SystemPageModal`) for theme-declared slots.
-- [[landing-pages-editor]] — saving the editor with `system_page` dirty triggers the cache cascade.
+- [[landing-pages-types]] — the Homepage / Thank you page / Error 404 page cards of the type picker.
+- [[landing-pages-editor]] — the form's System page assignment card.
 - [[landing-pages-builder-rules]] — the `PageRestriction` validator for builder system pages.
 - [[storefront-architecture]] — how the storefront resolves the system slots at request time.
 

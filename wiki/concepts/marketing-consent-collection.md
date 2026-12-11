@@ -1,10 +1,10 @@
 ---
 type: concept
-aliases: ["Marketing consent collection", "How marketing consent is collected", "Consent capture surfaces", "Marketing opt-in checkbox", "Terms checkbox subscribe form", "Marketing policy", "PolicyAcceptanceLog", "Consent audit log", "GDPR consent proof", "Second marketing rule", "Събиране на маркетингово съгласие", "Отметка съгласие маркетинг"]
+aliases: ["Marketing consent collection", "How marketing consent is collected", "Consent capture surfaces", "Marketing opt-in checkbox", "Terms checkbox subscribe form", "Marketing policy", "PolicyAcceptanceLog", "Consent audit log", "GDPR consent proof", "Second marketing rule", "Marketing policy acceptance subscribes", "Събиране на маркетингово съгласие", "Отметка съгласие маркетинг"]
 tags: [marketing, subscribers, consent, gdpr, compliance, forms, checkout, concepts]
 plan_gates: []
 created: 2026-06-30
-updated: 2026-06-30
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -41,9 +41,15 @@ Attached **terms** render as checkboxes (each with `required` + custom label sty
 
 The marketing opt-in is captured with the order; the **second-marketing** rule governs what happens when a consenting person later orders without re-ticking. See [[subscriber-vs-customer-consent]].
 
+### Customer channels in a store with a marketing policy
+
+When the [[apps-gdpr-overview|GDPR app]] is on and a policy is set as the store's **marketing policy** ([[apps-gdpr-acceptance]]), a customer's channels are subscribed to marketing only when that customer has accepted the policy's **current** text (found by the customer or by their e-mail). The same rule applies on every path that subscribes a customer's channels: registration, sign-in, a new address and an order. A customer who accepted an older text of a changed policy counts as not accepted until they accept the new one.
+
+In such a store a new customer created without a marketing choice (a registration that sends none) starts with the marketing flag at **no**, and accepting the policy turns it on. Without a marketing policy such a customer starts at yes, as before, and each path keeps its own rule. Both since 04.12.2026; before, a registration started at yes and the order, address and registration paths subscribed the channels without checking the policy.
+
 ### The audit log (compliance proof)
 
-Each accepted policy is recorded with the actor's IP, user-agent, time, and a reference to the exact policy content/version — so months later the merchant can answer "prove this person agreed". No admin screen surfaces the raw log directly (verify); it exists for compliance / dispute handling.
+Each accepted policy is recorded with the actor's IP, user-agent, time, and a reference to the exact policy content/version — so months later the merchant can answer "prove this person agreed". The merchant reads it on **Apps → GDPR → Acceptance**, which lists every acceptance, opens the exact text accepted and exports the log ([[apps-gdpr-acceptance]]); the IP is stored but shown in neither.
 
 ### Programmatic captures
 
@@ -60,4 +66,4 @@ Subscribers created via [[api-subscribers]] / import carry whatever consent the 
 
 ## Open Questions
 
-- (verify) Whether any admin screen surfaces the per-person consent audit log, or whether it is back-office / export-only.
+None.

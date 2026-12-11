@@ -7,7 +7,7 @@ aliases: ["Add category modal", "Edit category modal", "Category form", "Кат�
 tags: [products, categories, taxonomy, navigation, modal]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -54,7 +54,7 @@ On edit, the modal **pre-fetches the full record** (parent options, providers, d
 | General | **Parent category** | Optional. Picks the parent in the hierarchy. Searchable dropdown of all other categories. |
 | General | **Display subcategories** | Toggle. ON adds tiles of the direct subcategories (theme permitting); the listing includes all subcategories' products either way. |
 | Logo | **Category image** | Single image upload, drag-or-click. Stored alongside other store assets — see [[settings-files]]. Delete button shown when an image is set. NOT auto-deleted when the category is deleted (becomes orphan). |
-| Taxonomy | **Google Shopping taxonomy** | Optional. Tree-search picker; sets `taxonomy_id` to a node in the `apps.google_product_category` table (verify). Used by [[apps-google-shopping]] and similar feed generators. Informational only — does NOT restrict which products can go in the category. |
+| Taxonomy | **Taxonomy** card, picker *Select Taxonomy category that best fits* (Google product taxonomy) | Optional. Search picker; sets `taxonomy_id` to a node in the `apps.google_product_category` table (verify). Used by [[apps-google-shopping]] and similar feed generators. Informational only — does NOT restrict which products can go in the category. |
 | Cart rules | **Define custom payment methods** | Toggle (`all_payment = 0` when ON). When OFF, all installed payment methods work for products in this category. When ON, only the methods the merchant picks are offered — see [[products-categories-cart-restrictions]]. |
 | Cart rules | **Payment methods** (when above is ON) | Multi-select tags from installed providers — see [[settings-payment-providers]]. Required when `all_payment = 0`. |
 | Cart rules | **Define custom shipping methods** | Toggle (`all_shipping = 0` when ON). Same pattern as payment. |

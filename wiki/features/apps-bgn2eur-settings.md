@@ -7,7 +7,7 @@ aliases: ["BGN to EUR Settings", "Bgn2eur config", "Currency transition settings
 tags: [apps, administration, bgn2eur, currency, bulgaria, settings]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # BGN to EUR → Settings
@@ -52,7 +52,7 @@ Setting keys, accepted values and defaults are tabled in [[apps-bgn2eur]].
 ## Related
 
 - [[apps-bgn2eur]] — hub (rate, conversion mechanics, currency gating, end-of-transition).
-- [[settings-general]] — store country (Bulgaria requirement for app activation).
+- [[settings-general]] — store currency (the app works for BGN and EUR stores; the country is not checked).
 - [[orders-shipping-waybill]] — waybill EUR variant hard-block after 2026-01-01.
 - [[orders-details]] — "Convert prices to EUR" sidebar button.
 
@@ -87,7 +87,7 @@ In `admin_panel` mode the storefront JS does **not** include live dual rendering
 The Convert box (second row on this page) hosts the one-time **Convert store prices to Euro** action:
 
 1. The button is **disabled** when `convert2eur > 0` (already started or completed) — preventing duplicate runs.
-2. Clicking opens a confirm modal titled "Convert store prices to Euro", body *"Are you sure you want to convert your store prices to Euro?"*, with the warning *"Conversion job of your store prices to Euro will be started. Your store will be unavailable during the conversion. You will be notified by email when the conversion is completed. This action cannot be undone."*
+2. Clicking opens a confirm modal titled "Convert store prices to Euro", body *"Are you sure you want to convert your store prices to Euro?"*, with the warning *"Conversion job of your store prices to Euro will be started. Your store will be unavailable during the conversion. You will be notified by email when the conversion is completed. This action cannot be undone."* The notice arrives both as an admin bell alert and by e-mail to the store's notification address.
 3. Cancel closes it; OK fires the migrate-to-euro mutation.
 4. On success `convert2eur` flips to 1 and the inline note turns yellow: *"Conversion job of your store prices to Euro has been started..."*.
 5. When the backend completes, the value becomes 2 (sticky) and the note turns green: *"Conversion of your store prices to Euro has been completed successfully."*.

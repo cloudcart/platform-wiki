@@ -7,7 +7,7 @@ aliases: ["Add order delivery methods", "Manual order delivery radio", "To addre
 tags: [orders, manual, smarty, draft, delivery, shipping]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -32,8 +32,8 @@ The radio set is built dynamically from the controller's `$types` array (the res
 | Radio value | Label | When it appears | What sub-block shows |
 |---|---|---|---|
 | `address` | *"To address"* | Always | **Shipping address** dropdown — saved-addresses-of-customer list (`address_id` select). When customer has none, shows warning + the **+ Add new address** link. |
-| `office` | *"To office"* | When at least one installed courier supports office pickup | **Office** picker (`office_id`, AJAX to `/admin/orders/offices/0`, min 2 chars to search) + first name + last name + phone (all required). |
-| `locker` | *"To locker"* | When at least one installed courier supports locker pickup | **Locker** picker (`locker_id`, AJAX to `/admin/orders/offices/1`) + first name + last name + phone (all required). |
+| `office` | *"To office"* | When at least one active courier that the plan allows has its office channel switched on in its own settings (for example Sameday's `to_office`) | **Office** picker (`office_id`, AJAX to `/admin/orders/offices/0`, min 2 chars to search) + first name + last name + phone (all required). |
+| `locker` | *"To locker"* | The same, for the locker channel (for example Sameday's `to_locker`) | **Locker** picker (`locker_id`, AJAX to `/admin/orders/offices/1`) + first name + last name + phone (all required). |
 | `marketplace` | *"To store"* / *"To marketplace"* | When the **Stores** app is installed AND ≥ 1 active store exists | **Store** dropdown (`store_id`, from the active-stores array) + first name + last name + phone (all required). |
 
 ### Sub-block swap JavaScript
@@ -53,7 +53,7 @@ Triggered when the merchant picks **To address**. Shows the **Shipping address**
 
 ### Office / locker sub-block
 
-Triggered when the merchant picks **To office** or **To locker**. The picker is a Select2 autocomplete that queries `/admin/orders/offices/0` (offices) or `/admin/orders/offices/1` (lockers) for matching pickup points — minimum two characters to trigger the search.
+Triggered when the merchant picks **To office** or **To locker**. The picker is a Select2 autocomplete that queries `/admin/orders/offices/0` (offices) or `/admin/orders/offices/1` (lockers) for matching pickup points — minimum two characters to trigger the search. One list holds the points of **every active courier** that offers office (or locker) delivery, DPD Bulgaria (Speedy), Econt, BoxNow and the rest together; each option shows its courier's logo.
 
 The office and locker pickers use a custom Select2 result template (`window.officeResultTemplates`) that:
 
@@ -89,7 +89,7 @@ The `address` radio is always present. The other three are inspected from the in
 
 ### Office code carries the courier prefix
 
-The picked office or locker's ID is shaped `<courier>-<office-code>` (e.g., `econt-1234`). The save endpoint parses the courier prefix to look up the courier and validate the office through that courier's API — see [[orders-add-validation-save]].
+The picked office or locker's ID is shaped `<courier>-<office-code>`: `econt-1234` for Econt, `dpdbulgaria-1234` for DPD Bulgaria (Speedy). The save endpoint parses the courier prefix to look up the courier and validate the office through that courier's API — see [[orders-add-validation-save]].
 
 ### Auto-creates a shipping provider on draft (verified)
 

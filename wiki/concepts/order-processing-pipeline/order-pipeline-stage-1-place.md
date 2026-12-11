@@ -5,7 +5,7 @@ aliases: ["Order placement pipeline", "OrderCreated side-effects", "Stage 1 orde
 tags: [orders, lifecycle, placement, side-effects, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -15,7 +15,7 @@ source_count: 4
 
 ## Definition
 
-**Stage 1** is the chain that fires when a brand-new order is created — the moment the customer clicks "Place order" at storefront checkout, or the merchant clicks **+ Add order** on [[orders-add]] for a manual offline-payment order, or a saved draft is finalised, or a [[apps-subscriptions|subscription]] renews. The order row + product lines are written, the payment gateway is contacted (for online providers), and a fan-out of secondary effects (admin email, webhook, search-index sync, customer-income recalc, live admin broadcast) is dispatched. Stock decrement does NOT happen here for storefront orders — that waits for the first status-bearing transition (see [[order-pipeline-stage-2-status]]).
+**Stage 1** is the chain that fires when a brand-new order is created — the moment the customer clicks "Place order" at storefront checkout, or the merchant clicks **+ Add order** on [[orders-add]] for a manual offline-payment order, or a saved draft is finalised, or a [[apps-subscriptions|subscription]] renews. The order row + product lines are written, the payment gateway is contacted (for online providers), and a fan-out of secondary effects (admin email, webhook, search-index sync, customer-income recalc, live admin broadcast) is dispatched. Whether stock comes off here depends on the store's decrement setting: with `pending` it comes off as the order lines are written; with `paid` it waits for the order to reach `paid` / `authorized` / `completed` (see [[inventory-decrement-timing]]).
 
 ## Scope
 
@@ -30,7 +30,7 @@ Covered:
 
 Not covered here:
 
-- Stock decrement (deferred to Stage 2 — see [[order-pipeline-stage-2-status]]).
+- Stock decrement on the `paid` setting (deferred to Stage 2 — see [[order-pipeline-stage-2-status]]).
 - Online-payment confirmation arriving later — see [[order-pipeline-stage-3-payment]].
 - Pre-checkout journey — see [[checkout-flow]] and [[cart-vs-order-lifecycle]].
 
@@ -55,7 +55,7 @@ Every entry point that produces a fresh order:
 
 The chain runs 11 steps — guest-to-customer conversion, order + product-line write, gateway purchase call, admin "new order" email, lifetime-spend recalculation, `order.created` webhook, search-index quantity sync, per-product `product.updated` webhooks, session cleanup, live admin broadcast, banned-IP cancellation. Steps 1–3 are critical-path (failure aborts placement); steps 4–11 are swallowed-but-logged. The step-by-step table and the failure handling are on [[order-pipeline-stage-1-placement-chain]].
 
-**Stock decrement does NOT happen here** for storefront orders. Stock moves only when the order's status transitions into a status that counts as "stock is out" under the decrement setting snapshotted onto the order at placement — see [[order-pipeline-stage-2-status]].
+**Stock decrement follows the decrement setting snapshotted onto the order at placement.** With `pending`, each line's stock comes off as the line is written, so a placed, unpaid order already holds its stock. With `paid`, nothing moves here: stock comes off when the order's status reaches `paid` / `authorized` / `completed` — see [[order-pipeline-stage-2-status]] and [[inventory-decrement-timing]].
 
 **Order is in "draft" until the merchant explicitly confirms it** for admin manual orders. While drafted, NO webhooks fire and NO events fan out. Once the merchant clicks **Confirm**, the pipeline runs from the top.
 
@@ -67,7 +67,7 @@ The chain runs 11 steps — guest-to-customer conversion, order + product-line w
 
 - [[order-pipeline-stage-1-placement-chain]] — the step-by-step placement chain.
 - [[order-processing-pipeline]] — hub.
-- [[order-pipeline-stage-2-status]] — sibling stage that handles stock decrement once the order leaves `pending`.
+- [[order-pipeline-stage-2-status]] — sibling stage that moves stock on status changes (on the `paid` setting, when the order leaves `pending`).
 - [[order-pipeline-stage-3-payment]] — sibling stage for the deferred online-payment confirmation that turns into a status change.
 - [[order-pipeline-known-edge-cases]] — gateway timeouts, draft-confirm race conditions, and other Stage 1 edge cases.
 - [[checkout-flow]] — pre-placement customer journey.

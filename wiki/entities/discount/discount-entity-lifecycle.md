@@ -4,7 +4,7 @@ nav_path: "Entity → Discount → Lifecycle"
 aliases: ["Discount lifecycle", "Discount states", "Discount uses counter"]
 tags: [marketing, discounts, entity, lifecycle]
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -63,7 +63,7 @@ By default, `cancelled` and `refunded` orders do not count. A merchant can add C
 
 ### Counted statuses are configurable per store (with default fallback)
 
-The `discounts_used_statuses` setting holds a JSON array of order statuses that count toward `uses`. The merchant can override the default via [[settings-statuses]]. The default kicks in when:
+The `discounts_used_statuses` setting holds a JSON array of order statuses that count toward `uses`. The merchant can override the default with the **Statuses** button on the Discounts list ([[discounts-lifecycle]]). The default kicks in when:
 
 - The setting is empty or not JSON-decodable.
 - The configured statuses don't match any currently-valid order statuses.
@@ -76,13 +76,13 @@ Each code under a Code PRO parent has its OWN `active` flag, date window, max-us
 
 ### Delete
 
-A discount used in a smart collection or an XML import / sync task cannot be deleted from the list: *"This discount cannot be deleted because it is still used in: ..."*. Deleting a discount also removes related target rows, customer-group restrictions, per-variant attachments, and quantity-tier rows (verify). Historical per-order-discount rows are **preserved** for accounting and analytics — so the discount can be deleted without losing the audit trail of which orders used it. See [[discount-entity-business-rules]].
+A discount used in a smart collection or an XML import / sync task cannot be deleted from the list: *"This discount cannot be deleted because it is still used in: ..."*. Deleting a discount also removes related target rows, customer-group restrictions, per-variant attachments, and the tiers of a Quantity discount, which frees the product for a new Quantity discount ([[quantity-discount-uniqueness-constraint]]). Historical per-order-discount rows are **preserved** for accounting and analytics — so the discount can be deleted without losing the audit trail of which orders used it. See [[discount-entity-business-rules]].
 
 ## Where it appears
 
 - [[marketing-discounts]] — list view shows the current lifecycle state per row.
 - [[orders-status-change]] — every order status transition triggers the `uses` recompute job.
-- [[settings-statuses]] — `discounts_used_statuses` configuration.
+- [[discounts-lifecycle]] — `discounts_used_statuses` configuration.
 
 ## Related
 
@@ -90,7 +90,6 @@ A discount used in a smart collection or an XML import / sync task cannot be del
 - [[discount-entity-fields]] — the `active`, `date_start`, `date_end`, `uses`, `max_uses` fields.
 - [[discount-entity-business-rules]] — delete + save-time normalisation that runs on every save.
 - [[discount-entity-webhooks-api]] — `discount.updated` fires on a save through the form or JSON-API; the Active switch sends none.
-- [[settings-statuses]] — `discounts_used_statuses` setting.
 - [[order]] / [[orders-status-change]] — status transitions drive the `uses` recompute.
 
 ## Open Questions

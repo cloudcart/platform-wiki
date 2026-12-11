@@ -7,7 +7,7 @@ aliases: ["Order status workflow", "Order lifecycle", "Order status transitions"
 tags: [orders, statuses, lifecycle, notifications, webhooks, concepts]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -19,14 +19,14 @@ The **lifecycle every order moves through** from "placed" to "done" — and the 
 
 The platform **does** enforce transition rules — they are just narrow rather than a full state machine. Five rules are refused outright: `completed` needs the order to be `paid` **or** `fulfilled`; `cancelled` is refused from `paid` / `completed`; `abandoned` is not a settable status at all; an archived order cannot change status; and a cancelled / refunded order that already carries a return record or a credit note is **locked** and can only toggle between `cancelled` and `refunded`. Everything outside those rules moves freely. On top of transitions, several **gates** restrict the downstream actions available in each status (e.g., refund only after paid; credit note only after `cancelled` / `refunded` with an invoice; line-item edits only in `pending` / `paid` / `authorized`).
 
-Merchant mental model: the status says where this order is in MY workflow; the platform watches it and triggers the side effects (emails, stock, accounting, webhooks). Custom statuses add sub-labels ("Awaiting confirmation", "In production", "Ready to ship") on top of the 11 built-ins without breaking the underlying logic.
+Merchant mental model: the status says where this order is in MY workflow; the platform watches it and triggers the side effects (emails, stock, accounting, webhooks). Custom statuses add the merchant's own steps ("Awaiting confirmation", "In production", "Ready to ship") next to the 11 built-ins; an order in a custom status takes none of the built-in side effects.
 
 ## Sub-pages (in this cluster)
 
 Split into 8 aspect pages. Drill into the one that matches the question, not all of them.
 
 - [[order-status-taxonomy]] — the 11 canonical statuses (4 positive + 7 negative) and the parallel 2-value fulfillment dimension; what each value means.
-- [[order-status-custom]] — merchant-added custom statuses via [[settings-statuses]]; how they layer on top of the 11 built-ins and what semantics they DON'T inherit.
+- [[order-status-custom]] — merchant-added custom statuses via [[settings-statuses]]; how they sit next to the 11 built-ins, what semantics they DON'T inherit and which action gates apply.
 - [[order-status-transitions]] — manual, bulk, and API-driven status changes; the dropdown vs full-list distinction; archived-order lock; shipping-integration locks; status rename safety.
 - [[order-status-auto-transitions]] — auto-promotion to `completed` (the `order_complete` setting), banned-IP auto-cancel, gateway-driven moves, the draft sub-state (`is_draft`).
 - [[order-status-side-effects]] — the side-effect cascade fired on every status change (stock, invoice / receipt numbers, webhook, customer email, history, discount recount, authorisation release, auto-created return) and when the gateway paths suppress most of it.
@@ -65,7 +65,7 @@ What it does NOT cover:
 - [[orders-history]] — every transition appears as an audit-log row.
 - [[settings-statuses]] — taxonomy management for renaming built-ins and adding custom.
 - [[settings-cart]] — `order_complete` (auto-promotion) and `order_status_for_quantity_decrease` (stock trigger).
-- [[settings-hooks]] — webhook subscribers for `order.created` / `order.updated` / `order.deleted`.
+- [[settings-hooks]] — webhook subscribers for `order.created` / `order.updated`.
 - [[orders-credit]] — credit-note gate (status `cancelled` / `refunded` + invoice).
 - [[orders-invoice]] — invoice issuance is status-aware.
 - [[orders-archive]] — archived orders cannot transition.

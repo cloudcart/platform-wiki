@@ -7,7 +7,7 @@ aliases: ["Customer billing address API", "api-customer-billing-address", "Billi
 tags: [customers, addresses, billing, api, json-api-v2]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -74,7 +74,7 @@ See [[customer-billing-address-save-validation]] for the hook pipeline and [[cus
 
 ### Two-endpoint behaviour gap on VIES
 
-The **admin REST endpoint** runs the `vat_validation` extension and rejects an invalid-VAT save with HTTP 422 *"Invalid company tax"*. **JSON-API v2** does NOT run the extension — it stores the row with `vies.valid = false` and returns success. The merchant can create an invalid-VAT B2B record this way; the block kicks in only at checkout.
+The **admin REST endpoint** runs the `vat_validation` extension and rejects an invalid-VAT save with HTTP 422 *"Invalid Company VAT or TAX ID"*. **JSON-API v2** does NOT run the extension — it stores the row with `vies.valid = false` and returns success. The merchant can create an invalid-VAT B2B record this way; the block kicks in only at checkout.
 
 This is the most consequential behavioural gap between the two API paths. Integrators relying on save-time VIES rejection MUST use the admin REST endpoint.
 

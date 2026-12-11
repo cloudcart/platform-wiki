@@ -5,7 +5,7 @@ aliases: ["Variant matrix", "Variants matrix", "Variant generation", "3-Paramete
 tags: [catalog, variants, parameters, options, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -39,7 +39,7 @@ The matrix expansion shows up on:
 
 - The Variants section of the product editor on [[products-products]] — picker to attach 1, 2, or 3 Parameters; per-Parameter Option-include checklist; then the generated matrix grid, one row per combination.
 - [[products-inventory]] — aggregates per-Variant `quantity` across all products' matrices, with bulk Set / Add update modes.
-- Bulk import: [[apps-csv-import]] (CSV bulk-creates Parameters + Options + Variants); [[apps-xml-import]] / [[apps-xml-sync]] (XML feeds carry per-product Parameter / Option data and auto-create Variants).
+- Bulk import: [[apps-csv-import]] (CSV bulk-creates Parameters + Options + Variants); [[apps-xml-import]] (XML feeds carry per-product Parameter / Option data and auto-create Variants).
 - [[products-variants-options]] — does NOT generate per-product matrices; only manages catalogue dictionary entries.
 
 ### The 3-Parameter cap (v1 / v2 / v3 slots)
@@ -92,7 +92,7 @@ Creating multi-Variant products is plan-gated by the `multi_variants` feature ke
 
 ### `minimum` order quantity floor — auto-corrected to 1
 
-Every Variant carries a `minimum` field (minimum order quantity per cart line). Setting `minimum = 0` or empty on save is auto-corrected to **1** — the effective floor is 1 unit per Variant. If a Variant's `quantity` is below its `minimum`, the storefront greys out Add-to-cart even though the count is positive; the Inventory screen still shows the in-stock quantity, but the purchase is blocked.
+Every Variant carries a `minimum` field (minimum order quantity), which the storefront compares with the Variant's stock ([[inventory-in-stock-badge]]). A `minimum` of 0 or empty is saved as **1**. A Variant whose `quantity` is below its `minimum` has Add-to-cart greyed out, though the Inventory screen still shows its stock.
 
 ### Unit-of-measure auto-fills
 
@@ -104,7 +104,7 @@ When a Variant has `unit_id` set but no `base_unit_id`, `unit_id` is auto-copied
 - [[products-products]] — product editor that hosts the matrix.
 - [[products-variants-options]] — the catalogue-wide Parameters / Options dictionary.
 - [[products-inventory]] — per-Variant stock-management screen.
-- [[apps-csv-import]] / [[apps-xml-import]] / [[apps-xml-sync]] — bulk-create Parameters + Options + Variants.
+- [[apps-csv-import]] / [[apps-xml-import]] — bulk-create Parameters + Options + Variants.
 - [[inventory-tracking]] — per-Variant `quantity` model.
 - [[plan-gates]] — `multi_variants` feature key.
 

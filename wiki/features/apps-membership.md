@@ -7,7 +7,7 @@ aliases: ["Membership", "Customer Membership", "Paid membership", "Membership ti
 tags: [apps, administration, b2b, loyalty, membership]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 2
 ---
 # Membership (paid membership tiers)
@@ -98,6 +98,7 @@ This feature is split into 5 aspect pages. Drill into the aspect that matches th
 
 ## Related
 
+- [[headless-account-pages]] — member pages on a Nitrogen storefront (`Customer.memberPages`, `Customer.privatePage`).
 - [[products-digital]] — membership tiers are built as digital `page` products (this app surfaces the Landing-pages mode).
 - [[apps]] — App Store.
 - [[customers]] — members are customers.

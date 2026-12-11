@@ -8,7 +8,7 @@ aliases: ["Orders API side effects", "orders status PATCH cascade", "orders fulf
 tags: [api, json-api-v2, orders]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 6
 ---
 # Orders API — side effects & failure modes
@@ -44,8 +44,8 @@ A successful **PATCH `/orders/{id}`** that changes `status` runs the **same stat
 - **Negative-status flip** — moving to `cancelled` / `voided` / `refunded` auto-cancels any open payment authorization hold (multi-gateway behaviour — see [[orders-payment-capture]] and [[payment-provider-mechanism]]) and resets `status_fulfillment` to `not_fulfilled`.
 - **Stock movement** — status changes that cross the `paid` / `cancelled` boundary trigger inventory pipeline events (see [[inventory-decrement-timing]] for when stock drops, [[inventory-restock]] for the auto-return on cancel / refund / void, and [[background-queue-inventory]] for the async chain).
 - **Discount-usage recompute** — every status change schedules a 10-second-delayed discount-usage recompute on the order-events queue (per [[discount]]).
-- **Customer email** — when the configured "paid" / "shipped" / "fulfilled" / etc. status fires, the matching customer notification email goes out (subject to the per-order `notify_customer` flag and the store-wide notification toggle — see [[orders-notify-customer]]).
-- **Webhooks** — `order.updated` fires on every PATCH; status-specific webhooks (`order.paid`, `order.cancelled`, etc.) fire per [[settings-hooks]] subscriptions.
+- **Customer email** — a status change sends the one status-change email shared by every status; it goes out when the order's `notify_customer` flag is on and that email template is active (see [[orders-status-change-notification]]).
+- **Webhooks** — `order.updated` fires on every PATCH, with the new status in the payload. There is no separate per-status event (no `order.paid` or `order.cancelled`); a receiver compares `status` with the last one it saw. The event catalogue is on [[settings-hooks-events]].
 - **Audit log** — the order's [[orders-history]] records `namespace = "api2"` for the actor — surfaced as **"API"** in the merchant's order-history view. This is **the** audit log on the platform: the only entity that captures who changed what at the API level with this fidelity.
 
 **Invoice / USN single-write.** A PATCH on `usn` runs a uniqueness check across all orders and writes the value; it can only be set once. A PATCH on `invoice_number` runs a uniqueness check, auto-stamps `invoice_date = now` if empty, and rejects subsequent writes. A PATCH on `invoice_date` writes immediately with no auto-recalculation.
@@ -85,7 +85,7 @@ A successful **PATCH `/orders/{id}`** that changes `status` runs the **same stat
 - [[background-queue-inventory]] — async inventory + search-sync chain.
 - [[orders-payment-capture]] / [[payment-provider-mechanism]] — payment-hold cancellation on negative status.
 - [[orders-notify-customer]] — the per-order email gate.
-- [[settings-hooks]] — `order.updated` + status-specific webhook subscriptions.
+- [[settings-hooks]] — `order.created` / `order.updated` webhook subscriptions.
 - [[orders-history]] — the `api2` audit entry.
 - [[platform-rate-limits]] — per-plan rate limits / 402.
 - [[discount]] — the 10-second discount-usage recompute.

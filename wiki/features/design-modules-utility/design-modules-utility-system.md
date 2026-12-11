@@ -7,7 +7,7 @@ aliases: ["System modules", "Vendors module", "Payment providers module", "Leasi
 tags: [design, modules, storefront-customisation, system]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -51,19 +51,25 @@ Renders the row of payment-method icons in the footer / checkout (Visa, Masterca
 
 ### `leasing` (`store.leasing`)
 
-Renders credit / leasing badges + price calculators on product pages and checkout, reading from the active CREDIT-type payment providers (TBI Bank, Mokka, Klear, BNL, BNPL providers — see [[payment-providers]]). The calculator is inline on product pages and a "Leasing terms" link on checkout; customers can click through to the provider's pricing table. Each credit provider offers monthly installments above a configurable price threshold, configured per provider — e.g., [[payment-providers-tbi-bank]], [[payment-providers-mokka]], [[payment-providers-klear]], [[payment-providers-dsk-bnpl]], [[payment-providers-fibank-bnpl]], [[payment-providers-iute]]. If badges aren't showing, verify at least one credit provider is active AND the product's price exceeds that provider's minimum threshold.
+Draws the credit block in the product page's side column, on themes that have a place for it, from the active payment providers of the credit type — the same providers grouped under **Купи на кредит** (*Buy on credit*) at checkout ([[checkout-step-payment]]). It appears when at least one such provider has a minimum amount the product's price reaches, and holds:
+
+- a **Кредитен калкулатор** (*Leasing Calculator*) button that opens the providers' price tables;
+- the promotion texts of BNP Paribas, DSK BNPL, Smart UCF and Fibank BNPL, where set ([[payment-providers-bnp]], [[payment-providers-dsk-bnpl]], [[payment-providers-fibank-bnpl]]);
+- the providers' own buttons: Smart UCF's follow its product-page buttons switch ([[smart-ucf-storefront]]); other providers show theirs when their promo-button setting is filled.
+
+The module has no settings on the Modules screen; each provider's part is switched in that provider's own settings. The **Кредитен калкулатор** link has no switch and shows whenever the block does; rewording or hiding it: [[product-detail-layout]].
 
 ---
 
 ### `authorize` (`user.authorize`)
 
-Renders the login / register / forgotten-password / reset-password forms at the `/login`, `/register`, `/forgotten-password`, `/reset-password` routes — all customer authentication on the storefront. Account behaviour is controlled in the Customers admin: customer groups via [[customers-custom-groups]], registration custom fields (which are required, etc.) via [[customers-custom-fields]], and admin auth via [[settings-staff]]. If guests can buy without registering, `/login` is optional in the customer flow — the module still exists but the customer is not forced through it.
+Renders the login / register / forgotten-password / reset-password forms at `/login`, `/register`, `/forgotten-password`, `/reset-password`. Customer groups and registration fields are set in [[customers-custom-groups]] and [[customers-custom-fields]].
 
 ---
 
 ### `utilities` (`base.utilities`)
 
-A largely invisible container / helper module: homepage rendering, "go back to home" redirects, customer-group lookups, and the homepage SEO title/description fallback supplied to other modules. Homepage SEO is set in [[settings-general]] (Store name + Default SEO title fields); customer group rules are in [[customers-custom-groups]]. System plumbing the merchant rarely needs to touch — if the homepage SEO title looks wrong, check [[settings-general]].
+A largely invisible container / helper module: homepage rendering, "go back to home" redirects, customer-group lookups, and the homepage SEO title/description fallback supplied to other modules. The homepage title and description come from the **Section Home** card of [[marketing-seo-meta]] (Marketing → SEO → Meta information); customer group rules are in [[customers-custom-groups]]. System plumbing the merchant rarely needs to touch.
 
 ---
 
@@ -87,7 +93,7 @@ Renders the WISHLIST dropdown / count badge in the header — a heart icon with 
 
 ### `categoryProperties` (`product.categoryProperties`)
 
-Adds category-property facets to product-listing pages — extra filter-sidebar checkboxes for category-specific properties (e.g., "Material: Cotton/Polyester/Wool", "Memory: 16GB/32GB/64GB"). Properties are defined per category in [[products-categories]] (Properties tab). The toggle `enable_category_properties` lives in the `filters` module ([[design-modules-utility-editable]]): ON renders the facets, OFF hides them. The count shown is capped by `category_properties_limit` (default 3) — set higher to show more.
+Supplies the category characteristics: the characteristic facets in the listing sidebar on category pages (shown whenever the category has characteristics used as filters; no checkbox, see [[design-module-product-filters-sidebar]]) and the characteristics block on the product page when the product-details settings show it. Characteristics are defined in [[products-categories]]. The **Показване на характеристики по категории** switch on the `filters` card is about product cards and does not control either.
 
 ## Business rules
 
@@ -107,17 +113,14 @@ The merchant configures system modules on the OWNING feature surface — never o
 | `utilities` | [[settings-general]] (store SEO + identity) |
 | `page` | [[marketing-landing-pages]] (Static pages) |
 | `wishlist` / `wishlistMenu` | Per-customer state; behaviour gated by `filters` module |
-| `categoryProperties` | [[products-categories]] + `enable_category_properties` in `filters` module |
+| `categoryProperties` | [[products-categories]] + the characteristics' **Use as filter** switch |
 
 ### Feature dependencies, not plan gates
 
 System modules are not plan-gated at the module level; they depend on optional features:
 
 - `leasing` requires at least one credit-type payment provider to be active.
-- `categoryProperties` requires the active theme to advertise category-property support (most modern themes do).
 - `wishlist` / `wishlistMenu` require the customer to be logged in to see content; the header icons may always render but lead to a login page otherwise.
-
-If the underlying feature is not installed / configured, the module either self-hides or shows a placeholder pointing to the install URL.
 
 ### Theme exposes a different subset
 
@@ -127,14 +130,10 @@ Each theme decides which system-module slots it renders: a theme without a heade
 
 - [[design-modules-utility]] — hub.
 - [[design-modules-utility-catalogue]] — full module list.
-- [[design-modules-utility-editable]] — `filters` + `categoryProperties` interaction.
+- [[design-modules-utility-editable]] — editable utility modules.
 - [[design-modules-utility-storage]] — why opening a system module URL 404s.
 - [[payment-providers]] — drives `providers` + `leasing`.
-- [[settings-payment-providers]] — payment-provider configuration.
 - [[settings-general]] — store SEO drives `utilities`.
-- [[customers-custom-fields]] — drives `authorize`.
-- [[customers-custom-groups]] — drives `authorize` + `utilities` behaviour.
-- [[settings-staff]] — staff permissions.
 - [[products-categories]] — category properties drive `categoryProperties`.
 - [[products-favorite-products]] — wishlist context.
 - [[marketing-landing-pages]] — static pages drive `page` module.

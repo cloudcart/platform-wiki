@@ -7,7 +7,7 @@ aliases: ["Variants matrix", "Manage variants", "Edit Variant options", "Product
 tags: [catalog, products, variants, inventory, matrix, modal]
 plan_gates: ["multi_variants"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -17,7 +17,7 @@ source_count: 4
 
 ## Purpose
 
-The Variants matrix is the per-SKU editing surface inside the [[products-editor|product editor]] — a wide side window titled **Edit Variant options** where the merchant sets price, discount, SKU, barcode, min-order quantity, quantity and weight for **every** variant of a multi-variant product, the only place these are editable per-variant in bulk from one screen. The **Edit Variant** side panel (opens on a row's name; per-variant pricing and inventory + checkout-link action) is documented here too; the **Product type settings** card that holds the window and the **Inventory** card (Track-inventory, Requires-shipping and advanced inventory settings) are on [[products-variants-matrix-editor-cards]].
+The Variants matrix is the per-SKU editing surface inside the [[products-editor|product editor]] — a wide side window titled **Edit Variant options** where the merchant sets price, discount, SKU, barcode, min-order quantity, quantity and weight for **every** variant of a multi-variant product, the only place these are editable per-variant in bulk from one screen. The **Edit Variant** side panel is documented here too; the **Product type settings** and **Inventory** cards are on [[products-variants-matrix-editor-cards]].
 
 ## Where to find it
 
@@ -40,15 +40,15 @@ The Variants matrix is the per-SKU editing surface inside the [[products-editor|
 
 - **Variant** (the header shows the parameter names, e.g. *Color / Size*) — variant value (read-only) + thumbnail (click opens the variant image modal); clicking the name opens the **Edit Variant** side panel.
 - **Price** — currency input.
-- **Discount** — amount or percent; the editor turns it into a sale price, saved as the variant's price on the store's default Fixed discount ([[variants-pricing]]). Left empty, the variant has no such price and sells at **Price** unless another discount applies. A discount above the price shows *"Sale price must be greater than or equal to 0"* and clears the discount.
+- **Discount** — amount or percent; the editor turns it into a sale price, saved as the variant's price on the store's default Fixed discount ([[variants-pricing]]). Left empty or 0, the variant has no such price and sells at **Price** unless another discount applies. A discount above the price shows *"Sale price must be greater than or equal to 0"* and clears the discount; the save refuses a sale price not below the price ([[products-variants-matrix-editor-cards]]).
 - **SKU** / **Barcode** — text.
 - **Min. Order qty** — numeric.
 - **Quantity** — numeric. Column header carries a **Track-inventory** toggle; when OFF the column is disabled.
-- **Weight** — numeric (min 0.01). Column header carries a **Requires-shipping** toggle; when OFF the column is disabled.
+- **Weight** — numeric (min 0.01), in **kg** or **lbs** by the store's unit system. Column header carries a **Requires-shipping** toggle; when OFF the column is disabled.
 
 ### Bulk actions (apply to all selected variants)
 
-The **Tools** button holds them. Each opens a popup with the matching input: **Modify price**, **Modify SKU**, **Modify barcode**, **Modify min quantity**, **Modify weight** (only when Requires shipping is ON), **Modify quantity** (only when Track inventory is ON). **Modify images** assigns one image set to several variants at once. **Delete** removes the selected rows straight away, with *"Selected variants have been removed"* — deleting all resets the matrix to a single default row. On a phone the same actions unfold as a list under **Tools**. All of this stays in the form until the product is saved.
+The **Tools** button holds them. Each opens a popup with one input whose value is written to every selected row: **Modify price**, **Modify SKU**, **Modify barcode**, **Modify min quantity**, **Modify weight** (only when Requires shipping is ON), **Modify quantity** (only when Track inventory is ON). Values that differ per variant, such as barcodes, are typed row by row in the matrix. **Modify images** assigns one image set to several variants at once. **Delete** removes the selected rows straight away, with *"Selected variants have been removed"* — deleting all resets the matrix to a single default row. On a phone the same actions unfold as a list under **Tools**. All of this stays in the form until the product is saved.
 
 ### Edit Variant side panel
 
@@ -78,21 +78,13 @@ Clicking a variant's name opens the **Edit Variant** side panel:
 
 ## Business rules
 
-### Variant value rename: future only; Merge also rewrites order history
+### A deleted combination and the Variant name / values block
 
-Renaming a variant value on the Values page ([[products-variants-options]]) updates the text on every variant using it; **past orders keep the name recorded at purchase**. **Merge values** also rewrites past order lines and is **irreversible**.
+A row deleted from the matrix stays deleted when the product is saved. Saving the **Variant name** / **Variant values** block again (pen icon on **Product variants** → **Save**) rebuilds the full set of combinations of the chosen values: existing rows keep their data, and every missing combination, a deleted one included, comes back as a new row with price 0. The combination can then be deleted again before the product is saved.
 
-### Variant parameter rename cascades to all products
+### Renames and the listing toggle
 
-Renaming a variant parameter (e.g. "Color" → "Colour") on the Variants list page updates the `p1` / `p2` / `p3` text on every product using it — no per-product re-save.
-
-### "Show as separate product in listing" toggle is throttled to 24 h
-
-Changing *"Show each variant as a separate product in the listing"* (paid plan) or *"Include the variant name in the product title"* on a parameter blocks both for 24 hours while the listing rebuilds; other parameter changes are not throttled. See [[products-variants-listing-toggle]].
-
-### Variant deletion edge case
-
-Deleting ALL variants resets the matrix to a single default row; on save the product becomes simple (no-variant) (verify).
+Renaming a variant value or parameter on [[products-variants-options]] updates every product using it (past orders keep the name recorded at purchase; **Merge values** also rewrites them). The listing toggles are throttled to 24 hours ([[products-variants-listing-toggle]]).
 
 ### `multi_variants` plan gate
 
@@ -104,13 +96,8 @@ Deleting ALL variants resets the matrix to a single default row; on save the pro
 - [[products-variants-matrix-editor-cards]] — Product type settings and Inventory cards.
 - [[products-editor]] — where the **Product type settings** card + Inventory card live.
 - [[products-variants-options]] — parameter / option screen (rename / merge / values).
-- [[products-statuses]] — picked in the Custom statuses block.
-- [[products-digital]] — the digital product's **Product setup** card.
-- [[shipping-provider-mech-locker-fit]] — **Not for parcel lockers**.
 - [[inventory-tracking]] — cross-cutting inventory model; the Inventory card is one surface.
 - [[inventory-variant-model]] — variant-as-unit-of-stock rule + the three master switches.
-- [[inventory-oversell]] — what **Continue selling** does.
-- [[settings-cart]] — `order_status_for_quantity_decrease`, `product_threshold` (drive when the tracking toggles take effect).
 - [[variant]] / [[variants-model]] — entity + structural model.
 
 ## Open questions

@@ -7,7 +7,7 @@ aliases: ["Plans country filter", "Plans issuer-company filter", "UniCredit part
 tags: [plans, pricing, country, partner, unicredit, germany]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -23,7 +23,7 @@ The merchant doesn't see this filtering directly — they only see the resulting
 
 ## Where to find it
 
-Filtering runs server-side when the catalog is loaded at `/admin/plans`. The merchant has no UI control over it; the only way to change the visible catalog is to change the merchant's invoicing entity (handled in [[details-billing]]) or to flag the site as belonging to a partner reseller (handled by CloudCart staff).
+Filtering runs server-side when the catalog is loaded at `/admin/plans`. The merchant has no UI control over it; the visible catalog changes only when CloudCart changes the account's invoicing entity or flags the site as belonging to a partner reseller.
 
 ## What the merchant can do here
 
@@ -36,7 +36,7 @@ This is a backend-driven filter — no merchant-editable fields. The signals it 
 
 | Signal | Source | Effect |
 |--------|--------|--------|
-| **Invoicing country (issuer company)** | Set on the site record by CloudCart staff during onboarding. Configured via [[details-billing]]. | Decides which country-local plans appear in addition to global plans. |
+| **Invoicing country (issuer company)** | Held on the owner's CloudCart account and set by CloudCart. No admin screen changes it: neither the invoice details ([[billing-invoicing]]) nor the store's country. | Decides which country-local plans appear in addition to global plans. |
 | **Reseller flag** | Set on the site record by CloudCart staff (e.g. `reseller_id = 157` = UniCredit). | When set, replaces the entire catalog with the partner-only catalog. |
 | **Country code** | Derived from the issuer company. | Drives country-specific overrides (e.g. DE Starter rebrand). |
 
@@ -80,9 +80,9 @@ This is a per-country branding override — not a separate plan. The DE-Starter 
 
 Plans that have **zero priced detail rows** (no monthly / yearly / etc. variant priced) are filtered out at the database query — not in display code. The merchant never sees them. This is how CloudCart soft-disables a plan: removing all price-detail variants makes it invisible end-to-end without deleting the underlying plan record. (verify)
 
-### Currency follows issuer company
+### Currency
 
-Each plan card renders prices in the currency configured for the merchant's invoicing entity. There is no per-merchant currency picker on this screen and no cross-currency comparison view. Merchants who want a different currency must request an invoicing-entity change from CloudCart staff.
+Each plan card shows the prices stored for that plan; the catalog picks no currency per merchant and has no currency picker. CloudCart's prices are in EUR ([[terms-of-use-billing-renewal]], §11.1).
 
 ## Related
 
@@ -90,7 +90,7 @@ Each plan card renders prices in the currency configured for the merchant's invo
 - [[plans-catalog-display]] — visual layout once the filtered plans are returned.
 - [[plans-contract-lta-override]] — takes precedence over country / partner filtering.
 - [[plans-free-expiry]] — uses the DE vs BG country distinction for expiry thresholds.
-- [[details-billing]] — where the merchant's invoicing entity is set up.
+- [[billing-invoicing]] — the merchant's invoice details (they do not change the invoicing entity).
 - [[expired-subscription]] — DE / BG paths differ here too.
 
 ## Open questions

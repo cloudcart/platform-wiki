@@ -7,7 +7,7 @@ aliases: ["Container codes list view", "Container codes row actions", "Container
 tags: [marketing, discounts, coupons, container, list-view, bulk-actions]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -25,7 +25,7 @@ From any Container-discount row in the [[marketing-discounts]] table, click "Pro
 
 ## What the merchant can do here
 
-- **See every Container code in the store** with columns: **Code** (the literal string, click-to-copy as a `/cart/discount:<code>` URL), **Value** (the percentage or money amount, formatted in store currency), **Created At**, and an **Active** toggle per row. (There is no separate "Type" column in the modern list.)
+- **See every Container code in the store** with columns: **Code** (the literal string, click-to-copy as a `/cart/discount:<code>` URL), **Value** (the code's percentage; the generator makes percent codes only), **Created At**, and an **Active** toggle per row. (There is no separate "Type" column in the modern list.)
 - **Copy a code as a cart-link** — clicking the code icon copies a pre-built `<store-domain>/cart/discount:<CODE>` URL that auto-applies the code when shared (newsletter, SMS). The redemption mechanics are on [[discounts-codes-redemption]].
 - **Filter** by **Active** state (Yes / No).
 - **Sort** by Code, Value, Created At, or Active.
@@ -38,6 +38,7 @@ From any Container-discount row in the [[marketing-discounts]] table, click "Pro
 
 - **Edit an existing code's type or value** — there is no per-code form. A wrong-value code can only be deleted (or deactivated) and replaced.
 - **Choose the length, prefix, or character set** of generated codes — hard-coded at 10 characters, uppercase A-Z plus digits 0-9. For finer control use [[marketing-discounts-code-pro-generator]] (see [[discounts-codes-vs-code-pro]]).
+- **Export the codes to a file** — the list has no export action. The codes can be read through the JSON-API v2 ([[discounts-codes-api]]); Code PRO codes have their own CSV export ([[marketing-discounts-code-pro-export]]).
 
 ## Settings & fields
 
@@ -46,7 +47,7 @@ From any Container-discount row in the [[marketing-discounts]] table, click "Pro
 | Column | What it shows |
 |--------|---------------|
 | **Code** | The literal code string, click-to-copy as a cart-discount URL (`/cart/discount:<CODE>`). Sortable. |
-| **Value** | Percent ("15%") or money ("10.00 EUR") — formatted in the store currency. Sortable. |
+| **Value** | The code's percentage, shown with two decimals ("15.00 %"). Sortable. |
 | **Created At** | When the code was generated. Sortable. |
 | **Active** | Inline toggle — calls `/admin/api/core/discounts/codes/change-status` with `{ids, status}`. Sortable. |
 | (actions) | Per-row remove. |

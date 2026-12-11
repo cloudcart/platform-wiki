@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Domains → DNS kept elsewhere"
 route_name: domains.settings
 route_path: /admin/settings/domains
-aliases: ["Manage with CNAME", "Custom hostname", "CNAME record for my domain", "A record", "Static IP for domain", "Domain IP address", "Own Cloudflare account", "Move DNS away from CloudCart", "Change nameservers back", "Records copied on nameserver change", "DKIM lost after nameserver change"]
+aliases: ["Manage with CNAME", "Custom hostname", "CNAME record for my domain", "A record", "Static IP for domain", "Domain IP address", "Own Cloudflare account", "Move DNS away from CloudCart", "Change nameservers back", "Records copied on nameserver change", "DKIM lost after nameserver change", "Custom hostname management"]
 tags: [settings, domains, dns, cname, custom-hostname, nameservers]
 plan_gates: ["custom_hostname"]
 created: 2026-11-09
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -49,10 +49,11 @@ A custom domain is connected in exactly two ways: CloudCart's nameservers (a DNS
 
 ### Manage with CNAME — what happens
 
-1. **Manage with CNAME**: with a free slot the domain is attached at once; with none, the admin offers slots to buy, or a plan upgrade.
+1. **Manage with CNAME**: with a free slot the domain is attached at once; with none, the admin offers slots to buy, or a plan upgrade. A domain that already holds a custom hostname is already attached: the click uses no new slot, neither the purchase nor the upgrade prompt opens, and the instructions in step 3 follow.
 2. The domain becomes a custom hostname on CloudCart's zone, and CloudCart asks Cloudflare to issue its edge certificate by HTTP validation.
-3. The merchant creates the CNAME at their DNS provider (name and target above).
-4. A CloudCart certificate is still needed (**Install SSL**, [[settings-domains-ssl]]), and **Set as primary** still checks that the domain answers as CloudCart ([[settings-domains-primary]]).
+3. Right after the activation, also when it follows a slot purchase, the window **Custom hostname management** opens with the instruction above: create a CNAME pointing at the store's `*.cloudcart.net` address. **Ok** or **Close** closes it; the same text stays under the row's **Custom hostname** link.
+4. The merchant creates the CNAME at their DNS provider (name and target above).
+5. A CloudCart certificate is still needed (**Install SSL**, [[settings-domains-ssl]]), and **Set as primary** still checks that the domain answers as CloudCart ([[settings-domains-primary]]).
 
 - **Root domain:** a CNAME on the bare domain, next to its MX records, works only where the DNS provider offers a flattening or ALIAS-type record. That is the provider's rule, not CloudCart's.
 - **The other form:** `example.com` and `www.example.com` are one domain on this page (the second cannot be added), and only the name that was added is attached at the edge (verify whether the other form is served in this mode).
@@ -65,9 +66,9 @@ The zone is created when the merchant clicks **Enable DNS Record management**, n
 
 - adds a proxied CNAME for the root pointing to the store's `*.cloudcart.net` address, and a proxied CNAME for `www` pointing to the root;
 - copies the domain's current **MX** and **TXT** records **of the root name only** (SPF and verification TXTs included), and only while the domain is not yet on CloudCart's nameservers. It is a one-time snapshot;
-- adds the Email channel's tracking CNAME when that channel is set up ([[email-channel-dns-records]]).
+- adds the Email channel's tracking CNAME when that channel is set up, while the zone is still Pending too ([[email-channel-dns-records]]).
 
-**Not copied:** anything on a subdomain (DKIM at `<selector>._domainkey`, DMARC at `_dmarc`, `mail`, `autodiscover` and other hosts, SRV) and the root's A, AAAA and CNAME records. Re-create them in **Manage DNS** before switching the nameservers, or mail authentication and those services stop when the switch takes effect. Later changes at the old DNS host are not copied either. Re-adding a domain whose zone still exists reuses that zone.
+**Not copied:** anything on a subdomain (DKIM at `<selector>._domainkey`, DMARC at `_dmarc`, `mail`, `autodiscover` and other hosts, SRV) and the root's A, AAAA and CNAME records. The records table of **Manage DNS** opens only once the zone is Active, that is after the nameserver switch has taken effect, so these records are re-created there right after the switch; until then mail authentication and those services do not resolve. Note them down at the old DNS host before switching. Later changes at the old DNS host are not copied either. Re-adding a domain whose zone still exists reuses that zone.
 
 ### Moving DNS away, and after the plan expires
 

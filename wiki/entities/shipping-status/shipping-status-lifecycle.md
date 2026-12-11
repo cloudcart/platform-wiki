@@ -4,7 +4,7 @@ nav_path: "Entity → Shipping Status → Lifecycle"
 aliases: ["Shipping status lifecycle", "Fulfillment lifecycle", "Shipping status transitions", "Fulfillment status flow", "Auto-fulfill on waybill", "Жизнен цикъл на статус на доставка"]
 tags: [entity, orders, shipping, statuses]
 created: 2026-06-10
-updated: 2026-10-21
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -20,7 +20,7 @@ This page documents **how an [[order|Order]]'s Shipping Status moves** through i
 
 - "Shipping status lifecycle" / "Fulfillment lifecycle" — the order of states over time.
 - "Shipping status transitions" — the moves between values.
-- "Auto-fulfill on waybill" — the rule that issuing a label flips `fulfilled`.
+- "Auto-fulfill on waybill" — the rule that issuing a label sets `fulfilled`.
 - Bulgarian: "Жизнен цикъл на статус на доставка".
 
 ## Key Attributes
@@ -47,7 +47,16 @@ There are only these two values. Nothing comes after `fulfilled`: a courier's tr
 
 ### Auto-fulfill on waybill issue (every courier integration)
 
-For integrations that auto-fulfill on waybill issue (most couriers), generating a waybill via [[orders-shipping-waybill]] sets `status_fulfillment = fulfilled` in the same save, **IF the Order is not already fulfilled**. This applies to Econt, Speedy, Cargus, DPD Bulgaria, DPD Romania, DHL, DHL Express, GLS, BoxNow, Berry, Rapido, Albanian Courier, NTC Logistics, ELS Logistic. The waybill flow checks whether the order is already fulfilled (status is `fulfilled` or a fulfillment record already exists) and skips re-fulfilling; if neither holds, generating the label flips `fulfilled` in the same save. For manual stores or integrations that decouple the two actions, the merchant marks fulfillment separately from waybill issue.
+Every courier integration fulfils the order in the same save that issues the waybill through [[orders-shipping-waybill]]: ACS Courier, Albanian Courier, Berry, BoxNow, Cargus, D Express, DHL, DHL Express, DPD Bulgaria (Speedy), DPD Romania, Econt, ELS Logistic, EuShipment, Evropat, Fan Courier, Glovo, GLS, MikMik, MPL, Next Level, NTC Logistics, Pigeon Express, Rapido, Sameday, Sendcloud, Speedex, TCS Courier, Ultracep and Wolt Drive. No courier setting turns this off. The fulfilment carries the waybill number as tracking number, the courier's expected pickup and delivery dates, and the tracking link.
+
+A waybill is refused on an order that is already fulfilled or already has a fulfilment record: *"The order already has a waybill. Please cancel it first if you want to issue a new one."*
+
+### After the waybill: courier progress
+
+The courier's later events (picked up, in transit, delivered, collected at an office or locker, returned) do not change the order's shipping status or order status, and send no customer notification. Two exceptions come from couriers that report the delivery themselves:
+
+- **Glovo (ODR) and Wolt Drive** — a delivery report sets the delivery date, and the two delivered-order switches (off by default) can mark a cash-on-delivery order paid and a paid order completed; a delivery the courier reports as cancelled (Glovo) or rejected (Wolt) returns the fulfilled order to `not_fulfilled`. GLS sets the delivery date and applies the same two switches while one of them is on. See [[shipping-provider-mech-delivered-order]].
+- **Cash-on-delivery payout sync** (Econt, DPD Bulgaria and others) marks orders **paid** from the courier's payout report, not from the parcel's pickup ([[orders-sync-cod]]).
 
 ## Where it appears
 
@@ -63,6 +72,7 @@ For integrations that auto-fulfill on waybill issue (most couriers), generating 
 - [[shipping-provider]] — the courier whose waybill fulfils the order in integrated stores.
 - [[shipping-provider-mechanism]] — how courier integrations issue waybills.
 - [[orders-shipping-waybill]] — waybill issuance and the auto-fulfill rule.
+- [[shipping-provider-mech-delivered-order]] — couriers that report the delivery (Glovo ODR, Wolt Drive, GLS).
 - [[orders-details]] — manual status changes.
 - [[order-status-workflow]] — how the lifecycle interacts with Order and Payment status.
 

@@ -7,7 +7,7 @@ aliases: ["External domain", "CloudCart-purchased domain", "Domain bought throug
 tags: [settings, domains, dns, namecom]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 11
 ---
 
@@ -38,7 +38,7 @@ No fields of its own; the row columns are on [[settings-domains]].
 ### "External" vs "CloudCart-purchased" domains
 
 - **External** (`external=yes`): merchant brought the domain from another registrar (GoDaddy, Namecheap, etc.). They change nameservers to point at CloudCart's Cloudflare nameservers. CloudCart does NOT manage renewal — the merchant keeps paying their original registrar.
-- **CloudCart-purchased** (`cloudcart=1`, `purchase_namecome=1` after transform): bought through the Buy a domain flow via Name.com. The registration is renewed when the merchant clicks **Renew** (charged to the plan's card); a daily alert warns from one month before to one month after expiry — see [[settings-domains-add-flow]].
+- **CloudCart-purchased** (`cloudcart=1`, and also `external=yes`, so it is handled like an external domain on Remove and in the primary checks; `purchase_namecome=1` after transform): bought through the Buy a domain flow via Name.com. The registration is renewed when the merchant clicks **Renew** (charged to the plan's card); a daily alert warns from one month before to one month after expiry — see [[settings-domains-add-flow]].
 
 This distinction drives downstream rules — see [[settings-domains-deletion]] (asymmetric delete) and [[settings-domains-add-flow]] (renewal + WHOIS edit only for CloudCart-purchased).
 

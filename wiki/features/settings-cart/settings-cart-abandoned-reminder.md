@@ -3,11 +3,11 @@ type: feature
 nav_path: "Settings → Cart and checkout → Abandoned cart reminder"
 route_name: cart.settings
 route_path: /admin/settings/cart
-aliases: ["Abandoned cart reminder", "Abandoned cart email", "Abandoned reminder interval", "abandoned_remainder", "abandoned_remainder_interval", "abandoned_remainder_type", "Abandoned cart pipeline"]
+aliases: ["Abandoned cart reminder", "Abandoned cart email", "Abandoned reminder interval", "abandoned_remainder", "abandoned_remainder_interval", "abandoned_remainder_type", "Abandoned cart pipeline", "Напомняне за изоставена количка", "Изпрати напомняне за изоставена количка, чрез", "Изпрати напомняне след X минути"]
 tags: [settings, cart, checkout, abandoned-cart, email, background-jobs]
 plan_gates: ["abandoned_orders"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -21,7 +21,7 @@ The box on the Cart and checkout page that controls the **abandoned-cart email p
 
 ## Where to find it
 
-Sidebar → Settings → **Cart and checkout** → box **Abandoned cart reminder** (`abandoned_cart`). Header label on this box reads *"Processing orders"*.
+Sidebar → Settings → **Cart and checkout** → box **Abandoned cart reminder** (`abandoned_cart`). The box's inner header reads *"Processing orders"* (BG: *"Обработка на поръчки"*).
 
 ## What the merchant can do here
 
@@ -37,9 +37,11 @@ Sidebar → Settings → **Cart and checkout** → box **Abandoned cart reminder
 
 | Field / Control | What it does | Notes |
 |-----------------|--------------|-------|
-| **Abandoned cart reminder** (`abandoned_remainder`) | Master switch for the entire reminder pipeline. When OFF, no reminders go out regardless of the channel/interval. | Plan-gated: requires the `abandoned_orders` feature on the merchant's plan. Without it, the background job exits early and sends nothing. |
-| **Send abandoned cart reminders via** (`abandoned_remainder_type`) | Currently only `email`. (Messenger options are present in code but commented out.) | Visible only when the master switch is ON (dependField rule). |
-| **Send abandoned reminder in (minutes)** (`abandoned_remainder_interval`) | 30 / 45 / 60 / 90 / 180. Time after the customer becomes "abandoned" before the first reminder fires. | Visible only when the master switch is ON. CloudCart's recommendation is 60. |
+| **Abandoned cart reminder** (BG: *Напомняне за изоставена количка*) (`abandoned_remainder`) | Master switch for the entire reminder pipeline. When OFF, no reminders go out regardless of the channel/interval. New stores are created with it ON; a store where it was never saved reads OFF. | Plan-gated: requires the `abandoned_orders` feature on the merchant's plan. Without it, the background job exits early and sends nothing. |
+| **Send abandoned cart reminders via** (BG: *Изпрати напомняне за изоставена количка, чрез*) (`abandoned_remainder_type`) | Currently only `email`. (Messenger options are present in code but commented out.) | Visible only when the master switch is ON (dependField rule). |
+| **Send abandoned reminder in (minutes)** (BG: *Изпрати напомняне след X минути*) (`abandoned_remainder_interval`) | 30 / 45 / 60 / 90 / 180. Time after the customer becomes "abandoned" before the first reminder fires. | Visible only when the master switch is ON. CloudCart's recommendation is 60. |
+
+Bulgarian labels as recorded in the platform's translations (local copy dated 26.02.2026). The reminder email itself is the **abandoned_restore_link** row of [[marketing-omnichannel-mails-list]]; when its template has no subject of its own, the subject is *"Abandoned order restore link for store …"* (BG: *"Линк за незавършена поръчка от магазин …"*).
 
 ## Business rules
 
@@ -66,7 +68,7 @@ A cart qualifies for the abandoned-cart reminder when **all three** conditions h
 2. Its last-modified timestamp is older than the merchant's configured interval (30 / 45 / 60 / 90 / 180 minutes).
 3. The customer is **identifiable** — either a logged-in account OR a newsletter subscriber on the email channel (verified email, when the platform requires confirmed subscribers).
 
-Anonymous, never-identified visitors are NOT eligible — the platform has no way to email them.
+Anonymous, never-identified visitors are NOT eligible.
 
 ### Plan-tier double-check
 
@@ -98,4 +100,4 @@ The sweep job is dispatched onto the `system` queue and is the same scheduler th
 
 ## Open questions
 
-_None._
+- The Bulgarian text of the **Send notifications to customers** switch on the email notifications list: not in the translations copy of 26.02.2026.

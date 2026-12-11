@@ -4,7 +4,7 @@ nav_path: "Entity → Blog Comment → Moderation policy"
 aliases: ["Blog Comment moderation policy", "Blog Comment category comments setting", "automatic moderator no comments policy", "Pending approval badge", "Comment policy per category"]
 tags: [entity, blog, comments, moderation, policy]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -82,7 +82,7 @@ Comment moderation requires the granular **`marketing.blog_comments`** permissio
 - [[marketing-blog-category]] — the `comments` setting field is edited here (per-category dropdown with `automatic` / `moderator` / `no`).
 - [[marketing-blog-comment]] — the moderation queue + status filters that the policy feeds into.
 - [[marketing-blog-articles]] — surfaces the per-article "Comments (N)" link and the "Pending approval" header badge.
-- The storefront `/blog/<slug>` article page — applies the policy at submission time and returns the policy-specific success message.
+- The storefront `/article/<slug>` article page — applies the policy at submission time and returns the policy-specific success message.
 - Admin sidebar / dashboard — "Pending approval" badge linking to the queue.
 
 ## Related

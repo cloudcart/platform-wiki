@@ -5,7 +5,7 @@ aliases: ["Auto-created return", "Reversal lock", "Order locked after cancellati
 tags: [orders, statuses, negative, returns, credit-note, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -53,7 +53,7 @@ Two things this is **not**:
 
 ### Credit-note interaction
 
-The credit-note flow on [[orders-credit]] is gated by status being `cancelled` OR `refunded` (two of the 7 negatives) AND an invoice number already populated. Common workflow: merchant issues invoice while `paid` → refunds the order (moves to `refunded`) → issues credit note (gate now open). The credit note re-uses the order's invoice number as its credit-number reference per the [[settings-invoicing]] numbering scheme.
+The whole-order credit note on [[orders-credit]] is gated by status being `cancelled` OR `refunded` (two of the 7 negatives) AND an invoice number already populated; a partial return's note needs only the invoice number. Common workflow: merchant issues invoice while `paid` → refunds the order (moves to `refunded`) → issues credit note (gate now open). The credit note gets its own number from the credit-note series, a counter separate from invoice numbers, and refers to the invoice it corrects — see [[orders-credit-numbering]].
 
 Once that credit number exists, the reversal lock above is armed — the order can no longer be moved back to `paid`.
 
@@ -63,7 +63,7 @@ Once that credit number exists, the reversal lock above is armed — the order c
 - [[order-status-workflow]] — hub.
 - [[orders-returns-lifecycle]] — the auto-created system return and how it shows in return reporting.
 - [[orders-credit]] — credit-note flow gated by `cancelled` / `refunded`.
-- [[settings-invoicing]] — credit-note numbering scheme.
+- [[orders-credit-numbering]] — the credit-note number series.
 - [[orders-history]] — audit trail of negative transitions.
 
 ## Open Questions

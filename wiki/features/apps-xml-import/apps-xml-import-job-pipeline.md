@@ -7,7 +7,7 @@ aliases: ["XML Import job pipeline", "XML Import — Parse / ParseSingle / Inser
 tags: [apps, imports, xml, background-jobs, queue]
 plan_gates: ["xml_import-interval"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -29,7 +29,7 @@ Apps → XML Import → Status — the only merchant-visible surface for the pip
 
 - Watch per-task progress as records are parsed and inserted.
 - Toggle a task **Active** ON to enqueue an immediate parse.
-- Cancel a running task — stops further processing but does NOT reverse rows already written.
+- Stop a running task with its **Active** switch — stops further processing but does NOT reverse rows already written.
 - Force a re-parse by saving Step 3 again or toggling Active off/on (both clear the feed hash; see [[apps-xml-import-wizard]]).
 
 What the merchant CANNOT do here:
@@ -40,15 +40,7 @@ What the merchant CANNOT do here:
 
 ## Settings & fields
 
-Pipeline configuration is not merchant-facing. Operationally:
-
-| Stage | Cadence / trigger | Queue |
-|-------|-------------------|-------|
-| `xml_import_parse` | Every **43200 s (12 h)** by default, or the plan's interval, for active tasks | `import1` |
-| `xml_import_parse_single` | Event-triggered per-record | `import1` |
-| `xml_import_insert` | Event-triggered per 50-product chunk | `import1` |
-
-The `import1` queue is **dedicated** — it does not share workers with the general `import` queue, which means a slow XML feed cannot starve CSV imports / other import jobs. See [[background-queue-inventory]] for the queue catalogue.
+Pipeline configuration is not merchant-facing. The parse runs every 12 hours by default (or the plan's interval) for active tasks; formatting and inserting follow per record and per 50-product chunk, on an import queue of their own, so a slow XML feed cannot hold up CSV imports ([[background-queue-inventory]]).
 
 ## Business rules
 
@@ -61,6 +53,15 @@ The processing pipeline:
 3. **Insert** (`xml_import_insert`) — event-triggered. Writes the formatted record into `global_imports_records` for the generic Importer worker to pick up.
 
 ParseSingle + Insert are **event-driven within a task run** — they do NOT wait for a clock; they fire as records flow through the pipeline.
+
+### A deleted default category or manufacturer stops the task
+
+Before anything is fetched, each run checks the task's fixed category (**Import all products in one category**) and fixed manufacturer (**Import all products to manufacturer**). If either was deleted, the run stops without importing anything, the reason goes on the task's error, and an admin notification is raised per missing one:
+
+- *"The default category of this import (#id) was deleted. The import is stopped until you choose another one in the import settings."* / *"Категорията по подразбиране на този импорт (#id) е изтрита. Импортът е спрян, докато не изберете друга в настройките на импорта."*
+- *"The default vendor of this import (#id) was deleted. The import is stopped until you choose another one in the import settings."* / *"Производителят по подразбиране на този импорт (#id) е изтрит. Импортът е спрян, докато не изберете друг в настройките на импорта."*
+
+The task stays active and stops again on every run until another category or manufacturer is chosen in the task's settings; a task that never ran still gets its full first import after that. Before 23.11.2026 the run went on, and the products that needed the deleted category were never created, with nothing shown to the merchant.
 
 ### 12-hour queue tick
 
@@ -93,7 +94,7 @@ When the merchant flips a task's Active switch ON, the parser is enqueued immedi
 
 ### Cancellation stops the queue but doesn't reverse writes
 
-Cancelling a running task drains any subsequent `xml_import_parse_single` and `xml_import_insert` events for that task, but rows already written remain. The merchant must clean up manually. See [[apps-xml-import-side-effects]] for the no-rollback rule.
+Switching a running task's **Active** off makes its queued product batches stop, but rows already written remain. The merchant must clean up manually. See [[apps-xml-import-side-effects]] for the no-rollback rule.
 
 ### Active-task check guards uninstall
 

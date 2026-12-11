@@ -5,7 +5,7 @@ aliases: ["Subscription renew", "Renew immediate charge", "Plan deprecation on r
 tags: [subscriptions, billing, lifecycle, renew, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,9 +17,9 @@ source_count: 2
 
 The **Renew** button is the merchant's manual escape hatch out of any non-Active state. Clicking it on a Past due, Canceled, or Expired subscription fires an **immediate fresh charge** against the saved card on file (see [[billing-cards]]). On success the cycle resets and the subscription returns to Active; on failure `failed_attempts` increments and the status drops to (or stays) Past due.
 
-Renew is NOT bound by the 5-attempt auto-retry budget — the merchant can rescue a Past due subscription during the entire window between `failed_attempts >= 5` and the daily expire sweep flipping it to Expired. Plan-subscription renewals have two extra checks: if the underlying plan is no longer in the catalog the platform forces Past due and redirects to [[plans]]; if there is unpaid metered turnover, that invoice must clear before the regular renewal proceeds. App-subscription successful late renew also automatically **re-installs the app**; feature-pack renewal **re-applies the pack's limits** to the merchant's plan-feature quota.
+Renew is NOT bound by the 3-attempt auto-retry budget — the merchant can rescue a Past due subscription during the entire window between `failed_attempts >= 3` (day 7) and the daily expire sweep (day 10) flipping it to Expired. Plan-subscription renewals have two extra checks: if the underlying plan is no longer in the catalog the platform forces Past due and redirects to [[plans]]; if an automatic move to a higher plan by turnover is unfinished, Renew completes that move (no charge) instead of renewing. App-subscription successful late renew also automatically **re-installs the app**; feature-pack renewal **re-applies the pack's limits** to the merchant's plan-feature quota.
 
-A special-case shortcut on Renew — **canActivate** — skips the charge entirely when a Canceled subscription still has paid time remaining; see [[subscription-lifecycle-cancel]].
+A special-case shortcut on Renew — **canActivate** — skips the charge entirely while the paid period is still running and no renewal attempt has failed; see [[subscription-lifecycle-cancel]].
 
 ## Scope
 
@@ -27,7 +27,7 @@ Covered:
 
 - The immediate-charge flow on Renew + the success / failure branches.
 - The plan-deprecation check that forces Past due + redirect to [[plans]].
-- The unpaid-turnover gate that runs before the regular plan renewal.
+- The unfinished-plan-change step that runs before the regular plan renewal.
 - The app re-install side effect on successful late Renew.
 - The feature-pack quota re-apply side effect on successful Renew.
 - The interaction with `next_billing_amount` (pricing protection on the renewal) — but pricing semantics are documented under [[subscription-lifecycle-cache-audit]].
@@ -40,10 +40,10 @@ Not covered here:
 
 ## Contrasts
 
-- **Manual Renew vs. auto-retry** — the auto-retry pipeline fires up to 5 times on the platform's schedule (see [[subscription-lifecycle-renewal-retry]]). Manual Renew fires an immediate fresh charge from the merchant click, regardless of `failed_attempts`. Manual Renew is the only way to rescue a subscription after the auto-retry budget exhausts but before the daily expire sweep.
-- **Renew (paid) vs. canActivate (free reactivation)** — clicking Renew on a Canceled or Expired subscription normally fires an immediate fresh charge. The exception is canActivate: when the subscription was Canceled but `next_billing_date` is still in the future, Renew just flips status back to Active for free with no new charge. canActivate does NOT apply to Past due (where the charge attempt is by definition needed) or to Expired (where the paid time has already lapsed).
+- **Manual Renew vs. auto-retry** — the auto-retry pipeline fires up to 3 times on the platform's schedule (days 0, 3, 7) (see [[subscription-lifecycle-renewal-retry]]). Manual Renew fires an immediate fresh charge from the merchant click, regardless of `failed_attempts`. Manual Renew is the only way to rescue a subscription after the auto-retry budget exhausts but before the daily expire sweep.
+- **Renew (paid) vs. canActivate (free reactivation)** — clicking Renew on a Canceled or Expired subscription normally fires an immediate fresh charge. The exception is canActivate: when no renewal attempt has failed AND the renewal date is still after today (dates compared in UTC, the calendar the daily renewal job bills by), Renew just flips status back to Active for free with no new charge. canActivate does NOT apply once a renewal attempt has failed (Past due, or a row cancelled while Past due) or once the renewal date has arrived (Expired, or a Canceled row on its renewal date).
 - **Plan-deprecation Renew vs. standard Renew** — if the merchant clicks Renew on a plan subscription whose underlying plan is no longer in the catalog, the platform forces Past due and redirects to [[plans]] for a fresh purchase instead of attempting the charge. The merchant cannot un-deprecate a retired plan.
-- **App Renew with reinstall vs. feature-pack Renew with quota re-apply** — both are subscription types that have additional side effects on successful late Renew. Apps are automatically re-installed (the merchant does not need to click Install again on [[plan-apps]]); feature packs re-add their quota to the merchant's plan-feature lookup. See [[subscription-lifecycle-cascades]] for the per-type cascades.
+- **App Renew with reinstall vs. feature-pack Renew with quota re-apply** — on a successful late Renew, apps are re-installed automatically and feature packs re-add their quota. See [[subscription-lifecycle-cascades]] for the per-type cascades.
 
 ## Where it applies
 
@@ -63,15 +63,15 @@ When the merchant clicks Renew on a Plan subscription whose underlying plan reco
 2. Redirects to [[plans]] with the message *"This plan is not active. You can buy a new plan to renew the subscription."*
 3. Does NOT attempt the charge — the merchant must select a current plan from [[plans-purchase]].
 
-### Unpaid-turnover gate (plan subscriptions only)
+### Unfinished plan change (plan subscriptions only)
 
-If the plan subscription has unpaid metered overage (turnover-based billing), the regular renewal does NOT proceed. The merchant must pay the turnover invoice first; only after the turnover clears does Renew run the standard immediate-charge flow.
+If an automatic move to a higher plan by turnover was started on the plan subscription and not completed, Renew completes the move and stops: nothing is charged, and the regular renewal does not run. If the move cannot be completed, the message is *"The subscription could not be renewed. Please try again."* See [[subscription-plan-turnover]].
 
-This is parallel to the Cancel-side turnover block — see [[subscription-lifecycle-cancel]] — but with a different downstream action: Cancel rejects outright, Renew defers until the turnover is settled.
+Cancel refuses while such a move is unfinished — see [[subscription-lifecycle-cancel]].
 
 ### App re-install on successful Renew
 
-If an app subscription went past `next_billing_date` and the platform uninstalled the app from the store (see [[subscription-lifecycle-cascades]] for the cascade), a successful late Renew **re-installs the app automatically** — no manual reinstall needed. The merchant just clicks Renew on [[plan-apps]] or [[subscriptions]] and the app is back.
+If an app subscription went past `next_billing_date` and the platform uninstalled the app from the store (see [[subscription-lifecycle-cascades]] for the cascade), a successful late Renew **re-installs the app automatically** — no manual reinstall needed. The merchant just clicks Renew on [[plan-apps]] or [[subscriptions]] and the app is back with its earlier settings; an app that has its own on/off switch comes back switched off.
 
 ### Feature-pack re-apply on successful Renew
 
@@ -79,7 +79,7 @@ Feature-pack subscription that went past `next_billing_date` had its quota remov
 
 ### The "free reactivation" exception (canActivate)
 
-If the subscription is Canceled and `next_billing_date > now`, Renew skips the charge step entirely and just flips status back to Active. Documented under [[subscription-lifecycle-cancel]].
+If the subscription is not Active, no renewal attempt has failed AND the renewal date is still after today (dates compared in UTC, the calendar the daily renewal job bills by), Renew skips the charge step entirely and just flips status back to Active. Documented under [[subscription-lifecycle-cancel]].
 
 ## Related
 

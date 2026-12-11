@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Payment Providers → Borica Way4"
+nav_path: "Settings → Payment methods → Borica Way4"
 route_name: apps.borica_way4.overview
 route_path: /admin/payment-providers/borica_way4, /admin/payment-providers/borica_way4/settings
 aliases: ["Borica", "Borica Way4", "Borica 3DS", "ПОС терминал Borica", "Виртуален ПОС Borica", "BoricaWay4", "Plashtane s karta - Borica", "Card payments - Borica"]
 tags: [paymentproviders, payment-providers, borica-way4, card-gateway, bulgaria]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,13 +17,13 @@ source_count: 3
 
 **Borica Way4** is the main Bulgarian bank-card gateway on CloudCart — the merchant accepts Visa / Mastercard / Maestro / JCB / Diners / Amex payments through a 3-D Secure redirect to Borica's "Way4" hosted payment page, then receives settlement to whichever Bulgarian bank issued the merchant's e-commerce contract (most BG banks — UniCredit, ProCredit, Postbank, Allianz, etc. — process card e-commerce through Borica's national switch). The integration uses asymmetric RSA signatures: each merchant has their own **terminal ID** plus a **private key + public certificate** pair issued by Borica.
 
-This is the gold-standard card gateway for Bulgarian merchants — the most-deployed, most feature-complete card integration on the platform: **Save customer card** (tokenisation through `MERCH_TOKEN_ID`), **Authorize + Capture** flow (delayed / manual capture), **partial refund** (protocol-allowed; no admin UI input), **Google Pay** and **Apple Pay** wallets through Borica's MPay surface, **BGN or EUR currency**, and synchronous + IPN status reconciliation. The merchant generates a Certificate Signing Request (CSR) from CloudCart, sends it to Borica, gets back a signed certificate, uploads it, and the integration is live.
+This is the gold-standard card gateway for Bulgarian merchants — the most-deployed, most feature-complete card integration on the platform: **Save customer card** (tokenisation through `MERCH_TOKEN_ID`), **Authorize + Capture** flow (delayed / manual capture), **full refund** from the admin, **Google Pay** and **Apple Pay** wallets through Borica's MPay surface, **BGN or EUR currency**, and synchronous + IPN status reconciliation. The merchant generates a Certificate Signing Request (CSR) from CloudCart, sends it to Borica, gets back a signed certificate, uploads it, and the integration is live.
 
 This hub catalogues the six aspect pages this feature splits into. The Assistant should drill into the aspect that matches the question, not read every page.
 
 ## Where to find it
 
-Sidebar → **Payment Providers** → click **Borica Way4** (or "Pay with card" — the storefront-facing label). Route: `/admin/payment-providers/borica_way4`.
+Sidebar → **Settings** → **Payment methods** (*Методи за плащане*) → click **Borica Way4** (or "Pay with card" — the storefront-facing label). Route: `/admin/payment-providers/borica_way4`.
 
 The page renders the standard payment-provider overview used by all payment providers. From there the merchant lands on the **Settings** tab — there are no sub-tabs (no Onboarding, Transactions, Payouts surfaces, unlike CloudCart Pay) because Borica settlement and reporting is done through the merchant's own bank, not through CloudCart.
 
@@ -43,7 +43,7 @@ This feature is split into 6 aspect pages:
 This hub does not expose any fields directly. Field-level documentation lives per aspect:
 
 - **Terminal ID + CSR + certificate-upload fields** → [[borica-way4-setup-csr]].
-- **Mode, MID, EGW_SECURITY, Currency, Logo / Title / Description, Amount range, Discount, Authorization mode, EGW_MERCH_BACKREF, EGW_TERM_GROUP** → [[borica-way4-settings-fields]].
+- **Mode, MID, EGW_SECURITY, Currency, Logo / Title / Description, Amount range, Discount, Authorize payment, EGW_MERCH_BACKREF, EGW_TERM_GROUP** → [[borica-way4-settings-fields]].
 - **Save Customer Card + Google Pay / Apple Pay toggles** → [[borica-way4-save-card-wallets]].
 
 ## What the merchant can do here
@@ -93,7 +93,7 @@ Not covered here:
 - Settlement money-flow / bank statements — these are bank-side; CloudCart does not surface them.
 - Storefront variant of the checkout button rendering — see [[checkout-flow]].
 - The order details Refund / Capture buttons themselves — see [[orders-payment-refund]] and [[orders-payment-capture]].
-- The customer's *Cards on file* panel — see [[customers-details-payments]].
+- The customer's saved cards — shown to the customer at the checkout's payment step ([[checkout-step-payment]]); the admin has no saved-card view.
 
 ## Related
 
@@ -102,7 +102,7 @@ Not covered here:
 - [[orders-payment-refund]] — initiates a refund through Borica from the order details page (see [[borica-way4-refund-sync]]).
 - [[orders-payment-capture]] — manual capture of an authorized Borica payment (see [[borica-way4-authorize-capture]]).
 - [[orders-payment-manual]] — manual payment entry (offline / outside Borica).
-- [[customers-details-payments]] — saved-card management for individual customers (see [[borica-way4-save-card-wallets]]).
+- [[customers-details-payments]] — the customer's payment transactions (saved cards: [[borica-way4-save-card-wallets]]).
 - [[payment-provider]] — entity definition.
 - [[payment-status]] — Authorized / Completed / Canceled / Refunded / Failed mapping.
 - [[plan-gates]] — concept page on the `authorize_payment` feature gating.

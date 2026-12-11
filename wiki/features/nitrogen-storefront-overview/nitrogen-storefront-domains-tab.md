@@ -7,7 +7,7 @@ aliases: ["Nitrogen Domains tab", "Route to this storefront", "Back to the store
 tags: [nitrogen, storefronts, headless, domains]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -45,9 +45,19 @@ The **Domains** tab of a Nitrogen storefront: which of the store's domains this 
 
 ### Routing a domain
 
-**Route to this storefront** opens a confirmation listing what keeps working on the same domain, and warns: *"Make sure the storefront covers your store URLs (products, categories, pages) before switching, and deploy it again after switching so it picks up the new domain."* It also warns about links in the store's e-mails ([[headless-legacy-vs-nitrogen]]). The refusals, `www.` handling and the variables that change are on [[headless-nova-platform]]. The paths the platform keeps are on [[headless-legacy-vs-nitrogen]].
+**Route to this storefront** opens a confirmation listing what keeps working on the same domain, and warns: *"Make sure the storefront covers your store URLs (products, categories, pages) before switching, and deploy it again after switching so it picks up the new domain."* It also warns about links in the store's e-mails: which of them the platform keeps on a routed domain and which reach the storefront is on [[headless-email-link-pages]]. The refusals, `www.` handling and the variables that change are on [[headless-nova-platform]]. The paths the platform keeps are on [[headless-legacy-vs-nitrogen]].
 
 **Back to the store theme**: *"will be served by the store's theme again. The Nitrogen storefront stays reachable on its own address."*
+
+### Which domains can be routed
+
+- Only a domain whose DNS is a zone in CloudCart's Cloudflare account can be routed: one connected on [[settings-domains]] with CloudCart's nameservers. A domain connected with **Manage with CNAME** keeps its DNS with the merchant and has no such zone, so it shows **DNS not managed by CloudCart** and cannot be routed until its DNS is moved to CloudCart. See [[settings-domains-dns-cloudflare]].
+- The storefront must be active, and one storefront at a time serves the store's domain: routing is refused while another storefront serves it.
+- Which domain is the store's primary one plays no part: any routable domain can be routed, and the **Primary** badge only marks the primary domain. How the primary-domain redirect behaves on a routed domain is on [[headless-legacy-vs-nitrogen]].
+
+### HTTPS and domain checks on a routed domain
+
+Routing attaches the domain and its `www.` form to the storefront on the hosting, which issues their certificate; nothing is installed on [[settings-domains-ssl]] for it. `/.well-known/` is among the paths the platform keeps on a routed domain, so the checks that run there, such as the header check of **Set as primary** ([[settings-domains-primary]]), are answered by the platform.
 
 ## Related
 

@@ -7,7 +7,7 @@ aliases: ["Export customers button", "Customer export 2FA", "Export 2FA modal", 
 tags: [customers, export, 2fa, trigger]
 plan_gates: ["customer_export"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -17,7 +17,7 @@ source_count: 5
 
 ## Purpose
 
-This aspect covers **how the merchant launches a customer export and the two-factor authentication gate that guards every export**. The Export customers action is not a sidebar page — it is a header button on the Customers list. While CloudCart's two-factor step for exports is switched on, clicking it opens a code window before any data leaves the store.
+This aspect covers **how the merchant launches a customer export and the two-factor authentication gate that guards every export**. The Export customers action is not a sidebar page — it is a header button on the Customers list. While CloudCart's e-mail sign-in switch (`2fa_email`) is on, clicking it opens a code window before any data leaves the store.
 
 ## Where to find it
 
@@ -32,7 +32,7 @@ The button is in the header of the Customers list at `/admin/customers`; it open
 - Click the **Export customers** button in the Customers list header.
 - A **Two-factor authentication** window opens before the export runs, for every export, also repeated ones in the same session.
 - Enter the code from the authenticator app (valid 2 minutes) when the admin has one set up ([[account-cc2fa]]). Otherwise the window e-mails a code to the admin's own address (valid 60 minutes); nothing has to be set up for that.
-- When the two-factor step is switched off, there is no window: the click runs the export at once. It is a switch CloudCart holds (off in the code's defaults, set for all stores or for one), not a store setting; whether it is on for a store shows on the screen, as the window opens or not. See [[csv-exports]].
+- When that switch is off, there is no window: the click runs the export at once. The code window of exports, imports and the other protected actions follows the same `2fa_email` switch as the e-mailed sign-in code ([[admin-login]]); CloudCart sets it for all stores or for one, and it is not a store setting. Whether it is on for a store shows on the screen, as the window opens or not. See [[csv-exports]].
 - On a valid code, the export runs against the current filter state (see [[customers-export-filter-scope]]) and either downloads directly or is queued (see [[customers-export-sync-vs-async]]).
 
 ### What the merchant CANNOT do here
@@ -69,7 +69,7 @@ An admin with an authenticator app set up enters the code from the app. Any othe
 
 ### The permission is checked with the code
 
-The export also needs the export permission ([[customers-export-plan-permissions]]). Without it the window answers *"Not enough permissions granted"*. Since 3 November 2026 this check runs also when the two-factor step is switched off.
+The export also needs the export permission ([[customers-export-plan-permissions]]). Without it the window answers *"Not enough permissions granted"*. Since 3 November 2026 this check runs also when the switch is off.
 
 ### Each export is recorded
 

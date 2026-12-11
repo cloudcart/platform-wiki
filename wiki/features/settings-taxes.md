@@ -7,7 +7,7 @@ aliases: ["Taxes and fees", "Tax rules", "VAT", "Fees", "Данъци и так�
 tags: [settings, taxes, fees, finance, vat]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
 # Taxes and fees
@@ -30,8 +30,6 @@ Distinct routes within this feature.
 | Create / Edit | `taxes.create` | `/admin/settings/taxes/:type/:id?` |
 
 ## Sub-pages (in this cluster)
-
-This feature is split into seven aspect pages — each covers one well-scoped slice of the Taxes and Fees surface. The Assistant should drill into the aspect that matches the question, not read every page.
 
 - [[settings-taxes-vat-rules]] — VAT-type rules (`vat=yes`): geo-zone scoping, country-level matching, single-winner precedence, the auto-created "Global" companion tax, the hidden billing-address country-limit side effect, OSS for cross-border EU.
 - [[settings-taxes-fees]] — Fee-type rules (`vat=no`): global vs target activation, single-provider-per-fee semantics, additive stacking, the corrected VAT-on-fee behaviour (a fee's `vat` flag does NOT suppress VAT on the fee).
@@ -74,7 +72,8 @@ Each cross-cutting rule is documented on its aspect page. Slim summary:
 - **Saving applies immediately** — next checkout uses the new rule. No queue, no webhooks.
 - **Delete is hard delete** (no cascade, no soft-delete). Existing orders keep their `orders_taxes` snapshot — historical invoices unaffected. See [[settings-taxes-validation]].
 - **Permission** — a moderator needs either the broad **Settings** permission OR the specific **Taxes** (`store.taxes`) grant from [[settings-staff]] to list, create, edit, or delete tax rules. Owners always pass.
-- **`invoicing_address` drives tax matching** — the `invoicing_address` setting on [[settings-cart]] (BillingAddress vs ShippingAddress) decides which address is the customer location when matching geo zones. Changing it can change which taxes apply — important for stores serving multiple jurisdictions.
+- **A store with no VAT rule charges no VAT.** There is no VAT-registration switch; a store that is not VAT-registered has no VAT rule. Its orders carry no VAT line, its invoices print no VAT row and no tax-base row (the subtotal reads *Междинна сума*), and no "without VAT" grounds text is printed, since that text comes only from a matched VAT rule ([[settings-taxes-oss-no-vat]]).
+- **`invoicing_address` drives tax matching** — the `invoicing_address` setting on [[settings-cart]] (BillingAddress vs ShippingAddress) decides which address is the customer location when matching geo zones, and also whether the customer is charged VAT ([[settings-taxes-pricing-display]]). Changing it can change which taxes apply — important for stores serving multiple jurisdictions.
 
 ## Programmatic access
 

@@ -7,7 +7,7 @@ aliases: ["Price with VAT", "VAT inclusive", "VAT exclusive", "Inclusive pricing
 tags: [settings, taxes, vat, pricing, storefront]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -23,7 +23,7 @@ Documents the two flags on a VAT rule that decide how prices are shown on the st
 
 Inside the Tax edit form (`type=tax`):
 
-- **`price_with_vat`** — *"Prices include VAT"* checkbox / switch.
+- **`price_with_vat`** — the *"Prices include taxes"* switch, **on** by default when a new VAT rule is created, so prices are VAT-inclusive out of the box.
 - **`shipping`** — a stored yes/no value; VAT on shipping is decided as described under Business rules.
 
 Route: `/admin/settings/taxes/tax/:id?`.
@@ -55,7 +55,7 @@ The two modes give the merchant a choice about which number is the "real" price:
 
 ### VAT calculation depends on `price_with_vat` AND customer entitlement
 
-The engine combines `price_with_vat` with the customer's `isWithVat` flag (set on the billing address) to pick which math runs:
+The engine combines `price_with_vat` with the customer's "with VAT" flag to pick which math runs:
 
 | `price_with_vat` | Customer is "with VAT" | Result |
 |---|---|---|
@@ -64,7 +64,7 @@ The engine combines `price_with_vat` with the customer's `isWithVat` flag (set o
 | `0` (exclusive) | Yes | **Add on top** — `vat = price × (rate/10000)`. The customer sees the net price plus a separate VAT line. |
 | `0` (exclusive) | No | VAT amount = 0 — exclusive price already represents the net, customer pays net. |
 
-The customer's `isWithVat` flag comes from the billing address — it's flipped via the EU VAT number flow at checkout. See [[settings-taxes-oss-no-vat]] for the *"Without VAT reasons"* text printed on the invoice in these cases.
+The "with VAT" flag is read from the same address that matches the VAT rule: the shipping address by default, the billing address when the store's `invoicing_address` setting points there ([[settings-cart]]). So with billing and shipping in different countries, the rule and the flag both follow that one address, and the company VAT number counts only when it is on that address. It is turned off through the EU VAT number (VIES) flow at checkout. See [[settings-taxes-oss-no-vat]] for the *"Without VAT reasons"* text printed on the invoice in these cases.
 
 ### The VAT line in the totals ("С включен ДДС")
 
@@ -102,7 +102,7 @@ The `price_with_vat` flag is only meaningful for `vat=yes` rules. The save layer
 - [[settings-taxes-vat-rules]] — the rule whose `price_with_vat` drives this math.
 - [[settings-taxes-fees]] — explains how the WINNING VAT's `price_with_vat` decides VAT-on-fee math (the fee's own flag is hard-overridden to `0`).
 - [[settings-taxes-oss-no-vat]] — the *"without VAT"* customer path that zeros out VAT regardless of inclusive / exclusive mode.
-- [[settings-cart]] — `invoicing_address` decides which address's `isWithVat` is checked.
+- [[settings-cart]] — `invoicing_address` decides which address the VAT rule and the "with VAT" flag are read from.
 - [[multi-currency]] — concept page on currency interaction with rate precision.
 - [[tax-computation]] — concept page on the full checkout-time math.
 

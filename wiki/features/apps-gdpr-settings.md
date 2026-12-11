@@ -7,7 +7,7 @@ aliases: ["GDPR Settings", "Consent sections", "GDPR config", "GDPR install sett
 tags: [apps, gdpr, compliance, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 # GDPR → Consent sections (Settings)
@@ -31,6 +31,8 @@ One box per storefront form:
 | **Contact Form** | The contact form. |
 | **Subscribers - subscription forms** | Subscription forms and popups. |
 | **Request for consent for registered users after login** | The re-acceptance popup; this box also has its on/off switch and text. |
+
+The five boxes are the same on every store and plan; the **Subscribers - subscription forms** box shows even when the plan has no subscription forms, and then simply has no form to act on.
 
 In each box: pick a policy in the dropdown (any page on the **Policies** tab), tick **Required** or leave it unticked for optional, remove a row, or **Add policy** for another row. The box summary lists the attached policies with a **Required** or **Optional** badge.
 
@@ -81,7 +83,7 @@ All GDPR settings are per store. **Multi-storefront merchants configure GDPR ind
 
 ### Out-of-date version warning
 
-On a one-time purchase without updates, the screen shows a warning that the app version does not include updates ([[apps-gdpr-cookies-consent-mode]]).
+When the app is paid and the store has no recurring subscription for it (a one-time purchase), the screen shows the warning *"The version of your application {name} does not include updates. To access the latest updates of the application, you need to upgrade to a subscription plan."* with **Read more** (the Google Consent Mode help) and **Switch to a subscription**, which opens the checkout for the app's subscription. The warning goes away once that purchase succeeds. The update it refers to is Google Consent Mode: on a one-time purchase the Google Consent Mode group cannot be switched on ([[apps-gdpr-cookies-consent-mode]]); the rest of the app works as before.
 
 ### Permission
 

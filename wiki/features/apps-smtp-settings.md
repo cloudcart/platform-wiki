@@ -7,7 +7,7 @@ aliases: ["SMTP Settings", "Custom mail server config"]
 tags: [apps, administration, smtp, email, settings]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 # SMTP → Settings
@@ -40,7 +40,7 @@ There is NO **Test email** button — the connection is validated automatically 
 
 ### Validation on save — live SMTP handshake
 
-When the merchant clicks Save with `active = 1`, the platform attempts a real connection to the configured server (`host` + `port`, optionally TLS when `encryption ≠ none`) and runs a `NOOP` command. If the handshake fails, the save is rejected with the validation message *"Failed to connect to SMTP server."* on the Hostname field. This effectively replaces a manual test-send button — the merchant cannot save bad credentials.
+When the merchant clicks Save with `active = 1`, the platform attempts a real connection to the configured server (`host` + `port`, optionally TLS when `encryption ≠ none`) and runs a `NOOP` command. If the handshake fails, the save is rejected with the validation message *"Failed to connect to SMTP server."* on the Hostname field. The check runs whenever the settings are submitted with the app on: pressing **Enable** submits them that way, as does **Save** while the app is enabled. Saved while the app is disabled, the fields are stored without the check, which then runs on **Enable** ([[apps-smtp]]).
 
 ### What the merchant CANNOT do here
 - Receive emails (outbound only — inbound goes to the merchant's actual mailbox).

@@ -7,7 +7,7 @@ aliases: ["Smart Collections business rules", "Smart Collections limits", "Smart
 tags: [products, collections, selections, rules, limits, plan-gate, validation]
 plan_gates: ["product_collections"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -55,6 +55,10 @@ A collection with three rules:
 
 Matches a product **only when all three conditions are true**. To express OR logic ("Red shirts OR Blue trousers"), the merchant creates multiple collections with different rules. There is no nested clustering or per-row OR option in the [[smart-collections-rule-builder]]. Within a single row, multi-record selectors (e.g., `category` `In` [Shoes, Boots, Sneakers]) DO behave as OR among the picked records — but across rows the combination remains AND.
 
+### A collection of exclusions only
+
+No positive rule is needed. A collection whose only rule is **Products** `Not in` [two products] holds every other product of the catalogue, bundles and inactive products included ([[smart-collections-evaluation]]). The same holds for any `Not in` row used alone.
+
 ### Hard cap of 10 rules per collection
 
 Each smart collection accepts a maximum of **10 condition rows** — the merchant cannot add an 11th row in the rule builder. Attempting to save with 11+ rules fails with the verbatim error *"You may have a maximum of 10 rows"*. This is a platform-wide limit (not plan-gated). To express more complex logic, the merchant must split into multiple collections.
@@ -97,7 +101,7 @@ Because all rows AND together, the persisted `sort_order` on each row has no eff
 
 ### Side effects on Save and Delete
 
-Save and Delete on a collection trigger search re-index, storefront page cache flush, and linked-discount re-evaluation. The mechanics are documented on [[smart-collections-storefront-side-effects]].
+Save and Delete on a collection trigger search re-index and linked-discount re-evaluation; they do not clear the storefront full-page cache. The mechanics are documented on [[smart-collections-storefront-side-effects]].
 
 ## Related
 

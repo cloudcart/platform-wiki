@@ -7,7 +7,7 @@ aliases: ["Aftercare scenarios", "Aftercare cases", "withdrawal scenarios", "wit
 tags: [apps, aftercare, orders, returns, withdrawal, scenarios]
 plan_gates: []
 created: 2026-07-31
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -36,8 +36,8 @@ No settings — this page catalogues behaviour. The settings are on [[aftercare-
 ### Prerequisites — when a withdrawal can be raised
 
 - **The guest form** (`/withdrawal`) needs only an active app and an order whose email and number match what the customer typed. It does **not** check the order's status, payment or invoice: any matched order with lines not yet withdrawn or returned reaches the item picker, and the merchant decides in the inbox.
-- **`allow_return`** — the core return gate (invoiced or ready to invoice, not fully returned, not in a reversed / [[order-status-workflow|negative]] status) — gates only the Pro extras: the in-account countdown and one-click shortcut, and the automatic core return, which is skipped for an order that fails it.
-- The right to withdraw exists from contract conclusion (even **before delivery**); the 14-day **countdown** only starts on delivery (see [[aftercare-compliance]]).
+- **`allow_return`** — the core return gate (invoiced or ready to invoice, not fully returned, not in a reversed / [[order-status-workflow|negative]] status) — gates only the Pro extras. "Ready to invoice" means the order's shipping status is fulfilled (**Изпратена**), its status is `completed` or `paid`, or it is digital. An order in a merchant's custom status ([[order-status-custom]]) passes only through the shipping status, an issued invoice or a digital order. It gates the in-account countdown and one-click shortcut, and the automatic core return, which is skipped for an order that fails it.
+- The right to withdraw exists from contract conclusion (even **before delivery**); the 14-day **countdown** only starts when the order is first completed (see [[aftercare-compliance]]).
 
 ### The standard customer sequence
 
@@ -52,9 +52,9 @@ No settings — this page catalogues behaviour. The settings are on [[aftercare-
 
 The customer cannot pick lines → a `pending` request with no frozen lines (read as the whole order), `resolution_type = withdrawal`, no refund method, and the customer's optional note naming the items. The merchant reviews it in the inbox, arranges the refund with the customer **manually** (no IBAN is collected), moves the status to `returned` (or `cancelled` to decline), optionally emailing a note. Restock and the credit note go through the normal order flow; the app does not do them. A **partial** withdrawal (2 of 5 lines, frozen per line, `refund_method = bank` with the IBAN captured) needs Pro.
 
-### Case 2 — Whole-order withdrawal before shipping
+### Case 2 — Whole-order withdrawal
 
-The customer selects the entire order and it has **not shipped** and has **no prior returns** → treated as a **full** reversal. On **Pro** this is recorded as `resolution_type = cancel`; on the free tier it is a full `withdrawal`. The amount is the whole order (goods + shipping + fees), read live.
+The customer selects every remaining line and the order has **no prior returns** → a **full** withdrawal, whether or not the order has shipped: the amount is goods + shipping + fees, on Free and Pro alike. The amount is read live from the order. When the order has **not shipped**, Pro records it as `resolution_type = cancel`; otherwise, and on the free tier, it is a full `withdrawal`.
 
 ### Case 3 — Pro with `auto_create_return`
 
@@ -68,7 +68,7 @@ On confirmation the app mirrors the withdrawal into a **PENDING core order-retur
 
 ### Case 5 — Window edge cases
 
-- **Before delivery:** the withdrawal can still be raised; there is simply no countdown yet.
+- **Before the order is completed:** the withdrawal can still be raised; there is no countdown yet, and with Pro the order page says the right runs *"within N days of receiving your parcel"*.
 - **After the window:** the in-account live-countdown CTA (Pro) disappears (`expired`), but the standalone `/withdrawal` flow checks neither the window nor `allow_return` — so a late request can still reach the inbox and the merchant decides.
 
 ### Case 6 — Resubmission & prior returns

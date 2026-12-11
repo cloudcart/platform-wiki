@@ -3,7 +3,7 @@ type: entity
 aliases: ["Domain DNS", "DNS records modal", "Cloudflare zone", "Cloudflare Custom Hostname", "Cloudflare for SaaS", "Cloudflare Proxy toggle", "Orange cloud", "Grey cloud", "Hosted email DNS", "DKIM SPF DMARC"]
 tags: [settings, apps, domains, dns, cloudflare, entity]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -13,7 +13,7 @@ source_count: 1
 
 ## Identity
 
-How a [[domain|Domain]] connects to CloudCart's edge infrastructure (Cloudflare) and how the merchant manages DNS records from the in-admin DNS modal. There are exactly **two Cloudflare modes** per Domain — standard zone or Custom Hostname (Cloudflare-for-SaaS) — and the merchant picks one in the Activate Domain modal. The DNS records table (A, AAAA, CNAME, MX, TXT, NS, etc.) is unlocked only after the Cloudflare zone reports `active`. Each record has a per-record **Proxy toggle** (orange cloud = CDN + DDoS, grey cloud = DNS-only). CloudCart writes no mail records by default; only the discontinued hosted mailbox service once did. This page is the reference the AI Assistant cites when a merchant asks *"Where do I add an MX record?"*, *"What's the orange cloud icon?"*, or *"My DNS records are missing — where's the DNS modal?"*.
+How a [[domain|Domain]] connects to CloudCart's edge infrastructure (Cloudflare) and how the merchant manages DNS records from the in-admin DNS modal. There are exactly **two Cloudflare modes** per Domain — standard zone or Custom Hostname (Cloudflare-for-SaaS) — and the merchant picks one in the Activate Domain modal. The DNS records table (record types A, CNAME, MX, TXT) is unlocked only after the Cloudflare zone reports `active`. Each record has a per-record **Proxy toggle** (orange cloud = CDN + DDoS, grey cloud = DNS-only). CloudCart writes no mail records by default; only the discontinued hosted mailbox service once did. This page is the reference the AI Assistant cites when a merchant asks *"Where do I add an MX record?"*, *"What's the orange cloud icon?"*, or *"My DNS records are missing — where's the DNS modal?"*.
 
 ## Aliases
 
@@ -26,7 +26,7 @@ How a [[domain|Domain]] connects to CloudCart's edge infrastructure (Cloudflare)
 
 ### DNS records — Cloudflare-managed, edited from the in-admin modal
 
-Once the Cloudflare zone status is `active`, the merchant can edit DNS records from the in-admin DNS modal opened from the per-row action menu on [[settings-domains]]. Record types supported: **A, AAAA, CNAME, MX, TXT, NS, SRV, CAA**, etc. Per-record actions: add / edit / delete plus the per-record Cloudflare **Proxy toggle**:
+Once the Cloudflare zone status is `active`, the merchant can edit DNS records from the in-admin DNS modal opened from the per-row action menu on [[settings-domains]]. Record types that can be added: **A, CNAME, MX, TXT** ([[settings-domains-dns-records]]). Per-record actions: add / edit / delete plus the per-record Cloudflare **Proxy toggle**:
 
 | Proxy state | What it does | When to use |
 |-------------|--------------|-------------|
@@ -41,7 +41,7 @@ Each Domain uses ONE of two Cloudflare modes:
 
 | Mode | When it applies | DNS records table in admin | Plan-feature consumed |
 |------|----------------------------|----------------------------|------------------------|
-| **Standard Cloudflare zone** (`cloudflare_zone_id` set) | **Enable DNS Record management** on a domain registered elsewhere (the merchant changes nameservers); every CloudCart-purchased Domain. | Full DNS record control — merchant edits A / AAAA / CNAME / MX / TXT / NS / SRV / CAA. | None. |
+| **Standard Cloudflare zone** (`cloudflare_zone_id` set) | **Enable DNS Record management** on a domain registered elsewhere (the merchant changes nameservers); every CloudCart-purchased Domain. | DNS records of types A / CNAME / MX / TXT managed in the admin. | None. |
 | **Cloudflare Custom Hostname / SaaS** (`cloudflare_hostname_id` set) | **Manage with CNAME** on a domain registered elsewhere: DNS stays at the merchant's provider, one CNAME points to the store's `*.cloudcart.net` address. | None in the admin — every record stays at the merchant's provider. | `custom_hostname`. |
 
 Details, and why there is no A-record / IP method: [[settings-domains-external-dns]].

@@ -3,11 +3,11 @@ type: feature
 nav_path: "Apps → XML Import → Fetch transport"
 route_name: apps.xml_import
 route_path: /admin/apps/xml_import (backend fetch layer; no UI)
-aliases: ["XML Import fetch transport", "XML Import — URL source", "XML Import — Guzzle 120s timeout", "XML Import — SSL verification off", "XML Import — User-Agent", "XML Import — encoding detection", "XML Import — Ping::host", "XML Import — xml_hash", "XML Import — 3-strike auto-deactivate"]
+aliases: ["XML Import fetch transport", "XML Import — URL source", "XML Import — 120s timeout", "XML Import — SSL verification off", "XML Import — User-Agent", "XML Import — encoding detection", "XML Import — xml_hash", "XML Import — 3-strike auto-deactivate"]
 tags: [apps, imports, xml, transport, fetch, encoding]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -52,7 +52,7 @@ Transport defaults:
 | Decode content | Off | gzip / deflate responses are NOT auto-decompressed. |
 | User-Agent | Fake Chrome 120 on Windows | Unblocks suppliers that gate by UA. |
 | `Accept-Language` | Merchant's storefront language | Used by some feeds to localise. |
-| Pre-fetch check | the platform code on URL | Fast-fails unreachable hosts before the full Guzzle call. |
+| Pre-fetch check | Host reachability | Fast-fails unreachable hosts. |
 | Hash short-circuit | `xml_hash` MD5 of response body | Identical bytes = no records inserted. |
 | Strike threshold | **3 consecutive failures** | Task auto-deactivates. |
 
@@ -64,37 +64,41 @@ The `xml_import.url` is required and must be a valid URL — the source must be 
 
 ### Fetch transport — 120 s timeout, no SSL peer verification, browser-style User-Agent
 
-The fetch uses Guzzle with:
-
-- **Timeout: 120 seconds** total per request. Any feed taking longer aborts as an error and counts as a strike.
-- **SSL peer verification disabled** — feeds with broken / self-signed certificates still work. Some supplier infrastructure ships expired or self-signed certs; this default keeps imports unblocked.
-- **Decode content: off** — gzip / deflate responses are NOT auto-decompressed (the streaming parser expects raw XML text; auto-decompression conflicts with the encoding detector below).
-- A **fake browser User-Agent** (Chrome 120 on Windows). Some supplier feeds gate access by user-agent; this default unblocks most cases.
-- Custom `Accept-Language` header set to the merchant's storefront language.
+The defaults in the table above apply to every run: a feed slower than 120 seconds fails and counts as a strike; broken or self-signed certificates are accepted; compressed responses are not unpacked.
 
 ### Pre-fetch reachability check
 
-Before issuing the actual fetch the task uses the platform code reachability check on the URL. If the host is unreachable the task short-circuits — recorded as a strike + admin notification — without attempting the full Guzzle fetch. This is faster failure feedback than waiting for the 120 s timeout.
+Before the fetch the host is checked for reachability. An unreachable host fails at once (a strike + admin notification) instead of waiting for the 120 s timeout.
 
 ### Encoding detection — reads `<?xml encoding="..." ?>` preamble
 
 The platform reads the first 10 lines (120 chars each) of the URL stream and looks for the `<?xml... encoding="..." ?>` declaration. The declared encoding is passed to the streaming XMLReader. If no declaration is found, **UTF-8 is assumed**. There is **no on-the-fly mb_convert_encoding** — the file is consumed in its declared encoding directly. Feeds declared as CP1251 / Windows-1251 are honoured.
 
-This matters for Bulgarian-supplier feeds that ship in Windows-1251 (still common). As long as the preamble correctly declares the encoding, the import works.
-
 ### `xml_hash` short-circuit — identical content skips insert
 
-After each fetch the platform computes an MD5 over the raw response body. If the hash matches the previously stored `xml_hash` for the task, **no records are queued for insertion** — the existing catalog is left untouched. This makes unchanged feeds cheap: the parse still runs and computes the hash, but downstream writes are skipped.
+After each fetch the platform computes an MD5 over the raw response body. If it matches the task's stored `xml_hash`, **no records are queued** and the catalog is left untouched; the run writes **no** import-history entry. Editing the wizard fields clears `xml_hash`, so the next run imports in full ([[apps-xml-import-wizard]]).
 
-The fetch + parse still consume time / network — only the downstream write is skipped. This is also why editing the wizard fields clears `xml_hash`: see [[apps-xml-import-wizard]] for the edit-clears-hash mechanic.
+When the file did change, the run opens one history entry and every product of the feed gets a row in it: **Created**, **Updated** when at least one value changed, or **Skip** when the product was found and nothing in it changed ([[settings-import-history-action-states]]).
+
+### A feed that comes down broken is downloaded again
+
+The downloaded file is checked before it is parsed. If it is not well-formed XML, it is downloaded a second time:
+
+- the second copy is well-formed → it is imported;
+- the same broken file again → the feed is broken at its source: the task gets the error *"Invalid XML on line N: …"* and the merchant a notification;
+- broken differently, or the second request fails → the download was cut short on the way: nothing on the task, no notification, the failure counter below starts again from zero, and the next run tries again.
+
+### A feed that does not fit the task
+
+A feed without the task's product tag (*"Unable to find search tag: …"*) or broken at its source (*"Invalid XML on line N: …"*) puts that message on the task and in the merchant's notifications. These are not fetch failures and do not count toward the three strikes below.
 
 ### 3-strike auto-deactivate on consecutive failures
 
-Every fetch / parse failure increments the task's internal counter. **On the 3rd consecutive failure the task is auto-deactivated** (active flipped to 0). The merchant must investigate and re-enable manually. A successful run resets the counter.
+Every fetch failure increments the task's internal counter. **On the 3rd consecutive failure the task is auto-deactivated** (active flipped to 0). The merchant must investigate and re-enable manually. A successful run resets the counter.
 
 Conditions that count as a failure strike:
 
-- The feed URL is unreachable (DNS / TCP-level failure from the platform code pre-check, returned as a curl-style error).
+- The feed URL is unreachable (DNS / TCP-level failure in the pre-check).
 - The fetch returns a non-200 HTTP status code.
 - The fetch throws any other exception (timeout, SSL failure beyond peer-verification, malformed response).
 

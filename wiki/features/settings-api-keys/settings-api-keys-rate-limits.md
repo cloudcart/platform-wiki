@@ -7,7 +7,7 @@ aliases: ["API rate limit", "API requests per minute", "429 Too Many Requests", 
 tags: [settings, api-keys, rate-limit, edge, json-api-v2]
 plan_gates: ["api_requests"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -97,9 +97,9 @@ Only `/api/v2/*` paths use the per-domain per-plan cap. Storefront page requests
 
 The platform supports raising the cap up to **800 req/min** for a specific store on request (verify) — negotiated with CloudCart support out-of-band. The in-product Upgrade button typically goes through plan / feature-pack purchase first; see [[settings-api-keys-feature-packs]].
 
-### Authentication still uses BOTH key value and Site ID
+### Authentication: the key at the store's address
 
-The rate-limit logic only kicks in for authenticated calls. Every API call must send the store's Site ID alongside the key value (header `X-CloudCart-ApiKey` — verify) against the `<store-host>/api/v2` base URL. The three pieces a developer needs: Site ID + API key + base URL.
+The rate-limit logic only kicks in for authenticated calls. A call sends the key in the `X-CloudCart-ApiKey` header to the store's `<store-host>/api/v2` base URL; the address decides the store. The Site ID is not sent ([[json-api-auth]]).
 
 ## Related
 

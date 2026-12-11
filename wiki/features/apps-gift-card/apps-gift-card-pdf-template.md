@@ -7,7 +7,7 @@ aliases: ["Gift card PDF", "Gift card template", "Printable gift card", "Gift ca
 tags: [apps, gift-card, pdf, template]
 plan_gates: []
 created: 2026-11-03
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 1
 ---
 # Gift Card — PDF template tab
@@ -57,9 +57,15 @@ The logo for the PDF is uploaded on [[apps-gift-card-settings]].
 
 It shows the value, the recipient and the message, the code with its valid-until date, the QR code, a **How to use** note and an **Important** note: `Treat this card like cash. Do not share the code with anyone you do not trust.` / `Пазете този ваучер като пари в брой. Не споделяйте кода с никого, ...`.
 
+### How the HTML is rendered
+
+The PDF is made by the same engine as the invoices, mPDF ([[orders-invoice-single-rendering]]): an A4 page with no margins, so all spacing comes from the template. It takes HTML with inline or `<style>` CSS and runs no JavaScript. The tokens are replaced as plain text; the body has no template logic (no conditions or loops). The editor starts empty: the built-in layout's HTML is not shown in it and cannot be downloaded, so a custom body is written from scratch. The HTML is saved as typed, with no check on save.
+
+Text uses the engine's built-in fonts; there is no setting to add a font file for the card.
+
 ### A custom body that fails
 
-If the custom HTML cannot be rendered, the PDF falls back to the built-in layout, so the customer always gets a card.
+If the custom HTML cannot be rendered, the PDF falls back to the built-in layout, so the customer always gets a card. A save is never refused for the HTML, so the fallback is the only sign of a broken body: open a card with **View** on [[apps-gift-card-cards]] after saving.
 
 ### The watermark follows the card's status
 

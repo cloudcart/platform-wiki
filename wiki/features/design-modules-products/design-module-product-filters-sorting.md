@@ -7,7 +7,7 @@ aliases: ["Listing sort", "Default product order", "Default sort", "Sort number 
 tags: [design, modules, products, catalog, sorting, listing]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -41,14 +41,14 @@ Both lists offer the same six options, always in this order:
 
 | Admin label | Key | Sorts by |
 |---|---|---|
-| Разпродажба | `sale` | Products on sale first, then Featured ones (the basic engine lists newest first) |
+| Разпродажба | `sale` | See *The Sale sort* below |
 | Препоръчан | `featured` | Products marked Featured first |
 | Дата | `id` | Date added (product ID): ascending = oldest first, descending = newest first |
 | Име | `name` | Product name |
 | Цена | `price_from` | Lowest price of the product |
 | Ръчно сортиране | `sort_order` | The per-product Sort number |
 
-The card's defaults are **Дата**, **Възходящ** (oldest first), with all six options ticked. When no default sort is saved at all, listings show newest first.
+The card's defaults are **Дата**, **Възходящ** (oldest first), with all six options ticked. A store that never saved the card lists products in that order: oldest first.
 
 ## Business rules
 
@@ -58,7 +58,11 @@ The **Подреди по** dropdown enables only the options ticked under **Д�
 
 ### What the shopper sees
 
-The storefront sort dropdown lists only the ticked options. **Дата**, **Име** and **Цена** appear twice, ascending and descending; Sale, Featured and manual sort appear once. The shopper labels come from the storefront translations, which the theme can change; the defaults are "Подреди по дата", "Подреди по име", "Подреди по цена", "Sale", "Препоръчан" and "По подразбиране" (manual sort). The shopper's choice is kept in the page address, and the search results page has its own relevance-first options instead (see [[storefront-search-new]]).
+The storefront sort dropdown lists only the ticked options. **Дата**, **Име** and **Цена** appear twice, ascending and descending; Sale, Featured and manual sort appear once. The shopper labels come from the storefront translations, which the theme can change; the defaults are "Подреди по дата", "Подреди по име", "Подреди по цена" (each with " - Възходящ" or " - Низходящ" added, in English "Order by date - Ascending" / "- Descending"), "Sale", "Препоръчан" and "По подразбиране" (*Default*, manual sort). The shopper's choice is kept in the page address, and the search results page has its own relevance-first options instead (see [[storefront-search-new]]).
+
+### The Sale sort
+
+On the search-index engine, **Разпродажба** puts first the products with a discount active right now for the shopper's customer group ([[discount]]), then Featured ones. The product's own sale flag plays no part. On the basic database engine the same option lists newest first ([[apps-listing-engine]]).
 
 ### When the Sort number counts
 

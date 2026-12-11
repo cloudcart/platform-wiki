@@ -5,7 +5,7 @@ aliases: ["Customer attributes", "Customer fields", "Customer validation", "Cust
 tags: [entity, customers, attributes, validation]
 plan_gates: ["customers"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -35,7 +35,7 @@ The full per-field schema for the [[customer|Customer]] record — every attribu
 | `banned` | yes / no (stored 0/1) | Disciplinary lock. Banned customers cannot log in OR place orders (`'sf.global.err.customer_banned'` on storefront, `'customer.err.user_banned'` in admin contexts). |
 | `banned_reason` | Free text | REQUIRED when banning — the Ban modal's Confirm button stays disabled until a reason is typed. Cleared automatically on unban. |
 | `date_banned` | Datetime when banned | Set when banned, cleared on unban. |
-| `marketing` | yes / no | Customer-level "accept marketing" consent. When `no`, the customer is excluded from marketing campaigns even if active. (Distinct from per-channel Subscriber consent — see [[customer-entity-relationships]].) |
+| `marketing` | yes / no | Customer-level "accept marketing" consent. When `no`, the customer is excluded from marketing campaigns even if active. (Distinct from per-channel Subscriber consent — see [[customer-entity-relationships]].) **Default for a new record** (storefront registration, a guest record created at checkout, **+ Add customer**): `no` when the GDPR app is on with a marketing policy set (accepting the policy turns it on), `yes` otherwise. At checkout with the GDPR app off, the ticked marketing box sets `yes` and `hide_marketing` sets `no` ([[checkout-page-customisation]]). Records made by [[apps-fast-order]] always start at `no`. |
 | `newsletter` | yes / no | Legacy newsletter-opt-in flag — many places still write to it from form posts where `newsletter_subscribe` is present. Newer marketing model uses [[subscriber|Subscriber]] / SubscriberChannel records instead. |
 | `email_confirmed` | yes / no | Whether the customer has verified their email via the confirmation link. When `no`, depending on `unconfirmed_accounts_restrict` (`none` / `checkout`), login or checkout may be restricted. See [[customer-entity-auth]]. |
 | `email_confirm_code` | Token | One-time confirmation code emailed after registration. |
@@ -66,7 +66,7 @@ At create / edit the platform enforces:
 - `password` min **3** / max **20** chars — error keys `customer.err.password_min_chars_3` / `customer.err.password_max_chars_20`.
 - `password_old` required when changing password on the storefront (but NOT in admin) — errors *"Empty old password"* / *"Invalid old password"* / `customer.err.invalid_old_password`.
 - `password_repeat` must match `password` when both are supplied — error `customer.err.passwords_mismatch`.
-- `email` is validated for **format** AND **uniqueness** within scope — error `customer.err.email_taken` when the same email already belongs to another registered customer; `customer.err.email_required` when empty.
+- `email` is validated for **format** AND **uniqueness**. The admin panel and JSON-API v2 refuse an email that any customer record already has, registered or guest (admin: *"Customer email already exists"*); storefront registration refuses one held by a registered customer (`sf.widget.global.email_taken`) and turns a guest record with that email into the account ([[customer-entity-lifecycle]]). `customer.err.email_required` when empty.
 - `group_id` must be a valid existing group — errors `customer_group.err.choose` / `customer_group.err.no_longer_exists`.
 - Phone numbers are checked against libphonenumber format.
 

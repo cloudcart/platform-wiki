@@ -4,7 +4,7 @@ nav_path: "Entity → Cart → Data model"
 aliases: ["Cart data model", "Cart attributes", "Cart token", "Cart line items", "Cart step", "ccchc cookie", "Cart fingerprint", "Cart device", "Структура на количка"]
 tags: [entity, orders, cart, checkout, core]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -30,7 +30,7 @@ The cart can belong to a registered [[customer|Customer]] (`customer_id` / `user
 
 | Attribute | What it stores | Notes |
 |-----------|----------------|-------|
-| **Cart token** | Anonymous identifier | The session token that ties a guest cart to its browser session. Persists across page loads via cookie. |
+| **Cart token** | Anonymous identifier | The random key that ties a guest cart to its browser session. It is kept in the store session on the server, not in a cookie of its own, so it lasts as long as the visitor's store session. |
 | **Customer association** (`customer_id` / `user_id`) | Optional FK → [[customer]] | NULL for guest carts; set when the customer is logged in. A logged-out cart that the customer then logs into can be merged — see [[cart-entity-merge]]. |
 | **Customer email** | Email captured at checkout | Optional — captured when the customer enters their email on the checkout email step (even before they finish). Used for abandoned-cart recovery on identifiable email subscribers — see [[cart-entity-recovery]]. |
 | **Line items** | One row per product/variant | Each line carries the variant ID, quantity, price snapshot, options, and any per-line discount. Stock is NOT decremented while items sit in cart — only on order placement (see [[cart-entity-stock-pricing]]). |

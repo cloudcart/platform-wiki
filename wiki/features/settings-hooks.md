@@ -7,7 +7,7 @@ aliases: ["Webhooks", "Hooks", "HTTP callbacks", "Event hooks", "Уебхуко�
 tags: [settings, webhooks, integrations, events, developer]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 8
 ---
 
@@ -58,7 +58,7 @@ Table-level controls only — field-level detail (modal layout, validation, endp
 
 Cross-cutting rules; each aspect page holds the full detail.
 
-- **20 events, not 21.** `order.deleted` is disabled. Merchants who delete orders cannot subscribe to a webhook for it. See [[settings-hooks-events]].
+- **20 events, not 21.** `order.deleted` is not offered: orders are archived, not deleted. See [[settings-hooks-events]].
 - **First attempt is sync for single-webhook setups.** A slow receiver makes the merchant's save spinner hang up to 5 seconds. For 2+ active webhooks on `order.created` / `order.updated`, the first attempt is deferred 60 s on the `order-events8` queue. See [[settings-hooks-delivery]].
 - **Retries are linear, not exponential.** 5 retries over 20 minutes with growing 60-second-multiple delays (`(retries + 1) × 60` seconds). On the 6th failed attempt, the webhook is **auto-disabled** and the merchant gets an email — see [[settings-hooks-retry]] "Final give-up". Each retry re-evaluates the auto-disable rules — a transient 503 turning into a 404 mid-retry stops the pipeline immediately.
 - **Auto-disable on permanent HTTP codes** (`400, 401, 403, 404, 405, 406, 410, 411`) and on `Could not resolve host` DNS errors. Re-enable is manual; the alert mute resets on re-enable. See [[settings-hooks-auto-disable]].

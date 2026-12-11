@@ -5,7 +5,7 @@ aliases: ["Inventory debugging playbook", "Stock changed and we didn't change it
 tags: [catalog, inventory, stock, support, debugging, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-11-18
 source_count: 5
 ---
 
@@ -72,7 +72,7 @@ If Step 2 reveals an *"Edit from order #N"* entry, open the order at `/admin/ord
 
 Read the merchant's [[settings-cart]] `order_status_for_quantity_decrease` value (Settings → Cart → "I want to decrease product quantity when the status is"):
 
-- **`paid`** (default) — stock decrements only when an order reaches `paid + fulfilled`. Pending orders do NOT touch stock. If the complaint is *"the order was placed yesterday but stock didn't drop"*, this is the answer.
+- **`paid`** — stock decrements as soon as the order reaches paid, authorized or completed, fulfilled or not ([[inventory-decrement-timing]]). Pending orders do NOT touch stock. New stores are seeded with **`pending`**. If the complaint is *"the order was placed yesterday but stock didn't drop"*, this is the answer.
 - **`pending`** — stock decrements at submission. Cancelling a pending order automatically restocks.
 
 A common misunderstanding: the merchant assumes stock dropped at order placement when the setting is `paid`. The Change log shows the actual timing. See [[inventory-decrement-timing]] for the full matrix.

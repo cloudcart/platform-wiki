@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Subscribers → Subscribe Forms → Templates"
+nav_path: "Marketing → Campaigns → Popup forms → Templates"
 route_name: ""
 route_path: ""
 aliases: ["Subscribe form templates", "Form template picker", "Slide-In template", "Bar template", "Panel template", "Sidebar template", "Fullscreen template", "Pop-up image size", "Subscribe form image", "Clickable pop-up image", "Шаблони за форма", "Размер на изображението"]
 tags: [marketing, subscribers, forms, templates, popup, layout, storefront]
 plan_gates: ["subscriber_forms"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 

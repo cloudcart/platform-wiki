@@ -8,7 +8,7 @@ aliases: ["Segments API", "JSON-API v2 segments", "API сегменти", "/segm
 tags: [api, json-api-v2, marketing]
 plan_gates: ["segments"]
 created: 2026-05-26
-updated: 2026-06-05
+updated: 2026-12-11
 source_count: 3
 ---
 # Segments (JSON-API v2)
@@ -83,7 +83,7 @@ This is a read-only resource — `GET` requests do not write. No webhooks fire, 
 
 Operational context that affects what `GET` returns:
 
-- **Membership lag on Automated segments** — the full-population sweep runs every **300 seconds (5 minutes)**. Individual subscriber events re-evaluate active Automated segments for that one subscriber within seconds (near-live), but bulk-population changes can take up to 5 minutes to settle. One-time (`regular`) segments do NOT participate in the sweep — they're frozen until the merchant clicks Generate in [[marketing-segments]].
+- **Membership lag on Automated segments** — the full-population sweep runs every **300 seconds (5 minutes)**. Individual subscriber events re-evaluate active Automated segments for that one subscriber within seconds (near-live), but bulk-population changes can take up to 5 minutes to settle. One-time (`regular`) segments do NOT participate in the sweep — they're frozen until the segment is saved again in [[marketing-segments]].
 - **Auto-disable mid-rebuild** — if a segment references an uninstalled-app's condition (or a deleted custom field, etc.), the rebuild job auto-disables it (`active = no`). The API surfaces only `active = no`, not the reason (`inactive_errors` is hidden); the merchant must open [[marketing-segments]] to see why.
 - **Import-induced delay** — while a CSV subscriber import is in flight, the evaluator delays itself by 300 seconds and restarts, so `subscribers_count` appears "stale" until the import finishes (intentional, to avoid churning segments mid-bulk-insert).
 - **Plan-cap interaction (silent)** — when the store hits the `subscribers` plan-feature cap, evaluation silently filters subscribers below `subscribers.max_id` (chronological; see [[marketing-subscribers]]). The API returns the post-cap membership only.

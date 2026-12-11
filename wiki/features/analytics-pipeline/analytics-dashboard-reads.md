@@ -7,7 +7,7 @@ aliases: ["Analytics dashboard reads", "Dashboard API", "Per-box formatter", "An
 tags: [analytics, pipeline, dashboard, api]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-11
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -42,7 +42,7 @@ The Settings panel is a right-sliding modal (gear icon) controlling global state
 
 | Setting | What it controls | Default / notes |
 |---|---|---|
-| **Section 1 — Order statuses included** | Multi-tag select of order statuses. Applied **at query time** by every revenue-style box; changing it instantly changes those boxes on next refresh. | **Paid, Completed, Pending, Authorized payment, Fulfilled.** Does NOT affect visit / cart event boxes or industry-comparison badges (see Business rules). |
+| **Section 1 — Order statuses included** | Multi-tag select of order statuses. Applied **at query time** by most revenue-style boxes; changing it changes those boxes on next refresh. The by-sales product, category, brand and bundle boxes and Product discounts count a fixed set instead ([[analytics-overview-settings]]). | **Paid, Completed, Pending, Authorized payment, Fulfilled.** Does NOT affect visit / cart event boxes or industry-comparison badges (see Business rules). |
 | **Section 2 — Primary industry** | Single-select industry dropdown (e.g. Fashion, Electronics). Drives the industry-compare badge on `hasIndustryCompare` boxes. | Recompute lag **up to 1 week** (helper text: *"If the main industry changes, the data will be updated at the beginning of each week."*). Mirrored on [[settings-general]] (`site.main_industry`) — editing it here updates that field too. |
 | **Section 3 — Show devices toggle** | ON: every box with a device split (mobile vs desktop badges, per-row tooltips, cart/funnel custom rows) shows it. OFF: those visuals are suppressed dashboard-wide. | Default **ON**. |
 | **Section 4 — Show boxes sort toggle** | Reveals a drag-and-drop tree of every box; each row has a title, visibility toggle, and drag handle. Order stored in `analyticsSettings.defaultBoxesSorting`, persisted on Save. | Drag constraints — see Business rules. |
@@ -51,7 +51,7 @@ The Settings panel is a right-sliding modal (gear icon) controlling global state
 | **Cancel** | Reverts edits to the last-saved snapshot (`analyticsSettingsOriginal`). No request sent. | — |
 | **Reset to default** | `DELETE /admin/api/analytics/settings`. Restores statuses, industry, show-devices, and box sort/visibility to defaults. | Requires `reports.analytics_settings`. |
 
-Dashboard alert above Section 1: "Data is visualized according to the default statuses in Settings and cannot be changed → Paid, Completed, Pending, Authorized payment, Fulfilled" (BG: "Данните се визуализират според статусите по подразбиране в Настройки и не могат да бъдат променени → Платена, Изпълнена, Изчакваща, Оторизирано плащане, Изпратена").
+The statuses are editable and apply to the dashboard. The alert is set on the Details pages of five boxes — Brands by sales, Categories by sales, Products by units sold, Product discounts and Order discounts (Order discounts follows the statuses nonetheless, see [[analytics-top-order-discounts]]): "Data is visualized according to the default statuses in Settings and cannot be changed → Paid, Completed, Pending, Authorized payment, Fulfilled" (BG: "Данните се визуализират според статусите по подразбиране в Настройки и не могат да бъдат променени → Платена, Изпълнена, Изчакваща, Оторизирано плащане, Изпратена").
 
 ## Business rules
 
@@ -60,23 +60,21 @@ Dashboard alert above Section 1: "Data is visualized according to the default st
 - **"Order statuses included" scope**: affects revenue-style boxes (Total Sales, Customer Value, Sales by Location, Sales by Traffic Source). It does NOT affect visit / cart event boxes (Total Visits, Abandoned Carts/Checkouts, Visits by Traffic Source) — those are driven by storefront events, not orders.
 - The **industry-comparison badge** uses a HARDCODED status set (Paid + Completed + Pending+not_fulfilled + Authorized + Fulfilled), regardless of what the merchant picks in Section 1. Narrowing the Section 1 selection can put the merchant's number "below industry" without any real deterioration — see [[analytics-known-gaps]] for the comparison-asymmetry detail.
 - **Box-sort constraints**: boxes reorder only within the same `type` group (`chart`, `table`, `bar`, `funnel`) — a chart box cannot move into the table section. Child boxes can ONLY live as children, never top-level; first-level cards with children render a `<select>` dropdown in their title to pick which child renders in the slot.
-- **No cache layer** sits between the API and storage — every request reads the pre-aggregated data directly. That pre-rolled-up data IS the cache (see [[analytics-aggregation]]).
 
 ## The per-box formatter
 
-Each request resolves to a per-box formatter. It parses the date range; auto-picks the time-bucket group when `group=auto` (short ranges → `hourly`, day-week → `daily`, longer → `weekly` / `monthly` / `yearly`); reads the pre-aggregated data filtered by store + date range + the "Order statuses included" setting; and returns the JSON the chart consumes.
+Each request resolves to a per-box formatter. It parses the date range; auto-picks the time-bucket group when `group=auto` (the ladder on [[analytics-details-grouping-dates]]); reads the pre-aggregated data filtered by store + date range + the "Order statuses included" setting; and returns the JSON the chart consumes.
 
 ## Refresh latency reference (the merchant question)
 
-Verified numbers, grouped by the two lanes (fast = [[analytics-event-processing]], slow = hourly [[analytics-aggregation]]):
+Two lanes: fast ([[analytics-event-processing]]) and hourly ([[analytics-aggregation]]).
 
 **~1–2 minutes** (order-driven, fast lane):
 
 - **Total Sales**, **Total Orders** (full count consistent within ~1 hour), **Total Customers / New / Returning**, **Top Categories / Top Brands by Sales**, **Orders by Social Source**.
-- **Top Products by Sales** — line-level in ~1–2 min; per-bucket aggregates up to 1 hour.
 - Sale side of split boxes: **Sales by Traffic Source**, **Orders by Country**, **Landing Pages by Sales / by Traffic**.
 
-**Up to 1 hour** (hourly rollup; the in-flight hour is NOT included until it closes):
+**Up to 1 hour after the clock hour closes** (hourly rollup per store; the in-flight hour is not included, so a visit early in an hour can take up to about 2 hours to show):
 
 - **Total Visits**, **Cart Conversion Rate / Conversion Funnel**, **Abandoned Carts / Abandoned Checkouts**, **Top Products by Traffic**, **Top Categories / Top Brands by Traffic**, **Sessions by Device**, **Sessions by Country**, plus the sessions/traffic side of the split boxes above.
 
@@ -86,18 +84,16 @@ Verified numbers, grouped by the two lanes (fast = [[analytics-event-processing]
 
 ## 504 timeout — broad date ranges
 
-If a date range is so broad that the query times out, the API returns **HTTP 504** with: *"We cannot generate statistics for the selected period, please reduce it."* (EN) / *"Не може да генерираме статистика за избрания период, моля намалете го."* (BG). Only the affected box shows the error; neighbours are unaffected since each loads independently.
+If a date range is so broad that the query times out, the API returns **HTTP 504** with: *"We cannot generate statistics for the selected period, please reduce it."* (EN) / *"Не може да генерираме статистика за избрания период, моля намалете го."* (BG). Only that box shows the error.
 
-The 504 threshold is the upstream load-balancer's timeout (NOT an analytics-specific config) — typically 60 seconds in production. See [[analytics-known-gaps]] for the hot spots (Top Products by Sales, Landing Pages by Sales on multi-year ranges).
+See [[analytics-known-gaps]] for the hot spots (Top Products by Sales, Landing Pages by Sales on multi-year ranges).
 
 ## Related
 
 - [[analytics-pipeline]] — hub.
 - [[analytics]] — the dashboard the read API powers.
-- [[analytics-event-processing]] — fast lane (~1–2 min boxes).
-- [[analytics-aggregation]] — slow lane ("up to 1 hour" boxes).
 - [[analytics-known-gaps]] — currency model, 504 hot spots, retention, comparison asymmetry.
-- [[settings-cart]] — the analytics-statuses setting; same field as the panel's Section 1.
+- [[analytics-overview-settings]] — the statuses setting of the panel.
 - [[settings-general]] — `site.main_industry`; mirrored in the panel.
 - [[reports-customers]] — legacy Smarty reports, separate stack.
 

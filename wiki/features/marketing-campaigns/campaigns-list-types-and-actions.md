@@ -7,7 +7,7 @@ aliases: ["Regular vs Automated campaign", "Campaign action types", "Campaign st
 tags: [marketing, campaigns, types, actions, automation]
 plan_gates: ["campaigns"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -62,18 +62,11 @@ From the action options translation list:
 | `set_tags` | Set tags and continue campaign | Tag the customer, continue to next step |
 | `remove_from_campaign` | Remove from campaign | Exit the customer from the funnel |
 | `remove_from_campaign_and_set_tags` | Set tags and remove from campaign | Tag + exit |
-| `set_customer_group` | (Set Customer Group) | Change the customer's group |
+| `set_customer_group` | Set customer group | Move the customer accounts linked to the subscriber into a [[customer-group]] |
 
 ### Completion conditions per step
 
-Each delivery action can have an associated **completion condition** that delays the next step until met (e.g., *"After: 2 days"* / *"To: 7 days"*), or branches on:
-
-- `Link was clicked`
-- `Link not clicked`
-- `Message has been read`
-- `Message has not read`
-
-See [[campaigns-edit-step-3-conditions]] for the full per-step condition editor.
+In an Automated campaign a **condition block** can follow a delivery step and branch on what the subscriber did with that message. The editor offers **Link was clicked** and **Email was opened**, each with an IF branch (condition met) and an ELSE branch (deadline passed without it). See [[campaigns-edit-step-3-conditions]] for the condition editor.
 
 ## Business rules
 

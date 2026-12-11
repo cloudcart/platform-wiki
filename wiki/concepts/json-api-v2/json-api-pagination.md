@@ -4,7 +4,7 @@ nav_path: "Concept → JSON-API v2 → Pagination"
 aliases: ["JSON-API v2 pagination", "page[number]", "page[size]", "JSON-API page meta", "JSON-API page links"]
 tags: [api, json-api, pagination, integration, concepts]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -96,7 +96,7 @@ Because pagination is always applied, exporting a resource means iterating pages
 2. Request pages `2.. last-page` in sequence (or in parallel, respecting the per-plan rate limit on [[platform-rate-limits]]).
 3. Concatenate the `data` arrays client-side.
 
-For very large collections (hundreds of thousands of records), the page-based scheme has a known weakness: records added or removed mid-export shift subsequent pages. Integrators that need consistency should either (a) export during a low-traffic window, (b) sort by a stable monotonic field like `id ASC` and dedupe client-side, or (c) use the admin GraphQL endpoint where bulk operations exist (see [[json-api-v2]] for the contrast table).
+For very large collections (hundreds of thousands of records), the page-based scheme has a known weakness: records added or removed mid-export shift subsequent pages. Integrators that need consistency should either (a) export during a low-traffic window, or (b) sort by a stable monotonic field like `id ASC` and dedupe client-side. The admin GraphQL bulk operations are bulk changes; neither API has a bulk read or export of products ([[json-api-atomic-operations]]).
 
 ### Pagination interaction with `filter[]`, `sort`, `include`, sparse fieldsets
 

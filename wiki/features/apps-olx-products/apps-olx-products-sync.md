@@ -7,7 +7,7 @@ aliases: ["OLX sync", "OLX stock sync", "OLX status sync", "OLX price sync", "OL
 tags: [apps, olx, marketplace, products, sync]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 # OLX → Products — sync & advert lifecycle
@@ -26,8 +26,8 @@ The Products tab (`/admin/apps/olx/products`) exposes the **Sync prices** bulk a
 
 - Trigger **Sync prices** (bulk) to push current CloudCart prices to the linked OLX adverts.
 - Use the per-row **Sync** action to re-format and push a single product's full advert payload to OLX.
-- Toggle an advert's Active / Pending status from the **Status** column.
-- Re-publish / re-sync an expired advert manually.
+- Switch an advert on or off on OLX with **Activate the ad on OLX** / **Deactivate the ad on OLX**.
+- Push the current product data with **Update product info on OLX** (the per-row Sync).
 
 ## Settings & fields
 
@@ -61,13 +61,13 @@ There is no listener for price-only changes. Price updates require either: (a) t
 
 The per-row Sync action fetches the advert from OLX, reads OLX's current `category_id`, then re-formats the CloudCart product against THAT category (overriding CloudCart's mapping). This handles the case where the merchant changed the advert's category manually on OLX. If the categories differ, CloudCart updates the local Advert record's category to match OLX.
 
-### Adverts have a finite lifetime
+### Adverts have a finite lifetime, set by OLX
 
-OLX adverts expire (typically after 30 days). After expiry the **Status** field updates to Expired and the merchant can re-publish from the Products tab.
+Each advert's expiry date comes from OLX and is shown in the **Valid until** column; CloudCart does not set its length. An expired advert shows the OLX status **Outdated**.
 
-### Re-publishing an expired advert is manual
+### Bringing an expired advert back
 
-There is **no** scheduled job that re-publishes adverts before their OLX expiry date. When an advert expires the merchant must refresh / re-sync from the Products tab manually — and neither the per-row Sync action nor the **Sync prices** bulk action triggers a full re-publish of an expired advert. Each expired advert must be re-published one by one; there is no "Bulk re-publish all expired" toggle.
+There is no separate Re-publish action and no scheduled job that renews adverts. The per-row **Update product info on OLX** (Sync) and the bulk **Sync prices** push data to the existing advert but do not change its OLX status; when the status is not Active, History records *"OLX accepted the advert but is not showing it (status)…"*. The status switch sends OLX's own **activate** command for that advert; whether OLX accepts it for an Outdated advert is OLX's decision, and otherwise the advert is renewed in the OLX account. Each advert is handled one by one.
 
 ### Failure surfaces in History
 
@@ -89,4 +89,4 @@ Standard apps permission scope.
 
 ## Open questions
 
-- Whether advert expiry length varies by OLX country / paid promotion (BG vs RO) (verify).
+(none)

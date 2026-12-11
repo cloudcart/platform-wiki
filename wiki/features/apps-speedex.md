@@ -7,7 +7,7 @@ aliases: ["Speedex", "Speedex Greece", "Speedex courier"]
 tags: [apps, shipping, courier, greece, omniship]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 # Speedex (Greece)
@@ -16,7 +16,7 @@ source_count: 5
 
 **Speedex** integration — Greek courier alongside [[apps-acscourier]]. Used by Greek merchants for domestic delivery (and Cyprus via the same contract). The integration connects to Speedex's Greek API (`spdxws.gr`).
 
-Unlike most OmniShip couriers (Econt, Speedy, GLS), Speedex does **NOT** quote rates from its API. The merchant configures pricing themselves — either as fixed price tiers, or by mirroring the price of OTHER shipping methods already set up in the store ("based on other delivery method").
+Unlike the carrier-priced OmniShip couriers (Econt, Speedy), Speedex does **NOT** quote rates from its API. The merchant configures pricing themselves — either as fixed price tiers, or by mirroring the price of OTHER shipping methods already set up in the store ("based on other delivery method").
 
 ### Aspect pages
 

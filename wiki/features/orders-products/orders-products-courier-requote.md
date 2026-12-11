@@ -7,7 +7,7 @@ aliases: ["Shipping re-quote after adding a product", "Courier re-quote on order
 tags: [orders, products, shipping, courier, errors, locking]
 plan_gates: []
 created: 2026-11-09
-updated: 2026-11-09
+updated: 2026-11-18
 source_count: 1
 ---
 
@@ -26,7 +26,7 @@ What a product-line change in the admin does to the order's shipping, why such a
 ## What the merchant can do here
 
 - Check the shipping total after a line change on an unlocked, unpaid order: it may have changed.
-- Keep the stored shipping price by locking the order's recalculation from the order page ([[order-pipeline-recalculation]]); a paid order keeps it anyway.
+- Keep the stored shipping price by closing the padlock next to the shipping amount in the order's totals (tooltip **Disallow recalculation of shipping price** / **Забрани преизчисляване на цената за доставка**, see [[orders-details-shipping-price]]); an order whose payment is completed is locked by default.
 - Read a failed save's popup knowing that nothing was saved.
 
 ## Settings & fields
@@ -74,7 +74,8 @@ Stock is taken at once only when the order has already reached the store's stock
 - [[orders-products-edit]] — edits re-quote too.
 - [[orders-products-delete]] — removals re-quote too.
 - [[orders-products-side-effects]] — the rest of the recalculation cascade.
-- [[order-pipeline-recalculation]] — the recalculation lock.
+- [[orders-details-shipping-price]] — the padlock that keeps the shipping price.
+- [[order-pipeline-recalculation]] — what an order edit recomputes.
 - [[orders-list-locking]] — the **Lock orders** setting and lock time.
 - [[apps-sameday]] — Sameday's services and cross-border contract.
 

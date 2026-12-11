@@ -4,7 +4,7 @@ nav_path: "Entity → Order Status"
 aliases: ["Order Status", "Order state", "Order workflow status", "Order lifecycle status", "Status", "Status na poruchka", "Статус на поръчка", "Състояние на поръчка", "Работен статус"]
 tags: [entity, orders, statuses, lifecycle]
 created: 2026-05-21
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -37,7 +37,7 @@ The 11 canonical values, draft sub-state, and pill colours live on [[order-statu
 - [[order-status-entity-relationships]] — independence from [[payment-status]] / [[shipping-status]], action gates per status, what an Order Status drives downstream (history, notifications, stock, discounts, webhooks).
 - [[order-status-entity-custom-statuses]] — merchant-added statuses layered on top, rename behaviour vs underlying code, `order-` slug rule, why customs DON'T trigger negative semantics.
 - [[order-status-entity-side-effects]] — the firing order on every transition, auto-promotion to `completed`, hard gates that block transitions, bulk-operation semantics.
-- [[order-status-entity-api-access]] — JSON-API v2 PATCH semantics, the 6 settable + 5 gateway-only split, webhook payload stability across renames, `order.created` / `order.updated` / `order.deleted` events.
+- [[order-status-entity-api-access]] — JSON-API v2 PATCH semantics, the 6 settable + 5 gateway-only split, webhook payload stability across renames, `order.created` / `order.updated` events.
 - [[order-status-entity-edge-cases]] — negative-status shared rules (revenue exclusion, fulfillment auto-reset, payment auth release), the auto-created return and the reversal lock, `is_draft` meta clearing, stock-reversal skip for deleted products.
 
 ## Where it appears

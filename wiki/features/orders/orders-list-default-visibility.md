@@ -7,7 +7,7 @@ aliases: ["Orders default visibility", "Orders default sort", "Hidden by default
 tags: [orders, list, default-visibility, sort, hidden-orders, support-tickets]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -27,7 +27,7 @@ When the merchant first opens **Orders** with NO filters applied, the list silen
 
 ### See the default view
 
-With no filters applied: the list shows every order EXCEPT those whose status is `cancelled` or `voided`, AND EXCEPT archived orders. The total count surfaced in the list header is the count of *visible* rows — NOT the count of all orders in the system.
+With no filters applied: the list shows every order EXCEPT those whose status is `cancelled` or `voided`, AND EXCEPT archived orders. Draft orders are not hidden: they show in the default list (the **Draft orders** filter narrows to them). The total count surfaced in the list header is the count of *visible* rows — NOT the count of all orders in the system.
 
 ### Reveal the hidden orders
 
@@ -85,9 +85,9 @@ The JSON-API v2 `/orders` endpoint returns ALL orders regardless of status or ar
 
 The default sort sorts by the order ID descending, NOT by `date_added`. This is **almost always** equivalent (IDs increase monotonically with creation time), but a merchant who manually sets a back-dated `date_added` on a draft order created in [[orders-add]] would see the order appear at the top of the list (newest ID) despite its older date. This rarely matters in practice.
 
-### Custom-status orders inherit their parent canonical status's visibility
+### Custom-status orders are not hidden by default
 
-A custom status (defined on [[settings-statuses]]) is associated with a parent canonical status. If the parent is `cancelled` or `voided`, orders in that custom status are silently hidden by default — same as raw `cancelled` / `voided`. See [[orders-list-status-taxonomy]] for the canonical-vs-custom relationship.
+A custom status (defined on [[settings-statuses]]) has no parent built-in status: an order moved to it carries the custom status itself, so the default hiding of built-in statuses does not apply to it. See [[orders-list-status-taxonomy]].
 
 ## Related
 

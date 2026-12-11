@@ -1,11 +1,11 @@
 ---
 type: concept
 nav_path: "Concept → Subscription lifecycle → Cancel & blockers"
-aliases: ["Subscription cancel", "Soft cancel", "Cancel doesn't terminate immediately", "LTA contract block", "Unpaid turnover block", "canActivate free reactivation", "Меко отменяне", "Отказ от абонамент"]
+aliases: ["Subscription cancel", "Soft cancel", "Cancel doesn't terminate immediately", "LTA contract block", "Unfinished plan change block", "canActivate free reactivation", "Меко отменяне", "Отказ от абонамент"]
 tags: [subscriptions, billing, lifecycle, cancel, lta, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,7 +17,7 @@ source_count: 2
 
 The **Cancel** action moves a subscription from Active or Past due into the Canceled state. The single most-misunderstood rule on the entire subscription model is that **Cancel is soft** — it does NOT immediately terminate the merchant's access to the service. The platform keeps treating the subscription as paid until `next_billing_date` passes, then stops including it in active-feature checks.
 
-Cancel is rejected in two specific cases: **LTA contracts** (long-term agreement subscriptions; only the account manager can cancel) and **unpaid plan turnover** (metered usage overage that must be settled first). A complementary rule, **canActivate**, governs the inverse case: when a Canceled subscription still has paid time remaining, clicking Renew skips the charge step and just flips status back to Active for free.
+Cancel is rejected in two specific cases: **LTA contracts** (long-term agreement subscriptions; only the account manager can cancel) and an **unfinished plan change** (an automatic move to a higher plan by turnover that was started and not completed). A complementary rule, **canActivate**, governs the inverse case: when a Canceled subscription still has paid time remaining and no renewal attempt has failed, clicking Renew skips the charge step and just flips status back to Active for free.
 
 ## Scope
 
@@ -26,7 +26,7 @@ Covered:
 - The soft-cancel semantics — status flips immediately, access continues until `next_billing_date`.
 - No proration, no partial refund, no end-of-period grace beyond the already-paid cycle.
 - Cancel never deletes the subscription row — transactions and invoices remain downloadable forever.
-- The two cancel-rejection cases (LTA contract; unpaid plan turnover) and their verbatim error messages.
+- The two cancel-rejection cases (LTA contract; unfinished plan change) and their verbatim error messages.
 - The `canActivate` free-reactivation rule.
 
 Not covered here:
@@ -38,8 +38,8 @@ Not covered here:
 ## Contrasts
 
 - **Soft cancel vs. immediate termination** — Cancel writes a Canceled state and stops FUTURE charges; the CURRENT paid cycle still runs to completion. This is the source of "I cancelled and was still charged" misunderstandings. The actual flow is: "I cancelled, the platform stopped scheduling more charges, the cycle I had already paid for finished out."
-- **Cancel vs. canActivate Renew** — Cancel moves Active / Past due into Canceled. canActivate is the inverse: it lets the merchant flip a Canceled subscription back to Active for free as long as `next_billing_date > now`. The merchant hasn't lost the paid time; they're just un-cancelling.
-- **LTA-blocked cancel vs. turnover-blocked cancel** — LTA-blocked subscriptions have a `lta_contract_id` and their entire lifecycle is owned by the account manager. Turnover-blocked subscriptions are technically cancellable but require settling unpaid metered overage first. The merchant sees a different error message in each case.
+- **Cancel vs. canActivate Renew** — Cancel moves Active / Past due into Canceled. canActivate is the inverse: it lets the merchant flip a Canceled subscription back to Active for free as long as no renewal attempt has failed AND the renewal date is still after today (dates compared in UTC, the calendar the daily renewal job bills by). The merchant hasn't lost the paid time; they're just un-cancelling.
+- **LTA-blocked cancel vs. plan-change-blocked cancel** — LTA-blocked subscriptions have a `lta_contract_id` and their entire lifecycle is owned by the account manager. A plan-change block lasts only until the automatic move to the higher plan is completed. The merchant sees a different error message in each case.
 
 ## Where it applies
 
@@ -64,19 +64,19 @@ When the subscription has an `lta_contract_id`, the backend rejects Cancel with:
 
 LTA-contract subscriptions also have the Action column **empty** in [[subscriptions]] — both Cancel and Renew are managed through the contract's flow. Renewals follow the contract's offer-item flow rather than the standard pipeline.
 
-### Cancel rejection — unpaid plan turnover
+### Cancel rejection — unfinished plan change
 
-When the subscription has unpaid metered overage (variable / turnover-based billing), Cancel is rejected with:
+When an automatic move to a higher plan by turnover was started on the plan subscription and not completed ([[subscription-plan-turnover]]), Cancel is rejected with:
 
-> *"This subscription has unpaid turnover amount. Contact your account manager!"*
+> *"This subscription has an unfinished plan change. Contact your account manager!"*
 
-The merchant must settle the turnover invoice before the subscription can be cancelled. This is distinct from the Renew-time turnover check (see [[subscription-lifecycle-renew]]); both surfaces enforce the rule but produce different downstream actions.
+The move itself charges nothing. Renew completes it (see [[subscription-lifecycle-renew]]); Cancel refuses until then.
 
 ### canActivate — when Renew is a "free reactivation"
 
-If the subscription was Canceled but the merchant still has paid time remaining (`next_billing_date > now`), Renew does NOT make a new charge. Instead it just flips status back to Active for free — the platform's `canActivate` check returns true and skips the charge step.
+If the subscription was Canceled but the merchant still has paid time remaining — no renewal attempt has failed AND the renewal date is still after today (dates compared in UTC, the calendar the daily renewal job bills by) — Renew does NOT make a new charge. Instead it just flips status back to Active for free — the platform's `canActivate` check returns true and skips the charge step.
 
-This handles the "I cancelled by mistake, restore me" use case. The merchant gets back to Active without losing money. Once `next_billing_date` has passed, canActivate returns false and Renew falls back to the normal paid-charge flow — see [[subscription-lifecycle-renew]].
+This handles the "I cancelled by mistake, restore me" use case. The merchant gets back to Active without losing money. A row cancelled after a failed renewal never qualifies. Once the renewal date arrives, canActivate returns false and Renew falls back to the normal paid-charge flow — see [[subscription-lifecycle-renew]].
 
 ### What Cancel does NOT do
 

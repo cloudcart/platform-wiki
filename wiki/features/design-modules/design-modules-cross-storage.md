@@ -7,7 +7,7 @@ aliases: ["Module storage", "Module settings storage", "Module JSON blob", "Per-
 tags: [design, modules, storage, theme]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -84,7 +84,7 @@ Fields not declared in the module type's restrictions are **silently dropped** b
 
 ### Reset deletes the saved row, restores theme defaults
 
-**Reset module** deletes the merchant's row from `front_widget` (or equivalent) — the module falls back to whatever the theme config declares. There is no "undo reset" — the merchant must re-enter their custom values. For modules that share a global Configuration group (rare — typically the `productsRelated` family), reset also re-publishes that shared group with the module class's defaults. (verify)
+**Reset widget** deletes the merchant's row from `front_widget` (or equivalent) — the module falls back to whatever the theme config declares. There is no "undo reset" — the merchant must re-enter their custom values. For modules that share a global Configuration group (rare — typically the `productsRelated` family), reset also re-publishes that shared group with the module class's defaults. (verify)
 
 ### Special-store overlays are read-only from the merchant view
 

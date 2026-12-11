@@ -7,7 +7,7 @@ aliases: ["Sales by Source / Medium", "Sales by Source/Medium", "Sales by Source
 tags: [analytics, ccanalytics, orders, traffic, utm, orders-social-source]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 10
 ---
 # Sales by Source / Medium
@@ -94,7 +94,7 @@ The drill-down identifier is the `source / medium` string for SubDashboard / Sub
 
 ### Order-status filter
 
-Every view (Dashboard, Details, SubDashboard, SubDetails, MoreDetails, **and** ViewMore) honours the merchant's chosen analytics statuses from **Settings → Analytics → Order statuses** — the same set as every other Orders-tab box. ViewMore here keeps the status filter, unlike Landing-pages-by-sales ViewMore which drops it (see [[analytics-landing-pages-by-sales]]).
+Every view (Dashboard, Details, SubDashboard, SubDetails, MoreDetails, **and** ViewMore) honours the merchant's chosen analytics statuses from **Order statuses in the Analytics settings panel** — the same set as every other Orders-tab box. ViewMore here keeps the status filter, unlike Landing-pages-by-sales ViewMore which drops it (see [[analytics-landing-pages-by-sales]]).
 
 ### Amounts exclude shipping
 

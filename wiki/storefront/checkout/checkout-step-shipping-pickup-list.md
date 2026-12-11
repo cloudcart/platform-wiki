@@ -8,7 +8,7 @@ aliases: ["Pickup point list", "Office list at checkout", "Locker list at checko
 tags: [storefront, checkout, shipping, office, locker, pickup-points]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -34,12 +34,18 @@ Inside the pickup-point picker box of [[checkout-step-shipping-pickup]], with or
 
 The office tab (**Доставка до офис на куриер** / *Pickup from an office of the shipping provider*) and the locker tab (**Доставка до автомат на куриер**) each hold the points of **every** active carrier in one list. There is no tab per carrier and no setting that splits the office or locker channel by carrier.
 
-- **Each row** shows the point's name and address, plus the **carrier's logo** (and the distance when the map is on). The carrier's name is not written as text; the chosen value shows the name and address only.
+- **Each row** shows the point's name and address, plus the **carrier's logo** (and the distance when the map is on). The logo is the one uploaded in the carrier's **Name & logo** box, the same image as on the carrier's row at the shipping-method step; without an upload, the carrier's default icon. The map pins use a fixed per-carrier marker, not the uploaded logo. The carrier's name is not written as text; the chosen value shows the name and address only.
 - **Filter chips per carrier** (logo + the carrier's short name, `js-{officeType}s-filter-by-provider`) sit between the `<select>` and the map, only when the map is on and the points come from two or more carriers. No setting moves them, and no theme overrides this template.
-- **Search.** The list loads from `/checkout/offices/0` (offices) or `/checkout/offices/1` (lockers). Typing filters by name, address or the carrier's short name, so typing *econt* narrows the list to Econt's points; from two characters the search also asks the carriers for matches beyond the loaded points.
+- **Search.** The list loads from `/checkout/offices/0` (offices) or `/checkout/offices/1` (lockers). Typing filters by name, address or the carrier's short name, so typing *econt* narrows the list to Econt's points; from two characters the search also asks the carriers for matches beyond the loaded points, and there a city name, a postal code or a country also match. Each word typed must appear in the point's details, so *Sofia 1000* finds points in Sofia with that postal code.
 - **Which carriers.** Only carriers with that channel (office or locker) switched on. When cash on delivery is the only payment method, only carriers that support it; a category's shipping restriction drops the carriers it does not allow; points outside a carrier's **Ships to** zone are dropped ([[shipping-provider-checkout-filters]]).
 
 The chosen option's `id` (e.g. `"econt-1234"`) is submitted as `checkout[shipping][address][office][id]`.
+
+### Picked point → that carrier's services
+
+The point decides the carrier. On the map, picking a point asks **that point's carrier** for its prices to this point and lists its services under the point; a single service is ticked by itself. At the shipping-method step only the carrier that owns the picked point is offered, so a point of one carrier cannot be combined with another carrier's method ([[checkout-step-shipping-method]]). Choosing another carrier means picking one of its points.
+
+When the point's carrier returns no service for this order, a notice appears instead: *"No office delivery method is available for this order. Please try another delivery method or contact us."* / *"Не е намерен наличен метод за доставка до офис за тази поръчка. Моля, опитайте друг метод на доставка или се свържете с нас."* (`widget.checkout.nfy.no_office_method_available`); the locker tab has its own message (`widget.checkout.nfy.no_locker_method_available`, [[shipping-provider-mech-locker-fit]]). There is no city field; the map lists the points nearest to the map's centre, and the search reaches the others. A carrier none of whose points fit the cart or lie in its **Ships to** zone simply has no points in the list.
 
 ### Fit filter
 

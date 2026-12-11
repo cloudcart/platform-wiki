@@ -3,7 +3,7 @@ type: entity
 aliases: ["Smart Collection evaluation", "Collection membership refresh", "Selection cached product list", "Smart Collection status flag", "Pending vs Finished collection", "Преизчисляване на колекция"]
 tags: [catalog, products, collections, smart-grouping, evaluation, entity]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 
@@ -26,7 +26,7 @@ source_count: 1
 
 ### Cached product list — the storefront reads the cache, not the rules
 
-The collection record stores the resolved product IDs in its `products` field. The storefront category-render and the landing page do **NOT** re-evaluate the rules on each request — they read the cached list. The evaluation job updates the cache, then a storefront cache flush propagates the new list to all storefront surfaces (landing page + any module showing the collection). The `products` field is denormalised precisely so page loads stay cheap.
+The collection record stores the resolved product IDs in its `products` field. The storefront category-render and the landing page do **NOT** re-evaluate the rules on each request — they read the cached list. The evaluation job updates the cache, and pages rendered afterwards (landing page and any module showing the collection) use the new list. The `products` field is denormalised precisely so page loads stay cheap.
 
 ### Status flag tells the merchant when the collection is ready
 
@@ -37,6 +37,10 @@ The Status column on [[products-smart-collections]] exposes the `executing` flag
 
 The merchant should not assume a freshly-edited collection is settled until the badge reads Finished — for the discount-linking caveat see [[smart-collection-entity-discount-link]].
 
+### Membership ignores the product's visibility
+
+Evaluation matches the rules against **every** product of the store: inactive, draft, hidden and out-of-window products are members when their data matches, and the **Products** count on [[products-smart-collections]] counts them. The storefront collection page then shows only the members that pass the listing's visibility rules ([[product-visibility]]), so the storefront can list fewer products than the count.
+
 ### What triggers re-evaluation
 
 - **Rule / metadata edit.** The merchant changes any criteria row, adds / removes a row, or edits the name / SEO / image. On save, the collection re-enters Pending until the job completes.
@@ -44,7 +48,7 @@ The merchant should not assume a freshly-edited collection is settled until the 
   - Adding a product whose data matches → added on the next evaluation cycle.
   - Editing a product so it stops matching → removed on the next cycle.
   - Deleting a product → removed.
-- **Discount changes.** A discount created or saved, or switched off by the expiry sweep, and a nightly check for discounts that started or ended by date, re-evaluate **Sale** collections — see [[smart-collection-entity-discount-link]].
+- **Discount changes.** A discount created or saved, or switched off by the expiry sweep, a sync scheduled for 00:05 store time on the discount's start day and the day after its end, and a nightly check re-evaluate **Sale** and **Discounts**-rule collections — see [[smart-collection-entity-discount-link]].
 
 ### Latency at scale
 
@@ -52,14 +56,14 @@ The evaluation job runs on the standard background queue alongside other catalog
 
 ### Debounce on rapid catalog changes
 
-A single product change flushes only the affected collection's landing-page cache, not every collection on the site. For rapid catalog imports (bulk-updates on hundreds of products), the platform **debounces** evaluation by collection — multiple product changes within a short window collapse into a single evaluation run.
+A single product change re-evaluates only the affected collections, not every collection on the site. For rapid catalog imports (bulk-updates on hundreds of products), the platform **debounces** evaluation by collection — multiple product changes within a short window collapse into a single evaluation run.
 
 ### Side effects on save / delete
 
 A save or delete triggers:
 
 - **Search re-index** — products in the collection get search-index updates so storefront search reflects the new grouping.
-- **Storefront cache flush** — the collection landing page and any storefront module showing the collection are flushed (per-collection, not site-wide).
+- **Storefront pages** — pages rendered after the evaluation show the new list; the full-page cache is not cleared, so guests served a full-page copy see it when that copy expires, up to 20 minutes ([[storefront-arch-caching-invalidation]]).
 - **Discount re-evaluation** — if discounts are linked, they are re-evaluated against the new product set. See [[smart-collection-entity-discount-link]].
 
 ## Where it appears

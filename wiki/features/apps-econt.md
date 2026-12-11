@@ -7,7 +7,7 @@ aliases: ["Econt", "Econt Express", "Econt shipping", "Еконт", "Еконт 
 tags: [apps, shipping, courier, bulgaria, omniship]
 plan_gates: [SHIPPING_PAYMENT_SYNC]
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 7
 ---
 # Econt (shipping provider)
@@ -109,7 +109,7 @@ Econt uses "Bill of lading" (товарителница) terminology. **Fulfill 
 - **Settings save** — credentials re-validated against Econt's API.
 - **Address create / update** — pushed to Econt's sender registry.
 - **Waybill generation** — calls Econt's bill-of-lading API; failures surface inline.
-- **COD-back-sync** — when `sync_payments` is enabled (plan-gated by `SHIPPING_PAYMENT_SYNC`), incoming Econt COD payments auto-transition the order to "Paid" via [[orders-sync-cod]].
+- **COD-back-sync** — when `sync_payments` is enabled (plan-gated by `SHIPPING_PAYMENT_SYNC`), Econt-reported COD payments move the order straight to **Completed** ([[orders-sync-cod-status-flip]]).
 
 ### Permission
 

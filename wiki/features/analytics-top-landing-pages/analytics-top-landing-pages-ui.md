@@ -7,7 +7,7 @@ aliases: ["Landing pages by visits UI", "Landing pages dashboard box", "Landing 
 tags: [analytics, ccanalytics, landing-pages, traffic, top-landing-pages]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -112,7 +112,7 @@ ViewMore tooltip (EN): *"{count} view for {date}|{count} views for {date}"*. BG:
 - [[analytics-top-landing-pages-export]] — CSV export modal / 2FA / queue / client cache.
 - [[analytics-landing-pages-by-sales]] — sister box; same page dimension ranked by revenue.
 - [[account-cc2fa]] — 2FA modal used by the export flow.
-- [[settings-import-history]] — where finished export files land.
+- [[settings-files-tabs]] — Settings → Files, where a finished export file is kept.
 - [[analytics]] — parent hub.
 
 ## Open questions

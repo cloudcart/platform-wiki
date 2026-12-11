@@ -7,7 +7,7 @@ aliases: ["SSL errors", "SSL troubleshooting", "Invalid certificate applied", "S
 tags: [settings, ssl, certificate, errors, validation, troubleshooting]
 plan_gates: ["ssl_certificate"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -73,13 +73,13 @@ In the Manage-existing-certificate state, a red banner with *"SSL ERROR: {error}
 
 | Trigger | Exact message |
 |---------|---------------|
-| Pre-renewal HTTP check can't find CloudCart header on apex OR `www.` | *"Header x-powered-by not found for domain X"* |
+| Pre-renewal HTTP check finds CloudCart answering on neither the apex nor `www.` | *"Header x-powered-by not found for domain X"* |
 | Let's Encrypt Manager app subscription has lapsed | *"Renew error: no active subscription"* |
 | ACME transient errors (timeout, rate-limit, verification failure) | Various ACME-protocol error texts — typically transient. The sweep retries daily. |
 
 Fixes:
 
-- *"Header x-powered-by not found for domain X"* → DNS isn't pointing at CloudCart. Fix DNS in [[settings-domains]] and re-attempt the install via [[settings-ssl-automatic-install]] (after waiting for DNS to propagate).
+- *"Header x-powered-by not found for domain X"* → DNS isn't pointing at CloudCart. Fix DNS in [[settings-domains]]; the next daily sweep retries while the certificate is still valid (the Manage state has no re-install action).
 - *"Renew error: no active subscription"* → Re-purchase [[apps-lets-encrypt]]. The next daily sweep will retry.
 - ACME transient errors → Wait one day for the next sweep. If persistent, contact support.
 

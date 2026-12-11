@@ -7,7 +7,7 @@ aliases: ["Campaign enrolment pipeline", "Campaign send pipeline", "Campaign sta
 tags: [marketing, campaigns, queue, statistics, internals]
 plan_gates: ["campaigns"]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,7 +17,7 @@ source_count: 2
 
 ## Purpose
 
-This aspect documents the queue-driven enrolment and send pipeline that runs once a campaign is launched, the batching parameters that control ramp-up speed, and the separate statistics store that backs the log + statistics surfaces. Useful for support agents diagnosing *"my campaign launched 30 minutes ago but no messages went out yet"* or *"the orders column on the list page is stale"*.
+This aspect documents the queue-driven enrolment and send pipeline that runs once a campaign is launched, the batching parameters that control ramp-up speed, and the separate statistics store that backs the log + statistics surfaces.
 
 ## Where to find it
 
@@ -29,11 +29,11 @@ This logic is invisible to the merchant directly. The merchant sees its effects 
 
 ## What the merchant can do here
 
-Nothing directly — the merchant configures the campaign and clicks Start; the rest is platform-internal. All campaign jobs are hidden from the store's queue view (*„Задачи на опашка“*), so the merchant can NOT watch campaign progress there.
+Nothing directly — the merchant configures the campaign and clicks Start; the rest is platform-internal. All of a campaign's own jobs are hidden from the store's queue view (only a recurring, campaign-independent job that hands due messages to the sending queues shows there) (*„Задачи на опашка“*), so the merchant can NOT watch campaign progress there.
 
 ## Settings & fields
 
-This aspect has no merchant-configurable settings. The list of pipeline stages and the statistics-store roles are documented below for reference.
+No merchant-configurable settings.
 
 ## Business rules
 
@@ -65,13 +65,13 @@ Backend execution is queue-driven:
 
 1. **Enrolment jobs** add subscribers to the campaign (build its subscriber-enrolment list).
 2. **Execution jobs** process steps (advance subscribers through the action graph).
-3. **Per-channel message-send jobs** deliver (one job per channel per batch).
+3. **Message-send jobs** deliver, one per recipient, with variables already filled.
 
 Aggregated stats are written by the hourly statistics job; per-channel reputation by a reputation job. The list-page `reached` / `orders` / `turnover` columns therefore reflect the **last completed aggregation run**, not live state.
 
 ### Insert batch size for enrolment
 
-On launch the trigger segment is refreshed first; execution then starts at the start time. When a Regular or Automated campaign launches with **Execute campaign for existing subscribers in segment** ON, the platform builds the enrolment list and adds subscribers in batches of **500 per insert**. Subsequent action-processing then chunks subscribers into batches of **50 per execute-parts queue job**. For a 10 000-subscriber segment this means 20 inserts followed by 200 execute-parts jobs — the campaign appears to "ramp up" rather than fire all messages at once.
+At the start moment (right away, or at the scheduled start time) the trigger segment is refreshed first, and execution follows when that refresh finishes; nothing is refreshed, enrolled or sent before the start time. When a Regular campaign launches (always), or an Automated one with **Execute campaign for existing subscribers in segment** ON (the switch exists only on Automated campaigns), the platform builds the enrolment list and adds subscribers in batches of **500 per insert**. Subsequent action-processing then chunks subscribers into batches of **50 per execute-parts queue job**. For a 10 000-subscriber segment this means 20 inserts followed by 200 execute-parts jobs — the campaign appears to "ramp up" rather than fire all messages at once. Every eligible member is enrolled: no random pick, ranking or partial selection is applied, and no particular sending order is set. A launch never goes to part of the audience for lack of credits — a short allowance stops the save instead ([[campaigns-edit-validation-rules]]). Sending speed depends on the background workers and the channel provider; no fixed rate is set.
 
 ### The statistics store backing logs + statistics
 
@@ -96,12 +96,13 @@ A Regular campaign auto-archives on completion (sets `progress = completed` AND 
 A campaign can sit at *"Executing"* while nothing goes out because:
 
 - the channel is off, not configured, suspended, or at its plan cap;
-- the trigger segment is inactive;
 - the campaign was archived and restored (unarchive does not re-create the dropped per-subscriber jobs — see [[campaigns-archive-unarchive-restore]]);
 - the store is in maintenance or its plan expired;
 - the Email channel's provider key is rejected — see [[email-channel-reconnect]];
 - or it is a genuine ramp-up on a large segment (see the batch sizes above).
 
+
+An **inactive trigger segment** is different: the campaign's execution is dropped before it is marked Executing, so the campaign keeps its earlier progress and sends nothing; the campaign screen lists the segment's reasons among its warnings.
 ### Order attribution via the `cc_campaign_id` order tag
 
 Orders are linked to campaigns by a `cc_campaign_id` tag stored against the order. The list-row order-statistic lookup reads this tag to compute the `orders` and `turnover` columns. The campaign ID stamped onto the order is the **last-touch** value from the customer's session at order-place time — see [[marketing-campaigns-statistics-full]] for the full attribution mechanic.

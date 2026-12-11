@@ -4,7 +4,7 @@ nav_path: "Entity → File / Asset → Storage model"
 aliases: ["File storage model", "S3 vs legacy storage", "Chunked upload", "Multipart upload", "Public file storage", "File folder auto-decision", "Складиране на файлове", "Публични файлове"]
 tags: [entity, settings, media, storage, files, s3, cdn, security]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-11-18
 source_count: 0
 ---
 
@@ -62,7 +62,7 @@ Merchants who must store genuinely confidential files (signed contracts, ID scan
 
 ### System-managed files are hidden from the merchant
 
-The platform generates internal files (thumbnails, exports, etc.) that don't appear in the merchant's file-manager view. The merchant only ever sees their own uploads plus customer uploads.
+The platform generates internal files (thumbnails) that don't appear in the merchant's file-manager view. Large exports prepared in the background are saved as ordinary files and do appear there, next to the merchant's own uploads and customer uploads.
 
 ## Related
 

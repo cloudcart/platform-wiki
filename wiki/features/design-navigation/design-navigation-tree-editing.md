@@ -7,7 +7,7 @@ aliases: ["Navigation tree editing", "Menu drag and drop", "Menu reorder", "Menu
 tags: [design, navigation, menus]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 # Navigation — tree editing
@@ -73,7 +73,7 @@ When a reorder lands, the server re-numbers all siblings under the target parent
 
 ### Each save invalidates the storefront menu cache
 
-Every reorder / delete regenerates the merchant's site cache key, so the storefront rebuilds its cached menu HTML within seconds — there is no manual cache-clear button. The full cache mechanics are on [[design-navigation-side-effects]].
+Every reorder / delete regenerates the merchant's site cache key, so every page rendered afterwards shows the new menu; guests served a full-page copy see it when that copy expires, up to 20 minutes. There is no manual cache-clear button. The full cache mechanics are on [[design-navigation-side-effects]].
 
 ## Related
 

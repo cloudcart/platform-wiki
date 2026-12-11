@@ -8,16 +8,16 @@ aliases: ["Variants API", "JSON-API v2 variants", "API варианти", "/vari
 tags: [api, json-api-v2, products]
 plan_gates: []
 created: 2026-05-26
-updated: 2026-06-05
+updated: 2026-12-11
 source_count: 3
 ---
 # Variants (JSON-API v2)
 
 ## Purpose
 
-A `variants` resource is one purchasable SKU row under a [[api-products|product]] — one combination of up to three [[api-variant-parameters|variant parameters]] (e.g., Size = M × Color = Red) carrying its own price, stock quantity, SKU, barcode, weight, optional shipping modifier, and (with the Grocery Store app) per-unit metadata. A product with no parameters still has one "phantom" default variant holding its price + stock — that row has all `vN_id` NULL and can never carry per-variant images.
+A `variants` resource is one purchasable SKU row under a [[api-products|product]] — one combination of up to three [[api-variant-parameters|variant parameters]] (e.g., Size = M × Color = Red) carrying its own price, stock quantity, SKU, barcode, weight, and (with the Grocery Store app) per-unit metadata. A product with no parameters still has one "phantom" default variant holding its price + stock — that row has all `vN_id` NULL and can never carry per-variant images.
 
-This is the canonical endpoint for ERP / WMS integrations pushing real-time SKU-level stock and price. Multi-warehouse merchants push per-warehouse stock via [[api-store-quantity]] and treat `variants.quantity` as a single-warehouse total.
+Multi-warehouse merchants push per-warehouse stock via [[api-store-quantity]] and treat `variants.quantity` as a single-warehouse total.
 
 ## Endpoint
 
@@ -28,7 +28,6 @@ This is the canonical endpoint for ERP / WMS integrations pushing real-time SKU-
 - **PATCH** — `PATCH /api/v2/variants/{id}`.
 - **DELETE** — `DELETE /api/v2/variants/{id}`.
 - **Relationship endpoints** — `GET / POST / PATCH / DELETE /api/v2/variants/{id}/relationships/<rel>` for `images`, `product`, `option1`, `option2`, `option3`. The `images` endpoint also enforces the "must have at least one option" guard (see Side effects).
-- No custom action routes; no app-install requirement.
 
 Auth, headers, rate limits: [[json-api-v2]].
 
@@ -38,8 +37,8 @@ Auth, headers, rate limits: [[json-api-v2]].
 |---|---|---|---|---|---|
 | `quantity` | numeric (decimal 20,3) | yes | yes | no | Total stock (single-warehouse). Multi-warehouse stores write [[api-store-quantity]] instead. |
 | `price` | integer | yes | yes | no | Price in **minor units** (stotinki / cents — storefront price × 100). Changing it recomputes the parent's default variant. |
-| `delivery_price` | integer | yes | yes | no | Per-variant shipping modifier, minor units. |
-| `weight` | integer | yes | yes | no | Weight in grams. |
+| `delivery_price` | integer | yes | yes | no | Stored amount, minor units; checkout does not use it. |
+| `weight` | integer | yes | yes | no | Thousandths of the store's weight unit (grams for kg: 220 = 0.22 kg). |
 | `sku` | string | yes | yes | no | Stock-keeping unit (max 191). Natural key for most warehouse / accounting integrations. |
 | `barcode` | string | yes | yes | no | EAN / UPC (max 191). |
 | `minimum` | numeric (decimal 20,3) | yes | yes | no | Per-variant minimum order qty. Default `1.000`. |
@@ -71,6 +70,7 @@ Auth, headers, rate limits: [[json-api-v2]].
 
 - **Filter** — allow-list: `has_images`; plus all raw `products_variants` columns auto-allowed (e.g. `filter[sku]=ABC`, `filter[barcode]=...`, `filter[item_id]=12`).
 - **Sort** — `id`, `quantity`, `price`, `weight` (prefix `-` for descending).
+- **Missing weight** — filters match by equality only: `filter[weight]=0` finds weight 0, not an unset weight; `sort=weight` lists unset and lowest weights first. The [[admin-graphql-api]] has no weight filter.
 - **Include** — `images`, `product`, `option1`, `option2`, `option3`; plus nested `option1.parameter`, `option2.parameter`, `option3.parameter`.
 
 ## Side effects
@@ -82,7 +82,7 @@ No plan-feature gate; variant saves do not affect the parent's plan-slot account
 - **Phantom-variant duplicate guard** — POST with all `vN_id` NULL is rejected if the product already has a NULL-options variant.
 - **Image-attach guard** — attaching images is rejected with 422 when all `vN_id` are NULL: `Images can only be attached to variants that have at least one option (option1, option2 or option3). Use the product `image_id` instead.`
 - **Default-variant recompute** — changing `price` recomputes the product's default variant (lowest-priced, ID-tiebroken) and re-applies product discounts.
-- **Cascade on every save** — re-checks the full variant set, refreshes per-option counts when `v*_id` changes, bumps the parent's timestamp, invalidates caches, re-prices bundles, and re-indexes for storefront search.
+- **Cascade on every save** — re-checks the variant set, bumps the parent's timestamp, re-prices bundles and re-indexes search.
 - **Per-variant change log** — a per-attribute diff is logged with `initiator = "api"` plus the API key's id + name (visible in the merchant's change history).
 - **No dedicated webhook** — variant writes fire no `variant.*` webhook (no such event exists). Subscribe to `product.*` instead (note `product.created` / `product.updated` are gated to admin-UI saves only — see [[api-products]] Side effects).
 
@@ -153,51 +153,7 @@ DELETE is `DELETE /api/v2/variants/{id}` with the auth header (see Endpoint).
 
 ## Example responses
 
-### GET collection success
-
-```json
-{
-  "data": [
-    {
-      "type": "variants",
-      "id": "101",
-      "attributes": {
-        "item_id": 42,
-        "sku": "TSHIRT-M-RED",
-        "barcode": "5012345678900",
-        "price": 1999,
-        "delivery_price": 0,
-        "weight": 220,
-        "quantity": 25,
-        "minimum": 1,
-        "v1": "M", "v2": "Red", "v3": null,
-        "v1_id": 11, "v2_id": 21, "v3_id": null,
-        "unit_name": null, "unit_short_name": null, "unit_value_formatted": null
-      },
-      "relationships": {
-        "product": { "data": { "type": "products", "id": "42" } },
-        "option1": { "data": { "type": "variant-options", "id": "11" } },
-        "option2": { "data": { "type": "variant-options", "id": "21" } }
-      }
-    }
-  ],
-  "meta": { "page": { "current-page": 1, "per-page": 20, "from": 1, "to": 1, "total": 1, "last-page": 1 } }
-}
-```
-
-A successful POST returns `201 Created` with the same shape (one `data` object, `v*` / `v*_id` from the supplied options).
-
-### Common failures (422 / 404)
-
-```
-HTTP 422 — {"errors":[{"status":"422","title":"Unprocessable Entity","detail":"You are trying to save variant with 1 options, but your product requires 2","source":{"pointer":"/data/relationships/product"}}]}
-
-HTTP 422 — {"errors":[{"status":"422","title":"Unprocessable Entity","detail":"Variant option 'Red' does not belongs to variant parameter 'Size'","source":{"pointer":"/data/relationships/option1"}}]}
-
-HTTP 422 — {"errors":[{"status":"422","title":"Unprocessable Entity","detail":"Images can only be attached to variants that have at least one option (option1, option2 or option3). Use the product `image_id` instead.","source":{"pointer":"/data/relationships/images"}}]}
-
-HTTP 404 — {"errors":[{"status":"404","title":"Not Found"}]}
-```
+POST returns `201 Created`; validation failures return 422 (messages under Side effects); an unknown id, 404.
 
 ## Equivalent UI
 

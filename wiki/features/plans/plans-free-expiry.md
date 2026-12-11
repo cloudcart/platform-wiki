@@ -7,7 +7,7 @@ aliases: ["Free plan expiry", "Start Up expiry", "14-Tage-Test expiry", "Free pl
 tags: [plans, pricing, free-plan, expiry, notifications]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -29,7 +29,7 @@ The merchant doesn't *navigate* to the expiry logic — it runs in the backgroun
 
 ## What the merchant can do here
 
-- **Reset the expiry counter** at any point by logging in, deactivating sandbox mode, or picking a paid plan.
+- **Reset the login counter** by logging in, or leave the free-plan watchdog by picking a paid plan.
 - **Pick a paid plan** from [[plans]] to permanently exit the expiry watchdog.
 - **Receive warnings** ahead of expiry to give the merchant a chance to act.
 
@@ -45,7 +45,7 @@ The merchant doesn't configure this — the thresholds are platform-set per coun
 
 | Field | Meaning |
 |-------|---------|
-| **Days elapsed** | How many days since the last admin login (or since sandbox-mode entry, whichever applies). |
+| **Days elapsed** | How many days since the last admin login, or — for the test-environment condition — since the store was created. |
 | **Days remaining** | How many days until the EXPIRED status flips. |
 | **Full limit in days** | The country threshold (30 for BG, 14 for DE). |
 
@@ -76,10 +76,10 @@ Each warning email includes the days elapsed, days remaining, and full limit in 
 
 ### Resetting the counter
 
-The merchant can reset the expiry counter at any point before EXPIRED is set by:
+The merchant can reset the expiry counter, before or after EXPIRED is set, by:
 
 - **Logging into the admin panel** — resets the "days since last admin login" counter.
-- **Deactivating sandbox mode** — resets the "days in sandbox" counter.
+- The "days in the test environment" count is not reset: it runs from the store's creation while the store is still in the test environment. The only way out of the test environment is **Go live**, which needs a paid plan ([[site-entity-lifecycle]]).
 - **Picking a paid plan** via the [[plans-purchase]] flow — exits the free-plan watchdog entirely.
 
 When the counter resets, the `notify_count` also resets, so the merchant gets a fresh first warning the next time they cross one-third of the threshold.
@@ -91,11 +91,11 @@ Once the threshold is reached:
 - The site status flips to **Expired**.
 - The merchant is **forcibly redirected to [[expired-subscription]]** on every admin-panel visit, regardless of which URL they try to open.
 - From [[expired-subscription]] the merchant lands on [[plans]] to pick a paid plan.
-- Logging in does NOT undo the EXPIRED status once it's been set — only purchasing a paid plan exits the EXPIRED state.
+- An admin login re-runs the check at once. When no condition is over its limit any more, the store is set back to **Active** (warnings reset), so a store expired for no login is reactivated by the login itself. A store still in the test environment past the limit stays Expired after a login and leaves it only through a paid plan ([[expired-subscription-free-plan]]).
 
 ### Sandbox mode counts as inactivity
 
-A site in **sandbox mode** (paused / preview mode) counts as inactive for expiry purposes. The 30-day / 14-day clock keeps ticking even though the merchant might be actively iterating on the store. To pause this clock, the merchant must take the site out of sandbox.
+A store still in the **test environment** (sandbox, before Go live) is counted from the day it was created, whether or not the merchant works on it. The clock stops only with **Go live**, which is allowed from a paid plan only ([[site-entity-lifecycle]]); on the free plan the test-environment condition therefore runs its full window unless a paid plan is bought. A newly registered store starts on the free plan in the test environment, so its free period is that window counted from registration: 30 days for a BG-issued store, 14 days for a DE-issued store.
 
 ### Free-plan-only
 

@@ -7,7 +7,7 @@ aliases: ["Navigation item fields", "Menu item fields", "Add menu item", "Edit m
 tags: [design, navigation, menus]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 # Navigation — item fields & validation
@@ -16,7 +16,7 @@ source_count: 1
 
 ## Purpose
 
-This page documents the **Add link** / **Edit link** form (a dialog on the Navigation screen) — the shared fields every menu item carries (label, parent, new-tab switch, icon, snippet text) and the complete validation-message table the form enforces. The per-type picker field (Product autocomplete, Category tree-select, etc.) is on [[design-navigation-item-types]].
+This page documents the **Add link** / **Edit link** form (a dialog on the Navigation screen) — the shared fields every menu item carries (label, parent, new-tab switch, icon, snippet text) and the complete validation-message table the form enforces. The per-type picker field (Product autocomplete, Category search-select, etc.) is on [[design-navigation-item-types]].
 
 ## Where to find it
 
@@ -40,8 +40,9 @@ The dialog's buttons are **Save** and **Cancel** (English labels; the Bulgarian 
 
 - Save an item with no name, or with a name longer than 200 characters.
 - Reuse a name already taken by a sibling under the same parent (*"Name is taken"*).
-- Save an external `url` item with a malformed address, or with a bare path such as `/withdrawal`: the address must start with a scheme (`https://`). For a page of the store, use its link type (for example **Link to a specific store section**) or type the full address.
+- Save an external `url` item with a malformed address, or with a bare path such as `/withdrawal` or `#cookie-settings`: the address must start with a scheme (`https://`). For a page of the store, use its link type (for example **Link to a specific store section**) or type the full address; the cookie-settings link is the store's full address followed by `#cookie-settings` ([[apps-gdpr-cookies-bar-wall]]).
 - Select an icon on a theme that does not advertise icon support — the field is hidden entirely.
+- Change the type of an existing item. **Edit link** keeps the type chosen at creation; to point an item at another kind of target, add a new link of that type and remove the old one (removing an item removes its sub-items too, see [[design-navigation-tree-editing]]).
 
 ## Settings & fields
 
@@ -72,6 +73,14 @@ The dialog's buttons are **Save** and **Cancel** (English labels; the Bulgarian 
 ### Names must be unique within the same parent
 
 Two menu items cannot share the same name if they sit under the same parent (or are both at the top level). The check is per-parent, so the merchant CAN have a "Home" item at the top level and another "Home" inside a different parent group. The error message is *"Name is taken"*. Re-parenting a node re-checks this constraint against its new siblings — see [[design-navigation-tree-editing]].
+
+### Link name is typed, never taken from the target
+
+**Link name** starts empty when adding: picking a category, page or product does not fill it in. The menu then shows the saved name as typed, so renaming the category or page later does not change the menu label; only the address follows the target ([[design-navigation-link-resolution]]). On **Edit link** the form shows the current name and the current target in its picker.
+
+### Icons come from the item, not the category
+
+The icon shown before a menu label is the **Icon** chosen on the item. A category's own icon is not carried into menu items by the built-in themes.
 
 ### New-tab switch is hidden for non-link types
 

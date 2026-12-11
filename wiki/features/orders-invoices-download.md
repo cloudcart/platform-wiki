@@ -7,7 +7,7 @@ aliases: ["Download invoices", "Bulk invoice download", "Invoice PDF bundle", "D
 tags: [orders, invoices, download, pdf, zip, 2fa, async, accounting]
 plan_gates: ["invoices"]
 created: 2026-05-23
-updated: 2026-07-29
+updated: 2026-12-11
 source_count: 7
 ---
 # Invoices bulk download
@@ -16,14 +16,14 @@ source_count: 7
 
 The **bulk PDF download** action on [[orders-invoices]] — packages multiple invoice PDFs into a single ZIP archive. Used by merchants doing periodic accounting (monthly / quarterly / annual filing), tax audits, or handover to an external accountant.
 
-In the redesigned Invoices list this is a **single Download button** in the top-right header (calling the `download_invoices` action). There is **no** "Download all (X)" counter and **no** per-row selection. **Current limitation:** the button forwards the list's filter query, but `download_invoices` reads only the legacy `extra.ids` / `extra.dates` parameters — which the new UI no longer sends — so the bundle currently contains **every invoiced order regardless of the applied filter**; the filter scopes only the on-screen list (see [[invoices-download-scope]]).
+In the redesigned Invoices list this is a **single Download button** in the top-right header (calling the `download_invoices` action). There is **no** "Download all (X)" counter and **no** per-row selection. The bundle contains the invoices the filtered list shows (see [[invoices-download-scope]]).
 
 This page is the **hub** for the bulk-download feature. Each slice is documented in its own aspect page below.
 
 ## Sub-pages (in this cluster)
 
 - [[invoices-download-entry-points]] — the single **Download** button, the shared 2FA verification step, and the three response types (`zip` / `queue` / `error`) the frontend handles.
-- [[invoices-download-scope]] — what goes into the bundle: currently all invoiced orders (the filter is **not** applied to the download); the filter panel + placement-date note; the empty-scope error.
+- [[invoices-download-scope]] — what goes into the bundle: the filtered list; the filter panel + placement-date note; the empty-scope error.
 - [[invoices-download-sync-async]] — the 10-invoice synchronous threshold, the 50-invoice async chunk size, email + alert delivery, bundle retention, and the failure behaviour.
 - [[invoices-download-rendering]] — on-demand fresh PDF rendering, filename pattern, the Bulgarian-locale watermark, credit-note exclusion, the `invoicing = no` short-circuit, and bundle retention.
 - [[invoices-download-permissions-plan]] — the `invoices.download` permission chain and the `invoices` plan access gate.
@@ -31,13 +31,13 @@ This page is the **hub** for the bulk-download feature. Each slice is documented
 ## Where to find it
 
 From [[orders-invoices]]:
-- **Download** — the top-right header button. There is no date-range picker beside it and no per-row selection. It currently bundles **all** invoiced orders — the applied filter narrows the on-screen list but **not** the bundle (see [[invoices-download-scope]]).
+- **Download** — the top-right header button. There is no date-range picker beside it and no per-row selection. It bundles the invoices the applied filter shows (see [[invoices-download-scope]]).
 
 The button opens a 2FA verification step before the download proceeds (when 2FA is active on the admin). See [[invoices-download-entry-points]] for the modal and response handling.
 
 ## What the merchant can do here
 
-- Download the invoiced orders as a single ZIP (**Download**) — note it currently covers **all** invoiced orders regardless of the applied filter. See [[invoices-download-scope]].
+- Download the invoiced orders as a single ZIP (**Download**) — it covers the invoices the applied filter shows. See [[invoices-download-scope]].
 - Receive small bundles instantly in the browser, or large bundles by emailed link — see [[invoices-download-sync-async]].
 
 ### What the merchant CANNOT do here
@@ -56,7 +56,7 @@ The configurable behaviour lives in the aspect pages:
 - **Sync threshold + async chunk size** (10 sync / 50 per async chunk) — see [[invoices-download-sync-async]].
 - **2FA code expiry windows** (60 min email / 2 min TOTP) — see [[invoices-download-entry-points]].
 - **Permission mapping** (`orders` + `invoices.all` + `invoices.download`) — see [[invoices-download-permissions-plan]].
-- **Download scope** (currently all invoiced orders — the filter is not applied to the bundle) — see [[invoices-download-scope]].
+- **Download scope** (the filtered list) — see [[invoices-download-scope]].
 
 ## Business rules
 
@@ -64,7 +64,7 @@ The cluster's load-bearing rules, each detailed in its aspect:
 
 - **PDFs are generated fresh on demand, not stored** — re-downloading reflects the order's current state. See [[invoices-download-rendering]].
 - **Async threshold is 10 invoices** — above it the bundle is chunked at 50 per batch and delivered by email + admin alert. See [[invoices-download-sync-async]].
-- **Scope = all invoiced orders (the filter is not applied)** — the Download button forwards the list's filter query, but the action reads only the legacy `extra.ids` / `extra.dates` parameters the new UI no longer sends, so the bundle covers every invoiced order regardless of the on-screen filter. See [[invoices-download-scope]].
+- **Scope = the filtered list** — the filters applied when Download is clicked are applied to the bundle (since 27 July 2026; before, it covered every invoiced order). See [[invoices-download-scope]].
 - **Empty scope returns a specific error** — *"No targeted orders nor all"*. See [[invoices-download-scope]].
 - **Credit notes are NOT bundled** — only invoice PDFs. See [[invoices-download-rendering]] and [[orders-credit]].
 

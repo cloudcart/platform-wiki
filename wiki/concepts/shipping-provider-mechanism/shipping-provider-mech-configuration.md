@@ -5,7 +5,7 @@ aliases: ["Shipping provider configuration", "Carrier credentials", "Sender addr
 tags: [shipping, couriers, providers, integrations, configuration, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -34,7 +34,7 @@ Not covered:
 
 - Pricing model the carrier uses — see [[shipping-provider-mech-pricing-models]].
 - Cash on delivery setup — see [[shipping-provider-mech-cod]].
-- Per-carrier specifics (Econt's `key_word`, Speedy site IDs, BoxNow API key) — see each carrier's app page.
+- Per-carrier specifics (Econt's `key_word`, Speedy site IDs, BoxNow Partner ID) — see each carrier's app page.
 - Database-row attributes — see [[shipping-provider-attributes]].
 
 ## Contrasts
@@ -50,8 +50,10 @@ Not covered:
 1. **Installing the app** from the [[apps]] catalog (filtered to category 4) or from [[settings-shipping]]'s "Browse shipping integrations" modal — same effect either way.
 2. **Entering API credentials** the carrier provided. The credential shape varies:
    - **Username + Password** — Econt (the merchant's Econt account login), DPD Bulgaria / Speedy v2 (the DPD API username + password, the same as for the old Speedy app — see [[apps-dpdbulgaria-speedy-credentials]]).
-   - **Client ID + Client Secret** — DHL, DPD, GLS.
-   - **API key / API token** — BoxNow, some Romanian carriers.
+   - **Client ID + Client Secret** — DHL, DPD.
+   - **Username + password + client ID** — GLS ([[apps-gls]]).
+   - **Client ID + Client secret + Partner ID** — BoxNow ([[apps-boxnow]]).
+   - **API key / API token** — some Romanian carriers.
 3. **Testing the connection** — most apps validate credentials by calling the carrier's API on save. Invalid credentials return a carrier-specific error inline on the field. (verify — exact validation behaviour per carrier.)
 4. **Configuring the sender address book** — pickup addresses from which the carrier collects packages. The merchant typically has ONE default sender address (their warehouse / office); multi-warehouse merchants can store multiple and pick one per order. The address format is carrier-specific:
    - Econt requires `key_word` (auto-fills firm + city / office / quarter / street from Econt's address registry).

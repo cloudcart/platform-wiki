@@ -5,7 +5,7 @@ aliases: ["Cart to order handoff", "Place order snapshot", "Order creation pipel
 tags: [cart, order, lifecycle, state-machine, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -29,7 +29,7 @@ Not covered here: cart data shape + cart states ([[cart-state-machine]]); order 
 
 - **Cart conversion vs Cart recovery**: Conversion = customer placed an order from their cart (normal flow). Recovery = customer clicked a restore link from an abandoned-cart email, then placed an order — flagged `abandoned = 1` with `restore_source` set. Recovery is a special case of conversion. See [[cart-restore]].
 - **Storefront submit vs Draft commit**: both run the same post-creation pipeline. Storefront submit transitions a real cart → order with `cart_id` populated; draft commit clears the `is_draft` flag on an admin-created order that has no cart (see [[order-state-machine]]).
-- **`order.created` vs `cart.created` webhook**: both fire, but `cart.*` is high-volume — most merchants subscribe only to `order.*` events.
+- **Webhooks**: only the order fires one (`order.created`); there are no cart webhook events ([[settings-hooks-events]]).
 
 ## Where it applies
 
@@ -42,7 +42,7 @@ Not covered here: cart data shape + cart states ([[cart-state-machine]]); order 
 5. **Child rows created** — Order Products (one per cart line: snapshot price + quantity + options + per-line discount), Order Addresses (shipping + billing), Order Payment (initially `initiated`), Order Discounts (one per discount).
 6. **Currency, locale, `unit_system` frozen** from the cart's session values; immutable thereafter.
 7. **Stock decrement** (if `order_status_for_quantity_decrease = pending`) — Variant quantities decremented immediately. If the setting is `paid`, stock decrements later when payment clears. See [[inventory-tracking]].
-8. **Order-created event fires** — fanning out to the confirmation email, per-order analytics, the `order.created` webhook ([[settings-hooks]]), and any app listeners. Guest-to-customer conversion runs at the start of this fan-out if `guest_to_customer` is ON.
+8. **Order-created event fires** — fanning out to the merchant's new-order notification, per-order analytics, the `order.created` webhook ([[settings-hooks]]), and any app listeners. Guest-to-customer conversion runs at the start of this fan-out if `guest_to_customer` is ON.
 9. **Customer redirected** to the payment provider (or the "Thank you / awaiting payment" page for offline methods).
 
 **Draft order does NOT emit `order.created` webhook on initial save.** Admin-created draft orders ([[orders-add]] with `is_draft = 1`) bypass the webhook entirely. It fires only when the merchant clicks **Create order**, which clears the draft flag and runs the normal post-create pipeline. Integrations subscribed to `order.created` see exactly one event per order — at storefront submit (non-draft) or at the draft-commit click. See [[order-state-machine]].

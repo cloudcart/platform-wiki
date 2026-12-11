@@ -1,10 +1,10 @@
 ---
 type: concept
 nav_path: "Concept → JSON-API v2 → Endpoint inventory"
-aliases: ["JSON-API v2 endpoints", "JSON-API v2 resources", "API endpoint inventory", "Read-only resources", "47 resources", "/api/v2 endpoint list", "Custom routes", "order-status helper", "linked-products endpoint"]
+aliases: ["JSON-API v2 endpoints", "JSON-API v2 resources", "API endpoint inventory", "Read-only resources", "47 resources", "/api/v2 endpoint list", "Custom routes", "order-status helper", "linked-products endpoint", "Brand-Model API"]
 tags: [api, json-api, endpoints, resources, integration, concepts]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -20,14 +20,14 @@ JSON-API v2 exposes **47 JSON:API resources + 1 non-JSON:API helper endpoint**. 
 
 ## Scope
 
-- The full 47-resource inventory by domain, plus the 16-read-only summary, custom routes, the `order-status` helper, the `linked-products` not-callable resource, and app-gated resources.
+- The full 47-resource inventory by domain, plus the 16-read-only summary, custom routes, the `order-status` helper, the relations of `products`, Brand-Model, and app-gated resources.
 - Not covered: per-resource attribute / validation / relationship detail (the `api-<name>` pages); auth ([[json-api-auth]]); status codes ([[json-api-status-codes]]); webhook side-effects of PATCH writes ([[json-api-webhooks-integration]]).
 
 ## Contrasts
 
 - **Full vs read-only** — 31 writable, 16 read-only. Writes on read-only resources return 405.
 - **JSON:API resource vs non-JSON:API helper** — the 47 resources return the typed envelope; the `order-status` helper returns flat `{data: [...]}` without it.
-- **Registered + routed vs registered + commented-out routes** — `linked-products` is in the resource map but its routes are commented out; reachable only as a `hasMany` on `products`.
+- **Top-level resource vs relationship of `products`** — `linked-products` has no `/api/v2/linked-products` URL of its own; it is reached through its product.
 
 ## Endpoint inventory
 
@@ -128,15 +128,20 @@ When the corresponding app is not installed, the API returns 404 (wrapped as 422
 
 ### Shipping & payment
 
-`shipping-providers` and `payment-providers` are both **GET only** (read-only). They enumerate the merchant's configured providers — useful before building a checkout flow that needs to know which payment / shipping methods are active.
+`shipping-providers` and `payment-providers`: **GET only** ([[api-shipping-providers]], [[api-payment-providers]]).
 
 ### Webhooks
 
 `webhooks` — **full** methods — manage the merchant's webhook subscriptions (admin UI: [[settings-hooks]]; delivery: [[notification-delivery]]).
 
-### Registered but not callable
+### Relations of `products`
 
-- **`linked-products`** — registered in the resource map, but its routes are **commented out** — NO direct HTTP endpoints. Reachable only as a **`hasMany` on `products`**: fetch via `GET /api/v2/products/{id}/linked-products` or `?include=linked-products` on `products` requests.
+- **`linked-products`** — no top-level URL. As a `hasMany` of `products` it has `GET /api/v2/products/{id}/linked-products` and `GET` / `POST` / `PATCH` / `DELETE` on `/api/v2/products/{id}/relationships/linked-products`, and `?include=linked-products` on `products` requests.
+- **`vendor`** (`hasOne`) and **`product-to-discount`** (`hasMany`) have no relationship URLs under `products`: `vendor` is set in the product's own body, and both are read on a product with `include` ([[api-products-attributes]]). `vendors` and `product-to-discount` are also resources of their own (tables above).
+
+### Brands and models
+
+JSON-API v2 has no Brand-Model resource. The [[admin-graphql-api]] has it: `brands`, `brandsWithModels`, `brandModels(brandId)`; create, update (title, description, SEO title and description, URL handle), activate and delete for brands and models; and `productsBulkSetBrandModels` / `productsBulkAttachBrandModels` / `productsBulkDetachBrandModels` for the products' models ([[brand-model]]).
 
 ## Read-only resource summary (16 endpoints)
 
@@ -161,5 +166,4 @@ POST / PATCH / DELETE on a read-only resource returns **405 Method Not Allowed**
 
 ## Open Questions
 
-- **`linked-products` direct route** — registered but routes commented out. Likely a deliberate hold-back; clarifying when (if ever) it will be exposed would help integrators planning catalog-relationship work.
-- **App-gated 404 wrapped in 422** — the framework quirk that wraps "app not installed" as 422-with-404-inside obscures which app is missing. Cleaner detection would help integrator error handling `(verify)`.
+- **App-gated 404 wrapped in 422** — wrapping "app not installed" as 422-with-404-inside hides which app is missing `(verify)`.

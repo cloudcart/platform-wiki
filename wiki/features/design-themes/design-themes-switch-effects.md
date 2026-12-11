@@ -7,7 +7,7 @@ aliases: ["What is preserved on theme switch", "Demo pages reseed", "Theme switc
 tags: [design, themes, templates, switch, pages]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -74,7 +74,7 @@ The legal and policy pages are **placeholders, not ready text**: depending on th
 
 ### Page-history cap on theme-installed Dynamic pages
 
-If the theme's `pages.json` includes Dynamic (page-builder) pages, those pages are seeded with their default `page_history` row. The page-history table has a hard cap of **500 versions per page** (older versions auto-purged on save), uniformly applied to both legacy editor saves and Page Builder saves — see [[widget-vs-page-builder-block]] for the lifecycle.
+If the theme's `pages.json` includes Dynamic (page-builder) pages, those pages are seeded with their default `page_history` row. The page-history table has a hard cap of **500 versions per page** (older versions auto-purged on save); only Dynamic (builder) pages keep versions, while other page types are overwritten in place ([[landing-pages-builder-rules]]) — see [[widget-vs-page-builder-block]] for the lifecycle.
 
 ### Per-theme customisation store survives across switches
 

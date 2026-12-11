@@ -7,7 +7,7 @@ aliases: ["Algolia indexing", "Upload data to Algolia", "Algolia sync", "Algolia
 tags: [apps, algolia, search, indexing, sync, background-jobs]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -75,7 +75,11 @@ A product matching ALL three becomes searchable (pushed to Algolia). A product f
 
 ### Repeatable nightly full sync runs at 00:00 + 10 minutes UTC
 
-Per the queue config, `algolia_repeatable` runs every 86400 seconds (24 hours) on the `export` queue. The dispatched repeatable job re-runs the full upload for **all sites** that have Algolia active + configured, restarting the next day at 00:10 UTC. This belt-and-braces full sync keeps the index aligned even if individual event-based syncs were lost (e.g., due to a transient Algolia outage). The merchant doesn't configure or trigger it.
+Per the queue config, `algolia_repeatable` runs every 86400 seconds (24 hours) on the `export` queue. The dispatched repeatable job re-runs the full upload for **all sites** that have Algolia active + configured, restarting the next day at 00:10 UTC. This belt-and-braces full sync keeps the index aligned even if individual event-based syncs were lost (e.g., due to a transient Algolia outage). The merchant doesn't configure or trigger it. The full sync also removes products whose **active till** date has passed (checked an hour ahead).
+
+### What the index does not check
+
+A product's future publish date, its geo-zone restriction and its stock are not among the indexing checks: an active, visible, non-draft product is sent to Algolia whatever they are. The built-in search applies these rules ([[product-visibility]]).
 
 ### Algolia listener handles ONLY products, categories, vendors
 

@@ -4,7 +4,7 @@ nav_path: "Entity → Order → Identifiers & snapshots"
 aliases: ["Order ID", "Order number", "USN", "Unique Sale Number", "increment_hash", "Order URL hash", "Customer snapshot on order", "Order currency", "Order locale", "Order unit system", "Order geoip"]
 tags: [entity, orders, identifiers, snapshots]
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -18,9 +18,9 @@ Every Order carries a small bundle of **identifying tokens** and **frozen snapsh
 
 ## Aliases
 
-- **Order number** / **`#<id>`** — the merchant-facing identifier shown everywhere in the admin and emails.
+- **Order number** — the number customer emails, storefront order pages and invoices show: the `id` by default, or the `increment_hash` when the **Order number** setting (`order_id_display`) says so ([[settings-cart-limits-and-decrement]]).
 - **USN** / **Unique Sale Number** — the integration-only identifier written by apps (POS, external accounting).
-- **Increment hash** / **URL hash** — the secret token in the customer-facing order URL.
+- **Increment hash** / **URL hash** — the random code behind the customer-facing order link, and optionally the customer-facing order number.
 - **Snapshot fields** — informal name for `currency` / `locale` / `unit_system` / `customer_geoip` / customer name + email fields.
 
 ## Key Attributes
@@ -29,9 +29,9 @@ Every Order carries a small bundle of **identifying tokens** and **frozen snapsh
 
 | Attribute | Audience | Notes |
 |-----------|----------|-------|
-| `id` | Merchant — surfaces as `#<id>` everywhere | Sequential integer. Auto-assigned. Immutable. |
+| `id` | Merchant — `#<id>` in the admin | Sequential integer from the store database's own counter. Auto-assigned, immutable, never reused. No setting sets, offsets or restarts it. Gaps are normal: an order created in the admin takes its id at the first save of the draft, a discarded draft leaves its number unused, and the database counter also skips a number when saving an order fails part-way. |
 | `usn` | Apps / integrations only (verify) | Written by POS connectors, external accounting. NOT on any merchant-facing form. The merchant can search by USN in [[orders]] filter but cannot edit it directly. The field exists on the order schema but the admin UI never exposes it. |
-| `increment_hash` | Customer (URL-only) | Used in the order's confirmation link. Regenerated up to a configured max until unique; the platform raises `_max_try_generate_hash` per attempt (verify). |
+| `increment_hash` | Customer | **7 random letters and digits**, never starting with a digit (e.g. `kD3fx9Q`), unique within the store; drawn again on a clash. Random rather than sequential, so it reveals nothing about order volume and cannot be guessed. It sits, encrypted, in the customer's order link (`/account/order/i/<code>`), which opens the order without signing in. With `order_id_display = increment_hash` it is also the order number customers see. |
 
 ### Frozen-at-create snapshots
 
@@ -50,7 +50,7 @@ The `creating` hook on the Order sets `currency`, `locale`, and `unit_system` fr
 
 | Attribute | Editable from | Notes |
 |-----------|---------------|-------|
-| `customer_id` | [[orders-customer-change]] | Optional — guest orders have null `customer_id` but still record `customer_email` / first name / last name. |
+| `customer_id` | [[orders-customer-change]] | Set for guest orders too: guest checkout attaches a Guests-group customer record found or created by email ([[customer-entity-lifecycle]]). Null when no record is linked (e.g. the customer was deleted); the order keeps its own name and email. |
 | `customer_group_id` | n/a — snapshotted at create | Frozen customer group at order time (rule pricing, tax exemptions, etc. applied at order-stage stay frozen). |
 | `customer_email` / `customer_first_name` / `customer_last_name` | [[orders-customer-change]] | Snapshotted onto the order — editing here does NOT update the customer's profile. |
 | `subscriber_id` | n/a | Links the order to a [[subscriber]] (newsletter subscriber) if the customer was on a list at checkout. |
@@ -61,7 +61,7 @@ The same snapshot rule applies to **addresses** — [[orders-address-edit]] writ
 
 | Attribute | Source | Visibility |
 |-----------|--------|------------|
-| `note_customer` | Free-text typed by the customer at cart / checkout | Read-only on the admin. Surfaces in [[orders-details]] sidebar. |
+| `note_customer` | Free-text typed by the customer at cart / checkout | Read-only on the admin. Shown on [[orders-details]] below the products table, as a yellow bubble above the admin Note box ([[orders-details-actions]]). |
 | `note_administrator` | Internal merchant comment via [[orders-details]] "Edit note" | Never shown to the customer. Used by automated systems too — [[settings-banned-ip]] auto-cancel populates this with the ban reason. |
 
 ### Source attribution
@@ -97,5 +97,4 @@ The same snapshot rule applies to **addresses** — [[orders-address-edit]] writ
 
 ## Open Questions
 
-- The exact value of `_max_try_generate_hash` (max retries when `increment_hash` collides) — schema confirms the retry loop exists but the configured ceiling is not surfaced in the merchant UI (verify).
 - Whether `customer_ip` is stored as unsigned long via `ip2long` in all current storage paths (verify against current schema).

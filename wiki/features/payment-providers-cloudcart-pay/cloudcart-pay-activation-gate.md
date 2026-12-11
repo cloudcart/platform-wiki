@@ -7,7 +7,7 @@ aliases: ["CloudCart Pay activation gate", "CloudCart Pay cannot activate", "Clo
 tags: [paymentproviders, payment-providers, cloudcart-pay]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-10-06
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -54,6 +54,8 @@ The messages, verbatim:
 - "Could not verify the CloudCart Pay account status: <reason>"
 - "Could not verify the CloudCart Pay account. Please try again later."
 - "CloudCart Pay payments are not active on the connected account yet. Complete onboarding and wait for payments to be activated before enabling this payment method."
+
+The checks run when the switch is turned on and when the settings are saved with the method on. The method is not switched off later if the **Payments** card changes to **Inactive** or the account is rejected after it was on: that change arrives only as an admin notification and an email ([[ccpay-onboarding-review-alerts]]). The automatic switch-off below covers only a broken configuration.
 
 Card payments become active only after the account is approved. Approval takes from a few hours to 2 business days after submission, longer for a complicated company structure (operator statement). The current state is on the **Status** step of the onboarding as the **Payments** card (**Active** / **Pending** / **Inactive**) — see [[ccpay-onboarding-status-capabilities]]. When it changes, the store owner also gets an admin notification and an email — see [[ccpay-onboarding-review-alerts]].
 

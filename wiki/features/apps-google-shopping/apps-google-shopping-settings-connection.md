@@ -7,7 +7,7 @@ aliases: ["Google Shopping connect Google account", "Google Shopping Sign in wit
 tags: [apps, google, shopping, settings, oauth, merchant-center]
 plan_gates: ["google_shopping"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 2
 ---
 # Google Shopping → Settings: connecting the Google account
@@ -52,7 +52,6 @@ The Sign-in flow routes through CloudCart's central authentication service rathe
 - [[apps-google-shopping]] — hub.
 - [[apps-google-shopping-settings]] — the five settings boxes.
 - [[apps-google-shopping-status]] — starts polling after a connect.
-- [[apps-google-connect]] — shared OAuth foundation.
 
 ## Open questions
 

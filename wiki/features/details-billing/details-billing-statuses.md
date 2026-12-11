@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Details → Billing → Statuses"
+nav_path: "Profile menu → Billing / Cards → Statuses"
 route_name: billing-list
 route_path: /admin/details/billing
 aliases: ["Billing transaction statuses", "Approved code mapping", "Failed vs Voided vs Refunded", "Transaction status badge", "Статус на транзакция"]
 tags: [accountdetails, details, billing, transactions, status]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 6
 ---
 # Billing — transaction statuses
@@ -20,7 +20,7 @@ This aspect documents what each transaction **status** means on the *Details →
 
 ## Where to find it
 
-- **Details (sidebar) → Billing** tab — the Status column on each row, and the **Status** filter dropdown above the table.
+- **Profile menu → Billing / Cards** (the Billing tab of *Details*) — the Status column on each row, and the **Status** filter dropdown above the table.
 - URL pattern: `/admin/details/billing`.
 
 ## What the merchant can do here
@@ -62,6 +62,14 @@ The visible label (`status_name`) is produced server-side from the `approved` co
 ### Refunds / voids only surface when CloudCart support runs them
 
 Refund and void operations are performed by support agents through internal gateway tools. Once executed, the original transaction's `approved` flips to `3` (Refunded) or `2` (Voided), and a related entry may also be created. The merchant sees the status change appear on the row without taking any action — there is no self-serve void / refund in the admin UI.
+
+### Statuses of renewal charges
+
+Renewal charges use the same four statuses. A subscription's *Past due* state is shown on [[subscriptions]], not on a Billing row, and *Authentication required* is a gateway response shown in the row's expanded details of a *Failed* row ([[details-billing-transaction-list]]).
+
+### A card verification is not a row
+
+Adding or replacing a card runs a verification authorisation with the card's bank. It is not a payment: it adds no row here and issues no invoice. The authorisation is never settled; when the bank releases it is up to the bank ([[billing-cards-braintree-flow]]).
 
 ### Status reflects the moment of the attempt
 

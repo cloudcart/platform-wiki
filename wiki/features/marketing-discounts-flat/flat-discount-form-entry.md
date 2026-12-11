@@ -7,7 +7,7 @@ aliases: ["Flat discount form", "Create flat discount", "Flat discount type-pick
 tags: [marketing, discounts, flat, form, entry-surface]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -62,7 +62,7 @@ The "Global discount" card uses the layout below; the "Discount with promo code"
 5. **Registered users only** — restrict to logged-in customers (only shown for `order_over` target) — see [[flat-discount-eligibility]].
 6. **Color settings** — background and text color for the discount label on storefront.
 7. **Discount's amount in label** — a radio with two choices for what to display on the product label: "As percent" or "As fixed amount". For Flat, defaults to "As fixed amount".
-8. **Date range** — start / end dates, or "No expiration" — see [[flat-discount-eligibility]].
+8. **Date range** — start / end dates, or "No expiration" — see [[flat-discount-eligibility]]; on the Global form also the two countdown switches ([[discounts-badge-and-countdown]]).
 
 For **code-based** variants, the form additionally shows:
 

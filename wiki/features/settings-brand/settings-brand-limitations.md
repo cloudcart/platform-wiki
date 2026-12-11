@@ -7,7 +7,7 @@ aliases: ["Brand limitations", "No per-language logo", "No per-storefront logo",
 tags: [settings, brand, limitations, plan-gates]
 plan_gates: ["brand_removal"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ What the Brand settings page does NOT support — fixed-slot list with no extens
 
 ## Where to find it
 
-The constraints documented here apply to the Brand settings page (`/admin/settings/brand`). The `brand_removal` plan-gate's *toggle* lives on [[settings-general]] (Brand box), but the *consequence* (whether the footer credit shows or hides) affects the storefront across every page.
+The constraints documented here apply to the Brand settings page (`/admin/settings/brand`). The `brand_removal` plan-gate's *toggle* lives on [[settings-general]] (the Store Details box, switch "Show CloudCart information in the footer"), but the *consequence* (whether the footer credit shows or hides) affects the storefront across every page.
 
 ## What the merchant can do here
 
@@ -83,7 +83,7 @@ This is the ONE plan-gate that affects the merchant's branding experience:
 
 | Mapping | Shape | What it controls |
 |---|---|---|
-| `brand_removal` | Boolean (plan-level enable) | Whether the merchant can hide the **"Powered by CloudCart"** footer credit on the storefront. Enforced via the platform code — if the plan does NOT include `brand_removal`, the storefront ALWAYS renders the credit regardless of the merchant's `show_powered_by_info` toggle. When `brand_removal` IS included, the merchant's toggle on [[settings-general]] (Brand box) takes effect — they can hide the credit. |
+| `brand_removal` | Boolean (plan-level enable) | Whether the merchant can hide the **"Powered by CloudCart"** footer credit on the storefront. Enforced via the platform code — if the plan does NOT include `brand_removal`, the storefront ALWAYS renders the credit regardless of the merchant's `show_powered_by_info` toggle. When `brand_removal` IS included, the merchant's toggle on [[settings-general]] (the Store Details box, switch "Show CloudCart information in the footer") takes effect — they can hide the credit. |
 
 Two important nuances:
 

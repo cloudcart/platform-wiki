@@ -7,7 +7,7 @@ aliases: ["Marketing", "Marketing suite", "Маркетинг", "Маркети�
 tags: [marketing, hub, navigation]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 2
 ---
 # Marketing
@@ -36,10 +36,7 @@ The Marketing pillar exposes the following groups of sub-screens (in this order 
   - **Subscribers** — the marketing subscriber CRM ([[marketing-subscribers]]).
   - **Custom fields** — extra attributes attached to subscribers.
   - **Popup forms** — subscription-collection popups ([[marketing-subscribers-subscribe-forms]]).
-  - **Saved templates** — re-usable email templates.
-  - **Templates groups**.
-  - **Predefined campaigns** — CloudCart-supplied automated starting points.
-  - **Predefined email templates**.
+  - **Saved templates** → **Email templates** — re-usable email templates.
 - **SEO** — site-wide search optimisation ([[marketing-seo]]):
   - **Meta information** — per-page meta titles / descriptions ([[marketing-seo-meta]]).
   - **301 redirects** — URL change manager ([[marketing-seo-301-redirects]]).
@@ -50,8 +47,9 @@ The Marketing pillar exposes the following groups of sub-screens (in this order 
   - **Articles** ([[marketing-blog-articles]]).
   - **Categories** ([[marketing-blog-category]]).
   - **Comments** ([[marketing-blog-comment]]).
-- **Applications** (dropdown group title):
+- **Apps** (group title):
   - **Cross Sell & UpSell** ([[marketing-cross-sell]]).
+  - **Cart Rules** ([[apps-cart-rules]]).
   - **Bumpcart** — checkout-page bump offers (app).
   - **CloudCart Reviews** — product review collection (shown only if the `product_review` app is installed).
 
@@ -81,7 +79,7 @@ The KPI tiles and RFM analysis on the **Marketing suite** dashboard depend on th
 
 ### CloudCart Reviews is conditional; Bumpcart is always shown
 
-**CloudCart Reviews** appears in the **Applications** dropdown only when the `product_review` app is installed for the store. **Bumpcart** is always shown.
+**CloudCart Reviews** appears under the **Apps** heading only when the `product_review` app is installed for the store. **Bumpcart** is always shown.
 
 ### Buy button is a single builder screen, not a saved list
 
@@ -89,7 +87,7 @@ The **Buy button** entry opens a snippet builder/generator, NOT a list of saved 
 
 ### Cross-sell and Up-sell share one visual diagram editor
 
-Both **Cross-Sell** and **UpSell** under **Applications** open the same visual diagram editor — a list row opens that record in the diagram view, not a flat form. A chain can mix both types (a Cross-Sell can have UpSell children and vice versa). See [[marketing-up-sell-diagram]].
+Both **Cross-Sell** and **UpSell** under **Apps** open the same visual diagram editor — a list row opens that record in the diagram view, not a flat form. See [[marketing-up-sell-diagram]].
 
 ## Related
 
@@ -135,7 +133,7 @@ The Marketing hub itself is **not gated** — every plan tier sees the pillar (s
 | [[marketing-discounts]] | `discount_global`, `discount_coupon`, `discount_fixed`, `discount_quantity`, `discount_banner`, `total_discounts`, `discount-code-pro`, `discount-code-pro-generator` |
 | [[marketing-cross-sell]] | `cross_sells` (numeric) |
 | [[marketing-up-sell-list]] | `upsells` (numeric) |
-| [[marketing-reviews]] | `product_reviews_added_rating` (numeric, restricted by default) |
+| [[marketing-reviews]] | `product_reviews_added_rating` (on / off; adding reviews by hand) |
 | [[marketing-omnichannel-mails-list]] | `change_email_notifications` (access), `abandoned_orders` (access for the abandoned-cart job) |
 
 When a cap is hit or the tier is below the access threshold, the merchant is redirected to the upsell at [[plan-features]]. Numeric gates extend via packs ([[plan-vs-feature-pack]]); access gates require a plan upgrade.

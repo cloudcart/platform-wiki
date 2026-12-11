@@ -7,7 +7,7 @@ aliases: ["Video module", "Video embed block", "YouTube embed", "Vimeo embed", "
 tags: [design, modules, page-builder, video, marketing]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,7 +21,7 @@ The **Video** block embeds a video on a Dynamic page. The merchant picks the sou
 
 ## Where to find it
 
-Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** → pick **Video** from the block picker.
+Open a Dynamic page in [[marketing-landing-pages]] → in a column click **+ Add new widget** (*+ Добави нов модул*) → pick **Video** from the block picker.
 
 ## What the merchant can do here
 
@@ -29,7 +29,7 @@ Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** →
 - Set the video **source** (`src`):
   - For YouTube / Vimeo / VBOX7: paste the video URL.
   - For Embed: paste the raw `<iframe>` snippet.
-  - For HTML5: paste the URL of a hosted MP4 / WebM file.
+  - For HTML5: paste the address of an MP4 / WebM file, for example the address of a video uploaded on [[settings-files]] (copied from its row there).
 - Toggle **Autoplay** — when ON, the video starts playing automatically (typically muted on autoplay, per platform).
 - Toggle **Controls** (HTML5 only) — when ON, the browser's video controls show.
 - Toggle **Loop** (HTML5 only) — when ON, the video restarts when it ends.
@@ -37,7 +37,7 @@ Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** →
 
 ## What the merchant cannot do here
 
-- The merchant cannot upload a video file directly from this block — for HTML5, the merchant must host the file elsewhere and paste the URL.
+- The merchant cannot upload a video file from inside this block: the file is uploaded on [[settings-files]] (or hosted elsewhere) and its address pasted into the HTML5 source.
 - The merchant cannot configure the video poster, thumbnail, or pre-roll ad — those are properties of the source platform.
 - The merchant cannot pick the player skin — YouTube / Vimeo / VBOX7 each render their own player.
 
@@ -52,9 +52,9 @@ Open a Dynamic page in [[marketing-landing-pages]] → click **+ Add block** →
 | `controls` | toggle | `true` | (HTML5 only) Show browser video controls. |
 | `loop` | toggle | `false` | (HTML5 only) Restart when ended. |
 
-### Save / Reset / Cancel
+### Saving the block
 
-Page-builder side panel — see [[marketing-landing-pages]].
+The block's settings open in a modal with **Откажи** (*Cancel*) and **Запази** (*Submit*). **Запази** puts the change on the canvas, which is auto-saved as a draft until **Публикувай** — see [[landing-pages-builder-rules]].
 
 ## Business rules
 

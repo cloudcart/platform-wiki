@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Marketing → Cross-Sell & UpSell → Filters & limits"
+nav_path: "Marketing → Cross Sell & UpSell → Filters & limits"
 route_name: admin.cross_sell.diagram
 route_path: /admin/marketing/cross-sell/diagram/{id?}
 aliases: ["Cross-Sell hide filters", "Cross-Sell hide cart products", "Cross-Sell hide out of stock", "Cross-Sell products limit", "Cross-Sell max user views", "Cross-Sell product settings"]
 tags: [marketing, cross-sell, filters, limits, product-settings]
 plan_gates: ["cross_sells"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,36 +17,36 @@ source_count: 3
 
 ## Purpose
 
-These settings shape **which** products from the offer's action set actually appear, **how many** show, and **how often** a customer sees the offer. They live in **Box 5 — Product settings** of the [[cross-sell-offer-form]] (plus the `products_limit` field from Box 4). They're the merchant's tools against suggesting irrelevant products and against popup fatigue.
+These settings shape **which** products from the offer's action set actually appear, **how many** show, and **how often** a customer sees the offer. They sit on the **Products and Rules** tab of the [[cross-sell-offer-form]]: the **Product settings** box, plus **Number of offers** in **Conditions for display**. They're the merchant's tools against suggesting irrelevant products and against popup fatigue.
 
 ## Where to find it
 
-Open a Cross-Sell offer → the **Product settings** box holds the hide filters + max-views cap; the **Products limit** dropdown sits in Box 4 (Action conditions). Both reached via the diagram side-panel (see [[cross-sell-offer-form]]).
+Sidebar → Marketing → **Cross Sell & UpSell** → open or create an offer → **Products and Rules** tab → **Product settings** box (hide filters, max views) and **Conditions for display** box (**Number of offers**).
 
 ## What the merchant can do here
 
-### Hide filters (Box 5)
+### Hide filters (Product settings)
 
-- **Hide out of stock** switch (`cross_sell[hide_out_of_stock]`) — don't suggest products that are out of stock.
-- **Hide cart products** switch (`cross_sell[hide_cart_products]`) — don't suggest products already in the cart.
+- **Hide products which are out of stock** (`cross_sell[hide_out_of_stock]`) — don't suggest products that are out of stock.
+- **Hide products which are already in cart** (`cross_sell[hide_cart_products]`) — don't suggest products already in the cart.
 - (`hide_viewed` — "don't re-suggest products the customer already viewed" — is commented out in the current template and **not exposed** to merchants.)
 
-### Max user views (Box 5)
+### Max views (Product settings)
 
-- **Max user views** (`cross_sell[max_user_views]`, integer min 0) — caps how many times one customer sees this offer. **`0` = unlimited** (see Business rules), NOT zero views.
+- **Max views from customer** (`cross_sell[max_user_views]`, integer min 0) — caps how many times one customer sees this offer. **`0` = unlimited** (see Business rules), NOT zero views.
 
-### Products limit (Box 4)
+### Number of offers (Conditions for display)
 
-- **Products limit** dropdown (`cross_sell[products_limit]`) — how many offered products to show in one popup. Values **1 through 10**.
+- **Number of offers** (`cross_sell[products_limit]`) — how many offered products are taken each time the offer fires: **1, 2, 3, 4, 5, 6, 8 or 10**.
 
 ## Settings & fields
 
 | Field | Key | Notes |
 |---|---|---|
-| Hide out of stock | `cross_sell[hide_out_of_stock]` | filters out-of-stock at render |
-| Hide cart products | `cross_sell[hide_cart_products]` | `NOT IN` against current cart items |
-| Max user views | `cross_sell[max_user_views]` | integer min 0; `0`/blank = unlimited |
-| Products limit | `cross_sell[products_limit]` | integer 1-10, server-validated |
+| Hide products which are out of stock | `cross_sell[hide_out_of_stock]` | filters out-of-stock at render |
+| Hide products which are already in cart | `cross_sell[hide_cart_products]` | `NOT IN` against current cart items |
+| Max views from customer | `cross_sell[max_user_views]` | integer min 0; `0`/blank = unlimited |
+| Number of offers | `cross_sell[products_limit]` | 1–6, 8, 10 |
 
 ## Business rules
 
@@ -54,19 +54,23 @@ Open a Cross-Sell offer → the **Product settings** box holds the hide filters 
 
 Both hide filters are evaluated **at render time**, so the offered set adapts dynamically as the customer's cart changes:
 - **`hide_cart_products`** — when ON, products already in the cart are filtered OUT of the suggested set via a SQL `NOT IN` against the current cart's items.
-- **`hide_out_of_stock`** — when ON, out-of-stock products are filtered out at evaluation time.
+- **`hide_out_of_stock`** — when ON, out-of-stock products are filtered out at evaluation time. A product that does not track stock, or that keeps selling at 0 stock, counts as in stock. When OFF, out-of-stock products are offered like any other.
 
-### `products_limit` is hard-capped at 10 — no merchant override
+### At most 10 offers per firing
 
-The "Products limit" field is validated server-side as an integer **1-10**. The merchant cannot show more than 10 offered products in one popup, regardless of plan tier.
+The **Number of offers** list stops at 10; no plan changes this. With **Add matched to cart**, it is also how many products one firing adds.
 
 ### `max_user_views = 0` means unlimited (NOT zero)
 
 Setting Max user views to `0` is interpreted as **"no limit"** — the popup keeps firing for that customer for the lifetime of the view cookie. Validation enforces `integer|min:0`; blank or non-numeric values are persisted as `null` (same effect — unlimited). The view-cap enforcement mechanism (the cookie) is documented on [[cross-sell-view-tracking]].
 
-### Auto-add display type force-locks both hide filters
+### Auto-add turns both hide filters on
 
-When the merchant picks **Add matched to cart** as the display type (see [[cross-sell-display-discounts]]), the saving hook silently sets `hide_out_of_stock = 1` and `hide_cart_products = 1` regardless of what the merchant ticked — to prevent auto-adding an out-of-stock or already-in-cart product, which would break the cart flow.
+When the display type is **Add matched to cart** ([[cross-sell-display-discounts]]), saving the offer turns both hide filters on, whatever was ticked. A product already in the cart is therefore never added again: each firing adds one unit of each offered product not yet in the cart. If the shopper removes an added product, a later firing of the event adds it again.
+
+### Which offered products can be shown
+
+An offered product is shown only if it is active and within its publish dates. Products marked **Hidden** in the catalog can be offered and auto-added like any other. Bundles, wallet top-ups and gift cards are never offered. On top of that come the offer's own filters above. Up to the products limit is taken, in a random order on each load. If no offered product passes, the offer shows nothing.
 
 ### `hide_viewed` is not available
 
@@ -75,8 +79,8 @@ The third hide filter (`hide_viewed`) is commented out in the current template. 
 ## Related
 
 - [[marketing-cross-sell]] — hub.
-- [[cross-sell-offer-form]] — the form; Box 5 hosts the hide filters + max views.
-- [[cross-sell-display-discounts]] — the auto-add display type that force-locks the hide filters; the `products_limit` field sits in its Box 4.
+- [[cross-sell-offer-form]] — the form; the Products and Rules tab hosts these fields.
+- [[cross-sell-display-discounts]] — the auto-add display type and the Conditions for display box.
 - [[cross-sell-view-tracking]] — how the `max_user_views` cap is enforced (cookie).
 - [[inventory-in-stock-badge]] — the out-of-stock state that `hide_out_of_stock` reads against.
 

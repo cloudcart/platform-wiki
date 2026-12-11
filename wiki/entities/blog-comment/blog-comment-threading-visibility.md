@@ -4,7 +4,7 @@ nav_path: "Entity → Blog Comment → Threading & visibility"
 aliases: ["Blog Comment threading", "Blog Comment parent_id", "Blog Comment replies", "Comment threaded view", "Comment storefront visibility", "Author sees own pending comment", "No admin reply", "No comment edit"]
 tags: [entity, blog, comments, threading, visibility]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -45,7 +45,7 @@ Practical consequence for moderation:
 
 ### Storefront visibility rule
 
-The storefront's comment module on `/blog/<slug>` shows only comments where `status='approved'`. Comments with `status='pending'` or `status='spam'` are invisible to anonymous visitors and to other logged-in customers.
+The storefront's comment module on `/article/<slug>` shows only comments where `status='approved'`. Comments with `status='pending'` or `status='spam'` are invisible to anonymous visitors and to other logged-in customers.
 
 The query is run live on each page render — there is no per-comment cache and no explicit cache flush on status change. A status change on [[marketing-blog-comment]] becomes visible on the storefront at the next request to the article page.
 
@@ -84,7 +84,7 @@ To ban a spam commenter's IP, the merchant must do it manually via [[settings-ba
 ## Where it appears
 
 - [[marketing-blog-comment]] — flat date-ordered list with status filters; no threaded view; no edit; no reply.
-- The storefront `/blog/<slug>` article page — renders approved comments with threading if the theme supports it; renders the author's own pending comment in a "pending" state.
+- The storefront `/article/<slug>` article page — renders approved comments with threading if the theme supports it; renders the author's own pending comment in a "pending" state.
 - The Manage modal on [[marketing-blog-comment]] — approve / mark spam / delete; no edit.
 
 ## Related

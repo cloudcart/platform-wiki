@@ -7,7 +7,7 @@ aliases: ["Navigation item types", "Menu item types", "Choose item type", "Link 
 tags: [design, navigation, menus]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 1
 ---
 # Navigation — item types
@@ -58,7 +58,7 @@ Each type surfaces exactly one picker field on the add-form. How that field then
 | `vendor` | **Select vendor** autocomplete. |
 | `blog` | **Select blog** autocomplete. |
 | `article` | **Select article** autocomplete. |
-| `page` | **Select page** dropdown of all pages. |
+| `page` | **Select page** dropdown of all the store's pages by name, the policies made in the GDPR app included ([[apps-gdpr-policy-editor]]). |
 | `section` | **Theme section** dropdown of store sections (see the rule below). |
 | `selection` | **Select product selection** dropdown of all Smart Collections. |
 | `group` | No picker — only a **Group name** (header / parent-only item). |
@@ -83,7 +83,7 @@ Selecting **Subscription for Newsletter** sets the item's internal module to `ma
 
 ### `snippet` type — raw HTML / JS up to 12,000 chars
 
-Selecting **Integrate a snippet code** sets the item's internal module to `snippet` and surfaces a single **HTML snippet** textarea (up to 12,000 characters), rendered in place of the menu link on the storefront. There is no sanitisation — the merchant is trusted to write safe markup.
+Selecting **Integrate a snippet code** sets the item's internal module to `snippet` and surfaces a single **HTML snippet** textarea (up to 12,000 characters), rendered in place of the menu link on the storefront: in the Main and the Footer menu alike only the snippet's HTML shows, without the Link name, inside the menu's list, styled by the snippet itself and the theme. There is no sanitisation — the merchant is trusted to write safe markup.
 
 ### `section` type — which store sections are listed
 

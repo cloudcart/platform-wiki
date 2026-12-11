@@ -7,7 +7,7 @@ aliases: ["Subscription status", "Subscription state machine", "Active Canceled 
 tags: [subscriptions, status, state-machine, billing]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -38,7 +38,7 @@ The status enum has 4 values:
 - **Active (1)** — successfully charged or within paid period. Default for a newly created paid subscription.
 - **Canceled (0)** — the merchant clicked Cancel (or the platform cancelled on the merchant's behalf). The subscription remains usable until `next_billing_date` if it was still inside its paid period — `isPaid` returns true while `now < next_billing_date`. After that, the service stops.
 - **Past due (2)** — last renewal charge failed AND `failed_attempts > 0`. The platform retries on a backoff schedule — see [[subscriptions-feature-renewal-retry]].
-- **Expired (3)** — terminal state. Set by the daily `expire:subscriptions` sweep when `next_billing_date <= now - 1 month` (for non-Canceled) or `next_billing_date <= yesterday` (for Canceled). The auto-retry loop having stopped at `failed_attempts = 5` is a NECESSARY precursor but does NOT itself flip to Expired — the sweep does.
+- **Expired (3)** — terminal state. Set by the daily `expire:subscriptions` sweep when `next_billing_date` is 10 days in the past (for non-Canceled; 1 month under a long-term contract) or `next_billing_date <= today` (for Canceled). The auto-retry loop having stopped at `failed_attempts = 3` is a NECESSARY precursor but does NOT itself flip to Expired — the sweep does.
 
 The Status filter values on the list map: Active=1, Canceled=0, Past due=2, Expired=3 (matches the platform constants).
 
@@ -53,8 +53,8 @@ Automatic transitions driven by the background pipeline:
 
 - **Active → Past due** when a renewal charge fails and `failed_attempts > 0`.
 - **Past due → Active** when a retry charge (manual Renew or automatic retry) succeeds.
-- **Past due → Expired** when the daily `expire:subscriptions` sweep finds `next_billing_date <= now - 1 month`. See [[subscriptions-feature-renewal-retry]] for the sweep gating and how `failed_attempts = 5` relates.
-- **Canceled → Expired** when the daily sweep finds `next_billing_date <= yesterday` (Canceled subscriptions don't need a full month grace window — they expire the day after their paid period ends).
+- **Past due → Expired** when the daily `expire:subscriptions` sweep finds `next_billing_date` 10 days in the past. See [[subscriptions-feature-renewal-retry]] for the sweep gating and how `failed_attempts = 3` relates.
+- **Canceled → Expired** when the daily sweep finds `next_billing_date <= today` (Canceled subscriptions get no grace window — they expire when their paid period ends).
 
 ## Business rules
 
@@ -62,9 +62,9 @@ Automatic transitions driven by the background pipeline:
 
 The Cancel button writes status = Canceled but does NOT cut off the service mid-cycle. The merchant keeps using the feature / app / plan until `next_billing_date`. After that date passes, the platform stops including this subscription in active-feature checks. There is no proration / refund. See [[subscriptions-feature-actions]] for the Cancel button's full behaviour and backend rejections.
 
-### Renew triggers an immediate charge
+### Renew: free reactivation or an immediate charge
 
-Renew immediately fires a charge against the saved card on file (see [[billing-cards]]). On success, the cycle resets — new invoice issued, new `next_billing_date` set to `now + billing_cycle months`, `failed_attempts` zeroed, and an invoice email is sent to the recipient. On failure, `failed_attempts` increments and the subscription flips (or stays) Past due.
+On a Canceled row whose paid period is still running (no failed renewal attempt and the renewal date after today, UTC), Renew switches the row back to Active **without a charge**; the paid period is kept ([[subscription-cancellation]]). In every other case Renew immediately fires a charge against the saved card on file (see [[billing-cards]]). On success, the cycle resets — new invoice issued, new `next_billing_date` set to `now + billing_cycle months`, `failed_attempts` zeroed, and an invoice email is sent to the recipient. On failure, `failed_attempts` increments and the subscription flips (or stays) Past due.
 
 ### Cancel is "soft" — the subscription stays in the database forever
 
@@ -76,7 +76,7 @@ Active subscriptions with `next_billing_amount = 0` (e.g., free trials, complime
 
 ### Past due is NOT terminal
 
-A Past-due subscription is still receiving service (`isPaid` checks the period, not the status). The merchant can still use the feature / app / plan until `next_billing_date + 1 month` (the Expired sweep window). The Past-due badge is a warning, not a cutoff. Once the daily sweep flips it to Expired, the [[expired-subscription]] takeover screen kicks in for Plan subscriptions.
+A Past-due subscription still counts as paid: only Expired, and Canceled past its renewal date, stop the service. The merchant can still use the feature / app / service until the daily sweep flips the row to Expired, 10 days after `next_billing_date` (1 month under a long-term contract). The Past-due badge is a warning, not a cutoff for add-ons. A Past-due **plan** subscription is the exception: the admin is redirected to the [[expired-subscription]] screen from the first failed renewal, before the Expired flip (see [[expired-subscription-redirect]]).
 
 ### Expired is terminal — re-arrival requires Renew
 

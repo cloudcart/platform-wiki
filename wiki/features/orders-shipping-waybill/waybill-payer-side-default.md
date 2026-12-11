@@ -7,7 +7,7 @@ aliases: ["Default payer side", "Payer side pre-selected", "Why is Sender pre-se
 tags: [orders, shipping, waybill, payer, side, cod]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -26,21 +26,21 @@ On the waybill form (per-courier or generic) → **Side** dropdown — the value
 ## What the merchant can do here
 
 - See the pre-selected side when opening the waybill form, and change it to any side still in the allowed list (see [[waybill-payer-side]]).
-- Set the courier's *"Default payer side"* in the courier app's admin-panel config (e.g., *Speedy → Settings → Default payer side*).
+- Set the courier's default payer side in the courier app's admin-panel config (on DPD Bulgaria (Speedy): **Who pay the shipping cost** in the parcel & waybill box, [[apps-dpdbulgaria-speedy-settings]]).
 
 ## Settings & fields
 
-- The courier app's *"Default payer side"* setting — step 2 of the selection below.
+- The courier app's default payer side setting (on DPD Bulgaria (Speedy) the **Who pay the shipping cost** radio) — step 2 of the selection below.
 - The order's saved `side` meta — step 1.
 
 ## Business rules
 
 ### Default side selection — 3-step fallback
 
-When the merchant opens the waybill modal for a fresh order (no `side` meta saved yet), the platform decides which side to pre-select via:
+When the merchant opens the waybill modal, the platform decides which side to pre-select via:
 
-1. **Order's saved `side` meta** — if the merchant or an integration previously stored a side on this order, that wins. Most newly-created orders have no `side` meta until a waybill is generated.
-2. **Courier provider's configured default side** — every courier app has a *"Default payer side"* setting in its admin-panel config (e.g., *Speedy → Settings → Default payer side*). When empty or invalid, the **internal default is `Receiver`** (a leftover from the COD-dominated Bulgarian market where receiver-pays is the cultural norm).
+1. **Order's saved `side` meta** — that wins. An order gets it when its delivery method is attached (storefront checkout or the admin): **Sender** when the order is already Paid or Completed or its payment method makes the seller pay the shipping; otherwise the courier's default payer side (step 2), turned into **Sender** when the cart had free shipping or part was paid from the wallet. This saved side is what the order's shipping amount, cash-on-delivery amount and invoice are calculated with before any waybill exists; a later payer change on the order overwrites it.
+2. **Courier provider's configured default side** — every courier app has a default payer side setting in its admin-panel config (on DPD Bulgaria (Speedy): **Who pay the shipping cost**, key `side`). When empty or invalid, the **internal default is `Receiver`** (a leftover from the COD-dominated Bulgarian market where receiver-pays is the cultural norm).
 3. **If the side picked in step 1 or 2 is NO LONGER in the filtered allowed list** (one of the filter rules above eliminated it), the platform falls back to **the first key remaining in the filtered allowed list**.
 
 ### "First remaining" fallback — concrete table
@@ -53,7 +53,7 @@ When the merchant opens the waybill modal for a fresh order (no `side` meta save
 | BoxNow (lockers) | Sender → Other | **Sender** (was already first; no effective change) |
 | AlbanianCourier / Rapido / Elslogistic | Sender → Receiver | **Sender** |
 
-**Merchant-visible consequence:** when a merchant has Speedy / Econt configured with *"Default payer side = Receiver"* (the BG-COD default) and one of the filter rules kicks in (free-shipping discount, order already paid including its delivery, seller-pays-shipping payment provider), the waybill modal opens with **Sender pre-selected** instead of the merchant's configured default. Receiver does not appear in the dropdown at all; the merchant can still pick Other where allowed.
+**Merchant-visible consequence:** when a merchant has Speedy / Econt configured with **Who pay the shipping cost** = Receiver (the BG-COD default) and one of the filter rules kicks in (free-shipping discount, order already paid including its delivery, seller-pays-shipping payment provider), the waybill modal opens with **Sender pre-selected** instead of the merchant's configured default. Receiver does not appear in the dropdown at all; the merchant can still pick Other where allowed.
 
 ### No silent corruption
 

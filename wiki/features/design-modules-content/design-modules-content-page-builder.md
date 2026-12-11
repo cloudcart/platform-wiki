@@ -7,7 +7,7 @@ aliases: ["Page builder content modules", "Title module", "Separator module", "P
 tags: [design, modules, content, page-builder, dynamic-pages]
 plan_gates: ["storefront_builder", "static_pages"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -50,7 +50,7 @@ What the merchant CANNOT do:
 
 | Field | Type | Description | Default |
 |-------|------|-------------|---------|
-| `tag` | dropdown — **h1** / **h2** / **h3** / **h4** / **h5** / **h6** | Which heading level to render (controls visual size + SEO weight) | h2 |
+| `tag` | dropdown — **h1** / **h2** / **h3** / **h4** / **h5** / **h6** | Which heading level to render (controls visual size + SEO weight) | h1 |
 | `title` | text | The heading text itself | empty |
 
 Plain text only — no rich formatting. For richer headings (inline icons or links), use a Text module with a heading inside instead.

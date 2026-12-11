@@ -5,7 +5,7 @@ route_path: /checkout
 themes_using: [all]
 tags: [storefront, checkout, settings, form-fields, theme, customisation, apps]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 8
 ---
 
@@ -19,11 +19,11 @@ Everything a merchant can change about the checkout page without code: the layou
 
 ## URL & route
 
-These settings are applied to the `checkout` — `/checkout` — page; they live in the admin under [[settings-cart]] (Checkout settings), admin → Layout → Form fields, and per-provider configuration screens. The storefront page that consumes them renders the theme templates.
+These settings are applied to the `checkout` — `/checkout` — page; they live in the admin under [[settings-cart]] (Checkout settings), **Customers → Custom fields** ([[customers-custom-fields]]), and per-provider configuration screens. The storefront page that consumes them renders the theme templates.
 
 ## How it loads
 
-Each setting is read when the checkout controller builds the steps array and renders the express template. Form-field config is read from the `form_fields` table per form. Per-provider config is read when the payment/shipping step filters and renders providers (see [[checkout-page-steps]]). Changing a setting takes effect on the next checkout render.
+Each setting is read when the checkout controller builds the steps array and renders the express template. Custom fields are read per form (register, billing, shipping, customer). Per-provider config is read when the payment/shipping step filters and renders providers (see [[checkout-page-steps]]). Changing a setting takes effect on the next checkout render.
 
 ## What the customer sees
 
@@ -47,16 +47,17 @@ Layout and behaviour settings ([[settings-cart]] + Checkout settings):
 - `checkout_hide_billing_address` — billing address is never collected.
 - `checkout_require_billing_address` — billing address is always required (no "Use different" toggle).
 - `checkout_hide_address_map`, `checkout_hide_office_map`, `checkout_hide_locker_map` — hide the Google Maps map per shipping type.
-- `checkout_hide_single_shipping` — when only one shipping option is available, auto-select it and hide the picker (currently commented out in several code paths — verify).
+- `checkout_hide_single_shipping` — when the shipping step opens in the normal flow with one courier and one service left (no delivery dates), that method is ticked and the step submits itself ([[checkout-step-shipping-method]]).
 - `checkout_min_price`, `checkout_max_price` — cart-amount gates.
 - `checkout_customer_access` — required-account / allow-guest setting.
 - `default_payment_provider`, `default_shipping_provider` — pre-selected radio.
 - `payment_description` — `1` shows the per-provider description text.
 - `hide_marketing` — hides the marketing-consent checkbox.
 
-Form-field configuration (admin → Layout → Form fields):
+Fields of the forms:
 
-- The `form_fields` table drives per-form (register / billing / shipping / customer) field visibility, required-ness, and order. Each row has a `form`, `field_key`, `position`, `required`, `visible`. Custom fields can be added.
+- The standard fields (names, phone, company, street, number, additional information, post code) are shown, optional, required or hidden through the switches of [[settings-cart-checkout-fields]]; their order is fixed by the template.
+- Custom fields are added per form (register / billing / shipping / customer) on **Customers → Custom fields**; their order among themselves is the drag order of that list ([[customers-custom-fields-list-view]]).
 
 Per-payment-provider configuration:
 
@@ -78,6 +79,8 @@ App-level overrides:
 - **Membership** — adjusts the order with subscription-page rights on success.
 - **Store Locations** — restricts shipping address to allowed zones.
 
+Wording and looks of any element: every checkout heading, label and notice is a row of [[settings-translations]] and can be reworded there (the order-note heading is `checkout.ph.order_note`, [[checkout-page-steps]]); a style in [[design-custom-assets]] hides or restyles any element of this checkout, since its code loads on this page too.
+
 ## Theme variations
 
 - The checkout layout is **almost entirely shared** — the theme templates is the source of truth. Themes can override:
@@ -92,7 +95,6 @@ App-level overrides:
 ## Known issues / by-design vs bug
 
 - **`hide_marketing` and GDPR interaction** — when `hide_marketing` is on AND GDPR is inactive, the customer's marketing flag is automatically set to `no` on submit; this can confuse merchants who expected the customer's prior preference to be preserved.
-- **`checkout_hide_single_shipping` partially wired** — the code paths (`_checkSingleQuoteShippingManager`) are commented out in multiple places; the setting may not currently auto-hide the single shipping option (verify).
 - **`checkout_enable_footer` off by design** — checkout is a "one-task page"; merchants who expect their footer to show on checkout must enable it explicitly.
 
 ## Related
@@ -107,5 +109,4 @@ App-level overrides:
 
 ## Open questions
 
-- `checkout_hide_single_shipping` — whether the setting is still functional given the commented-out code paths. (verify)
-- The full `form_fields` form keys beyond register / billing / shipping / customer, and which custom field types are supported. (verify)
+- Whether the Theme Editor's colour and font values style the checkout's own elements. (verify in the storefront)

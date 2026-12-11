@@ -8,7 +8,7 @@ tags: [settings, emails, discontinued, deprecation, migration, plan-gates]
 plan_gates: ["change_email_notifications", "test_mail"]
 status: DISCONTINUED
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -18,7 +18,7 @@ source_count: 2
 
 ## Purpose
 
-CloudCart's hosted email mailbox service is **discontinued**. New mailbox creation is not available through the live UI (the **+ Add new email** button surface is commented out), and existing mailboxes are being phased out. This page explains the deprecation context: why the service was wound down, the recommended third-party migration path, and why the two `plan_gates` listed on [[settings-emails]] (`change_email_notifications`, `test_mail`) actually enforce a different feature surface.
+CloudCart's hosted email mailbox service is **discontinued**. New mailbox creation is not available through the live UI (the **+ Add new email** button surface is commented out), and existing mailboxes are being phased out. This page explains the deprecation context: what still works, the recommended third-party migration path, and why the two `plan_gates` listed on [[settings-emails]] (`change_email_notifications`, `test_mail`) actually enforce a different feature surface.
 
 ## Where to find it
 
@@ -43,8 +43,8 @@ The recommended migration path:
 
 1. Sign up with a third-party email provider — Google Workspace, Microsoft 365 (Outlook for Business), Zoho Mail, or any provider that supports custom-domain email hosting.
 2. Configure the provider's mail accounts for the merchant's addresses (e.g., `support@mystore.bg`, `info@mystore.bg`).
-3. Update the merchant's domain DNS to point MX records at the new provider. **This requires editing the auto-set MX record** that CloudCart wrote during hosted-email activation — see [[settings-emails-dns-records]] for the four auto-records. The MX (and likely the SPF + DKIM) need to be replaced with the new provider's values via [[settings-domains]] → per-row **Manage DNS**.
-4. Migrate inbox contents — usually via the new provider's IMAP migration tool, using the IMAP credentials from the **Instructions** modal on the legacy CloudCart mailbox.
+3. Update the merchant's domain DNS to point MX records at the new provider. On a CloudCart-purchased domain **this requires editing the auto-set MX record** that CloudCart wrote during hosted-email activation — see [[settings-emails-dns-records]] for the four auto-records. The MX (and likely the SPF + DKIM) need to be replaced with the new provider's values via [[settings-domains]] → per-row **Manage DNS**.
+4. Migrate inbox contents — usually via the new provider's IMAP migration tool, using the IMAP settings from the **Instructions** modal on the legacy CloudCart mailbox (`mail.cloudcart.com`, port 143, STARTTLS — [[settings-emails-dns-records]]).
 5. Once cutover is verified, delete the legacy CloudCart mailbox (see [[settings-emails-management]] — deletion is irreversible and removes the inbox permanently from Modoboa, so make sure migration completed first).
 
 ### What to update at the same time
@@ -68,16 +68,16 @@ The [[settings-emails]] hub lists two plan-features in its frontmatter: `change_
 
 | Mapping | Shape | What it ACTUALLY controls |
 |---|---|---|
-| `change_email_notifications` | Access gate | Path-restricts the **admin / customer notification email TEMPLATE editor** at `marketing/omnichannel/mails/edit/%` (the screen where the merchant customises the body of order-confirmation, password-reset, abandoned-cart and other transactional mails). Lower plans see HTTP 402 / redirect to the [[plan-features]] upsell when reaching the per-template editor. Properly belongs to [[settings-admin-notifications]] / the transactional-mail editing flow. |
-| `test_mail` | Boolean (plan-level enable) | Gates the **Send test email** button in the admin notifications controller — when false, the controller exposes `allow_test_mail = false` and the action is rejected. Properly belongs to [[settings-admin-notifications]]. |
+| `change_email_notifications` | Access gate | Path-restricts the **admin / customer notification email TEMPLATE editor** at `marketing/omnichannel/mails/edit/%` (the screen where the merchant customises the body of order-confirmation, password-reset, abandoned-cart and other transactional mails). Lower plans see HTTP 402 / redirect to the [[plan-features]] upsell when reaching the per-template editor. Properly belongs to the transactional-mail editing flow ([[marketing-omnichannel-mails-list]]). |
+| `test_mail` | Boolean (plan-level enable) | A store-wide limit on customer emails: on a plan without it, customer emails are sent only to the store's own email address (`site_email`), not to the customer. It adds no button to any screen. See [[notification-delivery-email-inventory]]. |
 
 The discontinued mailbox subscription itself was paid **per-mailbox via the standard service-order flow** — see [[settings-emails-billing]] — NOT via a plan-feature gate. So in practice, lower-plan merchants could (when the service was live) still buy hosted mailboxes individually if they could pay for the service order.
 
-These two `plan_gates` are kept on the hub frontmatter for legacy audit-trail reasons, but the active enforcement surface for both is the admin-notification mail-template editor (verify).
+These two `plan_gates` are kept on the hub frontmatter for legacy audit-trail reasons; neither acts on the mailbox screen.
 
 ### The screen remains accessible (read-only-ish) during phase-out
 
-The route `/admin/settings/emails` still resolves to the EmailsSettings component. Existing mailboxes render in the list. The Create modal surface is commented out, but the per-row management actions ([[settings-emails-management]]) and the billing surfaces ([[settings-emails-billing]]) remain available so existing mailbox owners can keep operating their accounts during migration.
+The route `/admin/settings/emails` still opens the screen, and **Emails** is still listed on the Settings page. Existing mailboxes render in the list. The Create modal surface is commented out, but the per-row management actions ([[settings-emails-management]]) and the billing surfaces ([[settings-emails-billing]]) remain available so existing mailbox owners can keep operating their accounts during migration. The only paid steps left are a row's **Activate** (an unpaid mailbox) and **Quota** (a larger tier); both open the checkout at `/admin/checkout`. There is no other mailbox purchase screen.
 
 ### After complete phase-out
 

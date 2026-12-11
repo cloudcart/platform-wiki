@@ -7,7 +7,7 @@ aliases: ["Vendors by sales", "Brands by sales", "Top brands by sales", "Top ven
 tags: [analytics, ccanalytics, orders, brand, vendor, top-brands-by-sales]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 8
 ---
 # Vendors by sales (top brands by sales)
@@ -81,7 +81,7 @@ The dashboard box itself shows no date / compare / group / export controls.
 
 ### Export flow (modal / 2FA)
 
-Clicking **Export** opens a modal (with an *"Include comparison data (separate csv file)"* checkbox when a comparison is active), then a 2FA step ([[account-cc2fa]]) requiring a 6-digit email/TOTP code — auto-submitted as `cc` when 2FA is disabled. The CSV is then generated asynchronously, the merchant gets an email, and the file appears in [[settings-import-history]]. Export limit: **150 000 rows**. The dashboard card caches its data for **60 seconds**, invalidating on any range/compare change.
+Clicking **Export** opens a modal (with an *"Include comparison data (separate csv file)"* checkbox when a comparison is active), then a 2FA step ([[account-cc2fa]]) — a code only while CloudCart's code step is on ([[csv-exports]]). The CSV is then generated asynchronously, the merchant gets an email, and the file appears in Settings → Files ([[settings-files-tabs]]). Export limit: **150 000 rows**. The dashboard card caches its data for **60 seconds**, invalidating on any range/compare change.
 
 ## Settings & fields
 
@@ -91,7 +91,7 @@ This box has **no box-specific settings**. It inherits the page-wide Date range,
 
 ### Status filter is fixed for this box (the alert is literally true)
 
-The permanent alert *"Data is visualized according to the default statuses in Settings and cannot be changed → Paid, Completed, Pending, Authorized payment, Fulfilled"* is accurate for this box. The vendor figures are pre-aggregated with that exact, fixed status set (`paid OR completed OR authorized OR (pending AND not_fulfilled) OR fulfilled`), so changing Settings → Analytics → used statuses does **not** widen this report. This differs from boxes such as [[analytics-top-order-discounts]], where the Settings status list does apply.
+The permanent alert *"Data is visualized according to the default statuses in Settings and cannot be changed → Paid, Completed, Pending, Authorized payment, Fulfilled"* is accurate for this box. The vendor figures are pre-aggregated with that exact, fixed status set (`paid OR completed OR authorized OR (pending AND not_fulfilled) OR fulfilled`), so changing the statuses in the Analytics settings panel does **not** widen this report. This differs from boxes such as [[analytics-top-order-discounts]], where the Settings status list does apply.
 
 ### Deleted and no-vendor products
 

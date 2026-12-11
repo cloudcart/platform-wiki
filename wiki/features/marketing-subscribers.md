@@ -7,7 +7,7 @@ aliases: ["Subscribers", "Newsletter subscribers", "Audience", "Абонати",
 tags: [marketing, subscribers, channels, contacts]
 plan_gates: ["subscribers"]
 created: 2026-05-21
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 14
 ---
 # Subscribers
@@ -29,14 +29,15 @@ The route is `/admin/marketing/subscribers`. Adjacent routes:
 
 ## Sub-pages (in this cluster)
 
-This feature is split into 7 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
+This feature is split into 8 aspect pages, each covering one well-scoped slice. The Assistant should drill into the aspect that matches the question, not read every page.
 
-- [[subscribers-list-view]] — list columns, the 9 filter options, search, and the page-header strip (Import / Settings / Limits buttons).
+- [[subscribers-list-view]] — list columns, the 10 filter options, search, and the page-header strip (Import / Settings / Limits buttons).
 - [[subscribers-bulk-actions]] — bulk delete, bulk-tag (`SubscribersTagsModal`), bulk-accept-marketing / bulk-decline-marketing; per-row Log / Delete / "Accepts marketing" toggle; side-effects on linked customers and segments.
 - [[subscribers-detail-modal]] — `SubscribersDetailsModal` (channels card, statistics, tags, UUIDs, segments, linked customers, activity log) + the per-channel `MarketingChannelsLogChannelEditModal`.
-- [[subscribers-channels]] — the 4 channel constants (`Email` / `Phone` / `Messenger` / `WebPush`), channel-identifier uniqueness, the merge flow, identity resolution (channel → customer → uuid → parent) on the platform code.
-- [[subscribers-import]] — the 4-step CSV-import wizard (`SubscribersImportModal`), 2FA gate (`EXPORT_IMPORT_ACTION_IMPORT_SUBSCRIBERS`), 8 mappable fields, two-source tag stacking, plan-cap truncation.
-- [[subscribers-settings]] — `SubscribersSettingsModal` (GDPR marketing / Revenue statuses / Bestseller interval / RFM interval) + `SubscribersLimitsModal` + RFM bucket catalogue + the 12-hour `subscribers_rfm` recompute cadence.
+- [[subscribers-channels]] — the 4 channel constants (`Email` / `Phone` / `Messenger` / `WebPush`), channel-identifier uniqueness, the merge flow, identity resolution (channel → customer → uuid → parent), and how an order or cart finds its subscriber (no longer by the device cookie).
+- [[subscribers-import]] — the 4-step CSV-import wizard (`SubscribersImportModal`), 2FA gate (`EXPORT_IMPORT_ACTION_IMPORT_SUBSCRIBERS`), 8 mappable fields, two-source tag stacking.
+- [[subscribers-settings]] — `SubscribersSettingsModal` (GDPR marketing / Revenue statuses / Bestseller interval / RFM interval) + `SubscribersLimitsModal` + raising the subscriber cap.
+- [[subscribers-rfm]] — RFM analysis: the interval, which orders count, the quarter-based scores, the 17 buckets and the 12-hour recompute.
 - [[subscribers-lifecycle]] — source taxonomy (`subscribed_from`), marketing-consent capture, email verification, webhooks (`subscriber.created` / `updated` / `deleted`), GDPR erasure cascade, permission gating, plan-tier subscriber cap.
 
 Custom fields and subscribe-forms each have their own existing clusters and are NOT duplicated here:
@@ -56,7 +57,7 @@ The Subscribers page is a launching point for everything in the cluster:
 - Configure cross-store settings (RFM interval, revenue-counting statuses, bestseller period, second-marketing rule) — see [[subscribers-settings]].
 - Manage custom fields — see [[marketing-subscribers-custom-fields]].
 - See plan-feature limits + "Upgrade" CTAs — see [[subscribers-settings]].
-- Audit per-subscriber activity (subscribe / unsubscribe / channel changes / RFM moves / tag edits) — see [[subscribers-detail-modal]] and the RFM Log screen (`admin.subscribers.rfm.log`).
+- Audit per-subscriber activity (subscribe / unsubscribe / channel changes / RFM moves / tag edits) — see [[subscribers-detail-modal]].
 
 ## Settings & fields
 
@@ -72,11 +73,11 @@ The Subscribers cluster touches four configuration surfaces:
 The cluster's invariants live in their respective aspect pages. The cross-cutting rules every page references:
 
 - **Subscriber ≠ Customer.** A subscriber can exist with no customer; one subscriber can link to multiple customers (`subscriber_to_customer`). See [[subscriber-vs-customer]] + [[subscribers-lifecycle]].
-- **Identity resolves in a 4-step cascade** — channel match → customer match → uuid match → explicit parent id — before a new subscriber row is created. An anonymous visitor identified by uuid who later enters an email merges into the cookie-tracked row. See [[subscribers-channels]].
+- **Identity resolves in a 4-step cascade** — channel match → customer match → uuid match → explicit parent id — before a new subscriber row is created. An anonymous visitor identified by uuid who later enters an email merges into the cookie-tracked row. Orders and carts, by contrast, no longer join a subscriber through the device cookie (since 18.11.2026). See [[subscribers-channels]].
 - **Channel-identifier uniqueness is enforced per channel.** Duplicate-identifier collision triggers the merge flow (`admin.subscribers.channels.merge`). See [[subscribers-channels]].
 - **Plan cap is chronological, not random.** The `subscribers.max_id` setting (recomputed every 10 minutes) stores the Nth subscriber id; segment evaluators silently exclude newer ids. See [[subscribers-lifecycle]] + [[subscribers-settings]].
 - **Marketing flip is asymmetric.** Customer `yes → no` propagates to every per-channel subscriber row; `no → yes` does NOT auto-flip back — opt-in is explicit per channel. See [[subscribers-lifecycle]].
-- **RFM recompute is single-flighted every 12 hours.** No on-demand "recalculate now" button — the merchant waits, or relies on per-event re-evaluation. See [[subscribers-settings]].
+- **RFM recompute runs every 12 hours.** There is no "recalculate now" button and no recompute per order. See [[subscribers-rfm]].
 - **Permission gate** — `hasApiPermission:marketing,marketing.subscribers`. See [[subscribers-lifecycle]].
 
 ## Programmatic access
@@ -95,6 +96,7 @@ See [[json-api-v2]] for authentication, rate limits, and the side-effects princi
 - [[marketing-subscribers-custom-fields]] — per-subscriber custom-field definitions.
 - [[marketing-campaigns]] — uses subscribers as targets; reads their channel / marketing / verified state.
 - [[apps-mailchimp]] — sync target for subscriber lists.
+- [[apps-the-marketer]] — sends consenting subscribers to theMarketer; its unsubscribes come back hourly.
 - [[settings-hooks]] — webhook events emitted for subscriber lifecycle.
 - [[settings-staff]] — moderator permission grants for `marketing.subscribers`.
 - [[subscriber-vs-customer]] — concept page distinguishing the two.

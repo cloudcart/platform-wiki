@@ -7,7 +7,7 @@ aliases: ["Notify customer", "Notification toggle", "Suppress notifications", "C
 tags: [orders, notification, customer, email, smarty]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 8
 ---
 # Notify customer toggle
@@ -33,7 +33,7 @@ Routes:
 This page is split into four aspect pages. The Assistant should drill into the aspect that matches the merchant's question, not read every page.
 
 - [[orders-notify-customer-toggle]] — the toggle UI itself: `data-ajax-bool` mechanic, sidebar placement, default-ON / draft-disabled / Site-CP-default-OFF states, per-order persistence, no bulk toggle, no history audit entry.
-- [[orders-notify-customer-suppression-scope]] — exactly which emails the flag gates (status / fulfilment / file-link) and which it never blocks (digital download link, explicit invoice / receipt / credit sends); the store-wide `customer_email_notifications` kill switch; queue delay + double-flip risk; email-only channels; banned-IP + commit-flow auto-flips.
+- [[orders-notify-customer-suppression-scope]] — exactly which emails the flag gates (status / fulfilment / file-link) and which it never blocks (digital download link, explicit invoice / receipt / credit sends); why the store-wide `customer_email_notifications` switch does not stop them; queue delay + double-flip risk; email-only channels; banned-IP + commit-flow auto-flips.
 - [[orders-notify-customer-send-url]] — the one-shot **Send notification URL** / **Send as email** draft flow: the validation conditions checked before sending, and the offline-vs-online payment behaviour (offline COMMITS the draft into a live order).
 - [[orders-notify-customer-resend]] — how to manually re-send each transactional email type (confirmation, payment link, invoice, receipt, credit note, fulfilment, digital link, abandoned-cart link), and how the toggle interacts with each re-send path.
 
@@ -54,16 +54,16 @@ What the merchant CANNOT do here:
 
 | Value | Effect |
 |-------|--------|
-| **yes** (default for storefront orders) | Customer receives all configured status-change notifications per [[settings-statuses]]. |
+| **yes** (default for storefront orders) | Customer receives the status-change email on each status change, while that mail template is Active ([[orders-status-change-notification]]); statuses carry no notification toggle of their own. |
 | **no** | Customer does NOT receive any automated notification for this order, regardless of [[settings-statuses]] config. |
 
 Orders created through the admin **Add order** flow ([[orders-add]]) default to `notify_customer = no` instead — see [[orders-notify-customer-toggle]]. The full catalogue of what the flag does and doesn't suppress is on [[orders-notify-customer-suppression-scope]].
 
 ## Business rules
 
-- **Per-order, persistent flag.** The toggle saves to the order's `notify_customer` field and persists for the order's lifetime. Flipping it sends nothing on its own. To silence ALL orders globally instead, deactivate the status-change template or flip the store-wide kill switch on [[marketing-omnichannel-mails-list]] — see [[orders-notify-customer-suppression-scope]].
+- **Per-order, persistent flag.** The toggle saves to the order's `notify_customer` field and persists for the order's lifetime. Flipping it sends nothing on its own. To silence ALL orders globally instead, deactivate the status-change template on [[marketing-omnichannel-mails-list]] (the store-wide switch does not stop it) — see [[orders-notify-customer-suppression-scope]].
 - **Draft orders are excluded.** The toggle is disabled in DRAFT state — drafts have no customer-facing existence yet, so there's nothing to notify about. Details on [[orders-notify-customer-toggle]].
-- **The three switches.** For a status-change email to actually fire, the per-order flag, the status-change template's own active flag, AND the store-wide `customer_email_notifications` switch must all allow it. The cross-aspect canonical model lives on [[orders-status-change-notification]]; the suppression catalogue is on [[orders-notify-customer-suppression-scope]].
+- **The two switches.** For a status-change email to actually fire, the per-order flag and the status-change template's own active flag must both allow it; the store-wide `customer_email_notifications` switch is not checked for this send ([[email-template-transactional]]). The cross-aspect canonical model lives on [[orders-status-change-notification]]; the suppression catalogue is on [[orders-notify-customer-suppression-scope]].
 - **No history audit of the flip.** The toggle just updates the column silently — no entry in [[orders-history]]. The merchant cannot later prove who flipped it or when. See [[orders-notify-customer-toggle]].
 
 ## Related
@@ -71,8 +71,8 @@ Orders created through the admin **Add order** flow ([[orders-add]]) default to 
 - [[orders-details]] — parent page (Customer sidebar card hosts the toggle).
 - [[orders-status-change]] — the gated mechanism (status changes that would normally fire emails are suppressed).
 - [[orders-status-change-notification]] — the canonical three-gate customer-notification model.
-- [[marketing-omnichannel-mails-list]] — the single status-change email template, its active flag, and the store-wide kill switch.
-- [[settings-cart]] — `customer_email_notifications` kill switch + `checkout_require_billing_address`.
+- [[marketing-omnichannel-mails-list]] — the single status-change email template, its active flag; the store-wide switch does not stop it.
+- [[settings-cart]] — `checkout_require_billing_address`.
 - [[settings-banned-ip]] — auto-cancel auto-flips `notify_customer`.
 - [[orders-add]] — Site-CP add-order flow defaults the flag to OFF.
 - [[orders-history]] — verify whether toggle changes appear here (they do not).

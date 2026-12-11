@@ -7,7 +7,7 @@ aliases: ["Google Sheets", "Sheets export", "Sheets sync", "Google Sheets integr
 tags: [apps, google, sheets, export, sync]
 plan_gates: ["google_sheets"]
 created: 2026-05-22
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 8
 ---
 # Google Sheets
@@ -47,15 +47,15 @@ Sidebar → Apps → install → **Google Sheets**. Route: `/admin/apps/google_s
 - [[apps-google-sheets-sync-pipeline]] — the 4-step background-queue pipeline, two-phase upload, parallel download batch, live progress, one-task-at-a-time concurrency, plan / maintenance gating.
 - [[apps-google-sheets-upload]] — the outbound push (CloudCart → Sheets): full-overwrite behaviour, 500-product chunked export, total-count seeding.
 - [[apps-google-sheets-download]] — the inbound import (Sheets → CloudCart): Product-ID row grouping, new-product creation, category / vendor auto-creation, tag overwrite, CDN-image filtering, conflict resolution.
-- [[apps-google-sheets-oauth]] — OAuth via the platform's Google connect broker, automatic spreadsheet provisioning, the signed `state` payload, disconnect / revocation behaviour, "Worksheet not found" validation.
-- [[apps-google-sheets-columns-filters]] — the fixed column catalogue (+ app-conditional Units / Suppliers / Stores), the Discount column, default-checked columns, the 5 filter modes and the upload pipeline's 3-mode discrepancy.
+- [[apps-google-sheets-oauth]] — connecting Google, the auto-created spreadsheet and who owns it, disconnect, revocation and Google's errors, "Worksheet not found".
+- [[apps-google-sheets-columns-filters]] — the fixed column catalogue (+ app-conditional Units / Suppliers / Stores), the Discount column, prices in the Variations rows, the Stores column, the filter modes and which of them narrow the Upload.
 
 ## What the merchant can do here
 
 ### Settings
-- **OAuth connect** to Google (uses [[apps-google-connect]]). The platform auto-creates a spreadsheet on first connect — see [[apps-google-sheets-oauth]].
+- **OAuth connect** to Google, from the app's own Settings tab. The platform auto-creates a spreadsheet on first connect — see [[apps-google-sheets-oauth]].
 - **Spreadsheet ID / Worksheet name** — auto-populated and READ-ONLY (the merchant cannot paste an existing spreadsheet's ID).
-- **Product filter** (`filter_group` + values) — which products to include in Upload; see [[apps-google-sheets-columns-filters]].
+- **Product filter** (`filter_group` + values) — which products the Upload writes; only category, vendor and individual products narrow it (tag and collection choices upload all products); see [[apps-google-sheets-columns-filters]].
 - **Allowed columns** — which product attributes to write as columns; see [[apps-google-sheets-columns-filters]].
 - Optional **Discount** — fixed-type discount campaign whose price fills the Discount column.
 
@@ -72,9 +72,7 @@ Sidebar → Apps → install → **Google Sheets**. Route: `/admin/apps/google_s
 
 The merchant-editable settings (saved from the Settings tab) are `filter_group`, `filter_group_value`, `allowed_columns`, and an optional `discount_id`. The spreadsheet identifiers (`spreadsheet_id`, `spreadsheet_url`, `worksheet_name`) are set automatically on connect and are READ-ONLY in the UI. Full field reference is on [[apps-google-sheets-settings]]; the column / filter catalogue is on [[apps-google-sheets-columns-filters]].
 
-### Validation
-
-The merchant does not supply spreadsheet credentials directly — the spreadsheet is auto-created on connect. At task start time the platform calls Google's Sheets API to confirm the configured `worksheet_name` still exists in the spreadsheet (e.g., the merchant renamed the tab in Google). Mismatch → job error: *"Worksheet not found"*. See [[apps-google-sheets-oauth]] for the full validation + reconnect flow.
+A task is refused with *"Worksheet not found"* or *"Spreadsheet not found…"* when the tab or spreadsheet is gone in Google; see [[apps-google-sheets-oauth]].
 
 ## Business rules
 
@@ -83,9 +81,7 @@ The merchant does not supply spreadsheet credentials directly — the spreadshee
 - **Download requires a prior successful upload.** A Download is only allowed once at least one Upload has completed, so the sheet has the right column structure. See [[apps-google-sheets-download]].
 - **One concurrent task at a time** and **the spreadsheet wins on Download** — both detailed on [[apps-google-sheets-sync-pipeline]] and [[apps-google-sheets-download]].
 - **One spreadsheet per CloudCart store.** The integration auto-creates ONE spreadsheet per store. Multi-store merchants get separate auto-created spreadsheets per site (named "CloudCart Products {site_id}").
-- **Rate limits.** Google Sheets API has rate limits (60 read / 60 write requests per user per minute). High-volume stores may hit caps; the platform retries with backoff.
-- **No Active/Inactive toggle.** The page's top section is read-only; the app is auto-active once Settings are saved with OAuth, unlike most apps.
-- **Permission.** Standard apps permission scope.
+- **Permission.** The Settings and Tasks tabs, and the Admin GraphQL mutations that save the settings or create a task (`createGoogleSheetsTask`), need the staff **Apps** permission; an API token needs the `settings` scope ([[admin-graphql-api-permissions-scopes]]). No product permission is checked, although a Download changes products.
 
 ## Plan gates
 
@@ -108,7 +104,6 @@ Behaviour: lower plans cannot install the app. Existing installs continue workin
 - [[apps-google-sheets-download]] — inbound import pipeline.
 - [[apps-google-sheets-oauth]] — OAuth + spreadsheet provisioning.
 - [[apps-google-sheets-columns-filters]] — column catalogue + filter modes.
-- [[apps-google-connect]] — OAuth foundation.
 - [[apps-google-shopping]] — sister Google integration.
 - [[products-products]] — source data (product catalog).
 

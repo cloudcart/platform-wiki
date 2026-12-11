@@ -5,7 +5,7 @@ aliases: ["Banner metaobject", "Announcement bar", "Promo bar", "Scheduled banne
 tags: [metafields, metaobjects, use-case, marketing, banners, nitrogen]
 plan_gates: []
 created: 2026-10-20
-updated: 2026-10-20
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -38,6 +38,7 @@ Marketing changes the storefront every week: a free-delivery bar, a Black Friday
 ### On the Nitrogen storefront
 
 - The layout asks once per page view, or caches briefly: `metaobjects(type: "banner", query: "fields.placement:announcement_bar fields.starts_at:<=2026-11-27T10:00:00Z fields.ends_at:>=2026-11-27T10:00:00Z")`, with the current time in the query.
+- The `placement` values are the store's own choices in its definition. A banner appears only where the storefront's code asks for its placement, so where *checkout_note* or any other placement is drawn is decided when the storefront is built; the platform draws none of them by itself.
 - Drafts never come back. Only **active** entries of a `PUBLIC_READ` definition are returned.
 - Several matches are ordered by `priority` on the storefront, as the API sorts entries only by id or last update.
 - A category can point to its own campaign block through a category metafield, `custom.promo` → `banner` ([[metafields-use-case-category-content]]).

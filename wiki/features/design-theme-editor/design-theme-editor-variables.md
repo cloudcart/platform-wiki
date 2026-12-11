@@ -7,7 +7,7 @@ aliases: ["Theme variables", "theme.json variables", "Variable types", "Variable
 tags: [design, theme, customization, variables, theme-json]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -58,12 +58,12 @@ The save handler dispatches purely on `type` — a variable with an unrecognised
 
 ### Variable groups — the section accordions
 
-Every variable can advertise a `group` key in `theme.json`. The editor groups variables by `group` value and renders one accordion section per group. Group keys are translated into the admin's language at render time. A typical theme's colour groups:
+Every variable can advertise a `group` key in `theme.json`. The editor groups variables by `group` value and renders one accordion section per group. Each theme ships its group names in English and Bulgarian, so labels can differ slightly between themes. A typical theme's colour groups:
 
 | Group key | Typical EN label | Typical BG label |
 |-----------|------------------|-------------------|
 | `main` | Main | Основни |
-| `promo_bar` | Promo Bar | Промо лента |
+| `promo-bar` | Promo Bar | Промо лента |
 | `header` | Header | Хедър |
 | `footer` | Footer | Футър |
 | `topbar` | Topbar | Заглавна лента |
@@ -100,11 +100,11 @@ This shape is what makes per-theme customisations work and survive theme-switch-
 
 ### Variable list is theme-authored, not merchant-authored
 
-A merchant cannot add or remove variables — the variable schema is the theme's responsibility, declared in `theme.json` under `settings.variables`. Themes that ship a richer palette expose more variables; minimal themes expose fewer. To extend the palette without switching themes, the merchant uses [[design-custom-assets]] for raw CSS overrides.
+A merchant cannot add or remove variables — the theme declares them in `theme.json` under `settings.variables`. Beyond them, [[design-custom-assets]] takes raw CSS overrides.
 
 ### Group order and labels come from theme.json
 
-The accordion section order in the sidebar is the order the groups appear in the theme's `theme.json` (verify). Each group's visible label is taken from the language file under the group key (e.g., the `main` key resolves to "Main" in English admin, "Основни" in Bulgarian admin).
+The accordion section order in the sidebar is the order the groups appear in the theme's `theme.json`. Each group's label, and each variable's, is taken from the English and Bulgarian names the theme declares for it (e.g., `main` is "Main" / "Основни"). Inside a group, a theme can open sub-sets with their own heading: Motivation's **Buttons** group holds **Primary / Основен**, **Secondary / Второстепенен** and **Thertiary / Третостепенен** sets. What each group paints is decided by the theme's stylesheet; Motivation's full list and mapping is on [[design-theme-editor-motivation]].
 
 ### Variables without a group still render
 
@@ -112,7 +112,7 @@ A variable that doesn't declare a `group` key falls into a default unnamed accor
 
 ### Type-driven sub-tab visibility
 
-The Typography sub-tab is rendered **only** if the active theme declares at least one `font-family` / `font-style` / `font-weight` / `font-size` variable. The Images sub-tab is rendered **only** if at least one `image`-type variable exists. The Colours sub-tab is always visible if any `color`-type variable exists — themes virtually always declare colours, so this sub-tab is effectively always shown. See [[design-theme-editor-colors]], [[design-theme-editor-typography]], [[design-theme-editor-images]] for the per-tab details.
+Each sub-tab shows only when the theme declares a variable of its type: Typography for font types, Images for `image`, Colours for `color` (effectively always).
 
 ### Variable values are not language-specific
 
@@ -124,7 +124,7 @@ A typical CloudCart theme ships:
 
 - **80-130 colour variables** across 10-18 groups.
 - **5-15 font variables** (font-family / font-style / font-weight / font-size).
-- **0-1 image variables** (only themes with merchant-configurable product-image aspect-ratio).
+- **0-3 image variables** (the image-orientation ratio, in Motivation with its Width and Height).
 - **1 `custom`-type variable** (`custom-css-js`) that is NOT editable from the Theme Editor — see [[design-custom-assets]].
 
 ## Related

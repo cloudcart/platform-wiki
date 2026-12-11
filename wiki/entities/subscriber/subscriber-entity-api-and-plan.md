@@ -1,11 +1,11 @@
 ---
 type: entity
 nav_path: "Entity → Subscriber → API + plan"
-aliases: ["Subscriber API", "JSON-API subscribers", "api-subscribers", "api-subscribers-channels", "api-subscribers-tags", "Subscribers plan cap", "subscribers plan feature", "CSV import truncation", "Segment self-limit", "planLimit", "subscriber webhook events"]
+aliases: ["Subscriber API", "JSON-API subscribers", "api-subscribers", "api-subscribers-channels", "api-subscribers-tags", "Subscribers plan cap", "subscribers plan feature", "Segment self-limit", "planLimit", "subscriber webhook events"]
 tags: [entity, marketing, subscribers, api, plan-gates, webhooks]
 plan_gates: ["subscribers"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -22,8 +22,8 @@ How the [[subscriber|Subscriber]] entity is accessed programmatically (JSON-API 
 - **JSON-API v2 subscribers** — the programmatic endpoint surface.
 - **`subscribers` plan-feature** — the per-store cap on Subscriber count.
 - **Subscribers plan cap** — informal name.
-- **CSV import truncation** — what happens when an import would exceed the cap.
-- **Segment self-limit** / **`planLimit`** — how segments cap themselves when the population exceeds the plan's reach.
+- **CSV import and the cap** — the import does not stop at the cap.
+- **Segment cut-off** — how every segment is limited when the population exceeds the plan's reach.
 - **`subscriber.*` webhook events** — `subscriber.created`, `subscriber.updated`, `subscriber.deleted`.
 
 ## Key Attributes
@@ -40,7 +40,7 @@ A Subscriber row, its per-channel rows, and its tags can be managed via **JSON-A
 
 A POST / PATCH triggers the **same pipeline** as the admin save:
 
-- **Plan-cap check** — the `subscribers.max_id` chronological count is checked; over-cap rows are silently invisible to campaigns (recomputed every 10 minutes — verify).
+- **Plan-cap check** — the `subscribers.max_id` chronological count is checked; over-cap rows are silently invisible to campaigns (recomputed every 10 minutes).
 - **Automated-segment re-evaluation** — 300-second sweep plus per-Subscriber incremental updates re-evaluate segment membership.
 - **Customer marketing-flag one-way propagation** — Customer `marketing` flips `yes → no` cascade to per-channel `marketing` on every linked Subscriber; the reverse does NOT auto-flip. See [[subscriber-entity-consent-rules]].
 - **Phone-number normalisation** — phone-channel identifiers are normalised to E.164 (international format) before save.
@@ -65,17 +65,13 @@ When the store approaches the cap, the alert reads:
 
 See [[plan-gates]] for the cross-cutting plan-feature model.
 
-### CSV import respects the plan cap
+### CSV import and the plan cap
 
-Bulk subscriber import via CSV is plan-gated. When the import would exceed the cap, the import **truncates** (stops at the cap) and the merchant sees:
-
-> *"You have:has subscribers. Your limit is:limit"*
-
-…and is directed to upgrade. The truncation is deterministic: the import processes rows top-down and stops at the cap, leaving the remainder unimported.
+The CSV import does not stop at the cap: every valid row is imported. Subscribers beyond the cap are kept and left out of segments, as below. The message *"You has:has subscribers. Your limit is:limit"* belongs to the plan-limit panel of the Subscribers screen, not to the import.
 
 ### Segments self-limit when the cap restricts the audience
 
-When the cap restricts the deliverable population, some segments **self-limit** to the first `:limit` of the population — exposed as the **"Active for segments"** / `planLimit` condition on [[marketing-segments]]. This prevents the merchant from defining a 50,000-Subscriber segment when their plan only includes 10,000 deliverable Subscribers; the segment caps itself at 10,000 to keep the campaign reach honest.
+When the store has more Subscribers than the cap, every segment considers only the first `:limit` marketable Subscribers by signup order; the rest are not processed and are not in any segment. The segment editor says so in a notice, and the cut-off is described on [[segments-rebuild-mechanics]].
 
 ### Webhook event catalogue
 
@@ -102,7 +98,7 @@ The `force-1` / `force-0` sentinel values for the `marketing` field also work vi
 - [[api-segments]] — read-only segment access.
 - [[plan-gates]] — `subscribers` plan-feature definition.
 - [[marketing-subscribers]] — admin list; surface for the plan-cap alert and CSV import.
-- [[marketing-segments]] — segment list; surface for the `planLimit` / "Active for segments" condition.
+- [[marketing-segments]] — segment list and editor, where the cap notice shows.
 - [[settings-hooks]] — webhook subscriptions.
 - [[apps-mailchimp]] — concrete integration consuming `subscriber.*` webhook events.
 
@@ -119,4 +115,5 @@ The `force-1` / `force-0` sentinel values for the `marketing` field also work vi
 
 ## Open Questions
 
-- ⏸️ The "recomputed every 10 minutes" cadence for the plan-cap check (verify against current ingestion pipeline).
+
+None.

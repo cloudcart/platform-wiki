@@ -5,7 +5,7 @@ aliases: ["Nitrogen env vars", "System variables", "Read-only variables", "Custo
 tags: [nitrogen, headless, environment-variables, configuration, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-05
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -51,6 +51,8 @@ Not covered:
 | `PRIVATE_STOREFRONT_API_TOKEN` | The private Storefront API token. Not listed on the tab. |
 | `PUBLIC_STORE_DOMAIN` | The store's domain; the routed domain while one is routed. |
 | `PUBLIC_API_ORIGIN` | Present only while a domain is routed: `https://` plus the store's main host, so the storefront's server calls the API directly rather than looping back into its own worker. |
+
+The SDK sends the storefront's server-side Storefront API calls to `PUBLIC_API_ORIGIN` when it is set, otherwise to `https://` plus `PUBLIC_STORE_DOMAIN`, with `/api/sf`. A local development server pulled with `env pull` does the same: with no domain routed it calls the store's domain, which the platform serves like any request to that domain. A browser's call in development goes to the development server's own `/api/sf`, which passes it on.
 | `SESSION_SECRET` | Generated once, at creation. Not listed on the tab. |
 | `PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID`, `PUBLIC_CUSTOMER_ACCOUNT_API_URL` | Only for a storefront whose customer account was set up before that tab was removed. Sign-in does not read them (see [[headless-customer-accounts]]). |
 
@@ -71,7 +73,7 @@ A key that already exists in that environment has its value replaced. To rename 
 
 ### 50 custom variables per storefront
 
-A new key past the cap is refused: *"Maximum of 50 custom environment variables allowed per storefront"*. Every plan with Nitrogen has the same cap (see [[headless-nitrogen-overview]]).
+A new key past the cap is refused: *"Maximum of 50 custom environment variables allowed per storefront"*. Every plan has the same cap (see [[headless-nitrogen-overview]]).
 
 ### Secrets
 

@@ -7,7 +7,7 @@ aliases: ["Inventory price editing", "Change price modal", "Bulk price change", 
 tags: [products, inventory, price, bulk]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 > Part of [[products-inventory]]. See the hub for the other aspects (table, quantity editing, oversell toggle, side effects).
@@ -57,7 +57,7 @@ After every bulk price-save, the platform re-runs the default-Variant selection 
 
 ### Side effects on save
 
-A price save fires the same downstream chain as a quantity save — search re-index, storefront cache flush, `product.updated` webhook. See [[products-inventory-side-effects]] for the full list.
+A price save fires the same downstream chain as a quantity save — search re-index and `product.updated` webhook; no full-page cache is cleared, so a guest's cached page shows the new price when that copy expires (up to 20 minutes, [[storefront-arch-caching-invalidation]]). See [[products-inventory-side-effects]] for the full list.
 
 ### Discount prices are not recalculated
 

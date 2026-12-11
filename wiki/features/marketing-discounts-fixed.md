@@ -7,7 +7,7 @@ aliases: ["Fixed discount products", "Fixed-price products", "Per-product price 
 tags: [marketing, discounts, fixed, per-product-price]
 plan_gates: ["discount_fixed", "total_discounts"]
 created: 2026-05-23
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -71,6 +71,7 @@ Summary (drill into the aspect page for the verified detail):
 - **Plan gating** — `discount_fixed` quota counted at the **discount level**, not the product level (unlimited products per discount). See [[fixed-discount-plan-gates]].
 - **Auto-deactivation on catalog price drop** — catalog ≤ fixed → row deactivates automatically. See [[fixed-discount-row-writes]].
 - **No cross-discount uniqueness** — two Fixed discounts CAN both target the same variant; storefront picks the cheapest. Editing the product's prices on either removes it from the other. See [[fixed-discount-validation-rules]].
+- **Group prices compete with all-customer prices** — a shopper is offered the lowest active row among the rows for all customers (the product's On Sale price in the Default Fixed Discount included) and the rows for their own customer group (guests: the Guests group). A group row takes no precedence, so a group member pays the group price only when it is the lowest. One Fixed discount gives the same price to every group it is restricted to; a different price per wholesale group takes one Fixed discount per group.
 - **Bulk fixed prices** — the modal has no percent input and takes one product at a time. For many products: a CSV import with the `variant.discount_price` column, into the Fixed discount picked at *"Choose the fixed discount you want to be applied if the products has discount price"* (only prices below the regular price are written); the Google Sheets Discount column ([[apps-google-sheets-columns-filters]]); the JSON-API ([[fixed-discount-api-access]]); or the Admin GraphQL bulk action that sets one sale price on every variant priced above it, in the default Fixed discount. For "X% off every variant" a [[marketing-discounts-percent|Percent discount]] fits.
 
 ## Related

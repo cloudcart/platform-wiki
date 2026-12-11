@@ -7,7 +7,7 @@ aliases: ["Szamlazz Receipt", "Szamlazz e-receipt", "Szamlazz nyugta"]
 tags: [apps, administration, szamlazz, receipt, hungary]
 plan_gates: []
 created: 2026-05-21
-updated: 2026-05-27
+updated: 2026-12-11
 source_count: 2
 ---
 # Szamlazz → Orders → Receipt
@@ -44,7 +44,7 @@ Per row:
 |---|---|
 | **Order ID** | Source order link. |
 | **Date** | Receipt issue date. |
-| **Response** | Szamlazz API response. |
+| **Response** | Szamlazz API response; for an order automatic generation skipped, *"Not issued automatically. Order: {current}. Trigger: {triggers}."* ([[apps-szamlazz-automation]]). |
 | **Download PDF** | Get the receipt PDF. |
 | **Actions** | Cloud-upload icon (Send / Create), Times-circle icon (Cancel) — per `Table/Actions.vue`. Only 2 icon buttons appear; visibility depends on row state (see Actions section). |
 
@@ -121,7 +121,7 @@ Standard apps permission scope.
 
 ### Receipt vs invoice — both can be active simultaneously
 
-Per [[apps-szamlazz-settings]] and the platform code: the merchant configures `receipt.active` and `invoice.active` INDEPENDENTLY. Both can be `1` at the same time, meaning a single order can trigger BOTH a receipt AND an invoice (if both have `generate = 'auto'` and the order's status is in both `generate_status` lists).
+Per [[apps-szamlazz-settings]] and the platform code: the merchant configures `receipt.active` and `invoice.active` INDEPENDENTLY. Both can be `1` at the same time, meaning a single order can trigger BOTH a receipt AND an invoice (if both have `generate = 'auto'` and the order matches a trigger in both `generate_status` lists).
 
 The merchant typically sets:
 - For pure B2C stores: `receipt.active = 1`, `invoice.active = 0` (or only on-request).
@@ -150,10 +150,12 @@ Receipts use Szamlazz's default language (Hungarian) — there's NO `receipt.lan
 
 ### Auto-trigger event flow for receipts
 
-The receipt fires on order-created and order-status-change events when:
+The receipt fires on order-created, order-status-change and fulfilment-added events when:
 - `receipt.active = 1` AND `receipt.generate = 'auto'`.
-- Current order status is in `receipt.generate_status` (merchant-configured list).
-- For status-change, the order doesn't already have a `szamlazz_receipt_id`.
+- The order matches a trigger in `receipt.generate_status`: its status is one of the chosen statuses (**Pending**, **Paid**, **Completed**), or **Fulfilled** is chosen and the order is fulfilled while pending, authorized, paid or completed.
+- The order doesn't already have a `szamlazz_receipt_id`.
+
+An order that matches no trigger shows the reason in the **Response** column. Details: [[apps-szamlazz-automation]].
 
 The auto-cancel flow: when status becomes `refunded` or `cancelled` AND order has a receipt → auto-cancel.
 

@@ -4,7 +4,7 @@ nav_path: "Entity → Category → Key attributes"
 aliases: ["Category attributes", "Category fields", "Category record fields"]
 tags: [entity, catalog, categories, attributes]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -38,12 +38,10 @@ The full per-field schema for the [[category|Category]] record — every attribu
 | **Technological delivery time** (`make_interval`) | Integer hours | Production / lead time in hours. When set, the customer's earliest delivery slot at checkout is pushed beyond the max `make_interval` of all cart products. Drives build-to-order / custom-cut logic via [[apps-shipping-hours]]. Visible only when the platform's delivery-time flag is enabled. |
 | **SEO title** | `<title>` tag override | Falls back to the category name when empty. |
 | **SEO description** | `<meta name="description">` override | Falls back to a truncation of the description when empty. |
-| **URL handle** | URL slug for the category page | Auto-generated from the name (lowercase, hyphens, accent-stripped) when empty. Prefixed with `/category/` on the storefront (`/category/<slug>`). Must be unique across all categories. Renames generate 301 redirects — see [[category-entity-business-rules]]. |
+| **URL handle** | URL slug for the category page | Auto-generated from the name (lowercase, hyphens, accent-stripped) when empty. Prefixed with `/category/` on the storefront (`/category/<slug>`). Must be unique across all categories. A rename keeps the old handle redirecting (301) for 30 days — see [[category-entity-business-rules]]. |
 | **Sort order** | Integer | Position within siblings on storefront listings and admin organize tab. Lower = earlier. Tie-break by ID. Auto-assigned to `MAX(siblings) + 1` on create. |
-| **Color** | Color tag | Optional admin-UI / icon color (not customer-facing). |
-| **Icon** (`icon` / `icon_data`) | Icon file + metadata | Optional icon shown on storefront menu navigation (depending on theme). |
+| **Color** / **Icon** (`color`, `icon` / `icon_data`) | A colour and an icon | Stored with the category when set through the API; the Add / Edit category form has no icon or colour control, and the standard themes do not show them. A category icon for a custom storefront can be kept in a category metafield ([[metafields-use-case-category-content]]). |
 | **Image dimensions** (`width`, `height`, `max_thumb_size`) | Per-category image hint | Merchant-controlled — defines recommended image dimensions for this category. Not a hard cap. |
-| **Background** | Background asset | Storefront category landing image. |
 | **SEO generated through spinner** (`seo_generated_through_spinner`) | yes / no | Marker that the SEO description came from [[apps-seo-spinner]] — used to count Spinner-generated content against that app's plan cap. |
 | **Products count** (`real_products_count`) | Read-only count | How many products are directly assigned to this category. Shown as a column on [[products-categories]]. Computed as DISTINCT product IDs to avoid duplicate counting when a product is in multiple categories. |
 | **Properties count** (`properties_count`) | Read-only count | How many [[category-property|Category Properties]] are attached to this category. |

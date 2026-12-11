@@ -5,7 +5,7 @@ aliases: ["Recurring scheduled processes", "Scheduled jobs", "Platform schedule"
 tags: [background, async, scheduled, cron, support, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -21,13 +21,7 @@ These are the jobs that keep the site working day-to-day: abandoned-cart emails 
 
 ## Scope
 
-Covered:
-
-- The full recurrence inventory grouped by domain (cart / order recovery, subscriptions and billing, SSL renewal, statistics and analytics, catalogue maintenance, platform housekeeping).
-- Per-process cadence (3 min, every hour, every 4 hours, every 6 hours, every 12 hours, daily, twice daily).
-- Per-process Queue View visibility — whether the merchant sees it.
-
-Not covered:
+Covered: the recurrence inventory by domain, each process's cadence and its Queue View visibility. Not covered:
 
 - On-demand processes triggered by merchant or customer actions — see [[background-queue-imports-exports]] + [[background-queue-order-side-effects]].
 - the search index sync chain — see [[background-queue-search-sync]].
@@ -91,6 +85,7 @@ Not covered:
 | Product "Featured" badge is removed when the featured period ends | Every 4 hours | No |
 | Product primary-image flag is reconciled (so each product has exactly one primary image) | Every hour | No |
 | Permanently-deleted products and their derived data (image files, search index, cached pages) are fully removed | Every 12 hours | No |
+| Active product banners and labels whose active-to date is more than 6 hours past are switched off ([[products-banners-labels-scheduling]]) | Daily, 02:00 UTC | No |
 
 A nightly search-index price re-sync also runs every 24 h to catch drift between the primary database and the search index, alongside a nightly orphan cleanup that removes search-index docs whose primary-database row was deleted — both detailed in [[background-queue-search-sync]].
 
@@ -101,7 +96,6 @@ A nightly search-index price re-sync also runs every 24 h to catch drift between
 | Long-running internal processes that have hung past their budget are killed | Every 2 minutes | No |
 | Daily CSV-import staging tables are cleaned up | Daily | No |
 | Modoboa mailbox accounts are reconciled with the [[settings-emails]] subscription state | Daily | No |
-| Worker daemons report their health (visible to CloudCart on-call) | Every 2 minutes | No |
 | Records from failed global imports that have aged out are removed | Daily | No |
 
 The 2-minute hung-process watchdog is the safety net for stuck visible processes — see [[background-queue-view-and-stuck]].

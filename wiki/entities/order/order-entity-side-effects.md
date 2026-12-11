@@ -4,7 +4,7 @@ nav_path: "Entity → Order → Side effects (webhooks, locks, archive, cascade)
 aliases: ["Order webhooks", "order.created", "order.updated", "Order moderator lock", "Order locking", "Order archive vs delete", "Can I delete an order", "Order meta keys", "Order notify_customer flag"]
 tags: [entity, orders, webhooks, locking, archive, side-effects, meta]
 created: 2026-06-10
-updated: 2026-08-06
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -20,33 +20,32 @@ This is the **operational** view — what fires, locks, and cascades. The transi
 
 ## Aliases
 
-- **Order webhooks** — `order.created`, `order.updated`, `order.deleted`.
+- **Order webhooks** — `order.created`, `order.updated`.
 - **Order lock** / **Moderator lock** — the `moderator_id` + `meta.locked` mechanism.
 - **`notify_customer` flag** — per-order toggle that suppresses automated emails.
 - **Order meta keys** — the open-ended key/value bag on every order.
 
 ## Key Attributes
 
-### Webhooks: three platform-wide events
+### Webhooks: two order events
 
-Order CRUD fires three webhook events via [[settings-hooks]] (`order-events8` queue — verify):
+Orders fire two webhook events via [[settings-hooks]]:
 
 | Event | When | Payload |
 |-------|------|---------|
 | `order.created` | A new live order is persisted (draft orders never fire). | Full order graph |
 | `order.updated` | The order is edited (any save). | Full order graph |
-| `order.deleted` | The order is permanently deleted (NOT on archive). | Final graph BEFORE cascade |
 
-Webhook firing is **gated on `is_draft`** — draft orders never fire (verify). `order.updated` is **chatty**: any save fires it (status change, mark-paid, address/note edit, fulfillment confirm, line-item change, archive/unarchive). Consuming integrations must be **idempotent** — see [[settings-hooks]] for the delivery model.
+Draft orders never fire. `order.updated` is not raised by every save: each admin action raises it or not on its own. It fires on status changes, payment actions, address and admin-note edits, discount, product-line and shipping edits, fulfilment add / remove and returns; it does **not** fire on archive / unarchive, on the customer edit ([[orders-customer-change]]) or on the Notify-customer toggle. Consuming integrations must be **idempotent** — see [[settings-hooks]] for the delivery model.
 
 ### Notify-customer flag — gates automated emails
 
 Each Order has a `notify_customer` flag (default ON), editable via [[orders-notify-customer]]:
 
-- **ON** — the customer receives an email on each status change, but only for statuses with a customer-notification toggle in [[settings-statuses]] (verify).
+- **ON** — the customer receives an email on each status change while the status-change mail template is Active; statuses carry no notification toggle of their own ([[settings-statuses]]).
 - **OFF** — status-change emails are **suppressed**. BUT for `paid` / `completed` orders with **digital products**, the download-link email is **ALWAYS sent** (the customer paid for those files), so transactional digital delivery ignores the toggle (verify).
 
-Toggling does **NOT** re-send the current status's email; to re-fire, re-apply the status. The banned-IP auto-cancel listener (see [[order-entity-lifecycle]]) sets `notify_customer = 0` before cancelling, so a banned customer gets no alerting email.
+Toggling does **NOT** re-send the current status's email, and choosing the status the order already has changes nothing and sends nothing. The banned-IP auto-cancel listener (see [[order-entity-lifecycle]]) sets `notify_customer = 0` before cancelling, so a banned customer gets no alerting email.
 
 ### Moderator lock — prevents concurrent edits
 
@@ -62,16 +61,16 @@ See [[settings-staff]] for moderator permissions and [[orders-details]] for the 
 
 | Operation | What happens | Side effects |
 |-----------|--------------|--------------|
-| Archive ([[orders-archive]]) | Sets `date_archived`. Order hides from default [[orders]] list; all data preserved. | `order.updated` fires (regular save). Status-gated to `completed` / `cancelled`, drafts exempt — see [[order-entity-lifecycle]]. |
-| Unarchive | Clears `date_archived`. Order reappears in the list. | `order.updated` fires. No status restriction. |
+| Archive ([[orders-archive]]) | Sets `date_archived`. Order hides from default [[orders]] list; all data preserved. | No webhook; an [[orders-history]] entry. Status-gated to `completed` / `cancelled`, drafts exempt — see [[order-entity-lifecycle]]. |
+| Unarchive | Clears `date_archived`. Order reappears in the list. | No webhook; a history entry. No status restriction. |
 
-**There is no delete.** No delete control exists on the order detail page, no bulk delete on the list, and the JSON-API v2 orders resource excludes DELETE (it also excludes POST — orders cannot be created through it either). An `order.deleted` webhook event name exists in the platform's internal catalogue, but it is not offered in the webhook subscription UI and no merchant action can raise it — so integrations must not wait on it. See [[settings-hooks]].
+**There is no delete.** No delete control exists on the order detail page or the list, and the JSON-API v2 orders resource excludes DELETE (and POST). No `order.deleted` webhook is offered ([[settings-hooks]]).
 
 Because orders are never removed, an order that "disappeared" was archived, filtered out by the list's default exclusion, or hidden by a remembered filter — see [[orders-list-default-visibility]] and [[orders-list-filters]].
 
-### Address-edit on order is a snapshot (not a customer-profile change)
+### Address-edit on order: shipping is a snapshot, billing propagates
 
-Editing the shipping / billing address via [[orders-address-edit]] writes **onto the order's address row only** — it does **NOT** propagate to the customer's saved profile addresses. The order's address rows are an **independent snapshot** taken at checkout, so the merchant can fix a typo for one order without touching the customer's master record. The same applies to the order's customer name / email — see [[order-entity-identifiers]].
+Editing the shipping address via [[orders-address-edit]] writes onto the order's address row only, unless **Update address in customer's profile** is ticked. A billing edit also updates the customer's saved billing address it came from ([[orders-address-edit-propagation]]). The same applies to the order's customer name / email — see [[order-entity-identifiers]].
 
 ### Meta keys — open-ended key/value bag
 
@@ -86,7 +85,7 @@ Each Order has an open-ended meta table. Core keys:
 | `restore_source` | `email` or `messenger-bot` | Abandoned-cart recovery — see [[orders-abandoned]] |
 | `locked` | Serialised `date_locking`, `moderator_id`, `username` | Admin opens order for edit |
 
-**Apps add their own keys freely** — the set is intentionally open-ended (shipping sync state, POS reconciliation flags, ERP last-sync timestamps), namespaced per app (verify the convention).
+Apps add their own keys.
 
 Two more flags the merchant cannot edit:
 
@@ -95,7 +94,7 @@ Two more flags the merchant cannot edit:
 
 ### Stock decrement is status-driven (cross-link)
 
-Stock decrements when the order reaches a configured **stock-decrement status** (`order_status_for_quantity_decrease` on [[settings-cart]] — default `paid`, `completed`). **Draft orders (`is_draft = 1`) do NOT decrement.** Cancelled / refunded orders return stock unless the merchant skips it. See [[inventory-decrement-timing]] and [[inventory-restock]].
+Stock decrements when the order reaches a configured **stock-decrement status** (`order_status_for_quantity_decrease` on [[settings-cart]] — new stores are seeded with `pending`; a store that never saved it uses `paid`). **Draft orders (`is_draft = 1`) do NOT decrement.** Cancelled / refunded orders return stock automatically; there is no option to skip it ([[inventory-restock]]). See [[inventory-decrement-timing]] and [[inventory-restock]].
 
 ## Where it appears
 
@@ -103,7 +102,7 @@ Stock decrements when the order reaches a configured **stock-decrement status** 
 - [[orders-details]] — primary edit surface; takes the moderator lock.
 - [[orders-archive]] — archive / unarchive (status-gated for non-drafts).
 - [[orders-notify-customer]] — per-order toggle.
-- [[orders-address-edit]] — snapshot edit (does NOT touch customer profile).
+- [[orders-address-edit]] — address edit (billing updates the linked saved address).
 - [[orders-history]] — every side-effect-triggering save writes a row.
 - [[settings-cart]] — `order_status_for_quantity_decrease`, `order_complete`.
 - [[settings-general-operational-toggles]] — `lock_orders` / `lock_orders_time`.
@@ -127,6 +126,4 @@ Stock decrements when the order reaches a configured **stock-decrement status** 
 
 ## Open Questions
 
-- Whether `order-events8` is still the active queue for order webhooks (verify).
 - The exact verbatim meta-key for the lock entry — `locked` (verify).
-- The namespacing convention for app-added meta keys (verify).

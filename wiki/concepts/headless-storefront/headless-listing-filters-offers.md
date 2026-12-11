@@ -5,7 +5,7 @@ aliases: ["marketingFilters", "MarketingFilterGroup", "anyOf", "smartFacetCounts
 tags: [nitrogen, headless, storefront-api, filters, labels, banners, discounts, tags, concepts]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 16
 ---
 
@@ -45,6 +45,7 @@ Not covered: the full list of listing filters and a store on the older listing e
 - Values carry the merchant's own names, most products first, then alphabetically, up to 200 a group. A label carries its colour, a banner its image.
 - A label, banner or campaign deleted in the admin is left out, even while products still carry it.
 - **Tags are counted only when named.** A store's tags are too many to list, so `tags:` names up to 100, by text or handle. The group answers those the listing holds, under the store's spelling. `TAG` without `tags` is refused (*"TAG counts the tags `tags` names: send them with it."*), and so are more than 100 (*"At most 100 tags can be sent."*).
+- **Tags need the `read_product_tags` scope.** Without it the `TAG` group answers no tag and a `tag` filter lists nothing, each with one `ACCESS_DENIED` error. A new storefront has the scope for its private token only ([[headless-storefront-api-scopes]]).
 - `groups:` counts only the groups asked for, in the order labels, banners, campaigns, tags. An empty list answers nothing. Left out, it answers the three groups and any tags named.
 - It costs one request to the listing engine, and only when asked for.
 

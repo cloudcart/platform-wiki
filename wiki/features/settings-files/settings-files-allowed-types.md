@@ -7,7 +7,7 @@ aliases: ["Allowed file extensions", "File type whitelist", "Upload extensions",
 tags: [settings, files, mime, extensions, validation]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -17,7 +17,7 @@ source_count: 3
 
 ## Purpose
 
-What the platform will let the merchant upload, what it routes where, and what it silently rejects. Understanding which extensions land in which "folder" matters both for organisation and for safe handling of customer-uploaded content.
+What the platform will let the merchant upload, what it routes where, and what it rejects. Understanding which extensions land in which "folder" matters both for organisation and for safe handling of customer-uploaded content.
 
 ## Where to find it
 
@@ -53,9 +53,9 @@ The platform organises uploads into 7 "directory types", each with its own MIME-
 
 Total whitelist: **~50 extensions across 7 categories**. The file picker accepts the full union; the auto-routing decides which folder the file lands in.
 
-### Common formats NOT in the list — silently rejected
+### Common formats NOT in the list — rejected
 
-The following common formats are rejected at upload (extension not in any category):
+The following common formats are rejected at upload (extension not in any category). On the Files tab they are named in the red *"Invalid files: <filenames>. Valid file types are: <extensions list>"* strip, while the valid files of the same batch upload normally ([[settings-files-upload-flow]]):
 
 - HEIC / HEIF (Apple's iPhone photo format).
 - AVIF (modern image format — note: the CDN can OUTPUT AVIF, but the input whitelist doesn't accept it).
@@ -67,7 +67,7 @@ The following common formats are rejected at upload (extension not in any catego
 - RAW camera formats (`.cr2`, `.nef`, `.arw`, etc.).
 - Anything with no extension.
 
-Merchants whose customers upload iPhone HEIC photos via storefront forms will see those uploads fail; the workaround is for the customer to convert to JPEG first.
+A HEIC photo is accepted once converted to JPEG or PNG.
 
 ### Per-file size cap — 1024 MB
 
@@ -91,11 +91,9 @@ Files in the `image` directory are served through the image delivery service →
 
 All other directories (`doc`, `archive`, `audio`, `video`, `font`, `text`) are S3 passthroughs — no transform layer, the bytes the merchant uploaded are exactly the bytes customers download.
 
-### Extension is checked client-side AND filtered by the picker
+### Image fields on records take a shorter list
 
-The pre-upload validation in `useFilesActions.handleUpload` checks the extension before bytes leave the browser — this is the user-friendly check that produces the *"Invalid files"* error strip. The native file picker's `accept=` filter (passed as the union of all allowed extensions) is the first line: it stops the OS from showing disallowed files in the chooser at all on most platforms.
-
-A determined merchant can still drag-and-drop a disallowed file or paste a `File` object via developer tools — but the client validation will reject it. There is no third server-side rejection that produces a different message; the server trusts that the client has filtered.
+The list above applies to the Files tab. An image uploaded straight into a record's image field — product images, category, blog post and page images, brand and other record images — is checked against a shorter list: `jpg`, `jpeg`, `jpe`, `gif`, `png`, `svg`, `webp` (no `bmp`, `tif`, `tiff`). A product image of another type shows *"Only images are allowed"*. The store logo slots for invoices and emails take only `jpg`, `jpeg`, `jpe`, `gif`, `png`; the favicon also takes `ico`.
 
 ### Unique-name generation on collision
 

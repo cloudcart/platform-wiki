@@ -5,7 +5,7 @@ aliases: ["Trial robots", "Plan expired SEO", "Development mode SEO", "Demo stor
 tags: [seo, plan-gates, trial, plan-expired, cc-demo, override, concepts]
 plan_gates: ["trial", "plan_expired", "cc-demo"]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -47,7 +47,7 @@ Not covered here:
 
 Three categories of store get a different robots.txt regardless of what the merchant saves:
 
-- Stores on the **trial plan** (not yet upgraded to a paid plan).
+- Stores on the legacy **`trial` plan**. A store on the free **Start Up** plan (`startup`), where new free sign-ups land ([[plan-entity-free-expiry-and-demo]]), is not on that plan: while it is not expired it serves the robots.txt saved in [[marketing-seo-robots]] (or the platform default).
 - Stores with **`plan_expired`** (paid plan lapsed, not yet renewed).
 - Stores running in **development mode**.
 
@@ -68,7 +68,7 @@ Stores on the `cc-demo` plan always render `<meta name="robots" content="noindex
 
 ### Plan gates on SEO admin surfaces
 
-**No SEO surface has a plan-gate of its own.** Trial / expired stores are allowed into the admin screens (so the merchant can configure SEO during trial), BUT the live storefront serves `Disallow: /` for those stores regardless of what the merchant typed. After upgrade, the saved settings take effect immediately on the next request — no admin action needed.
+**The SEO screens are open on every plan; only 301 redirects are plan-gated** — adding one by hand needs `301_redirect`, and a CSV import adds new ones only within the `301_automatic` limit ([[marketing-seo-301-redirects]]). Trial / expired stores are allowed into the admin screens (so the merchant can configure SEO during trial), BUT the live storefront serves `Disallow: /` for those stores regardless of what the merchant typed. After upgrade, the saved settings take effect immediately on the next request — no admin action needed.
 
 ### Practical support pattern
 

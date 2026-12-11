@@ -5,7 +5,7 @@ route_path: /customer/auth/login
 themes_using: [all]
 tags: [storefront, customer, auth, login]
 created: 2026-06-08
-updated: 2026-11-03
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -37,7 +37,7 @@ The form action is `route('site.auth.login')` by default, but if the page was op
 - Password field (id `login-password`).
 - "Remember me" checkbox (id `login-remember`, value `1`).
 - Primary submit: `cc-button cc-button-full js-loading` — disabled until the JS form binding wires it.
-- "Login with Google" SSO button — only rendered when the platform code is true, see [[apps-google-connect]] / **apps-google-login**.
+- "Login with Google" button — shown only while the Google Login app is installed, see [[apps-google-connect]]. The sign-in runs through CloudCart's own Google sign-in client, so Google's consent window shows CloudCart's client, not the store; a store cannot use its own Google client or change that name. A Google sign-in always lasts as a login without **Remember me**: the checkbox does not apply to it.
 - "Access code" button (`cc-button-login-access-code`) — only shown during checkout (`$login_code` + `$code_url` set) so the customer can request a one-time login code instead of typing the password. A registered email typed into the checkout's guest form opens [[checkout-code-popup]] instead of this form.
 - Meta links at the bottom: forgotten-password link and register link, both opened either as full pages or as AJAX panels depending on the platform code.
 
@@ -89,8 +89,7 @@ The login form itself is intentionally minimal — most knobs sit upstream:
 - [[checkout]]
 - **settings-customers**
 - [[customers]]
-- **apps-google-login**
-- [[apps-google-connect]]
+- [[apps-google-connect]] — the Google Login app.
 - **apps-facebook-login**
 - **apps-apple-login**
 

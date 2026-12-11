@@ -5,7 +5,7 @@ route_path: /article/{slug}
 themes_using: [all]
 tags: [storefront, blog, article, comments]
 created: 2026-06-08
-updated: 2026-06-08
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -21,22 +21,20 @@ Full page for a single blog article. Renders the cover, body, metadata, tags, re
 - **Path:** `/article/{slug}`
 - **Middleware:** `uuid_generate`, `subscriber_uuid`.
 - **Method:** `GET`.
-- **Comment submission:** `POST /blog/article/create-comment/{article_id}` — route name `article.create.comment`, throttled by a submission throttle (5 posts / minute).
+- **Comment submission:** `POST /blog/article/create-comment/{article_id}` — route name `article.create.comment`.
 
 ## How it loads
 
-1. Route resolves to the request handler (verify).
-2. The article module loads the platform code, plus author, tags, and parent blog.
-3. If a parent blog exists, the platform code is called so the sidebar context matches.
-4. `$module->setSeo('article')` populates per-article SEO; per-article schema.org `Article` markup is emitted via the theme templates.
-5. If `$article->active != 'yes'` the template prints the error notification `sf.module.blog.article.err.article_no_longer_active` instead of the body.
+1. The article is found by its address handle, whether it is published or not, plus its author, tags and parent blog. An address that matches no article gives the storefront's 404; a renamed article's old address redirects to the new one.
+2. The parent blog sets the sidebar context; the per-article SEO and schema.org `Article` markup are emitted.
+3. If the article is not published (`active` is not `yes`), the page still answers 200 and shows, in place of the article, the notice **Тази статия вече не е активна** / *The article is no longer active* (`sf.widget.blog.article.err.article_no_longer_active`).
 
 ## What the customer sees
 
 - Breadcrumb: **Home › Blog › <Blog name> › <Article title>**.
 - Cover image (`800x800`, lazy-loaded, orientation class `lazyload-<portrait|landscape>`).
 - Publish date in the corner of the cover (or above the title if no image).
-- `<h2>` article title.
+- The article title — its heading level depends on the theme (see Theme variations).
 - Rich-text body (`{$article->content nofilter}`).
 - Comments section when the article allows comments (the platform code):
   - List of approved comments, AJAX-refreshed.
@@ -72,13 +70,16 @@ Full page for a single blog article. Renders the cover, body, metadata, tags, re
 
 ## Theme variations
 
-- All themes share the same controller + module contract; differences are CSS (typography, image ratios) and whether a share-buttons strip is present.
+- All themes share the same controller + module contract; the templates differ in markup (typography, image ratios, share buttons) and in the page's headings:
+  - **Article title is the H1** — amber, delicious, handie, jeans, jeans-gameon, the Knowledge, Motivation and Summer families, jobs, technoarena, themex, virtuoso; happydreams, properties and properties-shadower (title in the page header).
+  - **H1 is the blog heading Блог / Blog (`sf.global.blog.title`), the article title an H2** — the flair family, the echappe family, mdl, patriciarado.
+  - **No H1; article title an H2** — construction, construction-inlabs, freshionista, gameofdrones, gameofdrones-living, hades, zooland; **an H3** — bond, motion, one, wonderland.
+- No setting changes the heading level; an H1 written into the article body adds to the theme's own.
 - Some themes show an author bio block beneath the article (verify per theme).
 
 ## Known issues / by-design vs bug
 
-- Comment submission rate-limit is a submission throttle — 5 posts per minute per session/IP; exceeding it returns the throttle error.
-- Inactive articles (`active != yes`) still return `200` with an inline notification, not `404` (by design — avoids breaking external links during temporary unpublish).
+- An unpublished article (`active` not `yes`) answers `200` with the notice *The article is no longer active*, not `404`; only an address that matches no article (deleted, or never existed) gives `404`.
 - Anonymous comments require `name` + `email` filled in; logged-in customers skip these fields and inherit the account identity.
 - Comments are NOT auto-published — moderation happens in admin under [[marketing-blog-comment]].
 
@@ -96,4 +97,3 @@ Full page for a single blog article. Renders the cover, body, metadata, tags, re
 
 - Confirm whether reCAPTCHA is bound to the comment form on stores with the **apps-google-recaptcha**-style app enabled.
 - Verify the share-buttons block — present in all themes or theme-specific?
-- Confirm controller class path (the request handler).

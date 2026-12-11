@@ -7,7 +7,7 @@ aliases: ["Order history action codes", "History action types", "Order audit act
 tags: [orders, history, audit, action-codes, smarty]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 5
 ---
 
@@ -40,10 +40,11 @@ The platform defines numbered action codes covering the full order lifecycle. Th
 - **1–8:** order add / close / cancel / reopen / open / fulfilled / archive / unarchive
 - **9–15:** address changes (change / edit / reposition / add, shipping and billing). Only **10, Order address edited / Редактиран адрес** (a shipping address edit) is written today; billing edits, **Change** and **Add** write nothing. See [[orders-address-edit-side-effects]].
 - **12–17:** billing address + customer changes
-- **18–22:** confirmation email + payment events (paid / refunded / partial refund / voided)
+- **18:** reserved for a confirmation-email-sent entry but never written: the order history does not record that the order confirmation email went out, was refused or failed.
+- **19–22:** payment events (paid / refunded / partial refund / voided)
 - **24–29:** product CRUD + note edits + fulfillment events
 - **30–33:** discount adds / removes (per-product and order-level)
-- **34–49:** order status transitions (new / cancelled / abandoned / completed / shipping / pending / voided / timeouted / failed / refunded / chargebacked / paid / disputed / fulfillment-remove / receipt-sent / authorized)
+- **34–49:** order status transitions (new / cancelled / abandoned / completed / shipping / pending / voided / timeouted / failed / refunded / chargebacked / paid / disputed / fulfillment-remove / receipt-sent / authorized). **48 (receipt sent) is not stored**: it is built when the history is shown, from the receipt's number and date ([[orders-history-synthetic-entries]]). `abandoned` (36) is listed but never written: `abandoned` is a flag on the order, not a status — see [[order-status-transitions-paths]].
 - **50–57:** app + order-level events (ERP send success / error, pick-and-pack, custom status, lock / unlock, modification remove, currency convert)
 - **58–63:** the **returns** block, added with the returns feature — return issued (58), return received (59), return credit note (60), return cancelled (61), exchange created (62), return refunded (63). See [[orders-details-returns]] and [[orders-returns]].
 - **64:** the order's payment method changed (`order_payment_change`). The same number is also given to **Money refunded to wallet** / **Възстановена сума в портфейл** (`wallet_refunded`, see [[virtual-wallet-order-lifecycle]]). The number is mapped back to the first action that has it, so an expanded **Money refunded to wallet** row opens the payment-change panel: **Payment method change** (Промени метод за плащане) **N/A** (Не е налично), **Changed to** (Променено на) empty. The row's title is only the label, so the refunded amount does not show in the history; the panel made for it (the label with the amount) is never used. The Admin GraphQL API likewise names such an entry's action `order_payment_change`.

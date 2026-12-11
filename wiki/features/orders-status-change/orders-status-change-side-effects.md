@@ -7,7 +7,7 @@ aliases: ["Status change side effects", "Order status pipeline", "What happens o
 tags: [orders, status, side-effects, pipeline]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-11-18
 source_count: 5
 ---
 
@@ -53,7 +53,7 @@ Each side effect is detailed on an aspect page:
 
 The side-effect chain is configured indirectly through other pages:
 
-- [[marketing-omnichannel-mails-list]] — the single status-change email template, its active flag, and the store-wide `customer_email_notifications` kill switch.
+- [[marketing-omnichannel-mails-list]] — the single status-change email template, its active flag; the store-wide `customer_email_notifications` switch (not checked for this email, [[email-template-transactional]]).
 - [[settings-cart]] — `order_status_for_quantity_decrease` (decrement timing, snapshotted per order at placement), `order_complete` (auto-promotion).
 - [[settings-invoicing]] — invoicing provider; without one, no invoice / receipt numbers are issued.
 - [[settings-hooks]] — `order.updated` webhook subscriber URLs.

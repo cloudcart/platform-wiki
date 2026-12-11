@@ -7,7 +7,7 @@ aliases: ["Flat discount fields", "Flat discount field map", "Flat discount back
 tags: [marketing, discounts, flat, fields]
 plan_gates: ["discount_global", "discount_coupon"]
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 # Flat-amount discount — field map
@@ -43,7 +43,7 @@ Top-level fields on the Flat discount form. Per-field validation and detailed se
 | **Target arrays + threshold** | `order_over`, `force_save`, `products[]`, `product_categories[]`, `vendors[]`, `selections[]` | [[flat-discount-targeting]] |
 | **Use limits** | `max_uses`, `maxused_user` (no-code form: only `all` / `order_over`; code form: every target) | [[flat-discount-eligibility]] |
 | **Audience** | `customer_groups_target`, `customer_groups[]`, `only_customer`, `customers[]` | [[flat-discount-eligibility]] |
-| **Date window** | `date_start`, `date_end`, `no_expire` | [[flat-discount-eligibility]] |
+| **Date window** | `date_start`, `date_end`, `no_expire`; Global form also `timer_list`, `timer_details` | [[flat-discount-eligibility]], [[discounts-badge-and-countdown]] |
 | **Region (code variant)** | `geo_zone_id`, `all_regions` | [[flat-discount-eligibility]] |
 | **Label appearance (no-code form)** | `color`, `text_color`, `discount_amount_type_in_label` (radio: `in_percent` / `in_flat`; auto-defaults `in_flat` for Flat) | [[flat-discount-form-entry]] |
 | **Promo code** | `code` (max 20 chars, unique, case-insensitive), `code_format` (`ean13` / `ean8`), `barcode_prefix` | [[flat-discount-form-entry]] |

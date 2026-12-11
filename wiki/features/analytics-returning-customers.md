@@ -7,7 +7,7 @@ aliases: ["Returning customers", "New vs returning customers", "Returning custom
 tags: [analytics, ccanalytics, orders, customer, returning-customers, total-customers]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 11
 ---
 # Returning customers
@@ -76,7 +76,7 @@ Each series counts **unique** customer IDs, so a customer placing 3 orders in on
 
 ### Status filter — applied at query time
 
-The merchant's selected analytics statuses (Settings → Analytics; default: Paid, Completed, Pending+not_fulfilled, Authorized, Fulfilled) filter the data at the dashboard query, so changing the selection updates the chart on next refresh with **no re-ingest**. Note the asymmetry: this filter shapes the dashboard counts, but the prior-order check (`customer_orders > 0`) always uses all statuses.
+The merchant's selected analytics statuses (the Analytics settings panel; default: Paid, Completed, Pending+not_fulfilled, Authorized, Fulfilled) filter the data at the dashboard query, so changing the selection updates the chart on next refresh with **no re-ingest**. Note the asymmetry: this filter shapes the dashboard counts, but the prior-order check (`customer_orders > 0`) always uses all statuses.
 
 ### Industry benchmark uses a fixed status list
 

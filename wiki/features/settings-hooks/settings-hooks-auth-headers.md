@@ -7,7 +7,7 @@ aliases: ["Webhook authentication", "X-CloudCart-ApiKey", "Webhook headers", "Cu
 tags: [settings, webhooks, authentication, headers, integrations]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 2
 ---
 
@@ -17,7 +17,7 @@ source_count: 2
 
 ## Purpose
 
-Every outgoing webhook carries an authentication header **`X-CloudCart-ApiKey`** that the platform **auto-injects** from the API key the merchant linked when creating the webhook. The receiver uses this to prove the request came from this specific CloudCart store and not from a forger spoofing the URL. The merchant can additionally attach arbitrary **custom headers** (HMAC signatures, Bearer tokens, environment markers, etc.) via the modal's Headers editor — these are sent alongside the platform-injected auth header.
+Every outgoing webhook carries an authentication header **`X-CloudCart-ApiKey`** that the platform **auto-injects** from the API key the merchant linked when creating the webhook. The receiver uses this to prove the request came from this specific CloudCart store and not from a forger spoofing the URL. The merchant can additionally attach arbitrary **custom headers** (Bearer tokens, environment markers, etc.) via the modal's Headers editor — these are sent alongside the platform-injected auth header.
 
 ## Where to find it
 
@@ -29,7 +29,6 @@ Every outgoing webhook carries an authentication header **`X-CloudCart-ApiKey`**
 
 - Pick the **API key** the receiver will use to authenticate inbound webhooks. The key value is automatically sent as `X-CloudCart-ApiKey` — the merchant does NOT add this header manually.
 - Add any number of **custom headers** (Key / Value pairs) in the modal's Headers editor. Common uses:
-  - HMAC signature header (e.g. `X-Signature: <hmac-sha256-of-body>`).
   - Bearer token (e.g. `Authorization: Bearer <token>`).
   - Environment markers (e.g. `X-CloudCart-Env: production`).
 - Remove individual header rows via the per-row remove icon.
@@ -71,26 +70,21 @@ Each merchant-configured custom header is stored as one row in a related table. 
 - **There is no merge** — headers omitted from an update request are removed. To add a header without losing existing ones, the merchant must re-submit the full list.
 - **Empty key OR empty value pairs are filtered out.** A header with key=`"X-Foo"` and value=`""` is skipped, NOT saved. Same for empty key + any value.
 
-### Combining custom headers with the auto-injected key
+### No body signature
 
-Receivers needing more than the platform-provided auth (e.g. HMAC over the body) can layer custom auth on top:
-
-- `X-CloudCart-ApiKey: <key>` — platform-injected, NOT in the Headers editor.
-- `X-Signature: <hmac-sha256(body, shared-secret)>` — merchant-configured, in the Headers editor.
-
-The receiver validates BOTH: the API key proves CloudCart origin; the HMAC proves the body has not been tampered with in transit. This is the recommended pattern for high-security integrations.
+CloudCart does not sign the request body. The platform adds no signature header, and a custom header is a fixed value sent unchanged on every delivery, so it cannot hold a signature computed per body. A receiver identifies the store by the API key header and by any fixed custom header it expects (for example a bearer token).
 
 ### What the merchant cannot do
 
-- **Override `X-CloudCart-ApiKey`.** Adding a custom header with key `X-CloudCart-ApiKey` either gets overwritten by the auto-injection or stacked — the platform-injected value wins. (verify the exact behaviour on collision)
-- **Override `Content-Type`.** All deliveries are `application/json`. Custom `Content-Type` headers are ignored / overridden.
+- **Override `X-CloudCart-ApiKey`.** When an API key is linked, a custom header with the same name is replaced by the key's value.
+- **Change the body format.** The body is always JSON.
 - **Send headers conditionally per event.** Custom headers attach to the webhook row, not to individual events. A webhook for `order.created` and another for `order.updated` need separate Headers editors.
 
 ## Business rules
 
 - **API key deletion is blocked while a webhook uses it.** Deleting an API key from [[settings-api-keys]] is FK-blocked if any webhook references it. The merchant must reassign or delete the dependent webhooks first.
 - **Rotating an API key takes effect on the NEXT delivery.** No re-save of the webhook is required — the platform reads the current key value at delivery time. Receivers should treat key rotation as a coordinated handoff.
-- **Headers are case-preserving but case-insensitive at the HTTP level.** A header saved as `x-signature` is sent verbatim but the receiver should match case-insensitively per HTTP spec.
+- **Headers are case-preserving but case-insensitive at the HTTP level.** A header saved as `x-env` is sent verbatim but the receiver should match case-insensitively per HTTP spec.
 - **No size limit enforced in UI.** The modal allows unbounded custom headers (verify backend cap). Practical limit is dictated by what the receiver's HTTP stack accepts. (verify)
 
 ## Related

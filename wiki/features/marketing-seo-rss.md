@@ -7,7 +7,7 @@ aliases: ["RSS file", "RSS feed", "Products RSS", "RSS syndication", "Feed URL",
 tags: [marketing, seo, rss, distribution]
 plan_gates: []
 created: 2026-05-23
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 4
 ---
 # RSS feed (newest-products syndication)
@@ -25,7 +25,7 @@ The feed is platform-generated. The merchant cannot edit the XML body, the item 
 
 ## Where to find it
 
-Sidebar → Marketing → **SEO** → scroll to the bottom, the **"RSS file"** card. Route is `/admin/marketing/seo`. The card has its own inline Save / Revert bar that appears only after the merchant changes the count.
+Sidebar → Marketing → **SEO** → scroll to the bottom, the **"RSS file"** card. Route is `/admin/marketing/seo`. The card has its own inline Cancel / Save bar that appears only after the merchant changes the count.
 
 ## What the merchant can do here
 
@@ -35,7 +35,7 @@ Sidebar → Marketing → **SEO** → scroll to the bottom, the **"RSS file"** c
 
 ### What the merchant CANNOT do here
 
-The count is the only editable value. Everything else is platform-fixed (detail in Business rules): the feed is **products only** (no articles, news, categories, vendors, CMS pages, orders); always ordered by product `id` descending; filtered only by the standard `visible` scope (no category / stock / discount filter); always **RSS 2.0** at `<primary-store-host>/feed` (no Atom / JSON Feed / Google Shopping schema, no alternate path); channel `<title>` = `site_name` and `<description>` = empty string; the item schema is hardcoded; there is no item-level customisation, no way to disable the feed (count 0 fails validation), and no caching control.
+The count is the only editable value. Everything else is platform-fixed (detail in Business rules): the feed is **products only** (no articles, news, categories, vendors, CMS pages, orders); always ordered by product `id` descending; filtered only by the storefront's own visibility rules (no category / stock / discount filter); always **RSS 2.0** at `<primary-store-host>/feed` (no Atom / JSON Feed / Google Shopping schema, no alternate path); channel `<title>` = `site_name` and `<description>` = empty string; the item schema is hardcoded; there is no item-level customisation, no way to disable the feed (count 0 fails validation), and no caching control.
 
 ## Settings & fields
 
@@ -46,7 +46,7 @@ The card has exactly two controls.
 | **Number of products to display in the RSS file** (integer-only number input) | Sets `setting('rss_feed_count')` — how many products the feed serves (the newest N by `id` descending). | `20` | `int, min:1, required, max:100`. Errors: "Minimum value is 1" (`rss_feed_count.min`), "Maximum value is 100" (`rss_feed_count.max`), "rss_feed_count is required" (`rss_feed_count.required`). Decimals rejected client-side (`:digits="0"`) and server-side (`int`). The storefront additionally clamps to `min(setting, 100)`, so a legacy DB value > 100 can never produce more than 100 items. |
 | **Path for the RSS Feed** (read-only display + copy button) | Shows the absolute feed URL; clicking copies it to clipboard. | `<primary scheme>://<primary host>/feed` | Not editable anywhere in admin. Changes only when the merchant changes their primary domain on [[settings-domains]]. |
 
-The card uses the shared **Save / Revert** wrapper — both buttons appear in an inline action bar only after the count changes. Save POSTs to the SEO settings sub-path `/rss-feed` with `{rss_feed_count: <number>}`. Save toast: "Saved Successfully".
+The card uses the shared **Cancel** / **Save** wrapper — both buttons appear in an inline action bar only after the count changes. Save POSTs to the SEO settings sub-path `/rss-feed` with `{rss_feed_count: <number>}`. Save toast: "Saved Successfully".
 
 ## Business rules
 
@@ -54,7 +54,7 @@ The card uses the shared **Save / Revert** wrapper — both buttons appear in an
 
 Each request to `/feed`:
 
-1. Loads products in `visible` state (the same filter the storefront catalog uses to hide out-of-catalog, draft, and admin-only products). This is the **only** filter — no price / stock / vendor / category filter. Orphaned products with no category still appear (with empty `<category>`).
+1. Loads products the storefront shows: active, not draft, not hidden, and inside their publishing window (the publish date reached, `active_to` not passed). This is the **only** filter — no price / stock / vendor / category filter. Orphaned products with no category still appear (with empty `<category>`).
 2. Orders by product `id` descending (newest first — there is no `created_at` column used).
 3. Limits to `min(rss_feed_count, 100)`.
 4. Builds one `<item>` per product. Products without a `name` are silently skipped.

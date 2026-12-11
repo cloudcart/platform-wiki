@@ -36,7 +36,7 @@
 - [[marketing-consent-collection]] — where/how marketing consent is collected across surfaces (form, checkout, GDPR) and proven via the audit log.
 - [[platform-rate-limits]] — edge rate limits, bot policy, timeouts (429s, blocked crawlers, 504s).
 - [[merchant-roles]] — admin account roles (Owner / Moderator / API) and what each can do.
-- [[merchant-subscription-lifecycle]] — the merchant's own CloudCart subscription (plan / pay / renew / retry / cancel) — support hub.
+- [[merchant-subscription-lifecycle]] — the merchant's own CloudCart subscription (plan / pay / change plan / renew / retry / cancel) — support hub.
 - [[metafields-metaobjects]] — the store's own typed fields on products / categories / customers + its own content types (metaobjects); shown on Nitrogen storefronts, not on standard themes.
 - [[mobile-admin-app]] — CloudCart Admin, the phone app (iOS / Android) for owners and Moderators alike: signing in, orders, new orders, push notifications, deleting the account.
 - [[multi-currency]] — single-currency-by-design store; no per-customer currency switching.
@@ -54,6 +54,7 @@
 - [[platform-terms-of-use]] — CloudCart's general Terms of Use: the contracting company, billing and renewal, refunds, termination and data export, liability, third parties.
 - [[product-compatibility]] — selling by what a product *fits* (car / phone / device) via the Brand-Model app.
 - [[product-visibility]] — why a product does / doesn't appear on the storefront: active / draft / hidden / publish-window / stock / geo / category / index-sync checklist.
+- [[proforma-invoice]] — the proforma a bank-transfer customer gets with the order: which orders, its number, the e-mail and download, the invoice that follows payment.
 - [[seo-handling]] — the storefront's search-engine signals (meta, sitemaps, redirects, structured data).
 - [[shipping-calculation]] — how the available shipping methods + prices are computed for a cart at checkout.
 - [[shipping-provider-mechanism]] — the common pattern behind every courier integration.
@@ -80,6 +81,7 @@
 - [[orders]] — orders: list, details, line items, invoices, credit notes, refunds, fulfilment, manual add, statuses.
 - [[customers]] — customer list + per-customer detail + customer groups (B2B / loyalty).
 - [[marketing]] — discounts, campaigns, channels, SEO, cross-sell / up-sell, subscribers, abandoned-cart.
+- [[marketplace]] — Partner Marketplace: find and hire CloudCart partners (agencies, experts), their offers, paying or declining, following each paid service.
 - [[analytics]] — dashboard boxes + reports (sales, orders, customers, sessions, traffic).
 - [[settings]] — store settings: general, shipping, payments, taxes, invoicing, staff, statuses, boxes, geo zones, hooks.
 - [[design]] — the Design menu: the page choosing Nitrogen or ready-made templates, then themes, storefront modules, page builder, widgets; to make a design of the store's own, see [[nitrogen-vs-themes]].
@@ -221,6 +223,7 @@
 - [[checkout]] — the express single-page checkout (cart→order).
 - [[checkout-complete]] — the "order confirmed / thank you" page.
 - [[checkout-return]] — landing after returning from an off-site payment gateway.
+- [[checkout-v2]] — the new one-page checkout (no store on it yet; switched on by CloudCart staff): ways in, contact and sign-in, delivery, payment, summary and offers, Thank you, tracking.
 - [[restore-abandoned]] — the abandoned-cart recovery restore-link landing.
 - [[compare]] — the side-by-side product comparison tray.
 - [[wishlist]] — the customer's saved-for-later list.

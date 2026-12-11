@@ -5,7 +5,7 @@ aliases: ["Order processing pipeline", "Order side-effects", "What happens when 
 tags: [orders, lifecycle, processing, side-effects, troubleshooting, concepts]
 plan_gates: []
 created: 2026-05-28
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 10
 ---
 
@@ -30,7 +30,7 @@ Split into 8 aspect pages — the Assistant drills into the one that matches the
 - [[order-pipeline-stage-3-payment]] — Stage 3: payment status sync. Gateway webhooks (`payment_intent.succeeded`, iCard 3DS) and manual mark-paid. Four-step chain cascades into Stage 2.
 - [[order-pipeline-stage-4-fulfillment]] — Stage 4: fulfillment. Add (9 effects + pre-auth capture for `captureAutomaticAuthorization` gateways) vs remove (7 effects, no customer email; status auto-reset).
 - [[order-pipeline-stage-5-edit]] — Stage 5: manual edits. Per-line add / edit / remove, discount, shipping, note, archive. Most edits fire their own `order.updated` inline; archive / change-customer / change-payment-method and draft orders do not.
-- [[order-pipeline-recalculation]] — recalculation & freeze model: what re-derives vs stays frozen on edit, the `recalculate_locked` lock (paid → frozen), and the full set of conditions the **payment method** carries into the total (payment-linked fee, per-provider discount, payment-tied free shipping, payer side, payment-targeted Cart Rules, COD mode).
+- [[order-pipeline-recalculation]] — recalculation & freeze model: what re-derives vs stays frozen on edit, the `recalculate_locked` lock (paid → frozen), and the full set of conditions the **payment method** carries into the total (payment-linked fee, per-provider discount, payment-tied free shipping, payer side, COD mode).
 - [[order-pipeline-known-edge-cases]] — non-obvious: the gateway-callback suppression of webhook / email / history, `checkout.payment.submit` route-gating, gateway-timeout / duplicate webhooks, discount-counter race (15× retry), lifetime-spend lag, `SITE_PLAN_EXPIRED` exit, `test_mail` kill switch, custom-status pitfalls, the fulfilment-remove bypass, the reversal lock, "what can fail silently" symptom table.
 - [[order-pipeline-cross-cutting-mechanics]] — cross-cutting: the 3 distinct stock-decrement moments, the merchant settings that shape the pipeline (it is NOT plan-gated), the `order.created` / `order.updated` webhook payload, and the four background processes (discount usage sync, customer income, webhook retry, search-index sync).
 

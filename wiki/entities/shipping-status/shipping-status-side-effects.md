@@ -4,7 +4,7 @@ nav_path: "Entity → Shipping Status → Side-effects"
 aliases: ["Shipping status side effects", "Fulfillment side effects", "Auto-completion rule", "Shipping status notifications", "Shipping status webhook", "Странични ефекти на статус на доставка"]
 tags: [entity, orders, shipping, statuses]
 created: 2026-06-10
-updated: 2026-10-21
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -75,7 +75,7 @@ An order with only digital products starts as `not_fulfilled` like any other, bu
 ## Where it appears
 
 - [[orders-details]] — where a manual Shipping Status change triggers these side-effects.
-- [[settings-statuses]] — the status taxonomy. The emails are gated by the order's Notify-customer flag, the mail template's own Active flag and the store-wide customer-email setting — not by a per-status toggle.
+- [[settings-statuses]] — the status taxonomy. The emails are gated by the order's Notify-customer flag and the mail template's own Active flag — not by a per-status toggle, and not by the store-wide *Send notifications to customers* switch ([[omnichannel-mails-toggles-gating]]).
 - [[settings-hooks]] — `order.updated` webhook subscribers that receive every change.
 - [[orders-payment-refund]] — the separate refund action on the order's payment.
 - [[marketing-discounts]] — the discount uses-counter that `fulfilled` can satisfy.

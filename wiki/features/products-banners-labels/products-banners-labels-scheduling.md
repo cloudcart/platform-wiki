@@ -1,13 +1,13 @@
 ---
 type: feature
-nav_path: "Products → Banners Labels → Scheduling & status"
+nav_path: "Products → Products labels → Scheduling & status"
 route_name: product-banners.list
 route_path: /admin/products/banners-labels
 aliases: ["Banner scheduling", "Label scheduling", "Active from active to", "Banner expiry", "Auto-disable banner", "Banner status", "Banner permissions", "Plan gate discount_banner", "Plan gate discount_labels", "График на банер", "Активен от до"]
 tags: [marketing, products, banners-labels]
 plan_gates: [discount_banner, discount_labels]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 11
 ---
 
@@ -17,11 +17,11 @@ source_count: 11
 
 ## Purpose
 
-What controls **when** a banner / label is visible on the storefront, what happens when it expires, and the plan / permission gates around the feature. This aspect covers the storefront visibility scope (`status` + `active_from` + `active_to`), the daily auto-disable job, the `products_banners` plan gate, staff permissions, and delete cleanup. (For the appearance fields, see [[products-banners-labels-fields]]; for who it attaches to, see [[products-banners-labels-targeting]].)
+What controls **when** a banner / label is visible on the storefront, what happens when it expires, and the plan / permission gates around the feature. This aspect covers the storefront visibility scope (`status` + `active_from` + `active_to`), the daily auto-disable job, the `discount_banner` / `discount_labels` plan features, staff permissions, and delete cleanup. (For the appearance fields, see [[products-banners-labels-fields]]; for who it attaches to, see [[products-banners-labels-targeting]].)
 
 ## Where to find it
 
-Sidebar → Products → **Banners Labels**. On the list view each row shows **Active from**, **Active to**, a **Products** count, and a **Status** toggle. The list filters by Active-from / Active-to dates (exactly / before / after / between), Status, and Has-products. Bulk actions: set status Active, set status Inactive, Delete.
+Sidebar → Products → **Products labels**. On the list view each row shows **Active from**, **Active to**, a **Products** count, and a **Status** toggle. The list filters by Active-from / Active-to dates (exactly / before / after / between), Status, and Has-products. Bulk actions: set status Active, set status Inactive, Delete.
 
 ## What the merchant can do here
 
@@ -69,7 +69,7 @@ So after a badge expires it stays in the catalog but auto-deactivates the next m
 
 The screen is native: no app needs installing. Creating a **banner** is checked against the plan feature `discount_banner` and creating a **label** against `discount_labels` (an on / off feature or a count, per plan; no value means no limit). A plan without room refuses the save. Editing, switching and deleting existing ones are not checked.
 
-The Admin GraphQL API's banner and label operations are stricter: they answer *"Product Labels app is not installed."* (or the banner equivalent) unless an app of that name is installed on the store (verify).
+The Admin GraphQL API's banner and label operations save through the same path as the screen, with the same plan checks; no app is needed for them either.
 
 ### Permissions
 

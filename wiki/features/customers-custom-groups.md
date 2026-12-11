@@ -7,7 +7,7 @@ aliases: ["Customer groups", "Custom groups", "Loyalty groups", "Customer tiers"
 tags: [customers, groups, loyalty, tiers, plan-gated]
 plan_gates: ["customer_groups"]
 created: 2026-05-21
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 8
 ---
 # Customer groups
@@ -67,7 +67,7 @@ The detailed rules are distributed across the aspect pages so each can be read i
 - **Plan cap** is enforced server-side; the count includes the 2 system groups, so a plan offering "5 customer groups" yields 3 merchant-creatable slots. See [[customers-custom-groups-plan-gating]].
 - **Lifecycle assignment** — new registered customers go to Default, guest checkouts go to Guests; both groups auto-bootstrap on first reference. See [[customers-custom-groups-integration]].
 - **No dedicated webhook** — group create / delete is silent; only `customer.updated` fires when individual customers move between groups (per [[settings-hooks]]).
-- **Permission** — gated by the Customers permission section; create / edit / delete require the corresponding write grant (see [[settings-staff]]).
+- **Permission** — a Moderator needs either the whole **Customers** (**Клиенти**) row or its **Customer groups** (**Клиентски групи**) row ([[settings-staff-permissions-tree]]). The same row covers the list, create, edit and delete; there is no separate write grant. Without it the menu item is hidden and the group list is refused, also inside other screens that load it (the discount editor's **Customer groups** picker, [[percent-discount-editor]]).
 
 ## Related
 
@@ -80,11 +80,12 @@ The detailed rules are distributed across the aspect pages so each can be read i
 - [[customers-custom-groups-integration]] — cross-surface wiring + lifecycle.
 - [[customers-custom-groups-api]] — JSON-API v2 access.
 - [[marketing-discounts]] — discount targeting by customer group.
+- [[apps-loyalty-levels]] — Loyalty Program levels can move their customers into a group (one of the store's own or an app-made `Loyalty: <level>` group) with a level discount.
 - [[marketing-segments]] — segment rules can use customer group as a field.
 - [[plan]] — plan tier governs the cap.
 - [[plan-gates]] — concept page on plan-based feature gating.
 - [[customer-group]] — entity page.
-- [[customer-group-targeting]] — concept: everything a group can drive (pricing via discounts, payment/shipping gating via Cart Rules, segments).
+- [[customer-group-targeting]] — concept: everything a group can drive (prices via discounts and Cart Rules, segments); payment and shipping methods are not gated per group.
 - [[settings-staff]] — moderator permission grants.
 
 ## Open questions

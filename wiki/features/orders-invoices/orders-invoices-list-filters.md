@@ -7,7 +7,7 @@ aliases: ["Invoice filters", "Invoice date filter", "Credit note filter", "Invoi
 tags: [orders, invoices, list, filters, accounting]
 plan_gates: ["invoices"]
 created: 2026-06-10
-updated: 2026-07-29
+updated: 2026-12-11
 source_count: 7
 ---
 
@@ -25,7 +25,7 @@ Sidebar → **Invoices**. The filters are the **filter chips** in the list's fil
 
 ## What the merchant can do here
 
-- **Filter by date** — Between / Exactly / Before / After — scoping the **on-screen list** to a period (see the placement-date note below). Note: the filter narrows the list, but the Download / Export buttons currently ignore it and cover all invoiced orders — see [[orders-invoices-list-bulk]].
+- **Filter by date** — Between / Exactly / Before / After — scoping the **on-screen list** to a period (see the placement-date note below). The Download / Export buttons follow the same filters — see [[orders-invoices-list-bulk]].
 - **Filter by credit note** — Issued / Not issued — to find refunds still missing a credit note.
 - **Filter by customer** — multi-select autocomplete (Is / Is not).
 - **Search** — the search box matches **order number, invoice number, or customer name**.

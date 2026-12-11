@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Details → Payment"
 route_name: admin.orders.details
 route_path: /admin/orders/details/:order_id
-aliases: ["Order payment row", "Payment action row", "Change payment provider", "Mark paid", "Capture authorization", "Cancel authorization", "Payment refund", "Mokka confirm", "Klear confirm", "Payment details", "Payment View more", "Payment log", "Full LOG", "Лог на плащанията", "Истор на плащанията"]
+aliases: ["Order payment row", "Payment action row", "Change payment provider", "Mark paid", "Capture authorization", "Cancel authorization", "Payment refund", "Mokka confirm", "Klear confirm", "Payment details", "Payment View more", "Payment log", "Full LOG", "Лог на плащанията", "Истор на плащанията", "Възстанови сумата", "Маркирай като платена", "Синхронизирай плащането", "Освободи сумата", "Прихвани плащането"]
 tags: [orders, order-details, payment, refund, capture, mark-paid, payment-log]
 plan_gates: ["authorize_payment"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 6
 ---
 
@@ -17,7 +17,7 @@ source_count: 6
 
 ## Purpose
 
-The **Payment action row** in the main column of the order details page surfaces the payment provider, the current payment status, primary action buttons (mark paid, sync, capture / cancel authorisation, refund, manual confirm, lease), a cog dropdown with secondary actions, and an inline **View more** panel with the full payment record. A separate sub-row appears for BNPL providers (Mokka, Klear) awaiting platform-side confirmation. Each action has its own detail page, linked inline.
+The **Payment action row** in the main column of the order details page: the payment provider, the payment status, the action buttons that status allows, and an inline **View more** panel with the full payment record. A separate sub-row appears for Mokka and Klear payments awaiting confirmation.
 
 ## Where to find it
 
@@ -44,7 +44,7 @@ Main column of `/admin/orders/details/<order_id>`, below the products table, alo
 |---|---|
 | `authorized` (authorisation hold) | **Capture authorization** (formatted amount in label) + **Cancel authorization** — both only if the gateway supports `captureAuthorization`. Capture hides unless `allow_capture_authorization` is `true`. Full flow: [[orders-payment-capture]]. |
 | `completed` (paid) | **Refund** (only if admin has `orders.refund` permission AND provider supports refund). On a **returnable** order this opens the return modal, not a plain refund — see Business rules and [[orders-details-returns]]; otherwise [[orders-payment-refund]]. |
-| `requested` / `pending` | Offline: **Mark as paid** (modal below; [[orders-payment-mark-paid]]). Online: **Synchronize** if supported (no Mark as paid). |
+| `requested` / `pending` | Offline: **Mark as paid** (modal below; [[orders-payment-mark-paid]]). Online: **Synchronize** if the gateway supports it (Fibank BNPL does), with no Mark as paid. |
 | Other statuses | No primary action. |
 
 ### Cog dropdown — secondary actions by status
@@ -57,6 +57,24 @@ Main column of `/admin/orders/details/<order_id>`, below the products table, alo
 | `cancelled` | **Sync** (only if provider supports sync). |
 | Other statuses | No secondary actions. |
 
+### Labels (EN / BG)
+
+| Control or text | EN | BG |
+|---|---|---|
+| Row heading | Payment | Плащане |
+| Mark as paid | Mark as paid | Маркирай като платена |
+| Synchronize | Synchronize | Синхронизирай плащането |
+| Refund (red) | Refund | Възстанови сумата |
+| Capture | Capture payment (amount) | Прихвани плащането (amount) |
+| Cancel authorization | Cancel authorization | Освободи сумата |
+| View more | View more | Виж още |
+
+**Full LOG** is shown in English in every language. The Refund button on a returnable order opens the **Issue return** (*Издай връщане*) modal with the **Full return** (*Пълно връщане*) / **Partial return** (*Частично връщане*) tabs and the refund choices **By card** (*По карта*), **By bank transfer** (*По банка*), **No refund** (*Без възстановяване*). History entries from that flow read **Return issued** (*Издадено връщане*), **Order payment refunded** (*Възстановено плащане*) and, for the order's status, **Refunded** (*Възстановена*).
+
+### Picking Paid on the status pill
+
+Setting the order to **Paid** on the status pill changes the order status only; the payment keeps its own status (for example pending, with **Synchronize** for an online gateway). **Mark as paid**, offered for offline methods only, marks the payment itself.
+
 ### Mark-as-paid modal (offline payments)
 
 Triggered by **Mark as paid**. POSTs to `admin.orders.payment.mark_paid`. One field: **Provider reference ID** (`provider_reference_id`, text input, prefilled with the existing value) — the bank-transfer reference, cheque number, or any provider-side ID for cross-referencing. Full flow: [[orders-payment-mark-paid]].
@@ -66,16 +84,11 @@ Triggered by **Mark as paid**. POSTs to `admin.orders.payment.mark_paid`. One fi
 Triggered by **Confirm** in the Mokka / Klear sub-row. POSTs to `admin.orders.payment.manual`. One field: **Document number** (`document_number`, text input, autofocused, prefilled with the next invoice number when available). Full flow: [[orders-payment-manual]].
 ### View more panel and Full LOG
 
-**View more** expands a read-only payment table inline (auto-open for unpaid payments); its **Full LOG** link opens the full request / response history with the provider, shown only for an allowlist of 17 providers. Detail on [[orders-details-payment-log]].
+**View more** expands the payment record inline (open by default for an unpaid payment); its **Full LOG** link shows the exchange with the provider for some providers. Detail on [[orders-details-payment-log]].
 
 ## Settings & fields
 
-The payment row reads from the order's payment record. The visible action set is computed from the payment status, the provider's capability flags (`captureAuthorization`, `refund`, `sync`, `allow_capture_authorization`), and the merchant's permissions (`orders.refund` for Refund).
-
-The selectable providers in **Change provider** are gated by:
-
-- [[settings-payment-providers]] — installed + enabled providers for the store.
-- `manual_order_payments` setting on [[settings-cart]] — for orders created in the admin, only providers whose codes are in this list are surfaced.
+The payment row reads from the order's payment record. The visible action set is computed from the payment status, the provider's capability flags (`captureAuthorization`, `refund`, `sync`, `allow_capture_authorization`), and the merchant's permissions (`orders.refund` for Refund). The **Change provider** list holds the store's enabled providers ([[settings-payment-providers]]), narrowed as below.
 
 ## Business rules
 
@@ -83,13 +96,9 @@ The selectable providers in **Change provider** are gated by:
 
 **Change provider** is narrowed by `manual_order_payments` (admin-created orders), by digital-only contents and shipping type, and is hidden once the order is `authorized` / `paid` / `completed` / `refunded` or fulfilled. **Refund** needs the `orders.refund` permission and opens the return modal on a returnable order. A negative status auto-cancels an authorisation hold; capture is plan-gated. Detail on [[orders-details-payment-rules]].
 
-### Mokka / Klear confirmation is a separate flow
-
-Mokka and Klear BNPL providers route through a manual-confirmation modal distinct from **Mark as paid**. It asks for a document number (typically the invoice number) and POSTs to `payment.manual`. Used only after the lender approves the customer's BNPL application. See [[orders-payment-manual]].
-
 ### Lease action is one-click
 
-The **Lease** action (cog dropdown, credit-type providers) re-sends the leasing-application email to the customer. No modal — just a toast *"Leasing request sent successfully"*. Used for consumer-credit providers.
+The **Lease** action (credit-type providers) re-sends the leasing-application email to the customer, with the toast *"Leasing request sent successfully"* and no modal.
 
 ### The paid amount does not follow a later edit
 
@@ -97,7 +106,7 @@ The amount in the payment row is the amount of the order's latest payment. An ed
 
 ### `order.updated` webhook fires on every payment action
 
-Every action that changes the payment status (mark-paid, refund, capture, cancel-authorisation, manual-confirm) fires the `order.updated` webhook via [[settings-hooks]]. Receivers must be idempotent.
+Every action that changes the payment status (mark-paid, refund, capture, cancel-authorisation, manual-confirm) fires the `order.updated` webhook ([[settings-hooks]]).
 
 ## Related
 
@@ -107,10 +116,7 @@ Every action that changes the payment status (mark-paid, refund, capture, cancel
 - [[orders-details-returns]] — the return modal the Refund button opens on a returnable order.
 - [[orders-payment-capture]] — canonical Capture-authorisation detail page (plan-gated by `authorize_payment`).
 - [[orders-payment-manual]] — canonical Mokka / Klear manual-confirmation page.
-- [[orders-sync-cod]] — COD-sync sub-action that pairs with the payment row.
-- [[orders-status-change]] — status-change side effects (auth auto-cancel etc.).
 - [[settings-payment-providers]] — provider catalogue + capability flags.
-- [[settings-cart]] — `manual_order_payments` (draft-order provider whitelist).
 - [[settings-staff]] — `orders.refund` permission.
 - [[settings-hooks]] — `order.updated` webhook.
 

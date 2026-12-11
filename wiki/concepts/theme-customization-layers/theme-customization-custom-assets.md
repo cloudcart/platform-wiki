@@ -5,7 +5,7 @@ aliases: ["Theme customization Layer 3", "Custom CSS/JS", "Custom assets", "Raw 
 tags: [design, theme, customization, css, javascript, concepts]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -31,13 +31,14 @@ Covered:
 - Cache behaviour on Save (cached pages keep the old code up to 20 minutes).
 - The merchant-fully-trusted contract (no validation, no preview, no rollback).
 - The "no reset endpoint" pattern (clear-and-save an empty string).
+- What custom code can and cannot change in the theme's layout.
 
 Not covered here:
 
 - The variable system (Layer 2) — see [[theme-customization-editor]].
 - Theme base + module slots (Layer 1) — see [[theme-customization-themes]].
 - Render order and CSS specificity vs. Layer 2 — see [[theme-customization-cascade]].
-- `store.builder` permission + plan gating — see [[theme-customization-plan-gating]].
+- Who can reach the screen + plan gating — see [[theme-customization-plan-gating]].
 
 ## Contrasts
 
@@ -80,9 +81,13 @@ Save does not clear the platform's full-page cache. Pages rendered after the sav
 
 There is no "reset Custom CSS/JS" button. To remove the custom code, the merchant clears the editor textarea and saves the empty string. The stored row's value becomes empty; the storefront's `<head>` injection renders nothing for it on the next page render.
 
-### No size cap at the application layer
+### Size cap: 60,000 characters
 
-No size cap is enforced at the application layer; the underlying database column is `longText` (up to ~4 GB). The practical limit is whatever the storefront can deliver without performance regressions — large blobs add bytes to every storefront page.
+The code may hold at most 60,000 characters; a longer save is refused, from the screen and from the admin GraphQL API alike. Past 3,000 characters the screen recommends uploading the CSS or JavaScript as a file in Settings > Files and linking it, because the code adds bytes to every storefront page ([[design-custom-assets-editor]]).
+
+### Reach over the theme's layout
+
+The code acts on the page the theme has already rendered. CSS can hide, resize and visually re-order elements within the containers the theme outputs; JavaScript can move, add or remove elements in the browser after load. Neither changes the theme's templates, the blocks the theme draws on the product or home page, or the data the page carries.
 
 ### Concurrent editing — last-write-wins
 
@@ -90,21 +95,9 @@ Two staff editing the same Custom CSS/JS textarea simultaneously will lose one o
 
 ## Key rules / Examples
 
-### Rule: Custom CSS/JS is global — no per-page targeting
-
-Whatever the merchant pastes appears in the `<head>` of EVERY storefront page. To run code only on certain pages, the merchant writes a client-side path guard (`if (location.pathname === '/cart') { ... }`).
-
-### Rule: Save does not clear cached pages
-
-Guests may see the old code for up to 20 minutes after a save, crawlers for 1–2 days. To check a change at once, view the store while signed in to the admin.
-
-### Rule: No reset endpoint
-
-To remove all custom code, clear the editor and save the empty string. There is no separate Reset action.
-
 ### Rule: Merchant fully trusted
 
-No validation, no sanitisation, no preview, no rollback. A typo (unclosed `<script>`, malformed CSS) can break the entire storefront immediately. The merchant should test in a non-production storefront or be ready to roll back manually by clearing the editor.
+No validation, no sanitisation, no preview, no rollback. A typo (unclosed `<script>`, malformed CSS) can break the entire storefront immediately. There is no staging or private copy of the store: code is saved to the live storefront. A script can run for the signed-in store administrator only by checking the `cpadm` flag ([[design-custom-assets-scripting]]); to undo a change, the merchant edits or clears the editor and saves again.
 
 ### Example: Adding a box-shadow the theme doesn't expose as a variable
 
@@ -139,7 +132,7 @@ No validation, no sanitisation, no preview, no rollback. A typo (unclosed `<scri
 - [[theme-customization-editor]] — Layer 2 is the supported customisation surface; reach for Layer 3 only when Layer 2 doesn't expose the property.
 - [[theme-customization-cascade]] — render order vs. Layers 1–2; "Layer 3 wins on equal specificity".
 - [[theme-customization-themes]] — Layer 3 storage is also keyed by the active `template` slug.
-- [[theme-customization-plan-gating]] — `store.builder` permission + no plan-feature gate.
+- [[theme-customization-plan-gating]] — who can reach the screen; no plan-feature gate.
 
 ## Open Questions
 

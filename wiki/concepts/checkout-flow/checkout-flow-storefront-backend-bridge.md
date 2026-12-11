@@ -5,7 +5,7 @@ aliases: ["Checkout DOM-to-endpoint map", "Checkout AJAX pipeline", "Checkout re
 tags: [concepts, checkout, storefront, backend, ajax, reload, cart-attributes]
 plan_gates: []
 created: 2026-06-12
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -43,7 +43,7 @@ Not covered here:
 - **Storefront state vs cart entity.** The storefront does NOT hold derived state in JS — the cart row in the DB IS the source of truth. Every reload re-renders from the cart. No optimistic UI, no client-side merge conflicts.
 - **Full-page reload vs scoped fragment reload.** Step submits refresh only the containers the `reload` array names. The page loads in full only on a `redirect`: a payment hand-off, or a shipping re-quote after a payment-method change that cannot price the chosen service, which sends the customer back to `/checkout` at the address step. The current step lives on the cart's `step` attribute, not the URL.
 - **Per-sub-section sidebar routes vs one big summary route.** The sidebar's 4 sub-sections each have their own `data-ajax-box` URL, so step submits can declare granular reload arrays.
-- **Discount-code submit vs all other step submits.** Apply / remove discount is the ONLY submit that resets the step machine BACKWARDS (to `shippingAddress`). Every other submit advances forward.
+- **What sends the step back.** Applying or removing a discount code, and any change of the cart's items (add, quantity change, remove), set the step to `shippingAddress`: the address stays, the chosen shipping method is cleared and must be picked again. Saving a new address also clears the chosen method and its quotes. The step goes back to `authorize`, which clears both address and method, only when a shippable cart reaches the shipping or payment submit with no address.
 
 ## DOM → endpoint → cart attribute → reload fragments
 
@@ -55,7 +55,7 @@ The verified mapping for every storefront submit (verified 2026-06-12 against th
 | Submit login form | `POST /checkout/authorize/login` (`checkout.authorize.login`) | Cart attaches to existing customer | Same as above |
 | Submit register form | `POST /checkout/authorize/register` (`checkout.authorize.register.post`) | Creates customer + attaches to cart | Same as above |
 | Submit email-code | `POST /checkout/authorize/code` | Cart attaches to existing customer | Same as above |
-| Submit shipping-address form (any channel) | `POST /checkout/shipping-address` (`checkout.shipping.address.save`) | `cart.shipping_type`, `cart.customer_shipping_address_id` (or new address row); `cart.step → shipping` | `.js-checkout-shipping-address`, `.js-checkout-shipping`, `.js-checkout-payment`, `.js-checkout-summary-totals`, `.js-checkout-summary-products`, `.js-cc-cart-panel` |
+| Submit shipping-address form (any channel) | `POST /checkout/shipping-address` (`checkout.shipping.address.save`) | `cart.shipping_type`, `cart.customer_shipping_address_id` (or new address row); chosen shipping method and quotes cleared; `cart.step → shippingAddress` | `.js-checkout-shipping-address`, `.js-checkout-shipping`, `.js-checkout-payment`, `.js-checkout-summary-totals`, `.js-checkout-summary-products`, `.js-cc-cart-panel` |
 | Change billing address | `POST /checkout/billing-address` (`checkout.billing.address.submit`) | `cart.customer_billing_address_id` | `.js-checkout-billing-address`, totals, payment (some providers re-quote on billing change) |
 | Office/locker typeahead search | `GET /checkout/offices?query=…` (`checkout.offices`) / `/lockers` | (no write — read-only autocomplete) | (no reload — returns JSON list) |
 | Pick shipping method | `POST /checkout/shipping` (`checkout.shipping`) | `cart.shipping_provider_key`, `cart.shipping_quote`, `cart.step → payment` | `.js-checkout-shipping`, `.js-checkout-payment`, totals |

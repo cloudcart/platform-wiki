@@ -7,7 +7,7 @@ aliases: ["Subscription lifecycle effects", "Subscription site-status cascade", 
 tags: [subscriptions, lifecycle, billing, dunning, audit, modern-vue]
 plan_gates: []
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -21,7 +21,7 @@ What happens to the store, the installed app, and the merchant's notifications *
 
 ## Where to find it
 
-These effects are not a screen — they are downstream consequences observed across the store. The merchant sees the resulting state on [[subscriptions-detail-screen]] (status badge), on [[expired-subscription]] (the takeover screen for a fully expired Plan), and in the renewal / failure emails. CloudCart support sees the audit log.
+These effects are not a screen — they are downstream consequences observed across the store. The merchant sees the resulting state on [[subscriptions-detail-screen]] (status badge), on [[expired-subscription]] (the takeover screen for a fully expired Plan), and in the invoice email after a successful renewal (no email is sent for a failed attempt). CloudCart support sees the audit log.
 
 ## What the merchant can do here
 
@@ -41,22 +41,22 @@ For non-Plan subscriptions (apps / features / services / themes), cancellation o
 
 ### Activation also re-installs the underlying App
 
-When a renew (after expiry) succeeds for an **App**-type subscription, the platform re-installs the app on the store (per the renewal flow). For **Feature-pack** subscriptions, the activate-app job runs to re-apply the feature-pack's limits. The merchant doesn't need to re-install / re-configure anything after a successful late renewal.
+When a paid renew succeeds for an **App**-type subscription, the platform installs the app on the store again if the clean-up had removed it; its earlier settings are kept, and an app with its own on/off switch comes back switched off. For **Feature-pack** subscriptions, the pack's limits are re-applied.
 
-### App-subscription expiry — app stays installed, features stop working
+### App-subscription expiry — hidden at once, uninstalled by the clean-up
 
-When an Application subscription transitions to **Expired**, the app is NOT forcibly uninstalled:
+When an Application subscription is **Expired** (or **Cancelled** past its paid period):
 
-- The app's database tables, settings, and code REMAIN in place on the store.
-- The platform's "is this subscription paid?" check returns false → the app's features stop working for the merchant (e.g. the storefront drops the feature, admin screens block actions).
-- A subscription-expire event is recorded in the site event log (visible to CloudCart support, not surfaced as a merchant-facing log).
-- On successful late renewal, the platform re-applies the feature limits — the app starts working again without requiring re-install.
+- The storefront treats the app as not installed at once, and its admin screens offer to pay.
+- The unpaid-apps clean-up, about every 12 hours, marks the app not installed and posts an Important admin alert (*"The application "{name}" was uninstalled because it needs payment"*). Full rules: [[plan-gates-paid-apps]].
+- The app's settings and data stay on the store.
+- On successful late renewal the app is installed again (see above).
 
 So a merchant who lets an app subscription lapse can recover by paying late; their app data isn't wiped.
 
 ### Renewal failures share retry slot across subscriptions
 
-Each subscription tracks its own `failed_attempts` and `last_try_at`. The backoff schedule (2 / 3 / 4 / 5 days between attempts; up to 5 total attempts before the auto-retry loop stops) is **per-subscription** — different subscriptions on the same card retry independently.
+Each subscription tracks its own `failed_attempts` and `last_try_at`. The retry schedule (attempts on days 0, 3 and 7 after the renewal date; 3 attempts in total before the auto-retry loop stops; expiry 10 days after the renewal date) is **per-subscription** — different subscriptions on the same card retry independently.
 
 ### Audit log — every Cancel / Renew is recorded
 
@@ -66,7 +66,7 @@ The log is currently visible only to CloudCart support — it's not surfaced as 
 
 ### Dunning emails — only Active subscriptions get the 7-day pre-notify
 
-The pre-billing notification email (sent ~7 days before next billing date) fires ONLY for subscriptions in **Active** status. Past-due subscriptions do NOT get a pre-billing reminder — they only receive the per-retry failure email after each failed charge attempt (every 2–5 days during the backoff schedule). Once the subscription transitions to Expired or Cancelled, no further automated emails are sent for that subscription.
+The pre-billing notification email (sent ~7 days before next billing date) fires ONLY for subscriptions in **Active** status. Past-due subscriptions do NOT get a pre-billing reminder, and the platform sends no email of its own after a failed charge attempt; the failure shows as the Past due status and a declined transaction. Once the subscription transitions to Expired or Cancelled, no further automated emails are sent for that subscription.
 
 ## Related
 

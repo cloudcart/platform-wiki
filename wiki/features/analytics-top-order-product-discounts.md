@@ -7,7 +7,7 @@ aliases: ["Product discounts", "Top product discounts", "Top order product disco
 tags: [analytics, ccanalytics, orders, discount, product, top-order-product-discounts]
 plan_gates: []
 created: 2026-05-22
-updated: 2026-11-04
+updated: 2026-12-11
 source_count: 9
 ---
 # Product discounts
@@ -91,7 +91,7 @@ Same **reduced toolbar** as the sister box — Compare and Group disabled. The d
 
 ### Export flow (2FA / queue, no compare modal)
 
-Export **bypasses the Export modal** and goes straight to the **2FA modal** ([[account-cc2fa]]) — 6-digit code, auto-submits `cc` if 2FA is off. It POSTs to `/admin/api/import-export/export_analytics`, queues, and toasts *"The export is being processed. You will receive an email with the download link."* A CSV is generated asynchronously, emailed, and listed in [[settings-import-history]]. Queue limit **150 000 rows**. The dashboard box caches its result per date-range for 60 seconds.
+Export **bypasses the Export modal** and goes straight to the **2FA modal** ([[account-cc2fa]]) — a code only while CloudCart's code step is on ([[csv-exports]]). It queues the export and toasts *"The export is being processed. You will receive an email with the download link."* A CSV is generated asynchronously, emailed, and listed in Settings → Files ([[settings-files-tabs]]). Queue limit **150 000 rows**. The dashboard box caches its result per date-range for 60 seconds.
 
 ## Settings & fields
 
@@ -105,7 +105,7 @@ This box reports **two** metrics (the sister box has one): `sales` = **orders** 
 
 ### Status filter is FIXED at ingest — Settings do NOT affect this box
 
-The key asymmetry versus the sister [[analytics-top-order-discounts]] box: data is pre-filtered when written, against a **hardcoded** status set — `paid OR completed OR authorized OR (pending AND not_fulfilled) OR fulfilled` — with no per-merchant filter at query time. So **changing Settings → Analytics → Order statuses does NOT affect Product discounts** (it applies to the order-level box only); the yellow status-filter alert is literally true here.
+The key asymmetry versus the sister [[analytics-top-order-discounts]] box: data is pre-filtered when written, against a **hardcoded** status set — `paid OR completed OR authorized OR (pending AND not_fulfilled) OR fulfilled` — with no per-merchant filter at query time. So **changing Order statuses in the Analytics settings panel does NOT affect Product discounts** (it applies to the order-level box only); the yellow status-filter alert is literally true here.
 
 ### Discount name resolution
 
@@ -128,7 +128,7 @@ The affected product name and link are recorded per line but aggregated away on 
 ## Related
 
 - [[analytics]] — parent hub.
-- [[analytics-top-order-discounts]] — sister box for **order-level** discounts (whole-cart) — same UI shape, different data source.
+- [[analytics-top-order-discounts]] — sister box for order-level (whole-cart) discounts.
 - [[analytics-details]] — generic Details sub-screen.
 - [[analytics-full]] — generic View More sub-screen.
 - [[discount]] — entity.

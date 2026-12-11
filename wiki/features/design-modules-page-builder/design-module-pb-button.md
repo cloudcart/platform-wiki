@@ -7,7 +7,7 @@ aliases: ["Button module", "Button block", "CTA button block", "Модул бу�
 tags: [design, modules, page-builder, button, cta, marketing]
 plan_gates: [storefront_builder]
 created: 2026-06-10
-updated: 2026-11-09
+updated: 2026-12-11
 source_count: 3
 ---
 
@@ -28,7 +28,7 @@ Open a Dynamic page in [[marketing-landing-pages]] → **+ Добави нов �
 - Pick the **amount** (1, 2, or 3 buttons in the row).
 - Pick the row **position** (`text-left` / `text-center` / `text-right`).
 - For each button:
-  - Set the link URL (internal or external).
+  - Set the link: a full address with its scheme (`https://…`), for a page of the store as well as an outside one.
   - Toggle "open in new tab" (target).
   - Set the button label (text).
   - Pick the button colour (**Цвят**: **По подразбиране** / **Вторичен** / **Активен**).
@@ -60,18 +60,22 @@ Each button in `buttons[i]` (or the top-level fields for amount=1) carries:
 | Field | Type | Default | Notes |
 |-------|------|---------|-------|
 | `text` | text input | `''` | Button label. |
-| `link` | URL input | `''` | Where the button goes. Internal `/page/...` or external `https://...`. |
+| `link` | URL input | `''` | Where the button goes: a full address with its scheme, such as `https://` (a store page too, e.g. `https://<store domain>/page/...`). Required. A path without the domain is refused with *"URL format is invalid."* (*"URL формат е невалиден."*). |
 | `target` | toggle | `false` | When ON, opens in a new tab (`target="_blank"`). |
 | `color` | select **Цвят** | **По подразбиране** | One of the theme's button styles; no colour code field. See *Colour options* below. |
 | `size` | select | `''` | Theme-shipped size variant. |
 | `full_width` | toggle | `''` | When ON, the button stretches to the column width. |
 | `attributes` | text input | `''` | Custom HTML attributes appended to the `<a>` tag (e.g., `data-event="cta_click"`). |
 
-### Save / Reset / Cancel
+### Saving the block
 
-Page-builder side panel — see [[marketing-landing-pages]].
+The block's settings open in a modal with **Откажи** (*Cancel*) and **Запази** (*Submit*). **Запази** puts the change on the canvas, which is auto-saved as a draft until **Публикувай** — see [[landing-pages-builder-rules]].
 
 ## Business rules
+
+### The link is opened exactly as typed
+
+The button is a plain link to the saved address, query string included. A category address with filter parameters, such as `https://<store domain>/category/<category>?<property>=<value>` ([[products-property-values]]), opens the category with that filter applied, as typing the address would.
 
 ### Single-button vs. multi-button rendering
 

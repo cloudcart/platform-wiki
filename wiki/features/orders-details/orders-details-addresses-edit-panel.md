@@ -3,11 +3,11 @@ type: feature
 nav_path: "Orders → Details → Addresses → Edit panel"
 route_name: admin.orders.details
 route_path: /admin/orders/details/:order_id
-aliases: ["Address edit on order", "Order address edit panel", "Office pickup", "Locker pickup", "To address / To office / To locker", "Update address in customer's profile"]
+aliases: ["Address edit on order", "Order address edit panel", "Office pickup", "Locker pickup", "Delivery to address", "Delivery to office", "Ship to locker", "Доставка до адрес", "Доставка до офис", "Доставка до автомат", "Обнови в профила", "Промяна на офиса на куриера", "Update address in customer's profile"]
 tags: [orders, order-details, addresses, shipping-address, billing-address, pickup]
 plan_gates: []
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -32,11 +32,11 @@ Opens a slide-in side-panel (medium width) when the address type is still editab
 **Plain-address mode** (most carriers):
 
 - Full address form (re-uses the customer-address form template): first name, last name, phone (with international phone validation), country, city (with geo-zone autocomplete), zip, street, etc.
-- **Update address in customer's profile** checkbox (`update_address_in_profile`) — when ON, the address being saved is ALSO written to the customer's saved-addresses list. Default OFF (order-scope only).
+- **Update in profile** (*Обнови в профила*) checkbox (`update_address_in_profile`) — on a shipping address, when ON the address is also written to the customer's saved addresses (default OFF). The billing form shows it too, but a billing save always updates the linked saved billing address ([[orders-address-edit-propagation]]).
 
 **Office / locker mode** (Econt, Speedy, SameDay, EuShipment, BoxNow, etc.):
 
-- Three radio buttons at the top: **To address** / **To office** / **To locker** — BoxNow shows only **Locker**.
+- Three radio buttons at the top: **Delivery to address** (*Доставка до адрес*) / **Delivery to office** (*Доставка до офис*) / **Ship to locker** (*Доставка до автомат*) — BoxNow shows only the locker one.
 - Switching the radio swaps the form body between three blocks:
   - **Address block** — full address form.
   - **Office block** — office picker (autocomplete from `apps.<integration>.offices`) + first name, last name, phone (all required).
@@ -44,6 +44,10 @@ Opens a slide-in side-panel (medium width) when the address type is still editab
 - Switching the radio also dynamically REWRITES the form's POST action URL to point at the integration's `changePickup` endpoint instead of the standard address-change endpoint.
 
 On success: reloads `#order_shipping_address` (or `#order_billing_address`), `#order_summary`, `#order_history`. Full field catalogue: [[orders-address-edit]].
+
+### Changing the pickup point from the waybill form
+
+The waybill form of a courier with offices (DPD Bulgaria (Speedy), Econt and others) carries its own buttons that open the same pickup panel: on an office order **Change to delivery to address** (*Промени на доставка до адрес на клиент*), **Change Provider Office** (*Промяна на офиса на куриера*) and **Change delivery to machine** (*Промени на доставка до автомат на куриер*); on an address order, the office and locker ones the courier's settings allow.
 
 ## Settings & fields
 
@@ -55,9 +59,9 @@ The form re-uses the customer-address form (see [[customers-details]] for the pa
 
 When the shipping integration exposes office / locker pickup, switching the radio at the top of the edit panel REWRITES the form's POST action URL on the fly:
 
-- **To address** → `admin.orders.address.shipping.edit` (standard endpoint).
-- **To office** → `apps.<integration>.changePickup?type=office`.
-- **To locker** → `apps.<integration>.changePickup?type=locker`.
+- **Delivery to address** → `admin.orders.address.shipping.edit` (standard endpoint).
+- **Delivery to office** → `apps.<integration>.changePickup?type=office`.
+- **Ship to locker** → `apps.<integration>.changePickup?type=locker`.
 
 So the SAME form submits to different backend endpoints depending on the radio choice. Office / locker submissions also expose **required** first-name / last-name / phone fields that aren't required when editing a plain address.
 

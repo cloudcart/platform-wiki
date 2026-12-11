@@ -4,7 +4,7 @@ nav_path: "Entity → Geo Zone → Fields"
 aliases: ["Geo Zone fields", "Geo Zone attributes", "Geo Zone schema", "Geo Zone data model", "Zone name + rules"]
 tags: [entity, geo, zones, fields, settings]
 created: 2026-06-10
-updated: 2026-06-10
+updated: 2026-12-11
 source_count: 0
 ---
 
@@ -31,9 +31,9 @@ A zone has TWO levels of fields: zone-level (the label + a list of rules) and ru
 | Field | What it stores | Notes |
 |-------|----------------|-------|
 | **Name** | Display name | Required. Free text. Placeholder: *"Add Geo zone name, e.g. Paris or France"*. Store-wide, NOT per-language translatable — same name in every storefront language and every admin language. Multi-language merchants should pick a name that works across all storefronts (a country code, a brand-style label). |
-| **Rules** (`values[]`) | One or more `(operation, location)` pairs | First row mandatory; the merchant can add unlimited additional rows via *"+ Add rule"*. Rules within a zone are OR-combined — match ANY rule = match the zone. See [[geo-zone-matching-rules]]. |
+| **Rules** (`values[]`) | One or more `(operation, location)` pairs | First row mandatory; the merchant can add unlimited additional rows via *"+ Add another State, Country or Polygon"*. Rules within a zone are OR-combined — match ANY rule = match the zone. See [[geo-zone-matching-rules]]. |
 | **Sort / display order** | Inferred from creation date | The List view on [[settings-geo-zones]] sorts newest-first by default. No merchant-controllable sort field on the zone itself. |
-| **Active** | Implicit (existence) | Zones don't have an explicit Active / Inactive toggle. They exist or they don't. Soft-disable = delete the zone — but consumers must be unbound first (FK-protected; see [[geo-zone-lifecycle]]). |
+| **Active** | Implicit (existence) | Zones don't have an explicit Active / Inactive toggle. They exist or they don't. Deleting the zone is allowed even while it is in use and clears its consumers' zone links ([[geo-zone-lifecycle]]). |
 
 Zone names are NOT per-language translatable — there is no `locale` field, no override path through [[settings-translations]]. The same name appears verbatim in every storefront language and every admin language.
 
@@ -45,8 +45,8 @@ Each rule is one `(operation, location)` pair. The **Operation type** picker dri
 |-------|----------------|-------|
 | **Operation type** | One of 11 operation IDs | See the table on [[geo-zone-operations]] for the full list. Picker label: *"Choose operation"*. |
 | **Country** | ISO 3166-1 alpha-2 code (e.g., `BG`, `DE`, `GB`) | Shown for operations 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 11. Normalised on save — variants like "United Kingdom" / "UK" / "GB" all resolve to `GB`. |
-| **Region** | Administrative region within the country | Shown for operations 2 / 3 / 5 / 6 / 7 / 8. Populated from CloudCart's bundled ISO 3166-2 data. |
-| **City** | City within the region | Shown for operations 5 / 6 / 7 / 8. Populated from CloudCart's bundled city tables. Smaller towns may not have a dropdown entry — for those, post-code (operation 11) or polygon (operation 9) is the alternative. |
+| **Region** | Administrative region within the country | Shown for operations 2 / 3 / 5 / 6 / 7 / 8. Region code looked up in GeoNames for the picked place. |
+| **City** | City within the region | Shown for operations 5 / 6 / 7 / 8. Picked from Google Places autocomplete (places Google classes as cities, villages included); saved with the GeoNames second-level area code. For an area that is not one settlement, post-code (operation 11) or polygon (operation 9) is the alternative. |
 | **Neighborhood / Street** | Sub-city locality | Shown for operations 7 / 8 only. |
 | **Polygon reference** | `polygon_id` referencing a [[geo-polygon|Geo Polygon]] | Shown for operation 9 only. The polygon itself defines the coordinates — see [[geo-polygons-settings-main-new]]. |
 | **Distance reference** | `distance_id` referencing a [[geo-distance|Geo Distance]] | Shown for operation 10 only. The distance entry stores center + radius — see [[settings-geo-distances]]. |
@@ -58,7 +58,7 @@ Each rule is one `(operation, location)` pair. The **Operation type** picker dri
 - **At least one rule** required; the first row cannot be left blank.
 - **Country** required for all operations except 9 (polygon) and 10 (distance).
 - **Region** required when the operation type targets a region (2 / 3) or a sub-region (5 / 6 / 7 / 8).
-- **Polygon / distance references** are FK-protected — the referenced [[geo-polygon|polygon]] / [[geo-distance|distance]] must exist. If the merchant deletes the underlying polygon / distance, the platform blocks the delete (see [[geo-zone-lifecycle]]).
+- **Polygon / distance references** point at an existing [[geo-polygon|polygon]] / [[geo-distance|distance]]. Deleting that polygon or distance is not blocked: every rule that used it is removed from its zones ([[settings-geo-zones-deletion-cascade]]).
 - **Post-code patterns** have their own validation grammar — see [[geo-zone-post-code-syntax]].
 
 ## Where it appears

@@ -7,7 +7,7 @@ aliases: ["Quantity discount plan limit", "discount_quantity gate", "Quantity di
 tags: [marketing, discounts, quantity, plan-gates, json-api-v2, graphql]
 plan_gates: ["discount_quantity", "total_discounts"]
 created: 2026-06-10
-updated: 2026-11-17
+updated: 2026-12-11
 source_count: 4
 ---
 
@@ -26,7 +26,7 @@ This aspect documents:
 
 ## Where to find it
 
-The `discount_quantity` plan limit is a **usage counter** (the "used / limit" figure) that **blocks creating** a Quantity discount once it is reached, on every path:
+The `discount_quantity` plan limit is a **usage counter** that **blocks creating** a Quantity discount once it is reached, on every path:
 
 - **Discount-type picker** (when creating a new discount from [[marketing-discounts]]) — the **Quantity discount** card is **not** greyed out by the `discount_quantity` quota; it stays selectable. (Only the Discount code (PRO) card is plan-gated at create time — see [[marketing-discounts]] → Plan gates.)
 - **Create endpoint** — the admin form compares usage with `discount_quantity` on create; at the limit, or when the plan leaves Quantity discounts out: HTTP 403 *"This feature is not enabled for your plan. To access it, please upgrade your plan."* with the plans that include it.
@@ -110,7 +110,7 @@ The Active switch takes effect immediately, any number of times. See [[quantity-
 
 ### Webhooks
 
-`discount.created` / `discount.updated` fire when the discount record is saved through the form. The Active switch, bulk status and list delete send none. See [[settings-hooks]] for the webhook subscriber configuration. Webhook receivers must be idempotent.
+`discount.created` / `discount.updated` fire when the discount record is saved through the form, `discount.deleted` when it is deleted. The Active switch and bulk status send none. See [[settings-hooks]] for the webhook subscriber configuration. Webhook receivers must be idempotent.
 
 ## Related
 
